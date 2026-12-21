@@ -1,0 +1,48 @@
+{
+  "enemy_id": "enemy_unseen_angle_whelp",
+  "variants": [
+    {
+      "enemy_id": "enemy_unseen_angle_whelp",
+      "name": "Angle-Whelp",
+      "file": "Assets/Art/Creatures/enemy_unseen_angle_whelp/enemy_unseen_angle_whelp.fbx",
+      "variant": "base",
+      "spec_size_m": 1.2,
+      "spec_size_note": "1.2 m at the shoulder, 2.2 m long",
+      "measured_rest": {
+        "height_m": 1.477,
+        "length_m": 2.063,
+        "width_m": 0.288
+      },
+      "measured_preview_pose": {
+        "height_m": 1.52,
+        "length_m": 2.013,
+        "width_m": 0.38
+      },
+      "tris": {
+        "LOD0": 596,
+        "LOD1": 356
+      },
+      "lod_meshes": [
+        "enemy_unseen_angle_whelp_LOD0",
+        "enemy_unseen_angle_whelp_LOD1"
+      ],
+      "rig": "custom_quadruped",
+      "bones": 28,
+      "deform_bones": 27,
+      "sockets": [
+        "root"
+      ],
+      "materials": [
+        "M_Cr_PaperMatte",
+        "M_Cr_EyeDark"
+      ],
+      "shape_keys": [],
+      "previews": [
+        "docs/art_previews/creatures/enemy_unseen_angle_whelp_iso.png",
+        "docs/art_previews/creatures/enemy_unseen_angle_whelp_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Hard-edged flat-shaded prisms only (no curves anywhere). Material M_Cr_PaperMatte: smoothness 0, double-sided. Upward 'drips' are geometry shards rigid to spine/head (VFX may add rising particles). Low tri count is deliberate (folded planes); weights are sharp (power 6) so parts move like hinged paper."
+    }
+  ]
+}

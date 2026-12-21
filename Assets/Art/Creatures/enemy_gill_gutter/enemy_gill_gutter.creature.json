@@ -1,0 +1,69 @@
+{
+  "enemy_id": "enemy_gill_gutter",
+  "variants": [
+    {
+      "enemy_id": "enemy_gill_gutter",
+      "name": "Gill-Touched Gutter",
+      "file": "Assets/Art/Creatures/enemy_gill_gutter/enemy_gill_gutter.fbx",
+      "variant": "base",
+      "spec_size_m": 1.6,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 1.598,
+        "length_m": 0.361,
+        "width_m": 1.682
+      },
+      "measured_preview_pose": {
+        "height_m": 1.362,
+        "length_m": 0.837,
+        "width_m": 1.092
+      },
+      "tris": {
+        "LOD0": 15388,
+        "LOD1": 7694
+      },
+      "lod_meshes": [
+        "enemy_gill_gutter_LOD0",
+        "enemy_gill_gutter_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 76,
+      "deform_bones": 65,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_RubberApron",
+        "M_Cr_Rubber",
+        "M_Cr_EyeDark",
+        "M_Cr_SkinDrowned",
+        "M_Cr_Wood",
+        "M_Hue",
+        "M_Cr_Iron",
+        "M_Cr_Scales",
+        "M_Cr_WoolBrown",
+        "M_Cr_Brass",
+        "M_Cr_WoolNavy"
+      ],
+      "shape_keys": [
+        "gills_open_l",
+        "gills_open_r"
+      ],
+      "previews": [
+        "docs/art_previews/creatures/enemy_gill_gutter_iso.png",
+        "docs/art_previews/creatures/enemy_gill_gutter_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Rest T-pose; preview shows the low run crouch. Gill flaps have Hue-lit insides (M_Hue) and bones gill_l/r_01..03 + shape keys gills_open_l/r so they open out of rhythm. Eyes wide-set, never blink."
+    }
+  ]
+}

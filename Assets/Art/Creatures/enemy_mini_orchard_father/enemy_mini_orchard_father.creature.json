@@ -1,0 +1,130 @@
+{
+  "enemy_id": "enemy_mini_orchard_father",
+  "variants": [
+    {
+      "enemy_id": "enemy_mini_orchard_father",
+      "name": "Jonas Thessaly, the Orchard-Father",
+      "file": "Assets/Art/Creatures/enemy_mini_orchard_father/enemy_mini_orchard_father.fbx",
+      "variant": "base",
+      "spec_size_m": null,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 2.196,
+        "length_m": 2.238,
+        "width_m": 2.265
+      },
+      "measured_preview_pose": {
+        "height_m": 2.189,
+        "length_m": 1.726,
+        "width_m": 1.266
+      },
+      "tris": {
+        "LOD0": 17144,
+        "LOD1": 8572
+      },
+      "lod_meshes": [
+        "enemy_mini_orchard_father_LOD0",
+        "enemy_mini_orchard_father_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 70,
+      "deform_bones": 59,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_Apple",
+        "M_Cr_Leather",
+        "M_Cr_Straw",
+        "M_Hue",
+        "M_Cr_ClothOveralls",
+        "M_Cr_Ribbon",
+        "M_Cr_WoolBrown",
+        "M_Cr_SkinBloated",
+        "M_Cr_Iron",
+        "M_Cr_Wood",
+        "M_Cr_Bark"
+      ],
+      "shape_keys": [
+        "apples_bud"
+      ],
+      "previews": [
+        "docs/art_previews/creatures/enemy_mini_orchard_father_iso.png",
+        "docs/art_previews/creatures/enemy_mini_orchard_father_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "P1: humanoid at ~1.2x. Hue: eyes, seams of light through the shirt, blossoms (P2). apples_bud shape key shrinks apples to buds (animate 1->0 = ripen in seconds). Bones-through-skin when facing the flake = shader (mask)."
+    },
+    {
+      "enemy_id": "enemy_mini_orchard_father",
+      "name": "Jonas Thessaly, the Orchard-Father",
+      "file": "Assets/Art/Creatures/enemy_mini_orchard_father/enemy_mini_orchard_father_p2.fbx",
+      "variant": "p2",
+      "spec_size_m": null,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 3.721,
+        "length_m": 2.662,
+        "width_m": 3.229
+      },
+      "measured_preview_pose": {
+        "height_m": 3.797,
+        "length_m": 2.708,
+        "width_m": 3.229
+      },
+      "tris": {
+        "LOD0": 23494,
+        "LOD1": 11746
+      },
+      "lod_meshes": [
+        "enemy_mini_orchard_father_p2_LOD0",
+        "enemy_mini_orchard_father_p2_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 90,
+      "deform_bones": 79,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_Apple",
+        "M_Cr_Bark",
+        "M_Cr_Straw",
+        "M_Hue",
+        "M_Cr_ClothOveralls",
+        "M_Cr_Ribbon",
+        "M_Cr_WoolBrown",
+        "M_Cr_SkinBloated",
+        "M_Cr_Iron",
+        "M_Cr_Wood"
+      ],
+      "shape_keys": [
+        "apples_bud"
+      ],
+      "previews": [
+        "docs/art_previews/creatures/enemy_mini_orchard_father_p2_iso.png",
+        "docs/art_previews/creatures/enemy_mini_orchard_father_p2_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "P2 rooted form: same humanoid bones + branch{A..D}_{l,r}_01..03 (tree on his back) and root{A..H}_01 (into the ground, around the well). Swap at transition_climb_root. Hue: eyes, seams of light through the shirt, blossoms (P2). apples_bud shape key shrinks apples to buds (animate 1->0 = ripen in seconds). Bones-through-skin when facing the flake = shader (mask)."
+    }
+  ]
+}

@@ -1,0 +1,69 @@
+{
+  "enemy_id": "enemy_elite_lantern_deacon",
+  "variants": [
+    {
+      "enemy_id": "enemy_elite_lantern_deacon",
+      "name": "Deacon Absalom Hurd, the Lantern-Deacon",
+      "file": "Assets/Art/Creatures/enemy_elite_lantern_deacon/enemy_elite_lantern_deacon.fbx",
+      "variant": "base",
+      "spec_size_m": null,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 2.002,
+        "length_m": 0.624,
+        "width_m": 2.384
+      },
+      "measured_preview_pose": {
+        "height_m": 2.001,
+        "length_m": 0.871,
+        "width_m": 1.433
+      },
+      "tris": {
+        "LOD0": 17026,
+        "LOD1": 8512
+      },
+      "lod_meshes": [
+        "enemy_elite_lantern_deacon_LOD0",
+        "enemy_elite_lantern_deacon_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 72,
+      "deform_bones": 61,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_IronDark",
+        "M_Cr_ClothSurplice",
+        "M_Cr_ClothDalmatic",
+        "M_Cr_FaceVoid",
+        "M_Cr_Hair",
+        "M_Cr_Iron",
+        "M_Cr_Wood",
+        "M_Hue",
+        "M_Cr_Brass",
+        "M_Cr_LanternGlass",
+        "M_Cr_LeatherBlack",
+        "M_Cr_SkinPallid",
+        "M_Cr_WoolCharcoal",
+        "M_Cr_Gold"
+      ],
+      "shape_keys": [],
+      "previews": [
+        "docs/art_previews/creatures/enemy_elite_lantern_deacon_iso.png",
+        "docs/art_previews/creatures/enemy_elite_lantern_deacon_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Elite humanoid at ~1.13x scale + lantern_chain_01..02 bones (lantern swings; phase_lantern_break can hide the lantern mesh island). Hue flame in M_Hue: put the HDRP light (#7B3CFF) on the lantern bone with his face excluded (face slot M_Cr_FaceVoid = Unlit near-black, never lit)."
+    }
+  ]
+}

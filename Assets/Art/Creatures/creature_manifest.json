@@ -1,0 +1,2175 @@
+{
+  "version": 1,
+  "generator": "tools/blender/creatures/build_all.py",
+  "conventions": {
+    "units": "metres, 1 unit = 1 m",
+    "forward": "Blender -Y -> Unity +Z (FBX axis_forward -Z, up Y)",
+    "lods": "<id>_LOD0 / <id>_LOD1 meshes in one FBX (Unity LODGroup auto-setup); LOD1 = 50% (boss 60%)",
+    "humanoid_rig": "ART_DIRECTION 9.2 bone names; Rig=Humanoid, Copy From Other Avatar (CH_HumanBase) once the shared base exists; until then Create From This Model works (all humanoids are T-pose).",
+    "uv": "world-metre box projection; all textures tile 1 m = 1024 px -> set wrap Repeat",
+    "hue": "slot M_Hue = Star-touched emissive -> SG_Hue sub-graph",
+    "hallucinations": "phantoms reuse these models; swap every material slot to the phantom material at runtime",
+    "sockets": "non-deform bones kept in the FBX (export with Only Deform Bones OFF so Root/sockets survive)"
+  },
+  "creatures": [
+    {
+      "enemy_id": "enemy_tidebound_dockhand",
+      "variants": [
+        {
+          "enemy_id": "enemy_tidebound_dockhand",
+          "name": "Tidebound Dockhand",
+          "file": "Assets/Art/Creatures/enemy_tidebound_dockhand/enemy_tidebound_dockhand.fbx",
+          "variant": "base",
+          "spec_size_m": 1.85,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 1.811,
+            "length_m": 1.283,
+            "width_m": 2.014
+          },
+          "measured_preview_pose": {
+            "height_m": 1.782,
+            "length_m": 1.191,
+            "width_m": 1.117
+          },
+          "tris": {
+            "LOD0": 13080,
+            "LOD1": 6540
+          },
+          "lod_meshes": [
+            "enemy_tidebound_dockhand_LOD0",
+            "enemy_tidebound_dockhand_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 76,
+          "deform_bones": 65,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_Barnacle",
+            "M_Cr_LeatherBlack",
+            "M_Cr_OilskinYellow",
+            "M_Cr_Iron",
+            "M_Cr_Wood",
+            "M_Hue",
+            "M_Cr_SkinDrownedPale",
+            "M_Cr_WoolNavy"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_tidebound_dockhand_iso.png",
+            "docs/art_previews/creatures/enemy_tidebound_dockhand_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Head-back stoop is an animation pose (rest is T-pose). Water pouring from mouth/sleeves is VFX (socket: Head/Jaw, LeftHand/RightHand). Extra non-mapped deform bones gill_l/r_01..03 per ART 9.3. Hue: eyes + hand veins in M_Hue."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_gill_gutter",
+      "variants": [
+        {
+          "enemy_id": "enemy_gill_gutter",
+          "name": "Gill-Touched Gutter",
+          "file": "Assets/Art/Creatures/enemy_gill_gutter/enemy_gill_gutter.fbx",
+          "variant": "base",
+          "spec_size_m": 1.6,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 1.598,
+            "length_m": 0.361,
+            "width_m": 1.682
+          },
+          "measured_preview_pose": {
+            "height_m": 1.362,
+            "length_m": 0.837,
+            "width_m": 1.092
+          },
+          "tris": {
+            "LOD0": 15388,
+            "LOD1": 7694
+          },
+          "lod_meshes": [
+            "enemy_gill_gutter_LOD0",
+            "enemy_gill_gutter_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 76,
+          "deform_bones": 65,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_RubberApron",
+            "M_Cr_Rubber",
+            "M_Cr_EyeDark",
+            "M_Cr_SkinDrowned",
+            "M_Cr_Wood",
+            "M_Hue",
+            "M_Cr_Iron",
+            "M_Cr_Scales",
+            "M_Cr_WoolBrown",
+            "M_Cr_Brass",
+            "M_Cr_WoolNavy"
+          ],
+          "shape_keys": [
+            "gills_open_l",
+            "gills_open_r"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_gill_gutter_iso.png",
+            "docs/art_previews/creatures/enemy_gill_gutter_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Rest T-pose; preview shows the low run crouch. Gill flaps have Hue-lit insides (M_Hue) and bones gill_l/r_01..03 + shape keys gills_open_l/r so they open out of rhythm. Eyes wide-set, never blink."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_brine_spitter",
+      "variants": [
+        {
+          "enemy_id": "enemy_brine_spitter",
+          "name": "Brine Spitter",
+          "file": "Assets/Art/Creatures/enemy_brine_spitter/enemy_brine_spitter.fbx",
+          "variant": "base",
+          "spec_size_m": 1.7,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 1.698,
+            "length_m": 0.858,
+            "width_m": 1.798
+          },
+          "measured_preview_pose": {
+            "height_m": 1.694,
+            "length_m": 0.792,
+            "width_m": 1.071
+          },
+          "tris": {
+            "LOD0": 14120,
+            "LOD1": 7060
+          },
+          "lod_meshes": [
+            "enemy_brine_spitter_LOD0",
+            "enemy_brine_spitter_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 72,
+          "deform_bones": 61,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_Rubber",
+            "M_Cr_EyeDark",
+            "M_Hue",
+            "M_Cr_WoolNavy",
+            "M_Cr_SacCyan",
+            "M_Cr_ClothRotten",
+            "M_Cr_SkinDrowned"
+          ],
+          "shape_keys": [
+            "sac_empty",
+            "jawOpen"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_brine_spitter_iso.png",
+            "docs/art_previews/creatures/enemy_brine_spitter_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Sac material M_Cr_SacCyan should be translucent (transmission) with faint cyan emission; swimmers inside are separate shells (3 in M_Hue). Extra bones sac_01/02 for wobble; shape keys sac_empty (spit) and jawOpen (cheek split). Spit socket: Jaw bone."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_wall_rats",
+      "variants": [
+        {
+          "enemy_id": "enemy_wall_rats",
+          "name": "Wall-Rats",
+          "file": "Assets/Art/Creatures/enemy_wall_rats/enemy_wall_rats.fbx",
+          "variant": "base",
+          "spec_size_m": 0.3,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 0.114,
+            "length_m": 0.679,
+            "width_m": 0.097
+          },
+          "measured_preview_pose": {
+            "height_m": 0.114,
+            "length_m": 0.669,
+            "width_m": 0.101
+          },
+          "tris": {
+            "LOD0": 560,
+            "LOD1": 280
+          },
+          "lod_meshes": [
+            "enemy_wall_rats_LOD0",
+            "enemy_wall_rats_LOD1"
+          ],
+          "rig": "custom_quadruped",
+          "bones": 27,
+          "deform_bones": 26,
+          "sockets": [
+            "root"
+          ],
+          "materials": [
+            "M_Cr_FurRat",
+            "M_Cr_EyeDark",
+            "M_Cr_SkinPallid"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_wall_rats_iso.png",
+            "docs/art_previews/creatures/enemy_wall_rats_side.png",
+            "docs/art_previews/creatures/enemy_wall_rats_iso_close.png",
+            "docs/art_previews/creatures/enemy_wall_rats_crack_spawner_iso.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Single swarm unit; GPU-instanced with a vertex animation texture (VAT) baked from this rig (root, pelvis, spine_01..02, neck_01, head, jaw, tail_01..12, leg_{fl,fr,bl,br}_01..02). Front paws are tiny human hands (pallid skin). Eyes M_Cr_EyeDark (no reflections). Rat-king knots / synchronized waves are VAT + instancing, not separate meshes.",
+          "props": [
+            {
+              "file": "Assets/Art/Creatures/enemy_wall_rats/enemy_wall_rats_crack_spawner.fbx",
+              "tris": 892,
+              "rig": "none (static prop)",
+              "sockets": [
+                "spawn_point (empty, rats emerge along -Y)"
+              ],
+              "materials": [
+                "M_Cr_EyeDark",
+                "M_Cr_BonePlaster",
+                "M_Cr_Wood",
+                "M_Cr_Hair"
+              ],
+              "notes": "Mount flush on a wall: local -Y = out of the wall, origin at floor level."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_lath_crawler",
+      "variants": [
+        {
+          "enemy_id": "enemy_lath_crawler",
+          "name": "Lath-Crawler",
+          "file": "Assets/Art/Creatures/enemy_lath_crawler/enemy_lath_crawler.fbx",
+          "variant": "base",
+          "spec_size_m": 2.4,
+          "spec_size_note": "2.4 m long, 0.6 m high when crawling; 1.9 m when it rears",
+          "measured_rest": {
+            "height_m": 0.619,
+            "length_m": 2.531,
+            "width_m": 1.8
+          },
+          "measured_preview_pose": {
+            "height_m": 0.632,
+            "length_m": 2.527,
+            "width_m": 1.853
+          },
+          "tris": {
+            "LOD0": 11288,
+            "LOD1": 5644
+          },
+          "lod_meshes": [
+            "enemy_lath_crawler_LOD0",
+            "enemy_lath_crawler_LOD1"
+          ],
+          "rig": "custom_multilimb",
+          "bones": 33,
+          "deform_bones": 32,
+          "sockets": [
+            "root"
+          ],
+          "materials": [
+            "M_Cr_BonePlaster",
+            "M_Cr_EyeDark",
+            "M_Cr_SkinPallid",
+            "M_Cr_Hair",
+            "M_Cr_Wood",
+            "M_Cr_Teeth"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_lath_crawler_iso.png",
+            "docs/art_previews/creatures/enemy_lath_crawler_side.png",
+            "docs/art_previews/creatures/enemy_lath_crawler_front.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Custom rig: root, spine_01..06 (rear->front), face + jaw on the underside, six limbs limb{A,B,C}_{l,r}_01..04 (each with an extra elbow). Rest pose = crawl (0.6 m). Side/front previews show the rear-up (~1.9 m) where the belly face looks at the player. Wall/ceiling crawl = rotate root. Undercroft variant: swap M_Cr_BonePlaster -> M_Cr_BoneGnawed (pinker)."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_congregation_gunman",
+      "variants": [
+        {
+          "enemy_id": "enemy_congregation_gunman",
+          "name": "Congregation Gunman",
+          "file": "Assets/Art/Creatures/enemy_congregation_gunman/enemy_congregation_gunman.fbx",
+          "variant": "base",
+          "spec_size_m": 1.8,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 1.809,
+            "length_m": 0.454,
+            "width_m": 2.242
+          },
+          "measured_preview_pose": {
+            "height_m": 1.813,
+            "length_m": 1.007,
+            "width_m": 1.018
+          },
+          "tris": {
+            "LOD0": 14180,
+            "LOD1": 7090
+          },
+          "lod_meshes": [
+            "enemy_congregation_gunman_LOD0",
+            "enemy_congregation_gunman_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 70,
+          "deform_bones": 59,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_OilskinBlack",
+            "M_Cr_IronDark",
+            "M_Cr_Wood",
+            "M_Cr_WoolBlack",
+            "M_Cr_Scales",
+            "M_Cr_EyeDark",
+            "M_Cr_Gold",
+            "M_Cr_LeatherBlack",
+            "M_Cr_SkinPallid",
+            "M_Cr_ClothStole",
+            "M_Cr_WoolCharcoal"
+          ],
+          "shape_keys": [
+            "mask_gills"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_congregation_gunman_iso.png",
+            "docs/art_previews/creatures/enemy_congregation_gunman_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Thompson is baked into the mesh rigid to RightHand (muzzle ~0.58 m along hand -Y; use prop_r for muzzle-flash VFX offset). Mask is Scales material; slits shape key mask_gills flutters when idle. Bottle bomb (z04+) is a separate prop owned by Props."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_hearer",
+      "variants": [
+        {
+          "enemy_id": "enemy_hearer",
+          "name": "Hearer of the Congregation",
+          "file": "Assets/Art/Creatures/enemy_hearer/enemy_hearer.fbx",
+          "variant": "base",
+          "spec_size_m": 1.7,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 1.701,
+            "length_m": 0.504,
+            "width_m": 1.727
+          },
+          "measured_preview_pose": {
+            "height_m": 1.689,
+            "length_m": 0.698,
+            "width_m": 1.016
+          },
+          "tris": {
+            "LOD0": 11672,
+            "LOD1": 5836
+          },
+          "lod_meshes": [
+            "enemy_hearer_LOD0",
+            "enemy_hearer_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 70,
+          "deform_bones": 59,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_WoolBrown",
+            "M_Cr_EyeDark",
+            "M_Cr_Hair",
+            "M_Hue",
+            "M_Cr_Leather",
+            "M_Cr_LeatherBlack",
+            "M_Cr_SkinDrownedPale",
+            "M_Cr_ClothStole",
+            "M_Cr_ClothSurplice"
+          ],
+          "shape_keys": [
+            "hum_strain"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_hearer_iso.png",
+            "docs/art_previews/creatures/enemy_hearer_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Mouth sewn shut (stitches, M_Cr_EyeDark); faint Hue glow behind the sternum = the voice. Hymnal rigid to LeftHand (prop_l). Kneeling clips (kneel_sing_loop) need no extra geometry. Female variant = Nell Greeley kit (same rig)."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_hue_scarecrow",
+      "variants": [
+        {
+          "enemy_id": "enemy_hue_scarecrow",
+          "name": "Hue-Touched Scarecrow",
+          "file": "Assets/Art/Creatures/enemy_hue_scarecrow/enemy_hue_scarecrow.fbx",
+          "variant": "base",
+          "spec_size_m": 2.3,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 2.329,
+            "length_m": 0.911,
+            "width_m": 2.436
+          },
+          "measured_preview_pose": {
+            "height_m": 2.329,
+            "length_m": 1.117,
+            "width_m": 1.484
+          },
+          "tris": {
+            "LOD0": 12540,
+            "LOD1": 6270
+          },
+          "lod_meshes": [
+            "enemy_hue_scarecrow_LOD0",
+            "enemy_hue_scarecrow_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 70,
+          "deform_bones": 59,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_Leather",
+            "M_Cr_Burlap",
+            "M_Cr_ClothCoatFarm",
+            "M_Cr_EyeDark",
+            "M_Hue",
+            "M_Cr_Teeth",
+            "M_Cr_Rope",
+            "M_Cr_Iron",
+            "M_Cr_Straw",
+            "M_Cr_AshCloth",
+            "M_Cr_Wood"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_hue_scarecrow_iso.png",
+            "docs/art_previews/creatures/enemy_hue_scarecrow_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Stilt-scaled humanoid (legs x1.22, arms x1.14) so the shared clips retarget. Crossbar and back pole rigid to UpperChest, sickle to RightHand. Face is painted on M_Cr_EyeDark marks over burlap: in Unity use a face-decal texture array and swap index while off-camera (ART: different expression each time). Glowing stuffing = M_Hue tufts; fingers have one extra joint and human fingernails."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_blighted_heifer",
+      "variants": [
+        {
+          "enemy_id": "enemy_blighted_heifer",
+          "name": "Blighted Heifer",
+          "file": "Assets/Art/Creatures/enemy_blighted_heifer/enemy_blighted_heifer.fbx",
+          "variant": "base",
+          "spec_size_m": 1.5,
+          "spec_size_note": "1.5 m at shoulder, 2.6 m long",
+          "measured_rest": {
+            "height_m": 1.485,
+            "length_m": 2.823,
+            "width_m": 0.629
+          },
+          "measured_preview_pose": {
+            "height_m": 1.489,
+            "length_m": 2.998,
+            "width_m": 0.629
+          },
+          "tris": {
+            "LOD0": 11988,
+            "LOD1": 5994
+          },
+          "lod_meshes": [
+            "enemy_blighted_heifer_LOD0",
+            "enemy_blighted_heifer_LOD1"
+          ],
+          "rig": "custom_quadruped",
+          "bones": 30,
+          "deform_bones": 29,
+          "sockets": [
+            "root"
+          ],
+          "materials": [
+            "M_Cr_Brass",
+            "M_Cr_Leather",
+            "M_Cr_EyeDark",
+            "M_Cr_HideAsh",
+            "M_Cr_Teeth",
+            "M_Hue"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_blighted_heifer_iso.png",
+            "docs/art_previews/creatures/enemy_blighted_heifer_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Custom quadruped rig: root, pelvis, spine_01..04, neck_01..02, head, jaw, tail_01..04, leg_{fl,fr,bl,br}_01..04. Hind hocks bend forward (wrong way) in the bind pose itself. Left-flank wound and throat glow = M_Hue; 2x14 human molars per jaw. Bell has no clapper (never rings). Charge/stun clips need no extra geometry."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_grey_husk",
+      "variants": [
+        {
+          "enemy_id": "enemy_grey_husk",
+          "name": "Grey Husk",
+          "file": "Assets/Art/Creatures/enemy_grey_husk/enemy_grey_husk.fbx",
+          "variant": "base",
+          "spec_size_m": 1.7,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 1.696,
+            "length_m": 1.334,
+            "width_m": 1.727
+          },
+          "measured_preview_pose": {
+            "height_m": 1.657,
+            "length_m": 1.387,
+            "width_m": 0.471
+          },
+          "tris": {
+            "LOD0": 10064,
+            "LOD1": 5032
+          },
+          "lod_meshes": [
+            "enemy_grey_husk_LOD0",
+            "enemy_grey_husk_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 70,
+          "deform_bones": 59,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_AshCloth",
+            "M_Cr_EyeDark",
+            "M_Hue",
+            "M_Cr_ClothOveralls",
+            "M_Cr_SkinAsh",
+            "M_Cr_Wood",
+            "M_Cr_Iron"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_grey_husk_iso.png",
+            "docs/art_previews/creatures/enemy_grey_husk_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Everything grey (SkinAsh + AshCloth); MaskMap B of SkinAsh = crack mask for faint Hue leaks. Eye holes M_Cr_EyeDark with a tiny M_Hue point deep inside. Crumbling/dust trail and Ash Burst on death are VFX. Farmhand (overalls, hoe)."
+        },
+        {
+          "enemy_id": "enemy_grey_husk",
+          "name": "Grey Husk",
+          "file": "Assets/Art/Creatures/enemy_grey_husk/enemy_grey_husk_wife.fbx",
+          "variant": "wife",
+          "spec_size_m": 1.7,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 1.615,
+            "length_m": 0.635,
+            "width_m": 1.6
+          },
+          "measured_preview_pose": {
+            "height_m": 1.578,
+            "length_m": 0.654,
+            "width_m": 0.458
+          },
+          "tris": {
+            "LOD0": 8592,
+            "LOD1": 4296
+          },
+          "lod_meshes": [
+            "enemy_grey_husk_wife_LOD0",
+            "enemy_grey_husk_wife_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 70,
+          "deform_bones": 59,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_ClothRotten",
+            "M_Cr_AshCloth",
+            "M_Cr_EyeDark",
+            "M_Hue",
+            "M_Cr_SkinAsh",
+            "M_Cr_Wood"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_grey_husk_wife_iso.png",
+            "docs/art_previews/creatures/enemy_grey_husk_wife_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Everything grey (SkinAsh + AshCloth); MaskMap B of SkinAsh = crack mask for faint Hue leaks. Eye holes M_Cr_EyeDark with a tiny M_Hue point deep inside. Crumbling/dust trail and Ash Burst on death are VFX. Farm-wife variant (print dress, apron)."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_hue_moth_swarm",
+      "variants": [
+        {
+          "enemy_id": "enemy_hue_moth_swarm",
+          "name": "Hue-Moth Swarm",
+          "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/enemy_hue_moth_swarm.fbx",
+          "variant": "base",
+          "spec_size_m": 2.5,
+          "spec_size_note": "cloud 2-3 m diameter",
+          "measured_rest": {
+            "height_m": 1.797,
+            "length_m": 2.374,
+            "width_m": 2.274
+          },
+          "measured_face_form": {
+            "height_m": 1.29,
+            "length_m": 0.308,
+            "width_m": 0.962
+          },
+          "tris": {
+            "LOD0": 6160,
+            "LOD1": 3080
+          },
+          "lod_meshes": [
+            "enemy_hue_moth_swarm_LOD0",
+            "enemy_hue_moth_swarm_LOD1"
+          ],
+          "rig": "custom_swarm",
+          "bones": 10,
+          "deform_bones": 9,
+          "sockets": [],
+          "materials": [
+            "M_Cr_MothWing",
+            "M_Hue"
+          ],
+          "shape_keys": [
+            "face_form"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_hue_moth_swarm_iso.png",
+            "docs/art_previews/creatures/enemy_hue_moth_swarm_side.png",
+            "docs/art_previews/creatures/enemy_hue_moth_swarm_face_form_front.png",
+            "docs/art_previews/creatures/enemy_hue_moth_swarm_face_form_iso.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Mostly VFX-driven: GPU particles use the unit moth; this cloud proxy (cluster bones cloud_01..08, rigid per moth) gives the hero read and the face_form blendshape (moths arrange into a stranger's face; eyes and mouth are empty holes). Split at 50% = two instances at half scale.",
+          "props": [
+            {
+              "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/enemy_hue_moth_swarm_unit.fbx",
+              "tris": 28,
+              "rig": "custom (body, wing_l, wing_r)",
+              "materials": [
+                "M_Cr_MothWing",
+                "M_Hue"
+              ],
+              "notes": "single moth, 6.5 cm wingspan"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_drowned_diver",
+      "variants": [
+        {
+          "enemy_id": "enemy_drowned_diver",
+          "name": "Drowned Diver",
+          "file": "Assets/Art/Creatures/enemy_drowned_diver/enemy_drowned_diver.fbx",
+          "variant": "base",
+          "spec_size_m": 2.1,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 1.985,
+            "length_m": 3.317,
+            "width_m": 2.089
+          },
+          "measured_preview_pose": {
+            "height_m": 1.98,
+            "length_m": 3.538,
+            "width_m": 0.959
+          },
+          "tris": {
+            "LOD0": 15054,
+            "LOD1": 7526
+          },
+          "lod_meshes": [
+            "enemy_drowned_diver_LOD0",
+            "enemy_drowned_diver_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 76,
+          "deform_bones": 65,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_Barnacle",
+            "M_Cr_Brass",
+            "M_Cr_SkinDrownedPale",
+            "M_Cr_Glass",
+            "M_Cr_Rubber",
+            "M_Hue",
+            "M_Cr_Iron",
+            "M_Cr_EyeDark",
+            "M_Cr_Canvas"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_drowned_diver_iso.png",
+            "docs/art_previews/creatures/enemy_drowned_diver_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Humanoid rig + non-mapped hose_01..06 chain from UpperChest (the hose enters the back of the neck, not the helmet; Hue bands on it pulse via M_Hue). Helmet+corselet rigid to Head (porthole glass M_Cr_Glass dark water; one pale eye pressed to the glass). Wrench rigid to RightHand. Faceplate light (alert_faceplate_light) socket: Head."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_named_nell_greeley",
+      "variants": [
+        {
+          "enemy_id": "enemy_named_nell_greeley",
+          "name": "Nell Greeley, Who Sings to the Cradle",
+          "file": "Assets/Art/Creatures/enemy_named_nell_greeley/enemy_named_nell_greeley.fbx",
+          "variant": "base",
+          "spec_size_m": 1.7,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 1.667,
+            "length_m": 0.496,
+            "width_m": 1.615
+          },
+          "measured_preview_pose": {
+            "height_m": 1.614,
+            "length_m": 0.887,
+            "width_m": 0.731
+          },
+          "tris": {
+            "LOD0": 11770,
+            "LOD1": 5884
+          },
+          "lod_meshes": [
+            "enemy_named_nell_greeley_LOD0",
+            "enemy_named_nell_greeley_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 70,
+          "deform_bones": 59,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_ClothDress",
+            "M_Cr_EyeDark",
+            "M_Cr_Hair",
+            "M_Hue",
+            "M_Cr_Rope",
+            "M_Cr_ClothRotten",
+            "M_Cr_LeatherBlack",
+            "M_Cr_SkinDrownedPale",
+            "M_Cr_ClothSmock"
+          ],
+          "shape_keys": [
+            "hum_strain"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_named_nell_greeley_iso.png",
+            "docs/art_previews/creatures/enemy_named_nell_greeley_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Female Hearer kit (sewn mouth, chest Hue) in a net-mender's smock + headscarf. The empty cradle is a separate prop FBX with bone cradle_rock so it keeps rocking after she stands (her wrongness).",
+          "props": [
+            {
+              "file": "Assets/Art/Creatures/enemy_named_nell_greeley/enemy_named_nell_greeley_cradle.fbx",
+              "tris": 396,
+              "rig": "custom (cradle_rock)",
+              "materials": [
+                "M_Cr_Wood"
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_unseen_usher",
+      "variants": [
+        {
+          "enemy_id": "enemy_unseen_usher",
+          "name": "The Pale Usher",
+          "file": "Assets/Art/Creatures/enemy_unseen_usher/enemy_unseen_usher.fbx",
+          "variant": "base",
+          "spec_size_m": 2.6,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 2.593,
+            "length_m": 0.471,
+            "width_m": 2.682
+          },
+          "measured_preview_pose": {
+            "height_m": 2.593,
+            "length_m": 0.975,
+            "width_m": 0.726
+          },
+          "tris": {
+            "LOD0": 11592,
+            "LOD1": 5796
+          },
+          "lod_meshes": [
+            "enemy_unseen_usher_LOD0",
+            "enemy_unseen_usher_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 70,
+          "deform_bones": 59,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_Carnation",
+            "M_Cr_WoolBlack",
+            "M_Cr_WoolCharcoal",
+            "M_Cr_LeatherBlack",
+            "M_Cr_Leather",
+            "M_Cr_ClothSurplice",
+            "M_Cr_SkinFaceless"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_unseen_usher_iso.png",
+            "docs/art_previews/creatures/enemy_unseen_usher_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Faceless head (no eyes/nose/mouth, SkinFaceless porcelain). Unseen: rendered by the sanity custom pass with screen-edge alpha (VFX). Scaled humanoid (2.6 m) so shared clips retarget; walk_glide removes vertical bob."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_unseen_angle_whelp",
+      "variants": [
+        {
+          "enemy_id": "enemy_unseen_angle_whelp",
+          "name": "Angle-Whelp",
+          "file": "Assets/Art/Creatures/enemy_unseen_angle_whelp/enemy_unseen_angle_whelp.fbx",
+          "variant": "base",
+          "spec_size_m": 1.2,
+          "spec_size_note": "1.2 m at the shoulder, 2.2 m long",
+          "measured_rest": {
+            "height_m": 1.477,
+            "length_m": 2.063,
+            "width_m": 0.288
+          },
+          "measured_preview_pose": {
+            "height_m": 1.52,
+            "length_m": 2.013,
+            "width_m": 0.38
+          },
+          "tris": {
+            "LOD0": 596,
+            "LOD1": 356
+          },
+          "lod_meshes": [
+            "enemy_unseen_angle_whelp_LOD0",
+            "enemy_unseen_angle_whelp_LOD1"
+          ],
+          "rig": "custom_quadruped",
+          "bones": 28,
+          "deform_bones": 27,
+          "sockets": [
+            "root"
+          ],
+          "materials": [
+            "M_Cr_PaperMatte",
+            "M_Cr_EyeDark"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_unseen_angle_whelp_iso.png",
+            "docs/art_previews/creatures/enemy_unseen_angle_whelp_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Hard-edged flat-shaded prisms only (no curves anywhere). Material M_Cr_PaperMatte: smoothness 0, double-sided. Upward 'drips' are geometry shards rigid to spine/head (VFX may add rising particles). Low tri count is deliberate (folded planes); weights are sharp (power 6) so parts move like hinged paper."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_unseen_colour_that_walks",
+      "variants": [
+        {
+          "enemy_id": "enemy_unseen_colour_that_walks",
+          "name": "The Colour That Walks",
+          "file": "Assets/Art/Creatures/enemy_unseen_colour_that_walks/enemy_unseen_colour_that_walks.fbx",
+          "variant": "base",
+          "spec_size_m": 3.0,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 3.123,
+            "length_m": 1.313,
+            "width_m": 2.232
+          },
+          "measured_preview_pose": {
+            "height_m": 3.123,
+            "length_m": 1.313,
+            "width_m": 2.113
+          },
+          "tris": {
+            "LOD0": 8500,
+            "LOD1": 4250
+          },
+          "lod_meshes": [
+            "enemy_unseen_colour_that_walks_LOD0",
+            "enemy_unseen_colour_that_walks_LOD1"
+          ],
+          "rig": "custom",
+          "bones": 25,
+          "deform_bones": 24,
+          "sockets": [
+            "root"
+          ],
+          "materials": [
+            "M_Hue",
+            "M_Cr_HueVeil"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_unseen_colour_that_walks_iso.png",
+            "docs/art_previews/creatures/enemy_unseen_colour_that_walks_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Custom rig: root, column (veil), spine_01..04, head, arms arm{A,B,C}_{l,r}_01..03 (six arms). Veil M_Cr_HueVeil must render transparent/additive after fog; figure is M_Hue. The 'light falls on the wrong things' effect, greyed-grass decal and Reduce-flashing behaviour are VFX/lighting."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_elite_wreck_captain",
+      "variants": [
+        {
+          "enemy_id": "enemy_elite_wreck_captain",
+          "name": "The Wreck-Captain (Skipper Amos Teague)",
+          "file": "Assets/Art/Creatures/enemy_elite_wreck_captain/enemy_elite_wreck_captain.fbx",
+          "variant": "base",
+          "spec_size_m": null,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 2.481,
+            "length_m": 3.258,
+            "width_m": 2.726
+          },
+          "measured_preview_pose": {
+            "height_m": 2.919,
+            "length_m": 2.444,
+            "width_m": 1.675
+          },
+          "tris": {
+            "LOD0": 22884,
+            "LOD1": 11442
+          },
+          "lod_meshes": [
+            "enemy_elite_wreck_captain_LOD0",
+            "enemy_elite_wreck_captain_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 71,
+          "deform_bones": 60,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_Iron",
+            "M_Cr_Hair",
+            "M_Cr_Rubber",
+            "M_Cr_WoolNavy",
+            "M_Cr_IronDark",
+            "M_Cr_OilskinGreen",
+            "M_Cr_Cork",
+            "M_Cr_Wood",
+            "M_Cr_SkinDrownedPale",
+            "M_Cr_EyeDark",
+            "M_Hue",
+            "M_Cr_Seaweed",
+            "M_Cr_SkinDrowned",
+            "M_Cr_WoolBrown"
+          ],
+          "shape_keys": [
+            "foghorn_open"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_elite_wreck_captain_iso.png",
+            "docs/art_previews/creatures/enemy_elite_wreck_captain_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Elite on the shared humanoid rig at ~1.32x scale (+ non-mapped anchor_01 bone for the hanging kedge anchor; anchor_throw uses it). Crew faces sit inside the head volume and are revealed by the jaw: use shape key foghorn_open (and Jaw bone). Crate lid nailed to the back is rigid to the chest."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_mini_orchard_father",
+      "variants": [
+        {
+          "enemy_id": "enemy_mini_orchard_father",
+          "name": "Jonas Thessaly, the Orchard-Father",
+          "file": "Assets/Art/Creatures/enemy_mini_orchard_father/enemy_mini_orchard_father.fbx",
+          "variant": "base",
+          "spec_size_m": null,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 2.196,
+            "length_m": 2.238,
+            "width_m": 2.265
+          },
+          "measured_preview_pose": {
+            "height_m": 2.189,
+            "length_m": 1.726,
+            "width_m": 1.266
+          },
+          "tris": {
+            "LOD0": 17144,
+            "LOD1": 8572
+          },
+          "lod_meshes": [
+            "enemy_mini_orchard_father_LOD0",
+            "enemy_mini_orchard_father_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 70,
+          "deform_bones": 59,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_Apple",
+            "M_Cr_Leather",
+            "M_Cr_Straw",
+            "M_Hue",
+            "M_Cr_ClothOveralls",
+            "M_Cr_Ribbon",
+            "M_Cr_WoolBrown",
+            "M_Cr_SkinBloated",
+            "M_Cr_Iron",
+            "M_Cr_Wood",
+            "M_Cr_Bark"
+          ],
+          "shape_keys": [
+            "apples_bud"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_mini_orchard_father_iso.png",
+            "docs/art_previews/creatures/enemy_mini_orchard_father_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "P1: humanoid at ~1.2x. Hue: eyes, seams of light through the shirt, blossoms (P2). apples_bud shape key shrinks apples to buds (animate 1->0 = ripen in seconds). Bones-through-skin when facing the flake = shader (mask)."
+        },
+        {
+          "enemy_id": "enemy_mini_orchard_father",
+          "name": "Jonas Thessaly, the Orchard-Father",
+          "file": "Assets/Art/Creatures/enemy_mini_orchard_father/enemy_mini_orchard_father_p2.fbx",
+          "variant": "p2",
+          "spec_size_m": null,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 3.721,
+            "length_m": 2.662,
+            "width_m": 3.229
+          },
+          "measured_preview_pose": {
+            "height_m": 3.797,
+            "length_m": 2.708,
+            "width_m": 3.229
+          },
+          "tris": {
+            "LOD0": 23494,
+            "LOD1": 11746
+          },
+          "lod_meshes": [
+            "enemy_mini_orchard_father_p2_LOD0",
+            "enemy_mini_orchard_father_p2_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 90,
+          "deform_bones": 79,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_Apple",
+            "M_Cr_Bark",
+            "M_Cr_Straw",
+            "M_Hue",
+            "M_Cr_ClothOveralls",
+            "M_Cr_Ribbon",
+            "M_Cr_WoolBrown",
+            "M_Cr_SkinBloated",
+            "M_Cr_Iron",
+            "M_Cr_Wood"
+          ],
+          "shape_keys": [
+            "apples_bud"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_mini_orchard_father_p2_iso.png",
+            "docs/art_previews/creatures/enemy_mini_orchard_father_p2_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "P2 rooted form: same humanoid bones + branch{A..D}_{l,r}_01..03 (tree on his back) and root{A..H}_01 (into the ground, around the well). Swap at transition_climb_root. Hue: eyes, seams of light through the shirt, blossoms (P2). apples_bud shape key shrinks apples to buds (animate 1->0 = ripen in seconds). Bones-through-skin when facing the flake = shader (mask)."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_elite_lantern_deacon",
+      "variants": [
+        {
+          "enemy_id": "enemy_elite_lantern_deacon",
+          "name": "Deacon Absalom Hurd, the Lantern-Deacon",
+          "file": "Assets/Art/Creatures/enemy_elite_lantern_deacon/enemy_elite_lantern_deacon.fbx",
+          "variant": "base",
+          "spec_size_m": null,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 2.002,
+            "length_m": 0.624,
+            "width_m": 2.384
+          },
+          "measured_preview_pose": {
+            "height_m": 2.001,
+            "length_m": 0.871,
+            "width_m": 1.433
+          },
+          "tris": {
+            "LOD0": 17026,
+            "LOD1": 8512
+          },
+          "lod_meshes": [
+            "enemy_elite_lantern_deacon_LOD0",
+            "enemy_elite_lantern_deacon_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 72,
+          "deform_bones": 61,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_IronDark",
+            "M_Cr_ClothSurplice",
+            "M_Cr_ClothDalmatic",
+            "M_Cr_FaceVoid",
+            "M_Cr_Hair",
+            "M_Cr_Iron",
+            "M_Cr_Wood",
+            "M_Hue",
+            "M_Cr_Brass",
+            "M_Cr_LanternGlass",
+            "M_Cr_LeatherBlack",
+            "M_Cr_SkinPallid",
+            "M_Cr_WoolCharcoal",
+            "M_Cr_Gold"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_elite_lantern_deacon_iso.png",
+            "docs/art_previews/creatures/enemy_elite_lantern_deacon_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "Elite humanoid at ~1.13x scale + lantern_chain_01..02 bones (lantern swings; phase_lantern_break can hide the lantern mesh island). Hue flame in M_Hue: put the HDRP light (#7B3CFF) on the lantern bone with his face excluded (face slot M_Cr_FaceVoid = Unlit near-black, never lit)."
+        }
+      ]
+    },
+    {
+      "enemy_id": "enemy_boss_tide_bishop",
+      "variants": [
+        {
+          "enemy_id": "enemy_boss_tide_bishop",
+          "name": "Father Josiah Crane, the Tide-Bishop",
+          "file": "Assets/Art/Creatures/enemy_boss_tide_bishop/enemy_boss_tide_bishop.fbx",
+          "variant": "base",
+          "spec_size_m": null,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 1.868,
+            "length_m": 2.135,
+            "width_m": 1.848
+          },
+          "measured_preview_pose": {
+            "height_m": 2.467,
+            "length_m": 0.886,
+            "width_m": 0.844
+          },
+          "tris": {
+            "LOD0": 18672,
+            "LOD1": 11202
+          },
+          "lod_meshes": [
+            "enemy_boss_tide_bishop_LOD0",
+            "enemy_boss_tide_bishop_LOD1"
+          ],
+          "rig": "humanoid",
+          "bones": 72,
+          "deform_bones": 61,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_ClothVestment",
+            "M_Cr_CandleWax",
+            "M_Cr_Brass",
+            "M_Cr_SkinDrowned",
+            "M_Cr_ClothChasuble",
+            "M_Cr_Wood",
+            "M_Cr_Iron",
+            "M_Cr_EyeDark",
+            "M_Cr_Flame",
+            "M_Hue",
+            "M_Cr_Gold",
+            "M_Cr_LeatherBlack"
+          ],
+          "shape_keys": [
+            "jawOpen",
+            "jaw_unhinge"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_boss_tide_bishop_iso.png",
+            "docs/art_previews/creatures/enemy_boss_tide_bishop_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "P1 The Sermon. Shared humanoid rig (+ censer_chain_01..02, the chain grows from his wrist). Only the mouth moves: drive jawOpen; jaw_unhinge = transition_1. Wet/dry wrongness: invert the SG_Wetness mask on M_Cr_ClothVestment/ClothChasuble (dry hem in water, wet shoulders). Candles (Flame, 1850 K) are human light. Crozier rigid to RightHand, upright when the forearm points forward."
+        },
+        {
+          "enemy_id": "enemy_boss_tide_bishop",
+          "name": "Father Josiah Crane, the Tide-Bishop",
+          "file": "Assets/Art/Creatures/enemy_boss_tide_bishop/enemy_boss_tide_bishop_p2.fbx",
+          "variant": "p2",
+          "spec_size_m": null,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 3.003,
+            "length_m": 1.533,
+            "width_m": 3.767
+          },
+          "measured_preview_pose": {
+            "height_m": 2.976,
+            "length_m": 1.976,
+            "width_m": 3.245
+          },
+          "tris": {
+            "LOD0": 25116,
+            "LOD1": 15068
+          },
+          "lod_meshes": [
+            "enemy_boss_tide_bishop_p2_LOD0",
+            "enemy_boss_tide_bishop_p2_LOD1"
+          ],
+          "rig": "humanoid+generic",
+          "bones": 90,
+          "deform_bones": 79,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_ClothVestment",
+            "M_Cr_CandleWax",
+            "M_Cr_Brass",
+            "M_Cr_SkinDrowned",
+            "M_Cr_ClothChasuble",
+            "M_Hue",
+            "M_Cr_Flame",
+            "M_Cr_FleshWrong",
+            "M_Cr_Gold",
+            "M_Cr_LeatherBlack"
+          ],
+          "shape_keys": [
+            "mouth_wide"
+          ],
+          "previews": [
+            "docs/art_previews/creatures/enemy_boss_tide_bishop_p2_iso.png",
+            "docs/art_previews/creatures/enemy_boss_tide_bishop_p2_side.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "P2 The Mouth Opens (3.2 m incl. mitre). Same humanoid bone names (Avatar maps; scaled) + four tendril{A..D}_r_01..05 chains from RightLowerArm (no right hand). Vestment strips + FleshWrong membranes; Hue in throat/eyes. Voice/mouth desync is audio/animation."
+        },
+        {
+          "enemy_id": "enemy_boss_tide_bishop",
+          "name": "Father Josiah Crane, the Tide-Bishop",
+          "file": "Assets/Art/Creatures/enemy_boss_tide_bishop/enemy_boss_tide_bishop_p3.fbx",
+          "variant": "p3",
+          "spec_size_m": null,
+          "spec_size_note": "",
+          "measured_rest": {
+            "height_m": 4.104,
+            "length_m": 3.199,
+            "width_m": 3.199
+          },
+          "measured_preview_pose": {
+            "height_m": 4.104,
+            "length_m": 3.108,
+            "width_m": 3.199
+          },
+          "tris": {
+            "LOD0": 24204,
+            "LOD1": 14522
+          },
+          "lod_meshes": [
+            "enemy_boss_tide_bishop_p3_LOD0",
+            "enemy_boss_tide_bishop_p3_LOD1"
+          ],
+          "rig": "humanoid+generic",
+          "bones": 88,
+          "deform_bones": 77,
+          "sockets": [
+            "HeadTop_End",
+            "hip_socket_l",
+            "hip_socket_r",
+            "ik_foot_l",
+            "ik_foot_r",
+            "ik_hand_l",
+            "ik_hand_r",
+            "prop_l",
+            "prop_r",
+            "spine_socket_back"
+          ],
+          "materials": [
+            "M_Cr_ClothVestment",
+            "M_Cr_CandleWax",
+            "M_Cr_ClothChasuble",
+            "M_Hue",
+            "M_Cr_Flame",
+            "M_Cr_Chitin",
+            "M_Cr_Gold",
+            "M_Cr_SkinDrowned"
+          ],
+          "shape_keys": [],
+          "previews": [
+            "docs/art_previews/creatures/enemy_boss_tide_bishop_p3_iso.png",
+            "docs/art_previews/creatures/enemy_boss_tide_bishop_p3_side.png",
+            "docs/art_previews/creatures/enemy_boss_tide_bishop_p3_front.png"
+          ],
+          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+          "notes": "P3 Low Tide: upper body on the shared humanoid bones (legs buried in the mound, no leg mesh), glassroot{A..F}_01..03 chains rise behind him toward the fragment (~4 m). Roots = M_Cr_Chitin (iridescent 'Hue-glass') with M_Hue veins and shards. Starfall Gaze origin: Head/eyes. Reflection of a weeping man is a VFX/planar-reflection trick (no mesh)."
+        }
+      ]
+    }
+  ],
+  "materials": {
+    "Apple": {
+      "name": "M_Cr_Apple",
+      "tint": "#7A2A20",
+      "hdrp": "Lit; apples ripening on the Orchard-Father",
+      "smoothness": 0.65
+    },
+    "AshCloth": {
+      "name": "M_Cr_AshCloth",
+      "tint": "#A8A6A0",
+      "hdrp": "Fabric; Hue-drained grey clothing",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "Bark": {
+      "name": "M_Cr_Bark",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Bark_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Bark_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Bark_MaskMap.png"
+      },
+      "detail_mask": "lichen mask"
+    },
+    "Barnacle": {
+      "name": "M_Cr_Barnacle",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_BarnacleCrust_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_BarnacleCrust_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_BarnacleCrust_MaskMap.png"
+      },
+      "detail_mask": "barnacle cone mask"
+    },
+    "BonePlaster": {
+      "name": "M_Cr_BonePlaster",
+      "tint": "#C8C4BC",
+      "hdrp": "Lit",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_BonePlaster_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_BonePlaster_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_BonePlaster_MaskMap.png"
+      },
+      "detail_mask": "gnawed-flesh mask"
+    },
+    "Brass": {
+      "name": "M_Cr_Brass",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit metallic by mask",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Brass_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Brass_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Brass_MaskMap.png"
+      },
+      "detail_mask": "verdigris mask"
+    },
+    "Burlap": {
+      "name": "M_Cr_Burlap",
+      "tint": "#C8B898",
+      "hdrp": "Lit; scarecrow head sack",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Canvas_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Canvas_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Canvas_MaskMap.png"
+      },
+      "detail_mask": "patch mask"
+    },
+    "CandleWax": {
+      "name": "M_Cr_CandleWax",
+      "tint": "#D8CDB4",
+      "hdrp": "Lit SSS wax; congregation candles in Crane's back",
+      "smoothness": 0.5
+    },
+    "Canvas": {
+      "name": "M_Cr_Canvas",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; diving suit canvas",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Canvas_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Canvas_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Canvas_MaskMap.png"
+      },
+      "detail_mask": "patch mask"
+    },
+    "Carnation": {
+      "name": "M_Cr_Carnation",
+      "tint": "#9A9894",
+      "hdrp": "Lit; grey carnation",
+      "smoothness": 0.2
+    },
+    "Chitin": {
+      "name": "M_Cr_Chitin",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit, Iridescence mask = MaskMap B, thickness 0.6-0.9",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Chitin_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Chitin_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Chitin_MaskMap.png"
+      },
+      "detail_mask": "plate mask (HDRP iridescence mask)"
+    },
+    "ClothChasuble": {
+      "name": "M_Cr_ClothChasuble",
+      "tint": "#7A8E7A",
+      "hdrp": "Fabric; Crane's chasuble, verdigris-green, wet/dry wrong",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "ClothCoatFarm": {
+      "name": "M_Cr_ClothCoatFarm",
+      "tint": "#8A7A62",
+      "hdrp": "Fabric; farm coat",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "ClothDalmatic": {
+      "name": "M_Cr_ClothDalmatic",
+      "tint": "#8A5A4A",
+      "hdrp": "Fabric; Deacon's dalmatic, faded red",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "ClothDress": {
+      "name": "M_Cr_ClothDress",
+      "tint": "#9A9098",
+      "hdrp": "Fabric Cotton; print dress, greyed",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "ClothOveralls": {
+      "name": "M_Cr_ClothOveralls",
+      "tint": "#8A94A0",
+      "hdrp": "Fabric Cotton; denim overalls",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Canvas_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Canvas_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Canvas_MaskMap.png"
+      },
+      "detail_mask": "patch mask"
+    },
+    "ClothRotten": {
+      "name": "M_Cr_ClothRotten",
+      "tint": "#B0A898",
+      "hdrp": "Fabric; generic rotten cloth (shawls, scarves, rags)",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "ClothSmock": {
+      "name": "M_Cr_ClothSmock",
+      "tint": "#A8A08A",
+      "hdrp": "Fabric Cotton; net-mender smock",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "ClothStole": {
+      "name": "M_Cr_ClothStole",
+      "tint": "#6E9070",
+      "hdrp": "Fabric; seaweed-green Congregation stole",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "ClothSurplice": {
+      "name": "M_Cr_ClothSurplice",
+      "tint": "#E0DCCF",
+      "hdrp": "Fabric Cotton; salt-stiff surplice",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "ClothVestment": {
+      "name": "M_Cr_ClothVestment",
+      "tint": "#C8C0A8",
+      "hdrp": "Fabric; Crane's rotted alb",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "Cork": {
+      "name": "M_Cr_Cork",
+      "tint": "#B89A70",
+      "hdrp": "Lit; cork life-vest blocks",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Canvas_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Canvas_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Canvas_MaskMap.png"
+      },
+      "detail_mask": "patch mask"
+    },
+    "EyeDark": {
+      "name": "M_Cr_EyeDark",
+      "tint": "#1E1A1C",
+      "hdrp": "Lit; wet black eyes / sockets",
+      "smoothness": 0.9
+    },
+    "FaceVoid": {
+      "name": "M_Cr_FaceVoid",
+      "tint": "#141414",
+      "hdrp": "Unlit near-black, receives no light (Deacon's face stays dark)",
+      "smoothness": 0.0
+    },
+    "Flame": {
+      "name": "M_Cr_Flame",
+      "tint": "#E8A14A",
+      "hdrp": "Unlit emissive lamp_amber 1850 K (human light)",
+      "smoothness": 0.0,
+      "emissive": {
+        "color": "#E8A14A",
+        "note": "low"
+      }
+    },
+    "FleshWrong": {
+      "name": "M_Cr_FleshWrong",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; roughness noise per ART 4.1",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_FleshWrong_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_FleshWrong_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_FleshWrong_MaskMap.png"
+      },
+      "detail_mask": "vein mask"
+    },
+    "FurRat": {
+      "name": "M_Cr_FurRat",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit (VAT-animated in Unity)",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_FurRat_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_FurRat_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_FurRat_MaskMap.png"
+      },
+      "detail_mask": "mange mask"
+    },
+    "Glass": {
+      "name": "M_Cr_Glass",
+      "tint": "#1A2426",
+      "hdrp": "Lit transparent; diver porthole (dark water)",
+      "smoothness": 0.95
+    },
+    "Gold": {
+      "name": "M_Cr_Gold",
+      "tint": "#FFE8A0",
+      "hdrp": "Lit metallic; watch chain",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Brass_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Brass_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Brass_MaskMap.png"
+      },
+      "detail_mask": "verdigris mask"
+    },
+    "Hair": {
+      "name": "M_Cr_Hair",
+      "tint": "#6A6460",
+      "hdrp": "Lit hair; wet",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_FurRat_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_FurRat_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_FurRat_MaskMap.png"
+      },
+      "detail_mask": "mange mask"
+    },
+    "HideAsh": {
+      "name": "M_Cr_HideAsh",
+      "tint": "#E4E0D8",
+      "hdrp": "Lit; heifer hide like dried paint",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_SkinAsh_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_SkinAsh_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_SkinAsh_MaskMap.png"
+      },
+      "detail_mask": "crack mask (Hue light leaks)"
+    },
+    "Hue": {
+      "name": "M_Hue",
+      "tint": "#C6FF3A",
+      "hdrp": "SG_Hue sub-graph (ART 1.2): OKLab cycle, ignores fog, local CA, 7-9 EV",
+      "smoothness": 0.6,
+      "emissive": {
+        "color": "#C6FF3A",
+        "note": "Hue EV100 7-9 per ART 1.2"
+      }
+    },
+    "HueVeil": {
+      "name": "M_Cr_HueVeil",
+      "tint": "#2EF7D0",
+      "hdrp": "SG_Hue variant: transparent additive veil, alpha ~0.25, ignores fog; lights the wrong things (VFX)",
+      "smoothness": 0.5,
+      "alpha": 0.25,
+      "surface": "transparent",
+      "emissive": {
+        "color": "#7B3CFF",
+        "note": "low"
+      }
+    },
+    "Iron": {
+      "name": "M_Cr_Iron",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit metallic by mask",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Iron_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Iron_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Iron_MaskMap.png"
+      },
+      "detail_mask": "rust mask"
+    },
+    "IronDark": {
+      "name": "M_Cr_IronDark",
+      "tint": "#8A8A8A",
+      "hdrp": "Lit; gun metal",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Iron_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Iron_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Iron_MaskMap.png"
+      },
+      "detail_mask": "rust mask"
+    },
+    "LanternGlass": {
+      "name": "M_Cr_LanternGlass",
+      "tint": "#C8D0C8",
+      "hdrp": "Lit transparent grimy glass (mat_glass_grimy)",
+      "smoothness": 0.9,
+      "alpha": 0.3,
+      "surface": "transparent"
+    },
+    "Leather": {
+      "name": "M_Cr_Leather",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; mat_leather_worn",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Leather_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Leather_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Leather_MaskMap.png"
+      },
+      "detail_mask": "scuff mask"
+    },
+    "LeatherBlack": {
+      "name": "M_Cr_LeatherBlack",
+      "tint": "#707070",
+      "hdrp": "Lit; black gloves/shoes",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Leather_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Leather_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Leather_MaskMap.png"
+      },
+      "detail_mask": "scuff mask"
+    },
+    "MothWing": {
+      "name": "M_Cr_MothWing",
+      "tint": "#9A968A",
+      "hdrp": "Lit, double-sided; dusty moth wings",
+      "smoothness": 0.1
+    },
+    "OilskinBlack": {
+      "name": "M_Cr_OilskinBlack",
+      "tint": "#505050",
+      "hdrp": "Lit; black oilskin (gunman)",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_MaskMap.png"
+      },
+      "detail_mask": "worn-ridge mask"
+    },
+    "OilskinGreen": {
+      "name": "M_Cr_OilskinGreen",
+      "tint": "#6E8C80",
+      "hdrp": "Lit; mat_oilskin sea_green",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_MaskMap.png"
+      },
+      "detail_mask": "worn-ridge mask"
+    },
+    "OilskinYellow": {
+      "name": "M_Cr_OilskinYellow",
+      "tint": "#D8A848",
+      "hdrp": "Lit; mat_oilskin classic yellow",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_MaskMap.png"
+      },
+      "detail_mask": "worn-ridge mask"
+    },
+    "PaperMatte": {
+      "name": "M_Cr_PaperMatte",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit, smoothness 0, double-sided; no thickness",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_PaperMatte_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_PaperMatte_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_PaperMatte_MaskMap.png"
+      },
+      "detail_mask": "unused"
+    },
+    "Ribbon": {
+      "name": "M_Cr_Ribbon",
+      "tint": "#C89AA0",
+      "hdrp": "Fabric; child's ribbon (Ada's quest tie-in)",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "Rope": {
+      "name": "M_Cr_Rope",
+      "tint": "#9A8A68",
+      "hdrp": "Lit",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Canvas_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Canvas_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Canvas_MaskMap.png"
+      },
+      "detail_mask": "patch mask"
+    },
+    "Rubber": {
+      "name": "M_Cr_Rubber",
+      "tint": "#3A3634",
+      "hdrp": "Lit; diving hose / boots rubber",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_MaskMap.png"
+      },
+      "detail_mask": "worn-ridge mask"
+    },
+    "RubberApron": {
+      "name": "M_Cr_RubberApron",
+      "tint": "#7A6A5A",
+      "hdrp": "Lit; cannery rubber",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Oilskin_MaskMap.png"
+      },
+      "detail_mask": "worn-ridge mask"
+    },
+    "SacCyan": {
+      "name": "M_Cr_SacCyan",
+      "tint": "#7EC8C0",
+      "hdrp": "Lit translucent (transmission), faint cyan emissive 6 EV; spitter throat sac",
+      "smoothness": 0.9,
+      "emissive": {
+        "color": "#2EF7D0",
+        "note": "low"
+      }
+    },
+    "Scales": {
+      "name": "M_Cr_Scales",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; fish-scale mask",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Scales_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Scales_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Scales_MaskMap.png"
+      },
+      "detail_mask": "scale body mask"
+    },
+    "Seaweed": {
+      "name": "M_Cr_Seaweed",
+      "tint": "#5A6E3A",
+      "hdrp": "Lit, alpha-clip candidate; kelp",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_ClothRotten_MaskMap.png"
+      },
+      "detail_mask": "hole mask (alpha-clip candidate)"
+    },
+    "SkinAsh": {
+      "name": "M_Cr_SkinAsh",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; detail mask B = cracks -> Hue leak",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_SkinAsh_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_SkinAsh_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_SkinAsh_MaskMap.png"
+      },
+      "detail_mask": "crack mask (Hue light leaks)"
+    },
+    "SkinBloated": {
+      "name": "M_Cr_SkinBloated",
+      "tint": "#F0E6DA",
+      "hdrp": "Lit, SSS; Orchard-Father, lit from within",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_MaskMap.png"
+      },
+      "detail_mask": "vein mask (drive M_Hue vein emission)"
+    },
+    "SkinDrowned": {
+      "name": "M_Cr_SkinDrowned",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit, SSS profile DrownedSkin",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_MaskMap.png"
+      },
+      "detail_mask": "vein mask (drive M_Hue vein emission)"
+    },
+    "SkinDrownedPale": {
+      "name": "M_Cr_SkinDrownedPale",
+      "tint": "#E8EEF0",
+      "hdrp": "Lit, SSS DrownedSkin; porcelain sheen",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_MaskMap.png"
+      },
+      "detail_mask": "vein mask (drive M_Hue vein emission)"
+    },
+    "SkinFaceless": {
+      "name": "M_Cr_SkinFaceless",
+      "tint": "#F4F0EC",
+      "hdrp": "Lit, smoothness x1.3 (porcelain); Usher",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_MaskMap.png"
+      },
+      "detail_mask": "vein mask (drive M_Hue vein emission)"
+    },
+    "SkinPallid": {
+      "name": "M_Cr_SkinPallid",
+      "tint": "#E6D8CC",
+      "hdrp": "Lit, SSS Skin; cold human skin",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_SkinDrowned_MaskMap.png"
+      },
+      "detail_mask": "vein mask (drive M_Hue vein emission)"
+    },
+    "Straw": {
+      "name": "M_Cr_Straw",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; detail mask B = Hue glow in stuffing",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Straw_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Straw_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Straw_MaskMap.png"
+      },
+      "detail_mask": "glow mask (Hue stuffing)"
+    },
+    "Teeth": {
+      "name": "M_Cr_Teeth",
+      "tint": "#C8BCA0",
+      "hdrp": "Lit; human molars",
+      "smoothness": 0.6
+    },
+    "Wood": {
+      "name": "M_Cr_Wood",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Wood_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Wood_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Wood_MaskMap.png"
+      },
+      "detail_mask": "rot mask"
+    },
+    "WoolBlack": {
+      "name": "M_Cr_WoolBlack",
+      "tint": "#484848",
+      "hdrp": "Fabric Wool; morning coat",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Wool_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Wool_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Wool_MaskMap.png"
+      },
+      "detail_mask": "wet patch mask"
+    },
+    "WoolBrown": {
+      "name": "M_Cr_WoolBrown",
+      "tint": "#8A7660",
+      "hdrp": "Fabric Wool; tweed/trousers",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Wool_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Wool_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Wool_MaskMap.png"
+      },
+      "detail_mask": "wet patch mask"
+    },
+    "WoolCharcoal": {
+      "name": "M_Cr_WoolCharcoal",
+      "tint": "#6A6660",
+      "hdrp": "Fabric Wool; suits",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Wool_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Wool_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Wool_MaskMap.png"
+      },
+      "detail_mask": "wet patch mask"
+    },
+    "WoolNavy": {
+      "name": "M_Cr_WoolNavy",
+      "tint": "#56627A",
+      "hdrp": "Fabric Wool; jersey",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Wool_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Wool_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Wool_MaskMap.png"
+      },
+      "detail_mask": "wet patch mask"
+    }
+  }
+}

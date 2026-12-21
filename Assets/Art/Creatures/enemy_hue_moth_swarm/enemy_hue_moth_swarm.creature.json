@@ -1,0 +1,62 @@
+{
+  "enemy_id": "enemy_hue_moth_swarm",
+  "variants": [
+    {
+      "enemy_id": "enemy_hue_moth_swarm",
+      "name": "Hue-Moth Swarm",
+      "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/enemy_hue_moth_swarm.fbx",
+      "variant": "base",
+      "spec_size_m": 2.5,
+      "spec_size_note": "cloud 2-3 m diameter",
+      "measured_rest": {
+        "height_m": 1.797,
+        "length_m": 2.374,
+        "width_m": 2.274
+      },
+      "measured_face_form": {
+        "height_m": 1.29,
+        "length_m": 0.308,
+        "width_m": 0.962
+      },
+      "tris": {
+        "LOD0": 6160,
+        "LOD1": 3080
+      },
+      "lod_meshes": [
+        "enemy_hue_moth_swarm_LOD0",
+        "enemy_hue_moth_swarm_LOD1"
+      ],
+      "rig": "custom_swarm",
+      "bones": 10,
+      "deform_bones": 9,
+      "sockets": [],
+      "materials": [
+        "M_Cr_MothWing",
+        "M_Hue"
+      ],
+      "shape_keys": [
+        "face_form"
+      ],
+      "previews": [
+        "docs/art_previews/creatures/enemy_hue_moth_swarm_iso.png",
+        "docs/art_previews/creatures/enemy_hue_moth_swarm_side.png",
+        "docs/art_previews/creatures/enemy_hue_moth_swarm_face_form_front.png",
+        "docs/art_previews/creatures/enemy_hue_moth_swarm_face_form_iso.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Mostly VFX-driven: GPU particles use the unit moth; this cloud proxy (cluster bones cloud_01..08, rigid per moth) gives the hero read and the face_form blendshape (moths arrange into a stranger's face; eyes and mouth are empty holes). Split at 50% = two instances at half scale.",
+      "props": [
+        {
+          "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/enemy_hue_moth_swarm_unit.fbx",
+          "tris": 28,
+          "rig": "custom (body, wing_l, wing_r)",
+          "materials": [
+            "M_Cr_MothWing",
+            "M_Hue"
+          ],
+          "notes": "single moth, 6.5 cm wingspan"
+        }
+      ]
+    }
+  ]
+}

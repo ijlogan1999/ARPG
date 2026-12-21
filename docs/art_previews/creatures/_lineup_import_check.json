@@ -1,0 +1,178 @@
+{
+  "enemy_tidebound_dockhand": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_tidebound_dockhand_LOD0",
+      "enemy_tidebound_dockhand_LOD1"
+    ],
+    "armature_bones": 76
+  },
+  "enemy_gill_gutter": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_gill_gutter_LOD0",
+      "enemy_gill_gutter_LOD1"
+    ],
+    "armature_bones": 76
+  },
+  "enemy_brine_spitter": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_brine_spitter_LOD0",
+      "enemy_brine_spitter_LOD1"
+    ],
+    "armature_bones": 72
+  },
+  "enemy_congregation_gunman": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_congregation_gunman_LOD0",
+      "enemy_congregation_gunman_LOD1"
+    ],
+    "armature_bones": 70
+  },
+  "enemy_hearer": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_hearer_LOD0",
+      "enemy_hearer_LOD1"
+    ],
+    "armature_bones": 70
+  },
+  "enemy_named_nell_greeley": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_named_nell_greeley_LOD0",
+      "enemy_named_nell_greeley_LOD1"
+    ],
+    "armature_bones": 70
+  },
+  "enemy_grey_husk": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_grey_husk_LOD0",
+      "enemy_grey_husk_LOD1"
+    ],
+    "armature_bones": 70
+  },
+  "enemy_hue_scarecrow": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_hue_scarecrow_LOD0",
+      "enemy_hue_scarecrow_LOD1"
+    ],
+    "armature_bones": 70
+  },
+  "enemy_drowned_diver": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_drowned_diver_LOD0",
+      "enemy_drowned_diver_LOD1"
+    ],
+    "armature_bones": 76
+  },
+  "enemy_wall_rats": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_wall_rats_LOD0",
+      "enemy_wall_rats_LOD1"
+    ],
+    "armature_bones": 27
+  },
+  "enemy_lath_crawler": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_lath_crawler_LOD0",
+      "enemy_lath_crawler_LOD1"
+    ],
+    "armature_bones": 33
+  },
+  "enemy_blighted_heifer": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_blighted_heifer_LOD0",
+      "enemy_blighted_heifer_LOD1"
+    ],
+    "armature_bones": 30
+  },
+  "enemy_hue_moth_swarm": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_hue_moth_swarm_LOD0",
+      "enemy_hue_moth_swarm_LOD1"
+    ],
+    "armature_bones": 10
+  },
+  "enemy_unseen_angle_whelp": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_unseen_angle_whelp_LOD0",
+      "enemy_unseen_angle_whelp_LOD1"
+    ],
+    "armature_bones": 28
+  },
+  "enemy_unseen_usher": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_unseen_usher_LOD0",
+      "enemy_unseen_usher_LOD1"
+    ],
+    "armature_bones": 70
+  },
+  "enemy_unseen_colour_that_walks": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_unseen_colour_that_walks_LOD0",
+      "enemy_unseen_colour_that_walks_LOD1"
+    ],
+    "armature_bones": 25
+  },
+  "enemy_elite_wreck_captain": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_elite_wreck_captain_LOD0",
+      "enemy_elite_wreck_captain_LOD1"
+    ],
+    "armature_bones": 71
+  },
+  "enemy_elite_lantern_deacon": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_elite_lantern_deacon_LOD0",
+      "enemy_elite_lantern_deacon_LOD1"
+    ],
+    "armature_bones": 72
+  },
+  "enemy_mini_orchard_father": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_mini_orchard_father_LOD0",
+      "enemy_mini_orchard_father_LOD1"
+    ],
+    "armature_bones": 70
+  },
+  "enemy_boss_tide_bishop": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_boss_tide_bishop_LOD0",
+      "enemy_boss_tide_bishop_LOD1"
+    ],
+    "armature_bones": 72
+  },
+  "enemy_boss_tide_bishop_p2": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_boss_tide_bishop_p2_LOD0",
+      "enemy_boss_tide_bishop_p2_LOD1"
+    ],
+    "armature_bones": 90
+  },
+  "enemy_boss_tide_bishop_p3": {
+    "imported_objects": 3,
+    "meshes": [
+      "enemy_boss_tide_bishop_p3_LOD0",
+      "enemy_boss_tide_bishop_p3_LOD1"
+    ],
+    "armature_bones": 88
+  }
+}

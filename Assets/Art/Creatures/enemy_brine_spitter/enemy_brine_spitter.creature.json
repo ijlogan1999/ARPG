@@ -1,0 +1,65 @@
+{
+  "enemy_id": "enemy_brine_spitter",
+  "variants": [
+    {
+      "enemy_id": "enemy_brine_spitter",
+      "name": "Brine Spitter",
+      "file": "Assets/Art/Creatures/enemy_brine_spitter/enemy_brine_spitter.fbx",
+      "variant": "base",
+      "spec_size_m": 1.7,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 1.698,
+        "length_m": 0.858,
+        "width_m": 1.798
+      },
+      "measured_preview_pose": {
+        "height_m": 1.694,
+        "length_m": 0.792,
+        "width_m": 1.071
+      },
+      "tris": {
+        "LOD0": 14120,
+        "LOD1": 7060
+      },
+      "lod_meshes": [
+        "enemy_brine_spitter_LOD0",
+        "enemy_brine_spitter_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 72,
+      "deform_bones": 61,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_Rubber",
+        "M_Cr_EyeDark",
+        "M_Hue",
+        "M_Cr_WoolNavy",
+        "M_Cr_SacCyan",
+        "M_Cr_ClothRotten",
+        "M_Cr_SkinDrowned"
+      ],
+      "shape_keys": [
+        "sac_empty",
+        "jawOpen"
+      ],
+      "previews": [
+        "docs/art_previews/creatures/enemy_brine_spitter_iso.png",
+        "docs/art_previews/creatures/enemy_brine_spitter_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Sac material M_Cr_SacCyan should be translucent (transmission) with faint cyan emission; swimmers inside are separate shells (3 in M_Hue). Extra bones sac_01/02 for wobble; shape keys sac_empty (spit) and jawOpen (cheek split). Spit socket: Jaw bone."
+    }
+  ]
+}

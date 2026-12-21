@@ -1,0 +1,53 @@
+{
+  "enemy_id": "enemy_lath_crawler",
+  "variants": [
+    {
+      "enemy_id": "enemy_lath_crawler",
+      "name": "Lath-Crawler",
+      "file": "Assets/Art/Creatures/enemy_lath_crawler/enemy_lath_crawler.fbx",
+      "variant": "base",
+      "spec_size_m": 2.4,
+      "spec_size_note": "2.4 m long, 0.6 m high when crawling; 1.9 m when it rears",
+      "measured_rest": {
+        "height_m": 0.619,
+        "length_m": 2.531,
+        "width_m": 1.8
+      },
+      "measured_preview_pose": {
+        "height_m": 0.632,
+        "length_m": 2.527,
+        "width_m": 1.853
+      },
+      "tris": {
+        "LOD0": 11288,
+        "LOD1": 5644
+      },
+      "lod_meshes": [
+        "enemy_lath_crawler_LOD0",
+        "enemy_lath_crawler_LOD1"
+      ],
+      "rig": "custom_multilimb",
+      "bones": 33,
+      "deform_bones": 32,
+      "sockets": [
+        "root"
+      ],
+      "materials": [
+        "M_Cr_BonePlaster",
+        "M_Cr_EyeDark",
+        "M_Cr_SkinPallid",
+        "M_Cr_Hair",
+        "M_Cr_Wood",
+        "M_Cr_Teeth"
+      ],
+      "shape_keys": [],
+      "previews": [
+        "docs/art_previews/creatures/enemy_lath_crawler_iso.png",
+        "docs/art_previews/creatures/enemy_lath_crawler_side.png",
+        "docs/art_previews/creatures/enemy_lath_crawler_front.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Custom rig: root, spine_01..06 (rear->front), face + jaw on the underside, six limbs limb{A,B,C}_{l,r}_01..04 (each with an extra elbow). Rest pose = crawl (0.6 m). Side/front previews show the rear-up (~1.9 m) where the belly face looks at the player. Wall/ceiling crawl = rotate root. Undercroft variant: swap M_Cr_BonePlaster -> M_Cr_BoneGnawed (pinker)."
+    }
+  ]
+}
