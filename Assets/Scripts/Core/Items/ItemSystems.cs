@@ -5,32 +5,42 @@ using DrownedStar.Core.Stats;
 
 namespace DrownedStar.Core.Items
 {
-    /// <summary>Everything an item roll depends on (MECHANICS / loot_tables.json rules).</summary>
+    /// <summary>Everything a loot roll depends on (loot_tables.json rules, ITEMS §9).</summary>
     public struct LootContext
     {
-        /// <summary>Monster or area level that sets the item level.</summary>
+        /// <summary>
+        /// Monster level, or area level for chests. Item level = this, +1 for unique/boss monsters and encounters
+        /// whose table <c>monster_rarity</c> is unique or boss (capped at 100).
+        /// </summary>
         public int AreaLevel;
-        /// <summary>Monster rarity of the killed enemy (chests: Normal).</summary>
+        /// <summary>Monster rarity of the killed enemy (informational; the table id decides the roll).</summary>
         public MonsterRarity MonsterRarity;
-        /// <summary>Player's item_rarity_pct plus sanity-state and Unseen bonuses.</summary>
+        /// <summary>
+        /// The player's own <c>item_rarity_pct</c> (gear, unique effects such as "Unseen you kill drop items with
+        /// 50% increased Rarity"). The dropper adds the table, Unseen and sanity-state (D29) bonuses itself.
+        /// </summary>
         public double ItemRarityPct;
-        /// <summary>Player's item_quantity_pct plus bonuses.</summary>
+        /// <summary>The player's own item quantity bonus in percent (none in the slice); table and Unseen bonuses are added by the dropper.</summary>
         public double ItemQuantityPct;
-        /// <summary>Killed enemy was Unseen.</summary>
+        /// <summary>Killed enemy was Unseen (+100% rarity, +50% quantity, magic floor, reagent ×2, Shard weight ×5; Rite/Glyph chance ×2).</summary>
         public bool IsUnseen;
-        /// <summary>Player class id for smart loot.</summary>
+        /// <summary>Player class id: smart loot and the Rite pool (D41). Null = no smart loot and no Rite drops.</summary>
         public string PlayerClassId;
+        /// <summary>The player's sanity state at the kill (D29 rarity bonus).</summary>
+        public SanityState SanityState;
+        /// <summary>First time this encounter is defeated (encounter unique pools, extra unique rolls, quest items).</summary>
+        public bool FirstKill;
+        /// <summary>Rite ids the player already owns (×4 smart-loot weight on the others). Null = none owned.</summary>
+        public ICollection<string> OwnedRiteIds;
     }
 
     /// <summary>
     /// Rolls items from loot tables, bases, affix pools and unique pools, and applies reagent crafting.
     /// </summary>
-    // TODO(swarm): Items Programmer — implement ItemGenerator (rarity weights + ilvl curve, base pick with
-    // smart loot, affix count/tier weights, prefix/suffix limits, one affix per group, rare names, uniques,
-    // reagents rules, tonics) with deterministic tests seeded through IRandom.
+    /// <remarks>Implemented by <see cref="ItemGenerator"/>; full loot results (dollars too) come from <c>Loot.LootDropper</c>.</remarks>
     public interface IItemGenerator
     {
-        /// <summary>Rolls every drop for one loot table pull.</summary>
+        /// <summary>Rolls every item drop of one loot table (dollars are only in <c>LootDropper.Roll</c>'s result).</summary>
         List<ItemInstance> RollLoot(string lootTableId, in LootContext context, IRandom rng);
 
         /// <summary>Creates an item of a base at a rarity (vendor stock, quest rewards, starting gear).</summary>
@@ -41,8 +51,7 @@ namespace DrownedStar.Core.Items
     }
 
     /// <summary>A grid container: the 12 × 5 inventory or a 12 × 12 stash tab.</summary>
-    // TODO(swarm): Items Programmer — implement grid Inventory/Stash (shape fitting, auto-place, swap, stacking reagents)
-    // and Equipment (slot rules, two-handers, attribute/level requirements, add/remove item modifiers on the StatCollection).
+    /// <remarks>Implemented by <see cref="InventoryGrid"/>; equipment is <see cref="Equipment"/>.</remarks>
     public interface IInventoryGrid
     {
         /// <summary>Width in cells.</summary>
