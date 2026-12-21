@@ -38,7 +38,7 @@ from collections import OrderedDict, defaultdict
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO_DESIGN = os.path.dirname(HERE)                    # design/
-DEFAULT_IN = os.path.join(REPO_DESIGN, "dialogue")
+DEFAULT_IN = os.path.join(os.path.dirname(REPO_DESIGN), "Assets", "Data", "dialogue")
 DEFAULT_OUT = os.path.join(HERE, "vo_recording_list.csv")
 
 BASE_COLS = ["line_id", "scene_id", "order", "speaker", "vo_path", "text", "emotion",
