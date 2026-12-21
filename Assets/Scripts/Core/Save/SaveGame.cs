@@ -170,6 +170,21 @@ namespace DrownedStar.Core.Save
 
         /// <summary>Unlocked features (e.g. <c>stash</c>).</summary>
         [JsonProperty("unlocked")] public List<string> UnlockedFeatures { get; set; } = new List<string>();
+
+        /// <summary>Safe havens relit by the player.</summary>
+        [JsonProperty("havens_lit")] public List<string> HavensLit { get; set; } = new List<string>();
+
+        /// <summary>Unseen spawn points cleared.</summary>
+        [JsonProperty("unseen_cleared")] public List<string> UnseenPointsCleared { get; set; } = new List<string>();
+
+        /// <summary>Submaps and quest markers reached.</summary>
+        [JsonProperty("locations_reached")] public List<string> LocationsReached { get; set; } = new List<string>();
+
+        /// <summary>Quest-system fact ledger (<c>reach:</c>, <c>pickup:</c>, <c>lore:</c>, <c>haven:</c>, <c>talk:</c>, <c>points:</c> entries) so objectives done before a quest starts still count.</summary>
+        [JsonProperty("quest_facts")] public List<string> QuestFacts { get; set; } = new List<string>();
+
+        /// <summary>Kills of enemies that quest objectives count, by enemy id.</summary>
+        [JsonProperty("kill_counts")] public Dictionary<string, int> KillCounts { get; set; } = new Dictionary<string, int>();
     }
 
     /// <summary>The shared stash.</summary>
