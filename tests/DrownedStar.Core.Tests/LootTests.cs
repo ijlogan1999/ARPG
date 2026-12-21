@@ -119,8 +119,9 @@ namespace DrownedStar.Core.Tests
             Assert.InRange(T("dollars"), 2100, 2900);
             Assert.InRange(T("reagents"), 50, 80);
             Assert.InRange(T("tonics"), 14, 24);
-            Assert.InRange(T("rites"), 6, 18);
-            Assert.InRange(T("glyphs"), 6, 18);
+            // Rite/Glyph drop chances were halved (D128): ~7 Rites and ~8 Glyphs per run against a 9-Rite class pool.
+            Assert.InRange(T("rites"), 4, 10);
+            Assert.InRange(T("glyphs"), 5, 11);
         }
 
         [Fact]
@@ -203,10 +204,10 @@ namespace DrownedStar.Core.Tests
             var rng = new Pcg32(1);
             for (int i = 0; i < 1000; i++)
             {
-                long d = LootDropper.RollDollars(10, 4, rng);
+                long d = LootDropper.RollDollars(TestData.Db.LootTablesData.Rules.Gold, 10, 4, rng);
                 Assert.InRange(d, (long)Math.Round(9 * 4 * 0.6), (long)Math.Round(9 * 4 * 1.4));
             }
-            Assert.Equal(1, LootDropper.RollDollars(1, 0.01, rng));
+            Assert.Equal(1, LootDropper.RollDollars(TestData.Db.LootTablesData.Rules.Gold, 1, 0.01, rng));
             int shards = 0;
             for (int i = 0; i < 1000; i++) shards += Dropper.Roll("chest_hue_cache", Ctx(10, s: SanityState.Fractured), rng).Items.Count(it => it.DefinitionId == "reag_hue_shard");
             Assert.InRange(shards / 1000.0, 0.45, 0.6);

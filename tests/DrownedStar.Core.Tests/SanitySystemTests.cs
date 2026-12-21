@@ -77,6 +77,20 @@ namespace DrownedStar.Core.Tests
         }
 
         [Fact]
+        public void HorrorRatingRangeIsZeroToSixAndDataStaysInside()
+        {
+            double max = TestData.Db.Constants.Sanity.Drains.HorrorSight.RatingMax;
+            Assert.Equal(6, max, 9);
+            foreach (EnemyDef e in TestData.Db.Enemies) Assert.InRange(e.HorrorRating, 0, max);
+            var (_, s, _) = Make();
+            Assert.Equal(6, s.OnHorrorSighted("elite", 6, MonsterRarity.Normal), 9);   // the top of the range lands in full
+            s.Tick(5.0);
+            Assert.Equal(6, s.OnHorrorSighted("over", 9, MonsterRarity.Normal), 9);    // above the range clamps to 6
+            s.Tick(5.0);
+            Assert.Equal(0, s.OnHorrorSighted("neg", -2, MonsterRarity.Normal), 9);   // below clamps to 0
+        }
+
+        [Fact]
         public void ForbiddenTextOncePerPickup()
         {
             var (p, s, _) = Make(resistance: 20);

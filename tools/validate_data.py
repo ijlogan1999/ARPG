@@ -26,6 +26,7 @@ class Ctx:
     def __init__(self):
         self.errors = []
         self.warnings = []
+        self.infos = []
         self.ids = defaultdict(dict)      # id type -> id -> location
         self.refs = []                    # (types, value, location)
 
@@ -34,6 +35,9 @@ class Ctx:
 
     def warn(self, loc, msg):
         self.warnings.append("%s: %s" % (loc, msg))
+
+    def info(self, loc, msg):
+        self.infos.append("%s: %s" % (loc, msg))
 
 
 # --------------------------------------------------------------------------- schema validation
@@ -282,6 +286,10 @@ def check_affixes(D, ctx):
                     ctx.err(loc, "tiers %d/%d roll different stats" % (t1["tier"], t2["tier"]))
                 elif abs(s2["max"]) > abs(s1["max"]) or abs(s2["min"]) > abs(s1["min"]):
                     ctx.err(loc, "tier %d rolls higher than tier %d for %s" % (t2["tier"], t1["tier"], s1["stat"]))
+        if a.get("same_roll"):
+            for t in tiers:
+                if len({(s["min"], s["max"], s["kind"]) for s in t["stats"]}) > 1:
+                    ctx.err(loc, "same_roll tier %d has stats with different ranges/kinds" % t["tier"])
         if not any(t["ilvl"] <= 1 for t in tiers) and min(t["ilvl"] for t in tiers) > 15:
             ctx.warn(loc, "no tier can roll in the level 1-15 slice")
     rules = D["affixes.json"]["rules"]
@@ -444,10 +452,18 @@ def check_zones(D, ctx):
     enemies = by_id(D["enemies.json"]["enemies"])
     zones = by_id(D["zones.json"]["zones"])
     ail = D["constants.json"]["ailments"]["types"]
+    horror_max = D["constants.json"]["sanity"]["drains"]["horror_sight"]["rating_max"]
     for e in enemies.values():
+        if e["horror_rating"] > horror_max:
+            ctx.err("enemies.json " + e["id"], "horror_rating %s above constants rating_max %s" % (e["horror_rating"], horror_max))
         for a in e["attacks"]:
             if a.get("ailment") and not ail[a["ailment"]]["enemies_can_inflict"]:
                 ctx.err("enemies.json " + e["id"], "attack %s inflicts %s, which enemies cannot inflict in Act I (D30)" % (a["id"], a["ailment"]))
+            if a.get("ailment") and ail[a["ailment"]]["model"] == "chance" and not a.get("ailment_chance_pct"):
+                ctx.err("enemies.json " + e["id"], "attack %s inflicts %s (flat-chance model) without ailment_chance_pct" % (a["id"], a["ailment"]))
+            tags = set(a["tags"])
+            if len(tags & {"attack", "spell"}) != 1 or not tags & {"melee", "projectile", "area"}:
+                ctx.err("enemies.json " + e["id"], "attack %s tags need exactly one of attack/spell and at least one of melee/projectile/area" % a["id"])
     for e in enemies.values():
         for zid in e["zones"]:
             z = zones.get(zid)
@@ -487,9 +503,14 @@ def check_zones(D, ctx):
                 ctx.err("lore_pickups.json " + p["id"], "slot %s does not hold this pickup" % p["slot"])
         elif p["placement"] == "unplaced":
             ctx.warn("lore_pickups.json " + p["id"], "not placed in any zone yet")
+    spare = {l["id"] for z in zones.values() for l in z["lore"] if l.get("spare")}
     for sid, (zid, lid) in slots.items():
-        if lid is None:
+        if lid is None and sid in spare:
+            ctx.info("zones.json " + zid + " " + sid, "spare lore slot (intentionally empty)")
+        elif lid is None:
             ctx.warn("zones.json " + zid + " " + sid, "lore slot has no pickup")
+        elif sid in spare:
+            ctx.err("zones.json " + zid + " " + sid, "slot marked spare but holds %s" % lid)
 
 
 def check_quests_dialogue(D, ctx):
@@ -507,6 +528,23 @@ def check_quests_dialogue(D, ctx):
             p["total_at_slice_cap"] != D["constellation.json"]["points_available_in_slice"]:
         ctx.err("progression.json passive_points", "does not add up to constellation points_available_in_slice")
     obj_owner = {o["id"]: q["id"] for q in quests.values() for o in q["objectives"]}
+    target_types = {"kill": ("enemy",), "reach": ("zone", "submap", "quest_marker"), "pick_up": ("quest_item",), "talk": ("npc",),
+                    "flag": ("flag",), "read_lore": ("lore",), "light_haven": ("haven",), "turn_in": ("npc",)}
+    for q in quests.values():
+        for o in q["objectives"]:
+            loc = "quests.json " + o["id"]
+            for rule in (o, o.get("alternative")):
+                if not rule:
+                    continue
+                if not any(rule["target"] in ctx.ids.get(t, {}) for t in target_types[rule["type"]]):
+                    ctx.err(loc, "%s target %s is not a %s" % (rule["type"], rule["target"], " or ".join(target_types[rule["type"]])))
+                if rule.get("count", 1) != 1 and rule["type"] != "kill":
+                    ctx.err(loc, "count is only meaningful for kill objectives")
+    for z in D["zones.json"]["zones"]:
+        for e in z["exits"]:
+            u = e["unlock"]
+            if u is not None and ("flag" in u) == ("quest" in u or "state" in u) or u and ("quest" in u) != ("state" in u):
+                ctx.err("zones.json " + z["id"] + " exit to " + e["to"], "unlock needs exactly {flag} or {quest, state}")
     lines = {}
     for fn, data in D.items():
         if fn.startswith("dialogue/"):
@@ -607,6 +645,8 @@ def report(ctx, D, args, unused=()):
     print("ids per type: " + ", ".join("%s=%d" % kv for kv in counts.items()))
     if unused:
         print("stats not referenced by data (info): %d" % len(unused))
+    for i in ctx.infos:
+        print("info: " + i)
     if ctx.warnings and not args.quiet:
         print("\nWARNINGS (%d):" % len(ctx.warnings))
         for w in ctx.warnings:

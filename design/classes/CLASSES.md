@@ -14,7 +14,7 @@ Backstories follow the Lore agent's `design/lore/WORLD_BIBLE.md` §"Player class
 | Attribute growth | +3 to the primary attribute and +1 to each other attribute per level (+5 per level in total). |
 | Attribute effects | Owned by Core Mechanics (`mechanics.json` → `attributes.per_point`): **Str** gives +0.5 Life, +0.2% melee damage, and +0.5 poise per point. **Dex** gives +2 Evasion and +0.2% projectile damage per point. **Int** gives +0.5 Will, +0.2% spell damage, and +0.2% increased Ward per point. |
 | Equipping | Any class can equip any item whose attribute requirement it meets. Native weapons are the ones each class's Rites and animations are built around. |
-| Class action key | **F** (rebindable). It runs each class's signature action: Annotate, Reload, or Testify. |
+| Class action key | **T** (rebindable; D10, keybinds.json `class_action`). It runs each class's signature action: Annotate, Reload, or Testify. F is the 6th Rite slot. |
 | Passive points | 16 by level 15 (CANON). Each class starts on its own start node of The Constellation. |
 | Dodge | Space. A roll with i-frames. The Mechanics agent owns its numbers. Keystones can replace it (see `CONSTELLATION.md`). |
 
@@ -66,7 +66,7 @@ Notes the Star writes in your books. They come faster as your grip on reality lo
   `marginalia_max_stacks` adds to every threshold except Breakdown. If sanity rises and lowers the cap, extra stacks are removed at once.
 - **Each stack:** +5% spell damage and +2% cast speed. At 5 stacks that is +25% spell damage and +10% cast speed.
 - **Decay:** 1 stack is lost every 4.0 s without a spell cast.
-- **Annotate (F):** needs at least 3 stacks. It consumes all stacks, and your next spell cast within 5.0 s **Echoes**. The spell recasts automatically 0.35 s later, at the same target, for 40% damage plus 10% per stack consumed (3 stacks = 70%, 5 stacks = 90%, capped at 100%). The echo costs no Will. **You lose 2 Sanity per stack consumed.** Cooldown 1.0 s.
+- **Annotate (T):** needs at least 3 stacks. It consumes all stacks, and your next spell cast within 5.0 s **Echoes**. The spell recasts automatically 0.35 s later, at the same target, for 40% damage plus 10% per stack consumed (3 stacks = 70%, 5 stacks = 90%, capped at 100%). The echo costs no Will. **You lose 2 Sanity per stack consumed.** Cooldown 1.0 s.
 - **Why it works:** a Lucid Scholar is a competent caster. A Fractured or Mad Scholar is a glass cannon who decides every few seconds whether to trade more sanity for an Echo. Annotating while Unsettled can push you into Fractured, which raises your cap. That spiral is the class fantasy.
 - **UI:** up to 6 small ink-blot pips under the Will orb. The pips write themselves in Hue ink as stacks build. Annotate makes the spell's VFX show a faint second "ghost" pass.
 
@@ -120,7 +120,7 @@ Revolver (1H, can be dual-wielded), Trench Knife (1H melee fallback), Pump Shotg
 
 ### Signature mechanic: **Chambers and Inscribed Rounds**
 - **Chambers:** every firearm holds rounds. Revolver **6**, Shotgun **2**, Tommy Gun **30**. Each firearm Rite use consumes the rounds it lists (default 1). `chamber_count_flat` adds rounds; for the Tommy Gun it adds ×5.
-- **Reload:** Revolver 1.1 s, Shotgun 0.9 s, Tommy Gun 1.6 s. You move at −30% speed while reloading. Reload happens automatically when you attack while empty, or manually with **F** at any time. `reload_speed_pct` scales it. These rules apply to **every class** that uses a firearm.
+- **Reload:** Revolver 1.1 s, Shotgun 0.9 s, Tommy Gun 1.6 s. You move at −30% speed while reloading. Reload happens automatically when you attack while empty, or manually with **T** (class action) at any time. `reload_speed_pct` scales it. These rules apply to **every class** that uses a firearm.
 - **Dodge-reload (Gunfighter only):** each dodge roll instantly loads rounds: Revolver +2, Shotgun +1, Tommy Gun +8. The roll also cancels a reload in progress without losing the rounds already loaded. `reload_on_dodge_flat` adds rounds (×4 for the Tommy Gun).
 - **Inscribed Rounds (Gunfighter only):** the **last N rounds** of every cylinder or magazine are Inscribed (base N = 1; `inscribed_rounds_flat` raises it). An Inscribed round deals **+40% damage**, converts **50%** of its damage to the active Inscription's element, and applies the Inscription's effect. One Inscription is active at a time. You choose it from the character sheet; it is free to swap while out of combat.
 
@@ -186,7 +186,7 @@ Brass Knuckles (1H, can be dual-wielded), Cargo Hook (1H), Sledgehammer (2H), Re
 - **Decay:** after 4.0 s without hitting or being hit, Fervour falls by 8 per second.
 - **Passive power:** +2% melee damage per 10 Fervour (+20% at 100).
 - **Sanity Shield:** while you have at least 4 Fervour, **all Sanity loss is paid from Fervour first**, at 4 Fervour per 1 Sanity. `fervour_sanity_absorb_pct` raises how much each point absorbs (+25% means 3.2 Fervour per Sanity). Scripted story drains and the Breakdown reset bypass the shield.
-- **Testify (F):** needs at least 60 Fervour and consumes all of it. A 4 m radius slam deals 150% of main-hand damage, +1% per Fervour above 60 (190% at 100). Normal and magic enemies are stunned for 0.8 s; heavy enemies and bosses take 40 poise damage instead. You restore 1 Sanity per 10 Fervour consumed. Cast time 0.6 s, which can be interrupted only by a stagger. Cooldown 6.0 s.
+- **Testify (T):** needs at least 60 Fervour and consumes all of it. A 4 m radius slam deals 150% of main-hand damage, +1% per Fervour above 60 (190% at 100). Normal and magic enemies are stunned for 0.8 s; heavy enemies and bosses take 40 poise damage instead. You restore 1 Sanity per 10 Fervour consumed. Cast time 0.6 s, which can be interrupted only by a stagger. Cooldown 6.0 s.
 - **Why it works:** the Zealot wants to be in the thick of it. Fighting builds Fervour, and Fervour both protects sanity and hits harder. You choose between banking Fervour as a sanity shield and spending it on Testify to clear a pack and claw back a few points of Sanity. Combined with the base 25% reduced sanity loss, the Zealot is the most sanity-resistant class, as the brief requires.
 
 ### Silhouette and animation set

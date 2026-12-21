@@ -1134,7 +1134,9 @@
         {
           "to": "z03_hollow_fields",
           "label": "Ridge road north to Thessaly Farm",
-          "unlock": "quest_m02_complete",
+          "unlock": {
+            "flag": "quest_m02_complete"
+          },
           "submap": "z00_marrow_harbor",
           "cell": [
             22,
@@ -1148,7 +1150,9 @@
         {
           "to": "z02_saltworks",
           "label": "Wharf stair down to the Saltworks",
-          "unlock": "quest_m01_complete",
+          "unlock": {
+            "flag": "quest_m01_complete"
+          },
           "submap": "z00_marrow_harbor",
           "cell": [
             46,
@@ -1162,7 +1166,9 @@
         {
           "to": "z04_st_brine",
           "label": "Bluff road east to St. Brendan-by-the-Sea",
-          "unlock": "quest_m03_complete",
+          "unlock": {
+            "flag": "quest_m03_complete"
+          },
           "submap": "z00_marrow_harbor",
           "cell": [
             48,
@@ -1461,6 +1467,9 @@
       "havens": [
         {
           "id": "haven_harbourmaster_office",
+          "flags_on_lit": [
+            "flag_saltworks_haven_lit"
+          ],
           "submap": "z02_saltworks",
           "cell": [
             50,
@@ -1476,7 +1485,10 @@
         {
           "to": "z02b_lighthouse",
           "label": "Tidal causeway to Grey Rock Light",
-          "unlock": "quest_s01 active",
+          "unlock": {
+            "quest": "quest_s01_the_dark_lamp",
+            "state": "active"
+          },
           "submap": "z02_saltworks",
           "cell": [
             58,
@@ -2032,7 +2044,7 @@
             "#~~~~~~~~~~~~,,,,..P...#.C..+....P...,,,~~~#",
             "#~~~~~~~~~~,,,,,.......######......S.,,~~~~#",
             "#~~~~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~#",
-            "#~~~~~~,,,,,,,,P,,,,,,,,,,~~~~~~~~~~~~~~~~~#",
+            "#~~~~~~,,,,,L,,P,,,,,,,,,,~~~~~~~~~~~~~~~~~#",
             "#~~~~,,,,,W,,,,,,,,,,,~~~~~~~~~~~~~~~~~~~~~#",
             "#~~~,,,,<,,,,,,,,~~~~~~~~~~~~~~~~~~~~~~~~~~#",
             "############################################"
@@ -2199,6 +2211,19 @@
             142.0,
             30.0
           ]
+        },
+        {
+          "id": "lore_z02b_02",
+          "lore_id": "lore_rumrunner_manifest",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            12,
+            18
+          ],
+          "pos_m": [
+            50.0,
+            14.0
+          ]
         }
       ],
       "quest_markers": [
@@ -2335,6 +2360,9 @@
       "havens": [
         {
           "id": "haven_merrimack_camp",
+          "flags_on_lit": [
+            "flag_hollow_haven_lit"
+          ],
           "submap": "z03_hollow_fields",
           "cell": [
             20,
@@ -2789,6 +2817,7 @@
         {
           "id": "lore_z03_04",
           "lore_id": null,
+          "spare": true,
           "submap": "z03_hollow_fields",
           "cell": [
             62,
@@ -2944,6 +2973,9 @@
       "havens": [
         {
           "id": "haven_lady_chapel",
+          "flags_on_lit": [
+            "flag_church_haven_lit"
+          ],
           "submap": "z04_st_brine",
           "cell": [
             17,
@@ -3422,6 +3454,7 @@
         {
           "id": "lore_z04_03",
           "lore_id": null,
+          "spare": true,
           "submap": "z04_st_brine",
           "cell": [
             47,

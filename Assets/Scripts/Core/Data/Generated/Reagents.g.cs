@@ -106,5 +106,9 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>text</c>.</summary>
         [JsonProperty("text", Required = Required.Always)]
         public string Text { get; set; }
+
+        /// <summary>hue_reforge: affix count range [min, max] of the rerolled rare. Optional.</summary>
+        [JsonProperty("affix_count", Required = Required.DisallowNull)]
+        public Range2 AffixCount { get; set; }
     }
 }

@@ -364,6 +364,14 @@
                   "pattern": "^haven_[a-z0-9_]+$",
                   "description": "Unique haven id."
                 },
+                "flags_on_lit": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "x-ref": "flag"
+                  },
+                  "description": "World flags set when the player relights this haven (whatever the quest state)."
+                },
                 "submap": {
                   "type": "string",
                   "x-ref": "submap"
@@ -398,10 +406,32 @@
                 },
                 "unlock": {
                   "type": [
-                    "string",
+                    "object",
                     "null"
                   ],
-                  "description": "Unlock condition (quest state / flag text)."
+                  "properties": {
+                    "flag": {
+                      "type": "string",
+                      "x-ref": "flag",
+                      "description": "Open once this world flag is set."
+                    },
+                    "quest": {
+                      "type": "string",
+                      "x-ref": "quest",
+                      "description": "Open once this quest has reached state (a later state also counts)."
+                    },
+                    "state": {
+                      "type": "string",
+                      "enum": [
+                        "not_started",
+                        "active",
+                        "ready",
+                        "complete"
+                      ]
+                    }
+                  },
+                  "additionalProperties": false,
+                  "description": "Unlock condition: null = always open; {flag} or {quest, state} (exactly one form)."
                 },
                 "submap": {
                   "type": "string",
@@ -742,6 +772,10 @@
                     "null"
                   ],
                   "x-ref": "lore"
+                },
+                "spare": {
+                  "type": "boolean",
+                  "description": "Intentionally empty slot kept for future lore (validator reports it as info, not a warning)."
                 },
                 "submap": {
                   "type": "string",

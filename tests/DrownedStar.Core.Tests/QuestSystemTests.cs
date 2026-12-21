@@ -39,8 +39,10 @@ namespace DrownedStar.Core.Tests
             public void Zone(string id) => Bus.Publish(new OnZoneEntered(id, null, true));
         }
 
+        private static IReadOnlyDictionary<string, ObjectiveBinding> Bindings => ObjectiveBindings.FromDatabase(Db);
+
         [Fact]
-        public void EveryObjectiveIsBoundAndEveryTargetResolves()
+        public void EveryObjectiveHasAResolvableDataBinding()
         {
             var locations = new HashSet<string>();
             foreach (ZoneDef z in Db.Zones)
@@ -53,7 +55,7 @@ namespace DrownedStar.Core.Tests
             foreach (QuestDef q in Db.Quests)
                 foreach (QuestObjective o in q.Objectives)
                 {
-                    Assert.True(ObjectiveBindings.Act1.TryGetValue(o.Id, out ObjectiveBinding b), "unbound " + o.Id);
+                    Assert.True(Bindings.TryGetValue(o.Id, out ObjectiveBinding b), "unbound " + o.Id);
                     for (; b != null; b = b.Alternative)
                     {
                         foreach (string f in b.FlagsOnComplete) Assert.True(Db.QuestFlags.Contains(f), o.Id + " flag " + f);
@@ -75,15 +77,25 @@ namespace DrownedStar.Core.Tests
                         }
                     }
                 }
-            Assert.Equal(Db.Quests.Sum(q => q.Objectives.Count), ObjectiveBindings.Act1.Count);
-            foreach (var kv in ObjectiveBindings.Act1FactFlags) Assert.All(kv.Value, f => Assert.True(Db.QuestFlags.Contains(f), f));
+            Assert.Equal(Db.Quests.Sum(q => q.Objectives.Count), Bindings.Count);
+            var factFlags = ObjectiveBindings.FactFlagsFromDatabase(Db);
+            Assert.Equal(3, factFlags.Count);
+            foreach (var kv in factFlags) Assert.All(kv.Value, f => Assert.True(Db.QuestFlags.Contains(f), f));
+            Assert.Equal(new[] { "flag_saltworks_haven_lit" }, factFlags["haven:haven_harbourmaster_office"]);
+            ObjectiveBinding kill = Bindings["obj_m01_survive_train"];
+            Assert.Equal(ObjectiveKind.Kill, kill.Kind);
+            Assert.Equal(3, kill.Count);
+            ObjectiveBinding lamp = Bindings["obj_s01_decide_lamp"];
+            Assert.Equal(ObjectiveKind.Flag, lamp.Alternative.Kind);
+            Assert.Equal("flag_lamp_hue", lamp.Alternative.Targets[0]);
+            Assert.Throws<ArgumentException>(() => ObjectiveBindings.ParseKind("dance"));
         }
 
         [Fact]
         public void TalkObjectivesMatchTheDialogueThatCompletesThem()
         {
             // Every Talk objective is named by at least one line of its quest in the NPC's scene, so a conversation can finish it.
-            foreach (var kv in ObjectiveBindings.Act1.Where(kv => kv.Value.Kind == ObjectiveKind.Talk))
+            foreach (var kv in Bindings.Where(kv => kv.Value.Kind == ObjectiveKind.Talk))
             {
                 string quest = Db.GetObjective(kv.Key).quest.Id;
                 DialogueScene scene = Db.DialogueScenes.Get(kv.Value.Targets[0]);

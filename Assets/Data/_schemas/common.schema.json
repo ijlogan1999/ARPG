@@ -67,6 +67,39 @@
         "text": {
           "type": "string",
           "description": "Tooltip template; {0} = rolled value, {1} = second value of a min/max pair. Empty = merged into the previous line."
+        },
+        "tags_required": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "enum": [
+              "attack",
+              "spell",
+              "melee",
+              "projectile",
+              "area",
+              "minion",
+              "dot",
+              "heavy",
+              "channel",
+              "trap",
+              "totem",
+              "buff",
+              "curse",
+              "defensive",
+              "duration",
+              "insight",
+              "movement",
+              "physical",
+              "fire",
+              "cold",
+              "lightning",
+              "eldritch",
+              "firearm"
+            ]
+          },
+          "uniqueItems": true,
+          "description": "The modifier applies only to hits/queries carrying all these tags (StatModifier.TagsRequired), e.g. [\"firearm\"] for 'to Firearm Attacks'."
         }
       },
       "required": [

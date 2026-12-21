@@ -839,6 +839,10 @@ namespace DrownedStar.Core.Data
         [JsonProperty("base_by_enemy", Required = Required.Always)]
         public string BaseByEnemy { get; set; }
 
+        /// <summary>Highest enemies[].horror_rating allowed; Core clamps to it.</summary>
+        [JsonProperty("rating_max", Required = Required.Always)]
+        public double RatingMax { get; set; }
+
         /// <summary>JSON key <c>rarity_bonus</c>.</summary>
         [JsonProperty("rarity_bonus", Required = Required.Always)]
         public ConstantsSanityDrainsHorrorSightRarityBonus RarityBonus { get; set; }
@@ -986,6 +990,10 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>max_alive</c>.</summary>
         [JsonProperty("max_alive", Required = Required.Always)]
         public double MaxAlive { get; set; }
+
+        /// <summary>Chance (%) that a hallucination is magic instead of normal (MECHANICS 5.5).</summary>
+        [JsonProperty("magic_chance_pct", Required = Required.Always)]
+        public double MagicChancePct { get; set; }
 
         /// <summary>JSON key <c>life</c>.</summary>
         [JsonProperty("life", Required = Required.Always)]
@@ -1386,6 +1394,58 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>keybind_action</c>.</summary>
         [JsonProperty("keybind_action", Required = Required.Always)]
         public string KeybindAction { get; set; }
+
+        /// <summary>Wrong Angles keystone: dodge becomes an instant blink (CONSTELLATION node_sg_ks).</summary>
+        [JsonProperty("blink", Required = Required.Always)]
+        public ConstantsMovementDodgeBlink Blink { get; set; }
+
+        /// <summary>The Unbending Vow keystone: dodge becomes Brace (CONSTELLATION node_z_ks).</summary>
+        [JsonProperty("brace", Required = Required.Always)]
+        public ConstantsMovementDodgeBrace Brace { get; set; }
+    }
+
+    /// <summary>Model for <c>constants.json movement.dodge.blink</c>. Wrong Angles keystone: dodge becomes an instant blink (CONSTELLATION node_sg_ks).</summary>
+    public sealed partial class ConstantsMovementDodgeBlink
+    {
+        /// <summary>JSON key <c>keystone_flag</c>. References a <c>stat</c> id.</summary>
+        [JsonProperty("keystone_flag", Required = Required.Always)]
+        public string KeystoneFlag { get; set; }
+
+        /// <summary>JSON key <c>distance_m</c>.</summary>
+        [JsonProperty("distance_m", Required = Required.Always)]
+        public double DistanceM { get; set; }
+
+        /// <summary>JSON key <c>arrival_iframes_s</c>.</summary>
+        [JsonProperty("arrival_iframes_s", Required = Required.Always)]
+        public double ArrivalIframesS { get; set; }
+
+        /// <summary>JSON key <c>sanity_cost</c>.</summary>
+        [JsonProperty("sanity_cost", Required = Required.Always)]
+        public double SanityCost { get; set; }
+
+        /// <summary>JSON key <c>max_gap_m</c>.</summary>
+        [JsonProperty("max_gap_m", Required = Required.Always)]
+        public double MaxGapM { get; set; }
+    }
+
+    /// <summary>Model for <c>constants.json movement.dodge.brace</c>. The Unbending Vow keystone: dodge becomes Brace (CONSTELLATION node_z_ks).</summary>
+    public sealed partial class ConstantsMovementDodgeBrace
+    {
+        /// <summary>JSON key <c>keystone_flag</c>. References a <c>stat</c> id.</summary>
+        [JsonProperty("keystone_flag", Required = Required.Always)]
+        public string KeystoneFlag { get; set; }
+
+        /// <summary>JSON key <c>duration_s</c>.</summary>
+        [JsonProperty("duration_s", Required = Required.Always)]
+        public double DurationS { get; set; }
+
+        /// <summary>JSON key <c>damage_taken_more_pct</c>.</summary>
+        [JsonProperty("damage_taken_more_pct", Required = Required.Always)]
+        public double DamageTakenMorePct { get; set; }
+
+        /// <summary>JSON key <c>fervour_per_hit_taken</c>.</summary>
+        [JsonProperty("fervour_per_hit_taken", Required = Required.Always)]
+        public double FervourPerHitTaken { get; set; }
     }
 
     /// <summary>Model for <c>constants.json movement.skill_timeline</c>.</summary>
@@ -1834,6 +1894,14 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>ref_dps_formula</c>.</summary>
         [JsonProperty("ref_dps_formula", Required = Required.Always)]
         public string RefDpsFormula { get; set; }
+
+        /// <summary>ref_player_dps(1): 14.</summary>
+        [JsonProperty("ref_dps_base", Required = Required.Always)]
+        public double RefDpsBase { get; set; }
+
+        /// <summary>Per-level multiplier of ref_player_dps: dps(L) = base × growth^(L−1).</summary>
+        [JsonProperty("ref_dps_growth", Required = Required.Always)]
+        public double RefDpsGrowth { get; set; }
 
         /// <summary>JSON key <c>boss_uptime_assumed</c>.</summary>
         [JsonProperty("boss_uptime_assumed", Required = Required.Always)]

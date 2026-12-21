@@ -183,7 +183,7 @@ namespace DrownedStar.Core.Data
         [JsonProperty("poise_mult", Required = Required.Always)]
         public double PoiseMult { get; set; }
 
-        /// <summary>One-time sanity loss on first sight (Mechanics horror_sight base).</summary>
+        /// <summary>One-time sanity loss on first sight (Mechanics horror_sight base), 0-6: regulars 0-3, elites/bosses up to 6 (constants drains.horror_sight.rating_max).</summary>
         [JsonProperty("horror_rating", Required = Required.Always)]
         public double HorrorRating { get; set; }
 
@@ -374,6 +374,10 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>name</c>.</summary>
         [JsonProperty("name", Required = Required.Always)]
         public string Name { get; set; }
+
+        /// <summary>Hit tags (MECHANICS 2.1): exactly one of attack/spell, plus at least one of melee/projectile/area. Attack-tagged hits can be evaded; spells cannot. Monster.BuildAttackSpec uses them by default. Items are one of: <c>attack</c>, <c>spell</c>, <c>melee</c>, <c>projectile</c>, <c>area</c>.</summary>
+        [JsonProperty("tags", Required = Required.Always)]
+        public List<string> Tags { get; set; }
 
         /// <summary>JSON key <c>range_m</c>.</summary>
         [JsonProperty("range_m", Required = Required.Always)]

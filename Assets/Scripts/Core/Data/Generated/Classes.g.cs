@@ -338,6 +338,22 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>sanity_cost_per_shot</c>.</summary>
         [JsonProperty("sanity_cost_per_shot", Required = Required.Always)]
         public double SanityCostPerShot { get; set; }
+
+        /// <summary>Inscribed shots leave a light pool (Phosphor). Optional.</summary>
+        [JsonProperty("light_pool", Required = Required.DisallowNull)]
+        public ClassSignatureInscriptionLightPool LightPool { get; set; }
+    }
+
+    /// <summary>Model for <c>classes.json classes[].signature.inscriptions[].light_pool</c>. Inscribed shots leave a light pool (Phosphor).</summary>
+    public sealed partial class ClassSignatureInscriptionLightPool
+    {
+        /// <summary>JSON key <c>radius_m</c>.</summary>
+        [JsonProperty("radius_m", Required = Required.Always)]
+        public double RadiusM { get; set; }
+
+        /// <summary>JSON key <c>duration_s</c>.</summary>
+        [JsonProperty("duration_s", Required = Required.Always)]
+        public double DurationS { get; set; }
     }
 
     /// <summary>Model for <c>classes.json classes[].signature.gain</c>.</summary>

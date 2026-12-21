@@ -67,3 +67,20 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D114 Enemy physical resistance maps to physical_damage_reduction_pct. Enemy armour and ailment-threshold multipliers default to 1 until the data gains those fields.
 - D115 Player base Life comes from classes.json (per class), not constants.player_base.
 - D116 Windows build output goes to Builds/Windows/ (not Build/, which collides with build/ on Windows).
+
+## Integration fixes
+- D120 Enemy `horror_rating` range is 0–6 (regulars 0–3, elites/mini-bosses/bosses up to 6); cap in `constants.sanity.drains.horror_sight.rating_max`, schema max 6, SanitySystem clamps to it.
+- D121 Every enemy attack has data `tags` (exactly one of attack/spell + melee/projectile/area); `Monster.BuildAttackSpec` and `CombatSimulator` use them unless overridden, so spells and ground effects are not evadable.
+- D122 Flat-chance ailments (bleed) must carry `ailment_chance_pct` (validator); the five untagged elite/boss bleed attacks use 25 %. Threshold ailments (burn/dread) and chill keep their chance from damage.
+- D123 Tuning numbers moved out of code: hallucination magic chance and ref_player_dps (constants), Wrong Angles/Brace numbers (`constants.movement.dodge.blink/.brace`), pricing/identify/reagent stock (vendors.json), gold formula (loot_tables `rules.gold`), Rite drop slack/unowned weight (rites `acquisition`), Hue reforge 4–6 (`outcomes[].affix_count`), Phosphor light pool (`inscriptions[].light_pool`).
+- D124 New stat `rite_level_add` (character scope); `RitePanel.RiteLevel` reads it from the owner's stats (bound by SkillRuntime), replacing the `GearRiteLevelBonus` property.
+- D125 Quest objectives are data-driven (`type`, `target`, `count`, optional `zone`, `flags_on_complete`, `alternative`); haven fact flags come from `havens[].flags_on_lit`; the hard-coded `ObjectiveBindings.Act1` table is gone. Exit `unlock` is structured `{flag}` or `{quest, state}`.
+- D126 Class action key is T everywhere (CLASSES.md, SKILLS.md), confirming D10; classes.json already binds `class_action`.
+- D127 Lore slots may be marked `spare` (intentionally empty): validator reports them as info. `lore_rumrunner_manifest` is placed in new slot `lore_z02b_02` (causeway wreck).
+- D128 Base Rite and Glyph drop chances halved (act boss stays 100 %): Act I sim now averages ~6.8 Rites and ~8.0 Glyphs per run (was ~12 each) against a 9-Rite class pool.
+- D129 New skill tag `firearm` on hits of Rites with `requires_weapon: firearm`; `rolled_mod.tags_required` lets item mods apply only to tagged hits; bandolier "to Firearm Attacks" implicits use it.
+- D130 Boss-death dialogue is a sequence: the class line plays, then `line_crane_030` (end) always sets `flag_crane_dead` / `flag_fragment_silenced`.
+- D131 Nell Greeley (unique_named) has a fixed monster_level 5 (z02 range 3–6).
+- D132 MECHANICS 5.6 updated to D27 (Unseen fade 5 s out of combat, never mid-fight); MECHANICS 8 defers Tonic numbers to tonics.json.
+- D133 `affix_all_attributes` grants str, dex and int (same roll); validator checks same_roll tiers share one range.
+- D134 Ownership: Constellation allocation, Quests, Dialogue and World belong to the Progression Programmer (docs/ARCHITECTURE.md).

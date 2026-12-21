@@ -281,42 +281,27 @@ namespace DrownedStar.Core.World
         // ------------------------------------------------------------------ unlock conditions
 
         /// <summary>
-        /// Parses a zones.json exit <c>unlock</c>: null = always open; a flag id (e.g. <c>quest_m01_complete</c>) = flag set;
-        /// <c>&lt;quest id or unique prefix&gt; &lt;state&gt;</c> (e.g. <c>quest_s01 active</c>) = the quest has reached that state
-        /// (a later state also counts, so a finished side zone stays open for farming).
+        /// Reads a zones.json exit <c>unlock</c>: null = always open; <c>{flag}</c> = that world flag is set;
+        /// <c>{quest, state}</c> = the quest has reached that state (a later state also counts, so a finished side zone
+        /// stays open for farming).
         /// </summary>
         private Func<bool> ParseUnlock(string zoneId, ZoneExit e)
         {
-            string u = e.Unlock;
-            if (string.IsNullOrWhiteSpace(u)) return () => true;
-            string[] parts = u.Trim().Split(' ');
-            if (parts.Length == 1 && _db.QuestFlags.Contains(parts[0]))
+            ZoneExitUnlock u = e.Unlock;
+            if (u == null) return () => true;
+            if (u.Flag != null && u.Quest == null && u.State == null)
             {
-                string flag = parts[0];
+                string flag = u.Flag;
+                _db.QuestFlags.Get(flag);
                 return () => _quests.HasFlag(flag);
             }
-            if (parts.Length == 2)
+            if (u.Flag == null && u.Quest != null && u.State != null)
             {
-                string quest = ResolveQuest(parts[0]);
-                QuestState want;
-                try { want = QuestStates.Parse(parts[1]); }
-                catch (ArgumentException) { want = (QuestState)(-1); }
-                if (quest != null && (int)want >= 0) return () => _quests.GetState(quest) >= want;
+                string quest = _db.Quests.Get(u.Quest).Id;
+                QuestState want = QuestStates.Parse(u.State);
+                return () => _quests.GetState(quest) >= want;
             }
-            throw new InvalidOperationException("zones.json " + zoneId + " exit to " + e.To + ": cannot parse unlock '" + u + "' (expected a flag id or '<quest> <state>').");
-        }
-
-        private string ResolveQuest(string idOrPrefix)
-        {
-            if (_db.Quests.Contains(idOrPrefix)) return idOrPrefix;
-            string found = null;
-            foreach (QuestDef q in _db.Quests)
-            {
-                if (!q.Id.StartsWith(idOrPrefix + "_", StringComparison.Ordinal)) continue;
-                if (found != null) return null;
-                found = q.Id;
-            }
-            return found;
+            throw new InvalidOperationException("zones.json " + zoneId + " exit to " + e.To + ": unlock needs exactly {flag} or {quest, state}.");
         }
 
         // ------------------------------------------------------------------ save

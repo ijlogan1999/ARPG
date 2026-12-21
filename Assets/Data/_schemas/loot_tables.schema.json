@@ -173,12 +173,28 @@
             },
             "formula": {
               "type": "string"
+            },
+            "base": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Dollars before ilvl: max(1, round((base + per_ilvl·ilvl) × gold_mult × uniform(roll)))."
+            },
+            "per_ilvl": {
+              "type": "number",
+              "minimum": 0
+            },
+            "roll": {
+              "$ref": "common.schema.json#/definitions/range2",
+              "description": "Uniform roll multiplier [min, max]."
             }
           },
           "required": [
             "currency",
             "symbol",
-            "formula"
+            "formula",
+            "base",
+            "per_ilvl",
+            "roll"
           ],
           "additionalProperties": false
         },

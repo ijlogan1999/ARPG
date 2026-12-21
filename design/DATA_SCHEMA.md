@@ -14,7 +14,7 @@ Owner: Data agent. Source of truth for every JSON file under `Assets/Data/`. Mac
 - Custom schema keywords: `x-id` marks a field that defines an id of a type; `x-ref` marks a field that must resolve to an id of that type (`a|b` = either). The validator uses them for cross-reference checks.
 
 ### 1.1 Stat modifiers
-`mod` = `{stat, kind, value[, per_level]}`; `rolled_mod` = `{stat, kind, min, max[, text]}`. `kind` is one of `flat`, `increased`, `more`, `override` (rules in `stats.json modifier_kinds`). Item tooltip `text` uses `{0}` for the roll and `{0}`/`{1}` for a min/max pair; an empty `text` merges into the previous line.
+`mod` = `{stat, kind, value[, per_level]}`; `rolled_mod` = `{stat, kind, min, max[, text][, tags_required]}`; `tags_required` (skill tag ids, incl. `firearm`) limits the modifier to hits/queries carrying all those tags (e.g. bandolier "to Firearm Attacks", D129). `kind` is one of `flat`, `increased`, `more`, `override` (rules in `stats.json modifier_kinds`). Item tooltip `text` uses `{0}` for the roll and `{0}`/`{1}` for a min/max pair; an empty `text` merges into the previous line.
 
 ### 1.2 Id types and where they are defined
 
@@ -106,7 +106,7 @@ Every `stat` field anywhere in the data must be an id here. Percentages are whol
 
 Schema: `_schemas/constants.schema.json`. Formula coefficients and tuning numbers from MECHANICS.md. Shape is fixed (every key required); formula strings are documentation for programmers, the numbers beside them are authoritative.
 
-Shape is inferred from the data and locked (every key required, no extras); see the schema file for the full tree. Top-level sections:
+Shape is inferred from the data and locked (every key required, no extras); see the schema file for the full tree. Integration keys read by Core (D120, D123): `sanity.drains.horror_sight.rating_max` (6; enemy `horror_rating` cap), `sanity.hallucinations.magic_chance_pct` (15), `ttk_targets.ref_dps_base` / `ref_dps_growth` (ref_player_dps = 14 × 1.17^(L−1)), `movement.dodge.blink` (Wrong Angles: `keystone_flag`, `distance_m` 6, `arrival_iframes_s` 0.25, `sanity_cost` 3, `max_gap_m` 1) and `movement.dodge.brace` (The Unbending Vow: `keystone_flag`, `duration_s` 1, `damage_taken_more_pct` −50, `fervour_per_hit_taken` 10). Top-level sections:
 
 `version`, `units`, `modifier_kinds`, `damage_types`, `conversion_order`, `damage_tags`, `ailment_ids`, `sanity_state_ids`, `item_rarities`, `monster_rarities`, `equipment_slots`, `attributes`, `player_base`, `damage`, `crit`, `ailments`, `sanity`, `movement`, `feedback`, `stagger`, `camera`, `combat_state`, `ttk_targets`, `tonics`, `death`, `inventory`, `identification`, `respec`, `flavor_strings`
 
@@ -257,6 +257,9 @@ Schema: `_schemas/classes.schema.json`.
 | `classes[].signature.inscriptions[].unlock_level` | number | yes |  |  |
 | `classes[].signature.inscriptions[].mods` | array of `mod` | yes |  |  |
 | `classes[].signature.inscriptions[].sanity_cost_per_shot` | number | yes |  |  |
+| `classes[].signature.inscriptions[].light_pool` | object | no |  | Inscribed shots leave a light pool (Phosphor). |
+| `classes[].signature.inscriptions[].light_pool.radius_m` | number | yes | >= 0 |  |
+| `classes[].signature.inscriptions[].light_pool.duration_s` | number | yes | >= 0 |  |
 | `classes[].signature.max` | number | no |  |  |
 | `classes[].signature.gain` | object | no |  |  |
 | `classes[].signature.gain.per_melee_hit` | number | yes |  |  |
@@ -362,6 +365,8 @@ Behaviours are a tagged union on `type` (projectile, area, ground_effect, melee_
 | `acquisition.glyph_drop_chance_pct.chest` | number | yes |  |  |
 | `acquisition.glyph_drop_chance_pct.unseen_enemy_bonus_mult` | number | yes |  |  |
 | `acquisition.smart_loot` | string | yes |  |  |
+| `acquisition.rite_unlock_level_slack` | integer | yes | >= 0 | Rite drops need unlock_level <= area_level + this (2). |
+| `acquisition.unowned_rite_weight_mult` | number | yes | > 0 | Weight of Rites the player does not own (owned = 1); 4. |
 | `acquisition.glyph_roll` | string | yes |  |  |
 | `acquisition.vendor` | string | yes |  |  |
 | `acquisition.item_shape` | string | yes |  |  |
@@ -762,6 +767,7 @@ Schema: `_schemas/reagents.schema.json`.
 | `reagents[].outcomes[].id` | string | yes |  |  |
 | `reagents[].outcomes[].weight` | number | yes | > 0 |  |
 | `reagents[].outcomes[].text` | string | yes |  |  |
+| `reagents[].outcomes[].affix_count` | `range2` | no |  | `hue_reforge`: affix count [min, max] of the rerolled rare ([4, 6]). |
 | `reagents[].hue_implicits` | array of `rolled_mod` | no |  |  |
 
 ### `tonics.json` — Tonics (healing flasks)
@@ -862,6 +868,9 @@ Regular monsters use lt_monster_<rarity>. Elites/bosses/named use enemies[].loot
 | `rules.gold.currency` | string | yes |  |  |
 | `rules.gold.symbol` | string | yes |  |  |
 | `rules.gold.formula` | string | yes |  |  |
+| `rules.gold.base` | number | yes | >= 0 | Dollars = max(1, round((base + per_ilvl·ilvl) × gold_mult × uniform(roll))). |
+| `rules.gold.per_ilvl` | number | yes | >= 0 |  |
+| `rules.gold.roll` | `range2` | yes |  | Uniform roll multiplier [0.6, 1.4]. |
 | `rules.gold_autopickup_radius_m` | number | yes |  |  |
 | `rules.label_show_rule` | string | yes |  |  |
 | `rules.world_unique_rule` | string | yes |  |  |
@@ -982,13 +991,20 @@ D42: the hub vendor sells every Rite the player's level allows. Reagent buy/sell
 | `vendors[].npc` | string | yes | **ref** -> npc |  |
 | `vendors[].zone` | string | yes | **ref** -> zone |  |
 | `vendors[].item_value_formula` | string | yes |  |  |
+| `vendors[].value_coefficients` | object | yes |  | Numbers of item_value_formula. |
+| `vendors[].value_coefficients.ilvl_coef` | number | yes | >= 0 | 0.05 |
+| `vendors[].value_coefficients.affix_coef` | number | yes | >= 0 | 0.08 |
+| `vendors[].value_coefficients.unique_affix_equivalent` | integer | yes | >= 0 | Uniques count as this many affixes (4). |
 | `vendors[].rarity_mult` | object | yes |  |  |
 | `vendors[].rarity_mult.common` | number | yes | > 0 |  |
 | `vendors[].rarity_mult.magic` | number | yes | > 0 |  |
 | `vendors[].rarity_mult.rare` | number | yes | > 0 |  |
 | `vendors[].rarity_mult.unique` | number | yes | > 0 |  |
 | `vendors[].sell_to_vendor` | string | yes |  |  |
+| `vendors[].sell_factor` | number | yes | > 0 | Sell = max(1, floor(value × sell_factor)). |
+| `vendors[].unidentified_sell_factor` | number | yes | > 0 | Extra multiplier when unidentified. |
 | `vendors[].buy_from_vendor` | string | yes |  |  |
+| `vendors[].buy_factor` | number | yes | > 0 | Buy = ceil(value × buy_factor). |
 | `vendors[].buyback` | object | yes |  |  |
 | `vendors[].buyback.slots` | number | yes |  |  |
 | `vendors[].buyback.price` | string | yes |  |  |
@@ -1002,12 +1018,21 @@ D42: the hub vendor sells every Rite the player's level allows. Reagent buy/sell
 | `vendors[].smart_loot` | boolean | yes |  |  |
 | `vendors[].tonic_stock` | string | yes |  |  |
 | `vendors[].stock_reagents` | array of string | yes | items **ref** -> reagent |  |
+| `vendors[].reagent_stock_per_refresh` | integer | yes | >= 0 | Units of each stocked reagent per refresh (3). |
 | `vendors[].sells_all_class_rites` | boolean | yes |  |  |
+| `vendors[].skill_prices` | object | yes |  | Rite buy = rite_per_unlock_level × max(1, unlock_level); Glyph buy = glyph_base + glyph_per_min_drop_level × min_drop_level; sell = buy ÷ sell_divisor (min 1). |
+| `vendors[].skill_prices.formula` | string | yes |  |  |
+| `vendors[].skill_prices.rite_per_unlock_level` | number | yes | >= 0 | 20 |
+| `vendors[].skill_prices.glyph_base` | number | yes | >= 0 | 40 |
+| `vendors[].skill_prices.glyph_per_min_drop_level` | number | yes | >= 0 | 10 |
+| `vendors[].skill_prices.sell_divisor` | number | yes | > 0 | 8 |
 | `vendors[].random_glyphs_in_stock` | number | yes |  |  |
 | `vendors[].refresh` | array of string | yes |  |  |
 | `vendors[].identify` | object | yes |  |  |
 | `vendors[].identify.service` | boolean | yes |  |  |
 | `vendors[].identify.price_formula` | string | yes |  |  |
+| `vendors[].identify.price_base` | number | yes | >= 0 | Examine price = price_base + price_per_ilvl × max(1, ilvl). |
+| `vendors[].identify.price_per_ilvl` | number | yes | >= 0 |  |
 | `vendors[].identify.button` | string | yes |  |  |
 | `vendors[].identify.unique_sanity_cost` | number | yes |  |  |
 | `vendors[].contraband_flag` | string | yes | **ref** -> flag |  |
@@ -1080,7 +1105,7 @@ Final monster stats = progression.monster_scaling[level] x progression.monster_r
 | `enemies[].damage_mult` | number | yes | > 0 |  |
 | `enemies[].xp_mult` | number | yes | > 0 |  |
 | `enemies[].poise_mult` | number | yes | >= 0 |  |
-| `enemies[].horror_rating` | number | yes | >= 0 | One-time sanity loss on first sight (Mechanics horror_sight base). |
+| `enemies[].horror_rating` | number | yes | 0–6 | One-time sanity loss on first sight (Mechanics horror_sight base). Regulars 0–3; elites, mini-bosses and bosses up to 6 (`constants.drains.horror_sight.rating_max`, D120). |
 | `enemies[].size_m` | number | no |  |  |
 | `enemies[].aggro_radius_m` | number or string | no |  |  |
 | `enemies[].leash_m` | number | no |  |  |
@@ -1092,6 +1117,7 @@ Final monster stats = progression.monster_scaling[level] x progression.monster_r
 | `enemies[].attacks` | array of object | yes |  |  |
 | `enemies[].attacks[].id` | string | yes | pattern `^atk_[a-z0-9_]+$`; **id** (attack) | Unique attack id. |
 | `enemies[].attacks[].name` | string | yes |  |  |
+| `enemies[].attacks[].tags` | array of string | yes | min 2 items; unique; items one of: `attack`, `spell`, `melee`, `projectile`, `area` | Hit tags (D121): exactly one of attack/spell plus at least one of melee/projectile/area. `Monster.BuildAttackSpec` uses them by default; attack hits can be evaded, spells cannot. |
 | `enemies[].attacks[].range_m` | number | yes |  |  |
 | `enemies[].attacks[].windup_s` | array or number | yes |  |  |
 | `enemies[].attacks[].recovery_s` | number | no |  |  |
@@ -1101,7 +1127,7 @@ Final monster stats = progression.monster_scaling[level] x progression.monster_r
 | `enemies[].attacks[].damage_type` | string or null | yes | one of: `physical`, `fire`, `cold`, `lightning`, `eldritch`, `None` |  |
 | `enemies[].attacks[].damage_mult` | array or number | yes |  |  |
 | `enemies[].attacks[].ailment` | string or null | yes | one of: `bleed`, `burn`, `chill`, `freeze`, `shock`, `dread`, `None` |  |
-| `enemies[].attacks[].ailment_chance_pct` | number | no |  |  |
+| `enemies[].attacks[].ailment_chance_pct` | number | no |  | Flat ailment chance. Required for flat-chance ailments (bleed, `constants.ailments.types.<id>.model` = `chance`); optional bonus for threshold ailments. |
 | `enemies[].attacks[].counterplay` | string | yes |  |  |
 | `enemies[].attacks[].notes` | string | no |  |  |
 | `enemies[].attacks[].hits` | number | no |  |  |
@@ -1252,13 +1278,17 @@ Positions: `pos_m` = [x, z] metres from the submap's south-west corner (x east, 
 | `zones[].waypoints[].pos_m` | `vec2` | yes |  |  |
 | `zones[].havens` | array of object | yes |  |  |
 | `zones[].havens[].id` | string | yes | pattern `^haven_[a-z0-9_]+$`; **id** (haven) | Unique haven id. |
+| `zones[].havens[].flags_on_lit` | array of string | no | items **ref** -> flag | World flags set when the player relights this haven, whatever the quest state. |
 | `zones[].havens[].submap` | string | yes | **ref** -> submap |  |
 | `zones[].havens[].cell` | `cell` | yes |  |  |
 | `zones[].havens[].pos_m` | `vec2` | yes |  |  |
 | `zones[].exits` | array of object | yes |  |  |
 | `zones[].exits[].to` | string | yes | **ref** -> zone |  |
 | `zones[].exits[].label` | string | yes |  |  |
-| `zones[].exits[].unlock` | string or null | yes |  | Unlock condition (quest state / flag text). |
+| `zones[].exits[].unlock` | object or null | yes |  | Unlock condition: null = always open; `{flag}` or `{quest, state}` (exactly one form, D125). |
+| `zones[].exits[].unlock.flag` | string | no | **ref** -> flag | Open once the flag is set. |
+| `zones[].exits[].unlock.quest` | string | no | **ref** -> quest | Open once the quest has reached `state` (a later state also counts). |
+| `zones[].exits[].unlock.state` | string | no | one of: `not_started`, `active`, `ready`, `complete` |  |
 | `zones[].exits[].submap` | string | yes | **ref** -> submap |  |
 | `zones[].exits[].cell` | `cell` | yes |  |  |
 | `zones[].exits[].pos_m` | `vec2` | yes |  |  |
@@ -1316,6 +1346,7 @@ Positions: `pos_m` = [x, z] metres from the submap's south-west corner (x east, 
 | `zones[].lore` | array of object | yes |  |  |
 | `zones[].lore[].id` | string | yes | pattern `^[a-z0-9_]+$`; **id** (lore_slot) | Unique lore_slot id. |
 | `zones[].lore[].lore_id` | string or null | yes | **ref** -> lore |  |
+| `zones[].lore[].spare` | boolean | no |  | Intentionally empty slot for future lore: reported as info instead of a warning (D127). |
 | `zones[].lore[].submap` | string | yes | **ref** -> submap |  |
 | `zones[].lore[].cell` | `cell` | yes |  |  |
 | `zones[].lore[].pos_m` | `vec2` | yes |  |  |
@@ -1401,6 +1432,12 @@ Quest states (dialogue conditions.state): not_started, active, ready, complete. 
 | `quests[].objectives[].id` | string | yes | pattern `^obj_[a-z0-9_]+$`; **id** (objective) | Unique objective id. |
 | `quests[].objectives[].text` | string | yes |  |  |
 | `quests[].objectives[].optional` | boolean | yes |  |  |
+| `quests[].objectives[].type` | string | yes | one of: `kill`, `reach`, `pick_up`, `talk`, `flag`, `read_lore`, `light_haven`, `turn_in` | How the objective completes (D125). `talk` also completes when a conversation whose lines name the objective finishes; `turn_in` completes at turn-in. |
+| `quests[].objectives[].target` | string | yes | **ref** -> enemy, zone, submap, quest_marker, quest_item, npc, flag, lore or haven (by type) | kill: enemy; reach: zone/submap/quest marker; pick_up: quest item; talk/turn_in: npc; flag; read_lore: lore; light_haven: haven. |
+| `quests[].objectives[].count` | integer | yes | >= 1 | Kills needed (kill, counted across the whole game); 1 for other types. |
+| `quests[].objectives[].zone` | string | no | **ref** -> zone | Zone where the objective happens (map/journal). |
+| `quests[].objectives[].flags_on_complete` | array of string | no | items **ref** -> flag | World flags set when the objective completes (quest flags that no dialogue line sets). |
+| `quests[].objectives[].alternative` | object | no |  | A second rule `{type, target[, count]}` that also completes the objective (its flags are not set). |
 | `quests[].rewards` | object | yes |  |  |
 | `quests[].rewards.xp_pct_of_level` | number | yes | >= 0; <= 100 |  |
 | `quests[].rewards.passive_points` | integer | yes | >= 0 |  |
@@ -1610,5 +1647,6 @@ Schema: `_schemas/common.schema.json`.
 7. Items: starting gear fits the slot, affix allowed tags exist on some base, unique bases exist, encounter pools reference uniques.
 8. Dialogue: every `next` / choice target exists; quest+state conditions refer to real quests; speakers resolve.
 9. Every stat in stats.json is either used somewhere or reported as unused (warning only).
+10. Integration checks (D120–D133): `affixes[].same_roll` tiers roll identical ranges; enemy `horror_rating` <= `constants.sanity.drains.horror_sight.rating_max`; flat-chance ailments (bleed) carry `ailment_chance_pct`; attack `tags` = one of attack/spell + at least one of melee/projectile/area; quest objective `target` matches its `type` and `count` > 1 only on kill; exit `unlock` is exactly `{flag}` or `{quest, state}`; lore slots marked `spare` must be empty and are reported as info.
 
-Stats registered but not referenced by any data yet (fine; Mechanics/code use them): `action_speed_pct`, `ailment_chance_pct`, `ailment_duration_pct`, `ailment_threshold_pct`, `area_damage_pct`, `attack_added_cold_max`, `attack_added_cold_min`, `attack_added_eldritch_max`, `attack_added_eldritch_min`, `attack_added_fire_max`, `attack_added_fire_min`, `attack_added_lightning_max`, `attack_added_lightning_min`, `bleed_duration_pct`, `burn_avoid_pct`, `burn_damage_pct`, `burn_duration_pct`, `chain_add`, `chill_avoid_pct`, `chill_duration_pct`, `cold_pen_pct`, `convert`, `cooldown_add_s`, `cooldown_more_pct`, `cooldown_recovery_pct`, `cost_mult_pct`, `crit_chance_base`, `damage_over_time_pct`, `dodge_distance_pct`, `dread_avoid_pct`, `dread_duration_pct`, `duration_add_s`, `eldritch_pen_pct`, `eldritch_sanity_ratio_pct`, `fire_pen_pct`, `freeze_avoid_pct`, `freeze_duration_pct`, `gain_as_extra`, `item_quantity_pct`, `life_recovery_pct`, `lightning_pen_pct`, `max_block_chance_pct`, `max_cold_res_pct`, `max_eldritch_res_pct`, `max_elemental_res_pct`, `max_fire_res_pct`, `max_lightning_res_pct`, `max_sanity`, `minion_count`, `physical_damage_reduction_pct`, `projectile_count`, `radius_add_m`, `range_add_m`, `rounds_per_tick`, `rounds_per_use`, `sanity_bonus_effect_pct`, `sanity_cost_pct`, `sanity_on_kill`, `self_ailment_duration_pct`, `shock_avoid_pct`, `shock_duration_pct`, `shock_effect_pct`, `skill_duration_pct`, `spell_added_physical_max`, `spell_added_physical_min`, `spread_deg_set`, `strikes_add`, `ward_recharge_delay_pct`, `ward_recharge_rate_pct`, `will_cost_pct`, `will_regen_pct`, `xp_gain_pct`.
+Stats registered but not referenced by any data yet (fine; Mechanics/code use them): `action_speed_pct`, `ailment_chance_pct`, `ailment_duration_pct`, `ailment_threshold_pct`, `area_damage_pct`, `attack_added_cold_max`, `attack_added_cold_min`, `attack_added_eldritch_max`, `attack_added_eldritch_min`, `attack_added_fire_max`, `attack_added_fire_min`, `attack_added_lightning_max`, `attack_added_lightning_min`, `bleed_duration_pct`, `burn_avoid_pct`, `burn_damage_pct`, `burn_duration_pct`, `chain_add`, `chill_avoid_pct`, `chill_duration_pct`, `cold_pen_pct`, `convert`, `cooldown_add_s`, `cooldown_more_pct`, `cooldown_recovery_pct`, `cost_mult_pct`, `crit_chance_base`, `damage_over_time_pct`, `dodge_distance_pct`, `dread_avoid_pct`, `dread_duration_pct`, `duration_add_s`, `eldritch_pen_pct`, `eldritch_sanity_ratio_pct`, `fire_pen_pct`, `freeze_avoid_pct`, `freeze_duration_pct`, `gain_as_extra`, `item_quantity_pct`, `life_recovery_pct`, `lightning_pen_pct`, `max_block_chance_pct`, `max_cold_res_pct`, `max_eldritch_res_pct`, `max_elemental_res_pct`, `max_fire_res_pct`, `max_lightning_res_pct`, `max_sanity`, `minion_count`, `physical_damage_reduction_pct`, `projectile_count`, `radius_add_m`, `range_add_m`, `rite_level_add` (read by the Rite panel, D124), `rounds_per_tick`, `rounds_per_use`, `sanity_bonus_effect_pct`, `sanity_cost_pct`, `sanity_on_kill`, `self_ailment_duration_pct`, `shock_avoid_pct`, `shock_duration_pct`, `shock_effect_pct`, `skill_duration_pct`, `spell_added_physical_max`, `spell_added_physical_min`, `spread_deg_set`, `strikes_add`, `ward_recharge_delay_pct`, `ward_recharge_rate_pct`, `will_cost_pct`, `will_regen_pct`, `xp_gain_pct`.

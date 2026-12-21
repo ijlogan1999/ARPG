@@ -29,6 +29,30 @@
           "item_value_formula": {
             "type": "string"
           },
+          "value_coefficients": {
+            "type": "object",
+            "properties": {
+              "ilvl_coef": {
+                "type": "number",
+                "minimum": 0
+              },
+              "affix_coef": {
+                "type": "number",
+                "minimum": 0
+              },
+              "unique_affix_equivalent": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "ilvl_coef",
+              "affix_coef",
+              "unique_affix_equivalent"
+            ],
+            "additionalProperties": false,
+            "description": "Numbers of item_value_formula: value = vendor_base_value × rarity_mult × (1 + ilvl_coef·ilvl) × (1 + affix_coef·affixes); uniques count as unique_affix_equivalent affixes."
+          },
           "rarity_mult": {
             "type": "object",
             "properties": {
@@ -60,8 +84,23 @@
           "sell_to_vendor": {
             "type": "string"
           },
+          "sell_factor": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Sell price = max(1, floor(value × sell_factor))."
+          },
+          "unidentified_sell_factor": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Extra multiplier on the sell price of unidentified items."
+          },
           "buy_from_vendor": {
             "type": "string"
+          },
+          "buy_factor": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Buy price = ceil(value × buy_factor)."
           },
           "buyback": {
             "type": "object",
@@ -137,8 +176,46 @@
               "x-ref": "reagent"
             }
           },
+          "reagent_stock_per_refresh": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Units of each stock_reagents entry per refresh."
+          },
           "sells_all_class_rites": {
             "type": "boolean"
+          },
+          "skill_prices": {
+            "type": "object",
+            "properties": {
+              "formula": {
+                "type": "string"
+              },
+              "rite_per_unlock_level": {
+                "type": "number",
+                "minimum": 0
+              },
+              "glyph_base": {
+                "type": "number",
+                "minimum": 0
+              },
+              "glyph_per_min_drop_level": {
+                "type": "number",
+                "minimum": 0
+              },
+              "sell_divisor": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "formula",
+              "rite_per_unlock_level",
+              "glyph_base",
+              "glyph_per_min_drop_level",
+              "sell_divisor"
+            ],
+            "additionalProperties": false,
+            "description": "Rite and Glyph prices."
           },
           "random_glyphs_in_stock": {
             "type": "number"
@@ -158,6 +235,15 @@
               "price_formula": {
                 "type": "string"
               },
+              "price_base": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Examine price = price_base + price_per_ilvl × max(1, ilvl)."
+              },
+              "price_per_ilvl": {
+                "type": "number",
+                "minimum": 0
+              },
               "button": {
                 "type": "string"
               },
@@ -168,6 +254,8 @@
             "required": [
               "service",
               "price_formula",
+              "price_base",
+              "price_per_ilvl",
               "button",
               "unique_sanity_cost"
             ],
@@ -183,9 +271,13 @@
           "npc",
           "zone",
           "item_value_formula",
+          "value_coefficients",
           "rarity_mult",
           "sell_to_vendor",
+          "sell_factor",
+          "unidentified_sell_factor",
           "buy_from_vendor",
+          "buy_factor",
           "buyback",
           "stock_grid",
           "stock_items",
@@ -193,7 +285,9 @@
           "smart_loot",
           "tonic_stock",
           "stock_reagents",
+          "reagent_stock_per_refresh",
           "sells_all_class_rites",
+          "skill_prices",
           "random_glyphs_in_stock",
           "refresh",
           "identify",

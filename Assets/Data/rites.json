@@ -55,24 +55,26 @@
       }
     ],
     "rite_drop_chance_pct": {
-      "normal": 0.4,
-      "magic": 1.5,
-      "rare": 6,
-      "unique_monster": 25,
+      "normal": 0.2,
+      "magic": 0.75,
+      "rare": 3,
+      "unique_monster": 12.5,
       "act_boss": 100,
-      "chest": 2,
+      "chest": 1,
       "unseen_enemy_bonus_mult": 2
     },
     "glyph_drop_chance_pct": {
-      "normal": 0.3,
-      "magic": 1.0,
-      "rare": 4,
-      "unique_monster": 20,
+      "normal": 0.15,
+      "magic": 0.5,
+      "rare": 2,
+      "unique_monster": 10,
       "act_boss": 100,
-      "chest": 3,
+      "chest": 1.5,
       "unseen_enemy_bonus_mult": 2
     },
     "smart_loot": "Rite drops always roll from the player's class pool, restricted to unlock_level <= area_level + 2. Weighted toward Rites the player does not own (x4 weight).",
+    "rite_unlock_level_slack": 2,
+    "unowned_rite_weight_mult": 4,
     "glyph_roll": "uniform among glyphs with min_drop_level <= area_level",
     "vendor": "Marrow Harbor vendor sells every class Rite with unlock_level <= character level (guarantees no Rite is luck-gated) and 2 random Glyphs, restocked on each zone entry. Prices are owned by Items & Loot.",
     "item_shape": "Rite and Glyph items are 1x1 in the 12x5 inventory. Rarity display: Rites use a dedicated 'rite' frame (bone/sepia), Glyphs a 'glyph' frame (verdigris)."

@@ -3509,6 +3509,18 @@
               "kind": "flat",
               "min": 14,
               "max": 16
+            },
+            {
+              "stat": "dex",
+              "kind": "flat",
+              "min": 14,
+              "max": 16
+            },
+            {
+              "stat": "int",
+              "kind": "flat",
+              "min": 14,
+              "max": 16
             }
           ]
         },
@@ -3518,6 +3530,18 @@
           "stats": [
             {
               "stat": "str",
+              "kind": "flat",
+              "min": 11,
+              "max": 13
+            },
+            {
+              "stat": "dex",
+              "kind": "flat",
+              "min": 11,
+              "max": 13
+            },
+            {
+              "stat": "int",
               "kind": "flat",
               "min": 11,
               "max": 13
@@ -3533,6 +3557,18 @@
               "kind": "flat",
               "min": 8,
               "max": 10
+            },
+            {
+              "stat": "dex",
+              "kind": "flat",
+              "min": 8,
+              "max": 10
+            },
+            {
+              "stat": "int",
+              "kind": "flat",
+              "min": 8,
+              "max": 10
             }
           ]
         },
@@ -3545,6 +3581,18 @@
               "kind": "flat",
               "min": 5,
               "max": 7
+            },
+            {
+              "stat": "dex",
+              "kind": "flat",
+              "min": 5,
+              "max": 7
+            },
+            {
+              "stat": "int",
+              "kind": "flat",
+              "min": 5,
+              "max": 7
             }
           ]
         },
@@ -3554,6 +3602,18 @@
           "stats": [
             {
               "stat": "str",
+              "kind": "flat",
+              "min": 2,
+              "max": 4
+            },
+            {
+              "stat": "dex",
+              "kind": "flat",
+              "min": 2,
+              "max": 4
+            },
+            {
+              "stat": "int",
               "kind": "flat",
               "min": 2,
               "max": 4

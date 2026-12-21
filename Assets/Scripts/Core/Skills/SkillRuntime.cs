@@ -75,6 +75,7 @@ namespace DrownedStar.Core.Skills
             Panel = panel ?? throw new ArgumentNullException(nameof(panel));
             _user = user ?? throw new ArgumentNullException(nameof(user));
             _sanityRules = sanityRules ?? throw new ArgumentNullException(nameof(sanityRules));
+            if (Panel.OwnerStats == null) Panel.OwnerStats = user.Stats;
             _resolver = new SkillResolver(db);
             HitBuilder = new SkillHitBuilder();
         }
@@ -492,10 +493,14 @@ namespace DrownedStar.Core.Skills
                 }
             }
 
-            if (shot != null && shot.Inscribed && Chambers != null && shot.InscriptionId == "inscription_phosphor")
+            if (shot != null && shot.Inscribed && Chambers != null && shot.InscriptionId != null)
             {
-                a.LightPoolRadiusM = FirearmChambers.PhosphorLightRadiusM;
-                a.LightPoolDurationS = FirearmChambers.PhosphorLightDurationS;
+                ClassSignatureInscriptionLightPool pool = Chambers.Inscription(shot.InscriptionId)?.LightPool;
+                if (pool != null)
+                {
+                    a.LightPoolRadiusM = pool.RadiusM;
+                    a.LightPoolDurationS = pool.DurationS;
+                }
             }
             return a;
         }

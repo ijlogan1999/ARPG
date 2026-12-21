@@ -146,7 +146,11 @@
         {
           "id": "hue_reforge",
           "weight": 25,
-          "text": "Rerolls the item as a rare with 4-6 affixes, at least one Eldritch-tagged (uniques: no change to mods; gains a Hue implicit instead)."
+          "text": "Rerolls the item as a rare with 4-6 affixes, at least one Eldritch-tagged (uniques: no change to mods; gains a Hue implicit instead).",
+          "affix_count": [
+            4,
+            6
+          ]
         },
         {
           "id": "hue_ascend",

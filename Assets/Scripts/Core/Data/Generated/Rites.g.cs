@@ -155,6 +155,14 @@ namespace DrownedStar.Core.Data
         [JsonProperty("smart_loot", Required = Required.Always)]
         public string SmartLoot { get; set; }
 
+        /// <summary>Rite drops need unlock_level &lt;= area_level + this.</summary>
+        [JsonProperty("rite_unlock_level_slack", Required = Required.Always)]
+        public int RiteUnlockLevelSlack { get; set; }
+
+        /// <summary>Weight of Rites the player does not own (owned = 1).</summary>
+        [JsonProperty("unowned_rite_weight_mult", Required = Required.Always)]
+        public double UnownedRiteWeightMult { get; set; }
+
         /// <summary>JSON key <c>glyph_roll</c>.</summary>
         [JsonProperty("glyph_roll", Required = Required.Always)]
         public string GlyphRoll { get; set; }

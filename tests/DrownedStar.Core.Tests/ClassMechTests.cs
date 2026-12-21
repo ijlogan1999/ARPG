@@ -406,7 +406,7 @@ namespace DrownedStar.Core.Tests
             Assert.Equal(0, d.DistanceM, 9);
 
             var f = Fervour.FromDatabase(Db, s);
-            var brace = new BraceState(s, f);
+            var brace = new BraceState(s, Db.Constants.Movement.Dodge.Brace, f);
             double taken = s.GetMoreMultiplier("damage_taken_pct");
             brace.Start();
             Assert.Equal(taken * 0.5, s.GetMoreMultiplier("damage_taken_pct"), 9);

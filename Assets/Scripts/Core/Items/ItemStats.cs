@@ -114,7 +114,7 @@ namespace DrownedStar.Core.Items
             var local = new Dictionary<string, double>(StringComparer.Ordinal);
             string src = item.InstanceId ?? string.Empty;
 
-            foreach (var (stat, kind, value) in EnumerateMods(item, b))
+            foreach (var (stat, kind, value, tags) in EnumerateMods(item, b))
             {
                 bool isLocal = _catalog.IsItemLocalStat(stat) || (stat == ChamberStat && hasChambers);
                 if (isLocal)
@@ -122,7 +122,7 @@ namespace DrownedStar.Core.Items
                     local.TryGetValue(stat, out double cur);
                     local[stat] = cur + value;
                 }
-                else p.Modifiers.Add(new StatModifier(stat, ModifierKinds.Parse(kind), value, src));
+                else p.Modifiers.Add(new StatModifier(stat, ModifierKinds.Parse(kind), value, src, tags));
             }
 
             double L(string s) => local.TryGetValue(s, out double v) ? v : 0;
@@ -182,20 +182,21 @@ namespace DrownedStar.Core.Items
         }
 
         /// <summary>
-        /// Every (stat, kind, value) the item carries: base implicits (or the Hue implicit that replaces them),
+        /// Every (stat, kind, value, tags required) the item carries: base implicits (or the Hue implicit that replaces them),
         /// affixes and unique mods. Unidentified items still expose implicits (ITEMS §4) but no affixes/unique mods.
         /// </summary>
-        public IEnumerable<(string stat, string kind, double value)> EnumerateMods(ItemInstance item, ItemBaseDef b)
+        public IEnumerable<(string stat, string kind, double value, SkillTags tagsRequired)> EnumerateMods(ItemInstance item, ItemBaseDef b)
         {
             if (item.HueImplicit != null)
             {
                 RolledMod hm = HueImplicitDef(item.HueImplicit.Tier);
-                yield return (hm.Stat, hm.Kind, item.HueImplicit.Values[0]);
+                yield return (hm.Stat, hm.Kind, item.HueImplicit.Values[0], SkillTagIds.ParseAll(hm.TagsRequired));
             }
             else
             {
                 for (int i = 0; i < b.Implicits.Count && i < item.Implicits.Count; i++)
-                    yield return (b.Implicits[i].Stat, b.Implicits[i].Kind, item.Implicits[i].Values.Count > 0 ? item.Implicits[i].Values[0] : 0);
+                    yield return (b.Implicits[i].Stat, b.Implicits[i].Kind, item.Implicits[i].Values.Count > 0 ? item.Implicits[i].Values[0] : 0,
+                        SkillTagIds.ParseAll(b.Implicits[i].TagsRequired));
             }
             if (!item.Identified) yield break;
             foreach (AffixRoll r in item.Affixes)
@@ -203,13 +204,13 @@ namespace DrownedStar.Core.Items
                 AffixDef a = _catalog.Db.Affixes.Get(r.AffixId);
                 AffixTier t = TierOf(a, r.Tier);
                 for (int i = 0; i < t.Stats.Count && i < r.Values.Count; i++)
-                    yield return (t.Stats[i].Stat, t.Stats[i].Kind, r.Values[i]);
+                    yield return (t.Stats[i].Stat, t.Stats[i].Kind, r.Values[i], SkillTags.None);
             }
             if (item.UniqueMods != null && item.UniqueId != null)
             {
                 UniqueDef u = _catalog.Db.Uniques.Get(item.UniqueId);
                 for (int i = 0; i < u.Mods.Count && i < item.UniqueMods.Values.Count; i++)
-                    yield return (u.Mods[i].Stat, u.Mods[i].Kind, item.UniqueMods.Values[i]);
+                    yield return (u.Mods[i].Stat, u.Mods[i].Kind, item.UniqueMods.Values[i], SkillTagIds.ParseAll(u.Mods[i].TagsRequired));
             }
         }
 

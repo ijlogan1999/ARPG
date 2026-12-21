@@ -109,8 +109,8 @@
       "spot": "wreck on the causeway rocks",
       "sanity_cost": 0,
       "text": "40 cs. \"Maple Syrup\" (Canadian)\n12 cs. \"Medicinal\" (Scotch)\nCrew: J. Pruitt, S. Doane, B. Medeiros.\nLanding: Grey Rock, green lamp, 2 a.m.\n<i>(Pencilled on the back, shaky:)</i> lamp was never green. Billy said it was beautiful. He steered right for it. Didnt even look at the rocks.",
-      "placement": "unplaced",
-      "slot": null,
+      "placement": "slot",
+      "slot": "lore_z02b_02",
       "quest_item": null
     },
     {

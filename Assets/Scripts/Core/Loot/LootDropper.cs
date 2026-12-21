@@ -43,10 +43,6 @@ namespace DrownedStar.Core.Loot
     /// </summary>
     public sealed class LootDropper
     {
-        // Constants stated only as formula text in data (loot_tables.json rules.gold.formula, rites.json acquisition.smart_loot).
-        private const double GoldBase = 1.0, GoldPerIlvl = 0.8, GoldRollMin = 0.6, GoldRollMax = 1.4;
-        private const int RiteUnlockLevelSlack = 2;
-        private const double UnownedRiteWeight = 4;
         private const int MaxItemLevel = 100;
         private const string HueShardRule = "hue_touch";
 
@@ -233,10 +229,14 @@ namespace DrownedStar.Core.Loot
             }
         }
 
-        /// <summary>Dollars: max(1, round((1 + 0.8·ilvl) × mult × U(0.6, 1.4))).</summary>
-        public static long RollDollars(int itemLevel, double goldMult, IRandom rng)
+        /// <summary>Dollars: max(1, round((base + per_ilvl·ilvl) × mult × U(roll))) from loot_tables.json <c>rules.gold</c> ((1 + 0.8·ilvl) × mult × U(0.6, 1.4)).</summary>
+        public long RollDollars(int itemLevel, double goldMult, IRandom rng) => RollDollars(Db.LootTablesData.Rules.Gold, itemLevel, goldMult, rng);
+
+        /// <summary>Dollars for explicit gold rules (see <see cref="RollDollars(int, double, IRandom)"/>).</summary>
+        public static long RollDollars(LootTablesRulesGold gold, int itemLevel, double goldMult, IRandom rng)
         {
-            double v = (GoldBase + GoldPerIlvl * itemLevel) * goldMult * rng.Range(GoldRollMin, GoldRollMax);
+            if (gold == null) throw new ArgumentNullException(nameof(gold));
+            double v = (gold.Base + gold.PerIlvl * itemLevel) * goldMult * rng.Range(gold.Roll.Min, gold.Roll.Max);
             return Math.Max(1, (long)Math.Round(v, MidpointRounding.AwayFromZero));
         }
 
@@ -256,20 +256,23 @@ namespace DrownedStar.Core.Loot
         }
 
         /// <summary>
-        /// A Rite from the class pool (D41) with unlock_level ≤ area level + 2, ×4 weight on Rites not owned.
+        /// A Rite from the class pool (D41) with unlock_level ≤ area level + <c>rite_unlock_level_slack</c> (2), weight
+        /// <c>unowned_rite_weight_mult</c> (×4) on Rites not owned (rites.json acquisition).
         /// Null when the pool is empty.
         /// </summary>
         public string RollRite(string classId, int areaLevel, ICollection<string> owned, IRandom rng)
         {
             ClassDef cls = Db.Classes.Get(classId);
+            RitesAcquisition acq = Db.RitesData.Acquisition;
+            double unownedWeight = acq.UnownedRiteWeightMult;
             var pool = new List<RiteDef>();
             foreach (string id in cls.RitePool)
             {
                 RiteDef r = Db.Rites.Get(id);
-                if (r.ClassId == classId && r.UnlockLevel <= areaLevel + RiteUnlockLevelSlack) pool.Add(r);
+                if (r.ClassId == classId && r.UnlockLevel <= areaLevel + acq.RiteUnlockLevelSlack) pool.Add(r);
             }
             if (pool.Count == 0) return null;
-            return rng.PickWeighted(pool, r => owned != null && owned.Contains(r.Id) ? 1 : UnownedRiteWeight).Id;
+            return rng.PickWeighted(pool, r => owned != null && owned.Contains(r.Id) ? 1 : unownedWeight).Id;
         }
 
         /// <summary>A Glyph uniform among those with min_drop_level ≤ area level, or null.</summary>

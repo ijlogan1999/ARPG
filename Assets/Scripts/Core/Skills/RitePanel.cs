@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using DrownedStar.Core.Data;
 using DrownedStar.Core.Items;
+using DrownedStar.Core.Stats;
 using DrownedStar.Core.Save;
 
 namespace DrownedStar.Core.Skills
@@ -25,7 +26,7 @@ namespace DrownedStar.Core.Skills
         private readonly ItemInstance[,] _glyphs = new ItemInstance[SlotCount, SocketCount];
         private readonly int _levelCap;
         private int _characterLevel = 1;
-        private double _gearBonus;
+        private StatCollection _ownerStats;
         private int _uidCounter;
 
         /// <summary>Creates an empty panel for a class.</summary>
@@ -56,17 +57,24 @@ namespace DrownedStar.Core.Skills
         }
 
         /// <summary>
-        /// Gear bonus to Rite level (the <c>rite_level_add</c> affix proposed in SKILLS 10). Set by the equipment
-        /// system; there is no such stat in stats.json yet.
+        /// The owner's stats, read for the <c>rite_level_add</c> stat (gear/passive bonus to Rite level, SKILLS 10), or
+        /// null for no bonus. <see cref="SkillRuntime"/> binds its user's stats when none is set; runtime caches also key
+        /// on the stats' version, so gear changes are picked up without touching the panel.
         /// </summary>
-        public double GearRiteLevelBonus
+        public StatCollection OwnerStats
         {
-            get => _gearBonus;
-            set { if (value != _gearBonus) { _gearBonus = value; Version++; } }
+            get => _ownerStats;
+            set { if (value != _ownerStats) { _ownerStats = value; Version++; } }
         }
 
-        /// <summary>Current Rite level for all slots: character level + gear bonus, cap 20 (D40).</summary>
-        public int RiteLevel => RiteRules.RiteLevel(_characterLevel, _gearBonus, _levelCap);
+        /// <summary>Bonus Rite levels from <c>rite_level_add</c> on <see cref="OwnerStats"/> (0 without stats).</summary>
+        public double RiteLevelBonus => _ownerStats != null ? _ownerStats.Get(RiteLevelAddStat) : 0;
+
+        /// <summary>Stat id of the Rite level bonus.</summary>
+        public const string RiteLevelAddStat = "rite_level_add";
+
+        /// <summary>Current Rite level for all slots: character level + <c>rite_level_add</c>, cap 20 (D40).</summary>
+        public int RiteLevel => RiteRules.RiteLevel(_characterLevel, RiteLevelBonus, _levelCap);
 
         // ------------------------------------------------------------------ queries
 

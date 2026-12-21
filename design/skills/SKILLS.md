@@ -770,7 +770,7 @@ Values below are generated from the data; growth columns show L1 → L10 → L15
 
 ## 11. Objections to canon / prompt
 
-1. **Default keys.** The prompt (§4) puts skills on Q/**W**/E/R while movement is **WASD** — W cannot be both. This doc uses **LMB, RMB, Q, E, R, F** for the 6 Rite slots, matching `design/ui/UI_SPEC.md`. **Conflict:** `classes.json` binds each class's signature action (Marginalia/Annotate, Chambers reload, Fervour/Testify) to **F**. Lead to choose; Skills suggestion: class action on **T** (or middle mouse), Rites keep F. Tonics stay on 1/2, dodge on Space.
+1. **Default keys.** The prompt (§4) puts skills on Q/**W**/E/R while movement is **WASD** — W cannot be both. This doc uses **LMB, RMB, Q, E, R, F** for the 6 Rite slots, matching `design/ui/UI_SPEC.md`. **Resolved (D10):** the class signature action (Marginalia/Annotate, Chambers reload, Fervour/Testify) is on **T** (`keybinds.json class_action`); Rites keep F. Tonics stay on 1/2, dodge on Space.
 2. **Name collision avoided.** Classes defines the Gunfighter mechanic "Chambers & Inscribed Rounds" and an `inscription_star_metal`. So the Gunfighter primary is **Snap Shot** (not "Inscribed Round") and the Insight Rite is **The Wrong-Coloured Round** (not "Star-Metal Round"). Inscriptions apply on top of gun Rites as Classes specifies.
 3. **Glyph sockets.** CANON says "up to 3"; this doc opens all 3 on every Rite from level 1 because Glyph drops already gate power. If the Lead wants a socket-unlock curve, use 1 socket at L1, 2 at L4, 3 at L8 — no data change needed beyond `progression.rite_panel.socket_unlock`.
 4. No objection to the damage/ailment/threshold ids; all are used exactly.

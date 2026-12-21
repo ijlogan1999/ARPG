@@ -11,7 +11,7 @@ namespace DrownedStar.Core.Sanity
     {
         /// <summary>How many to spawn (≥ 1).</summary>
         public int Count;
-        /// <summary>Rarity of each member (normal, or magic with 15 % chance).</summary>
+        /// <summary>Rarity of each member (normal, or magic with <c>magic_chance_pct</c> chance).</summary>
         public MonsterRarity[] Rarities;
         /// <summary>Minimum spawn distance from the player in metres (outside the camera frustum where possible).</summary>
         public double MinDistance;
@@ -31,8 +31,8 @@ namespace DrownedStar.Core.Sanity
     /// </summary>
     public sealed class HallucinationScheduler
     {
-        /// <summary>Chance that a hallucination is magic instead of normal (MECHANICS 5.5; not in constants.json yet).</summary>
-        public const double MagicChancePct = 15;
+        /// <summary>Chance (%) that a hallucination is magic instead of normal (constants.json <c>sanity.hallucinations.magic_chance_pct</c>).</summary>
+        public double MagicChancePct => _cfg.MagicChancePct;
 
         private readonly SanityRules _rules;
         private readonly ConstantsSanityHallucinations _cfg;

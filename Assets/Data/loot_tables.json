@@ -57,7 +57,13 @@
     "gold": {
       "currency": "dollars",
       "symbol": "$",
-      "formula": "max(1, round((1 + 0.8*ilvl) * gold_mult * uniform(0.6, 1.4)))"
+      "formula": "max(1, round((1 + 0.8*ilvl) * gold_mult * uniform(0.6, 1.4)))",
+      "base": 1.0,
+      "per_ilvl": 0.8,
+      "roll": [
+        0.6,
+        1.4
+      ]
     },
     "gold_autopickup_radius_m": 1.5,
     "label_show_rule": "all reagents, gold, magic+; commons shown unless the 'hide commons' filter is on",

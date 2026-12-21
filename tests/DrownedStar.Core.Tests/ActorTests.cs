@@ -1,6 +1,7 @@
 using System;
 using DrownedStar.Core.Actors;
 using DrownedStar.Core.Combat;
+using DrownedStar.Core.Data;
 using DrownedStar.Core.Entities;
 using DrownedStar.Core.Events;
 using DrownedStar.Core.Rng;
@@ -229,6 +230,25 @@ namespace DrownedStar.Core.Tests
             Assert.Equal(15, spec.AilmentFlatChancePct[(int)AilmentType.Bleed]);
             Monster normal = Monster(10, MonsterRarity.Normal, id: "n");
             Assert.Equal(0, normal.BuildAttackSpec(atk, rng).BaseCritChancePct);
+        }
+
+        [Fact]
+        public void EnemyAttackSpecsUseTheDataTags()
+        {
+            var db = TestData.Db;
+            var rng = new ScriptedRandom(1, 0.5);
+            foreach (EnemyDef e in db.Enemies)
+                foreach (EnemyAttackDef a in e.Attacks)
+                {
+                    SkillTags t = Actors.Monster.AttackTags(a);
+                    Assert.True(t.HasFlag(SkillTags.Attack) ^ t.HasFlag(SkillTags.Spell), a.Id);
+                    Assert.True((t & (SkillTags.Melee | SkillTags.Projectile | SkillTags.Area)) != 0, a.Id);
+                }
+            Monster m = Monster(10, MonsterRarity.Normal);
+            Assert.Equal(SkillTags.Attack | SkillTags.Melee, m.BuildAttackSpec(db.GetAttack("atk_dockhand_gaff_swing").attack, rng).Tags);
+            Assert.Equal(SkillTags.Spell | SkillTags.Projectile, m.BuildAttackSpec(db.GetAttack("atk_hearer_drowning_word").attack, rng).Tags);
+            Assert.Equal(SkillTags.Spell | SkillTags.Area, m.BuildAttackSpec(db.GetAttack("atk_hearer_drowning_word").attack, rng, SkillTags.Spell | SkillTags.Area).Tags);
+            Assert.Equal(SkillTags.Attack | SkillTags.Melee, m.BuildAttackSpec(null, rng).Tags);
         }
 
         [Fact]

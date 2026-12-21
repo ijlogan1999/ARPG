@@ -82,8 +82,8 @@ namespace DrownedStar.Core.Loot
     /// </summary>
     public sealed class Vendor
     {
-        /// <summary>Units of each stocked reagent per refresh (ITEMS §7/§10 "3 per refresh").</summary>
-        public const int ReagentStockPerRefresh = 3;
+        /// <summary>Units of each stocked reagent per refresh (vendors.json <c>reagent_stock_per_refresh</c>).</summary>
+        public int ReagentStockPerRefresh => Def.ReagentStockPerRefresh;
 
         private readonly ItemGenerator _gen;
         private readonly ReagentCrafting _craft;

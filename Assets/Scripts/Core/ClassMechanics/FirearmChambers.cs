@@ -37,10 +37,6 @@ namespace DrownedStar.Core.ClassMechanics
     {
         /// <summary>Modifier source for the reload move-speed penalty.</summary>
         public const string ReloadModifierSource = "class:chambers:reload";
-        /// <summary>Phosphor light pool radius (m) — CLASSES.md text; not in classes.json.</summary>
-        public const double PhosphorLightRadiusM = 2.0;
-        /// <summary>Phosphor light pool duration (s) — CLASSES.md text; not in classes.json.</summary>
-        public const double PhosphorLightDurationS = 3.0;
 
         private readonly ClassSignature _sig;
         private readonly StatCollection _stats;

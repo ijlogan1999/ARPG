@@ -1277,6 +1277,19 @@
       "description": "Additional maximum minions"
     },
     {
+      "id": "rite_level_add",
+      "name": "Rite Level Add",
+      "group": "skill",
+      "scope": "character",
+      "kind": "additive",
+      "default": 0,
+      "min": null,
+      "max": null,
+      "integer": true,
+      "format": "+{0} to Level of all Rites",
+      "description": "Added level of every socketed Rite (gear/passives, SKILLS 10). Rite level = clamp(character level + this, 1, rite_level_cap)."
+    },
+    {
       "id": "bleed_chance_pct",
       "name": "Bleed Chance",
       "group": "ailment",

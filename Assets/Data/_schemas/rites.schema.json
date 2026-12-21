@@ -207,6 +207,16 @@
         "smart_loot": {
           "type": "string"
         },
+        "rite_unlock_level_slack": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Rite drops need unlock_level <= area_level + this."
+        },
+        "unowned_rite_weight_mult": {
+          "type": "number",
+          "exclusiveMinimum": 0,
+          "description": "Weight of Rites the player does not own (owned = 1)."
+        },
         "glyph_roll": {
           "type": "string"
         },
@@ -223,6 +233,8 @@
         "rite_drop_chance_pct",
         "glyph_drop_chance_pct",
         "smart_loot",
+        "rite_unlock_level_slack",
+        "unowned_rite_weight_mult",
         "glyph_roll",
         "vendor",
         "item_shape"

@@ -40,45 +40,48 @@ namespace DrownedStar.Core.Data
         };
 
         private static readonly string[] E0 = { "flat", "increased", "more", "override" };
-        private static readonly string[] E1 = { "physical", "fire", "cold", "lightning", "eldritch" };
-        private static readonly string[] E2 = { "prefix", "suffix" };
-        private static readonly string[] E3 = { "str", "dex", "int" };
-        private static readonly string[] E4 = { "main_hand", "off_hand", "head", "body", "hands", "feet", "belt", "amulet", "ring_l", "ring_r", "charm" };
-        private static readonly string[] E5 = { "marginalia", "chambers", "fervour" };
-        private static readonly string[] E6 = { "lucid", "unsettled", "fractured", "mad", "breakdown" };
-        private static readonly string[] E7 = { "minor", "notable", "keystone", "start" };
-        private static readonly string[] E8 = { "afraid", "angry", "awed", "cheerful", "cold", "curious", "desperate", "ecstatic", "grim", "neutral", "pained", "reverent", "sad", "shaken", "tender", "tense", "uneasy", "urgent", "warm", "wary", "weary", "wry" };
-        private static readonly string[] E9 = { "not_started", "active", "ready", "complete" };
-        private static readonly string[] E10 = { "greeting", "stash_open", "stash_close", "shop_open", "identify", "identify_unique", "sell", "buy_from_player", "cannot_afford", "boss_prefight", "boss_phase_1", "boss_phase_2", "boss_phase_3", "boss_phase_2_start", "boss_phase_3_start", "boss_death", "player_death_boss", "miniboss_intro", "miniboss_bark", "miniboss_death", "elite_intro", "elite_bark", "elite_death", "eben_encounter", "nell_encounter", "enemy_bark", "enemy_idle", "enemy_death", "act1_ending", "low_sanity", "level_up", "item_found_unique", "item_found_rare", "low_life", "tonic", "breakdown_recover", "sanity_whisper", "hallucination_dispelled", "unseen_reveal", "read_forbidden", "enter_haven" };
-        private static readonly string[] E11 = { "regular", "unique_named", "unseen", "elite", "mini_boss", "boss" };
-        private static readonly string[] E12 = { "unique", "boss" };
-        private static readonly string[] E13 = { "fractured", "mad" };
-        private static readonly string[] E14 = { "bleed", "burn", "chill", "freeze", "shock", "dread" };
-        private static readonly string[] E15 = { "weapon", "off_hand", "armour", "accessory" };
-        private static readonly string[] E16 = { "weapon", "firearm", "tome", "armour", "off_hand", "jewellery", "charm" };
-        private static readonly string[] E17 = { "movement", "skills", "tonics", "interface" };
-        private static readonly string[] E18 = { "monster", "chest", "encounter" };
-        private static readonly string[] E19 = { "normal", "magic", "rare", "unique", "boss" };
-        private static readonly string[] E20 = { "common", "magic", "rare", "unique" };
-        private static readonly string[] E21 = { "slot", "given_in_intro", "unplaced" };
-        private static readonly string[] E22 = { "magic", "rare" };
-        private static readonly string[] E23 = { "ally_aura", "aura", "death_burst", "death_puddle", "phantom_on_hit", "regen_when_unhit", "water_blink" };
-        private static readonly string[] E24 = { "player", "narrator", "whisper" };
-        private static readonly string[] E25 = { "main", "side" };
-        private static readonly string[] E26 = { "generated_item", "generated_item_choice", "unique", "named_item", "rite_choice" };
-        private static readonly string[] E27 = { "add_affix_rare", "hue_touch", "identify", "remove_random_affix", "reroll_affixes", "scour", "upgrade_common_to_magic", "upgrade_magic_to_rare" };
-        private static readonly string[] E28 = { "common", "magic", "rare", "unique", "unidentified" };
-        private static readonly string[] E29 = { "attack", "spell", "self" };
-        private static readonly string[] E30 = { "revolver", "shotgun", "tommy_gun", "bottle", "dynamite", "flask", "reliquary", "handbell", "spectral_anchor" };
-        private static readonly string[] E31 = { "direction", "ground", "self", "target_enemy" };
-        private static readonly string[] E32 = { "projectile", "area", "ground_effect", "melee_arc", "channel", "dash", "summon", "trap", "totem", "buff", "aura", "curse" };
-        private static readonly string[] E33 = { "spell", "attack", "base", "minion", "ward", "none" };
-        private static readonly string[] E34 = { "scalable", "additive", "flag", "override" };
-        private static readonly string[] E35 = { "ailment", "attribute", "class", "defence", "item_local", "keystone", "loot", "minion", "mobility", "offence", "recovery", "resource", "sanity", "skill", "skill_local", "speed", "tonic", "utility" };
-        private static readonly string[] E36 = { "character", "item_local", "tonic_local", "skill_local", "status", "enemy", "rule_flag" };
-        private static readonly string[] E37 = { "life", "will", "sanity", "hybrid" };
-        private static readonly string[] E38 = { "hub", "combat", "boss" };
-        private static readonly string[] E39 = { "up", "down" };
+        private static readonly string[] E1 = { "attack", "spell", "melee", "projectile", "area", "minion", "dot", "heavy", "channel", "trap", "totem", "buff", "curse", "defensive", "duration", "insight", "movement", "physical", "fire", "cold", "lightning", "eldritch", "firearm" };
+        private static readonly string[] E2 = { "physical", "fire", "cold", "lightning", "eldritch" };
+        private static readonly string[] E3 = { "prefix", "suffix" };
+        private static readonly string[] E4 = { "str", "dex", "int" };
+        private static readonly string[] E5 = { "main_hand", "off_hand", "head", "body", "hands", "feet", "belt", "amulet", "ring_l", "ring_r", "charm" };
+        private static readonly string[] E6 = { "marginalia", "chambers", "fervour" };
+        private static readonly string[] E7 = { "lucid", "unsettled", "fractured", "mad", "breakdown" };
+        private static readonly string[] E8 = { "minor", "notable", "keystone", "start" };
+        private static readonly string[] E9 = { "afraid", "angry", "awed", "cheerful", "cold", "curious", "desperate", "ecstatic", "grim", "neutral", "pained", "reverent", "sad", "shaken", "tender", "tense", "uneasy", "urgent", "warm", "wary", "weary", "wry" };
+        private static readonly string[] E10 = { "not_started", "active", "ready", "complete" };
+        private static readonly string[] E11 = { "greeting", "stash_open", "stash_close", "shop_open", "identify", "identify_unique", "sell", "buy_from_player", "cannot_afford", "boss_prefight", "boss_phase_1", "boss_phase_2", "boss_phase_3", "boss_phase_2_start", "boss_phase_3_start", "boss_death", "player_death_boss", "miniboss_intro", "miniboss_bark", "miniboss_death", "elite_intro", "elite_bark", "elite_death", "eben_encounter", "nell_encounter", "enemy_bark", "enemy_idle", "enemy_death", "act1_ending", "low_sanity", "level_up", "item_found_unique", "item_found_rare", "low_life", "tonic", "breakdown_recover", "sanity_whisper", "hallucination_dispelled", "unseen_reveal", "read_forbidden", "enter_haven" };
+        private static readonly string[] E12 = { "regular", "unique_named", "unseen", "elite", "mini_boss", "boss" };
+        private static readonly string[] E13 = { "unique", "boss" };
+        private static readonly string[] E14 = { "fractured", "mad" };
+        private static readonly string[] E15 = { "attack", "spell", "melee", "projectile", "area" };
+        private static readonly string[] E16 = { "bleed", "burn", "chill", "freeze", "shock", "dread" };
+        private static readonly string[] E17 = { "weapon", "off_hand", "armour", "accessory" };
+        private static readonly string[] E18 = { "weapon", "firearm", "tome", "armour", "off_hand", "jewellery", "charm" };
+        private static readonly string[] E19 = { "movement", "skills", "tonics", "interface" };
+        private static readonly string[] E20 = { "monster", "chest", "encounter" };
+        private static readonly string[] E21 = { "normal", "magic", "rare", "unique", "boss" };
+        private static readonly string[] E22 = { "common", "magic", "rare", "unique" };
+        private static readonly string[] E23 = { "slot", "given_in_intro", "unplaced" };
+        private static readonly string[] E24 = { "magic", "rare" };
+        private static readonly string[] E25 = { "ally_aura", "aura", "death_burst", "death_puddle", "phantom_on_hit", "regen_when_unhit", "water_blink" };
+        private static readonly string[] E26 = { "player", "narrator", "whisper" };
+        private static readonly string[] E27 = { "main", "side" };
+        private static readonly string[] E28 = { "kill", "reach", "pick_up", "talk", "flag", "read_lore", "light_haven", "turn_in" };
+        private static readonly string[] E29 = { "generated_item", "generated_item_choice", "unique", "named_item", "rite_choice" };
+        private static readonly string[] E30 = { "add_affix_rare", "hue_touch", "identify", "remove_random_affix", "reroll_affixes", "scour", "upgrade_common_to_magic", "upgrade_magic_to_rare" };
+        private static readonly string[] E31 = { "common", "magic", "rare", "unique", "unidentified" };
+        private static readonly string[] E32 = { "attack", "spell", "self" };
+        private static readonly string[] E33 = { "revolver", "shotgun", "tommy_gun", "bottle", "dynamite", "flask", "reliquary", "handbell", "spectral_anchor" };
+        private static readonly string[] E34 = { "direction", "ground", "self", "target_enemy" };
+        private static readonly string[] E35 = { "projectile", "area", "ground_effect", "melee_arc", "channel", "dash", "summon", "trap", "totem", "buff", "aura", "curse" };
+        private static readonly string[] E36 = { "spell", "attack", "base", "minion", "ward", "none" };
+        private static readonly string[] E37 = { "scalable", "additive", "flag", "override" };
+        private static readonly string[] E38 = { "ailment", "attribute", "class", "defence", "item_local", "keystone", "loot", "minion", "mobility", "offence", "recovery", "resource", "sanity", "skill", "skill_local", "speed", "tonic", "utility" };
+        private static readonly string[] E39 = { "character", "item_local", "tonic_local", "skill_local", "status", "enemy", "rule_flag" };
+        private static readonly string[] E40 = { "life", "will", "sanity", "hybrid" };
+        private static readonly string[] E41 = { "hub", "combat", "boss" };
+        private static readonly string[] E42 = { "up", "down" };
 
         internal static void Walk(StatMod o, string p, DataWalker w)
         {
@@ -94,12 +97,13 @@ namespace DrownedStar.Core.Data
             w.StatModifier(o.Stat, o.Kind, p);
             w.Ref("stat", o.Stat, p + ".stat");
             w.Enum(o.Kind, E0, p + ".kind");
+            if (o.TagsRequired != null) for (int i = 0; i < o.TagsRequired.Count; i++) { w.Enum(o.TagsRequired[i], E1, p + ".tags_required" + "[" + i + "]"); }
         }
 
         internal static void Walk(DamageRange o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Type, E1, p + ".type");
+            w.Enum(o.Type, E2, p + ".type");
         }
 
         internal static void Walk(GridSize o, string p, DataWalker w)
@@ -181,7 +185,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("affix", o.Id, p + ".id");
-            w.Enum(o.Type, E2, p + ".type");
+            w.Enum(o.Type, E3, p + ".type");
             if (o.AllowedTags != null) for (int i = 0; i < o.AllowedTags.Count; i++) { w.Ref("item_tag", o.AllowedTags[i], p + ".allowed_tags" + "[" + i + "]"); }
             if (o.TagMultipliers != null) for (int i = 0; i < o.TagMultipliers.Count; i++) { Walk(o.TagMultipliers[i], p + ".tag_multipliers" + "[" + i + "]", w); }
             if (o.ItemClassMultipliers != null) for (int i = 0; i < o.ItemClassMultipliers.Count; i++) { Walk(o.ItemClassMultipliers[i], p + ".item_class_multipliers" + "[" + i + "]", w); }
@@ -224,7 +228,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("class", o.Id, p + ".id");
-            w.Enum(o.PrimaryAttribute, E3, p + ".primary_attribute");
+            w.Enum(o.PrimaryAttribute, E4, p + ".primary_attribute");
             w.Ref("node", o.StartNode, p + ".start_node");
             Walk(o.StartingAttributes, p + ".starting_attributes", w);
             Walk(o.AttributesPerLevel, p + ".attributes_per_level", w);
@@ -248,7 +252,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(ClassStartingGear o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Slot, E4, p + ".slot");
+            w.Enum(o.Slot, E5, p + ".slot");
             w.Ref("base", o.Base, p + ".base");
         }
 
@@ -261,7 +265,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(ClassSignature o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Id, E5, p + ".id");
+            w.Enum(o.Id, E6, p + ".id");
             w.Ref("action", o.KeybindAction, p + ".keybind_action");
             if (o.MaxStacksByState != null) for (int i = 0; i < o.MaxStacksByState.Count; i++) { Walk(o.MaxStacksByState[i], p + ".max_stacks_by_state" + "[" + i + "]", w); }
             if (o.PerStack != null) for (int i = 0; i < o.PerStack.Count; i++) { Walk(o.PerStack[i], p + ".per_stack" + "[" + i + "]", w); }
@@ -280,7 +284,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(ClassSignatureMaxStacksByState o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.SanityState, E6, p + ".sanity_state");
+            w.Enum(o.SanityState, E7, p + ".sanity_state");
         }
 
         internal static void Walk(ClassSignatureAnnotate o, string p, DataWalker w)
@@ -303,8 +307,14 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("inscription", o.Id, p + ".id");
-            w.Enum(o.Element, E1, p + ".element");
+            w.Enum(o.Element, E2, p + ".element");
             if (o.Mods != null) for (int i = 0; i < o.Mods.Count; i++) { Walk(o.Mods[i], p + ".mods" + "[" + i + "]", w); }
+            Walk(o.LightPool, p + ".light_pool", w);
+        }
+
+        internal static void Walk(ClassSignatureInscriptionLightPool o, string p, DataWalker w)
+        {
+            if (o == null) return;
         }
 
         internal static void Walk(ClassSignatureGain o, string p, DataWalker w)
@@ -561,6 +571,20 @@ namespace DrownedStar.Core.Data
         internal static void Walk(ConstantsMovementDodge o, string p, DataWalker w)
         {
             if (o == null) return;
+            Walk(o.Blink, p + ".blink", w);
+            Walk(o.Brace, p + ".brace", w);
+        }
+
+        internal static void Walk(ConstantsMovementDodgeBlink o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Ref("stat", o.KeystoneFlag, p + ".keystone_flag");
+        }
+
+        internal static void Walk(ConstantsMovementDodgeBrace o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Ref("stat", o.KeystoneFlag, p + ".keystone_flag");
         }
 
         internal static void Walk(ConstantsMovementSkillTimeline o, string p, DataWalker w)
@@ -761,7 +785,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("node", o.Id, p + ".id");
-            w.Enum(o.Type, E7, p + ".type");
+            w.Enum(o.Type, E8, p + ".type");
             w.Ref("class", o.ClassStart, p + ".class_start");
             if (o.Mods != null) for (int i = 0; i < o.Mods.Count; i++) { Walk(o.Mods[i], p + ".mods" + "[" + i + "]", w); }
         }
@@ -785,7 +809,7 @@ namespace DrownedStar.Core.Data
             if (o == null) return;
             w.DefineId("line", o.Id, p + ".id");
             w.Ref("npc|enemy|special_speaker", o.Speaker, p + ".speaker");
-            w.Enum(o.Emotion, E8, p + ".emotion");
+            w.Enum(o.Emotion, E9, p + ".emotion");
             Walk(o.Conditions, p + ".conditions", w);
             if (o.Choices != null) for (int i = 0; i < o.Choices.Count; i++) { Walk(o.Choices[i], p + ".choices" + "[" + i + "]", w); }
             w.Ref("line", o.Next, p + ".next");
@@ -796,13 +820,13 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.Ref("quest", o.Quest, p + ".quest");
-            w.Enum(o.State, E9, p + ".state");
+            w.Enum(o.State, E10, p + ".state");
             w.Ref("objective", o.Objective, p + ".objective");
             w.Ref("class", o.Class, p + ".class");
             w.Ref("flag", o.Flag, p + ".flag");
             w.Ref("flag", o.FlagNot, p + ".flag_not");
-            w.Enum(o.Trigger, E10, p + ".trigger");
-            w.Enum(o.SanityState, E6, p + ".sanity_state");
+            w.Enum(o.Trigger, E11, p + ".trigger");
+            w.Enum(o.SanityState, E7, p + ".sanity_state");
             w.Ref("zone", o.Zone, p + ".zone");
             w.Ref("enemy", o.Enemy, p + ".enemy");
         }
@@ -847,8 +871,8 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("enemy", o.Id, p + ".id");
-            w.Enum(o.Tier, E11, p + ".tier");
-            w.Enum(o.FixedRarity, E12, p + ".fixed_rarity");
+            w.Enum(o.Tier, E12, p + ".tier");
+            w.Enum(o.FixedRarity, E13, p + ".fixed_rarity");
             if (o.Zones != null) for (int i = 0; i < o.Zones.Count; i++) { w.Ref("zone", o.Zones[i], p + ".zones" + "[" + i + "]"); }
             Walk(o.MoveSpeedMps, p + ".move_speed_mps", w);
             Walk(o.Resistances, p + ".resistances", w);
@@ -859,7 +883,7 @@ namespace DrownedStar.Core.Data
             Walk(o.Spawner, p + ".spawner", w);
             w.Ref("enemy", o.BasedOn, p + ".based_on");
             w.Ref("loot_table", o.LootTable, p + ".loot_table");
-            w.Enum(o.UnseenMinThreshold, E13, p + ".unseen_min_threshold");
+            w.Enum(o.UnseenMinThreshold, E14, p + ".unseen_min_threshold");
             if (o.Phases != null) for (int i = 0; i < o.Phases.Count; i++) { Walk(o.Phases[i], p + ".phases" + "[" + i + "]", w); }
             if (o.Arena != null && o.Arena.Value != null) Walk(o.Arena.Value, p + ".arena", w);
             Walk(o.Enrage, p + ".enrage", w);
@@ -874,9 +898,10 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("attack", o.Id, p + ".id");
-            w.Enum(o.Colour, E1, p + ".colour");
-            w.Enum(o.DamageType, E1, p + ".damage_type");
-            w.Enum(o.Ailment, E14, p + ".ailment");
+            if (o.Tags != null) for (int i = 0; i < o.Tags.Count; i++) { w.Enum(o.Tags[i], E15, p + ".tags" + "[" + i + "]"); }
+            w.Enum(o.Colour, E2, p + ".colour");
+            w.Enum(o.DamageType, E2, p + ".damage_type");
+            w.Enum(o.Ailment, E16, p + ".ailment");
         }
 
         internal static void Walk(EnemyBehaviour o, string p, DataWalker w)
@@ -952,8 +977,8 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("item_class", o.Id, p + ".id");
-            w.Enum(o.Category, E15, p + ".category");
-            w.Enum(o.NameGroup, E16, p + ".name_group");
+            w.Enum(o.Category, E17, p + ".category");
+            w.Enum(o.NameGroup, E18, p + ".name_group");
         }
 
         internal static void Walk(ItemBaseDef o, string p, DataWalker w)
@@ -961,8 +986,8 @@ namespace DrownedStar.Core.Data
             if (o == null) return;
             w.DefineId("base", o.Id, p + ".id");
             w.Ref("item_class", o.ItemClass, p + ".item_class");
-            w.Enum(o.Category, E15, p + ".category");
-            if (o.EquipSlots != null) for (int i = 0; i < o.EquipSlots.Count; i++) { w.Enum(o.EquipSlots[i], E4, p + ".equip_slots" + "[" + i + "]"); }
+            w.Enum(o.Category, E17, p + ".category");
+            if (o.EquipSlots != null) for (int i = 0; i < o.EquipSlots.Count; i++) { w.Enum(o.EquipSlots[i], E5, p + ".equip_slots" + "[" + i + "]"); }
             Walk(o.Grid, p + ".grid", w);
             Walk(o.AttrReq, p + ".attr_req", w);
             Walk(o.BaseStats, p + ".base_stats", w);
@@ -989,7 +1014,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("action", o.Id, p + ".id");
-            w.Enum(o.Group, E17, p + ".group");
+            w.Enum(o.Group, E19, p + ".group");
         }
 
         internal static void Walk(LootTablesFile o, string p, DataWalker w)
@@ -1040,7 +1065,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(LootTablesRulesSanityStateRarityBonusPct o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.SanityState, E6, p + ".sanity_state");
+            w.Enum(o.SanityState, E7, p + ".sanity_state");
         }
 
         internal static void Walk(LootTablesRulesGold o, string p, DataWalker w)
@@ -1141,11 +1166,11 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("loot_table", o.Id, p + ".id");
-            w.Enum(o.Kind, E18, p + ".kind");
+            w.Enum(o.Kind, E20, p + ".kind");
             w.Ref("enemy", o.SourceEnemy, p + ".source_enemy");
-            w.Enum(o.MonsterRarity, E19, p + ".monster_rarity");
+            w.Enum(o.MonsterRarity, E21, p + ".monster_rarity");
             if (o.Guaranteed != null) for (int i = 0; i < o.Guaranteed.Count; i++) { Walk(o.Guaranteed[i], p + ".guaranteed" + "[" + i + "]", w); }
-            w.Enum(o.VisibleAtOrBelow, E6, p + ".visible_at_or_below");
+            w.Enum(o.VisibleAtOrBelow, E7, p + ".visible_at_or_below");
             if (o.QuestItems != null) for (int i = 0; i < o.QuestItems.Count; i++) { w.Ref("quest_item", o.QuestItems[i], p + ".quest_items" + "[" + i + "]"); }
             Walk(o.UniquePool, p + ".unique_pool", w);
         }
@@ -1153,8 +1178,8 @@ namespace DrownedStar.Core.Data
         internal static void Walk(LootTableGuaranteed o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.MinRarity, E20, p + ".min_rarity");
-            w.Enum(o.Category, E15, p + ".category");
+            w.Enum(o.MinRarity, E22, p + ".min_rarity");
+            w.Enum(o.Category, E17, p + ".category");
         }
 
         internal static void Walk(LootTableUniquePool o, string p, DataWalker w)
@@ -1180,7 +1205,7 @@ namespace DrownedStar.Core.Data
             if (o == null) return;
             w.DefineId("lore", o.Id, p + ".id");
             w.Ref("zone", o.Zone, p + ".zone");
-            w.Enum(o.Placement, E21, p + ".placement");
+            w.Enum(o.Placement, E23, p + ".placement");
             w.Ref("lore_slot", o.Slot, p + ".slot");
             w.Ref("quest_item", o.QuestItem, p + ".quest_item");
         }
@@ -1196,7 +1221,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("monster_mod", o.Id, p + ".id");
-            if (o.AllowedRarities != null) for (int i = 0; i < o.AllowedRarities.Count; i++) { w.Enum(o.AllowedRarities[i], E22, p + ".allowed_rarities" + "[" + i + "]"); }
+            if (o.AllowedRarities != null) for (int i = 0; i < o.AllowedRarities.Count; i++) { w.Enum(o.AllowedRarities[i], E24, p + ".allowed_rarities" + "[" + i + "]"); }
             if (o.Mods != null) for (int i = 0; i < o.Mods.Count; i++) { Walk(o.Mods[i], p + ".mods" + "[" + i + "]", w); }
             if (o.Effects != null) for (int i = 0; i < o.Effects.Count; i++) { Walk(o.Effects[i], p + ".effects" + "[" + i + "]", w); }
             w.Ref("zone", o.MinZone, p + ".min_zone");
@@ -1206,7 +1231,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(MonsterModEffect o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Effect, E23, p + ".effect");
+            w.Enum(o.Effect, E25, p + ".effect");
         }
 
         internal static void Walk(NameListsFile o, string p, DataWalker w)
@@ -1218,13 +1243,13 @@ namespace DrownedStar.Core.Data
         internal static void Walk(NameListsRareItemSecond o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Group, E16, p + ".group");
+            w.Enum(o.Group, E18, p + ".group");
         }
 
         internal static void Walk(NpcsFile o, string p, DataWalker w)
         {
             if (o == null) return;
-            if (o.SpecialSpeakers != null) for (int i = 0; i < o.SpecialSpeakers.Count; i++) { w.Enum(o.SpecialSpeakers[i], E24, p + ".special_speakers" + "[" + i + "]"); }
+            if (o.SpecialSpeakers != null) for (int i = 0; i < o.SpecialSpeakers.Count; i++) { w.Enum(o.SpecialSpeakers[i], E26, p + ".special_speakers" + "[" + i + "]"); }
             if (o.Npcs != null) for (int i = 0; i < o.Npcs.Count; i++) { Walk(o.Npcs[i], p + ".npcs" + "[" + i + "]", w); }
         }
 
@@ -1299,7 +1324,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(QuestsFile o, string p, DataWalker w)
         {
             if (o == null) return;
-            if (o.States != null) for (int i = 0; i < o.States.Count; i++) { w.Enum(o.States[i], E9, p + ".states" + "[" + i + "]"); }
+            if (o.States != null) for (int i = 0; i < o.States.Count; i++) { w.Enum(o.States[i], E10, p + ".states" + "[" + i + "]"); }
             if (o.Flags != null) for (int i = 0; i < o.Flags.Count; i++) { Walk(o.Flags[i], p + ".flags" + "[" + i + "]", w); }
             if (o.QuestItems != null) for (int i = 0; i < o.QuestItems.Count; i++) { Walk(o.QuestItems[i], p + ".quest_items" + "[" + i + "]", w); }
             if (o.Quests != null) for (int i = 0; i < o.Quests.Count; i++) { Walk(o.Quests[i], p + ".quests" + "[" + i + "]", w); }
@@ -1323,7 +1348,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("quest", o.Id, p + ".id");
-            w.Enum(o.Type, E25, p + ".type");
+            w.Enum(o.Type, E27, p + ".type");
             w.Ref("npc", o.Giver, p + ".giver");
             if (o.Zones != null) for (int i = 0; i < o.Zones.Count; i++) { w.Ref("zone", o.Zones[i], p + ".zones" + "[" + i + "]"); }
             if (o.RequiresComplete != null) for (int i = 0; i < o.RequiresComplete.Count; i++) { w.Ref("quest", o.RequiresComplete[i], p + ".requires_complete" + "[" + i + "]"); }
@@ -1337,6 +1362,18 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("objective", o.Id, p + ".id");
+            w.Enum(o.Type, E28, p + ".type");
+            w.Ref("enemy|zone|submap|quest_marker|quest_item|npc|flag|lore|haven", o.Target, p + ".target");
+            w.Ref("zone", o.Zone, p + ".zone");
+            if (o.FlagsOnComplete != null) for (int i = 0; i < o.FlagsOnComplete.Count; i++) { w.Ref("flag", o.FlagsOnComplete[i], p + ".flags_on_complete" + "[" + i + "]"); }
+            Walk(o.Alternative, p + ".alternative", w);
+        }
+
+        internal static void Walk(QuestObjectiveAlternative o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Enum(o.Type, E28, p + ".type");
+            w.Ref("enemy|zone|submap|quest_marker|quest_item|npc|flag|lore|haven", o.Target, p + ".target");
         }
 
         internal static void Walk(QuestRewards o, string p, DataWalker w)
@@ -1351,9 +1388,9 @@ namespace DrownedStar.Core.Data
         internal static void Walk(QuestRewardsItem o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Kind, E26, p + ".kind");
-            w.Enum(o.Rarity, E20, p + ".rarity");
-            w.Enum(o.Category, E15, p + ".category");
+            w.Enum(o.Kind, E29, p + ".kind");
+            w.Enum(o.Rarity, E22, p + ".rarity");
+            w.Enum(o.Category, E17, p + ".category");
             w.Ref("unique", o.Unique, p + ".unique");
             w.Ref("base", o.Base, p + ".base");
             if (o.FixedMods != null) for (int i = 0; i < o.FixedMods.Count; i++) { Walk(o.FixedMods[i], p + ".fixed_mods" + "[" + i + "]", w); }
@@ -1376,8 +1413,8 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("reagent", o.Id, p + ".id");
-            w.Enum(o.Rule, E27, p + ".rule");
-            if (o.Targets != null) for (int i = 0; i < o.Targets.Count; i++) { w.Enum(o.Targets[i], E28, p + ".targets" + "[" + i + "]"); }
+            w.Enum(o.Rule, E30, p + ".rule");
+            if (o.Targets != null) for (int i = 0; i < o.Targets.Count; i++) { w.Enum(o.Targets[i], E31, p + ".targets" + "[" + i + "]"); }
             if (o.Outcomes != null) for (int i = 0; i < o.Outcomes.Count; i++) { Walk(o.Outcomes[i], p + ".outcomes" + "[" + i + "]", w); }
             if (o.HueImplicits != null) for (int i = 0; i < o.HueImplicits.Count; i++) { Walk(o.HueImplicits[i], p + ".hue_implicits" + "[" + i + "]", w); }
         }
@@ -1458,7 +1495,7 @@ namespace DrownedStar.Core.Data
             w.DefineId("rite", o.Id, p + ".id");
             w.Ref("class", o.ClassId, p + ".class_id");
             if (o.Tags != null) for (int i = 0; i < o.Tags.Count; i++) { w.Ref("rite_tag", o.Tags[i], p + ".tags" + "[" + i + "]"); }
-            if (o.DamageTypes != null) for (int i = 0; i < o.DamageTypes.Count; i++) { w.Enum(o.DamageTypes[i], E1, p + ".damage_types" + "[" + i + "]"); }
+            if (o.DamageTypes != null) for (int i = 0; i < o.DamageTypes.Count; i++) { w.Enum(o.DamageTypes[i], E2, p + ".damage_types" + "[" + i + "]"); }
             Walk(o.Use, p + ".use", w);
             Walk(o.Targeting, p + ".targeting", w);
             if (o.Behaviours != null) for (int i = 0; i < o.Behaviours.Count; i++) { Walk(o.Behaviours[i], p + ".behaviours" + "[" + i + "]", w); }
@@ -1473,8 +1510,8 @@ namespace DrownedStar.Core.Data
         internal static void Walk(RiteUse o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Type, E29, p + ".type");
-            w.Enum(o.WeaponProp, E30, p + ".weapon_prop");
+            w.Enum(o.Type, E32, p + ".type");
+            w.Enum(o.WeaponProp, E33, p + ".weapon_prop");
             if (o.Combo != null) for (int i = 0; i < o.Combo.Count; i++) { Walk(o.Combo[i], p + ".combo" + "[" + i + "]", w); }
         }
 
@@ -1486,13 +1523,13 @@ namespace DrownedStar.Core.Data
         internal static void Walk(RiteTargeting o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Mode, E31, p + ".mode");
+            w.Enum(o.Mode, E34, p + ".mode");
         }
 
         internal static void Walk(RiteBehaviour o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Type, E32, p + ".type");
+            w.Enum(o.Type, E35, p + ".type");
             w.Ref("status", o.Status, p + ".status");
             Walk(o.CountAddAtLevel, p + ".count_add_at_level", w);
             Walk(o.Knockback, p + ".knockback", w);
@@ -1512,7 +1549,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(RitePayload o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Kind, E33, p + ".kind");
+            w.Enum(o.Kind, E36, p + ".kind");
             if (o.Damage != null) for (int i = 0; i < o.Damage.Count; i++) { Walk(o.Damage[i], p + ".damage" + "[" + i + "]", w); }
             if (o.Ailments != null) for (int i = 0; i < o.Ailments.Count; i++) { Walk(o.Ailments[i], p + ".ailments" + "[" + i + "]", w); }
             Walk(o.GroundEffect, p + ".ground_effect", w);
@@ -1527,19 +1564,19 @@ namespace DrownedStar.Core.Data
         internal static void Walk(RitePayloadAilment o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Ailment, E14, p + ".ailment");
+            w.Enum(o.Ailment, E16, p + ".ailment");
         }
 
         internal static void Walk(RitePayloadGroundEffect o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.AppliesAilment, E14, p + ".applies_ailment");
+            w.Enum(o.AppliesAilment, E16, p + ".applies_ailment");
         }
 
         internal static void Walk(RitePayloadWeaponDamageConvert o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.To, E1, p + ".to");
+            w.Enum(o.To, E2, p + ".to");
         }
 
         internal static void Walk(RitePayloadStatus o, string p, DataWalker w)
@@ -1569,7 +1606,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(RiteInsight o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.SanityState, E6, p + ".sanity_state");
+            w.Enum(o.SanityState, E7, p + ".sanity_state");
             if (o.Mods != null) for (int i = 0; i < o.Mods.Count; i++) { Walk(o.Mods[i], p + ".mods" + "[" + i + "]", w); }
         }
 
@@ -1627,7 +1664,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(StatsStatKind o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Id, E34, p + ".id");
+            w.Enum(o.Id, E37, p + ".id");
         }
 
         internal static void Walk(StatsScope o, string p, DataWalker w)
@@ -1639,9 +1676,9 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("stat", o.Id, p + ".id");
-            w.Enum(o.Group, E35, p + ".group");
-            w.Enum(o.Scope, E36, p + ".scope");
-            w.Enum(o.Kind, E34, p + ".kind");
+            w.Enum(o.Group, E38, p + ".group");
+            w.Enum(o.Scope, E39, p + ".scope");
+            w.Enum(o.Kind, E37, p + ".kind");
         }
 
         internal static void Walk(TonicsFile o, string p, DataWalker w)
@@ -1674,7 +1711,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("tonic", o.Id, p + ".id");
-            w.Enum(o.Kind, E37, p + ".kind");
+            w.Enum(o.Kind, E40, p + ".kind");
             Walk(o.Recover, p + ".recover", w);
             Walk(o.SideEffect, p + ".side_effect", w);
         }
@@ -1694,7 +1731,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("tonic_affix", o.Id, p + ".id");
-            w.Enum(o.Type, E2, p + ".type");
+            w.Enum(o.Type, E3, p + ".type");
             Walk(o.Mod, p + ".mod", w);
         }
 
@@ -1746,13 +1783,20 @@ namespace DrownedStar.Core.Data
             w.DefineId("vendor", o.Id, p + ".id");
             w.Ref("npc", o.Npc, p + ".npc");
             w.Ref("zone", o.Zone, p + ".zone");
+            Walk(o.ValueCoefficients, p + ".value_coefficients", w);
             Walk(o.RarityMult, p + ".rarity_mult", w);
             Walk(o.Buyback, p + ".buyback", w);
             Walk(o.StockGrid, p + ".stock_grid", w);
             if (o.StockItems != null) for (int i = 0; i < o.StockItems.Count; i++) { Walk(o.StockItems[i], p + ".stock_items" + "[" + i + "]", w); }
             if (o.StockReagents != null) for (int i = 0; i < o.StockReagents.Count; i++) { w.Ref("reagent", o.StockReagents[i], p + ".stock_reagents" + "[" + i + "]"); }
+            Walk(o.SkillPrices, p + ".skill_prices", w);
             Walk(o.Identify, p + ".identify", w);
             w.Ref("flag", o.ContrabandFlag, p + ".contraband_flag");
+        }
+
+        internal static void Walk(VendorValueCoefficients o, string p, DataWalker w)
+        {
+            if (o == null) return;
         }
 
         internal static void Walk(VendorRarityMult o, string p, DataWalker w)
@@ -1773,7 +1817,12 @@ namespace DrownedStar.Core.Data
         internal static void Walk(VendorStockItem o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Rarity, E20, p + ".rarity");
+            w.Enum(o.Rarity, E22, p + ".rarity");
+        }
+
+        internal static void Walk(VendorSkillPrices o, string p, DataWalker w)
+        {
+            if (o == null) return;
         }
 
         internal static void Walk(VendorIdentify o, string p, DataWalker w)
@@ -1836,7 +1885,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("zone", o.Id, p + ".id");
-            w.Enum(o.Type, E38, p + ".type");
+            w.Enum(o.Type, E41, p + ".type");
             if (o.EnemyPool != null) for (int i = 0; i < o.EnemyPool.Count; i++) { w.Ref("enemy", o.EnemyPool[i], p + ".enemy_pool" + "[" + i + "]"); }
             if (o.Unseen != null) for (int i = 0; i < o.Unseen.Count; i++) { w.Ref("enemy", o.Unseen[i], p + ".unseen" + "[" + i + "]"); }
             Walk(o.RandomPacks, p + ".random_packs", w);
@@ -1876,6 +1925,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("haven", o.Id, p + ".id");
+            if (o.FlagsOnLit != null) for (int i = 0; i < o.FlagsOnLit.Count; i++) { w.Ref("flag", o.FlagsOnLit[i], p + ".flags_on_lit" + "[" + i + "]"); }
             w.Ref("submap", o.Submap, p + ".submap");
         }
 
@@ -1883,7 +1933,16 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.Ref("zone", o.To, p + ".to");
+            Walk(o.Unlock, p + ".unlock", w);
             w.Ref("submap", o.Submap, p + ".submap");
+        }
+
+        internal static void Walk(ZoneExitUnlock o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Ref("flag", o.Flag, p + ".flag");
+            w.Ref("quest", o.Quest, p + ".quest");
+            w.Enum(o.State, E10, p + ".state");
         }
 
         internal static void Walk(ZoneEntrance o, string p, DataWalker w)
@@ -1965,7 +2024,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(ZoneStair o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Dir, E39, p + ".dir");
+            w.Enum(o.Dir, E42, p + ".dir");
             w.Ref("submap", o.Submap, p + ".submap");
         }
 

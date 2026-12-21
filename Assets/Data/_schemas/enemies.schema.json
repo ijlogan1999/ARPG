@@ -207,7 +207,8 @@
           "horror_rating": {
             "type": "number",
             "minimum": 0,
-            "description": "One-time sanity loss on first sight (Mechanics horror_sight base)."
+            "maximum": 6,
+            "description": "One-time sanity loss on first sight (Mechanics horror_sight base), 0-6: regulars 0-3, elites/bosses up to 6 (constants drains.horror_sight.rating_max)."
           },
           "size_m": {
             "type": "number"
@@ -259,6 +260,22 @@
                 },
                 "name": {
                   "type": "string"
+                },
+                "tags": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "enum": [
+                      "attack",
+                      "spell",
+                      "melee",
+                      "projectile",
+                      "area"
+                    ]
+                  },
+                  "minItems": 2,
+                  "uniqueItems": true,
+                  "description": "Hit tags (MECHANICS 2.1): exactly one of attack/spell, plus at least one of melee/projectile/area. Attack-tagged hits can be evaded; spells cannot. Monster.BuildAttackSpec uses them by default."
                 },
                 "range_m": {
                   "type": "number"
@@ -352,6 +369,7 @@
               "required": [
                 "id",
                 "name",
+                "tags",
                 "range_m",
                 "windup_s",
                 "telegraph",

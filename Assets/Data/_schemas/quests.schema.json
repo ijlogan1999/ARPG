@@ -138,12 +138,87 @@
                 },
                 "optional": {
                   "type": "boolean"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "kill",
+                    "reach",
+                    "pick_up",
+                    "talk",
+                    "flag",
+                    "read_lore",
+                    "light_haven",
+                    "turn_in"
+                  ],
+                  "description": "How the objective completes: kill (count kills of target enemy, counted all game), reach (zone/submap/quest marker), pick_up (quest item), talk (finish a conversation naming the objective, or talk to target npc), flag (world flag set), read_lore, light_haven, turn_in (completes at turn-in; target = turn-in npc)."
+                },
+                "target": {
+                  "type": "string",
+                  "x-ref": "enemy|zone|submap|quest_marker|quest_item|npc|flag|lore|haven",
+                  "description": "Id the rule looks at (enemy, zone/submap/quest marker, quest item, npc, flag, lore or haven, by type)."
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Kills needed (kill); 1 for other types."
+                },
+                "zone": {
+                  "type": "string",
+                  "x-ref": "zone",
+                  "description": "Zone where the objective happens (map marker / journal), when it has one."
+                },
+                "flags_on_complete": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "x-ref": "flag"
+                  },
+                  "description": "World flags set when the objective completes (quest flags_set that no dialogue line sets)."
+                },
+                "alternative": {
+                  "type": "object",
+                  "properties": {
+                    "type": {
+                      "type": "string",
+                      "enum": [
+                        "kill",
+                        "reach",
+                        "pick_up",
+                        "talk",
+                        "flag",
+                        "read_lore",
+                        "light_haven",
+                        "turn_in"
+                      ],
+                      "description": "How the objective completes: kill (count kills of target enemy, counted all game), reach (zone/submap/quest marker), pick_up (quest item), talk (finish a conversation naming the objective, or talk to target npc), flag (world flag set), read_lore, light_haven, turn_in (completes at turn-in; target = turn-in npc)."
+                    },
+                    "target": {
+                      "type": "string",
+                      "x-ref": "enemy|zone|submap|quest_marker|quest_item|npc|flag|lore|haven",
+                      "description": "Id the rule looks at (enemy, zone/submap/quest marker, quest item, npc, flag, lore or haven, by type)."
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1,
+                      "description": "Kills needed (kill); 1 for other types."
+                    }
+                  },
+                  "required": [
+                    "type",
+                    "target"
+                  ],
+                  "additionalProperties": false,
+                  "description": "A second rule that also completes the objective (e.g. key picked up OR flag set in dialogue). Its flags are not set."
                 }
               },
               "required": [
                 "id",
                 "text",
-                "optional"
+                "optional",
+                "type",
+                "target",
+                "count"
               ],
               "additionalProperties": false
             },

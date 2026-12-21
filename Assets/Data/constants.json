@@ -379,7 +379,8 @@
       "horror_sight": {
         "desc": "once per enemy instance, when it is aggroed within range with line of sight",
         "range": 14.0,
-        "base_by_enemy": "enemy.horror_rating (0-3, default 0)",
+        "base_by_enemy": "enemy.horror_rating (0-6: regulars 0-3, elites/bosses up to 6; default 0)",
+        "rating_max": 6,
         "rarity_bonus": {
           "normal": 0,
           "magic": 1,
@@ -427,6 +428,7 @@
     "resistance_cap_pct": 75,
     "hallucinations": {
       "max_alive": 6,
+      "magic_chance_pct": 15,
       "life": 1,
       "lifetime": 20.0,
       "spawn_distance": [
@@ -584,7 +586,20 @@
         "ground_hazard_ticks",
         "ailment_ticks"
       ],
-      "keybind_action": "dodge"
+      "keybind_action": "dodge",
+      "blink": {
+        "keystone_flag": "keystone_wrong_angles",
+        "distance_m": 6.0,
+        "arrival_iframes_s": 0.25,
+        "sanity_cost": 3,
+        "max_gap_m": 1.0
+      },
+      "brace": {
+        "keystone_flag": "keystone_unbending_vow",
+        "duration_s": 1.0,
+        "damage_taken_more_pct": -50,
+        "fervour_per_hit_taken": 10
+      }
     },
     "skill_timeline": {
       "phases": [
@@ -726,6 +741,8 @@
       240
     ],
     "ref_dps_formula": "14 * 1.17^(L-1) single-target sustained DPS of a reasonably geared player",
+    "ref_dps_base": 14,
+    "ref_dps_growth": 1.17,
     "boss_uptime_assumed": 0.65
   },
   "tonics": {

@@ -53,7 +53,7 @@ namespace DrownedStar.Core.Tests
             Assert.Equal(1, v.Stock.Items.Count(p => p.Item.Rarity == RarityIds.Rare));
             Assert.All(v.Stock.Items, p => { Assert.True(p.Item.Identified); Assert.Equal(6, p.Item.ItemLevel); });
             Assert.Equal(new[] { "reag_loupe", "reag_quickening_ink", "reag_brine_wash", "reag_witch_glass" }, v.ReagentOffers.Select(o => o.DefinitionId));
-            Assert.All(v.ReagentOffers, o => Assert.Equal(Vendor.ReagentStockPerRefresh, o.Remaining));
+            Assert.All(v.ReagentOffers, o => Assert.Equal(3, o.Remaining));
             Assert.All(v.TonicOffers, o => Assert.True(TestData.Db.Tonics.Get(o.DefinitionId).DropLevel <= 9));
             Assert.Equal(TestData.Db.Tonics.Count(t => t.DropLevel <= 9), v.TonicOffers.Count);
             Assert.Equal(2, v.GlyphOffers.Count);

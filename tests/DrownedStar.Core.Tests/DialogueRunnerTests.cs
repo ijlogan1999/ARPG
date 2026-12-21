@@ -360,6 +360,24 @@ namespace DrownedStar.Core.Tests
         }
 
         [Fact]
+        public void BossDeathPlaysTheClassLineThenTheFlagSettingNarratorLine()
+        {
+            foreach (string cls in Classes)
+            {
+                var r = new Rig(cls);
+                foreach (string q in new[] { "quest_m01_dead_mans_letter", "quest_m02_salt_and_silence", "quest_m03_the_hollow_fields", "quest_m04_the_drowned_church" }) r.Force(q);
+                Assert.True(r.D.TryPlayTrigger("boss_death", "boss_tide_bishop"));
+                var lines = new List<string>();
+                while (r.D.IsActive) { lines.Add(r.D.CurrentLineId); r.D.Advance(); }
+                Assert.Equal(2, lines.Count);
+                Assert.Equal(cls, Db.DialogueLines.Get(lines[0]).Conditions.Class);
+                Assert.Equal("line_crane_030", lines[1]);
+                Assert.True(r.Ctx.HasFlag("flag_crane_dead"));
+                Assert.True(r.Ctx.HasFlag("flag_fragment_silenced"));
+            }
+        }
+
+        [Fact]
         public void EnemyBarksNeedTheEnemy()
         {
             var r = new Rig();

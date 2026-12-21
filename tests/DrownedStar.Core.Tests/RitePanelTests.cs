@@ -3,6 +3,7 @@ using DrownedStar.Core.Data;
 using DrownedStar.Core.Items;
 using DrownedStar.Core.Save;
 using DrownedStar.Core.Skills;
+using DrownedStar.Core.Stats;
 using Xunit;
 
 namespace DrownedStar.Core.Tests
@@ -19,10 +20,16 @@ namespace DrownedStar.Core.Tests
             Assert.Equal(12, RiteRules.RiteLevel(10, 2));
             Assert.Equal(20, RiteRules.RiteLevel(19, 3));
             Assert.Equal(1, RiteRules.RiteLevel(1, -5));
-            var panel = new RitePanel(Db, "occult_scholar") { CharacterLevel = 15, GearRiteLevelBonus = 2 };
+            var stats = SkillTestKit.Stats("occult_scholar");
+            var panel = new RitePanel(Db, "occult_scholar") { CharacterLevel = 15 };
+            Assert.Equal(15, panel.RiteLevel);
+            panel.OwnerStats = stats;
+            stats.AddModifier(new StatModifier("rite_level_add", ModifierKind.Flat, 2, "it_test_amulet"));
             Assert.Equal(17, panel.RiteLevel);
-            panel.GearRiteLevelBonus = 9;
+            stats.AddModifier(new StatModifier("rite_level_add", ModifierKind.Flat, 7, "it_test_ring"));
             Assert.Equal(20, panel.RiteLevel);
+            stats.RemoveModifiersFromSource("it_test_ring");
+            Assert.Equal(17, panel.RiteLevel);
         }
 
         [Fact]

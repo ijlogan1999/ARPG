@@ -57,6 +57,8 @@ namespace DrownedStar.Core.Stats
         Lightning = 1u << 20,
         /// <summary><c>eldritch</c></summary>
         Eldritch = 1u << 21,
+        /// <summary><c>firearm</c>: hits of Rites that require a firearm (gun shots); used by "to Firearm Attacks" modifiers.</summary>
+        Firearm = 1u << 22,
     }
 
     /// <summary>Conversions between <see cref="SkillTags"/> and data tag ids.</summary>
@@ -71,7 +73,7 @@ namespace DrownedStar.Core.Stats
             { "curse", SkillTags.Curse }, { "defensive", SkillTags.Defensive }, { "duration", SkillTags.Duration },
             { "insight", SkillTags.Insight }, { "movement", SkillTags.Movement }, { "physical", SkillTags.Physical },
             { "fire", SkillTags.Fire }, { "cold", SkillTags.Cold }, { "lightning", SkillTags.Lightning },
-            { "eldritch", SkillTags.Eldritch },
+            { "eldritch", SkillTags.Eldritch }, { "firearm", SkillTags.Firearm },
         };
 
         /// <summary>Parses one tag id; throws <see cref="ArgumentException"/> on an unknown id.</summary>

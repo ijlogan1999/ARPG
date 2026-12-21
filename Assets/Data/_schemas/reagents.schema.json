@@ -108,6 +108,10 @@
                 },
                 "text": {
                   "type": "string"
+                },
+                "affix_count": {
+                  "$ref": "common.schema.json#/definitions/range2",
+                  "description": "hue_reforge: affix count range [min, max] of the rerolled rare."
                 }
               },
               "required": [

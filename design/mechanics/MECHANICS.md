@@ -347,7 +347,7 @@ DoTs **ignore** evasion, block, armour and i-frames. They tick at **4 Hz** (ever
 | Source | Amount |
 |---|---|
 | Eldritch damage taken (hit or DoT) | `20 × eldritch_taken / max_life × (1 + eldritch_sanity_ratio_pct/100) × (1 − sanity_resistance_pct/100)` |
-| **Horror sight**: an enemy first aggroes within 14 m with line of sight (once per instance) | `enemy.horror_rating (0–3) + rarity bonus` (normal 0, magic 1, rare 2, unique 4, boss 10) × (1 − sanity_resistance). **Rate cap: 6 sanity per rolling 5 s** from this source. |
+| **Horror sight**: an enemy first aggroes within 14 m with line of sight (once per instance) | `enemy.horror_rating (0–6; regulars 0–3, elites/bosses up to 6) + rarity bonus` (normal 0, magic 1, rare 2, unique 4, boss 10) × (1 − sanity_resistance). **Rate cap: 6 sanity per rolling 5 s** from this source. |
 | Reading forbidden text (lore pickup flagged `forbidden`) | minor 5, major 10, once per pickup, × (1 − sanity_resistance) |
 | Skill sanity cost | `skill.sanity_cost × (1 + sanity_cost_pct/100)`. **Not** reduced by sanity resistance. A skill is usable even if the cost ≥ current sanity: in that case sanity goes to 0 and Breakdown starts. |
 | Dread | 1.0/s per stack (× dread effect, × (1 − sanity_resistance)) |
@@ -410,7 +410,7 @@ Bonuses are scaled by `(1 + sanity_bonus_effect_pct/100)`. Penalties are never s
 ### 5.6 Unseen enemies
 
 - Spawned by `unseen_spawner` markers. Each spawner has `min_threshold`, which defaults to `fractured`. A spawner activates only when the player is within its radius **and** sanity ≤ the threshold's max.
-- If the player's sanity rises above that threshold, Unseen continue for **3 s**, then fade out over 1 s and despawn, even mid-fight. The spawner can trigger again later.
+- If the player's sanity rises above that threshold, Unseen keep fighting while in combat with the player; once they have been **out of combat for 5 s** with sanity still above the threshold, they fade out over 1 s and despawn (D27; `constants.json sanity.unseen.fade_out_delay` 5.0, `fade_requires_out_of_combat`). They never fade mid-fight, so a nearly-dead Unseen's loot is not lost. The spawner can trigger again later.
 - **Rewards:** +50 % item quantity, +100 % item rarity, minimum drop rarity `magic`, 25 % more XP, +2 sanity on kill, 2 tonic charges.
 
 ### 5.7 Breakdown (sanity reaches 0)
@@ -557,7 +557,7 @@ Cinemachine mapping:
 | Recovery instances | Concurrent. A new use adds a new instance. |
 | Charges on kill | normal 1, magic 2, rare 4, unique 8, boss phase change 10, Unseen 2, hallucination 0. All × (1 + tonic_charges_gained_pct/100), applied to **both** Tonics. |
 | Refill | Full at safe havens and on respawn |
-| Default Life Tonic | max 30 charges, 10 per use (3 uses). Recovers **35 % max Life over 1.5 s** and +3 sanity instantly. |
+| Default Life Tonic | max 30 charges, 10 per use (3 uses). Recovers **35 % max Life over 1.5 s** and +3 sanity instantly. Reference values only: **`Assets/Data/tonics.json` is authoritative** for every Tonic base (charges, recovery, duration; e.g. the small/medium/large Restoratives recover 30/35/40 %). |
 | Default Sanity Tonic ("Laudanum") | max 40 charges, 20 per use (2 uses). Restores **20 sanity over 3 s** and 20 % max Will. |
 | Modifiers | Amount × (1 + tonic_effect_pct/100). Duration ÷ (1 + tonic_recovery_speed_pct/100). |
 
@@ -704,6 +704,6 @@ None. All canon names, ranges and ids are used as given.
 5. **Attribute growth.** The +2 primary / +0.5 others per level is a suggestion. Classes owns it, and the Lead should lock it because 16 passive points alone barely move attributes.
 6. **Hallucination tell strength** defaults to 0.25. Playtest whether hallucinations are too hard or too easy to spot.
 7. **Breakdown not invulnerable.** A 3 s helpless period can kill in a big pack. The backlash knockback mitigates this. Confirm that this level of harshness is wanted.
-8. **Unseen fade-out mid-fight** when sanity recovers. This is simpler, but players could lose a nearly-dead Unseen rare's loot. The alternative is to keep engaged Unseen until they leave combat.
+8. **Unseen fade-out mid-fight** when sanity recovers. Resolved by D27: engaged Unseen stay until 5 s out of combat (§5.6).
 9. **Kill-count assumptions** in §11.4 must be checked against Level Design's pack counts. The XP curve depends on them.
 10. **`ref_player_dps`** needs to be validated by Skills, Items and Balance. Monster life is tuned against it.

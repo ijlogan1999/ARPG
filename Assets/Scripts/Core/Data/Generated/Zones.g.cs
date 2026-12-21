@@ -391,6 +391,10 @@ namespace DrownedStar.Core.Data
         [JsonProperty("id", Required = Required.Always)]
         public string Id { get; set; }
 
+        /// <summary>World flags set when the player relights this haven (whatever the quest state). Items reference <c>flag</c> ids. Optional.</summary>
+        [JsonProperty("flags_on_lit", Required = Required.DisallowNull)]
+        public List<string> FlagsOnLit { get; set; } = new List<string>();
+
         /// <summary>JSON key <c>submap</c>. References a <c>submap</c> id.</summary>
         [JsonProperty("submap", Required = Required.Always)]
         public string Submap { get; set; }
@@ -415,9 +419,9 @@ namespace DrownedStar.Core.Data
         [JsonProperty("label", Required = Required.Always)]
         public string Label { get; set; }
 
-        /// <summary>Unlock condition (quest state / flag text).</summary>
+        /// <summary>Unlock condition: null = always open; {flag} or {quest, state} (exactly one form).</summary>
         [JsonProperty("unlock", Required = Required.AllowNull)]
-        public string Unlock { get; set; }
+        public ZoneExitUnlock Unlock { get; set; }
 
         /// <summary>JSON key <c>submap</c>. References a <c>submap</c> id.</summary>
         [JsonProperty("submap", Required = Required.Always)]
@@ -430,6 +434,22 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>pos_m</c>.</summary>
         [JsonProperty("pos_m", Required = Required.Always)]
         public Vec2 PosM { get; set; }
+    }
+
+    /// <summary>Model for <c>zones.json zones[].exits[].unlock</c>. Unlock condition: null = always open; {flag} or {quest, state} (exactly one form).</summary>
+    public sealed partial class ZoneExitUnlock
+    {
+        /// <summary>Open once this world flag is set. References a <c>flag</c> id. Optional.</summary>
+        [JsonProperty("flag", Required = Required.DisallowNull)]
+        public string Flag { get; set; }
+
+        /// <summary>Open once this quest has reached state (a later state also counts). References a <c>quest</c> id. Optional.</summary>
+        [JsonProperty("quest", Required = Required.DisallowNull)]
+        public string Quest { get; set; }
+
+        /// <summary>JSON key <c>state</c>. One of: <c>not_started</c>, <c>active</c>, <c>ready</c>, <c>complete</c>. Optional.</summary>
+        [JsonProperty("state", Required = Required.DisallowNull)]
+        public string State { get; set; }
     }
 
     /// <summary>Model for <c>zones.json zones[].entrances[]</c>.</summary>
@@ -646,6 +666,10 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>lore_id</c>. References a <c>lore</c> id.</summary>
         [JsonProperty("lore_id", Required = Required.AllowNull)]
         public string LoreId { get; set; }
+
+        /// <summary>Intentionally empty slot kept for future lore (validator reports it as info, not a warning). Optional.</summary>
+        [JsonProperty("spare", Required = Required.DisallowNull)]
+        public bool? Spare { get; set; }
 
         /// <summary>JSON key <c>submap</c>. References a <c>submap</c> id.</summary>
         [JsonProperty("submap", Required = Required.Always)]

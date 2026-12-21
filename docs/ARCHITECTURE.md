@@ -36,26 +36,30 @@ Owner: Tech Lead. Read this before writing code. Contracts here are binding (mas
 | `DrownedStar.Core.Entities` — `Core/Entities/` | `IEntity`, `IDamageable`, `IDamageSource`, `ICombatant`, `Resource`, `Position3`, enums + `GameIds` | done | Tech Lead |
 | `DrownedStar.Core.Time` — `Core/Time/` | `ITimeSource`, `ManualTimeSource`, `GameTimer` | done | Tech Lead |
 | `DrownedStar.Core.Save` — `Core/Save/` | `SaveGame` model, `SettingsSave`, `SaveSerializer` (+ migrations), `ISaveable` | done | Tech Lead |
-| `DrownedStar.Core.Progression` — `Core/Progression/` | `XpRules`, `CharacterProgression`, `MonsterScaling`, `CharacterStatsFactory` (done); `IConstellationAllocator` (stub) | partly | Gameplay Programmer (Constellation allocation) |
-| `DrownedStar.Core.Combat` — `Core/Combat/` | `DamageByType`, `Hit`, `DamageResult`; `IDamagePipeline`, `IAilmentSystem` (stubs) | stub | Gameplay Programmer |
-| `DrownedStar.Core.Sanity` — `Core/Sanity/` | `SanityRules` (done: state lookup, conditions, threshold modifiers); `ISanitySystem` (stub) | partly | Gameplay Programmer |
-| `DrownedStar.Core.Items` — `Core/Items/` | `ItemInstance`, `AffixRoll`, `GridPlacement` (done); `IItemGenerator`, `IInventoryGrid` (stubs) | partly | Items Programmer |
-| `DrownedStar.Core.Skills` — `Core/Skills/` | `ISkillRuntime`, `SkillUseResult` (stub) | stub | Skills Programmer |
-| `DrownedStar.Core.Quests` — `Core/Quests/` | `QuestState`, `IQuestSystem` (stub) | stub | assigned by Lead |
+| `DrownedStar.Core.Progression` — `Core/Progression/` | `XpRules`, `CharacterProgression`, `MonsterScaling`, `CharacterStatsFactory`, `ConstellationAllocator` (adjacency, D62 blocked starts, connected refunds, respec, keystones, save) | done | Progression Programmer (Tech Lead for the non-Constellation files) |
+| `DrownedStar.Core.Combat` — `Core/Combat/` | `DamageByType`, `Hit`, `HitSpec`, `DamageResult`, `DamagePipeline` (MECHANICS 2.x, examples A/B/C), `AilmentSystem`, `CombatSystems`, `CombatConditionSource` | done | Gameplay Programmer |
+| `DrownedStar.Core.Sanity` — `Core/Sanity/` | `SanityRules`, `SanitySystem` (drains, restores, horror sight with `rating_max`, breakdown), `HallucinationScheduler`, `UnseenFadeRule` (D27) | done | Gameplay Programmer |
+| `DrownedStar.Core.Actors` — `Core/Actors/` | `Character`, `Monster` (attack specs from data tags), `CombatActor`, `TonicBelt`, `DodgeController`, `DeathRules`, `CombatSimulator` | done | Gameplay Programmer |
+| `DrownedStar.Core.ClassMechanics` — `Core/ClassMechanics/` | `Marginalia`, `FirearmChambers`, `Fervour`, keystone dodges (`DodgeResolver`, `BraceState`, numbers in constants `movement.dodge`) | done | Skills Programmer |
+| `DrownedStar.Core.Items` — `Core/Items/` | `ItemInstance`, `AffixRoll`, `ItemGenerator`, `ItemCatalog`, `ItemStatCalculator`, `InventoryGrid`, `Equipment`, `ReagentCrafting`, `ItemPricing` (vendors.json coefficients), `Wallet` | done | Items Programmer |
+| `DrownedStar.Core.Loot` — `Core/Loot/` | `LootDropper` (gold, Rite/Glyph drop rules from data), `Vendor` | done | Items Programmer |
+| `DrownedStar.Core.Skills` — `Core/Skills/` | `RitePanel` (Rite level from `rite_level_add`), `RiteRules`, `SkillResolver`, `SkillRuntime`, `SkillHitBuilder`, `StatusTracker`, `WeaponProfile` | done | Skills Programmer |
+| `DrownedStar.Core.Quests` — `Core/Quests/` | `QuestSystem` (objective bindings read from quests.json `type`/`target`/`count`), `ObjectiveBindings` (data → binding builder), quest events | done | Progression Programmer |
+| `DrownedStar.Core.Dialogue` / `World` — `Core/Dialogue/`, `Core/World/` | `DialogueRunner` (sequences vs bark pools), `QuestDialogueContext`, `WorldState` (zones, waypoints, havens, structured exit unlocks, checkpoints, saves) | done | Progression Programmer |
 | `DrownedStar.Core.AI` — `Core/AI/` (create) | Engine-free enemy decision logic: aggro, pack rules, attack choice, boss phases, hallucination/Unseen spawning rules | todo | AI Programmer |
 
-Every stub carries a `// TODO(swarm): <owner>` comment saying what to build and which MECHANICS sections and tests apply. Search with `grep -rn "TODO(swarm)" Assets/Scripts`.
+No `TODO(swarm)` stubs remain in Core (`grep -rn "TODO(swarm)" Assets/Scripts` is empty); new stubs must carry one naming the owner, the MECHANICS sections and the tests that apply.
 
 ### Folder ownership (write access)
 
 | Folder | Owner |
 |---|---|
 | `Assets/Scripts/Core/{Data,Rng,Events,Stats,Entities,Time,Save}/`, `*.asmdef`, `Assets/link.xml`, `build/`, `tools/codegen/` | Tech Lead |
-| `Assets/Scripts/Core/{Combat,Sanity}/`, `Core/Progression/Constellation*` | Gameplay Programmer |
-| `Assets/Scripts/Core/Items/` | Items Programmer |
-| `Assets/Scripts/Core/Skills/` | Skills Programmer |
+| `Assets/Scripts/Core/{Combat,Sanity,Actors}/` | Gameplay Programmer |
+| `Assets/Scripts/Core/Progression/Constellation*`, `Core/{Quests,Dialogue,World}/` | Progression Programmer |
+| `Assets/Scripts/Core/{Items,Loot}/` | Items Programmer |
+| `Assets/Scripts/Core/{Skills,ClassMechanics}/` | Skills Programmer |
 | `Assets/Scripts/Core/AI/` | AI Programmer |
-| `Assets/Scripts/Core/Quests/` | Lead assigns |
 | `Assets/Scripts/Game/<Area>/` (Player, Combat, Skills, Items, AI, UI, Audio, VFX, World) | the matching programmer; UI Programmer owns `Game/UI` + `Assets/UI` |
 | `Assets/Scripts/Editor/` | Tech Lead (importers, build scripts); Level Builder adds `Editor/Levels/` |
 | `tests/DrownedStar.Core.Tests/` | anyone adding Core code adds tests here, one file per area (`ItemGeneratorTests.cs`, ...) |

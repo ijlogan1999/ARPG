@@ -39,6 +39,10 @@ namespace DrownedStar.Core.Data
         [JsonProperty("item_value_formula", Required = Required.Always)]
         public string ItemValueFormula { get; set; }
 
+        /// <summary>Numbers of item_value_formula: value = vendor_base_value × rarity_mult × (1 + ilvl_coef·ilvl) × (1 + affix_coef·affixes); uniques count as unique_affix_equivalent affixes.</summary>
+        [JsonProperty("value_coefficients", Required = Required.Always)]
+        public VendorValueCoefficients ValueCoefficients { get; set; }
+
         /// <summary>JSON key <c>rarity_mult</c>.</summary>
         [JsonProperty("rarity_mult", Required = Required.Always)]
         public VendorRarityMult RarityMult { get; set; }
@@ -47,9 +51,21 @@ namespace DrownedStar.Core.Data
         [JsonProperty("sell_to_vendor", Required = Required.Always)]
         public string SellToVendor { get; set; }
 
+        /// <summary>Sell price = max(1, floor(value × sell_factor)).</summary>
+        [JsonProperty("sell_factor", Required = Required.Always)]
+        public double SellFactor { get; set; }
+
+        /// <summary>Extra multiplier on the sell price of unidentified items.</summary>
+        [JsonProperty("unidentified_sell_factor", Required = Required.Always)]
+        public double UnidentifiedSellFactor { get; set; }
+
         /// <summary>JSON key <c>buy_from_vendor</c>.</summary>
         [JsonProperty("buy_from_vendor", Required = Required.Always)]
         public string BuyFromVendor { get; set; }
+
+        /// <summary>Buy price = ceil(value × buy_factor).</summary>
+        [JsonProperty("buy_factor", Required = Required.Always)]
+        public double BuyFactor { get; set; }
 
         /// <summary>JSON key <c>buyback</c>.</summary>
         [JsonProperty("buyback", Required = Required.Always)]
@@ -79,9 +95,17 @@ namespace DrownedStar.Core.Data
         [JsonProperty("stock_reagents", Required = Required.Always)]
         public List<string> StockReagents { get; set; }
 
+        /// <summary>Units of each stock_reagents entry per refresh.</summary>
+        [JsonProperty("reagent_stock_per_refresh", Required = Required.Always)]
+        public int ReagentStockPerRefresh { get; set; }
+
         /// <summary>JSON key <c>sells_all_class_rites</c>.</summary>
         [JsonProperty("sells_all_class_rites", Required = Required.Always)]
         public bool SellsAllClassRites { get; set; }
+
+        /// <summary>Rite and Glyph prices.</summary>
+        [JsonProperty("skill_prices", Required = Required.Always)]
+        public VendorSkillPrices SkillPrices { get; set; }
 
         /// <summary>JSON key <c>random_glyphs_in_stock</c>.</summary>
         [JsonProperty("random_glyphs_in_stock", Required = Required.Always)]
@@ -98,6 +122,22 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>contraband_flag</c>. References a <c>flag</c> id.</summary>
         [JsonProperty("contraband_flag", Required = Required.Always)]
         public string ContrabandFlag { get; set; }
+    }
+
+    /// <summary>Model for <c>vendors.json vendors[].value_coefficients</c>. Numbers of item_value_formula: value = vendor_base_value × rarity_mult × (1 + ilvl_coef·ilvl) × (1 + affix_coef·affixes); uniques count as unique_affix_equivalent affixes.</summary>
+    public sealed partial class VendorValueCoefficients
+    {
+        /// <summary>JSON key <c>ilvl_coef</c>.</summary>
+        [JsonProperty("ilvl_coef", Required = Required.Always)]
+        public double IlvlCoef { get; set; }
+
+        /// <summary>JSON key <c>affix_coef</c>.</summary>
+        [JsonProperty("affix_coef", Required = Required.Always)]
+        public double AffixCoef { get; set; }
+
+        /// <summary>JSON key <c>unique_affix_equivalent</c>.</summary>
+        [JsonProperty("unique_affix_equivalent", Required = Required.Always)]
+        public int UniqueAffixEquivalent { get; set; }
     }
 
     /// <summary>Model for <c>vendors.json vendors[].rarity_mult</c>.</summary>
@@ -156,6 +196,30 @@ namespace DrownedStar.Core.Data
         public int Count { get; set; }
     }
 
+    /// <summary>Model for <c>vendors.json vendors[].skill_prices</c>. Rite and Glyph prices.</summary>
+    public sealed partial class VendorSkillPrices
+    {
+        /// <summary>JSON key <c>formula</c>.</summary>
+        [JsonProperty("formula", Required = Required.Always)]
+        public string Formula { get; set; }
+
+        /// <summary>JSON key <c>rite_per_unlock_level</c>.</summary>
+        [JsonProperty("rite_per_unlock_level", Required = Required.Always)]
+        public double RitePerUnlockLevel { get; set; }
+
+        /// <summary>JSON key <c>glyph_base</c>.</summary>
+        [JsonProperty("glyph_base", Required = Required.Always)]
+        public double GlyphBase { get; set; }
+
+        /// <summary>JSON key <c>glyph_per_min_drop_level</c>.</summary>
+        [JsonProperty("glyph_per_min_drop_level", Required = Required.Always)]
+        public double GlyphPerMinDropLevel { get; set; }
+
+        /// <summary>JSON key <c>sell_divisor</c>.</summary>
+        [JsonProperty("sell_divisor", Required = Required.Always)]
+        public double SellDivisor { get; set; }
+    }
+
     /// <summary>Model for <c>vendors.json vendors[].identify</c>.</summary>
     public sealed partial class VendorIdentify
     {
@@ -166,6 +230,14 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>price_formula</c>.</summary>
         [JsonProperty("price_formula", Required = Required.Always)]
         public string PriceFormula { get; set; }
+
+        /// <summary>Examine price = price_base + price_per_ilvl × max(1, ilvl).</summary>
+        [JsonProperty("price_base", Required = Required.Always)]
+        public double PriceBase { get; set; }
+
+        /// <summary>JSON key <c>price_per_ilvl</c>.</summary>
+        [JsonProperty("price_per_ilvl", Required = Required.Always)]
+        public double PricePerIlvl { get; set; }
 
         /// <summary>JSON key <c>button</c>.</summary>
         [JsonProperty("button", Required = Required.Always)]

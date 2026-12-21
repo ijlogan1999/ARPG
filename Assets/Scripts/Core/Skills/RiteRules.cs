@@ -38,12 +38,14 @@ namespace DrownedStar.Core.Skills
         }
 
         /// <summary>
-        /// Tags a Rite carries for Glyph fitting and hit queries: its data tags, plus <c>eldritch</c> while a
-        /// Glyph with <c>convert_to_eldritch_pct</c> (Glyph of the Hue) is socketed.
+        /// Tags a Rite carries for hit queries: its data tags, plus <c>firearm</c> when it requires a firearm
+        /// (<c>use.requires_weapon</c>), plus <c>eldritch</c> while a Glyph with <c>convert_to_eldritch_pct</c> (Glyph of
+        /// the Hue) is socketed.
         /// </summary>
         public static SkillTags EffectiveTags(RiteDef rite, IReadOnlyList<GlyphDef> activeGlyphs)
         {
             SkillTags tags = SkillTagIds.ParseAll(rite.Tags);
+            if (rite.Use != null && rite.Use.RequiresWeapon == "firearm") tags |= SkillTags.Firearm;
             if (activeGlyphs != null)
                 foreach (GlyphDef g in activeGlyphs)
                     foreach (GlyphMod m in g.Mods)

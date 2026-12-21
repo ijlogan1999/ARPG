@@ -71,7 +71,7 @@ namespace DrownedStar.Core.Quests
 
     /// <summary>
     /// Default <see cref="IQuestSystem"/> over quests.json and the dialogue scenes.
-    /// <para><b>Objectives</b> complete from <see cref="ObjectiveBindings"/> (kills, reached zones/submaps/markers, quest-item
+    /// <para><b>Objectives</b> complete from their quests.json <c>type</c>/<c>target</c> bindings (<see cref="ObjectiveBindings"/>: kills, reached zones/submaps/markers, quest-item
     /// pickups, lore reads, havens, flags) and from finished conversations whose lines name the objective. Facts are
     /// remembered for the whole game, so a step done before its quest starts counts at once (no soft-locks).</para>
     /// <para><b>Starting:</b> a quest whose giver's scene (or, failing that, another scene) has a <c>not_started</c> block
@@ -110,8 +110,8 @@ namespace DrownedStar.Core.Quests
         /// <param name="db">Loaded data.</param>
         /// <param name="bus">Event bus (subscribed to kills, pickups and world events; publishes quest events), or null.</param>
         /// <param name="progression">The character's progression for reward XP and quest-XP level, or null (XP reported only).</param>
-        /// <param name="bindings">Objective bindings, or null for <see cref="ObjectiveBindings.Act1"/>.</param>
-        /// <param name="factFlags">Flags set by facts, or null for <see cref="ObjectiveBindings.Act1FactFlags"/>.</param>
+        /// <param name="bindings">Objective bindings, or null for the data's (<see cref="ObjectiveBindings.FromDatabase"/>).</param>
+        /// <param name="factFlags">Flags set by facts, or null for the data's (<see cref="ObjectiveBindings.FactFlagsFromDatabase"/>).</param>
         /// <exception cref="InvalidOperationException">An objective has no binding.</exception>
         public QuestSystem(GameDatabase db, IEventBus bus = null, CharacterProgression progression = null,
             IReadOnlyDictionary<string, ObjectiveBinding> bindings = null, IReadOnlyDictionary<string, string[]> factFlags = null)
@@ -120,8 +120,8 @@ namespace DrownedStar.Core.Quests
             _bus = bus;
             Progression = progression;
             _xp = new XpRules(db);
-            _bindings = bindings ?? ObjectiveBindings.Act1;
-            _factFlags = factFlags ?? ObjectiveBindings.Act1FactFlags;
+            _bindings = bindings ?? ObjectiveBindings.FromDatabase(db);
+            _factFlags = factFlags ?? ObjectiveBindings.FactFlagsFromDatabase(db);
             foreach (QuestDef q in db.Quests)
             {
                 _done[q.Id] = new HashSet<string>(StringComparer.Ordinal);

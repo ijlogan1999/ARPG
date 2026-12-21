@@ -1612,14 +1612,20 @@
           "kind": "flat",
           "min": 1,
           "max": 1,
-          "text": ""
+          "text": "",
+          "tags_required": [
+            "firearm"
+          ]
         },
         {
           "stat": "attack_added_physical_max",
           "kind": "flat",
           "min": 3,
           "max": 3,
-          "text": "Adds {lo} to {hi} Physical Damage to Firearm Attacks"
+          "text": "Adds {lo} to {hi} Physical Damage to Firearm Attacks",
+          "tags_required": [
+            "firearm"
+          ]
         }
       ],
       "drop_weight": 800,

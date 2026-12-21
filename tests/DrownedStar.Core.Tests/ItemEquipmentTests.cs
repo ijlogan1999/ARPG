@@ -26,6 +26,22 @@ namespace DrownedStar.Core.Tests
         }
 
         [Fact]
+        public void BandolierImplicit_OnlyAddsToFirearmAttacks()
+        {
+            ItemInstance it = Make("base_shell_bandolier");
+            var stats = Player("gunfighter", 5);
+            stats.AddModifiers(_calc.GetModifiers(it));
+            Assert.All(_calc.GetModifiers(it), m => Assert.Equal(SkillTags.Firearm, m.TagsRequired));
+            Assert.Equal(0, stats.Get("attack_added_physical_max", SkillTags.Attack | SkillTags.Melee), 9);
+            Assert.Equal(3, stats.Get("attack_added_physical_max", SkillTags.Attack | SkillTags.Projectile | SkillTags.Firearm), 9);
+            Assert.Equal(1, stats.Get("attack_added_physical_min", SkillTags.Attack | SkillTags.Projectile | SkillTags.Firearm), 9);
+            // Firearm Rites carry the firearm tag on their hits; others do not.
+            var db = TestData.Db;
+            Assert.True(Skills.RiteRules.EffectiveTags(db.Rites.Get("rite_snap_shot"), null).HasFlag(SkillTags.Firearm));
+            Assert.False(Skills.RiteRules.EffectiveTags(db.Rites.Get("rite_torn_page"), null).HasFlag(SkillTags.Firearm));
+        }
+
+        [Fact]
         public void LocalWeaponMods_FoldIntoWeapon_InOrder_AddedIncreasedConversion()
         {
             ItemInstance it = Make("base_police_nightstick", RarityIds.Rare);

@@ -413,7 +413,7 @@
         "trigger": "boss_death"
       },
       "choices": [],
-      "end": false,
+      "end": true,
       "sets_flags": [
         "flag_crane_dead",
         "flag_fragment_silenced"

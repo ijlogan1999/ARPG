@@ -202,6 +202,18 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>formula</c>.</summary>
         [JsonProperty("formula", Required = Required.Always)]
         public string Formula { get; set; }
+
+        /// <summary>Dollars before ilvl: max(1, round((base + per_ilvl·ilvl) × gold_mult × uniform(roll))).</summary>
+        [JsonProperty("base", Required = Required.Always)]
+        public double Base { get; set; }
+
+        /// <summary>JSON key <c>per_ilvl</c>.</summary>
+        [JsonProperty("per_ilvl", Required = Required.Always)]
+        public double PerIlvl { get; set; }
+
+        /// <summary>Uniform roll multiplier [min, max].</summary>
+        [JsonProperty("roll", Required = Required.Always)]
+        public Range2 Roll { get; set; }
     }
 
     /// <summary>Model for <c>loot_tables.json rules.presentation</c>.</summary>

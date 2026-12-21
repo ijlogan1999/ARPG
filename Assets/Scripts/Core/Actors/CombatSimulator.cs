@@ -23,7 +23,7 @@ namespace DrownedStar.Core.Actors
         public MonsterRarity Rarity = MonsterRarity.Normal;
         /// <summary>
         /// Base damage per player hit (before the player's own modifiers). Null = the Balance reference:
-        /// <c>ref_player_dps(L) = 14 × 1.17^(L−1)</c> as physical, divided by <see cref="PlayerAttacksPerSecond"/>.
+        /// <c>ref_player_dps(L) = ref_dps_base × ref_dps_growth^(L−1)</c> (constants.json ttk_targets) as physical, divided by <see cref="PlayerAttacksPerSecond"/>.
         /// </summary>
         public DamageByType? PlayerHitDamage;
         /// <summary>Player hits per second.</summary>
@@ -36,8 +36,8 @@ namespace DrownedStar.Core.Actors
         public string MonsterAttackId;
         /// <summary>Seconds between monster attacks (MECHANICS 2.7 baseline 1.4 s).</summary>
         public double MonsterAttackInterval = 1.4;
-        /// <summary>Monster attack tags.</summary>
-        public SkillTags MonsterTags = SkillTags.Attack | SkillTags.Melee;
+        /// <summary>Monster attack tags override, or null (default) for the attack's data tags.</summary>
+        public SkillTags? MonsterTags;
         /// <summary>Player sanity for the run (threshold bonuses/penalties apply).</summary>
         public double PlayerSanity = 100;
         /// <summary>Extra modifiers for the player (gear stand-ins), source <c>sim</c>.</summary>
@@ -97,8 +97,15 @@ namespace DrownedStar.Core.Actors
             _registry = registry ?? StatRegistry.FromDatabase(db);
         }
 
-        /// <summary>Balance reference single-target DPS: <c>14 × 1.17^(L−1)</c> (constants.json ttk_targets.ref_dps_formula).</summary>
-        public static double ReferencePlayerDps(int level) => 14.0 * Math.Pow(1.17, Math.Max(1, level) - 1);
+        /// <summary>Balance reference single-target DPS: <c>ref_dps_base × ref_dps_growth^(L−1)</c> (constants.json ttk_targets; 14 × 1.17^(L−1)).</summary>
+        public double ReferencePlayerDps(int level) => ReferencePlayerDps(_db.Constants.TtkTargets, level);
+
+        /// <summary>Reference DPS for explicit ttk targets (see <see cref="ReferencePlayerDps(int)"/>).</summary>
+        public static double ReferencePlayerDps(ConstantsTtkTargets ttk, int level)
+        {
+            if (ttk == null) throw new ArgumentNullException(nameof(ttk));
+            return ttk.RefDpsBase * Math.Pow(ttk.RefDpsGrowth, Math.Max(1, level) - 1);
+        }
 
         /// <summary>Runs both halves of a duel (TTK and TTD) and returns the result.</summary>
         public DuelResult Run(DuelOptions o)

@@ -295,7 +295,11 @@
                 "value": 40
               }
             ],
-            "sanity_cost_per_shot": 0
+            "sanity_cost_per_shot": 0,
+            "light_pool": {
+              "radius_m": 2.0,
+              "duration_s": 3.0
+            }
           },
           {
             "id": "inscription_copper",

@@ -122,6 +122,46 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>optional</c>.</summary>
         [JsonProperty("optional", Required = Required.Always)]
         public bool Optional { get; set; }
+
+        /// <summary>How the objective completes: kill (count kills of target enemy, counted all game), reach (zone/submap/quest marker), pick_up (quest item), talk (finish a conversation naming the objective, or talk to target npc), flag (world flag set), read_lore, light_haven, turn_in (completes at turn-in; target = turn-in npc). One of: <c>kill</c>, <c>reach</c>, <c>pick_up</c>, <c>talk</c>, <c>flag</c>, <c>read_lore</c>, <c>light_haven</c>, <c>turn_in</c>.</summary>
+        [JsonProperty("type", Required = Required.Always)]
+        public string Type { get; set; }
+
+        /// <summary>Id the rule looks at (enemy, zone/submap/quest marker, quest item, npc, flag, lore or haven, by type). References a <c>enemy|zone|submap|quest_marker|quest_item|npc|flag|lore|haven</c> id.</summary>
+        [JsonProperty("target", Required = Required.Always)]
+        public string Target { get; set; }
+
+        /// <summary>Kills needed (kill); 1 for other types.</summary>
+        [JsonProperty("count", Required = Required.Always)]
+        public int Count { get; set; }
+
+        /// <summary>Zone where the objective happens (map marker / journal), when it has one. References a <c>zone</c> id. Optional.</summary>
+        [JsonProperty("zone", Required = Required.DisallowNull)]
+        public string Zone { get; set; }
+
+        /// <summary>World flags set when the objective completes (quest flags_set that no dialogue line sets). Items reference <c>flag</c> ids. Optional.</summary>
+        [JsonProperty("flags_on_complete", Required = Required.DisallowNull)]
+        public List<string> FlagsOnComplete { get; set; } = new List<string>();
+
+        /// <summary>A second rule that also completes the objective (e.g. key picked up OR flag set in dialogue). Its flags are not set. Optional.</summary>
+        [JsonProperty("alternative", Required = Required.DisallowNull)]
+        public QuestObjectiveAlternative Alternative { get; set; }
+    }
+
+    /// <summary>Model for <c>quests.json quests[].objectives[].alternative</c>. A second rule that also completes the objective (e.g. key picked up OR flag set in dialogue). Its flags are not set.</summary>
+    public sealed partial class QuestObjectiveAlternative
+    {
+        /// <summary>How the objective completes: kill (count kills of target enemy, counted all game), reach (zone/submap/quest marker), pick_up (quest item), talk (finish a conversation naming the objective, or talk to target npc), flag (world flag set), read_lore, light_haven, turn_in (completes at turn-in; target = turn-in npc). One of: <c>kill</c>, <c>reach</c>, <c>pick_up</c>, <c>talk</c>, <c>flag</c>, <c>read_lore</c>, <c>light_haven</c>, <c>turn_in</c>.</summary>
+        [JsonProperty("type", Required = Required.Always)]
+        public string Type { get; set; }
+
+        /// <summary>Id the rule looks at (enemy, zone/submap/quest marker, quest item, npc, flag, lore or haven, by type). References a <c>enemy|zone|submap|quest_marker|quest_item|npc|flag|lore|haven</c> id.</summary>
+        [JsonProperty("target", Required = Required.Always)]
+        public string Target { get; set; }
+
+        /// <summary>Kills needed (kill); 1 for other types. Optional.</summary>
+        [JsonProperty("count", Required = Required.DisallowNull)]
+        public int? Count { get; set; }
     }
 
     /// <summary>Model for <c>quests.json quests[].rewards</c>.</summary>

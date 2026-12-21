@@ -47,24 +47,14 @@ namespace DrownedStar.Core.Items
     }
 
     /// <summary>
-    /// Item values and vendor prices (ITEMS §10, vendors.json):
-    /// value = vendor_base_value × rarity_mult × (1 + 0.05·ilvl) × (1 + 0.08·affixes) (uniques count as 4 affixes);
-    /// sell to vendor = max(1, floor(value × 0.5)), half again when unidentified; buy = ceil(value × 4).
-    /// Reagents use their reagents.json prices. Rite and Glyph prices are provisional (no data yet; see remarks).
+    /// Item values and vendor prices (ITEMS §10), every number from the vendor's vendors.json entry:
+    /// value = vendor_base_value × rarity_mult × (1 + ilvl_coef·ilvl) × (1 + affix_coef·affixes) (uniques count as
+    /// <c>unique_affix_equivalent</c> affixes); sell = max(1, floor(value × sell_factor)), × unidentified_sell_factor when
+    /// unidentified; buy = ceil(value × buy_factor). Reagents use their reagents.json prices; Rites and Glyphs use
+    /// <c>skill_prices</c>. Quest items cannot be sold.
     /// </summary>
-    /// <remarks>
-    /// Rites: buy $20 × unlock_level; Glyphs: buy $40 + $10 × min_drop_level; both sell for 1/8 of that (the same
-    /// 8× spread as equipment). Quest items cannot be sold. Move these to vendors.json when the data gains fields.
-    /// </remarks>
     public sealed class ItemPricing
     {
-        // Coefficients stated in vendors.json item_value_formula / sell_to_vendor / buy_from_vendor text.
-        private const double IlvlCoef = 0.05, AffixCoef = 0.08, SellFactor = 0.5, UnidentifiedSellFactor = 0.5, BuyFactor = 4;
-        private const int UniqueAffixEquivalent = 4;
-        private const double RitePricePerUnlockLevel = 20, GlyphPriceBase = 40, GlyphPricePerLevel = 10, SkillSellDivisor = 8;
-        // vendors.json identify.price_formula "2 + ilvl (dollars)".
-        private const long IdentifyBase = 2;
-
         private readonly ItemCatalog _catalog;
 
         /// <summary>The vendor whose multipliers are used.</summary>
@@ -96,8 +86,9 @@ namespace DrownedStar.Core.Items
             if (item.Kind == ItemKind.Equipment) baseValue = _catalog.GetBase(item).VendorBaseValue;
             else if (item.Kind == ItemKind.Tonic) baseValue = _catalog.Db.Tonics.Get(item.DefinitionId).VendorBaseValue;
             else return 0;
-            int n = item.Rarity == RarityIds.Unique ? UniqueAffixEquivalent : item.Affixes.Count;
-            return baseValue * RarityMult(item.Rarity) * (1 + IlvlCoef * item.ItemLevel) * (1 + AffixCoef * n);
+            VendorValueCoefficients k = Vendor.ValueCoefficients;
+            int n = item.Rarity == RarityIds.Unique ? k.UniqueAffixEquivalent : item.Affixes.Count;
+            return baseValue * RarityMult(item.Rarity) * (1 + k.IlvlCoef * item.ItemLevel) * (1 + k.AffixCoef * n);
         }
 
         /// <summary>True when the vendor will buy the item (quest items never).</summary>
@@ -111,10 +102,10 @@ namespace DrownedStar.Core.Items
                 case ItemKind.QuestItem: return 0;
                 case ItemKind.Reagent: return (long)Math.Floor(_catalog.Db.Reagents.Get(item.DefinitionId).VendorSell) * item.StackCount;
                 case ItemKind.Rite:
-                case ItemKind.Glyph: return Math.Max(1, (long)Math.Floor(SkillBuyPrice(item) / SkillSellDivisor));
+                case ItemKind.Glyph: return Math.Max(1, (long)Math.Floor(SkillBuyPrice(item) / Vendor.SkillPrices.SellDivisor));
             }
-            double v = Value(item) * SellFactor;
-            if (!item.Identified) v *= UnidentifiedSellFactor;
+            double v = Value(item) * Vendor.SellFactor;
+            if (!item.Identified) v *= Vendor.UnidentifiedSellFactor;
             return Math.Max(1, (long)Math.Floor(v));
         }
 
@@ -132,16 +123,18 @@ namespace DrownedStar.Core.Items
                 case ItemKind.Rite:
                 case ItemKind.Glyph: return (long)Math.Ceiling(SkillBuyPrice(item));
             }
-            return (long)Math.Ceiling(Value(item) * BuyFactor);
+            return (long)Math.Ceiling(Value(item) * Vendor.BuyFactor);
         }
 
         private double SkillBuyPrice(ItemInstance item)
         {
-            if (item.Kind == ItemKind.Rite) return RitePricePerUnlockLevel * Math.Max(1, _catalog.Db.Rites.Get(item.DefinitionId).UnlockLevel);
-            return GlyphPriceBase + GlyphPricePerLevel * _catalog.Db.Glyphs.Get(item.DefinitionId).MinDropLevel;
+            VendorSkillPrices p = Vendor.SkillPrices;
+            if (item.Kind == ItemKind.Rite) return p.RitePerUnlockLevel * Math.Max(1, _catalog.Db.Rites.Get(item.DefinitionId).UnlockLevel);
+            return p.GlyphBase + p.GlyphPerMinDropLevel * _catalog.Db.Glyphs.Get(item.DefinitionId).MinDropLevel;
         }
 
-        /// <summary>"Examine All" price for one item: $2 + ilvl.</summary>
-        public long IdentifyPrice(ItemInstance item) => IdentifyBase + Math.Max(1, item.ItemLevel);
+        /// <summary>"Examine All" price for one item: <c>identify.price_base + price_per_ilvl × max(1, ilvl)</c> ($2 + ilvl).</summary>
+        public long IdentifyPrice(ItemInstance item) =>
+            (long)Math.Ceiling(Vendor.Identify.PriceBase + Vendor.Identify.PricePerIlvl * Math.Max(1, item.ItemLevel));
     }
 }

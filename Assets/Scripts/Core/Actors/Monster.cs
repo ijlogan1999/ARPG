@@ -177,21 +177,34 @@ namespace DrownedStar.Core.Actors
         }
 
         /// <summary>
+        /// Hit tags of an enemy attack from <c>enemies.json attacks[].tags</c> (attack/spell + melee/projectile/area);
+        /// <c>attack | melee</c> for a null attack (generic hit).
+        /// </summary>
+        public static SkillTags AttackTags(EnemyAttackDef attack)
+        {
+            if (attack == null || attack.Tags == null || attack.Tags.Count == 0) return SkillTags.Attack | SkillTags.Melee;
+            SkillTags t = SkillTags.None;
+            for (int i = 0; i < attack.Tags.Count; i++) t |= SkillTagIds.Parse(attack.Tags[i]);
+            return t;
+        }
+
+        /// <summary>
         /// Builds the attack spec for one attack (MECHANICS 2.7): damage rolled within ±20 %, the attack's damage type
         /// (physical when null), crit base 5 % for rare and above only, and the attack's flat ailment chance.
         /// </summary>
         /// <param name="attack">The attack (from <see cref="Enemy"/>), or null for a generic 1.0× physical hit.</param>
         /// <param name="rng">Roll source for the spread.</param>
-        /// <param name="tags">Hit tags; default <c>attack | melee</c>. Use <c>spell</c> or <c>area</c> for non-evadable attacks.</param>
+        /// <param name="tags">Hit tags override, or null (default) for the attack's data <c>tags</c> (<see cref="AttackTags"/>).</param>
         /// <param name="hitIndex">Index into a multi-hit <c>damage_mult</c> list.</param>
-        public HitSpec BuildAttackSpec(EnemyAttackDef attack, IRandom rng, SkillTags tags = SkillTags.Attack | SkillTags.Melee, int hitIndex = 0)
+        public HitSpec BuildAttackSpec(EnemyAttackDef attack, IRandom rng, SkillTags? tags = null, int hitIndex = 0)
         {
             if (rng == null) throw new ArgumentNullException(nameof(rng));
+            SkillTags hitTags = tags ?? AttackTags(attack);
             double avg = AttackDamage(attack, hitIndex);
             double dmg = avg * rng.Range(0.8, 1.2);
             DamageType type = attack?.DamageType != null ? GameIds.ParseDamageType(attack.DamageType) : DamageType.Physical;
             double baseCrit = _rarity >= MonsterRarity.Rare ? 5.0 : 0.0;
-            HitSpec spec = HitSpec.Create(DamageByType.Of(type, dmg), tags, baseCrit);
+            HitSpec spec = HitSpec.Create(DamageByType.Of(type, dmg), hitTags, baseCrit);
             if (attack?.Ailment != null && attack.AilmentChancePct.HasValue)
                 spec = spec.WithAilmentChance(GameIds.ParseAilment(attack.Ailment), attack.AilmentChancePct.Value);
             return spec;

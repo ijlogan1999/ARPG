@@ -224,22 +224,43 @@
         {
           "id": "obj_m01_survive_train",
           "text": "Escape the stalled train.",
-          "optional": false
+          "optional": false,
+          "type": "kill",
+          "target": "enemy_tidebound_dockhand",
+          "count": 3
         },
         {
           "id": "obj_m01_find_marsh",
           "text": "Find whoever was meant to meet you.",
-          "optional": false
+          "optional": false,
+          "type": "talk",
+          "target": "npc_hollis_marsh",
+          "count": 1,
+          "zone": "z01_rail_cut",
+          "flags_on_complete": [
+            "flag_marsh_dead",
+            "flag_has_surgery_key"
+          ]
         },
         {
           "id": "obj_m01_reach_town",
           "text": "Reach Marrow Harbor.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z00_marrow_harbor",
+          "count": 1,
+          "zone": "z00_marrow_harbor",
+          "flags_on_complete": [
+            "flag_hub_unlocked"
+          ]
         },
         {
           "id": "obj_m01_speak_rook",
           "text": "Speak to the proprietor of the Lamplight Hotel.",
-          "optional": false
+          "optional": false,
+          "type": "talk",
+          "target": "npc_delphine_rook",
+          "count": 1
         }
       ],
       "rewards": {
@@ -283,27 +304,52 @@
         {
           "id": "obj_m02_reach_saltworks",
           "text": "Enter the Saltworks Wharf.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z02_saltworks",
+          "count": 1,
+          "zone": "z02_saltworks"
         },
         {
           "id": "obj_m02_light_haven",
           "text": "Relight the lamp at the Harbourmaster's Office.",
-          "optional": false
+          "optional": false,
+          "type": "light_haven",
+          "target": "haven_harbourmaster_office",
+          "count": 1,
+          "zone": "z02_saltworks",
+          "flags_on_complete": [
+            "flag_saltworks_haven_lit"
+          ]
         },
         {
           "id": "obj_m02_cold_house",
           "text": "Find Whitcombe's surgery in the Coffin & Sons cold-house.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z02_q02",
+          "count": 1,
+          "zone": "z02_saltworks"
         },
         {
           "id": "obj_m02_casebook",
           "text": "Recover Whitcombe's Casebook.",
-          "optional": false
+          "optional": false,
+          "type": "pick_up",
+          "target": "qitem_casebook",
+          "count": 1,
+          "zone": "z02_saltworks",
+          "flags_on_complete": [
+            "flag_has_casebook"
+          ]
         },
         {
           "id": "obj_m02_return",
           "text": "Return to Agent Ingersoll.",
-          "optional": false
+          "optional": false,
+          "type": "turn_in",
+          "target": "npc_ruth_ingersoll",
+          "count": 1
         }
       ],
       "rewards": {
@@ -353,32 +399,59 @@
         {
           "id": "obj_m03_reach_farm",
           "text": "Reach Thessaly Farm.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z03_hollow_fields",
+          "count": 1,
+          "zone": "z03_hollow_fields"
         },
         {
           "id": "obj_m03_find_voss",
           "text": "Find the Merrimack expedition camp.",
-          "optional": false
+          "optional": false,
+          "type": "talk",
+          "target": "npc_adelaide_voss",
+          "count": 1
         },
         {
           "id": "obj_m03_plates",
           "text": "Recover the spectroscope plates.",
-          "optional": false
+          "optional": false,
+          "type": "pick_up",
+          "target": "qitem_spectroscope_plates",
+          "count": 1,
+          "zone": "z03_hollow_fields"
         },
         {
           "id": "obj_m03_orchard_father",
           "text": "Find what lives at the heart of the orchard.",
-          "optional": false
+          "optional": false,
+          "type": "kill",
+          "target": "enemy_mini_orchard_father",
+          "count": 1,
+          "zone": "z03_hollow_fields",
+          "flags_on_complete": [
+            "flag_orchard_father_dead"
+          ]
         },
         {
           "id": "obj_m03_shard",
           "text": "Take the Thessaly Shard.",
-          "optional": false
+          "optional": false,
+          "type": "pick_up",
+          "target": "qitem_thessaly_shard",
+          "count": 1,
+          "flags_on_complete": [
+            "flag_has_thessaly_shard"
+          ]
         },
         {
           "id": "obj_m03_return",
           "text": "Return to Professor Voss.",
-          "optional": false
+          "optional": false,
+          "type": "turn_in",
+          "target": "npc_adelaide_voss",
+          "count": 1
         }
       ],
       "rewards": {
@@ -411,37 +484,80 @@
         {
           "id": "obj_m04_speak_miriam",
           "text": "Speak to Miriam Coffin.",
-          "optional": false
+          "optional": false,
+          "type": "talk",
+          "target": "npc_miriam_coffin",
+          "count": 1
         },
         {
           "id": "obj_m04_reach_church",
           "text": "Enter St. Brendan-by-the-Sea.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z04_st_brine",
+          "count": 1,
+          "zone": "z04_st_brine"
         },
         {
           "id": "obj_m04_light_chapel",
           "text": "Relight the candles in the Lady Chapel.",
-          "optional": false
+          "optional": false,
+          "type": "light_haven",
+          "target": "haven_lady_chapel",
+          "count": 1,
+          "zone": "z04_st_brine",
+          "flags_on_complete": [
+            "flag_church_haven_lit"
+          ]
         },
         {
           "id": "obj_m04_sexton_key",
           "text": "Recover the Sexton's Key.",
-          "optional": false
+          "optional": false,
+          "type": "pick_up",
+          "target": "qitem_sexton_key",
+          "count": 1,
+          "zone": "z04_st_brine",
+          "flags_on_complete": [
+            "flag_has_sexton_key"
+          ],
+          "alternative": {
+            "type": "flag",
+            "target": "flag_has_sexton_key"
+          }
         },
         {
           "id": "obj_m04_undercroft",
           "text": "Descend through the tide-door into the undercroft.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z04u_undercroft",
+          "count": 1,
+          "zone": "z04_st_brine"
         },
         {
           "id": "obj_m04_lantern_deacon",
           "text": "Defeat the Lantern-Deacon.",
-          "optional": false
+          "optional": false,
+          "type": "kill",
+          "target": "enemy_elite_lantern_deacon",
+          "count": 1,
+          "zone": "z04_st_brine",
+          "flags_on_complete": [
+            "flag_lantern_deacon_dead"
+          ]
         },
         {
           "id": "obj_m04_sermon_book",
           "text": "Read Father Crane's Sermon Book.",
-          "optional": false
+          "optional": false,
+          "type": "read_lore",
+          "target": "lore_crane_sermon_book",
+          "count": 1,
+          "zone": "z04_st_brine",
+          "flags_on_complete": [
+            "flag_read_sermon_book"
+          ]
         }
       ],
       "rewards": {
@@ -478,22 +594,52 @@
         {
           "id": "obj_m05_descend",
           "text": "Descend into the Star-Cistern.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z05_cistern",
+          "count": 1,
+          "zone": "z05_cistern"
         },
         {
           "id": "obj_m05_cylinder",
           "text": "(Optional) Listen to the phonograph.",
-          "optional": true
+          "optional": true,
+          "type": "talk",
+          "target": "npc_edmund_whitcombe",
+          "count": 1,
+          "zone": "z05_cistern",
+          "alternative": {
+            "type": "read_lore",
+            "target": "lore_whitcombe_cylinder"
+          }
         },
         {
           "id": "obj_m05_crane",
           "text": "Confront Father Josiah Crane, the Tide-Bishop.",
-          "optional": false
+          "optional": false,
+          "type": "kill",
+          "target": "enemy_boss_tide_bishop",
+          "count": 1,
+          "zone": "z05_cistern",
+          "flags_on_complete": [
+            "flag_crane_dead"
+          ]
         },
         {
           "id": "obj_m05_fragment",
           "text": "Silence the fragment.",
-          "optional": false
+          "optional": false,
+          "type": "kill",
+          "target": "enemy_boss_tide_bishop",
+          "count": 1,
+          "zone": "z05_cistern",
+          "flags_on_complete": [
+            "flag_fragment_silenced"
+          ],
+          "alternative": {
+            "type": "flag",
+            "target": "flag_fragment_silenced"
+          }
         }
       ],
       "rewards": {
@@ -525,27 +671,53 @@
         {
           "id": "obj_s01_cross_causeway",
           "text": "Cross the causeway to Grey Rock Light.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z02b_lighthouse",
+          "count": 1,
+          "zone": "z02b_lighthouse"
         },
         {
           "id": "obj_s01_climb_tower",
           "text": "Climb the lighthouse.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z02b_q01",
+          "count": 1,
+          "zone": "z02b_lighthouse"
         },
         {
           "id": "obj_s01_find_keeper",
           "text": "Find the keeper.",
-          "optional": false
+          "optional": false,
+          "type": "talk",
+          "target": "npc_abijah_lowe",
+          "count": 1,
+          "zone": "z02b_lighthouse",
+          "flags_on_complete": [
+            "flag_abijah_met"
+          ]
         },
         {
           "id": "obj_s01_decide_lamp",
           "text": "Decide what the lamp should burn.",
-          "optional": false
+          "optional": false,
+          "type": "flag",
+          "target": "flag_lamp_clean",
+          "count": 1,
+          "zone": "z02b_lighthouse",
+          "alternative": {
+            "type": "flag",
+            "target": "flag_lamp_hue"
+          }
         },
         {
           "id": "obj_s01_return",
           "text": "Return to Dutch Calloway.",
-          "optional": false
+          "optional": false,
+          "type": "turn_in",
+          "target": "npc_dutch_calloway",
+          "count": 1
         }
       ],
       "rewards": {
@@ -598,17 +770,27 @@
         {
           "id": "obj_s02_find_nell",
           "text": "Find Nell in the flooded fish-houses.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z02_q01",
+          "count": 1,
+          "zone": "z02_saltworks"
         },
         {
           "id": "obj_s02_ring",
           "text": "Recover Nell's wedding ring.",
-          "optional": false
+          "optional": false,
+          "type": "pick_up",
+          "target": "qitem_nells_ring",
+          "count": 1
         },
         {
           "id": "obj_s02_return",
           "text": "Return to Tom Greeley.",
-          "optional": false
+          "optional": false,
+          "type": "turn_in",
+          "target": "npc_tom_greeley",
+          "count": 1
         }
       ],
       "rewards": {
@@ -658,17 +840,28 @@
         {
           "id": "obj_s03_farmhouse",
           "text": "Find the Thessaly farmhouse.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z03_q02",
+          "count": 1,
+          "zone": "z03_hollow_fields"
         },
         {
           "id": "obj_s03_music_box",
           "text": "Recover the music box from the nursery.",
-          "optional": false
+          "optional": false,
+          "type": "pick_up",
+          "target": "qitem_music_box",
+          "count": 1,
+          "zone": "z03_hollow_fields"
         },
         {
           "id": "obj_s03_return",
           "text": "Return the music box to Ada.",
-          "optional": false
+          "optional": false,
+          "type": "turn_in",
+          "target": "npc_ada_thessaly",
+          "count": 1
         }
       ],
       "rewards": {
@@ -718,17 +911,31 @@
         {
           "id": "obj_s04_vestry",
           "text": "Reach the vestry of St. Brendan's.",
-          "optional": false
+          "optional": false,
+          "type": "reach",
+          "target": "z04_q02",
+          "count": 1,
+          "zone": "z04_st_brine"
         },
         {
           "id": "obj_s04_register",
           "text": "Recover the parish register.",
-          "optional": false
+          "optional": false,
+          "type": "pick_up",
+          "target": "qitem_parish_register",
+          "count": 1,
+          "zone": "z04_st_brine",
+          "flags_on_complete": [
+            "flag_register_recovered"
+          ]
         },
         {
           "id": "obj_s04_return",
           "text": "Return the register to Miriam Coffin.",
-          "optional": false
+          "optional": false,
+          "type": "turn_in",
+          "target": "npc_miriam_coffin",
+          "count": 1
         }
       ],
       "rewards": {

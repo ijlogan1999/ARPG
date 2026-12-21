@@ -252,7 +252,7 @@ namespace DrownedStar.Core.Sanity
 
         /// <summary>
         /// An enemy first aggroed within range with line of sight (MECHANICS 5.2). Once per <paramref name="instanceId"/>;
-        /// loss = (horror_rating + rarity bonus) × (1 − resistance), limited to 6 per rolling 5 s. Returns the loss.
+        /// loss = (horror_rating clamped to 0..<c>rating_max</c> + rarity bonus) × (1 − resistance), limited to 6 per rolling 5 s. Returns the loss.
         /// </summary>
         public double OnHorrorSighted(string instanceId, double horrorRating, MonsterRarity rarity)
         {
@@ -260,7 +260,8 @@ namespace DrownedStar.Core.Sanity
             var rb = _c.Drains.HorrorSight.RarityBonus;
             double bonus = rarity == MonsterRarity.Normal ? rb.Normal : rarity == MonsterRarity.Magic ? rb.Magic
                 : rarity == MonsterRarity.Rare ? rb.Rare : rarity == MonsterRarity.Unique ? rb.Unique : rb.Boss;
-            double amount = (horrorRating + bonus) * (1 - Resistance / 100.0);
+            double rating = Math.Max(0, Math.Min(horrorRating, _c.Drains.HorrorSight.RatingMax));
+            double amount = (rating + bonus) * (1 - Resistance / 100.0);
             if (amount <= 0 || InBreakdown) return 0;
             double window = _c.Drains.HorrorSight.RateCapWindow, used = 0;
             for (int i = _horror.Count - 1; i >= 0; i--)

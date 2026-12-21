@@ -759,6 +759,11 @@
                 "base_by_enemy": {
                   "type": "string"
                 },
+                "rating_max": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Highest enemies[].horror_rating allowed; Core clamps to it."
+                },
                 "rarity_bonus": {
                   "type": "object",
                   "properties": {
@@ -798,6 +803,7 @@
                 "desc",
                 "range",
                 "base_by_enemy",
+                "rating_max",
                 "rarity_bonus",
                 "rate_cap",
                 "rate_cap_window"
@@ -956,6 +962,11 @@
             "max_alive": {
               "type": "number"
             },
+            "magic_chance_pct": {
+              "type": "number",
+              "minimum": 0,
+              "description": "Chance (%) that a hallucination is magic instead of normal (MECHANICS 5.5)."
+            },
             "life": {
               "type": "number"
             },
@@ -998,6 +1009,7 @@
           },
           "required": [
             "max_alive",
+            "magic_chance_pct",
             "life",
             "lifetime",
             "spawn_distance",
@@ -1392,6 +1404,68 @@
             },
             "keybind_action": {
               "type": "string"
+            },
+            "blink": {
+              "type": "object",
+              "properties": {
+                "keystone_flag": {
+                  "type": "string",
+                  "x-ref": "stat"
+                },
+                "distance_m": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "arrival_iframes_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "sanity_cost": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "max_gap_m": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "keystone_flag",
+                "distance_m",
+                "arrival_iframes_s",
+                "sanity_cost",
+                "max_gap_m"
+              ],
+              "additionalProperties": false,
+              "description": "Wrong Angles keystone: dodge becomes an instant blink (CONSTELLATION node_sg_ks)."
+            },
+            "brace": {
+              "type": "object",
+              "properties": {
+                "keystone_flag": {
+                  "type": "string",
+                  "x-ref": "stat"
+                },
+                "duration_s": {
+                  "type": "number",
+                  "minimum": 0
+                },
+                "damage_taken_more_pct": {
+                  "type": "number"
+                },
+                "fervour_per_hit_taken": {
+                  "type": "number",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "keystone_flag",
+                "duration_s",
+                "damage_taken_more_pct",
+                "fervour_per_hit_taken"
+              ],
+              "additionalProperties": false,
+              "description": "The Unbending Vow keystone: dodge becomes Brace (CONSTELLATION node_z_ks)."
             }
           },
           "required": [
@@ -1411,7 +1485,9 @@
             "blocked_while",
             "iframes_ignore",
             "iframes_do_not_ignore",
-            "keybind_action"
+            "keybind_action",
+            "blink",
+            "brace"
           ],
           "additionalProperties": false
         },
@@ -1925,6 +2001,16 @@
         "ref_dps_formula": {
           "type": "string"
         },
+        "ref_dps_base": {
+          "type": "number",
+          "minimum": 0,
+          "description": "ref_player_dps(1): 14."
+        },
+        "ref_dps_growth": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Per-level multiplier of ref_player_dps: dps(L) = base × growth^(L−1)."
+        },
         "boss_uptime_assumed": {
           "type": "number"
         }
@@ -1937,6 +2023,8 @@
         "mini_boss",
         "act_boss_total",
         "ref_dps_formula",
+        "ref_dps_base",
+        "ref_dps_growth",
         "boss_uptime_assumed"
       ],
       "additionalProperties": false

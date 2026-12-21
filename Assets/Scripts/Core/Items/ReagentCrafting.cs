@@ -47,8 +47,6 @@ namespace DrownedStar.Core.Items
     /// </summary>
     public sealed class ReagentCrafting
     {
-        /// <summary>Affix count range of a Hue reforge (ITEMS §7: "a rare with 4–6 affixes").</summary>
-        public const int HueReforgeMinAffixes = 4, HueReforgeMaxAffixes = 6;
         private const int RareMinAffixes = 3;
         private const double T0FallbackScale = 1.25;
 
@@ -204,7 +202,8 @@ namespace DrownedStar.Core.Items
                     if (item.Rarity == RarityIds.Unique) { GiveHueImplicit(r, item, rng); break; }
                     item.Rarity = RarityIds.Rare;
                     item.Affixes.Clear();
-                    int n = rng.RangeInclusive(HueReforgeMinAffixes, HueReforgeMaxAffixes);
+                    if (o.AffixCount == null) throw new InvalidOperationException("reagents.json " + r.Id + " outcome hue_reforge needs affix_count");
+                    int n = rng.RangeInclusive(o.AffixCount.MinInt, o.AffixCount.MaxInt);
                     _gen.TryAddAffix(item, b, rng, true);
                     while (item.Affixes.Count < n && _gen.TryAddAffix(item, b, rng, false)) { }
                     item.RareName = _gen.GenerateRareName(b, rng);

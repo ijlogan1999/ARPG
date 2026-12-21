@@ -50,6 +50,10 @@ namespace DrownedStar.Core.Data
         /// <summary>Tooltip template; {0} = rolled value, {1} = second value of a min/max pair. Empty = merged into the previous line. Optional.</summary>
         [JsonProperty("text", Required = Required.DisallowNull)]
         public string Text { get; set; }
+
+        /// <summary>The modifier applies only to hits/queries carrying all these tags (StatModifier.TagsRequired), e.g. ["firearm"] for 'to Firearm Attacks'. Items are one of: <c>attack</c>, <c>spell</c>, <c>melee</c>, <c>projectile</c>, <c>area</c>, <c>minion</c>, <c>dot</c>, <c>heavy</c>, <c>channel</c>, <c>trap</c>, <c>totem</c>, <c>buff</c>, <c>curse</c>, <c>defensive</c>, <c>duration</c>, <c>insight</c>, <c>movement</c>, <c>physical</c>, <c>fire</c>, <c>cold</c>, <c>lightning</c>, <c>eldritch</c>, <c>firearm</c>. Optional.</summary>
+        [JsonProperty("tags_required", Required = Required.DisallowNull)]
+        public List<string> TagsRequired { get; set; } = new List<string>();
     }
 
     /// <summary>Shared data shape (<c>common.schema.json</c>). A damage roll of one type.</summary>
