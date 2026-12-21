@@ -55,3 +55,6 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 ## Engine
 - D90 Target Unity 6.3 LTS (supported to Dec 2027; 6.0 LTS support ended Oct 2026) with HDRP. Unity's 2026 render-pipeline strategy puts HDRP in maintenance (no new features) and prioritises URP; HDRP still gives the realistic look the vision requires and is supported through 6.x, so we keep it. Gameplay code stays render-pipeline-agnostic so a URP port stays possible.
 - D91 .NET 8 SDK (apt) used in the cloud to compile/test `Core/` as netstandard2.1 / C# 9, matching Unity's language level.
+
+## Data normalisation (from design/DATA_NOTES.md, DN01–DN30)
+- D100 See design/DATA_NOTES.md for 30 data-level decisions (unique name mapping, loot-table ownership, tonic slots = 2, Tab = map, etc.). Assets/Data/*.json is the source of truth; tools/data_build/ is the one-time builder kept for reference only.

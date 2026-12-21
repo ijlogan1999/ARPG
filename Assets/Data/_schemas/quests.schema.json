@@ -1,0 +1,345 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "quests.schema.json",
+  "title": "Quests, objectives and world flags",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "states": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "not_started",
+          "active",
+          "ready",
+          "complete"
+        ]
+      }
+    },
+    "flags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "flag",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique flag id."
+          },
+          "quest": {
+            "type": "string",
+            "x-ref": "quest"
+          }
+        },
+        "required": [
+          "id",
+          "quest"
+        ],
+        "additionalProperties": false
+      },
+      "description": "World flags (booleans) and the quest that sets them."
+    },
+    "quest_items": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "quest_item",
+            "pattern": "^qitem_[a-z0-9_]+$",
+            "description": "Unique quest_item id."
+          },
+          "name": {
+            "type": "string"
+          },
+          "quest": {
+            "type": "string",
+            "x-ref": "quest"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "quest"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "quests": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "quest",
+            "pattern": "^quest_[a-z0-9_]+$",
+            "description": "Unique quest id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "main",
+              "side"
+            ]
+          },
+          "giver": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "npc"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "zone"
+            },
+            "minItems": 1
+          },
+          "requires_complete": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "quest"
+            }
+          },
+          "requires_active": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "quest"
+            },
+            "description": "Any of these active or complete."
+          },
+          "objectives": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "objective",
+                  "pattern": "^obj_[a-z0-9_]+$",
+                  "description": "Unique objective id."
+                },
+                "text": {
+                  "type": "string"
+                },
+                "optional": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "id",
+                "text",
+                "optional"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "rewards": {
+            "type": "object",
+            "properties": {
+              "xp_pct_of_level": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "passive_points": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "passive_point_grant": {
+                "type": "string"
+              },
+              "items": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "kind": {
+                      "type": "string",
+                      "enum": [
+                        "generated_item",
+                        "generated_item_choice",
+                        "unique",
+                        "named_item",
+                        "rite_choice"
+                      ]
+                    },
+                    "count": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "pick": {
+                      "type": "integer",
+                      "minimum": 1
+                    },
+                    "rarity": {
+                      "type": "string",
+                      "enum": [
+                        "common",
+                        "magic",
+                        "rare",
+                        "unique"
+                      ]
+                    },
+                    "category": {
+                      "type": "string",
+                      "enum": [
+                        "weapon",
+                        "off_hand",
+                        "armour",
+                        "accessory"
+                      ]
+                    },
+                    "class_appropriate": {
+                      "type": "boolean"
+                    },
+                    "unique": {
+                      "type": "string",
+                      "x-ref": "unique"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "base": {
+                      "type": "string",
+                      "x-ref": "base"
+                    },
+                    "fixed_mods": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/definitions/mod"
+                      }
+                    },
+                    "rite_unlock_levels": {
+                      "type": "array",
+                      "items": {
+                        "type": "integer",
+                        "minimum": 1
+                      }
+                    },
+                    "requires_flag": {
+                      "type": "string",
+                      "x-ref": "flag"
+                    }
+                  },
+                  "required": [
+                    "kind",
+                    "count"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "gold": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "amount": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "requires_flag": {
+                      "type": "string",
+                      "x-ref": "flag"
+                    }
+                  },
+                  "required": [
+                    "amount"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "tonic_charges": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "permanent_mods": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/mod"
+                }
+              },
+              "reagents_random": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "unlocks": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "x-ref": "waypoint|unlock_feature",
+                  "description": "'stash' or a waypoint id."
+                }
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "xp_pct_of_level",
+              "passive_points"
+            ],
+            "additionalProperties": false
+          },
+          "flags_set": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "flag"
+            }
+          },
+          "choice_flags": {
+            "type": "array",
+            "items": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "x-ref": "flag"
+              },
+              "minItems": 2
+            },
+            "description": "Mutually exclusive flag groups set by player choices."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "giver",
+          "zones",
+          "requires_complete",
+          "requires_active",
+          "objectives",
+          "rewards",
+          "flags_set",
+          "choice_flags"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "states",
+    "flags",
+    "quest_items",
+    "quests"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,152 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "reagents.schema.json",
+  "title": "Reagents (crafting currency)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "reagents": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "reagent",
+            "pattern": "^reag_[a-z0-9_]+$",
+            "description": "Unique reagent id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "stack": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "drop_weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "min_ilvl": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "vendor_buy": {
+            "type": [
+              "number",
+              "null"
+            ],
+            "minimum": 0,
+            "description": "Price when bought from Pell; null = not sold."
+          },
+          "vendor_sell": {
+            "type": "number",
+            "minimum": 0
+          },
+          "vendor_stocks": {
+            "type": "boolean"
+          },
+          "rule": {
+            "type": "string",
+            "enum": [
+              "add_affix_rare",
+              "hue_touch",
+              "identify",
+              "remove_random_affix",
+              "reroll_affixes",
+              "scour",
+              "upgrade_common_to_magic",
+              "upgrade_magic_to_rare"
+            ],
+            "description": "Crafting handler."
+          },
+          "targets": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "common",
+                "magic",
+                "rare",
+                "unique",
+                "unidentified"
+              ]
+            },
+            "minItems": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "flavor": {
+            "type": "string"
+          },
+          "sanity_cost": {
+            "type": "number",
+            "minimum": 0
+          },
+          "unseen_weight_mult": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "always": {
+            "type": "string"
+          },
+          "outcomes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "weight": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "weight",
+                "text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hue_implicits": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/rolled_mod"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "stack",
+          "drop_weight",
+          "min_ilvl",
+          "vendor_buy",
+          "vendor_sell",
+          "vendor_stocks",
+          "rule",
+          "targets",
+          "text",
+          "flavor"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "reagents"
+  ],
+  "additionalProperties": false
+}

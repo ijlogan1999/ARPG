@@ -1,0 +1,753 @@
+{
+  "version": 1,
+  "states": [
+    "not_started",
+    "active",
+    "ready",
+    "complete"
+  ],
+  "flags": [
+    {
+      "id": "flag_marsh_dead",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "flag_has_surgery_key",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "flag_hub_unlocked",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "quest_m01_complete",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "flag_saltworks_haven_lit",
+      "quest": "quest_m02_salt_and_silence"
+    },
+    {
+      "id": "flag_has_casebook",
+      "quest": "quest_m02_salt_and_silence"
+    },
+    {
+      "id": "quest_m02_complete",
+      "quest": "quest_m02_salt_and_silence"
+    },
+    {
+      "id": "flag_hollow_haven_lit",
+      "quest": "quest_m03_the_hollow_fields"
+    },
+    {
+      "id": "flag_orchard_father_dead",
+      "quest": "quest_m03_the_hollow_fields"
+    },
+    {
+      "id": "flag_has_thessaly_shard",
+      "quest": "quest_m03_the_hollow_fields"
+    },
+    {
+      "id": "flag_passive_point_voss",
+      "quest": "quest_m03_the_hollow_fields"
+    },
+    {
+      "id": "quest_m03_complete",
+      "quest": "quest_m03_the_hollow_fields"
+    },
+    {
+      "id": "flag_church_haven_lit",
+      "quest": "quest_m04_the_drowned_church"
+    },
+    {
+      "id": "flag_has_sexton_key",
+      "quest": "quest_m04_the_drowned_church"
+    },
+    {
+      "id": "flag_eben_named",
+      "quest": "quest_m04_the_drowned_church"
+    },
+    {
+      "id": "flag_lantern_deacon_dead",
+      "quest": "quest_m04_the_drowned_church"
+    },
+    {
+      "id": "flag_read_sermon_book",
+      "quest": "quest_m04_the_drowned_church"
+    },
+    {
+      "id": "quest_m04_complete",
+      "quest": "quest_m04_the_drowned_church"
+    },
+    {
+      "id": "flag_crane_dead",
+      "quest": "quest_m05_the_tide_bishop"
+    },
+    {
+      "id": "flag_fragment_silenced",
+      "quest": "quest_m05_the_tide_bishop"
+    },
+    {
+      "id": "flag_act1_complete",
+      "quest": "quest_m05_the_tide_bishop"
+    },
+    {
+      "id": "quest_m05_complete",
+      "quest": "quest_m05_the_tide_bishop"
+    },
+    {
+      "id": "flag_abijah_met",
+      "quest": "quest_s01_the_dark_lamp"
+    },
+    {
+      "id": "flag_passive_point_lowe",
+      "quest": "quest_s01_the_dark_lamp"
+    },
+    {
+      "id": "quest_s01_complete",
+      "quest": "quest_s01_the_dark_lamp"
+    },
+    {
+      "id": "flag_lamp_clean",
+      "quest": "quest_s01_the_dark_lamp"
+    },
+    {
+      "id": "flag_lamp_hue",
+      "quest": "quest_s01_the_dark_lamp"
+    },
+    {
+      "id": "flag_nell_named",
+      "quest": "quest_s02_what_the_water_kept"
+    },
+    {
+      "id": "quest_s02_complete",
+      "quest": "quest_s02_what_the_water_kept"
+    },
+    {
+      "id": "flag_tom_walked",
+      "quest": "quest_s02_what_the_water_kept"
+    },
+    {
+      "id": "flag_tom_stayed",
+      "quest": "quest_s02_what_the_water_kept"
+    },
+    {
+      "id": "flag_music_box_returned",
+      "quest": "quest_s03_a_song_for_ada"
+    },
+    {
+      "id": "quest_s03_complete",
+      "quest": "quest_s03_a_song_for_ada"
+    },
+    {
+      "id": "flag_ada_told_truth",
+      "quest": "quest_s03_a_song_for_ada"
+    },
+    {
+      "id": "flag_ada_told_kindly",
+      "quest": "quest_s03_a_song_for_ada"
+    },
+    {
+      "id": "flag_register_recovered",
+      "quest": "quest_s04_the_parish_register"
+    },
+    {
+      "id": "quest_s04_complete",
+      "quest": "quest_s04_the_parish_register"
+    }
+  ],
+  "quest_items": [
+    {
+      "id": "qitem_whitcombes_letter",
+      "name": "Whitcombe's Letter",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "qitem_surgery_key",
+      "name": "Whitcombe's Surgery Key",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "qitem_casebook",
+      "name": "Whitcombe's Casebook",
+      "quest": "quest_m02_salt_and_silence"
+    },
+    {
+      "id": "qitem_spectroscope_plates",
+      "name": "Spectroscope Plates",
+      "quest": "quest_m03_the_hollow_fields"
+    },
+    {
+      "id": "qitem_thessaly_shard",
+      "name": "The Thessaly Shard",
+      "quest": "quest_m03_the_hollow_fields"
+    },
+    {
+      "id": "qitem_sexton_key",
+      "name": "The Sexton's Key",
+      "quest": "quest_m04_the_drowned_church"
+    },
+    {
+      "id": "qitem_sermon_book",
+      "name": "Father Crane's Sermon Book",
+      "quest": "quest_m04_the_drowned_church"
+    },
+    {
+      "id": "qitem_nells_ring",
+      "name": "Nell's Wedding Ring",
+      "quest": "quest_s02_what_the_water_kept"
+    },
+    {
+      "id": "qitem_music_box",
+      "name": "The Thessaly Music Box",
+      "quest": "quest_s03_a_song_for_ada"
+    },
+    {
+      "id": "qitem_parish_register",
+      "name": "The Parish Register",
+      "quest": "quest_s04_the_parish_register"
+    }
+  ],
+  "quests": [
+    {
+      "id": "quest_m01_dead_mans_letter",
+      "name": "A Dead Man's Letter",
+      "type": "main",
+      "giver": "npc_hollis_marsh",
+      "zones": [
+        "z01_rail_cut",
+        "z00_marrow_harbor"
+      ],
+      "requires_complete": [],
+      "requires_active": [],
+      "objectives": [
+        {
+          "id": "obj_m01_survive_train",
+          "text": "Escape the stalled train.",
+          "optional": false
+        },
+        {
+          "id": "obj_m01_find_marsh",
+          "text": "Find whoever was meant to meet you.",
+          "optional": false
+        },
+        {
+          "id": "obj_m01_reach_town",
+          "text": "Reach Marrow Harbor.",
+          "optional": false
+        },
+        {
+          "id": "obj_m01_speak_rook",
+          "text": "Speak to the proprietor of the Lamplight Hotel.",
+          "optional": false
+        }
+      ],
+      "rewards": {
+        "xp_pct_of_level": 15,
+        "passive_points": 0,
+        "items": [
+          {
+            "kind": "generated_item",
+            "rarity": "magic",
+            "category": "weapon",
+            "class_appropriate": true,
+            "count": 1
+          }
+        ],
+        "tonic_charges": 1,
+        "unlocks": [
+          "stash"
+        ]
+      },
+      "flags_set": [
+        "flag_marsh_dead",
+        "flag_has_surgery_key",
+        "flag_hub_unlocked",
+        "quest_m01_complete"
+      ],
+      "choice_flags": []
+    },
+    {
+      "id": "quest_m02_salt_and_silence",
+      "name": "Salt and Silence",
+      "type": "main",
+      "giver": "npc_ruth_ingersoll",
+      "zones": [
+        "z02_saltworks"
+      ],
+      "requires_complete": [
+        "quest_m01_dead_mans_letter"
+      ],
+      "requires_active": [],
+      "objectives": [
+        {
+          "id": "obj_m02_reach_saltworks",
+          "text": "Enter the Saltworks Wharf.",
+          "optional": false
+        },
+        {
+          "id": "obj_m02_light_haven",
+          "text": "Relight the lamp at the Harbourmaster's Office.",
+          "optional": false
+        },
+        {
+          "id": "obj_m02_cold_house",
+          "text": "Find Whitcombe's surgery in the Coffin & Sons cold-house.",
+          "optional": false
+        },
+        {
+          "id": "obj_m02_casebook",
+          "text": "Recover Whitcombe's Casebook.",
+          "optional": false
+        },
+        {
+          "id": "obj_m02_return",
+          "text": "Return to Agent Ingersoll.",
+          "optional": false
+        }
+      ],
+      "rewards": {
+        "xp_pct_of_level": 15,
+        "passive_points": 0,
+        "items": [
+          {
+            "kind": "generated_item_choice",
+            "rarity": "rare",
+            "class_appropriate": true,
+            "count": 3,
+            "pick": 1
+          },
+          {
+            "kind": "rite_choice",
+            "rite_unlock_levels": [
+              4,
+              5
+            ],
+            "count": 1
+          }
+        ],
+        "unlocks": [
+          "wp_saltworks_stair"
+        ]
+      },
+      "flags_set": [
+        "flag_saltworks_haven_lit",
+        "flag_has_casebook",
+        "quest_m02_complete"
+      ],
+      "choice_flags": []
+    },
+    {
+      "id": "quest_m03_the_hollow_fields",
+      "name": "The Hollow Fields",
+      "type": "main",
+      "giver": "npc_adelaide_voss",
+      "zones": [
+        "z03_hollow_fields"
+      ],
+      "requires_complete": [
+        "quest_m02_salt_and_silence"
+      ],
+      "requires_active": [],
+      "objectives": [
+        {
+          "id": "obj_m03_reach_farm",
+          "text": "Reach Thessaly Farm.",
+          "optional": false
+        },
+        {
+          "id": "obj_m03_find_voss",
+          "text": "Find the Merrimack expedition camp.",
+          "optional": false
+        },
+        {
+          "id": "obj_m03_plates",
+          "text": "Recover the spectroscope plates.",
+          "optional": false
+        },
+        {
+          "id": "obj_m03_orchard_father",
+          "text": "Find what lives at the heart of the orchard.",
+          "optional": false
+        },
+        {
+          "id": "obj_m03_shard",
+          "text": "Take the Thessaly Shard.",
+          "optional": false
+        },
+        {
+          "id": "obj_m03_return",
+          "text": "Return to Professor Voss.",
+          "optional": false
+        }
+      ],
+      "rewards": {
+        "xp_pct_of_level": 15,
+        "passive_points": 1,
+        "passive_point_grant": "reward_passive_point_voss"
+      },
+      "flags_set": [
+        "flag_hollow_haven_lit",
+        "flag_orchard_father_dead",
+        "flag_has_thessaly_shard",
+        "flag_passive_point_voss",
+        "quest_m03_complete"
+      ],
+      "choice_flags": []
+    },
+    {
+      "id": "quest_m04_the_drowned_church",
+      "name": "The Drowned Church",
+      "type": "main",
+      "giver": "npc_ruth_ingersoll",
+      "zones": [
+        "z04_st_brine"
+      ],
+      "requires_complete": [
+        "quest_m03_the_hollow_fields"
+      ],
+      "requires_active": [],
+      "objectives": [
+        {
+          "id": "obj_m04_speak_miriam",
+          "text": "Speak to Miriam Coffin.",
+          "optional": false
+        },
+        {
+          "id": "obj_m04_reach_church",
+          "text": "Enter St. Brendan-by-the-Sea.",
+          "optional": false
+        },
+        {
+          "id": "obj_m04_light_chapel",
+          "text": "Relight the candles in the Lady Chapel.",
+          "optional": false
+        },
+        {
+          "id": "obj_m04_sexton_key",
+          "text": "Recover the Sexton's Key.",
+          "optional": false
+        },
+        {
+          "id": "obj_m04_undercroft",
+          "text": "Descend through the tide-door into the undercroft.",
+          "optional": false
+        },
+        {
+          "id": "obj_m04_lantern_deacon",
+          "text": "Defeat the Lantern-Deacon.",
+          "optional": false
+        },
+        {
+          "id": "obj_m04_sermon_book",
+          "text": "Read Father Crane's Sermon Book.",
+          "optional": false
+        }
+      ],
+      "rewards": {
+        "xp_pct_of_level": 15,
+        "passive_points": 0,
+        "unlocks": [
+          "wp_cistern_stair"
+        ],
+        "notes": "Guaranteed unique comes from lt_enc_lantern_deacon (first kill)."
+      },
+      "flags_set": [
+        "flag_church_haven_lit",
+        "flag_has_sexton_key",
+        "flag_eben_named",
+        "flag_lantern_deacon_dead",
+        "flag_read_sermon_book",
+        "quest_m04_complete"
+      ],
+      "choice_flags": []
+    },
+    {
+      "id": "quest_m05_the_tide_bishop",
+      "name": "The Tide-Bishop",
+      "type": "main",
+      "giver": null,
+      "zones": [
+        "z05_cistern"
+      ],
+      "requires_complete": [
+        "quest_m04_the_drowned_church"
+      ],
+      "requires_active": [],
+      "objectives": [
+        {
+          "id": "obj_m05_descend",
+          "text": "Descend into the Star-Cistern.",
+          "optional": false
+        },
+        {
+          "id": "obj_m05_cylinder",
+          "text": "(Optional) Listen to the phonograph.",
+          "optional": true
+        },
+        {
+          "id": "obj_m05_crane",
+          "text": "Confront Father Josiah Crane, the Tide-Bishop.",
+          "optional": false
+        },
+        {
+          "id": "obj_m05_fragment",
+          "text": "Silence the fragment.",
+          "optional": false
+        }
+      ],
+      "rewards": {
+        "xp_pct_of_level": 15,
+        "passive_points": 0,
+        "notes": "Boss loot from lt_enc_tide_bishop; completes Act I."
+      },
+      "flags_set": [
+        "flag_crane_dead",
+        "flag_fragment_silenced",
+        "flag_act1_complete",
+        "quest_m05_complete"
+      ],
+      "choice_flags": []
+    },
+    {
+      "id": "quest_s01_the_dark_lamp",
+      "name": "The Dark Lamp",
+      "type": "side",
+      "giver": "npc_dutch_calloway",
+      "zones": [
+        "z02b_lighthouse"
+      ],
+      "requires_complete": [],
+      "requires_active": [
+        "quest_m02_salt_and_silence"
+      ],
+      "objectives": [
+        {
+          "id": "obj_s01_cross_causeway",
+          "text": "Cross the causeway to Grey Rock Light.",
+          "optional": false
+        },
+        {
+          "id": "obj_s01_climb_tower",
+          "text": "Climb the lighthouse.",
+          "optional": false
+        },
+        {
+          "id": "obj_s01_find_keeper",
+          "text": "Find the keeper.",
+          "optional": false
+        },
+        {
+          "id": "obj_s01_decide_lamp",
+          "text": "Decide what the lamp should burn.",
+          "optional": false
+        },
+        {
+          "id": "obj_s01_return",
+          "text": "Return to Dutch Calloway.",
+          "optional": false
+        }
+      ],
+      "rewards": {
+        "xp_pct_of_level": 10,
+        "passive_points": 1,
+        "passive_point_grant": "reward_passive_point_lowe",
+        "items": [
+          {
+            "kind": "unique",
+            "unique": "uniq_keepers_prism",
+            "count": 1
+          }
+        ],
+        "gold": [
+          {
+            "amount": 150,
+            "requires_flag": "flag_lamp_clean"
+          },
+          {
+            "amount": 75,
+            "requires_flag": "flag_lamp_hue"
+          }
+        ]
+      },
+      "flags_set": [
+        "flag_abijah_met",
+        "flag_passive_point_lowe",
+        "quest_s01_complete"
+      ],
+      "choice_flags": [
+        [
+          "flag_lamp_clean",
+          "flag_lamp_hue"
+        ]
+      ]
+    },
+    {
+      "id": "quest_s02_what_the_water_kept",
+      "name": "What the Water Kept",
+      "type": "side",
+      "giver": "npc_tom_greeley",
+      "zones": [
+        "z02_saltworks"
+      ],
+      "requires_complete": [],
+      "requires_active": [
+        "quest_m02_salt_and_silence"
+      ],
+      "objectives": [
+        {
+          "id": "obj_s02_find_nell",
+          "text": "Find Nell in the flooded fish-houses.",
+          "optional": false
+        },
+        {
+          "id": "obj_s02_ring",
+          "text": "Recover Nell's wedding ring.",
+          "optional": false
+        },
+        {
+          "id": "obj_s02_return",
+          "text": "Return to Tom Greeley.",
+          "optional": false
+        }
+      ],
+      "rewards": {
+        "xp_pct_of_level": 10,
+        "passive_points": 0,
+        "items": [
+          {
+            "kind": "named_item",
+            "name": "Grandfather Greeley's Gutting Knife",
+            "base": "base_trench_knife",
+            "rarity": "magic",
+            "count": 1,
+            "requires_flag": "flag_tom_walked"
+          },
+          {
+            "kind": "unique",
+            "unique": "uniq_the_ring_that_came_back",
+            "count": 1,
+            "requires_flag": "flag_tom_stayed"
+          }
+        ]
+      },
+      "flags_set": [
+        "flag_nell_named",
+        "quest_s02_complete"
+      ],
+      "choice_flags": [
+        [
+          "flag_tom_walked",
+          "flag_tom_stayed"
+        ]
+      ]
+    },
+    {
+      "id": "quest_s03_a_song_for_ada",
+      "name": "A Song for Ada",
+      "type": "side",
+      "giver": "npc_ada_thessaly",
+      "zones": [
+        "z03_hollow_fields"
+      ],
+      "requires_complete": [],
+      "requires_active": [
+        "quest_m03_the_hollow_fields"
+      ],
+      "objectives": [
+        {
+          "id": "obj_s03_farmhouse",
+          "text": "Find the Thessaly farmhouse.",
+          "optional": false
+        },
+        {
+          "id": "obj_s03_music_box",
+          "text": "Recover the music box from the nursery.",
+          "optional": false
+        },
+        {
+          "id": "obj_s03_return",
+          "text": "Return the music box to Ada.",
+          "optional": false
+        }
+      ],
+      "rewards": {
+        "xp_pct_of_level": 10,
+        "passive_points": 0,
+        "items": [
+          {
+            "kind": "named_item",
+            "name": "Ada's Lucky Horseshoe Nail",
+            "base": "base_silver_dollar",
+            "rarity": "rare",
+            "count": 1,
+            "fixed_mods": [
+              {
+                "stat": "sanity_regen_per_sec",
+                "kind": "flat",
+                "value": 0.05
+              }
+            ]
+          }
+        ]
+      },
+      "flags_set": [
+        "flag_music_box_returned",
+        "quest_s03_complete"
+      ],
+      "choice_flags": [
+        [
+          "flag_ada_told_truth",
+          "flag_ada_told_kindly"
+        ]
+      ]
+    },
+    {
+      "id": "quest_s04_the_parish_register",
+      "name": "The Parish Register",
+      "type": "side",
+      "giver": "npc_miriam_coffin",
+      "zones": [
+        "z04_st_brine"
+      ],
+      "requires_complete": [],
+      "requires_active": [
+        "quest_m04_the_drowned_church"
+      ],
+      "objectives": [
+        {
+          "id": "obj_s04_vestry",
+          "text": "Reach the vestry of St. Brendan's.",
+          "optional": false
+        },
+        {
+          "id": "obj_s04_register",
+          "text": "Recover the parish register.",
+          "optional": false
+        },
+        {
+          "id": "obj_s04_return",
+          "text": "Return the register to Miriam Coffin.",
+          "optional": false
+        }
+      ],
+      "rewards": {
+        "xp_pct_of_level": 10,
+        "passive_points": 0,
+        "permanent_mods": [
+          {
+            "stat": "sanity_resistance_pct",
+            "kind": "flat",
+            "value": 5
+          }
+        ],
+        "reagents_random": 3
+      },
+      "flags_set": [
+        "flag_register_recovered",
+        "quest_s04_complete"
+      ],
+      "choice_flags": []
+    }
+  ]
+}

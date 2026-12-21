@@ -1,0 +1,124 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "monster_mods.schema.json",
+  "title": "Monster modifiers (magic/rare)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "zone_order": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "x-ref": "zone"
+      },
+      "description": "Critical-path order used by min_zone."
+    },
+    "mods": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "monster_mod",
+            "pattern": "^mod_[a-z0-9_]+$",
+            "description": "Unique monster_mod id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allowed_rarities": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "magic",
+                "rare"
+              ]
+            },
+            "minItems": 1
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "mods": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/mod"
+            }
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "effect": {
+                  "type": "string",
+                  "enum": [
+                    "ally_aura",
+                    "aura",
+                    "death_burst",
+                    "death_puddle",
+                    "phantom_on_hit",
+                    "regen_when_unhit",
+                    "water_blink"
+                  ]
+                },
+                "params": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "x-free": true,
+                  "description": "Free-form parameter object read by a named handler."
+                }
+              },
+              "required": [
+                "effect",
+                "params"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "text": {
+            "type": "string"
+          },
+          "visual": {
+            "type": "string"
+          },
+          "min_zone": {
+            "type": "string",
+            "x-ref": "zone"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "zone"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "allowed_rarities",
+          "weight",
+          "mods",
+          "effects",
+          "text",
+          "visual"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "zone_order",
+    "mods"
+  ],
+  "additionalProperties": false
+}

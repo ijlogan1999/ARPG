@@ -1,0 +1,1541 @@
+{
+  "version": 1,
+  "level_cap_slice": 15,
+  "level_cap_system": 100,
+  "xp_formula": "round_to_5(52 * L^2 * 1.04^(L-1))",
+  "monster_xp_formula": "max(1, round(5 * L^1.15 * 1.035^(L-1))) * rarity.xp_mult * level_penalty * (1+xp_gain_pct/100) [* 1.25 if Unseen]",
+  "level_penalty": {
+    "formula": "safe = 3 + floor(P/16); d = max(|P-M| - safe, 0); mult = max(0.01, ((P+5)/(P+5+d^2.5))^1.5)",
+    "safe_base": 3,
+    "safe_per_levels": 16,
+    "exponent_inner": 2.5,
+    "exponent_outer": 1.5,
+    "min_mult": 0.01
+  },
+  "unseen_xp_more_pct": 25,
+  "quest_xp_pct_of_level": {
+    "main": 15,
+    "side": 10
+  },
+  "passive_points": {
+    "per_level_after_1": 1,
+    "from_quests": 2,
+    "total_at_slice_cap": 16
+  },
+  "death_xp_loss_pct_by_act": [
+    0,
+    5,
+    10
+  ],
+  "xp_table": [
+    {
+      "level": 1,
+      "xp_to_next": 50,
+      "total_xp": 0
+    },
+    {
+      "level": 2,
+      "xp_to_next": 215,
+      "total_xp": 50
+    },
+    {
+      "level": 3,
+      "xp_to_next": 505,
+      "total_xp": 265
+    },
+    {
+      "level": 4,
+      "xp_to_next": 935,
+      "total_xp": 770
+    },
+    {
+      "level": 5,
+      "xp_to_next": 1520,
+      "total_xp": 1705
+    },
+    {
+      "level": 6,
+      "xp_to_next": 2280,
+      "total_xp": 3225
+    },
+    {
+      "level": 7,
+      "xp_to_next": 3225,
+      "total_xp": 5505
+    },
+    {
+      "level": 8,
+      "xp_to_next": 4380,
+      "total_xp": 8730
+    },
+    {
+      "level": 9,
+      "xp_to_next": 5765,
+      "total_xp": 13110
+    },
+    {
+      "level": 10,
+      "xp_to_next": 7400,
+      "total_xp": 18875
+    },
+    {
+      "level": 11,
+      "xp_to_next": 9315,
+      "total_xp": 26275
+    },
+    {
+      "level": 12,
+      "xp_to_next": 11525,
+      "total_xp": 35590
+    },
+    {
+      "level": 13,
+      "xp_to_next": 14070,
+      "total_xp": 47115
+    },
+    {
+      "level": 14,
+      "xp_to_next": 16970,
+      "total_xp": 61185
+    },
+    {
+      "level": 15,
+      "xp_to_next": 20260,
+      "total_xp": 78155
+    },
+    {
+      "level": 16,
+      "xp_to_next": 23975,
+      "total_xp": 98415
+    },
+    {
+      "level": 17,
+      "xp_to_next": 28145,
+      "total_xp": 122390
+    },
+    {
+      "level": 18,
+      "xp_to_next": 32820,
+      "total_xp": 150535
+    },
+    {
+      "level": 19,
+      "xp_to_next": 38030,
+      "total_xp": 183355
+    },
+    {
+      "level": 20,
+      "xp_to_next": 43820,
+      "total_xp": 221385
+    },
+    {
+      "level": 21,
+      "xp_to_next": 50245,
+      "total_xp": 265205
+    },
+    {
+      "level": 22,
+      "xp_to_next": 57350,
+      "total_xp": 315450
+    },
+    {
+      "level": 23,
+      "xp_to_next": 65190,
+      "total_xp": 372800
+    },
+    {
+      "level": 24,
+      "xp_to_next": 73825,
+      "total_xp": 437990
+    },
+    {
+      "level": 25,
+      "xp_to_next": 83305,
+      "total_xp": 511815
+    },
+    {
+      "level": 26,
+      "xp_to_next": 93710,
+      "total_xp": 595120
+    },
+    {
+      "level": 27,
+      "xp_to_next": 105100,
+      "total_xp": 688830
+    },
+    {
+      "level": 28,
+      "xp_to_next": 117550,
+      "total_xp": 793930
+    },
+    {
+      "level": 29,
+      "xp_to_next": 131140,
+      "total_xp": 911480
+    },
+    {
+      "level": 30,
+      "xp_to_next": 145955,
+      "total_xp": 1042620
+    },
+    {
+      "level": 31,
+      "xp_to_next": 162080,
+      "total_xp": 1188575
+    },
+    {
+      "level": 32,
+      "xp_to_next": 179615,
+      "total_xp": 1350655
+    },
+    {
+      "level": 33,
+      "xp_to_next": 198655,
+      "total_xp": 1530270
+    },
+    {
+      "level": 34,
+      "xp_to_next": 219310,
+      "total_xp": 1728925
+    },
+    {
+      "level": 35,
+      "xp_to_next": 241700,
+      "total_xp": 1948235
+    },
+    {
+      "level": 36,
+      "xp_to_next": 265935,
+      "total_xp": 2189935
+    },
+    {
+      "level": 37,
+      "xp_to_next": 292150,
+      "total_xp": 2455870
+    },
+    {
+      "level": 38,
+      "xp_to_next": 320480,
+      "total_xp": 2748020
+    },
+    {
+      "level": 39,
+      "xp_to_next": 351075,
+      "total_xp": 3068500
+    },
+    {
+      "level": 40,
+      "xp_to_next": 384080,
+      "total_xp": 3419575
+    },
+    {
+      "level": 41,
+      "xp_to_next": 419665,
+      "total_xp": 3803655
+    },
+    {
+      "level": 42,
+      "xp_to_next": 458005,
+      "total_xp": 4223320
+    },
+    {
+      "level": 43,
+      "xp_to_next": 499275,
+      "total_xp": 4681325
+    },
+    {
+      "level": 44,
+      "xp_to_next": 543680,
+      "total_xp": 5180600
+    },
+    {
+      "level": 45,
+      "xp_to_next": 591420,
+      "total_xp": 5724280
+    },
+    {
+      "level": 46,
+      "xp_to_next": 642715,
+      "total_xp": 6315700
+    },
+    {
+      "level": 47,
+      "xp_to_next": 697805,
+      "total_xp": 6958415
+    },
+    {
+      "level": 48,
+      "xp_to_next": 756925,
+      "total_xp": 7656220
+    },
+    {
+      "level": 49,
+      "xp_to_next": 820345,
+      "total_xp": 8413145
+    },
+    {
+      "level": 50,
+      "xp_to_next": 888335,
+      "total_xp": 9233490
+    },
+    {
+      "level": 51,
+      "xp_to_next": 961195,
+      "total_xp": 10121825
+    },
+    {
+      "level": 52,
+      "xp_to_next": 1039225,
+      "total_xp": 11083020
+    },
+    {
+      "level": 53,
+      "xp_to_next": 1122765,
+      "total_xp": 12122245
+    },
+    {
+      "level": 54,
+      "xp_to_next": 1212155,
+      "total_xp": 13245010
+    },
+    {
+      "level": 55,
+      "xp_to_next": 1307765,
+      "total_xp": 14457165
+    },
+    {
+      "level": 56,
+      "xp_to_next": 1409980,
+      "total_xp": 15764930
+    },
+    {
+      "level": 57,
+      "xp_to_next": 1519220,
+      "total_xp": 17174910
+    },
+    {
+      "level": 58,
+      "xp_to_next": 1635910,
+      "total_xp": 18694130
+    },
+    {
+      "level": 59,
+      "xp_to_next": 1760520,
+      "total_xp": 20330040
+    },
+    {
+      "level": 60,
+      "xp_to_next": 1893535,
+      "total_xp": 22090560
+    },
+    {
+      "level": 61,
+      "xp_to_next": 2035465,
+      "total_xp": 23984095
+    },
+    {
+      "level": 62,
+      "xp_to_next": 2186855,
+      "total_xp": 26019560
+    },
+    {
+      "level": 63,
+      "xp_to_next": 2348290,
+      "total_xp": 28206415
+    },
+    {
+      "level": 64,
+      "xp_to_next": 2520365,
+      "total_xp": 30554705
+    },
+    {
+      "level": 65,
+      "xp_to_next": 2703735,
+      "total_xp": 33075070
+    },
+    {
+      "level": 66,
+      "xp_to_next": 2899065,
+      "total_xp": 35778805
+    },
+    {
+      "level": 67,
+      "xp_to_next": 3107085,
+      "total_xp": 38677870
+    },
+    {
+      "level": 68,
+      "xp_to_next": 3328550,
+      "total_xp": 41784955
+    },
+    {
+      "level": 69,
+      "xp_to_next": 3564255,
+      "total_xp": 45113505
+    },
+    {
+      "level": 70,
+      "xp_to_next": 3815045,
+      "total_xp": 48677760
+    },
+    {
+      "level": 71,
+      "xp_to_next": 4081820,
+      "total_xp": 52492805
+    },
+    {
+      "level": 72,
+      "xp_to_next": 4365515,
+      "total_xp": 56574625
+    },
+    {
+      "level": 73,
+      "xp_to_next": 4667125,
+      "total_xp": 60940140
+    },
+    {
+      "level": 74,
+      "xp_to_next": 4987705,
+      "total_xp": 65607265
+    },
+    {
+      "level": 75,
+      "xp_to_next": 5328355,
+      "total_xp": 70594970
+    },
+    {
+      "level": 76,
+      "xp_to_next": 5690245,
+      "total_xp": 75923325
+    },
+    {
+      "level": 77,
+      "xp_to_next": 6074615,
+      "total_xp": 81613570
+    },
+    {
+      "level": 78,
+      "xp_to_next": 6482755,
+      "total_xp": 87688185
+    },
+    {
+      "level": 79,
+      "xp_to_next": 6916050,
+      "total_xp": 94170940
+    },
+    {
+      "level": 80,
+      "xp_to_next": 7375935,
+      "total_xp": 101086990
+    },
+    {
+      "level": 81,
+      "xp_to_next": 7863945,
+      "total_xp": 108462925
+    },
+    {
+      "level": 82,
+      "xp_to_next": 8381690,
+      "total_xp": 116326870
+    },
+    {
+      "level": 83,
+      "xp_to_next": 8930860,
+      "total_xp": 124708560
+    },
+    {
+      "level": 84,
+      "xp_to_next": 9513255,
+      "total_xp": 133639420
+    },
+    {
+      "level": 85,
+      "xp_to_next": 10130750,
+      "total_xp": 143152675
+    },
+    {
+      "level": 86,
+      "xp_to_next": 10785345,
+      "total_xp": 153283425
+    },
+    {
+      "level": 87,
+      "xp_to_next": 11479130,
+      "total_xp": 164068770
+    },
+    {
+      "level": 88,
+      "xp_to_next": 12214320,
+      "total_xp": 175547900
+    },
+    {
+      "level": 89,
+      "xp_to_next": 12993235,
+      "total_xp": 187762220
+    },
+    {
+      "level": 90,
+      "xp_to_next": 13818330,
+      "total_xp": 200755455
+    },
+    {
+      "level": 91,
+      "xp_to_next": 14692195,
+      "total_xp": 214573785
+    },
+    {
+      "level": 92,
+      "xp_to_next": 15617550,
+      "total_xp": 229265980
+    },
+    {
+      "level": 93,
+      "xp_to_next": 16597260,
+      "total_xp": 244883530
+    },
+    {
+      "level": 94,
+      "xp_to_next": 17634355,
+      "total_xp": 261480790
+    },
+    {
+      "level": 95,
+      "xp_to_next": 18732015,
+      "total_xp": 279115145
+    },
+    {
+      "level": 96,
+      "xp_to_next": 19893585,
+      "total_xp": 297847160
+    },
+    {
+      "level": 97,
+      "xp_to_next": 21122600,
+      "total_xp": 317740745
+    },
+    {
+      "level": 98,
+      "xp_to_next": 22422775,
+      "total_xp": 338863345
+    },
+    {
+      "level": 99,
+      "xp_to_next": 23798030,
+      "total_xp": 361286120
+    },
+    {
+      "level": 100,
+      "xp_to_next": 0,
+      "total_xp": 385084150
+    }
+  ],
+  "monster_scaling": [
+    {
+      "level": 1,
+      "life": 20.0,
+      "damage": 6.0,
+      "accuracy": 42,
+      "armour_ref": 18,
+      "xp": 5,
+      "ailment_threshold": 20.0
+    },
+    {
+      "level": 2,
+      "life": 23.2,
+      "damage": 6.7,
+      "accuracy": 54,
+      "armour_ref": 26,
+      "xp": 11,
+      "ailment_threshold": 23.2
+    },
+    {
+      "level": 3,
+      "life": 26.9,
+      "damage": 7.5,
+      "accuracy": 66,
+      "armour_ref": 34,
+      "xp": 19,
+      "ailment_threshold": 26.9
+    },
+    {
+      "level": 4,
+      "life": 31.2,
+      "damage": 8.4,
+      "accuracy": 78,
+      "armour_ref": 42,
+      "xp": 27,
+      "ailment_threshold": 31.2
+    },
+    {
+      "level": 5,
+      "life": 36.2,
+      "damage": 9.4,
+      "accuracy": 90,
+      "armour_ref": 50,
+      "xp": 37,
+      "ailment_threshold": 36.2
+    },
+    {
+      "level": 6,
+      "life": 42.0,
+      "damage": 10.6,
+      "accuracy": 102,
+      "armour_ref": 58,
+      "xp": 47,
+      "ailment_threshold": 42.0
+    },
+    {
+      "level": 7,
+      "life": 48.7,
+      "damage": 11.8,
+      "accuracy": 114,
+      "armour_ref": 66,
+      "xp": 58,
+      "ailment_threshold": 48.7
+    },
+    {
+      "level": 8,
+      "life": 56.5,
+      "damage": 13.3,
+      "accuracy": 126,
+      "armour_ref": 74,
+      "xp": 70,
+      "ailment_threshold": 56.5
+    },
+    {
+      "level": 9,
+      "life": 65.6,
+      "damage": 14.9,
+      "accuracy": 138,
+      "armour_ref": 82,
+      "xp": 82,
+      "ailment_threshold": 65.6
+    },
+    {
+      "level": 10,
+      "life": 76.1,
+      "damage": 16.6,
+      "accuracy": 150,
+      "armour_ref": 90,
+      "xp": 96,
+      "ailment_threshold": 76.1
+    },
+    {
+      "level": 11,
+      "life": 88.2,
+      "damage": 18.6,
+      "accuracy": 162,
+      "armour_ref": 98,
+      "xp": 111,
+      "ailment_threshold": 88.2
+    },
+    {
+      "level": 12,
+      "life": 102.3,
+      "damage": 20.9,
+      "accuracy": 174,
+      "armour_ref": 106,
+      "xp": 127,
+      "ailment_threshold": 102.3
+    },
+    {
+      "level": 13,
+      "life": 118.7,
+      "damage": 23.4,
+      "accuracy": 186,
+      "armour_ref": 114,
+      "xp": 144,
+      "ailment_threshold": 118.7
+    },
+    {
+      "level": 14,
+      "life": 137.7,
+      "damage": 26.2,
+      "accuracy": 198,
+      "armour_ref": 122,
+      "xp": 163,
+      "ailment_threshold": 137.7
+    },
+    {
+      "level": 15,
+      "life": 159.8,
+      "damage": 29.3,
+      "accuracy": 210,
+      "armour_ref": 130,
+      "xp": 182,
+      "ailment_threshold": 159.8
+    },
+    {
+      "level": 16,
+      "life": 185.3,
+      "damage": 32.8,
+      "accuracy": 222,
+      "armour_ref": 138,
+      "xp": 203,
+      "ailment_threshold": 185.3
+    },
+    {
+      "level": 17,
+      "life": 215.0,
+      "damage": 36.8,
+      "accuracy": 234,
+      "armour_ref": 146,
+      "xp": 225,
+      "ailment_threshold": 215.0
+    },
+    {
+      "level": 18,
+      "life": 249.4,
+      "damage": 41.2,
+      "accuracy": 246,
+      "armour_ref": 154,
+      "xp": 249,
+      "ailment_threshold": 249.4
+    },
+    {
+      "level": 19,
+      "life": 289.3,
+      "damage": 46.1,
+      "accuracy": 258,
+      "armour_ref": 162,
+      "xp": 274,
+      "ailment_threshold": 289.3
+    },
+    {
+      "level": 20,
+      "life": 335.5,
+      "damage": 51.7,
+      "accuracy": 270,
+      "armour_ref": 170,
+      "xp": 301,
+      "ailment_threshold": 335.5
+    },
+    {
+      "level": 21,
+      "life": 362.4,
+      "damage": 54.8,
+      "accuracy": 282,
+      "armour_ref": 178,
+      "xp": 330,
+      "ailment_threshold": 362.4
+    },
+    {
+      "level": 22,
+      "life": 391.4,
+      "damage": 58.1,
+      "accuracy": 294,
+      "armour_ref": 186,
+      "xp": 360,
+      "ailment_threshold": 391.4
+    },
+    {
+      "level": 23,
+      "life": 422.7,
+      "damage": 61.5,
+      "accuracy": 306,
+      "armour_ref": 194,
+      "xp": 392,
+      "ailment_threshold": 422.7
+    },
+    {
+      "level": 24,
+      "life": 456.5,
+      "damage": 65.2,
+      "accuracy": 318,
+      "armour_ref": 202,
+      "xp": 426,
+      "ailment_threshold": 456.5
+    },
+    {
+      "level": 25,
+      "life": 493.0,
+      "damage": 69.2,
+      "accuracy": 330,
+      "armour_ref": 210,
+      "xp": 463,
+      "ailment_threshold": 493.0
+    },
+    {
+      "level": 26,
+      "life": 532.4,
+      "damage": 73.3,
+      "accuracy": 342,
+      "armour_ref": 218,
+      "xp": 501,
+      "ailment_threshold": 532.4
+    },
+    {
+      "level": 27,
+      "life": 575.0,
+      "damage": 77.7,
+      "accuracy": 354,
+      "armour_ref": 226,
+      "xp": 541,
+      "ailment_threshold": 575.0
+    },
+    {
+      "level": 28,
+      "life": 621.0,
+      "damage": 82.4,
+      "accuracy": 366,
+      "armour_ref": 234,
+      "xp": 584,
+      "ailment_threshold": 621.0
+    },
+    {
+      "level": 29,
+      "life": 670.7,
+      "damage": 87.3,
+      "accuracy": 378,
+      "armour_ref": 242,
+      "xp": 630,
+      "ailment_threshold": 670.7
+    },
+    {
+      "level": 30,
+      "life": 724.4,
+      "damage": 92.5,
+      "accuracy": 390,
+      "armour_ref": 250,
+      "xp": 678,
+      "ailment_threshold": 724.4
+    },
+    {
+      "level": 31,
+      "life": 782.3,
+      "damage": 98.1,
+      "accuracy": 402,
+      "armour_ref": 258,
+      "xp": 728,
+      "ailment_threshold": 782.3
+    },
+    {
+      "level": 32,
+      "life": 844.9,
+      "damage": 104.0,
+      "accuracy": 414,
+      "armour_ref": 266,
+      "xp": 782,
+      "ailment_threshold": 844.9
+    },
+    {
+      "level": 33,
+      "life": 912.5,
+      "damage": 110.2,
+      "accuracy": 426,
+      "armour_ref": 274,
+      "xp": 838,
+      "ailment_threshold": 912.5
+    },
+    {
+      "level": 34,
+      "life": 985.5,
+      "damage": 116.8,
+      "accuracy": 438,
+      "armour_ref": 282,
+      "xp": 898,
+      "ailment_threshold": 985.5
+    },
+    {
+      "level": 35,
+      "life": 1064.4,
+      "damage": 123.8,
+      "accuracy": 450,
+      "armour_ref": 290,
+      "xp": 961,
+      "ailment_threshold": 1064.4
+    },
+    {
+      "level": 36,
+      "life": 1149.5,
+      "damage": 131.3,
+      "accuracy": 462,
+      "armour_ref": 298,
+      "xp": 1027,
+      "ailment_threshold": 1149.5
+    },
+    {
+      "level": 37,
+      "life": 1241.5,
+      "damage": 139.2,
+      "accuracy": 474,
+      "armour_ref": 306,
+      "xp": 1097,
+      "ailment_threshold": 1241.5
+    },
+    {
+      "level": 38,
+      "life": 1340.8,
+      "damage": 147.5,
+      "accuracy": 486,
+      "armour_ref": 314,
+      "xp": 1171,
+      "ailment_threshold": 1340.8
+    },
+    {
+      "level": 39,
+      "life": 1448.0,
+      "damage": 156.4,
+      "accuracy": 498,
+      "armour_ref": 322,
+      "xp": 1249,
+      "ailment_threshold": 1448.0
+    },
+    {
+      "level": 40,
+      "life": 1563.9,
+      "damage": 165.7,
+      "accuracy": 510,
+      "armour_ref": 330,
+      "xp": 1330,
+      "ailment_threshold": 1563.9
+    },
+    {
+      "level": 41,
+      "life": 1689.0,
+      "damage": 175.7,
+      "accuracy": 522,
+      "armour_ref": 338,
+      "xp": 1417,
+      "ailment_threshold": 1689.0
+    },
+    {
+      "level": 42,
+      "life": 1824.1,
+      "damage": 186.2,
+      "accuracy": 534,
+      "armour_ref": 346,
+      "xp": 1508,
+      "ailment_threshold": 1824.1
+    },
+    {
+      "level": 43,
+      "life": 1970.1,
+      "damage": 197.4,
+      "accuracy": 546,
+      "armour_ref": 354,
+      "xp": 1603,
+      "ailment_threshold": 1970.1
+    },
+    {
+      "level": 44,
+      "life": 2127.7,
+      "damage": 209.2,
+      "accuracy": 558,
+      "armour_ref": 362,
+      "xp": 1704,
+      "ailment_threshold": 2127.7
+    },
+    {
+      "level": 45,
+      "life": 2297.9,
+      "damage": 221.8,
+      "accuracy": 570,
+      "armour_ref": 370,
+      "xp": 1809,
+      "ailment_threshold": 2297.9
+    },
+    {
+      "level": 46,
+      "life": 2481.7,
+      "damage": 235.1,
+      "accuracy": 582,
+      "armour_ref": 378,
+      "xp": 1921,
+      "ailment_threshold": 2481.7
+    },
+    {
+      "level": 47,
+      "life": 2680.2,
+      "damage": 249.2,
+      "accuracy": 594,
+      "armour_ref": 386,
+      "xp": 2038,
+      "ailment_threshold": 2680.2
+    },
+    {
+      "level": 48,
+      "life": 2894.7,
+      "damage": 264.2,
+      "accuracy": 606,
+      "armour_ref": 394,
+      "xp": 2161,
+      "ailment_threshold": 2894.7
+    },
+    {
+      "level": 49,
+      "life": 3126.2,
+      "damage": 280.0,
+      "accuracy": 618,
+      "armour_ref": 402,
+      "xp": 2290,
+      "ailment_threshold": 3126.2
+    },
+    {
+      "level": 50,
+      "life": 3376.3,
+      "damage": 296.8,
+      "accuracy": 630,
+      "armour_ref": 410,
+      "xp": 2426,
+      "ailment_threshold": 3376.3
+    },
+    {
+      "level": 51,
+      "life": 3646.4,
+      "damage": 314.6,
+      "accuracy": 642,
+      "armour_ref": 418,
+      "xp": 2569,
+      "ailment_threshold": 3646.4
+    },
+    {
+      "level": 52,
+      "life": 3938.1,
+      "damage": 333.5,
+      "accuracy": 654,
+      "armour_ref": 426,
+      "xp": 2719,
+      "ailment_threshold": 3938.1
+    },
+    {
+      "level": 53,
+      "life": 4253.2,
+      "damage": 353.5,
+      "accuracy": 666,
+      "armour_ref": 434,
+      "xp": 2876,
+      "ailment_threshold": 4253.2
+    },
+    {
+      "level": 54,
+      "life": 4593.5,
+      "damage": 374.7,
+      "accuracy": 678,
+      "armour_ref": 442,
+      "xp": 3041,
+      "ailment_threshold": 4593.5
+    },
+    {
+      "level": 55,
+      "life": 4960.9,
+      "damage": 397.2,
+      "accuracy": 690,
+      "armour_ref": 450,
+      "xp": 3215,
+      "ailment_threshold": 4960.9
+    },
+    {
+      "level": 56,
+      "life": 5357.8,
+      "damage": 421.0,
+      "accuracy": 702,
+      "armour_ref": 458,
+      "xp": 3397,
+      "ailment_threshold": 5357.8
+    },
+    {
+      "level": 57,
+      "life": 5786.4,
+      "damage": 446.3,
+      "accuracy": 714,
+      "armour_ref": 466,
+      "xp": 3588,
+      "ailment_threshold": 5786.4
+    },
+    {
+      "level": 58,
+      "life": 6249.3,
+      "damage": 473.1,
+      "accuracy": 726,
+      "armour_ref": 474,
+      "xp": 3789,
+      "ailment_threshold": 6249.3
+    },
+    {
+      "level": 59,
+      "life": 6749.3,
+      "damage": 501.4,
+      "accuracy": 738,
+      "armour_ref": 482,
+      "xp": 3999,
+      "ailment_threshold": 6749.3
+    },
+    {
+      "level": 60,
+      "life": 7289.2,
+      "damage": 531.5,
+      "accuracy": 750,
+      "armour_ref": 490,
+      "xp": 4220,
+      "ailment_threshold": 7289.2
+    },
+    {
+      "level": 61,
+      "life": 7872.4,
+      "damage": 563.4,
+      "accuracy": 762,
+      "armour_ref": 498,
+      "xp": 4452,
+      "ailment_threshold": 7872.4
+    },
+    {
+      "level": 62,
+      "life": 8502.2,
+      "damage": 597.2,
+      "accuracy": 774,
+      "armour_ref": 506,
+      "xp": 4694,
+      "ailment_threshold": 8502.2
+    },
+    {
+      "level": 63,
+      "life": 9182.3,
+      "damage": 633.1,
+      "accuracy": 786,
+      "armour_ref": 514,
+      "xp": 4949,
+      "ailment_threshold": 9182.3
+    },
+    {
+      "level": 64,
+      "life": 9916.9,
+      "damage": 671.0,
+      "accuracy": 798,
+      "armour_ref": 522,
+      "xp": 5216,
+      "ailment_threshold": 9916.9
+    },
+    {
+      "level": 65,
+      "life": 10710.3,
+      "damage": 711.3,
+      "accuracy": 810,
+      "armour_ref": 530,
+      "xp": 5495,
+      "ailment_threshold": 10710.3
+    },
+    {
+      "level": 66,
+      "life": 11567.1,
+      "damage": 754.0,
+      "accuracy": 822,
+      "armour_ref": 538,
+      "xp": 5789,
+      "ailment_threshold": 11567.1
+    },
+    {
+      "level": 67,
+      "life": 12492.5,
+      "damage": 799.2,
+      "accuracy": 834,
+      "armour_ref": 546,
+      "xp": 6096,
+      "ailment_threshold": 12492.5
+    },
+    {
+      "level": 68,
+      "life": 13491.9,
+      "damage": 847.2,
+      "accuracy": 846,
+      "armour_ref": 554,
+      "xp": 6417,
+      "ailment_threshold": 13491.9
+    },
+    {
+      "level": 69,
+      "life": 14571.2,
+      "damage": 898.0,
+      "accuracy": 858,
+      "armour_ref": 562,
+      "xp": 6754,
+      "ailment_threshold": 14571.2
+    },
+    {
+      "level": 70,
+      "life": 15736.9,
+      "damage": 951.9,
+      "accuracy": 870,
+      "armour_ref": 570,
+      "xp": 7108,
+      "ailment_threshold": 15736.9
+    },
+    {
+      "level": 71,
+      "life": 16995.9,
+      "damage": 1009.0,
+      "accuracy": 882,
+      "armour_ref": 578,
+      "xp": 7477,
+      "ailment_threshold": 16995.9
+    },
+    {
+      "level": 72,
+      "life": 18355.5,
+      "damage": 1069.5,
+      "accuracy": 894,
+      "armour_ref": 586,
+      "xp": 7864,
+      "ailment_threshold": 18355.5
+    },
+    {
+      "level": 73,
+      "life": 19824.0,
+      "damage": 1133.7,
+      "accuracy": 906,
+      "armour_ref": 594,
+      "xp": 8270,
+      "ailment_threshold": 19824.0
+    },
+    {
+      "level": 74,
+      "life": 21409.9,
+      "damage": 1201.7,
+      "accuracy": 918,
+      "armour_ref": 602,
+      "xp": 8694,
+      "ailment_threshold": 21409.9
+    },
+    {
+      "level": 75,
+      "life": 23122.7,
+      "damage": 1273.8,
+      "accuracy": 930,
+      "armour_ref": 610,
+      "xp": 9139,
+      "ailment_threshold": 23122.7
+    },
+    {
+      "level": 76,
+      "life": 24972.5,
+      "damage": 1350.3,
+      "accuracy": 942,
+      "armour_ref": 618,
+      "xp": 9604,
+      "ailment_threshold": 24972.5
+    },
+    {
+      "level": 77,
+      "life": 26970.3,
+      "damage": 1431.3,
+      "accuracy": 954,
+      "armour_ref": 626,
+      "xp": 10090,
+      "ailment_threshold": 26970.3
+    },
+    {
+      "level": 78,
+      "life": 29127.9,
+      "damage": 1517.2,
+      "accuracy": 966,
+      "armour_ref": 634,
+      "xp": 10600,
+      "ailment_threshold": 29127.9
+    },
+    {
+      "level": 79,
+      "life": 31458.2,
+      "damage": 1608.2,
+      "accuracy": 978,
+      "armour_ref": 642,
+      "xp": 11132,
+      "ailment_threshold": 31458.2
+    },
+    {
+      "level": 80,
+      "life": 33974.8,
+      "damage": 1704.7,
+      "accuracy": 990,
+      "armour_ref": 650,
+      "xp": 11690,
+      "ailment_threshold": 33974.8
+    },
+    {
+      "level": 81,
+      "life": 36692.8,
+      "damage": 1807.0,
+      "accuracy": 1002,
+      "armour_ref": 658,
+      "xp": 12273,
+      "ailment_threshold": 36692.8
+    },
+    {
+      "level": 82,
+      "life": 39628.2,
+      "damage": 1915.4,
+      "accuracy": 1014,
+      "armour_ref": 666,
+      "xp": 12883,
+      "ailment_threshold": 39628.2
+    },
+    {
+      "level": 83,
+      "life": 42798.5,
+      "damage": 2030.3,
+      "accuracy": 1026,
+      "armour_ref": 674,
+      "xp": 13521,
+      "ailment_threshold": 42798.5
+    },
+    {
+      "level": 84,
+      "life": 46222.4,
+      "damage": 2152.1,
+      "accuracy": 1038,
+      "armour_ref": 682,
+      "xp": 14189,
+      "ailment_threshold": 46222.4
+    },
+    {
+      "level": 85,
+      "life": 49920.2,
+      "damage": 2281.3,
+      "accuracy": 1050,
+      "armour_ref": 690,
+      "xp": 14886,
+      "ailment_threshold": 49920.2
+    },
+    {
+      "level": 86,
+      "life": 53913.8,
+      "damage": 2418.1,
+      "accuracy": 1062,
+      "armour_ref": 698,
+      "xp": 15616,
+      "ailment_threshold": 53913.8
+    },
+    {
+      "level": 87,
+      "life": 58226.9,
+      "damage": 2563.2,
+      "accuracy": 1074,
+      "armour_ref": 706,
+      "xp": 16379,
+      "ailment_threshold": 58226.9
+    },
+    {
+      "level": 88,
+      "life": 62885.0,
+      "damage": 2717.0,
+      "accuracy": 1086,
+      "armour_ref": 714,
+      "xp": 17177,
+      "ailment_threshold": 62885.0
+    },
+    {
+      "level": 89,
+      "life": 67915.8,
+      "damage": 2880.0,
+      "accuracy": 1098,
+      "armour_ref": 722,
+      "xp": 18010,
+      "ailment_threshold": 67915.8
+    },
+    {
+      "level": 90,
+      "life": 73349.1,
+      "damage": 3052.8,
+      "accuracy": 1110,
+      "armour_ref": 730,
+      "xp": 18882,
+      "ailment_threshold": 73349.1
+    },
+    {
+      "level": 91,
+      "life": 79217.0,
+      "damage": 3236.0,
+      "accuracy": 1122,
+      "armour_ref": 738,
+      "xp": 19792,
+      "ailment_threshold": 79217.0
+    },
+    {
+      "level": 92,
+      "life": 85554.4,
+      "damage": 3430.2,
+      "accuracy": 1134,
+      "armour_ref": 746,
+      "xp": 20744,
+      "ailment_threshold": 85554.4
+    },
+    {
+      "level": 93,
+      "life": 92398.7,
+      "damage": 3636.0,
+      "accuracy": 1146,
+      "armour_ref": 754,
+      "xp": 21739,
+      "ailment_threshold": 92398.7
+    },
+    {
+      "level": 94,
+      "life": 99790.6,
+      "damage": 3854.1,
+      "accuracy": 1158,
+      "armour_ref": 762,
+      "xp": 22778,
+      "ailment_threshold": 99790.6
+    },
+    {
+      "level": 95,
+      "life": 107773.9,
+      "damage": 4085.4,
+      "accuracy": 1170,
+      "armour_ref": 770,
+      "xp": 23864,
+      "ailment_threshold": 107773.9
+    },
+    {
+      "level": 96,
+      "life": 116395.8,
+      "damage": 4330.5,
+      "accuracy": 1182,
+      "armour_ref": 778,
+      "xp": 24999,
+      "ailment_threshold": 116395.8
+    },
+    {
+      "level": 97,
+      "life": 125707.4,
+      "damage": 4590.3,
+      "accuracy": 1194,
+      "armour_ref": 786,
+      "xp": 26184,
+      "ailment_threshold": 125707.4
+    },
+    {
+      "level": 98,
+      "life": 135764.0,
+      "damage": 4865.8,
+      "accuracy": 1206,
+      "armour_ref": 794,
+      "xp": 27422,
+      "ailment_threshold": 135764.0
+    },
+    {
+      "level": 99,
+      "life": 146625.2,
+      "damage": 5157.7,
+      "accuracy": 1218,
+      "armour_ref": 802,
+      "xp": 28715,
+      "ailment_threshold": 146625.2
+    },
+    {
+      "level": 100,
+      "life": 158355.2,
+      "damage": 5467.2,
+      "accuracy": 1230,
+      "armour_ref": 810,
+      "xp": 30065,
+      "ailment_threshold": 158355.2
+    }
+  ],
+  "monster_rarities": [
+    {
+      "id": "normal",
+      "life_mult": 1.0,
+      "damage_mult": 1.0,
+      "xp_mult": 1,
+      "stagger_threshold_mult": 0.3,
+      "stagger_duration": 0.5,
+      "ailment_threshold_mult": 1.0,
+      "ailment_duration_mult": 1.0,
+      "tonic_charges_on_kill": 1,
+      "horror_bonus": 0,
+      "random_mods_min": 0,
+      "random_mods_max": 0,
+      "size_scale": 1.0,
+      "windup_mult": 1.0,
+      "rim_light": ""
+    },
+    {
+      "id": "magic",
+      "life_mult": 2.5,
+      "damage_mult": 1.15,
+      "xp_mult": 2,
+      "stagger_threshold_mult": 0.35,
+      "stagger_duration": 0.75,
+      "ailment_threshold_mult": 1.5,
+      "ailment_duration_mult": 1.0,
+      "tonic_charges_on_kill": 2,
+      "horror_bonus": 1,
+      "random_mods_min": 1,
+      "random_mods_max": 1,
+      "size_scale": 1.05,
+      "windup_mult": 1.0,
+      "rim_light": "pale blue"
+    },
+    {
+      "id": "rare",
+      "life_mult": 6.0,
+      "damage_mult": 1.4,
+      "xp_mult": 5,
+      "stagger_threshold_mult": 0.4,
+      "stagger_duration": 1.0,
+      "ailment_threshold_mult": 2.5,
+      "ailment_duration_mult": 0.8,
+      "tonic_charges_on_kill": 4,
+      "horror_bonus": 2,
+      "random_mods_min": 2,
+      "random_mods_max": 3,
+      "size_scale": 1.12,
+      "windup_mult": 0.9,
+      "rim_light": "dirty yellow"
+    },
+    {
+      "id": "unique",
+      "life_mult": 18.0,
+      "damage_mult": 1.6,
+      "xp_mult": 15,
+      "stagger_threshold_mult": 0.35,
+      "stagger_duration": 1.25,
+      "ailment_threshold_mult": 5.0,
+      "ailment_duration_mult": 0.6,
+      "tonic_charges_on_kill": 8,
+      "horror_bonus": 4,
+      "random_mods_min": 0,
+      "random_mods_max": 0,
+      "size_scale": 1.1,
+      "windup_mult": 1.0,
+      "rim_light": "sickly green/violet"
+    },
+    {
+      "id": "boss",
+      "life_mult": 120.0,
+      "damage_mult": 1.8,
+      "xp_mult": 60,
+      "stagger_threshold_mult": 0.25,
+      "stagger_duration": 2.0,
+      "ailment_threshold_mult": 8.0,
+      "ailment_duration_mult": 0.5,
+      "tonic_charges_on_kill": 0,
+      "horror_bonus": 10,
+      "random_mods_min": 0,
+      "random_mods_max": 0,
+      "size_scale": 1.0,
+      "windup_mult": 1.0,
+      "rim_light": ""
+    }
+  ],
+  "pack_rules": {
+    "magic_pack_max_members": 4,
+    "rare_escort_leash_m": 12,
+    "magic_pack_chance_pct_by_zone": {
+      "z01_rail_cut": 0,
+      "z02_saltworks": 8,
+      "z02b_lighthouse": 10,
+      "z03_hollow_fields": 12,
+      "z04_st_brine": 15,
+      "z05_cistern": 18
+    },
+    "rare_pack_chance_pct_by_zone": {
+      "z01_rail_cut": 0,
+      "z02_saltworks": 3,
+      "z02b_lighthouse": 4,
+      "z03_hollow_fields": 5,
+      "z04_st_brine": 6,
+      "z05_cistern": 7
+    }
+  }
+}

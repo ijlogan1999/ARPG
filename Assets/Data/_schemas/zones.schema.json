@@ -1,0 +1,1018 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "zones.schema.json",
+  "title": "Zones (Act I)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "cell_m": {
+      "type": "number",
+      "exclusiveMinimum": 0
+    },
+    "legend": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "symbol": {
+            "type": "string"
+          },
+          "meaning": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "symbol",
+          "meaning"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "pack_templates": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "pack_template",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique pack_template id."
+          },
+          "rare_leader": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "enemy"
+          },
+          "members": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "enemy": {
+                  "type": "string",
+                  "x-ref": "enemy"
+                },
+                "count": {
+                  "$ref": "common.schema.json#/definitions/range2"
+                }
+              },
+              "required": [
+                "enemy",
+                "count"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "text": {
+            "type": "string"
+          },
+          "note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rare_leader",
+          "members",
+          "text"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "pacing": {
+      "type": "object",
+      "properties": {
+        "with_optional_z02b": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "xp_fixed_packs": {
+                "type": "number"
+              },
+              "xp_random_packs": {
+                "type": "number"
+              },
+              "xp_boss": {
+                "type": "number"
+              },
+              "kills": {
+                "type": "number"
+              },
+              "level_before_boss": {
+                "type": "number"
+              },
+              "level_at_exit": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "zone",
+              "xp_fixed_packs",
+              "xp_random_packs",
+              "xp_boss",
+              "kills",
+              "level_before_boss",
+              "level_at_exit"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "without_optional_z02b": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "zone": {
+                "type": "string"
+              },
+              "xp_fixed_packs": {
+                "type": "number"
+              },
+              "xp_random_packs": {
+                "type": "number"
+              },
+              "xp_boss": {
+                "type": "number"
+              },
+              "kills": {
+                "type": "number"
+              },
+              "level_before_boss": {
+                "type": "number"
+              },
+              "level_at_exit": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "zone",
+              "xp_fixed_packs",
+              "xp_random_packs",
+              "xp_boss",
+              "kills",
+              "level_before_boss",
+              "level_at_exit"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "est_minutes": {
+          "type": "object",
+          "properties": {
+            "z01_rail_cut": {
+              "type": "number"
+            },
+            "z00_marrow_harbor": {
+              "type": "number"
+            },
+            "z02_saltworks": {
+              "type": "number"
+            },
+            "z02b_lighthouse": {
+              "type": "number"
+            },
+            "z03_hollow_fields": {
+              "type": "number"
+            },
+            "z04_st_brine": {
+              "type": "number"
+            },
+            "z05_cistern": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "z01_rail_cut",
+            "z00_marrow_harbor",
+            "z02_saltworks",
+            "z02b_lighthouse",
+            "z03_hollow_fields",
+            "z04_st_brine",
+            "z05_cistern"
+          ],
+          "additionalProperties": false
+        },
+        "est_minutes_total_with_optional": {
+          "type": "number"
+        },
+        "est_minutes_total_without_optional": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "with_optional_z02b",
+        "without_optional_z02b",
+        "est_minutes",
+        "est_minutes_total_with_optional",
+        "est_minutes_total_without_optional"
+      ],
+      "additionalProperties": false
+    },
+    "zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "zone",
+            "pattern": "^z[a-z0-9_]+$",
+            "description": "Unique zone id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "hub",
+              "combat",
+              "boss"
+            ]
+          },
+          "level_range": {
+            "$ref": "common.schema.json#/definitions/range2"
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "entry_title": {
+            "type": "string"
+          },
+          "entry_subtitle": {
+            "type": "string"
+          },
+          "entry_text": {
+            "type": "string"
+          },
+          "purpose": {
+            "type": "string"
+          },
+          "critical_path": {
+            "type": "string"
+          },
+          "lighting": {
+            "type": "string"
+          },
+          "ambience": {
+            "type": "string"
+          },
+          "est_minutes": {
+            "type": "number",
+            "minimum": 0
+          },
+          "magic_pack_chance_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "rare_pack_chance_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "enemy_pool": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "enemy"
+            }
+          },
+          "unseen": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "enemy"
+            }
+          },
+          "random_packs": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "pool": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "x-ref": "pack_template"
+                }
+              }
+            },
+            "required": [
+              "count",
+              "pool"
+            ],
+            "additionalProperties": false
+          },
+          "waypoints": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "waypoint",
+                  "pattern": "^wp_[a-z0-9_]+$",
+                  "description": "Unique waypoint id."
+                },
+                "desc": {
+                  "type": "string"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "desc",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "havens": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "haven",
+                  "pattern": "^haven_[a-z0-9_]+$",
+                  "description": "Unique haven id."
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "exits": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "to": {
+                  "type": "string",
+                  "x-ref": "zone"
+                },
+                "label": {
+                  "type": "string"
+                },
+                "unlock": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Unlock condition (quest state / flag text)."
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "to",
+                "label",
+                "unlock",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "entrances": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "from": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-ref": "zone",
+                  "description": "Zone the player arrives from; null = new game start."
+                },
+                "label": {
+                  "type": "string"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "from",
+                "label",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "submaps": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "submap",
+                  "pattern": "^[a-z0-9_]+$",
+                  "description": "Unique submap id."
+                },
+                "cell_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "width_cells": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "height_cells": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "size_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                },
+                "note": {
+                  "type": "string"
+                },
+                "layout_ascii": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "id",
+                "cell_m",
+                "width_cells",
+                "height_cells",
+                "size_m",
+                "note",
+                "layout_ascii"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "fixed_packs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "pack",
+                  "pattern": "^[a-z0-9_]+$",
+                  "description": "Unique pack id."
+                },
+                "template": {
+                  "type": "string",
+                  "x-ref": "pack_template"
+                },
+                "monster_level": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "magic_chance_pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "rare_chance_pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 100
+                },
+                "note": {
+                  "type": "string"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "template",
+                "monster_level",
+                "magic_chance_pct",
+                "rare_chance_pct",
+                "note",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "elite_packs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "pack",
+                  "pattern": "^[a-z0-9_]+$",
+                  "description": "Unique pack id."
+                },
+                "template": {
+                  "type": "string",
+                  "x-ref": "pack_template"
+                },
+                "monster_level": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100
+                },
+                "note": {
+                  "type": "string"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "template",
+                "monster_level",
+                "note",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "bosses": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "enemy": {
+                  "type": "string",
+                  "x-ref": "enemy"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "enemy",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "chests": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "chest",
+                  "pattern": "^[a-z0-9_]+$",
+                  "description": "Unique chest id."
+                },
+                "loot_table": {
+                  "type": "string",
+                  "x-ref": "loot_table"
+                },
+                "desc": {
+                  "type": "string"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "loot_table",
+                "desc",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "secrets": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "secret",
+                  "pattern": "^[a-z0-9_]+$",
+                  "description": "Unique secret id."
+                },
+                "loot_table": {
+                  "type": "string",
+                  "x-ref": "loot_table"
+                },
+                "desc": {
+                  "type": "string"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "loot_table",
+                "desc",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "lore": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "lore_slot",
+                  "pattern": "^[a-z0-9_]+$",
+                  "description": "Unique lore_slot id."
+                },
+                "lore_id": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-ref": "lore"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "lore_id",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "quest_markers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "quest_marker",
+                  "pattern": "^[a-z0-9_]+$",
+                  "description": "Unique quest_marker id."
+                },
+                "objectives": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "x-ref": "objective"
+                  },
+                  "minItems": 1
+                },
+                "desc": {
+                  "type": "string"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "objectives",
+                "desc",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "unseen_points": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "unseen_point",
+                  "pattern": "^[a-z0-9_]+$",
+                  "description": "Unique unseen_point id."
+                },
+                "enemies": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "x-ref": "enemy"
+                  },
+                  "minItems": 1
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "enemies",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "stairs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "dir": {
+                  "type": "string",
+                  "enum": [
+                    "up",
+                    "down"
+                  ]
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "dir",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "hub_npcs": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "npc": {
+                  "type": "string",
+                  "x-ref": "npc"
+                },
+                "role": {
+                  "type": "string"
+                },
+                "place": {
+                  "type": "string"
+                },
+                "marker": {
+                  "type": "string"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "npc",
+                "role",
+                "place",
+                "marker",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "stash": {
+            "type": "object",
+            "properties": {
+              "marker": {
+                "type": "string"
+              },
+              "submap": {
+                "type": "string",
+                "x-ref": "submap"
+              },
+              "cell": {
+                "$ref": "common.schema.json#/definitions/cell"
+              },
+              "pos_m": {
+                "$ref": "common.schema.json#/definitions/vec2"
+              }
+            },
+            "required": [
+              "marker",
+              "submap",
+              "cell",
+              "pos_m"
+            ],
+            "additionalProperties": false
+          },
+          "services": {
+            "type": "object",
+            "properties": {
+              "waypoint": {
+                "type": "string"
+              },
+              "haven": {
+                "type": "string"
+              },
+              "train_station": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "waypoint",
+              "haven",
+              "train_station"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "level_range",
+          "optional",
+          "entry_title",
+          "entry_subtitle",
+          "entry_text",
+          "purpose",
+          "critical_path",
+          "lighting",
+          "ambience",
+          "est_minutes",
+          "magic_pack_chance_pct",
+          "rare_pack_chance_pct",
+          "enemy_pool",
+          "unseen",
+          "random_packs",
+          "waypoints",
+          "havens",
+          "exits",
+          "entrances",
+          "submaps",
+          "fixed_packs",
+          "elite_packs",
+          "bosses",
+          "chests",
+          "secrets",
+          "lore",
+          "quest_markers",
+          "unseen_points",
+          "stairs"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "cell_m",
+    "legend",
+    "pack_templates",
+    "pacing",
+    "zones"
+  ],
+  "additionalProperties": false
+}

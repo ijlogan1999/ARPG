@@ -1,0 +1,714 @@
+{
+  "version": 1,
+  "effects": [
+    {
+      "id": "nth_shot_hue_round",
+      "description": "Every Nth shot of this weapon is a Hue Round (convert, crit, pierce, sanity cost)."
+    },
+    {
+      "id": "hit_momentum_stacks",
+      "description": "Each hit grants stacking attack and movement speed; effect at max stacks; lost on dodge."
+    },
+    {
+      "id": "corpse_burst_on_kill",
+      "description": "Enemies killed by this weapon burst for a % of their max Life as damage."
+    },
+    {
+      "id": "more_spell_damage_per_missing_sanity",
+      "description": "More spell damage per missing Sanity."
+    },
+    {
+      "id": "no_tonic_sanity",
+      "description": "Tonics cannot restore Sanity."
+    },
+    {
+      "id": "light_radius_damage_taken",
+      "description": "Damage taken scales with light radius."
+    },
+    {
+      "id": "sanity_floor",
+      "description": "Sanity cannot fall below a floor."
+    },
+    {
+      "id": "no_unseen",
+      "description": "Unseen enemies never appear for the wearer."
+    },
+    {
+      "id": "dread_deals_dot",
+      "description": "Dread inflicted by the wearer deals eldritch damage over time."
+    },
+    {
+      "id": "dreaded_kill_restore",
+      "description": "Killing a Dreaded enemy restores Sanity."
+    },
+    {
+      "id": "armour_to_added_phys",
+      "description": "Gain added physical damage per point of armour."
+    },
+    {
+      "id": "melee_pull",
+      "description": "Melee hits pull enemies toward the wearer."
+    },
+    {
+      "id": "more_damage_vs_staggered",
+      "description": "More damage against staggered enemies."
+    },
+    {
+      "id": "in_water_regen",
+      "description": "Regenerate while standing in water."
+    },
+    {
+      "id": "in_water_lightning_vuln",
+      "description": "Take increased lightning damage while in water."
+    },
+    {
+      "id": "unseen_threshold_shift",
+      "description": "Unseen enemies appear one Sanity state earlier."
+    },
+    {
+      "id": "unseen_kill_rarity",
+      "description": "Killing Unseen grants increased item rarity for a time."
+    },
+    {
+      "id": "sanity_loss_increase",
+      "description": "Increased Sanity loss."
+    },
+    {
+      "id": "eldritch_sanity_to_will",
+      "description": "Part of eldritch Sanity loss is taken from Will instead."
+    },
+    {
+      "id": "breakdown_cheat",
+      "description": "Once per cooldown, avoid Breakdown."
+    }
+  ],
+  "unused_lore_names": [
+    {
+      "id": "uniq_st_brendans_drowned_medal",
+      "name": "St. Brendan's Drowned Medal",
+      "flavor": "The saint who sailed to find Paradise. Someone pressed him into the sea-floor and he found something else.",
+      "hint": "Amulet. Bonus to all resistances; while standing in water, regenerate Life; while in a lamp-lit area, regenerate Sanity."
+    },
+    {
+      "id": "uniq_tidewalkers",
+      "name": "The Tidewalkers",
+      "flavor": "Nell's sea-boots, still full of water that never drains. They know the way down.",
+      "hint": "Boots. Increased movement speed; leave a trail of chilling seawater (`chill`); dodge roll distance increased; slight constant Sanity drain while in water."
+    }
+  ],
+  "uniques": [
+    {
+      "id": "uniq_the_montfaucon_witness",
+      "name": "The Montfaucon Witness",
+      "base": "base_service_revolver",
+      "drop_level": 4,
+      "weight": 100,
+      "world_drop": true,
+      "flavor": "It saw what happened in the barn. It has never said.",
+      "mods": [
+        {
+          "stat": "local_physical_damage_pct",
+          "kind": "flat",
+          "min": 60,
+          "max": 80,
+          "text": "{0}% increased Physical Damage"
+        },
+        {
+          "stat": "local_attack_speed_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 12,
+          "text": "{0}% increased Attack Speed"
+        },
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "min": 10,
+          "max": 15,
+          "text": "+{0} to Dexterity"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "nth_shot_hue_round",
+          "params": {
+            "n": 6,
+            "convert_to": "eldritch",
+            "always_crit": true,
+            "pierce_all": true,
+            "sanity_cost": 2
+          },
+          "text": "Every 6th shot fired with this weapon is a Hue Round: converted to Eldritch Damage, always Critically Strikes and Pierces all enemies. Firing a Hue Round costs 2 Sanity."
+        }
+      ],
+      "build_intent": "Gunfighter: turns the 6-chamber cylinder into a rhythm; the 6th round is the payload. Pushes the player toward lower sanity on purpose.",
+      "draft_id": "uniq_last_six",
+      "lore_hint": "Gunfighter revolver. The first shot after a reload always crits; crits against bleeding enemies refund a cartridge; no Sanity cost on crit kills."
+    },
+    {
+      "id": "uniq_night_tide_chopper",
+      "name": "The Night-Tide Chopper",
+      "base": "base_drum_tommy_gun",
+      "drop_level": 7,
+      "weight": 70,
+      "world_drop": true,
+      "flavor": "Dutch kept it for \"negotiations\". The drum holds fifty rounds and none of them are quite lead anymore.",
+      "mods": [
+        {
+          "stat": "local_added_physical_min",
+          "kind": "flat",
+          "min": 2,
+          "max": 3,
+          "text": ""
+        },
+        {
+          "stat": "local_added_physical_max",
+          "kind": "flat",
+          "min": 5,
+          "max": 7,
+          "text": "Adds {lo} to {hi} Physical Damage"
+        },
+        {
+          "stat": "damage_taken_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 10,
+          "text": "You take {0}% increased Damage"
+        },
+        {
+          "stat": "chamber_count_flat",
+          "kind": "flat",
+          "min": 20,
+          "max": 20,
+          "text": "+{0} Chambers"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "hit_momentum_stacks",
+          "params": {
+            "attack_speed_pct_per_stack": 2,
+            "move_speed_pct_per_stack": 1,
+            "max_stacks": 15,
+            "duration_s": 2.0,
+            "at_max_inflict": "dread",
+            "lose_on_dodge": true
+          },
+          "text": "Each hit grants 2% increased Attack Speed and 1% increased Movement Speed for 2 s, up to 15 stacks. While at 15 stacks, hits inflict Dread. Dodge Rolling removes all stacks."
+        }
+      ],
+      "build_intent": "Hold-to-fire spray build that rewards standing your ground instead of rolling: a deliberate tension with the dodge.",
+      "draft_id": "uniq_bootleggers_requiem",
+      "lore_hint": "Tommy gun. Every 10th round in a burst is a Hue tracer that deals Eldritch damage and applies `dread`; increased attack speed while moving."
+    },
+    {
+      "id": "uniq_bitter_harvest",
+      "name": "Bitter Harvest",
+      "base": "base_coach_gun",
+      "drop_level": 3,
+      "weight": 100,
+      "world_drop": true,
+      "flavor": "Jonas's coach gun, sap-stiff, still warm from the orchard. It remembers the work.",
+      "mods": [
+        {
+          "stat": "local_added_fire_min",
+          "kind": "flat",
+          "min": 4,
+          "max": 6,
+          "text": ""
+        },
+        {
+          "stat": "local_added_fire_max",
+          "kind": "flat",
+          "min": 9,
+          "max": 12,
+          "text": "Adds {lo} to {hi} Fire Damage"
+        },
+        {
+          "stat": "stagger_damage_pct",
+          "kind": "flat",
+          "min": 25,
+          "max": 35,
+          "text": "{0}% increased Stagger"
+        },
+        {
+          "stat": "life_on_kill",
+          "kind": "flat",
+          "min": 4,
+          "max": 6,
+          "text": "Gain {0} Life per enemy killed"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "corpse_burst_on_kill",
+          "params": {
+            "pct_of_max_life": 10,
+            "damage_type": "fire",
+            "radius_m": 3.0,
+            "can_chain": true
+          },
+          "text": "Enemies killed by this weapon burst, dealing 10% of their maximum Life as Fire Damage to enemies within 3 m."
+        }
+      ],
+      "build_intent": "Pack-clearing chain reactions. Strong in the Saltworks swarms; a reason a Zealot or Scholar might pick up a shotgun.",
+      "draft_id": "uniq_gravediggers_coach_gun",
+      "lore_hint": "Hits apply `burn` as Eldritch-tinged blight that spreads to nearby enemies on death; reduced healing from Tonics."
+    },
+    {
+      "id": "uniq_codex_of_the_ninth_fathom",
+      "name": "Codex of the Ninth Fathom",
+      "base": "base_annotated_almanac",
+      "drop_level": 6,
+      "weight": 80,
+      "world_drop": true,
+      "flavor": "Its pages are always damp. The ink is always moving. It is always open to the page you were afraid of.",
+      "mods": [
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "min": 30,
+          "max": 40,
+          "text": "{0}% increased Spell Damage"
+        },
+        {
+          "stat": "int",
+          "kind": "flat",
+          "min": 15,
+          "max": 20,
+          "text": "+{0} to Intellect"
+        },
+        {
+          "stat": "max_will",
+          "kind": "flat",
+          "min": 20,
+          "max": 30,
+          "text": "+{0} to maximum Will"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "more_spell_damage_per_missing_sanity",
+          "params": {
+            "more_pct_per_missing_sanity": 1,
+            "cap_pct": 75
+          },
+          "text": "Spells deal 1% more Damage per Sanity missing (up to 75%)."
+        },
+        {
+          "effect_id": "no_tonic_sanity",
+          "params": {},
+          "text": "You cannot recover Sanity from Tonics."
+        }
+      ],
+      "build_intent": "Occult Scholar 'drown in it' build: live at Mad without the Laudanum safety valve; recover only at havens or via kill effects.",
+      "draft_id": "uniq_marginalia",
+      "lore_hint": "Scholar tome. Large bonus to Eldritch spell damage that scales with missing Sanity; Rites cost some Sanity in addition to Will."
+    },
+    {
+      "id": "uniq_lantern_of_the_low_mass",
+      "name": "Lantern of the Low Mass",
+      "base": "base_hurricane_lantern",
+      "drop_level": 5,
+      "weight": 30,
+      "world_drop": true,
+      "flavor": "Deacon Hurd lit it once and never needed to light it again. The flame is the wrong colour, and it is very patient.",
+      "mods": [
+        {
+          "stat": "light_radius_pct",
+          "kind": "flat",
+          "min": 30,
+          "max": 40,
+          "text": "{0}% increased Light Radius"
+        },
+        {
+          "stat": "local_ward_flat",
+          "kind": "flat",
+          "min": 15,
+          "max": 25,
+          "text": "+{0} to maximum Ward"
+        },
+        {
+          "stat": "fire_res_pct",
+          "kind": "flat",
+          "min": 15,
+          "max": 20,
+          "text": "+{0}% to Fire Resistance"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "light_radius_damage_taken",
+          "params": {
+            "enemy_damage_taken_pct": 12
+          },
+          "text": "Enemies inside your Light Radius take 12% increased Damage."
+        },
+        {
+          "effect_id": "sanity_floor",
+          "params": {
+            "floor": 25
+          },
+          "text": "Your Sanity cannot fall below 25. You cannot become Mad."
+        },
+        {
+          "effect_id": "no_unseen",
+          "params": {},
+          "text": "Unseen enemies never appear for you."
+        }
+      ],
+      "build_intent": "The 'stay Lucid' counter-build: safety and light at the cost of Mad-tier power and Unseen loot.",
+      "draft_id": "uniq_keepers_lamp",
+      "lore_hint": "Lantern off-hand dropped by the Lantern-Deacon. Converts part of fire damage to Eldritch; enemies in its light take increased damage; your own light radius is coloured with the Hue (cosmetic)."
+    },
+    {
+      "id": "uniq_whitcombes_last_lancet",
+      "name": "Whitcombe's Last Lancet",
+      "base": "base_ritual_athame",
+      "drop_level": 8,
+      "weight": 70,
+      "world_drop": true,
+      "flavor": "He cut out what he could. It was never enough.",
+      "mods": [
+        {
+          "stat": "spell_added_eldritch_min",
+          "kind": "flat",
+          "min": 4,
+          "max": 6,
+          "text": ""
+        },
+        {
+          "stat": "spell_added_eldritch_max",
+          "kind": "flat",
+          "min": 9,
+          "max": 12,
+          "text": "Adds {lo} to {hi} Eldritch Damage to Spells"
+        },
+        {
+          "stat": "cast_speed_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 15,
+          "text": "{0}% increased Cast Speed"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "dread_deals_dot",
+          "params": {
+            "eldritch_dps_base": 20,
+            "scales_with": "spell_damage"
+          },
+          "text": "Dread you inflict deals 20 Eldritch Damage per second (scales with Spell Damage)."
+        },
+        {
+          "effect_id": "dreaded_kill_restore",
+          "params": {
+            "sanity": 2,
+            "will": 5
+          },
+          "text": "Killing an enemy afflicted by your Dread restores 2 Sanity and 5 Will."
+        }
+      ],
+      "build_intent": "Eldritch damage-over-time with sanity sustain: lets a Scholar spend sanity freely and earn it back from kills.",
+      "draft_id": "uniq_witch_house_athame",
+      "lore_hint": "Bleed-focused dagger. Bleeding enemies that die restore a little Sanity. Bonus Intellect, so it fits the Scholar or a hybrid."
+    },
+    {
+      "id": "uniq_last_spike_of_gallows_cut",
+      "name": "The Last Spike of Gallows Cut",
+      "base": "base_brass_knuckles",
+      "drop_level": 4,
+      "weight": 100,
+      "world_drop": true,
+      "flavor": "Driven in '84, pulled in '28, and it has not stopped ringing since.",
+      "mods": [
+        {
+          "stat": "str",
+          "kind": "flat",
+          "min": 12,
+          "max": 18,
+          "text": "+{0} to Strength"
+        },
+        {
+          "stat": "armour",
+          "kind": "increased",
+          "min": 25,
+          "max": 35,
+          "text": "{0}% increased Armour"
+        },
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "min": 20,
+          "max": 30,
+          "text": "+{0} to maximum Life"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "armour_to_added_phys",
+          "params": {
+            "per_armour": 40,
+            "add_min": 1,
+            "add_max": 2,
+            "cap_min": 30,
+            "cap_max": 60
+          },
+          "text": "Attacks with this weapon gain 1 to 2 added Physical Damage per 40 Armour you have (up to 30 to 60)."
+        }
+      ],
+      "build_intent": "Zealot tank build: stack armour, punch with it. Works in either hand.",
+      "draft_id": "uniq_bare_knuckle_saint",
+      "lore_hint": "Zealot-leaning STR weapon. Heavy hits release a shockwave (`shock`); bonus stun/stagger; the first hit after a dodge deals double damage."
+    },
+    {
+      "id": "uniq_the_tide_bishops_thurible",
+      "name": "The Tide-Bishop's Thurible",
+      "base": "base_cargo_hook",
+      "drop_level": 5,
+      "weight": 80,
+      "world_drop": true,
+      "flavor": "It still swings when no one holds it, keeping time with a hymn you almost know.",
+      "mods": [
+        {
+          "stat": "local_physical_damage_pct",
+          "kind": "flat",
+          "min": 50,
+          "max": 70,
+          "text": "{0}% increased Physical Damage"
+        },
+        {
+          "stat": "str",
+          "kind": "flat",
+          "min": 10,
+          "max": 15,
+          "text": "+{0} to Strength"
+        },
+        {
+          "stat": "stagger_damage_pct",
+          "kind": "flat",
+          "min": 30,
+          "max": 40,
+          "text": "{0}% increased Stagger"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "melee_pull",
+          "params": {
+            "pull_m": 2.0,
+            "excludes": [
+              "boss",
+              "heavy"
+            ]
+          },
+          "text": "Melee hits pull enemies up to 2 m towards you (not bosses or heavy enemies)."
+        },
+        {
+          "effect_id": "more_damage_vs_staggered",
+          "params": {
+            "more_pct": 40
+          },
+          "text": "Hits against Staggered enemies deal 40% more Damage."
+        }
+      ],
+      "build_intent": "Zealot crowd-gathering; pairs with slams and Testify.",
+      "draft_id": "uniq_harbourmasters_hook",
+      "lore_hint": "Boss drop. Periodically emits a pulse of Eldritch damage around you; your Eldritch damage is increased while below `fractured` Sanity; small Sanity drain per pulse."
+    },
+    {
+      "id": "uniq_the_undertakers_frock",
+      "name": "The Undertaker's Frock",
+      "base": "base_oilskin_slicker",
+      "drop_level": 4,
+      "weight": 100,
+      "world_drop": true,
+      "flavor": "Mr. Pruitt measured every drowned man in Marrow Harbor this autumn. He measured himself last.",
+      "mods": [
+        {
+          "stat": "local_defences_pct",
+          "kind": "flat",
+          "min": 40,
+          "max": 60,
+          "text": "{0}% increased Armour and Evasion"
+        },
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "min": 30,
+          "max": 45,
+          "text": "+{0} to maximum Life"
+        },
+        {
+          "stat": "cold_res_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 30,
+          "text": "+{0}% to Cold Resistance"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "in_water_regen",
+          "params": {
+            "life_pct_per_s": 2,
+            "sanity_per_s": 0.5,
+            "ignore_water_slow": true
+          },
+          "text": "While standing in water: regenerate 2% of maximum Life and 0.5 Sanity per second, and ignore movement penalties from water."
+        },
+        {
+          "effect_id": "in_water_lightning_vuln",
+          "params": {
+            "lightning_damage_taken_pct": 25
+          },
+          "text": "You take 25% increased Lightning Damage while standing in water."
+        }
+      ],
+      "build_intent": "Turns the flooded Saltworks and Star-Cistern into home ground; a positioning build for any class.",
+      "draft_id": "uniq_drowned_mans_slicker",
+      "lore_hint": "Body armour. Large Life and armour; when you would drop below 25% Life, gain a short ward and lose 10 Sanity (cooldown)."
+    },
+    {
+      "id": "uniq_the_brass_saint",
+      "name": "The Brass Saint",
+      "base": "base_salt_crusted_mitre",
+      "drop_level": 12,
+      "weight": 0,
+      "world_drop": false,
+      "flavor": "A Mark V diving helmet, dented where something tried to knock. The faceplate fogs on the inside with breath that isn't yours.",
+      "mods": [
+        {
+          "stat": "local_ward_pct",
+          "kind": "flat",
+          "min": 60,
+          "max": 80,
+          "text": "{0}% increased maximum Ward"
+        },
+        {
+          "stat": "int",
+          "kind": "flat",
+          "min": 15,
+          "max": 25,
+          "text": "+{0} to Intellect"
+        },
+        {
+          "stat": "damage_pct_while_fractured_or_lower",
+          "kind": "flat",
+          "min": 20,
+          "max": 30,
+          "text": "{0}% increased Damage while Fractured or Mad"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "unseen_threshold_shift",
+          "params": {
+            "thresholds": -1
+          },
+          "text": "Unseen enemies appear for you as though your Sanity were one threshold lower."
+        },
+        {
+          "effect_id": "unseen_kill_rarity",
+          "params": {
+            "item_rarity_pct": 50
+          },
+          "text": "Unseen enemies you kill drop items with 50% increased Rarity."
+        },
+        {
+          "effect_id": "sanity_loss_increase",
+          "params": {
+            "pct": 20
+          },
+          "text": "You take 20% increased Sanity loss."
+        }
+      ],
+      "build_intent": "Boss-exclusive (the Tide-Bishop). A loot-hunter helm for the post-boss replay: invite the Unseen in.",
+      "draft_id": "uniq_crown_of_wrong_stars",
+      "lore_hint": "High armour helmet. Immune to `dread`; reduced light radius; Sanity loss from seeing horrors is halved; whispers appear more often (cosmetic)."
+    },
+    {
+      "id": "uniq_the_ring_that_came_back",
+      "name": "The Ring That Came Back",
+      "base": "base_jet_mourning_ring",
+      "drop_level": 9,
+      "weight": 60,
+      "world_drop": true,
+      "flavor": "Found in the belly of a cod, then a gull, then a cod again. It always finds a finger.",
+      "mods": [
+        {
+          "stat": "max_will",
+          "kind": "flat",
+          "min": 25,
+          "max": 35,
+          "text": "+{0} to maximum Will"
+        },
+        {
+          "stat": "will_regen_rate_pct",
+          "kind": "flat",
+          "min": 30,
+          "max": 40,
+          "text": "{0}% increased Will Regeneration Rate"
+        },
+        {
+          "stat": "eldritch_res_pct",
+          "kind": "flat",
+          "min": -10,
+          "max": -10,
+          "text": "{0}% to Eldritch Resistance"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "eldritch_sanity_to_will",
+          "params": {
+            "will_per_sanity": 3
+          },
+          "text": "Sanity loss from Eldritch Hits is taken from Will instead, at 3 Will per 1 Sanity. If you lack the Will, the rest is taken from Sanity."
+        }
+      ],
+      "build_intent": "Mind-over-madness: turns a big Will pool into a sanity buffer. Scholar defence; odd but strong for Zealot hybrids.",
+      "draft_id": "uniq_drowned_brides_band",
+      "lore_hint": "Life on kill and cold resistance; the wearer's Sanity cannot fall below 10 from hallucinations; small increased chance to be targeted by Tidebound."
+    },
+    {
+      "id": "uniq_keepers_prism",
+      "name": "The Keeper's Prism",
+      "base": "base_silver_dollar",
+      "drop_level": 2,
+      "weight": 120,
+      "world_drop": true,
+      "flavor": "Glass loves light. Any light. Abijah taught it to love the right kind.",
+      "mods": [
+        {
+          "stat": "item_rarity_pct",
+          "kind": "flat",
+          "min": 15,
+          "max": 25,
+          "text": "{0}% increased Rarity of Items found"
+        },
+        {
+          "stat": "elemental_res_pct",
+          "kind": "flat",
+          "min": 5,
+          "max": 8,
+          "text": "+{0}% to all Elemental Resistances"
+        }
+      ],
+      "effects": [
+        {
+          "effect_id": "breakdown_cheat",
+          "params": {
+            "set_sanity_to": 30,
+            "cooldown_s": 180
+          },
+          "text": "When you would suffer a Breakdown, your Sanity is set to 30 instead. 180 s cooldown."
+        }
+      ],
+      "build_intent": "The safety net that lets any build flirt with Mad. Common-ish so most players see one unique early.",
+      "draft_id": "uniq_ferrymans_dollar",
+      "lore_hint": "Quest reward (`quest_s01_the_dark_lamp`). Increased light radius; reveals Unseen enemies one threshold early; reduced Eldritch damage taken."
+    }
+  ]
+}

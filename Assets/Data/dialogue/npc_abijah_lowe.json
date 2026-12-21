@@ -1,0 +1,172 @@
+{
+  "id": "npc_abijah_lowe",
+  "lines": [
+    {
+      "id": "line_lowe_001",
+      "speaker": "npc_abijah_lowe",
+      "text": "You climbed all them stairs. Good legs. Shut the hatch, there's a draught.",
+      "emotion": "neutral",
+      "direction": "Lamp room. Back to the player, hands on the lens frame. Slow, salt-cured.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active",
+        "objective": "obj_s01_find_keeper"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_lowe_002",
+      "speaker": "npc_abijah_lowe",
+      "text": "Abijah Lowe. Kept this light since eighty-nine. Calloway sent you. He wants his green lamp back.",
+      "emotion": "neutral",
+      "direction": "Turning. Half his face catches the Hue.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active",
+        "objective": "obj_s01_find_keeper"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_lowe_003",
+      "speaker": "npc_abijah_lowe",
+      "text": "Listen. I saw it come down. The light came up the tower and into the lens, and the lens took it. Glass loves light, any kind.",
+      "emotion": "grim",
+      "direction": "Explaining carefully. He has to get this right.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active",
+        "objective": "obj_s01_find_keeper"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_lowe_004",
+      "speaker": "npc_abijah_lowe",
+      "text": "So I turned the lens. Seaward. Over the reef, not the town. And the reef — there's something old out there under the swell. Keeping this coast. The Hue's making it dream wrong, but it's holding.",
+      "emotion": "urgent",
+      "direction": "Pointing out to sea.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active",
+        "objective": "obj_s01_find_keeper"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_lowe_005",
+      "speaker": "npc_abijah_lowe",
+      "text": "Put a clean flame in, and the town's got the Star's full attention. Leave it, and Calloway's boys keep wrecking, and I keep doing this till I'm done.",
+      "emotion": "grim",
+      "direction": "The stakes.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active",
+        "objective": "obj_s01_find_keeper"
+      },
+      "choices": [
+        {
+          "text": "I'm putting a clean flame in it.",
+          "next": "line_lowe_006"
+        },
+        {
+          "text": "Then we leave it burning.",
+          "next": "line_lowe_007"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_lowe_006",
+      "speaker": "npc_abijah_lowe",
+      "text": "Your choice. Might be the right one. I've been looking at it too long to say. Here. Light her with this.",
+      "emotion": "weary",
+      "direction": "Not angry. Tired. Relieved, a little.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active",
+        "objective": "obj_s01_find_keeper"
+      },
+      "choices": [],
+      "next": "line_lowe_008",
+      "end": false,
+      "sets_flags": [
+        "flag_lamp_clean"
+      ]
+    },
+    {
+      "id": "line_lowe_007",
+      "speaker": "npc_abijah_lowe",
+      "text": "Thank you. I'll keep her pointed. Won't be long now, anyway.",
+      "emotion": "tender",
+      "direction": "Grateful. Back to the lens.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active",
+        "objective": "obj_s01_find_keeper"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": [
+        "flag_lamp_hue"
+      ]
+    },
+    {
+      "id": "line_lowe_008",
+      "speaker": "npc_abijah_lowe",
+      "text": "Take this. Bit of the old lens. Look through it and you'll see the sky the way it's really laid out now. Your own stars, too.",
+      "emotion": "neutral",
+      "direction": "Prying a shard from the lens frame and handing it over.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active",
+        "objective": "obj_s01_find_keeper"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_lowe_009",
+      "speaker": "narrator",
+      "text": "Through the prism, a new star burns in your Constellation.",
+      "emotion": "neutral",
+      "direction": "UI moment: passive point granted.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active",
+        "objective": "obj_s01_find_keeper"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": [
+        "flag_abijah_met",
+        "flag_passive_point_lowe"
+      ]
+    },
+    {
+      "id": "line_lowe_010",
+      "speaker": "npc_abijah_lowe",
+      "text": "Tell Calloway I always showed his lamp. Even when it wasn't his colour.",
+      "emotion": "tender",
+      "direction": "Last line. Calm.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active",
+        "objective": "obj_s01_find_keeper"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

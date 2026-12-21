@@ -1,0 +1,123 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "constellation.schema.json",
+  "title": "The Constellation (passive tree)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "coordinate_system": {
+      "type": "string"
+    },
+    "points_available_in_slice": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "root_node": {
+      "type": "string",
+      "x-ref": "node",
+      "description": "Centre node (The Pole That Moved)."
+    },
+    "nodes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "node",
+            "pattern": "^node_[a-z0-9_]+$",
+            "description": "Unique node id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "minor",
+              "notable",
+              "keystone",
+              "start"
+            ]
+          },
+          "x": {
+            "type": "number",
+            "description": "Tree units, x right."
+          },
+          "y": {
+            "type": "number",
+            "description": "Tree units, y up (flip for screen)."
+          },
+          "cluster": {
+            "type": "string"
+          },
+          "class_start": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "class",
+            "description": "Set on the 3 start nodes."
+          },
+          "mods": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/mod"
+            }
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "x",
+          "y",
+          "cluster",
+          "class_start",
+          "mods",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "edges": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "from": {
+            "type": "string",
+            "x-ref": "node"
+          },
+          "to": {
+            "type": "string",
+            "x-ref": "node"
+          }
+        },
+        "required": [
+          "from",
+          "to"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1,
+      "description": "Undirected edges."
+    }
+  },
+  "required": [
+    "version",
+    "coordinate_system",
+    "points_available_in_slice",
+    "root_node",
+    "nodes",
+    "edges"
+  ],
+  "additionalProperties": false
+}

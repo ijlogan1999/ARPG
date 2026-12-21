@@ -1,0 +1,203 @@
+{
+  "version": 1,
+  "rare_item_rule": "'<first> <second>' (second list by item class: firearm for guns, tome for tomes, weapon for other weapons). Re-roll on duplicate word or if the pair equals a unique's name.",
+  "rare_item_first": [
+    "Brine",
+    "Gallows",
+    "Tallow",
+    "Vesper",
+    "Hollow",
+    "Ashen",
+    "Drowned",
+    "Pallid",
+    "Rook",
+    "Cinder",
+    "Wrack",
+    "Saltmarsh",
+    "Gloam",
+    "Harrow",
+    "Widow's",
+    "Cipher",
+    "Sexton's",
+    "Fathom",
+    "Mire",
+    "Lantern",
+    "Tidewrack",
+    "Ember",
+    "Cairn",
+    "Fog",
+    "Grave",
+    "Psalter",
+    "Rust",
+    "Shoal",
+    "Whisper",
+    "Bleak",
+    "Moth",
+    "Coffin",
+    "Starless",
+    "Undertow",
+    "Gaslight",
+    "Bootleg",
+    "Foundry",
+    "Sabbath",
+    "Kelp",
+    "Bellwether"
+  ],
+  "rare_item_second": [
+    {
+      "group": "weapon",
+      "words": [
+        "Verdict",
+        "Psalm",
+        "Requiem",
+        "Bite",
+        "Oath",
+        "Sermon",
+        "Reckoning",
+        "Hymn",
+        "Last Word",
+        "Toll",
+        "Remedy",
+        "Mercy",
+        "Argument",
+        "Eulogy",
+        "Bargain",
+        "Kiss",
+        "Rebuke",
+        "Testament"
+      ]
+    },
+    {
+      "group": "firearm",
+      "words": [
+        "Report",
+        "Retort",
+        "Cough",
+        "Bark",
+        "Chorus",
+        "Thunder",
+        "Last Call",
+        "Encore",
+        "Witness",
+        "Alibi"
+      ]
+    },
+    {
+      "group": "tome",
+      "words": [
+        "Index",
+        "Folio",
+        "Gloss",
+        "Concordance",
+        "Codex",
+        "Errata",
+        "Palimpsest",
+        "Ledger",
+        "Primer",
+        "Annal"
+      ]
+    },
+    {
+      "group": "armour",
+      "words": [
+        "Shroud",
+        "Mantle",
+        "Vigil",
+        "Husk",
+        "Shell",
+        "Pall",
+        "Cerement",
+        "Keep",
+        "Bulwark",
+        "Hide",
+        "Wrap",
+        "Habit",
+        "Cowl",
+        "Tread",
+        "March",
+        "Grip",
+        "Clutch"
+      ]
+    },
+    {
+      "group": "off_hand",
+      "words": [
+        "Beacon",
+        "Wick",
+        "Bastion",
+        "Barricade",
+        "Ward",
+        "Halo",
+        "Lamp",
+        "Reserve",
+        "Relic"
+      ]
+    },
+    {
+      "group": "jewellery",
+      "words": [
+        "Knot",
+        "Eye",
+        "Loop",
+        "Coil",
+        "Token",
+        "Promise",
+        "Circle",
+        "Locket",
+        "Keepsake",
+        "Tether",
+        "Vow",
+        "Noose"
+      ]
+    },
+    {
+      "group": "charm",
+      "words": [
+        "Luck",
+        "Omen",
+        "Totem",
+        "Fetish",
+        "Talisman",
+        "Superstition",
+        "Secret",
+        "Penny"
+      ]
+    }
+  ],
+  "magic_item_rule": "'<prefix name> <base name> <suffix name>', e.g. 'Riveted Police Nightstick of the Butcher'. Omit missing parts.",
+  "rare_monster_rule": "'<prefix> <suffix>' from the lists below (EN rarity.rare_name_parts).",
+  "rare_monster_prefix": [
+    "Saltgrave",
+    "Fathom",
+    "Tallow",
+    "Brack",
+    "Gallows",
+    "Hollow",
+    "Marrow",
+    "Weeping",
+    "Lantern",
+    "Dredge",
+    "Silt",
+    "Moth",
+    "Rust",
+    "Gaff",
+    "Pale"
+  ],
+  "rare_monster_suffix": [
+    "Hookmaw",
+    "Throat",
+    "Psalm",
+    "Keel",
+    "Lamp-Eater",
+    "Tide",
+    "Cradle",
+    "Gill",
+    "Whisper",
+    "Wick",
+    "Bell",
+    "Net",
+    "Hymn",
+    "Fathom",
+    "Shroud"
+  ]
+}

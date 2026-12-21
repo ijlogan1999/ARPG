@@ -1,0 +1,835 @@
+{
+  "version": 1,
+  "units": "seconds, metres, percentages as whole numbers in *_pct keys",
+  "modifier_kinds": [
+    "flat",
+    "increased",
+    "more",
+    "override"
+  ],
+  "damage_types": [
+    "physical",
+    "fire",
+    "cold",
+    "lightning",
+    "eldritch"
+  ],
+  "conversion_order": [
+    "physical",
+    "lightning",
+    "cold",
+    "fire",
+    "eldritch"
+  ],
+  "damage_tags": [
+    "attack",
+    "spell",
+    "melee",
+    "projectile",
+    "area",
+    "minion",
+    "dot",
+    "heavy",
+    "channel",
+    "trap",
+    "totem"
+  ],
+  "ailment_ids": [
+    "bleed",
+    "burn",
+    "chill",
+    "freeze",
+    "shock",
+    "dread"
+  ],
+  "sanity_state_ids": [
+    "lucid",
+    "unsettled",
+    "fractured",
+    "mad",
+    "breakdown"
+  ],
+  "item_rarities": [
+    "common",
+    "magic",
+    "rare",
+    "unique"
+  ],
+  "monster_rarities": [
+    "normal",
+    "magic",
+    "rare",
+    "unique",
+    "boss"
+  ],
+  "equipment_slots": [
+    "main_hand",
+    "off_hand",
+    "head",
+    "body",
+    "hands",
+    "feet",
+    "belt",
+    "amulet",
+    "ring_l",
+    "ring_r",
+    "charm"
+  ],
+  "attributes": {
+    "ids": [
+      "str",
+      "dex",
+      "int"
+    ],
+    "per_point": {
+      "str": [
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "value": 0.5
+        },
+        {
+          "stat": "melee_damage_pct",
+          "kind": "flat",
+          "value": 0.2
+        },
+        {
+          "stat": "poise",
+          "kind": "flat",
+          "value": 0.5
+        }
+      ],
+      "dex": [
+        {
+          "stat": "evasion",
+          "kind": "flat",
+          "value": 2
+        },
+        {
+          "stat": "projectile_damage_pct",
+          "kind": "flat",
+          "value": 0.2
+        }
+      ],
+      "int": [
+        {
+          "stat": "max_will",
+          "kind": "flat",
+          "value": 0.5
+        },
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "value": 0.2
+        },
+        {
+          "stat": "max_ward",
+          "kind": "increased",
+          "value": 0.2
+        }
+      ]
+    },
+    "growth_source": "classes.json attributes_per_level (D28: +3 primary / +1 others)"
+  },
+  "player_base": {
+    "life_base_l1": 50,
+    "life_per_level": 10,
+    "will_base_l1": 30,
+    "will_per_level": 3,
+    "sanity": 100,
+    "ward": 0,
+    "will_regen_pct": 4,
+    "life_regen_pct": 0,
+    "crit_multiplier_pct": 150,
+    "res_pct": 0,
+    "max_res_pct": 75,
+    "res_hard_cap_pct": 90,
+    "res_floor_pct": -100,
+    "block_cap_pct": 50,
+    "block_hard_cap_pct": 75,
+    "evade_cap_pct": 75,
+    "armour_dr_cap_pct": 90,
+    "light_radius": 8.0,
+    "out_of_combat_delay": 5.0,
+    "out_of_combat_life_regen_pct": 2.0,
+    "out_of_combat_will_regen_pct": 4.0,
+    "ward_recharge_delay": 4.0,
+    "ward_recharge_pct_per_sec": 20,
+    "leech_rate_cap_pct_per_sec": 10,
+    "leech_duration": 1.0,
+    "level_up_restores_life_will": true,
+    "level_up_sanity_restore": 10
+  },
+  "damage": {
+    "armour_formula": "dr = armour / (armour + armour_k * raw_physical_hit); dr_total = min(dr + physical_damage_reduction_pct/100, 0.90)",
+    "armour_k": 10,
+    "resistance_formula": "eff = clamp(min(res, max_res) - pen, res_floor, res_hard_cap); dmg *= 1 - eff/100",
+    "evasion_formula": "hit_chance = 1 - clamp(evasion / (evasion + evasion_k * attacker_accuracy), 0, 0.75)",
+    "evasion_k": 3,
+    "evasion_uses_entropy": true,
+    "entropy_init": "uniform random 0..99 on spawn/load",
+    "evasion_applies_to": [
+      "attack"
+    ],
+    "block_applies_to": [
+      "attack",
+      "projectile_spell"
+    ],
+    "player_hits_always_hit": true,
+    "staggered_damage_taken_more_pct": 20,
+    "conversion_cap_pct": 100,
+    "per_type_roll": "uniform per damage type, independent, inclusive float",
+    "min_damage_to_register": 0.0,
+    "life_display_rounding": "ceil while alive"
+  },
+  "crit": {
+    "formula": "chance = clamp((base_crit + crit_chance_base) * (1 + crit_chance_pct/100), 0, 100); crit_damage = hit * crit_multiplier_pct/100",
+    "roll": "per hit per target",
+    "default_spell_base_crit": 5,
+    "default_attack_base_crit_from_weapon": true
+  },
+  "ailments": {
+    "threshold_chance_formula": "chance_pct = clamp(flat_chance_pct + ailment_chance_scale*100*(type_damage_dealt/threshold)*(1+ailment_chance_pct/100), 0, 100)",
+    "ailment_chance_scale": 1.0,
+    "threshold_monster": "monster_life_base(level) * rarity.ailment_threshold_mult * enemy.ailment_threshold_mult",
+    "threshold_player": "max_life * (1 + ailment_threshold_pct/100)",
+    "duration_formula": "base * (1 + (ailment_duration_pct + <ailment>_duration_pct + skill_duration_pct_if_skill_applies)/100) * target_rarity_duration_mult * (1 + target.self_ailment_duration_pct/100)",
+    "types": {
+      "bleed": {
+        "type": "physical",
+        "model": "chance",
+        "dot": true,
+        "dot_pct_of_hit_per_sec": 15,
+        "base_duration": 5.0,
+        "stacking": "highest_dps_only",
+        "max_stored": 8,
+        "mitigated_by": "physical_damage_reduction_pct",
+        "enemies_can_inflict": true
+      },
+      "burn": {
+        "type": "fire",
+        "model": "threshold_chance",
+        "dot": true,
+        "dot_pct_of_hit_per_sec": 20,
+        "base_duration": 4.0,
+        "stacking": "highest_dps_only",
+        "max_stored": 8,
+        "mitigated_by": "fire_res",
+        "enemies_can_inflict": true
+      },
+      "chill": {
+        "type": "cold",
+        "model": "always_on_cold_hit",
+        "magnitude_formula": "slow = 0.5 * (cold_dealt/threshold)^0.4 * (1+chill_effect_pct/100)",
+        "min_effect_pct": 5,
+        "max_effect_pct": 30,
+        "base_duration": 2.0,
+        "stacking": "strongest_only_refresh_if_ge",
+        "enemies_can_inflict": true
+      },
+      "freeze": {
+        "type": "cold",
+        "model": "buildup",
+        "buildup_threshold_ratio": 0.5,
+        "decay_delay": 1.5,
+        "decay_pct_of_threshold_per_sec": 20,
+        "base_duration": 1.0,
+        "player_max_duration": 0.6,
+        "immunity_after": 4.0,
+        "unique_boss_threshold_growth_pct_per_freeze": 100,
+        "threshold_growth_cap_mult": 4,
+        "growth_reset_after": 20.0,
+        "enemies_can_inflict": false
+      },
+      "shock": {
+        "type": "lightning",
+        "model": "threshold_chance",
+        "effect_damage_taken_increased_pct": 20,
+        "max_effect_pct": 50,
+        "base_duration": 4.0,
+        "stacking": "strongest_only_refresh",
+        "enemies_can_inflict": false
+      },
+      "dread": {
+        "type": "eldritch",
+        "model": "threshold_chance",
+        "max_stacks": 3,
+        "base_duration": 4.0,
+        "per_stack_move_slow_pct": 8,
+        "per_stack_monster_damage_less_pct": 5,
+        "per_stack_player_sanity_drain_per_sec": 1.0,
+        "stacking": "independent_stacks_oldest_replaced",
+        "enemies_can_inflict": true
+      }
+    }
+  },
+  "sanity": {
+    "max": 100,
+    "start": 100,
+    "thresholds": [
+      {
+        "id": "lucid",
+        "min": 75,
+        "max": 100,
+        "insight_level": 0,
+        "more_damage_pct": 0,
+        "crit_chance_base": 0,
+        "crit_multiplier_pct": 0,
+        "player_damage_taken_more_pct": 0,
+        "distortion_level": 0,
+        "hallucination_interval": 0,
+        "hallucination_chance": 0.0,
+        "hallucination_group": [
+          0,
+          0
+        ],
+        "hallucination_pack_add_chance": 0.0,
+        "unseen_enabled": false,
+        "whispers_per_min": 0
+      },
+      {
+        "id": "unsettled",
+        "min": 50,
+        "max": 74,
+        "insight_level": 1,
+        "more_damage_pct": 8,
+        "crit_chance_base": 1,
+        "crit_multiplier_pct": 10,
+        "player_damage_taken_more_pct": 0,
+        "distortion_level": 1,
+        "hallucination_interval": 45,
+        "hallucination_chance": 0.35,
+        "hallucination_group": [
+          1,
+          1
+        ],
+        "hallucination_pack_add_chance": 0.0,
+        "unseen_enabled": false,
+        "whispers_per_min": 0.5
+      },
+      {
+        "id": "fractured",
+        "min": 25,
+        "max": 49,
+        "insight_level": 2,
+        "more_damage_pct": 16,
+        "crit_chance_base": 2,
+        "crit_multiplier_pct": 20,
+        "player_damage_taken_more_pct": 5,
+        "distortion_level": 2,
+        "hallucination_interval": 30,
+        "hallucination_chance": 0.6,
+        "hallucination_group": [
+          1,
+          2
+        ],
+        "hallucination_pack_add_chance": 0.15,
+        "unseen_enabled": true,
+        "whispers_per_min": 1.0
+      },
+      {
+        "id": "mad",
+        "min": 1,
+        "max": 24,
+        "insight_level": 3,
+        "more_damage_pct": 25,
+        "crit_chance_base": 3,
+        "crit_multiplier_pct": 35,
+        "player_damage_taken_more_pct": 12,
+        "distortion_level": 3,
+        "hallucination_interval": 15,
+        "hallucination_chance": 0.85,
+        "hallucination_group": [
+          2,
+          3
+        ],
+        "hallucination_pack_add_chance": 0.3,
+        "unseen_enabled": true,
+        "whispers_per_min": 3.0
+      },
+      {
+        "id": "breakdown",
+        "min": 0,
+        "max": 0,
+        "insight_level": 0,
+        "more_damage_pct": 0,
+        "crit_chance_base": 0,
+        "crit_multiplier_pct": 0,
+        "player_damage_taken_more_pct": 0,
+        "distortion_level": 3,
+        "hallucination_interval": 0,
+        "hallucination_chance": 0.0,
+        "hallucination_group": [
+          0,
+          0
+        ],
+        "hallucination_pack_add_chance": 0.0,
+        "unseen_enabled": true,
+        "whispers_per_min": 6.0
+      }
+    ],
+    "threshold_bonus_scaled_by": "sanity_bonus_effect_pct (bonuses only)",
+    "threshold_change_hysteresis": 0,
+    "drains": {
+      "eldritch_damage": {
+        "formula": "loss = eldritch_ratio * (eldritch_taken / max_life) * (1+eldritch_sanity_ratio_pct/100) * (1 - sanity_resistance_pct/100)",
+        "eldritch_ratio": 20,
+        "applies_to": "hits and DoT; uses eldritch damage after resistance and damage-taken modifiers, before Ward"
+      },
+      "horror_sight": {
+        "desc": "once per enemy instance, when it is aggroed within range with line of sight",
+        "range": 14.0,
+        "base_by_enemy": "enemy.horror_rating (0-3, default 0)",
+        "rarity_bonus": {
+          "normal": 0,
+          "magic": 1,
+          "rare": 2,
+          "unique": 4,
+          "boss": 10
+        },
+        "rate_cap": 6,
+        "rate_cap_window": 5.0
+      },
+      "forbidden_reading": {
+        "minor": 5,
+        "major": 10,
+        "once_per_pickup": true
+      },
+      "skill_cost": {
+        "desc": "skill.sanity_cost * (1+sanity_cost_pct/100); NOT reduced by sanity_resistance; cannot be paid into Breakdown: if cost >= current sanity the skill is still usable and sets sanity to 0 -> Breakdown"
+      },
+      "dread_per_stack_per_sec": 1.0,
+      "hallucination_hit": {
+        "normal": 3,
+        "magic": 4,
+        "rare": 6
+      },
+      "hue_zone_per_sec": 1.0,
+      "deep_darkness_per_sec": 0.5
+    },
+    "restores": {
+      "safe_haven_per_sec": 10.0,
+      "safe_haven_radius": 6.0,
+      "safe_haven_cap": 100,
+      "lamplight_per_sec": 1.0,
+      "lamplight_radius": 4.0,
+      "lamplight_cap": 75,
+      "life_tonic_instant": 3,
+      "sanity_tonic": {
+        "amount": 20,
+        "duration": 3.0
+      },
+      "level_up": 10,
+      "kill_unseen": 2,
+      "respawn_set_to": 75,
+      "natural_regen_per_sec": 0.0
+    },
+    "resistance_cap_pct": 75,
+    "hallucinations": {
+      "max_alive": 6,
+      "life": 1,
+      "lifetime": 20.0,
+      "spawn_distance": [
+        8.0,
+        14.0
+      ],
+      "despawn_when_threshold": "lucid",
+      "gives_xp": false,
+      "gives_loot": false,
+      "gives_tonic_charges": false,
+      "triggers_on_kill": false,
+      "deal_life_damage": false,
+      "tells": [
+        "no shadow",
+        "no footstep audio",
+        "0.08 s flicker every 3-5 s",
+        "Hue rim at distortion_intensity"
+      ],
+      "reveal_assist_setting": "hallucination_tell_strength 0..1 (default 0.25)"
+    },
+    "unseen": {
+      "default_min_threshold": "fractured",
+      "fade_out_delay": 5.0,
+      "fade_out_duration": 1.0,
+      "item_quantity_pct": 50,
+      "item_rarity_pct": 100,
+      "min_drop_rarity": "magic",
+      "xp_more_pct": 25,
+      "fade_requires_out_of_combat": true,
+      "fade_requires_sanity_above_threshold": true
+    },
+    "breakdown": {
+      "duration": 3.0,
+      "input_locked": true,
+      "invulnerable": false,
+      "backlash_radius": 5.0,
+      "backlash_knockback": 3.0,
+      "backlash_damage": 0,
+      "reset_sanity_to": 30,
+      "shattered": {
+        "duration": 20.0,
+        "damage_dealt_less_pct": 20,
+        "movement_speed_pct": -15,
+        "threshold_bonuses_suppressed": true,
+        "insight_suppressed": true,
+        "sanity_restore_less_pct": 50
+      },
+      "numb": {
+        "duration": 10.0,
+        "desc": "after Breakdown ends, sanity cannot fall below 1 (no chained Breakdowns)"
+      },
+      "clears": [
+        "dread",
+        "hallucinations"
+      ],
+      "enemy_damage_to_player_less_pct": 50
+    },
+    "accessibility": {
+      "distortion_intensity": {
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      },
+      "reduce_flashing": false,
+      "whisper_text_enabled": true,
+      "hallucination_tell_strength": {
+        "min": 0.0,
+        "max": 1.0,
+        "default": 0.25
+      },
+      "screen_shake_intensity": {
+        "min": 0.0,
+        "max": 1.0,
+        "default": 1.0
+      }
+    },
+    "distortion_levels": [
+      {
+        "level": 0,
+        "vignette": 0.0,
+        "chromatic": 0.0,
+        "grain": 0.0,
+        "wave": 0.0,
+        "hue_flash_interval": null
+      },
+      {
+        "level": 1,
+        "vignette": 0.15,
+        "chromatic": 0.1,
+        "grain": 0.1,
+        "wave": 0.0,
+        "hue_flash_interval": null
+      },
+      {
+        "level": 2,
+        "vignette": 0.3,
+        "chromatic": 0.25,
+        "grain": 0.2,
+        "wave": 0.1,
+        "hue_flash_interval": null
+      },
+      {
+        "level": 3,
+        "vignette": 0.45,
+        "chromatic": 0.4,
+        "grain": 0.3,
+        "wave": 0.25,
+        "hue_flash_interval": [
+          20,
+          40
+        ]
+      }
+    ]
+  },
+  "movement": {
+    "move_speed": 5.0,
+    "accel_time": 0.1,
+    "decel_time": 0.08,
+    "turn_rate_deg_per_sec": 1440,
+    "faces": "cursor",
+    "backpedal_angle_deg": 120,
+    "backpedal_speed_mult": 0.9,
+    "skill_root_default": true,
+    "channel_move_speed_mult": 0.5,
+    "input_buffer": 0.2,
+    "recovery_cancel_ratio": 0.5,
+    "dodge": {
+      "distance": 4.0,
+      "duration": 0.45,
+      "iframe_start": 0.05,
+      "iframe_end": 0.35,
+      "recovery": 0.1,
+      "cancel_into_skill_from": 0.35,
+      "cooldown": 0.5,
+      "cooldown_starts": "roll_end",
+      "stamina": false,
+      "direction": "movement input, else toward cursor",
+      "passes_through_enemies": true,
+      "blocked_by": "walls/props",
+      "cancels": [
+        "skill windup (no cost paid)",
+        "skill recovery"
+      ],
+      "blocked_while": [
+        "frozen",
+        "stunned",
+        "staggered",
+        "breakdown"
+      ],
+      "iframes_ignore": [
+        "hits"
+      ],
+      "iframes_do_not_ignore": [
+        "dot",
+        "ground_hazard_ticks",
+        "ailment_ticks"
+      ],
+      "keybind_action": "dodge"
+    },
+    "skill_timeline": {
+      "phases": [
+        "windup",
+        "commit",
+        "recovery"
+      ],
+      "cost_paid_at": "commit"
+    }
+  },
+  "feedback": {
+    "hit_stop": {
+      "melee_hit": 0.05,
+      "ranged_hit_target_only": 0.03,
+      "crit_add": 0.02,
+      "heavy_add": 0.04,
+      "kill_add": 0.03,
+      "boss_stagger": 0.2,
+      "player_hit_heavy": 0.06,
+      "max_per_second": 0.15,
+      "retrigger_min_gap": 0.08,
+      "boss_kill_slowmo": {
+        "time_scale": 0.2,
+        "duration": 0.4
+      }
+    },
+    "screen_shake": {
+      "small": {
+        "amplitude": 0.04,
+        "duration": 0.1,
+        "frequency": 25
+      },
+      "medium": {
+        "amplitude": 0.1,
+        "duration": 0.2,
+        "frequency": 20
+      },
+      "large": {
+        "amplitude": 0.25,
+        "duration": 0.35,
+        "frequency": 15
+      },
+      "huge": {
+        "amplitude": 0.45,
+        "duration": 0.6,
+        "frequency": 12
+      },
+      "events": {
+        "player_crit_dealt": "small",
+        "player_heavy_hit_dealt": "small",
+        "player_hit_taken": "small",
+        "player_hit_taken_over_20pct_life": "medium",
+        "enemy_slam_near": "medium",
+        "boss_slam": "large",
+        "boss_phase_change": "huge",
+        "breakdown": "huge",
+        "player_death": "large"
+      },
+      "falloff": "linear to 0 at 15 m from player"
+    }
+  },
+  "stagger": {
+    "enemy": {
+      "threshold_formula": "max_life * rarity.stagger_threshold_mult * enemy.poise_mult",
+      "buildup_formula": "hit_damage_dealt * skill.stagger_mult * (1+stagger_damage_pct/100)",
+      "skill_stagger_mult_default": 1.0,
+      "skill_stagger_mult_heavy": 2.5,
+      "decay_delay": 3.0,
+      "decay_pct_of_threshold_per_sec": 5,
+      "immunity_after": 2.0,
+      "boss_threshold_growth_pct_per_stagger": 25,
+      "duration_by_rarity": {
+        "normal": 0.5,
+        "magic": 0.75,
+        "rare": 1.0,
+        "unique": 1.25,
+        "boss": 2.0
+      },
+      "staggered_damage_taken_more_pct": 20,
+      "uninterruptible_attacks_still_build": true
+    },
+    "player": {
+      "threshold_formula": "0.5 * max_life + poise",
+      "buildup": "post-mitigation hit damage to life+ward; heavy enemy attacks x1.5",
+      "decay_delay": 1.5,
+      "decay_time": 0.5,
+      "stun_duration": 0.4,
+      "immunity_after": 3.0
+    }
+  },
+  "camera": {
+    "projection": "perspective",
+    "pitch_deg": 50,
+    "yaw_deg": 45,
+    "yaw_rotatable": false,
+    "fov_vertical_deg": 30,
+    "distance_default": 22.0,
+    "distance_min": 16.0,
+    "distance_max": 26.0,
+    "zoom_step": 2.0,
+    "zoom_smooth_time": 0.15,
+    "follow_smooth_time": 0.12,
+    "lookahead_ratio": 0.2,
+    "lookahead_max": 2.0,
+    "lookahead_smooth_time": 0.3,
+    "near_clip": 0.5,
+    "far_clip": 120,
+    "occluder_fade_alpha": 0.25,
+    "occluder_fade_time": 0.25,
+    "boss_arena_distance": 24.0
+  },
+  "combat_state": {
+    "in_combat_window": 5.0,
+    "definition": "took or dealt hit damage within the window, or any aggroed enemy within 20 m"
+  },
+  "ttk_targets": {
+    "normal": [
+      0.8,
+      1.5
+    ],
+    "magic": [
+      2.0,
+      3.5
+    ],
+    "rare": [
+      6,
+      10
+    ],
+    "unique_elite": [
+      20,
+      30
+    ],
+    "mini_boss": [
+      40,
+      60
+    ],
+    "act_boss_total": [
+      150,
+      240
+    ],
+    "ref_dps_formula": "14 * 1.17^(L-1) single-target sustained DPS of a reasonably geared player",
+    "boss_uptime_assumed": 0.65
+  },
+  "tonics": {
+    "slots": 2,
+    "use_gap": 0.5,
+    "concurrent_instances": true,
+    "refill_at_safe_haven": true,
+    "refill_on_respawn": true,
+    "charges_on_kill": {
+      "normal": 1,
+      "magic": 2,
+      "rare": 4,
+      "unique": 8,
+      "boss": 0
+    },
+    "unseen_kill_charges": 2,
+    "hallucination_kill_charges": 0,
+    "boss_phase_change_charges": 10,
+    "keybind_actions": [
+      "tonic_1",
+      "tonic_2"
+    ],
+    "sanity_tonic_base": "base_tonic_laudanum"
+  },
+  "death": {
+    "respawn_at": "last checkpoint touched in current zone (zone entry, waypoint, safe haven, boss arena door)",
+    "death_screen_delay": 2.0,
+    "on_respawn": {
+      "life": "full",
+      "will": "full",
+      "ward": "full",
+      "tonics": "full",
+      "ailments": "cleared",
+      "hallucinations": "cleared",
+      "buffs": "cleared"
+    },
+    "monsters": {
+      "killed": "stay dead",
+      "alive": "heal to full, reset to spawn",
+      "boss": "full reset to phase 1, arena reopens"
+    },
+    "xp_loss_pct_by_act": [
+      0,
+      5,
+      10
+    ],
+    "item_loss": false,
+    "respawn_sanity": 75
+  },
+  "inventory": {
+    "grid": {
+      "w": 12,
+      "h": 5
+    },
+    "stash_tab_grid": {
+      "w": 12,
+      "h": 12
+    },
+    "other_grid_sizes": {
+      "reagent": {
+        "w": 1,
+        "h": 1
+      },
+      "tonic": {
+        "w": 1,
+        "h": 2
+      },
+      "gold": "not an item (wallet)",
+      "rite": {
+        "w": 1,
+        "h": 1
+      },
+      "glyph": {
+        "w": 1,
+        "h": 1
+      }
+    },
+    "currency": "dollars",
+    "currency_symbol": "$",
+    "gold_formula": "max(1, round((1 + 0.8*ilvl) * gold_mult * uniform(0.6, 1.4)))",
+    "gold_autopickup_radius_m": 1.5
+  },
+  "identification": {
+    "kept": true,
+    "unidentified_rarities": [
+      "rare",
+      "unique"
+    ],
+    "unidentified_shows": "base name, rarity colour, item level, implicits; affixes hidden ('Unexamined')",
+    "unique_identify_sanity_cost": 3,
+    "can_equip_unidentified": false,
+    "identify_reagent": "reag_loupe"
+  },
+  "respec": {
+    "constellation_free_in_town": true,
+    "rites_free_out_of_combat": true,
+    "out_of_combat_radius_m": 15
+  },
+  "flavor_strings": {
+    "safe_haven_lit": "The flame catches. For a moment, the humming stops.",
+    "waypoint_attuned": "The brass needle shivers, then points out to sea.",
+    "breakdown_caption": "You are standing at the water's edge. You do not remember walking here.",
+    "breakdown_recover": "Salt on your tongue. Lamplight. Your own name, said by your own mouth.",
+    "unique_dropped": "Something here is looking at you.",
+    "tonic": "Laudanum, gin and something Mrs. Rook won't name. Drink."
+  }
+}

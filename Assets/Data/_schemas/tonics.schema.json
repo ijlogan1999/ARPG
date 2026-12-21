@@ -1,0 +1,289 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "tonics.schema.json",
+  "title": "Tonics (healing flasks)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "tonic_slots": {
+          "type": "number"
+        },
+        "rarities_allowed": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "drop_magic_chance_pct": {
+          "type": "number"
+        },
+        "drop_base_selection": {
+          "type": "string"
+        },
+        "magic_affix_limits": {
+          "type": "object",
+          "properties": {
+            "prefix": {
+              "type": "number"
+            },
+            "suffix": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "prefix",
+            "suffix"
+          ],
+          "additionalProperties": false
+        },
+        "grid": {
+          "type": "object",
+          "properties": {
+            "w": {
+              "type": "number"
+            },
+            "h": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "w",
+            "h"
+          ],
+          "additionalProperties": false
+        },
+        "life_tonic_sanity_instant": {
+          "type": "number"
+        },
+        "keybind_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-ref": "action"
+          }
+        },
+        "charges_source": {
+          "type": "string"
+        },
+        "refill_full_at": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "tonic_slots",
+        "rarities_allowed",
+        "drop_magic_chance_pct",
+        "drop_base_selection",
+        "magic_affix_limits",
+        "grid",
+        "life_tonic_sanity_instant",
+        "keybind_actions",
+        "charges_source",
+        "refill_full_at"
+      ],
+      "additionalProperties": false
+    },
+    "bases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "tonic",
+            "pattern": "^base_tonic_[a-z0-9_]+$",
+            "description": "Unique tonic id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "life",
+              "will",
+              "sanity",
+              "hybrid"
+            ]
+          },
+          "drop_level": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "recover": {
+            "type": "object",
+            "properties": {
+              "life_pct_of_max": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "will_pct_of_max": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "sanity": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "sanity_instant": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "duration_s": {
+            "type": "number",
+            "minimum": 0
+          },
+          "max_charges": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "charges_per_use": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "vendor_base_value": {
+            "type": "number",
+            "minimum": 0
+          },
+          "side_effect": {
+            "type": "object",
+            "properties": {
+              "mods": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/mod"
+                }
+              },
+              "duration_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "text": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "mods",
+              "duration_s",
+              "text"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "kind",
+          "drop_level",
+          "recover",
+          "duration_s",
+          "max_charges",
+          "charges_per_use",
+          "vendor_base_value"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    },
+    "affixes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "tonic_affix",
+            "pattern": "^affix_tonic_[a-z0-9_]+$",
+            "description": "Unique tonic_affix id."
+          },
+          "name": {
+            "type": "string"
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "prefix",
+              "suffix"
+            ]
+          },
+          "text": {
+            "type": "string"
+          },
+          "ilvl": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "mod": {
+            "type": "object",
+            "properties": {
+              "stat": {
+                "type": "string",
+                "x-ref": "stat"
+              },
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "flat",
+                  "increased",
+                  "more",
+                  "override"
+                ]
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "stat",
+              "kind",
+              "min",
+              "max"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "text",
+          "ilvl",
+          "weight",
+          "mod"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "rules",
+    "bases",
+    "affixes"
+  ],
+  "additionalProperties": false
+}

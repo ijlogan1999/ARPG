@@ -1,0 +1,225 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "dialogue_scene.schema.json",
+  "title": "Dialogue scene (one file per scene under dialogue/)",
+  "type": "object",
+  "properties": {
+    "id": {
+      "type": "string",
+      "x-id": "scene",
+      "pattern": "^[a-z0-9_]+$",
+      "description": "Unique scene id."
+    },
+    "lines": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "line",
+            "pattern": "^line_[a-z0-9_]+$",
+            "description": "Unique line id."
+          },
+          "speaker": {
+            "type": "string",
+            "x-ref": "npc|enemy|special_speaker",
+            "description": "npc id, enemy id, or player / narrator / whisper."
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "emotion": {
+            "type": "string",
+            "enum": [
+              "afraid",
+              "angry",
+              "awed",
+              "cheerful",
+              "cold",
+              "curious",
+              "desperate",
+              "ecstatic",
+              "grim",
+              "neutral",
+              "pained",
+              "reverent",
+              "sad",
+              "shaken",
+              "tender",
+              "tense",
+              "uneasy",
+              "urgent",
+              "warm",
+              "wary",
+              "weary",
+              "wry"
+            ]
+          },
+          "direction": {
+            "type": "string",
+            "description": "VO direction."
+          },
+          "conditions": {
+            "type": "object",
+            "properties": {
+              "quest": {
+                "type": "string",
+                "x-ref": "quest"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "not_started",
+                  "active",
+                  "ready",
+                  "complete"
+                ]
+              },
+              "objective": {
+                "type": "string",
+                "x-ref": "objective"
+              },
+              "class": {
+                "type": "string",
+                "x-ref": "class"
+              },
+              "flag": {
+                "type": "string",
+                "x-ref": "flag"
+              },
+              "flag_not": {
+                "type": "string",
+                "x-ref": "flag"
+              },
+              "trigger": {
+                "type": "string",
+                "enum": [
+                  "greeting",
+                  "stash_open",
+                  "stash_close",
+                  "shop_open",
+                  "identify",
+                  "identify_unique",
+                  "sell",
+                  "buy_from_player",
+                  "cannot_afford",
+                  "boss_prefight",
+                  "boss_phase_1",
+                  "boss_phase_2",
+                  "boss_phase_3",
+                  "boss_phase_2_start",
+                  "boss_phase_3_start",
+                  "boss_death",
+                  "player_death_boss",
+                  "miniboss_intro",
+                  "miniboss_bark",
+                  "miniboss_death",
+                  "elite_intro",
+                  "elite_bark",
+                  "elite_death",
+                  "eben_encounter",
+                  "nell_encounter",
+                  "enemy_bark",
+                  "enemy_idle",
+                  "enemy_death",
+                  "act1_ending",
+                  "low_sanity",
+                  "level_up",
+                  "item_found_unique",
+                  "item_found_rare",
+                  "low_life",
+                  "tonic",
+                  "breakdown_recover",
+                  "sanity_whisper",
+                  "hallucination_dispelled",
+                  "unseen_reveal",
+                  "read_forbidden",
+                  "enter_haven"
+                ]
+              },
+              "sanity_state": {
+                "type": "string",
+                "enum": [
+                  "lucid",
+                  "unsettled",
+                  "fractured",
+                  "mad",
+                  "breakdown"
+                ]
+              },
+              "zone": {
+                "type": "string",
+                "x-ref": "zone"
+              },
+              "enemy": {
+                "type": "string",
+                "x-ref": "enemy"
+              },
+              "first_meeting": {
+                "type": "boolean"
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "description": "All present keys must match. quest+state go together."
+          },
+          "choices": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "text": {
+                  "type": "string",
+                  "minLength": 1
+                },
+                "next": {
+                  "type": "string",
+                  "x-ref": "line"
+                }
+              },
+              "required": [
+                "text",
+                "next"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "next": {
+            "type": "string",
+            "x-ref": "line"
+          },
+          "end": {
+            "type": "boolean"
+          },
+          "sets_flags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "flag"
+            }
+          }
+        },
+        "required": [
+          "id",
+          "speaker",
+          "text",
+          "emotion",
+          "direction",
+          "conditions",
+          "choices",
+          "end",
+          "sets_flags"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "id",
+    "lines"
+  ],
+  "additionalProperties": false
+}

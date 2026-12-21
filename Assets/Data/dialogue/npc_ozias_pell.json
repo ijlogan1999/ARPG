@@ -1,0 +1,164 @@
+{
+  "id": "npc_ozias_pell",
+  "lines": [
+    {
+      "id": "line_pell_001",
+      "speaker": "npc_ozias_pell",
+      "text": "A customer! An honest-to-God customer with all their fingers. Ozias Pell, chandler, dry goods, and the last man in Marrow Harbor who'll give you a fair price.",
+      "emotion": "cheerful",
+      "direction": "First meeting. Bright patter.",
+      "conditions": {
+        "flag": "flag_hub_unlocked",
+        "first_meeting": true
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_002",
+      "speaker": "npc_ozias_pell",
+      "text": "Lamp oil, salt, shells, tinned beans. And curiosities. Folks bring me things from the edges. I don't ask where. I ask how much.",
+      "emotion": "wry",
+      "direction": "Leaning in, conspiratorial.",
+      "conditions": {
+        "first_meeting": true
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_003",
+      "speaker": "npc_ozias_pell",
+      "text": "Come in, come in, shut the door, the fog gets in the beans.",
+      "emotion": "cheerful",
+      "direction": "Shop greeting.",
+      "conditions": {
+        "trigger": "shop_open"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_004",
+      "speaker": "npc_ozias_pell",
+      "text": "Buying, selling, or just warming your hands? All three's allowed.",
+      "emotion": "cheerful",
+      "direction": "Shop greeting.",
+      "conditions": {
+        "trigger": "shop_open"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_005",
+      "speaker": "npc_ozias_pell",
+      "text": "Salt's gone up again. Don't look at me like that, I don't set the price, the sea does.",
+      "emotion": "wry",
+      "direction": "Shop greeting.",
+      "conditions": {
+        "trigger": "shop_open"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_006",
+      "speaker": "npc_ozias_pell",
+      "text": "Let's have a look. Loupe and a pinch of salt. If the salt stays white, it's just junk.",
+      "emotion": "neutral",
+      "direction": "Identify: loupe to eye, pinch of salt dropped on the item.",
+      "conditions": {
+        "trigger": "identify"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_007",
+      "speaker": "npc_ozias_pell",
+      "text": "Oh. Oh, the salt went clear. That's — that'll be extra. Take it off my counter, would you?",
+      "emotion": "afraid",
+      "direction": "Identify on a unique. The salt goes clear. Laugh cuts short.",
+      "conditions": {
+        "trigger": "identify_unique"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_008",
+      "speaker": "npc_ozias_pell",
+      "text": "Pleasure doing business. Truly. It's the only pleasure left.",
+      "emotion": "cheerful",
+      "direction": "Sold item.",
+      "conditions": {
+        "trigger": "sell"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_009",
+      "speaker": "npc_ozias_pell",
+      "text": "I'll take it. Can't promise I'll keep it in the shop overnight.",
+      "emotion": "wry",
+      "direction": "Bought item from player.",
+      "conditions": {
+        "trigger": "buy_from_player"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_010",
+      "speaker": "npc_ozias_pell",
+      "text": "I'd give you credit, but you're not a widow. Yet. Sorry. Shop joke.",
+      "emotion": "neutral",
+      "direction": "Player can't afford.",
+      "conditions": {
+        "trigger": "cannot_afford"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_011",
+      "speaker": "npc_ozias_pell",
+      "text": "Fresh stock off the boats! Don't ask which boats. Don't ask about the crates. Do ask about the shotgun.",
+      "emotion": "cheerful",
+      "direction": "After flag_lamp_clean: Dutch's boats are running.",
+      "conditions": {
+        "flag": "flag_lamp_clean"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_pell_012",
+      "speaker": "npc_ozias_pell",
+      "text": "Gentleman in the back would like a word, if you've a strong stomach for business.",
+      "emotion": "neutral",
+      "direction": "Nodding to the back room, if quest_s01 not started.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "not_started",
+        "flag": "flag_has_casebook"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    }
+  ]
+}

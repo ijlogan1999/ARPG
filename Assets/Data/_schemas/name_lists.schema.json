@@ -1,0 +1,92 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "name_lists.schema.json",
+  "title": "Random name generators",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "rare_item_rule": {
+      "type": "string"
+    },
+    "rare_item_first": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "rare_item_second": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "group": {
+            "type": "string",
+            "enum": [
+              "weapon",
+              "firearm",
+              "tome",
+              "armour",
+              "off_hand",
+              "jewellery",
+              "charm"
+            ]
+          },
+          "words": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "minLength": 1
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          }
+        },
+        "required": [
+          "group",
+          "words"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "magic_item_rule": {
+      "type": "string"
+    },
+    "rare_monster_rule": {
+      "type": "string"
+    },
+    "rare_monster_prefix": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "rare_monster_suffix": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    }
+  },
+  "required": [
+    "version",
+    "rare_item_rule",
+    "rare_item_first",
+    "rare_item_second",
+    "magic_item_rule",
+    "rare_monster_rule",
+    "rare_monster_prefix",
+    "rare_monster_suffix"
+  ],
+  "additionalProperties": false
+}

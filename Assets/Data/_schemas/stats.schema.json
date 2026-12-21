@@ -1,0 +1,191 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "stats.schema.json",
+  "title": "Stat registry",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "modifier_kinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "flat",
+              "increased",
+              "more",
+              "override"
+            ]
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rule"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "stat_kinds": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "scalable",
+              "additive",
+              "flag",
+              "override"
+            ]
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rule"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "scopes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "rule": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "rule"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "stats": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "stat",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique stat id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "ailment",
+              "attribute",
+              "class",
+              "defence",
+              "item_local",
+              "keystone",
+              "loot",
+              "minion",
+              "mobility",
+              "offence",
+              "recovery",
+              "resource",
+              "sanity",
+              "skill",
+              "skill_local",
+              "speed",
+              "tonic",
+              "utility"
+            ]
+          },
+          "scope": {
+            "type": "string",
+            "enum": [
+              "character",
+              "item_local",
+              "tonic_local",
+              "skill_local",
+              "status",
+              "enemy",
+              "rule_flag"
+            ]
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "scalable",
+              "additive",
+              "flag",
+              "override"
+            ]
+          },
+          "default": {
+            "type": "number"
+          },
+          "min": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "max": {
+            "type": [
+              "number",
+              "null"
+            ]
+          },
+          "integer": {
+            "type": "boolean"
+          },
+          "format": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Tooltip template; {0} = value."
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "group",
+          "scope",
+          "kind",
+          "default",
+          "min",
+          "max",
+          "integer",
+          "format",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "modifier_kinds",
+    "stat_kinds",
+    "scopes",
+    "stats"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,853 @@
+{
+  "id": "barks",
+  "lines": [
+    {
+      "id": "line_bark_001",
+      "speaker": "player",
+      "text": "The margins are moving again.",
+      "emotion": "uneasy",
+      "direction": "Muttered, fast. Sanity drops to unsettled.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "low_sanity",
+        "sanity_state": "unsettled"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_002",
+      "speaker": "player",
+      "text": "I can almost read the sky. Almost.",
+      "emotion": "awed",
+      "direction": "Breathless, almost pleased. Fractured.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "low_sanity",
+        "sanity_state": "fractured"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_003",
+      "speaker": "player",
+      "text": "Oh, it's so simple. Why did no one say it was simple?",
+      "emotion": "ecstatic",
+      "direction": "Laughing under breath. Mad.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "low_sanity",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_004",
+      "speaker": "player",
+      "text": "Don't turn round. It's measuring the room.",
+      "emotion": "afraid",
+      "direction": "Whisper. Mad. Something in the corner.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "low_sanity",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_005",
+      "speaker": "player",
+      "text": "Another line deciphered. Another door I can't close.",
+      "emotion": "awed",
+      "direction": "Quiet revelation.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "level_up"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_006",
+      "speaker": "player",
+      "text": "Tenure, at last. Of a sort.",
+      "emotion": "wry",
+      "direction": "Dry academic.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "level_up"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_007",
+      "speaker": "player",
+      "text": "Now that is not catalogued anywhere.",
+      "emotion": "curious",
+      "direction": "Leaning in.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "item_found_unique"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_008",
+      "speaker": "player",
+      "text": "Hm. Provenance unknown. Promising.",
+      "emotion": "neutral",
+      "direction": "Approving.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "item_found_rare"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_009",
+      "speaker": "player",
+      "text": "Bleeding. Concentrate. Concentrate.",
+      "emotion": "afraid",
+      "direction": "Urgent.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "low_life"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_010",
+      "speaker": "player",
+      "text": "Vile. Medicinal. Probably.",
+      "emotion": "wry",
+      "direction": "After drinking.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "tonic"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_011",
+      "speaker": "player",
+      "text": "My name. My name is — yes. Yes. Still mine.",
+      "emotion": "shaken",
+      "direction": "Coming back to self.",
+      "conditions": {
+        "class": "occult_scholar",
+        "trigger": "breakdown_recover"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_012",
+      "speaker": "player",
+      "text": "Hands are steady. Hands are steady.",
+      "emotion": "tense",
+      "direction": "Clipped. Unsettled.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "low_sanity",
+        "sanity_state": "unsettled"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_013",
+      "speaker": "player",
+      "text": "Smells like the Argonne. Smells like gas.",
+      "emotion": "grim",
+      "direction": "Fractured. Flat.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "low_sanity",
+        "sanity_state": "fractured"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_014",
+      "speaker": "player",
+      "text": "Count the rounds. Count the rounds. Somebody's counting with me.",
+      "emotion": "afraid",
+      "direction": "Mad. Whisper to self.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "low_sanity",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_015",
+      "speaker": "player",
+      "text": "Stay dead this time. Stay DEAD.",
+      "emotion": "angry",
+      "direction": "Mad. Snarled.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "low_sanity",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_016",
+      "speaker": "player",
+      "text": "Getting the measure of it.",
+      "emotion": "neutral",
+      "direction": "Cool satisfaction.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "level_up"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_017",
+      "speaker": "player",
+      "text": "Should be charging Ingersoll by the day.",
+      "emotion": "wry",
+      "direction": "Half-smile.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "level_up"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_018",
+      "speaker": "player",
+      "text": "Well, now. That's worth the trip.",
+      "emotion": "curious",
+      "direction": "Low whistle.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "item_found_unique"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_019",
+      "speaker": "player",
+      "text": "That'll fetch something at Pell's.",
+      "emotion": "neutral",
+      "direction": "Pocketing it.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "item_found_rare"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_020",
+      "speaker": "player",
+      "text": "Took one. Keep moving.",
+      "emotion": "pained",
+      "direction": "Gritted.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "low_life"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_021",
+      "speaker": "player",
+      "text": "Tastes like a speakeasy floor.",
+      "emotion": "wry",
+      "direction": "After drinking.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "tonic"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_022",
+      "speaker": "player",
+      "text": "Where's my gun. There. Okay. Okay.",
+      "emotion": "shaken",
+      "direction": "Coming back to self.",
+      "conditions": {
+        "class": "gunfighter",
+        "trigger": "breakdown_recover"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_023",
+      "speaker": "player",
+      "text": "I know this tune. I sang it at fifteen.",
+      "emotion": "grim",
+      "direction": "Unsettled. Low.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "low_sanity",
+        "sanity_state": "unsettled"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_024",
+      "speaker": "player",
+      "text": "Not yet. You don't get me yet.",
+      "emotion": "angry",
+      "direction": "Fractured. Through teeth.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "low_sanity",
+        "sanity_state": "fractured"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_025",
+      "speaker": "player",
+      "text": "Deep calls to deep. Fine. Let it call. I'm heavier.",
+      "emotion": "reverent",
+      "direction": "Mad. Half prayer, half dare.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "low_sanity",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_026",
+      "speaker": "player",
+      "text": "Mam? Is the lamp still lit?",
+      "emotion": "sad",
+      "direction": "Mad. A boy's voice for a moment.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "low_sanity",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_027",
+      "speaker": "player",
+      "text": "Harder. Good.",
+      "emotion": "grim",
+      "direction": "Rolling shoulders.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "level_up"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_028",
+      "speaker": "player",
+      "text": "Something down there approves. I don't care for that.",
+      "emotion": "reverent",
+      "direction": "Quiet, surprised by his own words.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "level_up"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_029",
+      "speaker": "player",
+      "text": "Heavy. Heavier than it ought to be.",
+      "emotion": "curious",
+      "direction": "Weighing it in hand.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "item_found_unique"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_030",
+      "speaker": "player",
+      "text": "That'll do.",
+      "emotion": "neutral",
+      "direction": "Approving grunt.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "item_found_rare"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_031",
+      "speaker": "player",
+      "text": "I've been hit harder in Southie.",
+      "emotion": "pained",
+      "direction": "Spitting.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "low_life"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_032",
+      "speaker": "player",
+      "text": "Like Mrs. Rook's cooking. Does the job.",
+      "emotion": "neutral",
+      "direction": "After drinking.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "tonic"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_033",
+      "speaker": "player",
+      "text": "Feet on the ground. Ground's holding. Right.",
+      "emotion": "shaken",
+      "direction": "Coming back to self.",
+      "conditions": {
+        "class": "zealot",
+        "trigger": "breakdown_recover"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_034",
+      "speaker": "whisper",
+      "text": "Did you leave the lamp lit?",
+      "emotion": "neutral",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "unsettled"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_035",
+      "speaker": "whisper",
+      "text": "Someone is walking just behind your footsteps.",
+      "emotion": "neutral",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "unsettled"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_036",
+      "speaker": "whisper",
+      "text": "The water's warm. Didn't they tell you it was warm?",
+      "emotion": "neutral",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "unsettled"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_037",
+      "speaker": "whisper",
+      "text": "Count the stars. Now count them again.",
+      "emotion": "neutral",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "unsettled"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_038",
+      "speaker": "whisper",
+      "text": "Do you hear the music under the music?",
+      "emotion": "neutral",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "unsettled"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_039",
+      "speaker": "whisper",
+      "text": "Your hands are colder than they were.",
+      "emotion": "neutral",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "unsettled"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_040",
+      "speaker": "whisper",
+      "text": "We kept a room for you.",
+      "emotion": "tender",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "fractured"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_041",
+      "speaker": "whisper",
+      "text": "Edmund says hello. Edmund says hurry.",
+      "emotion": "tender",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "fractured"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_042",
+      "speaker": "whisper",
+      "text": "Your name tastes of salt.",
+      "emotion": "tender",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "fractured"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_043",
+      "speaker": "whisper",
+      "text": "That one isn't real. That one is. Guess.",
+      "emotion": "tender",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "fractured"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_044",
+      "speaker": "whisper",
+      "text": "Look at the light. Just once. Just for a moment.",
+      "emotion": "tender",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "fractured"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_045",
+      "speaker": "whisper",
+      "text": "We were neighbours, once. We are neighbours still.",
+      "emotion": "tender",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "fractured"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_046",
+      "speaker": "whisper",
+      "text": "The shore down here faces away from the sun.",
+      "emotion": "tender",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "fractured"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_047",
+      "speaker": "whisper",
+      "text": "Stop fighting. Float.",
+      "emotion": "ecstatic",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_048",
+      "speaker": "whisper",
+      "text": "YOU ARE ALREADY PART OF THE CHORD.",
+      "emotion": "ecstatic",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_049",
+      "speaker": "whisper",
+      "text": "Every lamp goes out eventually.",
+      "emotion": "ecstatic",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_050",
+      "speaker": "whisper",
+      "text": "It is listening. It has always been listening.",
+      "emotion": "ecstatic",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_051",
+      "speaker": "whisper",
+      "text": "Something larger is turning over in its sleep.",
+      "emotion": "ecstatic",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_052",
+      "speaker": "whisper",
+      "text": "Your heartbeat is out of tune.",
+      "emotion": "ecstatic",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_053",
+      "speaker": "whisper",
+      "text": "Say your name. Go on. Are you sure?",
+      "emotion": "ecstatic",
+      "direction": "Layered Choir voices, processed. Barely above the ambience.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "mad"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_054",
+      "speaker": "whisper",
+      "text": "Kneel.",
+      "emotion": "neutral",
+      "direction": "Single unified voice, very close. The only time the Choir is clear.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "breakdown"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_055",
+      "speaker": "whisper",
+      "text": "Come down.",
+      "emotion": "neutral",
+      "direction": "Single unified voice, very close. The only time the Choir is clear.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "breakdown"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_056",
+      "speaker": "whisper",
+      "text": "Gone ahead.",
+      "emotion": "neutral",
+      "direction": "Single unified voice, very close. The only time the Choir is clear.",
+      "conditions": {
+        "trigger": "sanity_whisper",
+        "sanity_state": "breakdown"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_057",
+      "speaker": "whisper",
+      "text": "Not that one. Never that one.",
+      "emotion": "neutral",
+      "direction": "Whisper as a hallucinated enemy dies; it was never there.",
+      "conditions": {
+        "trigger": "hallucination_dispelled"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_058",
+      "speaker": "whisper",
+      "text": "Now you can see us.",
+      "emotion": "ecstatic",
+      "direction": "Whisper when an Unseen enemy first appears below a threshold.",
+      "conditions": {
+        "trigger": "unseen_reveal"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_059",
+      "speaker": "whisper",
+      "text": "You read it in our voice.",
+      "emotion": "neutral",
+      "direction": "Whisper on reading a forbidden lore pickup.",
+      "conditions": {
+        "trigger": "read_forbidden"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_bark_060",
+      "speaker": "whisper",
+      "text": "...not here. Not in the light...",
+      "emotion": "tender",
+      "direction": "Whisper on entering a lamp-lit safe haven. Fading out.",
+      "conditions": {
+        "trigger": "enter_haven"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    }
+  ]
+}

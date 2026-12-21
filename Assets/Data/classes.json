@@ -1,0 +1,471 @@
+{
+  "version": 1,
+  "equip_rule": "Any class may equip any weapon whose attribute requirement it meets. 'native_weapons' are what the class is built and animated around. Firearm chambers/reload apply to every class; Inscribed Rounds and dodge-reload are Gunfighter-only.",
+  "classes": [
+    {
+      "id": "occult_scholar",
+      "name": "Occult Scholar",
+      "long_name": "Occult Scholar",
+      "primary_attribute": "int",
+      "start_node": "node_s_start",
+      "starting_attributes": {
+        "str": 12,
+        "dex": 14,
+        "int": 24
+      },
+      "attributes_per_level": {
+        "str": 1,
+        "dex": 1,
+        "int": 3
+      },
+      "base_life": 42,
+      "life_per_level": 9,
+      "base_will": 36,
+      "will_per_level": 5,
+      "base_sanity": 100,
+      "move_speed_mps": 5.0,
+      "base_mods": [
+        {
+          "stat": "evasion",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "native_weapons": {
+        "main_hand": [
+          "ritual_dagger",
+          "walking_cane"
+        ],
+        "off_hand": [
+          "lantern",
+          "tome"
+        ],
+        "two_hand": []
+      },
+      "starting_gear": [
+        {
+          "slot": "main_hand",
+          "base": "base_brass_letter_opener"
+        },
+        {
+          "slot": "off_hand",
+          "base": "base_cracked_grimoire"
+        },
+        {
+          "slot": "body",
+          "base": "base_tweed_jacket"
+        },
+        {
+          "slot": "feet",
+          "base": "base_worn_oxfords"
+        },
+        {
+          "slot": "belt",
+          "base": "base_satchel_strap"
+        }
+      ],
+      "starting_tonics": [
+        {
+          "tonic": "base_tonic_restorative_small",
+          "count": 1
+        },
+        {
+          "tonic": "base_tonic_smelling_salts",
+          "count": 1
+        }
+      ],
+      "starting_rite": "rite_torn_page",
+      "rite_pool": [
+        "rite_torn_page",
+        "rite_brine_sigil",
+        "rite_unwritten_name",
+        "rite_impossible_angle",
+        "rite_inkborn_servitors",
+        "rite_open_the_eye",
+        "rite_threshold_ward",
+        "rite_unheard_threnody",
+        "rite_colour_blight"
+      ],
+      "signature": {
+        "id": "marginalia",
+        "name": "Marginalia",
+        "keybind_action": "class_action",
+        "gain_per_spell_cast": 1,
+        "max_stacks_by_state": [
+          {
+            "sanity_state": "lucid",
+            "max_stacks": 1
+          },
+          {
+            "sanity_state": "unsettled",
+            "max_stacks": 3
+          },
+          {
+            "sanity_state": "fractured",
+            "max_stacks": 4
+          },
+          {
+            "sanity_state": "mad",
+            "max_stacks": 5
+          },
+          {
+            "sanity_state": "breakdown",
+            "max_stacks": 0
+          }
+        ],
+        "per_stack": [
+          {
+            "stat": "spell_damage_pct",
+            "kind": "flat",
+            "value": 5
+          },
+          {
+            "stat": "cast_speed_pct",
+            "kind": "flat",
+            "value": 2
+          }
+        ],
+        "decay_interval_s": 4.0,
+        "decay_amount": 1,
+        "annotate": {
+          "min_stacks": 3,
+          "window_s": 5.0,
+          "echo_delay_s": 0.35,
+          "echo_damage_base_pct": 40,
+          "echo_damage_per_stack_pct": 10,
+          "echo_damage_cap_pct": 100,
+          "sanity_cost_per_stack": 2,
+          "cooldown_s": 1.0
+        },
+        "modifier_stats": [
+          "marginalia_max_stacks"
+        ]
+      }
+    },
+    {
+      "id": "gunfighter",
+      "name": "Gunfighter",
+      "long_name": "Gunfighter",
+      "primary_attribute": "dex",
+      "start_node": "node_g_start",
+      "starting_attributes": {
+        "str": 14,
+        "dex": 24,
+        "int": 12
+      },
+      "attributes_per_level": {
+        "str": 1,
+        "dex": 3,
+        "int": 1
+      },
+      "base_life": 48,
+      "life_per_level": 10,
+      "base_will": 26,
+      "will_per_level": 3,
+      "base_sanity": 100,
+      "move_speed_mps": 5.2,
+      "base_mods": [
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": 10
+        },
+        {
+          "stat": "armour",
+          "kind": "flat",
+          "value": 5
+        },
+        {
+          "stat": "evasion",
+          "kind": "flat",
+          "value": 30
+        }
+      ],
+      "native_weapons": {
+        "main_hand": [
+          "revolver",
+          "ritual_dagger"
+        ],
+        "off_hand": [
+          "revolver"
+        ],
+        "two_hand": [
+          "shotgun",
+          "tommy_gun"
+        ]
+      },
+      "starting_gear": [
+        {
+          "slot": "main_hand",
+          "base": "base_service_revolver"
+        },
+        {
+          "slot": "body",
+          "base": "base_army_trench_coat"
+        },
+        {
+          "slot": "head",
+          "base": "base_battered_fedora"
+        },
+        {
+          "slot": "feet",
+          "base": "base_army_boots"
+        },
+        {
+          "slot": "belt",
+          "base": "base_cartridge_belt"
+        }
+      ],
+      "starting_tonics": [
+        {
+          "tonic": "base_tonic_restorative_small",
+          "count": 2
+        }
+      ],
+      "starting_rite": "rite_snap_shot",
+      "rite_pool": [
+        "rite_snap_shot",
+        "rite_coach_gun_blast",
+        "rite_back_alley_vault",
+        "rite_bathtub_firebomb",
+        "rite_typewriter_burst",
+        "rite_wrong_coloured_round",
+        "rite_tripwire_charge",
+        "rite_dead_mans_mark",
+        "rite_hip_flask"
+      ],
+      "signature": {
+        "id": "chambers",
+        "name": "Chambers & Inscribed Rounds",
+        "keybind_action": "class_action",
+        "reload_move_speed_pct": -30,
+        "auto_reload_when_empty": true,
+        "dodge_reload_rounds": [
+          {
+            "item_class": "revolver",
+            "rounds": 2
+          },
+          {
+            "item_class": "shotgun",
+            "rounds": 1
+          },
+          {
+            "item_class": "tommy_gun",
+            "rounds": 8
+          },
+          {
+            "item_class": "rifle",
+            "rounds": 1
+          }
+        ],
+        "inscribed_rounds_base": 1,
+        "inscribed_bonus": {
+          "more_damage_pct": 40,
+          "conversion_pct": 50
+        },
+        "inscriptions": [
+          {
+            "id": "inscription_salt",
+            "name": "Salt-Cut",
+            "element": "physical",
+            "unlock_level": 1,
+            "mods": [
+              {
+                "stat": "bleed_chance_pct",
+                "kind": "flat",
+                "value": 30
+              },
+              {
+                "stat": "damage_vs_hue_touched_pct",
+                "kind": "flat",
+                "value": 25
+              }
+            ],
+            "sanity_cost_per_shot": 0
+          },
+          {
+            "id": "inscription_phosphor",
+            "name": "Phosphor",
+            "element": "fire",
+            "unlock_level": 4,
+            "mods": [
+              {
+                "stat": "burn_chance_pct",
+                "kind": "flat",
+                "value": 40
+              }
+            ],
+            "sanity_cost_per_shot": 0
+          },
+          {
+            "id": "inscription_copper",
+            "name": "Copper-Wound",
+            "element": "lightning",
+            "unlock_level": 8,
+            "mods": [
+              {
+                "stat": "shock_chance_pct",
+                "kind": "flat",
+                "value": 35
+              }
+            ],
+            "sanity_cost_per_shot": 0
+          },
+          {
+            "id": "inscription_star_metal",
+            "name": "Star-Metal",
+            "element": "eldritch",
+            "unlock_level": 11,
+            "mods": [
+              {
+                "stat": "dread_chance_pct",
+                "kind": "flat",
+                "value": 30
+              }
+            ],
+            "sanity_cost_per_shot": 1
+          }
+        ],
+        "modifier_stats": [
+          "chamber_count_flat",
+          "inscribed_rounds_flat",
+          "reload_speed_pct",
+          "reload_on_dodge_flat"
+        ]
+      }
+    },
+    {
+      "id": "zealot",
+      "name": "Zealot",
+      "long_name": "Brawler / Zealot",
+      "primary_attribute": "str",
+      "start_node": "node_z_start",
+      "starting_attributes": {
+        "str": 24,
+        "dex": 12,
+        "int": 14
+      },
+      "attributes_per_level": {
+        "str": 3,
+        "dex": 1,
+        "int": 1
+      },
+      "base_life": 54,
+      "life_per_level": 11,
+      "base_will": 22,
+      "will_per_level": 3,
+      "base_sanity": 100,
+      "move_speed_mps": 4.9,
+      "base_mods": [
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": 25
+        },
+        {
+          "stat": "armour",
+          "kind": "flat",
+          "value": 25
+        }
+      ],
+      "native_weapons": {
+        "main_hand": [
+          "brass_knuckles",
+          "cudgel"
+        ],
+        "off_hand": [
+          "brass_knuckles",
+          "hatch_shield",
+          "reliquary"
+        ],
+        "two_hand": [
+          "maul"
+        ]
+      },
+      "starting_gear": [
+        {
+          "slot": "main_hand",
+          "base": "base_brass_knuckles"
+        },
+        {
+          "slot": "body",
+          "base": "base_dockers_pea_coat"
+        },
+        {
+          "slot": "hands",
+          "base": "base_taped_wraps"
+        },
+        {
+          "slot": "feet",
+          "base": "base_hobnail_boots"
+        },
+        {
+          "slot": "charm",
+          "base": "base_st_brendan_medal"
+        }
+      ],
+      "starting_tonics": [
+        {
+          "tonic": "base_tonic_restorative_small",
+          "count": 2
+        }
+      ],
+      "starting_rite": "rite_knuckle_sermon",
+      "rite_pool": [
+        "rite_knuckle_sermon",
+        "rite_relic_hurl",
+        "rite_breakwater_slam",
+        "rite_leap_of_faith",
+        "rite_iron_vow",
+        "rite_call_the_undertow",
+        "rite_tolling_bell",
+        "rite_driftwood_saint",
+        "rite_anchor_sweep"
+      ],
+      "signature": {
+        "id": "fervour",
+        "name": "Fervour",
+        "keybind_action": "class_action",
+        "max": 100,
+        "gain": {
+          "per_melee_hit": 4,
+          "per_melee_hit_cap_per_attack": 12,
+          "per_kill": 8,
+          "per_2pct_max_life_taken": 1
+        },
+        "decay": {
+          "delay_s": 4.0,
+          "per_s": 8
+        },
+        "sanity_shield": {
+          "fervour_per_sanity_absorbed": 4,
+          "min_fervour_to_absorb": 4,
+          "absorbs": "all sanity loss except Breakdown resets and scripted story drains"
+        },
+        "testify": {
+          "min_fervour": 60,
+          "consumes": "all",
+          "radius_m": 4.0,
+          "damage_pct_of_main_hand": 150,
+          "extra_damage_pct_per_fervour_over_60": 1,
+          "stun_s": 0.8,
+          "heavy_enemy_poise_damage": 40,
+          "sanity_restored_per_10_fervour": 1,
+          "cooldown_s": 6.0,
+          "cast_time_s": 0.6
+        },
+        "per_10_fervour": [
+          {
+            "stat": "melee_damage_pct",
+            "kind": "flat",
+            "value": 2
+          }
+        ],
+        "modifier_stats": [
+          "fervour_gain_pct",
+          "fervour_sanity_absorb_pct"
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+{
+  "id": "npc_ada_thessaly",
+  "lines": [
+    {
+      "id": "line_ada_001",
+      "speaker": "npc_ada_thessaly",
+      "text": "You're the one going out to the farm. Mrs. Rook said. I'm Ada. It's my farm. Was.",
+      "emotion": "neutral",
+      "direction": "Sitting on the stairs, drawing stars in a composition book. Matter-of-fact.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_002",
+      "speaker": "npc_ada_thessaly",
+      "text": "These are the stars now. I write them down every night. They move a little. Towards the sea.",
+      "emotion": "neutral",
+      "direction": "Holding up the drawing.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_003",
+      "speaker": "npc_ada_thessaly",
+      "text": "My mother's music box is in the nursery. When it played, the humming in the walls stopped. Pa wouldn't let me take it.",
+      "emotion": "sad",
+      "direction": "Quiet, not tearful.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_004",
+      "speaker": "npc_ada_thessaly",
+      "text": "Will you bring it? And if Pa's still in there — if he's still him somewhere — please don't hurt him more than you have to.",
+      "emotion": "neutral",
+      "direction": "Very steady. A child asking for something adult.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "not_started"
+      },
+      "choices": [
+        {
+          "text": "I'll bring it, Ada.",
+          "next": "line_ada_005"
+        },
+        {
+          "text": "I can't promise about your father.",
+          "next": "line_ada_006"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_005",
+      "speaker": "npc_ada_thessaly",
+      "text": "Thank you. The nursery's at the top of the stairs. Mind the third step. It was always loose.",
+      "emotion": "neutral",
+      "direction": "Nodding once. Back to her drawing.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_006",
+      "speaker": "npc_ada_thessaly",
+      "text": "That's all right. Grown-ups usually lie. Bring the box anyway.",
+      "emotion": "neutral",
+      "direction": "A long look. Respect.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_007",
+      "speaker": "npc_ada_thessaly",
+      "text": "Top of the stairs. Third step's loose. It's blue, with a ship on the lid.",
+      "emotion": "neutral",
+      "direction": "Progress.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_008",
+      "speaker": "npc_ada_thessaly",
+      "text": "Listen.",
+      "emotion": "tender",
+      "direction": "Taking the box with both hands. Winding it. A tune plays.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_009",
+      "speaker": "npc_ada_thessaly",
+      "text": "It's gone. The humming. It always goes.",
+      "emotion": "neutral",
+      "direction": "Very quietly. The humming has stopped in the hotel.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_010",
+      "speaker": "npc_ada_thessaly",
+      "text": "You haven't found Pa yet. That's all right. Maybe don't, for a while.",
+      "emotion": "neutral",
+      "direction": "If her father still lives. Brave.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "ready",
+        "flag_not": "flag_orchard_father_dead"
+      },
+      "choices": [],
+      "next": "line_ada_014",
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_011",
+      "speaker": "npc_ada_thessaly",
+      "text": "Did you see Pa? Did he say anything?",
+      "emotion": "neutral",
+      "direction": "Looking up. The hard question.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "ready",
+        "flag": "flag_orchard_father_dead"
+      },
+      "choices": [
+        {
+          "text": "He said he loved you. He said he was sorry.",
+          "next": "line_ada_012"
+        },
+        {
+          "text": "He wasn't himself anymore, Ada. I'm sorry.",
+          "next": "line_ada_013"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ada_012",
+      "speaker": "npc_ada_thessaly",
+      "text": "That sounds like him. Mostly. Thank you for saying it.",
+      "emotion": "sad",
+      "direction": "Accepting it, maybe knowing. Small.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "ready"
+      },
+      "choices": [],
+      "next": "line_ada_014",
+      "end": false,
+      "sets_flags": [
+        "flag_ada_told_kindly"
+      ]
+    },
+    {
+      "id": "line_ada_013",
+      "speaker": "npc_ada_thessaly",
+      "text": "I know. I could tell in his letters. Thank you for not making something up.",
+      "emotion": "sad",
+      "direction": "Long pause. Then steady.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": [
+        "flag_ada_told_truth"
+      ]
+    },
+    {
+      "id": "line_ada_014",
+      "speaker": "npc_ada_thessaly",
+      "text": "This is a horseshoe nail. Pa said it was lucky. It wasn't, for him. Maybe it's only lucky for people who leave.",
+      "emotion": "neutral",
+      "direction": "Pressing something into the player's hand.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": [
+        "flag_music_box_returned"
+      ]
+    },
+    {
+      "id": "line_ada_015",
+      "speaker": "npc_ada_thessaly",
+      "text": "I wind it every hour. Mrs. Rook says that's my job now.",
+      "emotion": "neutral",
+      "direction": "Greeting. Music box playing softly beside her.",
+      "conditions": {
+        "quest": "quest_s03_a_song_for_ada",
+        "state": "complete"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

@@ -1,0 +1,244 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "item_bases.schema.json",
+  "title": "Item base types",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "item_classes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "item_class",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique item_class id."
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "weapon",
+              "off_hand",
+              "armour",
+              "accessory"
+            ]
+          },
+          "name_group": {
+            "type": "string",
+            "enum": [
+              "weapon",
+              "firearm",
+              "tome",
+              "armour",
+              "off_hand",
+              "jewellery",
+              "charm"
+            ],
+            "description": "Rare-name second-word list (name_lists.json)."
+          }
+        },
+        "required": [
+          "id",
+          "category",
+          "name_group"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "bases": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "base",
+            "pattern": "^base_[a-z0-9_]+$",
+            "description": "Unique base id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "item_class": {
+            "type": "string",
+            "x-ref": "item_class"
+          },
+          "category": {
+            "type": "string",
+            "enum": [
+              "weapon",
+              "off_hand",
+              "armour",
+              "accessory"
+            ]
+          },
+          "equip_slots": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "main_hand",
+                "off_hand",
+                "head",
+                "body",
+                "hands",
+                "feet",
+                "belt",
+                "amulet",
+                "ring_l",
+                "ring_r",
+                "charm"
+              ]
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "hands": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "pattern": "^[a-z0-9_]+$"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "grid": {
+            "$ref": "common.schema.json#/definitions/grid"
+          },
+          "drop_level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "level_req": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "attr_req": {
+            "type": "object",
+            "properties": {
+              "str": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "dex": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "int": {
+                "type": "integer",
+                "minimum": 0
+              }
+            },
+            "required": [],
+            "additionalProperties": false
+          },
+          "base_stats": {
+            "type": "object",
+            "properties": {
+              "armour": {
+                "type": "number",
+                "minimum": 0
+              },
+              "attacks_per_second": {
+                "type": "number",
+                "minimum": 0
+              },
+              "chambers": {
+                "type": "number",
+                "minimum": 0
+              },
+              "crit_chance_pct": {
+                "type": "number",
+                "minimum": 0
+              },
+              "evasion": {
+                "type": "number",
+                "minimum": 0
+              },
+              "physical_max": {
+                "type": "number",
+                "minimum": 0
+              },
+              "physical_min": {
+                "type": "number",
+                "minimum": 0
+              },
+              "range_m": {
+                "type": "number",
+                "minimum": 0
+              },
+              "reload_time_s": {
+                "type": "number",
+                "minimum": 0
+              },
+              "spell_weapon": {
+                "type": "boolean"
+              },
+              "ward": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [],
+            "additionalProperties": false,
+            "description": "Base properties; weapons: physical_min/max, attacks_per_second, crit_chance_pct, range_m; firearms add chambers and reload_time_s; armour: armour/evasion/ward."
+          },
+          "implicits": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/rolled_mod"
+            }
+          },
+          "drop_weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "vendor_base_value": {
+            "type": "number",
+            "minimum": 0
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "item_class",
+          "category",
+          "equip_slots",
+          "hands",
+          "tags",
+          "grid",
+          "drop_level",
+          "level_req",
+          "attr_req",
+          "base_stats",
+          "implicits",
+          "drop_weight",
+          "vendor_base_value"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "item_classes",
+    "bases"
+  ],
+  "additionalProperties": false
+}

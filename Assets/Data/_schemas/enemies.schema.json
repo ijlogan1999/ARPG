@@ -1,0 +1,702 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "enemies.schema.json",
+  "title": "Enemies, elites and bosses",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "conventions": {
+      "type": "object",
+      "properties": {
+        "level_curve_note": {
+          "type": "string"
+        },
+        "player_reference_speed_mps": {
+          "type": "number"
+        },
+        "poise_note": {
+          "type": "string"
+        },
+        "telegraph_colours": {
+          "type": "object",
+          "properties": {
+            "physical": {
+              "type": "string"
+            },
+            "fire": {
+              "type": "string"
+            },
+            "cold": {
+              "type": "string"
+            },
+            "lightning": {
+              "type": "string"
+            },
+            "eldritch": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "physical",
+            "fire",
+            "cold",
+            "lightning",
+            "eldritch"
+          ],
+          "additionalProperties": false
+        },
+        "telegraph_rules": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "wind_up_scaling": {
+          "type": "string"
+        },
+        "resist_cap_note": {
+          "type": "string"
+        },
+        "sanity_on_sight_note": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "level_curve_note",
+        "player_reference_speed_mps",
+        "poise_note",
+        "telegraph_colours",
+        "telegraph_rules",
+        "wind_up_scaling",
+        "resist_cap_note",
+        "sanity_on_sight_note"
+      ],
+      "additionalProperties": false
+    },
+    "hallucinations": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "model_rule": {
+          "type": "string"
+        },
+        "tells": {
+          "type": "string"
+        },
+        "scripted": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "proposal_real_in_disguise": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "model_rule",
+        "tells",
+        "scripted",
+        "proposal_real_in_disguise"
+      ],
+      "additionalProperties": false
+    },
+    "unseen_rules": {
+      "type": "object",
+      "properties": {
+        "source": {
+          "type": "string"
+        },
+        "this_file": {
+          "type": "string"
+        },
+        "additions_proposed": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "source",
+        "this_file",
+        "additions_proposed"
+      ],
+      "additionalProperties": false
+    },
+    "enemies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "enemy",
+            "pattern": "^enemy_[a-z0-9_]+$",
+            "description": "Unique enemy id."
+          },
+          "name": {
+            "type": "string"
+          },
+          "tier": {
+            "type": "string",
+            "enum": [
+              "regular",
+              "unique_named",
+              "unseen",
+              "elite",
+              "mini_boss",
+              "boss"
+            ]
+          },
+          "fixed_rarity": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "unique",
+              "boss",
+              null
+            ]
+          },
+          "faction": {
+            "type": [
+              "null",
+              "string"
+            ]
+          },
+          "role": {
+            "type": "string"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "zone"
+            },
+            "minItems": 1
+          },
+          "monster_level": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 100,
+            "description": "Fixed level for elites/boss; null = from zone pack."
+          },
+          "life_mult": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "damage_mult": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "xp_mult": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "poise_mult": {
+            "type": "number",
+            "minimum": 0
+          },
+          "horror_rating": {
+            "type": "number",
+            "minimum": 0,
+            "description": "One-time sanity loss on first sight (Mechanics horror_sight base)."
+          },
+          "size_m": {
+            "type": "number"
+          },
+          "aggro_radius_m": {
+            "type": [
+              "number",
+              "string"
+            ]
+          },
+          "leash_m": {
+            "type": "number"
+          },
+          "move_speed_mps": {
+            "type": "object",
+            "properties": {
+              "walk": {
+                "type": "number",
+                "minimum": 0
+              },
+              "chase": {
+                "type": "number",
+                "minimum": 0
+              },
+              "charge": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "walk",
+              "chase"
+            ],
+            "additionalProperties": false
+          },
+          "resistances": {
+            "$ref": "common.schema.json#/definitions/resistances"
+          },
+          "attacks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "attack",
+                  "pattern": "^atk_[a-z0-9_]+$",
+                  "description": "Unique attack id."
+                },
+                "name": {
+                  "type": "string"
+                },
+                "range_m": {
+                  "type": "number"
+                },
+                "windup_s": {
+                  "type": [
+                    "array",
+                    "number"
+                  ],
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "recovery_s": {
+                  "type": "number"
+                },
+                "cooldown_s": {
+                  "type": "number"
+                },
+                "telegraph": {
+                  "type": "string"
+                },
+                "colour": {
+                  "type": "string",
+                  "enum": [
+                    "physical",
+                    "fire",
+                    "cold",
+                    "lightning",
+                    "eldritch"
+                  ],
+                  "description": "Telegraph colour = damage type palette."
+                },
+                "damage_type": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "physical",
+                    "fire",
+                    "cold",
+                    "lightning",
+                    "eldritch",
+                    null
+                  ]
+                },
+                "damage_mult": {
+                  "type": [
+                    "array",
+                    "number"
+                  ],
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "ailment": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "enum": [
+                    "bleed",
+                    "burn",
+                    "chill",
+                    "freeze",
+                    "shock",
+                    "dread",
+                    null
+                  ]
+                },
+                "ailment_chance_pct": {
+                  "type": "number"
+                },
+                "counterplay": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                },
+                "hits": {
+                  "type": "number"
+                },
+                "channel_s": {
+                  "type": "number"
+                },
+                "phase": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name",
+                "range_m",
+                "windup_s",
+                "telegraph",
+                "colour",
+                "damage_type",
+                "damage_mult",
+                "ailment",
+                "counterplay"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "behaviour": {
+            "type": "object",
+            "properties": {
+              "states": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "notes": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "states",
+              "notes"
+            ],
+            "additionalProperties": false
+          },
+          "pack": {
+            "type": "object",
+            "properties": {
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "typical": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "min",
+              "max",
+              "typical"
+            ],
+            "additionalProperties": false
+          },
+          "visual": {
+            "type": "object",
+            "properties": {
+              "silhouette": {
+                "type": "string"
+              },
+              "wrong": {
+                "type": "string"
+              },
+              "description": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "silhouette",
+              "wrong"
+            ],
+            "additionalProperties": false
+          },
+          "animations": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "sfx": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "preferred_range_m": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "spawner": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "name": {
+                "type": "string"
+              },
+              "life_mult": {
+                "type": "number"
+              },
+              "total_rats": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "stream": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "life_mult",
+              "total_rats",
+              "stream"
+            ],
+            "additionalProperties": false
+          },
+          "size_note": {
+            "type": "string"
+          },
+          "ambush_trigger_m": {
+            "type": "number"
+          },
+          "flies": {
+            "type": "boolean"
+          },
+          "stagger_immune": {
+            "type": "boolean"
+          },
+          "based_on": {
+            "type": "string",
+            "x-ref": "enemy"
+          },
+          "loot_table": {
+            "type": "string",
+            "x-ref": "loot_table"
+          },
+          "attacks_note": {
+            "type": "string"
+          },
+          "drop_notes": {
+            "type": "string"
+          },
+          "unseen_min_threshold": {
+            "type": "string",
+            "enum": [
+              "fractured",
+              "mad"
+            ]
+          },
+          "spawn_note": {
+            "type": "string"
+          },
+          "phases_through_walls": {
+            "type": "boolean"
+          },
+          "phases": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "hp_range_pct": {
+                  "type": "array",
+                  "items": {
+                    "type": "number"
+                  }
+                },
+                "name": {
+                  "type": "string"
+                },
+                "change": {
+                  "type": "string"
+                },
+                "water": {
+                  "type": "string"
+                },
+                "form": {
+                  "type": "string"
+                },
+                "sanity_pressure": {
+                  "type": "string"
+                },
+                "adds": {
+                  "type": "string"
+                },
+                "at_hp_pct": {
+                  "type": "number"
+                },
+                "duration_s": {
+                  "type": "number"
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "id",
+                "name"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "optional": {
+            "type": "boolean"
+          },
+          "arena": {
+            "type": [
+              "object",
+              "string"
+            ],
+            "properties": {
+              "shape": {
+                "type": "string"
+              },
+              "water_levels": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string"
+                    },
+                    "depth_m": {
+                      "type": "number"
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "effect": {
+                      "type": "string"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "depth_m",
+                    "name",
+                    "effect"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "braziers": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "shape",
+              "water_levels",
+              "braziers"
+            ],
+            "additionalProperties": false
+          },
+          "target_fight_time_s": {
+            "type": "array",
+            "items": {
+              "type": "number"
+            }
+          },
+          "arena_hazard": {
+            "type": "string"
+          },
+          "adds": {
+            "type": "string"
+          },
+          "sanity_pressure": {
+            "type": "string"
+          },
+          "name_note": {
+            "type": "string"
+          },
+          "total_life_vs_normal": {
+            "type": "number"
+          },
+          "loot_notes": {
+            "type": "string"
+          },
+          "enrage": {
+            "type": "object",
+            "properties": {
+              "soft": {
+                "type": "string"
+              },
+              "hard": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "soft",
+              "hard"
+            ],
+            "additionalProperties": false
+          },
+          "death": {
+            "type": "string"
+          },
+          "music_hooks": {
+            "type": "string"
+          },
+          "expected_player_level": {
+            "type": "number"
+          },
+          "life_split_note": {
+            "type": "string"
+          },
+          "poise_note": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "tier",
+          "fixed_rarity",
+          "faction",
+          "role",
+          "zones",
+          "monster_level",
+          "life_mult",
+          "damage_mult",
+          "xp_mult",
+          "poise_mult",
+          "horror_rating",
+          "move_speed_mps",
+          "resistances",
+          "attacks",
+          "visual",
+          "animations",
+          "sfx"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "conventions",
+    "hallucinations",
+    "unseen_rules",
+    "enemies"
+  ],
+  "additionalProperties": false
+}

@@ -1,0 +1,544 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "classes.schema.json",
+  "title": "Player classes",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "equip_rule": {
+      "type": "string"
+    },
+    "classes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "class",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique class id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "long_name": {
+            "type": "string"
+          },
+          "primary_attribute": {
+            "type": "string",
+            "enum": [
+              "str",
+              "dex",
+              "int"
+            ]
+          },
+          "start_node": {
+            "type": "string",
+            "x-ref": "node",
+            "description": "Class start node in constellation.json."
+          },
+          "starting_attributes": {
+            "$ref": "common.schema.json#/definitions/attributes"
+          },
+          "attributes_per_level": {
+            "$ref": "common.schema.json#/definitions/attributes"
+          },
+          "base_life": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Life before attributes at level 1."
+          },
+          "life_per_level": {
+            "type": "number",
+            "minimum": 0
+          },
+          "base_will": {
+            "type": "number",
+            "minimum": 0
+          },
+          "will_per_level": {
+            "type": "number",
+            "minimum": 0
+          },
+          "base_sanity": {
+            "type": "number",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "move_speed_mps": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Base run speed in m/s."
+          },
+          "base_mods": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/mod"
+            },
+            "description": "Class base modifiers (sanity resistance, armour, evasion)."
+          },
+          "native_weapons": {
+            "type": "object",
+            "properties": {
+              "main_hand": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "x-ref": "item_class"
+                }
+              },
+              "off_hand": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "x-ref": "item_class"
+                }
+              },
+              "two_hand": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "x-ref": "item_class"
+                }
+              }
+            },
+            "required": [
+              "main_hand",
+              "off_hand",
+              "two_hand"
+            ],
+            "additionalProperties": false
+          },
+          "starting_gear": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "slot": {
+                  "type": "string",
+                  "enum": [
+                    "main_hand",
+                    "off_hand",
+                    "head",
+                    "body",
+                    "hands",
+                    "feet",
+                    "belt",
+                    "amulet",
+                    "ring_l",
+                    "ring_r",
+                    "charm"
+                  ]
+                },
+                "base": {
+                  "type": "string",
+                  "x-ref": "base",
+                  "description": "item_bases.json id."
+                }
+              },
+              "required": [
+                "slot",
+                "base"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "starting_tonics": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tonic": {
+                  "type": "string",
+                  "x-ref": "tonic",
+                  "description": "tonics.json base id."
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                }
+              },
+              "required": [
+                "tonic",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "starting_rite": {
+            "type": "string",
+            "x-ref": "rite"
+          },
+          "rite_pool": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "rite"
+            },
+            "minItems": 1
+          },
+          "signature": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "enum": [
+                  "marginalia",
+                  "chambers",
+                  "fervour"
+                ],
+                "description": "Signature discriminator."
+              },
+              "name": {
+                "type": "string"
+              },
+              "keybind_action": {
+                "type": "string",
+                "x-ref": "action"
+              },
+              "gain_per_spell_cast": {
+                "type": "number"
+              },
+              "max_stacks_by_state": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sanity_state": {
+                      "type": "string",
+                      "enum": [
+                        "lucid",
+                        "unsettled",
+                        "fractured",
+                        "mad",
+                        "breakdown"
+                      ]
+                    },
+                    "max_stacks": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "sanity_state",
+                    "max_stacks"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "per_stack": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/mod"
+                }
+              },
+              "decay_interval_s": {
+                "type": "number"
+              },
+              "decay_amount": {
+                "type": "number"
+              },
+              "annotate": {
+                "type": "object",
+                "properties": {
+                  "min_stacks": {
+                    "type": "number"
+                  },
+                  "window_s": {
+                    "type": "number"
+                  },
+                  "echo_delay_s": {
+                    "type": "number"
+                  },
+                  "echo_damage_base_pct": {
+                    "type": "number"
+                  },
+                  "echo_damage_per_stack_pct": {
+                    "type": "number"
+                  },
+                  "echo_damage_cap_pct": {
+                    "type": "number"
+                  },
+                  "sanity_cost_per_stack": {
+                    "type": "number"
+                  },
+                  "cooldown_s": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "min_stacks",
+                  "window_s",
+                  "echo_delay_s",
+                  "echo_damage_base_pct",
+                  "echo_damage_per_stack_pct",
+                  "echo_damage_cap_pct",
+                  "sanity_cost_per_stack",
+                  "cooldown_s"
+                ],
+                "additionalProperties": false
+              },
+              "modifier_stats": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "x-ref": "stat"
+                }
+              },
+              "reload_move_speed_pct": {
+                "type": "number"
+              },
+              "auto_reload_when_empty": {
+                "type": "boolean"
+              },
+              "dodge_reload_rounds": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "item_class": {
+                      "type": "string",
+                      "x-ref": "item_class"
+                    },
+                    "rounds": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "item_class",
+                    "rounds"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "inscribed_rounds_base": {
+                "type": "number"
+              },
+              "inscribed_bonus": {
+                "type": "object",
+                "properties": {
+                  "more_damage_pct": {
+                    "type": "number"
+                  },
+                  "conversion_pct": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "more_damage_pct",
+                  "conversion_pct"
+                ],
+                "additionalProperties": false
+              },
+              "inscriptions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "x-id": "inscription",
+                      "pattern": "^inscription_[a-z0-9_]+$",
+                      "description": "Unique inscription id."
+                    },
+                    "name": {
+                      "type": "string"
+                    },
+                    "element": {
+                      "type": "string",
+                      "enum": [
+                        "physical",
+                        "fire",
+                        "cold",
+                        "lightning",
+                        "eldritch"
+                      ]
+                    },
+                    "unlock_level": {
+                      "type": "number"
+                    },
+                    "mods": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/definitions/mod"
+                      }
+                    },
+                    "sanity_cost_per_shot": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "name",
+                    "element",
+                    "unlock_level",
+                    "mods",
+                    "sanity_cost_per_shot"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "max": {
+                "type": "number"
+              },
+              "gain": {
+                "type": "object",
+                "properties": {
+                  "per_melee_hit": {
+                    "type": "number"
+                  },
+                  "per_melee_hit_cap_per_attack": {
+                    "type": "number"
+                  },
+                  "per_kill": {
+                    "type": "number"
+                  },
+                  "per_2pct_max_life_taken": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "per_melee_hit",
+                  "per_melee_hit_cap_per_attack",
+                  "per_kill",
+                  "per_2pct_max_life_taken"
+                ],
+                "additionalProperties": false
+              },
+              "decay": {
+                "type": "object",
+                "properties": {
+                  "delay_s": {
+                    "type": "number"
+                  },
+                  "per_s": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "delay_s",
+                  "per_s"
+                ],
+                "additionalProperties": false
+              },
+              "sanity_shield": {
+                "type": "object",
+                "properties": {
+                  "fervour_per_sanity_absorbed": {
+                    "type": "number"
+                  },
+                  "min_fervour_to_absorb": {
+                    "type": "number"
+                  },
+                  "absorbs": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "fervour_per_sanity_absorbed",
+                  "min_fervour_to_absorb",
+                  "absorbs"
+                ],
+                "additionalProperties": false
+              },
+              "testify": {
+                "type": "object",
+                "properties": {
+                  "min_fervour": {
+                    "type": "number"
+                  },
+                  "consumes": {
+                    "type": "string"
+                  },
+                  "radius_m": {
+                    "type": "number"
+                  },
+                  "damage_pct_of_main_hand": {
+                    "type": "number"
+                  },
+                  "extra_damage_pct_per_fervour_over_60": {
+                    "type": "number"
+                  },
+                  "stun_s": {
+                    "type": "number"
+                  },
+                  "heavy_enemy_poise_damage": {
+                    "type": "number"
+                  },
+                  "sanity_restored_per_10_fervour": {
+                    "type": "number"
+                  },
+                  "cooldown_s": {
+                    "type": "number"
+                  },
+                  "cast_time_s": {
+                    "type": "number"
+                  }
+                },
+                "required": [
+                  "min_fervour",
+                  "consumes",
+                  "radius_m",
+                  "damage_pct_of_main_hand",
+                  "extra_damage_pct_per_fervour_over_60",
+                  "stun_s",
+                  "heavy_enemy_poise_damage",
+                  "sanity_restored_per_10_fervour",
+                  "cooldown_s",
+                  "cast_time_s"
+                ],
+                "additionalProperties": false
+              },
+              "per_10_fervour": {
+                "type": "array",
+                "items": {
+                  "$ref": "common.schema.json#/definitions/mod"
+                }
+              }
+            },
+            "required": [
+              "id",
+              "name",
+              "keybind_action",
+              "modifier_stats"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "long_name",
+          "primary_attribute",
+          "start_node",
+          "starting_attributes",
+          "attributes_per_level",
+          "base_life",
+          "life_per_level",
+          "base_will",
+          "will_per_level",
+          "base_sanity",
+          "move_speed_mps",
+          "base_mods",
+          "native_weapons",
+          "starting_gear",
+          "starting_tonics",
+          "starting_rite",
+          "rite_pool",
+          "signature"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "equip_rule",
+    "classes"
+  ],
+  "additionalProperties": false
+}

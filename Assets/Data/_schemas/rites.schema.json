@@ -1,0 +1,1313 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "rites.schema.json",
+  "title": "Rites (active skills)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "formulas": {
+      "type": "object",
+      "properties": {
+        "rite_level": {
+          "type": "string"
+        },
+        "spell_or_base_damage": {
+          "type": "string"
+        },
+        "attack_damage": {
+          "type": "string"
+        },
+        "kind_base": {
+          "type": "string"
+        },
+        "will_cost": {
+          "type": "string"
+        },
+        "sanity_cost": {
+          "type": "string"
+        },
+        "area": {
+          "type": "string"
+        },
+        "more_vs_increased": {
+          "type": "string"
+        },
+        "use_time": {
+          "type": "string"
+        },
+        "insight_active": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "rite_level",
+        "spell_or_base_damage",
+        "attack_damage",
+        "kind_base",
+        "will_cost",
+        "sanity_cost",
+        "area",
+        "more_vs_increased",
+        "use_time",
+        "insight_active"
+      ],
+      "additionalProperties": false
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "rite_level": {
+          "type": "string"
+        },
+        "unlock": {
+          "type": "string"
+        },
+        "class_lock": {
+          "type": "string"
+        },
+        "glyph_rules": {
+          "type": "string"
+        },
+        "respec": {
+          "type": "string"
+        },
+        "rite_level_cap": {
+          "type": "number"
+        },
+        "rite_slots": {
+          "type": "number"
+        },
+        "glyph_sockets_per_rite": {
+          "type": "number"
+        },
+        "slot_keybind_actions": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-ref": "action"
+          }
+        }
+      },
+      "required": [
+        "rite_level",
+        "unlock",
+        "class_lock",
+        "glyph_rules",
+        "respec",
+        "rite_level_cap",
+        "rite_slots",
+        "glyph_sockets_per_rite",
+        "slot_keybind_actions"
+      ],
+      "additionalProperties": false
+    },
+    "acquisition": {
+      "type": "object",
+      "properties": {
+        "start": {
+          "type": "string"
+        },
+        "guaranteed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "what": {
+                "type": "string"
+              },
+              "where": {
+                "type": "string"
+              },
+              "why": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "what",
+              "where",
+              "why"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rite_drop_chance_pct": {
+          "type": "object",
+          "properties": {
+            "normal": {
+              "type": "number"
+            },
+            "magic": {
+              "type": "number"
+            },
+            "rare": {
+              "type": "number"
+            },
+            "unique_monster": {
+              "type": "number"
+            },
+            "act_boss": {
+              "type": "number"
+            },
+            "chest": {
+              "type": "number"
+            },
+            "unseen_enemy_bonus_mult": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "normal",
+            "magic",
+            "rare",
+            "unique_monster",
+            "act_boss",
+            "chest",
+            "unseen_enemy_bonus_mult"
+          ],
+          "additionalProperties": false
+        },
+        "glyph_drop_chance_pct": {
+          "type": "object",
+          "properties": {
+            "normal": {
+              "type": "number"
+            },
+            "magic": {
+              "type": "number"
+            },
+            "rare": {
+              "type": "number"
+            },
+            "unique_monster": {
+              "type": "number"
+            },
+            "act_boss": {
+              "type": "number"
+            },
+            "chest": {
+              "type": "number"
+            },
+            "unseen_enemy_bonus_mult": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "normal",
+            "magic",
+            "rare",
+            "unique_monster",
+            "act_boss",
+            "chest",
+            "unseen_enemy_bonus_mult"
+          ],
+          "additionalProperties": false
+        },
+        "smart_loot": {
+          "type": "string"
+        },
+        "glyph_roll": {
+          "type": "string"
+        },
+        "vendor": {
+          "type": "string"
+        },
+        "item_shape": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "start",
+        "guaranteed",
+        "rite_drop_chance_pct",
+        "glyph_drop_chance_pct",
+        "smart_loot",
+        "glyph_roll",
+        "vendor",
+        "item_shape"
+      ],
+      "additionalProperties": false
+    },
+    "tags": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "rite_tag",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique rite_tag id."
+          }
+        },
+        "required": [
+          "id"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "statuses": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "status",
+            "pattern": "^status_[a-z0-9_]+$",
+            "description": "Unique status id."
+          },
+          "source_rite": {
+            "type": "string",
+            "x-ref": "rite"
+          }
+        },
+        "required": [
+          "id",
+          "source_rite"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "insight_ops": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "insight_op",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique insight_op id."
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "description"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "weapon_props": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "rites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "rite",
+            "pattern": "^rite_[a-z0-9_]+$",
+            "description": "Unique rite id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "class_id": {
+            "type": "string",
+            "x-ref": "class"
+          },
+          "unlock_level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "default_slot": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1,
+            "maximum": 6,
+            "description": "Default Rite slot 1-6 (null = not slotted by default)."
+          },
+          "tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "rite_tag"
+            },
+            "minItems": 1,
+            "uniqueItems": true
+          },
+          "damage_types": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "enum": [
+                "physical",
+                "fire",
+                "cold",
+                "lightning",
+                "eldritch"
+              ]
+            }
+          },
+          "description": {
+            "type": "string"
+          },
+          "use": {
+            "type": "object",
+            "properties": {
+              "type": {
+                "type": "string",
+                "enum": [
+                  "attack",
+                  "spell",
+                  "self"
+                ]
+              },
+              "use_time_s": {
+                "type": "number"
+              },
+              "cooldown_s": {
+                "type": "number"
+              },
+              "cost_will": {
+                "type": "number"
+              },
+              "cost_sanity": {
+                "type": "number"
+              },
+              "cost_will_per_s": {
+                "type": "number"
+              },
+              "tick_s": {
+                "type": "number"
+              },
+              "channel_move_speed_pct": {
+                "type": "number"
+              },
+              "rounds_per_use": {
+                "type": "number"
+              },
+              "requires_weapon": {
+                "type": "string"
+              },
+              "weapon_prop": {
+                "type": "string",
+                "enum": [
+                  "revolver",
+                  "shotgun",
+                  "tommy_gun",
+                  "bottle",
+                  "dynamite",
+                  "flask",
+                  "reliquary",
+                  "handbell",
+                  "spectral_anchor"
+                ]
+              },
+              "rounds_per_tick": {
+                "type": "number"
+              },
+              "combo": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "step": {
+                      "type": "number"
+                    },
+                    "use_time_s": {
+                      "type": "number"
+                    },
+                    "weapon_damage_pct_mult": {
+                      "type": "number"
+                    },
+                    "anim": {
+                      "type": "string"
+                    },
+                    "stagger_more_pct": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "step",
+                    "use_time_s",
+                    "weapon_damage_pct_mult",
+                    "anim"
+                  ],
+                  "additionalProperties": false
+                }
+              },
+              "combo_reset_s": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "type",
+              "use_time_s",
+              "cooldown_s",
+              "cost_will",
+              "cost_sanity"
+            ],
+            "additionalProperties": false
+          },
+          "targeting": {
+            "type": "object",
+            "properties": {
+              "mode": {
+                "type": "string",
+                "enum": [
+                  "direction",
+                  "ground",
+                  "self",
+                  "target_enemy"
+                ]
+              },
+              "range_m": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "mode",
+              "range_m"
+            ],
+            "additionalProperties": false
+          },
+          "behaviours": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "type": {
+                  "type": "string",
+                  "enum": [
+                    "projectile",
+                    "area",
+                    "ground_effect",
+                    "melee_arc",
+                    "channel",
+                    "dash",
+                    "summon",
+                    "trap",
+                    "totem",
+                    "buff",
+                    "aura",
+                    "curse"
+                  ],
+                  "description": "Behaviour discriminator."
+                },
+                "payload": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "description": "Payload id in this Rite (null for none)."
+                },
+                "count": {
+                  "type": "number"
+                },
+                "speed_mps": {
+                  "type": "number"
+                },
+                "spread_deg": {
+                  "type": "number"
+                },
+                "pierce": {
+                  "type": "number"
+                },
+                "chain": {
+                  "type": "number"
+                },
+                "hit_radius_m": {
+                  "type": "number"
+                },
+                "max_range_m": {
+                  "type": "number"
+                },
+                "shape": {
+                  "type": "string"
+                },
+                "radius_m": {
+                  "type": "number"
+                },
+                "delay_s": {
+                  "type": "number"
+                },
+                "anchor": {
+                  "type": "string"
+                },
+                "status": {
+                  "type": "string",
+                  "x-ref": "status"
+                },
+                "duration_s": {
+                  "type": "number"
+                },
+                "duration_per_level_s": {
+                  "type": "number"
+                },
+                "mode": {
+                  "type": "string"
+                },
+                "max_distance_m": {
+                  "type": "number"
+                },
+                "requires_navmesh": {
+                  "type": "boolean"
+                },
+                "phases_through_enemies": {
+                  "type": "boolean"
+                },
+                "minion": {
+                  "type": "string"
+                },
+                "count_add_at_level": {
+                  "type": "object",
+                  "properties": {
+                    "10": {
+                      "type": "number"
+                    },
+                    "16": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "10",
+                    "16"
+                  ],
+                  "additionalProperties": false
+                },
+                "spawn_radius_m": {
+                  "type": "number"
+                },
+                "resummon_rule": {
+                  "type": "string"
+                },
+                "subtype": {
+                  "type": "string"
+                },
+                "strikes": {
+                  "type": "number"
+                },
+                "strike_radius_m": {
+                  "type": "number"
+                },
+                "strike_warning_s": {
+                  "type": "number"
+                },
+                "strike_targeting": {
+                  "type": "string"
+                },
+                "target": {
+                  "type": "string"
+                },
+                "trigger": {
+                  "type": "string"
+                },
+                "tick_s": {
+                  "type": "number"
+                },
+                "child": {
+                  "type": "string"
+                },
+                "length_m": {
+                  "type": "number"
+                },
+                "angle_deg": {
+                  "type": "number"
+                },
+                "max_instances": {
+                  "type": "number"
+                },
+                "stacking": {
+                  "type": "string"
+                },
+                "same_target_multi_hit": {
+                  "type": "boolean"
+                },
+                "knockback": {
+                  "type": "object",
+                  "properties": {
+                    "min_hits": {
+                      "type": "number"
+                    },
+                    "distance_m": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "min_hits",
+                    "distance_m"
+                  ],
+                  "additionalProperties": false
+                },
+                "invulnerable": {
+                  "type": "boolean"
+                },
+                "fire_at_s": {
+                  "type": "number"
+                },
+                "flight_time_s": {
+                  "type": "number"
+                },
+                "arc_height_m": {
+                  "type": "number"
+                },
+                "on_land": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "windup_s": {
+                  "type": "number"
+                },
+                "spread_ramp_to_deg": {
+                  "type": "number"
+                },
+                "spread_ramp_s": {
+                  "type": "number"
+                },
+                "arm_time_s": {
+                  "type": "number"
+                },
+                "trigger_radius_m": {
+                  "type": "number"
+                },
+                "blast_radius_m": {
+                  "type": "number"
+                },
+                "throw_flight_s": {
+                  "type": "number"
+                },
+                "on_hit_apply": {
+                  "type": "string",
+                  "x-ref": "status"
+                },
+                "range_m": {
+                  "type": "number"
+                },
+                "arc_deg": {
+                  "type": "number"
+                },
+                "max_targets": {
+                  "type": "number"
+                },
+                "hits_on_return": {
+                  "type": "boolean"
+                },
+                "offset_m": {
+                  "type": "number"
+                },
+                "hit_at_s": {
+                  "type": "number"
+                },
+                "min_distance_m": {
+                  "type": "number"
+                },
+                "air_time_s": {
+                  "type": "number"
+                },
+                "untargetable_by": {
+                  "type": "string"
+                },
+                "life_pct_of_owner_max": {
+                  "type": "number"
+                },
+                "pulse_s": {
+                  "type": "number"
+                },
+                "pulse_radius_m": {
+                  "type": "number"
+                },
+                "taunt_radius_m": {
+                  "type": "number"
+                },
+                "taunt_every_s": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "type"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "growth_pct_per_level": {
+            "type": "number",
+            "minimum": 0
+          },
+          "payloads": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "description": "Payload id, unique within the Rite."
+                },
+                "kind": {
+                  "type": "string",
+                  "enum": [
+                    "spell",
+                    "attack",
+                    "base",
+                    "minion",
+                    "ward",
+                    "none"
+                  ]
+                },
+                "damage": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/damage_range"
+                  }
+                },
+                "ailments": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "ailment": {
+                        "type": "string",
+                        "enum": [
+                          "bleed",
+                          "burn",
+                          "chill",
+                          "freeze",
+                          "shock",
+                          "dread"
+                        ]
+                      },
+                      "chance_pct": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 100
+                      }
+                    },
+                    "required": [
+                      "ailment",
+                      "chance_pct"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "stagger_pct": {
+                  "type": "number"
+                },
+                "knockup": {
+                  "type": "boolean"
+                },
+                "ground_effect": {
+                  "type": "object",
+                  "properties": {
+                    "duration_s": {
+                      "type": "number"
+                    },
+                    "radius_m": {
+                      "type": "number"
+                    },
+                    "applies_ailment": {
+                      "type": "string",
+                      "enum": [
+                        "bleed",
+                        "burn",
+                        "chill",
+                        "freeze",
+                        "shock",
+                        "dread"
+                      ]
+                    }
+                  },
+                  "required": [
+                    "duration_s",
+                    "radius_m",
+                    "applies_ailment"
+                  ],
+                  "additionalProperties": false
+                },
+                "scale_of": {
+                  "type": "string",
+                  "description": "Payload id in the same Rite whose level-scaled damage this one copies."
+                },
+                "damage_more_pct": {
+                  "type": "number"
+                },
+                "status_mods": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/mod"
+                  }
+                },
+                "ward_flat": {
+                  "type": "number"
+                },
+                "ward_pct_of_max_will": {
+                  "type": "number"
+                },
+                "dot_per_s": {
+                  "type": "array",
+                  "items": {
+                    "$ref": "common.schema.json#/definitions/damage_range"
+                  }
+                },
+                "weapon_damage_pct": {
+                  "type": "number"
+                },
+                "weapon_damage_pct_per_level": {
+                  "type": "number"
+                },
+                "area_radius_m": {
+                  "type": "number"
+                },
+                "weapon_damage_convert": {
+                  "type": "object",
+                  "properties": {
+                    "to": {
+                      "type": "string",
+                      "enum": [
+                        "physical",
+                        "fire",
+                        "cold",
+                        "lightning",
+                        "eldritch"
+                      ]
+                    },
+                    "pct": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "to",
+                    "pct"
+                  ],
+                  "additionalProperties": false
+                },
+                "knockback_m": {
+                  "type": "number"
+                },
+                "projectiles": {
+                  "type": "number"
+                },
+                "speed_mps": {
+                  "type": "number"
+                },
+                "max_range_m": {
+                  "type": "number"
+                },
+                "status": {
+                  "type": "object",
+                  "properties": {
+                    "status": {
+                      "type": "string",
+                      "x-ref": "status"
+                    },
+                    "duration_s": {
+                      "type": "number"
+                    },
+                    "max_marked": {
+                      "type": "number"
+                    },
+                    "mods": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/definitions/mod"
+                      }
+                    },
+                    "on_death": {
+                      "type": "object",
+                      "properties": {
+                        "refund_will_pct_of_cost": {
+                          "type": "number"
+                        },
+                        "restore_sanity": {
+                          "type": "number"
+                        }
+                      },
+                      "required": [
+                        "refund_will_pct_of_cost",
+                        "restore_sanity"
+                      ],
+                      "additionalProperties": false
+                    },
+                    "substitute_mods": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "common.schema.json#/definitions/mod"
+                      }
+                    }
+                  },
+                  "required": [
+                    "status",
+                    "duration_s",
+                    "mods"
+                  ],
+                  "additionalProperties": false
+                },
+                "on_use": {
+                  "type": "object",
+                  "properties": {
+                    "restore_sanity": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "restore_sanity"
+                  ],
+                  "additionalProperties": false
+                },
+                "shape": {
+                  "type": "string"
+                },
+                "length_m": {
+                  "type": "number"
+                },
+                "angle_deg": {
+                  "type": "number"
+                },
+                "width_m": {
+                  "type": "number"
+                },
+                "delay_s": {
+                  "type": "number"
+                },
+                "pull": {
+                  "type": "object",
+                  "properties": {
+                    "radius_m": {
+                      "type": "number"
+                    },
+                    "distance_m": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "radius_m",
+                    "distance_m"
+                  ],
+                  "additionalProperties": false
+                },
+                "recoup_duration_s": {
+                  "type": "number"
+                },
+                "taunt_s": {
+                  "type": "number"
+                },
+                "affects": {
+                  "type": "string"
+                },
+                "arc_deg": {
+                  "type": "number"
+                },
+                "range_m": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "id",
+                "kind"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "insight": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "sanity_state": {
+                  "type": "string",
+                  "enum": [
+                    "lucid",
+                    "unsettled",
+                    "fractured",
+                    "mad",
+                    "breakdown"
+                  ]
+                },
+                "insight_level_min": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 3
+                },
+                "text": {
+                  "type": "string"
+                },
+                "mods": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "op": {
+                        "type": "string",
+                        "x-ref": "stat|insight_op",
+                        "description": "Skill-local stat id (stats.json scope skill_local) or an insight_ops id."
+                      },
+                      "value": {
+                        "type": "number"
+                      },
+                      "ref": {
+                        "type": "string",
+                        "description": "Payload / behaviour / target id the op refers to."
+                      },
+                      "params": {
+                        "type": "object",
+                        "additionalProperties": true,
+                        "x-free": true,
+                        "description": "Free-form parameter object read by a named handler."
+                      },
+                      "mods": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/definitions/mod"
+                        }
+                      }
+                    },
+                    "required": [
+                      "op"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "sanity_state",
+                "insight_level_min",
+                "text",
+                "mods"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "minion": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "x-id": "minion",
+                "pattern": "^minion_[a-z0-9_]+$",
+                "description": "Unique minion id."
+              },
+              "life": {
+                "type": "number"
+              },
+              "life_growth_pct": {
+                "type": "number"
+              },
+              "attack_time_s": {
+                "type": "number"
+              },
+              "melee_range_m": {
+                "type": "number"
+              },
+              "move_speed_mps": {
+                "type": "number"
+              },
+              "armour": {
+                "type": "number"
+              },
+              "follow_radius_m": {
+                "type": "number"
+              },
+              "aggro_radius_m": {
+                "type": "number"
+              },
+              "leash_m": {
+                "type": "number"
+              },
+              "leash_rule": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "id",
+              "life",
+              "life_growth_pct",
+              "attack_time_s",
+              "melee_range_m",
+              "move_speed_mps",
+              "armour",
+              "follow_radius_m",
+              "aggro_radius_m",
+              "leash_m",
+              "leash_rule"
+            ],
+            "additionalProperties": false
+          },
+          "presentation": {
+            "type": "object",
+            "properties": {
+              "anim": {
+                "type": "string"
+              },
+              "anim_notes": {
+                "type": "string"
+              },
+              "weapon_prop": {
+                "type": [
+                  "null",
+                  "string"
+                ]
+              },
+              "vfx": {
+                "type": "string"
+              },
+              "sfx": {
+                "type": "string"
+              },
+              "telegraph": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "anim",
+              "anim_notes",
+              "weapon_prop",
+              "vfx",
+              "sfx",
+              "telegraph"
+            ],
+            "additionalProperties": false
+          },
+          "ai": {
+            "type": "object",
+            "properties": {
+              "enemy_reusable": {
+                "type": "boolean"
+              },
+              "enemy_notes": {
+                "type": "string"
+              },
+              "bot_hint": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "enemy_reusable",
+              "enemy_notes",
+              "bot_hint"
+            ],
+            "additionalProperties": false
+          },
+          "level_table": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "level": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 20
+                },
+                "cost_will": {
+                  "type": "number"
+                },
+                "payloads": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "payload": {
+                        "type": "string"
+                      },
+                      "damage": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/definitions/damage_range"
+                        }
+                      },
+                      "damage_taken_pct": {
+                        "type": "number"
+                      },
+                      "ward_flat": {
+                        "type": "number"
+                      },
+                      "ward_pct_of_max_will": {
+                        "type": "number"
+                      },
+                      "dot_per_s": {
+                        "type": "array",
+                        "items": {
+                          "$ref": "common.schema.json#/definitions/damage_range"
+                        }
+                      },
+                      "weapon_damage_pct": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "payload"
+                    ],
+                    "additionalProperties": false
+                  }
+                },
+                "duration_s": {
+                  "type": "number"
+                },
+                "minion_life": {
+                  "type": "number"
+                },
+                "minion_count": {
+                  "type": "number"
+                },
+                "cost_will_per_s": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "level",
+                "payloads"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 20,
+            "maxItems": 20,
+            "description": "One row per Rite level 1..20."
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "class_id",
+          "unlock_level",
+          "default_slot",
+          "tags",
+          "damage_types",
+          "description",
+          "use",
+          "targeting",
+          "behaviours",
+          "growth_pct_per_level",
+          "payloads",
+          "insight",
+          "presentation",
+          "ai",
+          "level_table"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "formulas",
+    "rules",
+    "acquisition",
+    "tags",
+    "statuses",
+    "insight_ops",
+    "weapon_props",
+    "rites"
+  ],
+  "additionalProperties": false
+}

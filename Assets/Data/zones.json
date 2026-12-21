@@ -1,0 +1,3964 @@
+{
+  "version": 1,
+  "cell_m": 4,
+  "legend": [
+    {
+      "symbol": " ",
+      "meaning": "void / out of bounds (not built; fog or sea horizon)"
+    },
+    {
+      "symbol": "#",
+      "meaning": "impassable: cliff, embankment, rock, building wall"
+    },
+    {
+      "symbol": ".",
+      "meaning": "walkable ground (dirt, grass, mud, stone floor)"
+    },
+    {
+      "symbol": ":",
+      "meaning": "walkable road, cobbles, boardwalk, pier deck, stair"
+    },
+    {
+      "symbol": "=",
+      "meaning": "rail track (walkable; ties and ballast)"
+    },
+    {
+      "symbol": ",",
+      "meaning": "shallow water (walkable, -15% move speed, conducts: lightning damage taken +15% while standing in it)"
+    },
+    {
+      "symbol": "~",
+      "meaning": "deep water (impassable; sea, flooded pits)"
+    },
+    {
+      "symbol": "T",
+      "meaning": "trees / heavy foliage (blocks movement and line of sight)"
+    },
+    {
+      "symbol": "o",
+      "meaning": "cover prop: crates, barrels, hay bales, pews, gravestones, drums (blocks movement and projectiles)"
+    },
+    {
+      "symbol": "R",
+      "meaning": "rail car (stalled train; blocks movement; doors are interactable set pieces)"
+    },
+    {
+      "symbol": "+",
+      "meaning": "door or gate"
+    },
+    {
+      "symbol": "<",
+      "meaning": "zone entrance (arrival point)"
+    },
+    {
+      "symbol": ">",
+      "meaning": "zone exit (transition to the next zone)"
+    },
+    {
+      "symbol": "^",
+      "meaning": "stair up (internal level change)"
+    },
+    {
+      "symbol": "v",
+      "meaning": "stair down (internal level change)"
+    },
+    {
+      "symbol": "W",
+      "meaning": "waypoint (obelisk)"
+    },
+    {
+      "symbol": "H",
+      "meaning": "safe haven (lamp-lit)"
+    },
+    {
+      "symbol": "P",
+      "meaning": "fixed monster pack spawn"
+    },
+    {
+      "symbol": "E",
+      "meaning": "rare-led (elite) pack spawn"
+    },
+    {
+      "symbol": "C",
+      "meaning": "chest"
+    },
+    {
+      "symbol": "L",
+      "meaning": "lore pickup"
+    },
+    {
+      "symbol": "Q",
+      "meaning": "quest objective"
+    },
+    {
+      "symbol": "B",
+      "meaning": "boss / mini-boss / elite arena centre"
+    },
+    {
+      "symbol": "S",
+      "meaning": "secret"
+    },
+    {
+      "symbol": "U",
+      "meaning": "Unseen spawn point (only active at low Sanity)"
+    },
+    {
+      "symbol": "1-9",
+      "meaning": "hub NPCs and stash (see hub table)"
+    }
+  ],
+  "pack_templates": [
+    {
+      "id": "pk_dockhand_shamble",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_tidebound_dockhand",
+          "count": [
+            3,
+            5
+          ]
+        }
+      ],
+      "text": "3-5 tidebound_dockhand"
+    },
+    {
+      "id": "pk_dockhand_spitter",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_tidebound_dockhand",
+          "count": [
+            3,
+            4
+          ]
+        },
+        {
+          "enemy": "enemy_brine_spitter",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "3-4 tidebound_dockhand + 1 brine_spitter"
+    },
+    {
+      "id": "pk_spitter_nest",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_brine_spitter",
+          "count": [
+            2,
+            3
+          ]
+        }
+      ],
+      "text": "2-3 brine_spitter"
+    },
+    {
+      "id": "pk_rat_crack",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_wall_rats",
+          "count": [
+            12,
+            18
+          ]
+        }
+      ],
+      "text": "12-18 wall_rats",
+      "note": "one Gnawed Crack spawner"
+    },
+    {
+      "id": "pk_gutter_gang",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_gill_gutter",
+          "count": [
+            4,
+            6
+          ]
+        }
+      ],
+      "text": "4-6 gill_gutter"
+    },
+    {
+      "id": "pk_gutter_spitter",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_gill_gutter",
+          "count": [
+            3,
+            3
+          ]
+        },
+        {
+          "enemy": "enemy_brine_spitter",
+          "count": [
+            2,
+            2
+          ]
+        }
+      ],
+      "text": "3 gill_gutter + 2 brine_spitter"
+    },
+    {
+      "id": "pk_crawler_ambush",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_lath_crawler",
+          "count": [
+            2,
+            2
+          ]
+        },
+        {
+          "enemy": "enemy_wall_rats",
+          "count": [
+            8,
+            12
+          ]
+        }
+      ],
+      "text": "2 lath_crawler + 8-12 wall_rats"
+    },
+    {
+      "id": "pk_gunman_post",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_congregation_gunman",
+          "count": [
+            2,
+            3
+          ]
+        }
+      ],
+      "text": "2-3 congregation_gunman"
+    },
+    {
+      "id": "pk_congregation_cell",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_congregation_gunman",
+          "count": [
+            2,
+            2
+          ]
+        },
+        {
+          "enemy": "enemy_hearer",
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "enemy": "enemy_gill_gutter",
+          "count": [
+            2,
+            2
+          ]
+        }
+      ],
+      "text": "2 congregation_gunman + 1 hearer + 2 gill_gutter"
+    },
+    {
+      "id": "pk_gunline",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_congregation_gunman",
+          "count": [
+            3,
+            3
+          ]
+        },
+        {
+          "enemy": "enemy_hearer",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "3 congregation_gunman + 1 hearer"
+    },
+    {
+      "id": "pk_hearer_vigil",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_hearer",
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "enemy": "enemy_grey_husk",
+          "count": [
+            4,
+            6
+          ]
+        }
+      ],
+      "text": "1 hearer + 4-6 grey_husk"
+    },
+    {
+      "id": "pk_hearers_kneeling",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_hearer",
+          "count": [
+            3,
+            5
+          ]
+        }
+      ],
+      "text": "3-5 hearer",
+      "note": "kneel_passive state: will not aggro unless provoked; killing one costs 2 Sanity"
+    },
+    {
+      "id": "pk_scarecrow_row",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_hue_scarecrow",
+          "count": [
+            2,
+            3
+          ]
+        }
+      ],
+      "text": "2-3 hue_scarecrow"
+    },
+    {
+      "id": "pk_scarecrow_husks",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_hue_scarecrow",
+          "count": [
+            2,
+            2
+          ]
+        },
+        {
+          "enemy": "enemy_grey_husk",
+          "count": [
+            3,
+            4
+          ]
+        }
+      ],
+      "text": "2 hue_scarecrow + 3-4 grey_husk"
+    },
+    {
+      "id": "pk_husk_crowd",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_grey_husk",
+          "count": [
+            6,
+            9
+          ]
+        }
+      ],
+      "text": "6-9 grey_husk"
+    },
+    {
+      "id": "pk_husk_moths",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_grey_husk",
+          "count": [
+            5,
+            5
+          ]
+        },
+        {
+          "enemy": "enemy_hue_moth_swarm",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "5 grey_husk + 1 hue_moth_swarm"
+    },
+    {
+      "id": "pk_moth_cloud",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_hue_moth_swarm",
+          "count": [
+            2,
+            3
+          ]
+        }
+      ],
+      "text": "2-3 hue_moth_swarm"
+    },
+    {
+      "id": "pk_heifer_herd",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_blighted_heifer",
+          "count": [
+            1,
+            2
+          ]
+        },
+        {
+          "enemy": "enemy_grey_husk",
+          "count": [
+            3,
+            3
+          ]
+        }
+      ],
+      "text": "1-2 blighted_heifer + 3 grey_husk"
+    },
+    {
+      "id": "pk_diver_dredge",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_drowned_diver",
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "enemy": "enemy_tidebound_dockhand",
+          "count": [
+            3,
+            3
+          ]
+        }
+      ],
+      "text": "1 drowned_diver + 3 tidebound_dockhand"
+    },
+    {
+      "id": "pk_diver_pair",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_drowned_diver",
+          "count": [
+            2,
+            2
+          ]
+        },
+        {
+          "enemy": "enemy_brine_spitter",
+          "count": [
+            2,
+            2
+          ]
+        }
+      ],
+      "text": "2 drowned_diver + 2 brine_spitter"
+    },
+    {
+      "id": "rk_rare_dockhand",
+      "rare_leader": "enemy_tidebound_dockhand",
+      "members": [
+        {
+          "enemy": "enemy_tidebound_dockhand",
+          "count": [
+            3,
+            3
+          ]
+        }
+      ],
+      "text": "1 RARE tidebound_dockhand + 3 tidebound_dockhand"
+    },
+    {
+      "id": "rk_rare_gutter",
+      "rare_leader": "enemy_gill_gutter",
+      "members": [
+        {
+          "enemy": "enemy_gill_gutter",
+          "count": [
+            4,
+            4
+          ]
+        }
+      ],
+      "text": "1 RARE gill_gutter + 4 gill_gutter"
+    },
+    {
+      "id": "rk_rare_gunman",
+      "rare_leader": "enemy_congregation_gunman",
+      "members": [
+        {
+          "enemy": "enemy_congregation_gunman",
+          "count": [
+            2,
+            2
+          ]
+        },
+        {
+          "enemy": "enemy_hearer",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "1 RARE congregation_gunman + 2 congregation_gunman + 1 hearer"
+    },
+    {
+      "id": "rk_rare_scarecrow",
+      "rare_leader": "enemy_hue_scarecrow",
+      "members": [
+        {
+          "enemy": "enemy_grey_husk",
+          "count": [
+            4,
+            4
+          ]
+        }
+      ],
+      "text": "1 RARE hue_scarecrow + 4 grey_husk"
+    },
+    {
+      "id": "rk_rare_heifer",
+      "rare_leader": "enemy_blighted_heifer",
+      "members": [
+        {
+          "enemy": "enemy_blighted_heifer",
+          "count": [
+            2,
+            2
+          ]
+        }
+      ],
+      "text": "1 RARE blighted_heifer + 2 blighted_heifer"
+    },
+    {
+      "id": "rk_rare_hearer",
+      "rare_leader": "enemy_hearer",
+      "members": [
+        {
+          "enemy": "enemy_congregation_gunman",
+          "count": [
+            2,
+            2
+          ]
+        },
+        {
+          "enemy": "enemy_hearer",
+          "count": [
+            2,
+            2
+          ]
+        }
+      ],
+      "text": "1 RARE hearer + 2 congregation_gunman + 2 hearer"
+    },
+    {
+      "id": "rk_rare_diver",
+      "rare_leader": "enemy_drowned_diver",
+      "members": [
+        {
+          "enemy": "enemy_brine_spitter",
+          "count": [
+            2,
+            2
+          ]
+        },
+        {
+          "enemy": "enemy_tidebound_dockhand",
+          "count": [
+            2,
+            2
+          ]
+        }
+      ],
+      "text": "1 RARE drowned_diver + 2 brine_spitter + 2 tidebound_dockhand"
+    },
+    {
+      "id": "rk_rare_crawler",
+      "rare_leader": "enemy_lath_crawler",
+      "members": [
+        {
+          "enemy": "enemy_lath_crawler",
+          "count": [
+            2,
+            2
+          ]
+        },
+        {
+          "enemy": "enemy_wall_rats",
+          "count": [
+            10,
+            10
+          ]
+        }
+      ],
+      "text": "1 RARE lath_crawler + 2 lath_crawler + 10 wall_rats"
+    }
+  ],
+  "pacing": {
+    "with_optional_z02b": [
+      {
+        "zone": "z01_rail_cut",
+        "xp_fixed_packs": 262,
+        "xp_random_packs": 100,
+        "xp_boss": 0,
+        "kills": 74,
+        "level_before_boss": 3.19,
+        "level_at_exit": 3.34
+      },
+      {
+        "zone": "z02_saltworks",
+        "xp_fixed_packs": 1903,
+        "xp_random_packs": 1768,
+        "xp_boss": 0,
+        "kills": 156,
+        "level_before_boss": 6.39,
+        "level_at_exit": 6.64
+      },
+      {
+        "zone": "z02b_lighthouse",
+        "xp_fixed_packs": 1864,
+        "xp_random_packs": 1125,
+        "xp_boss": 1305,
+        "kills": 42,
+        "level_before_boss": 7.67,
+        "level_at_exit": 8.16
+      },
+      {
+        "zone": "z03_hollow_fields",
+        "xp_fixed_packs": 5122,
+        "xp_random_packs": 3909,
+        "xp_boss": 2460,
+        "kills": 129,
+        "level_before_boss": 9.92,
+        "level_at_exit": 10.52
+      },
+      {
+        "zone": "z04_st_brine",
+        "xp_fixed_packs": 7013,
+        "xp_random_packs": 6423,
+        "xp_boss": 4762,
+        "kills": 202,
+        "level_before_boss": 12.05,
+        "level_at_exit": 12.72
+      },
+      {
+        "zone": "z05_cistern",
+        "xp_fixed_packs": 9650,
+        "xp_random_packs": 8343,
+        "xp_boss": 27300,
+        "kills": 105,
+        "level_before_boss": 14.04,
+        "level_at_exit": 15
+      }
+    ],
+    "without_optional_z02b": [
+      {
+        "zone": "z01_rail_cut",
+        "xp_fixed_packs": 262,
+        "xp_random_packs": 100,
+        "xp_boss": 0,
+        "kills": 74,
+        "level_before_boss": 3.19,
+        "level_at_exit": 3.34
+      },
+      {
+        "zone": "z02_saltworks",
+        "xp_fixed_packs": 1903,
+        "xp_random_packs": 1768,
+        "xp_boss": 0,
+        "kills": 156,
+        "level_before_boss": 6.39,
+        "level_at_exit": 6.64
+      },
+      {
+        "zone": "z03_hollow_fields",
+        "xp_fixed_packs": 5122,
+        "xp_random_packs": 3909,
+        "xp_boss": 2460,
+        "kills": 129,
+        "level_before_boss": 9.1,
+        "level_at_exit": 9.78
+      },
+      {
+        "zone": "z04_st_brine",
+        "xp_fixed_packs": 7013,
+        "xp_random_packs": 6423,
+        "xp_boss": 4762,
+        "kills": 202,
+        "level_before_boss": 11.51,
+        "level_at_exit": 12.27
+      },
+      {
+        "zone": "z05_cistern",
+        "xp_fixed_packs": 9650,
+        "xp_random_packs": 8343,
+        "xp_boss": 27300,
+        "kills": 105,
+        "level_before_boss": 13.68,
+        "level_at_exit": 15
+      }
+    ],
+    "est_minutes": {
+      "z01_rail_cut": 7,
+      "z00_marrow_harbor": 6,
+      "z02_saltworks": 16,
+      "z02b_lighthouse": 9,
+      "z03_hollow_fields": 16,
+      "z04_st_brine": 17,
+      "z05_cistern": 14
+    },
+    "est_minutes_total_with_optional": 85,
+    "est_minutes_total_without_optional": 76
+  },
+  "zones": [
+    {
+      "id": "z01_rail_cut",
+      "name": "Gallows Cut",
+      "type": "combat",
+      "level_range": [
+        1,
+        2
+      ],
+      "optional": false,
+      "entry_title": "Gallows Cut",
+      "entry_subtitle": "The Boston & Maine spur, two miles west of Marrow Harbor",
+      "entry_text": "The rails run into the fog and the fog does not end. Somewhere ahead an engine still breathes, though no one is left to feed it. On the ridge the old county gibbet creaks, and something on it is humming.",
+      "purpose": "Intro and tutorial. Teaches movement, attack, dodge (lunge grab across the rails), Tonics, the first Rite, ground telegraphs (spitter), the first rare, and Sanity (the gibbet). Linear with a two-route split (north ridge vs. south marsh) to teach that maps branch.",
+      "critical_path": "Wake in the first carriage (<) -> fight along the stalled train (P1, rats in the brakeman's van P2) -> the derailed coal hopper blocks the track: take the north ridge path (P4, gibbet Q1) or the south marsh culvert (P3) -> signal box: Hollis Marsh dies, surgery key (Q2) -> track resumes east -> rare Tidebound guards the level crossing (E1) -> Gallows Cut waypoint (W) -> road into town (>).",
+      "lighting": "Pre-dawn blue-grey; thick Hue-fog in the cutting that thins to the east; the train's lamps flicker and fail one by one; the signal box has one oil lamp (first 'flame is protection' read). Volumetric fog density high in the west, medium in the east.",
+      "ambience": "Dripping embankments, ticking cooling engine, wind over the ridge, a distant bell buoy, far-off Hymn on the wind that only becomes audible near the gibbet. Rats in the walls of the brakeman's van.",
+      "est_minutes": 7,
+      "magic_pack_chance_pct": 0,
+      "rare_pack_chance_pct": 0,
+      "enemy_pool": [
+        "enemy_tidebound_dockhand",
+        "enemy_wall_rats",
+        "enemy_brine_spitter"
+      ],
+      "unseen": [],
+      "random_packs": {
+        "count": 4,
+        "pool": [
+          "pk_dockhand_shamble",
+          "pk_rat_crack"
+        ]
+      },
+      "waypoints": [
+        {
+          "id": "wp_gallows_cut",
+          "desc": "wp_gallows_cut (at the level crossing)",
+          "submap": "z01_rail_cut",
+          "cell": [
+            61,
+            8
+          ],
+          "pos_m": [
+            246.0,
+            46.0
+          ]
+        }
+      ],
+      "havens": [],
+      "exits": [
+        {
+          "to": "z00_marrow_harbor",
+          "label": "Road into town",
+          "unlock": null,
+          "submap": "z01_rail_cut",
+          "cell": [
+            64,
+            8
+          ],
+          "pos_m": [
+            258.0,
+            46.0
+          ]
+        }
+      ],
+      "entrances": [
+        {
+          "from": null,
+          "label": "First carriage of the stalled train",
+          "submap": "z01_rail_cut",
+          "cell": [
+            4,
+            6
+          ],
+          "pos_m": [
+            18.0,
+            54.0
+          ]
+        }
+      ],
+      "submaps": [
+        {
+          "id": "z01_rail_cut",
+          "cell_m": 4,
+          "width_cells": 66,
+          "height_cells": 20,
+          "size_m": [
+            264,
+            80
+          ],
+          "note": "",
+          "layout_ascii": [
+            "##################################################################",
+            "##################TTTTTT###########TTTTTT#########################",
+            "################.......TT#######....Q.....TT######################",
+            "##############.....S.....#####.....:::.......####.......TT########",
+            "#######......TT.........###......:::.....P.....###..........######",
+            "#####....C.....P........##.....:::...........####.....L......#####",
+            "####<.RRRRRRRRRRRRRRR.........:::.....######.................E.###",
+            "###...================================RRRRRR===============:::..##",
+            "###...================================RRRRRR===============::W..>#",
+            "####..RRRRRRRRRRRRR.....P....######....Q..###....P.........:::.###",
+            "#####......L............######..######...##..........######...####",
+            "######.........#####...######.....####....######.....#######.#####",
+            "#######......#######......####.....####.....#####....######..#####",
+            "#########.....#####...,,,,,,,....P....###.....######.......C.#####",
+            "###########..........,,,,,,,,,,,.......####..........####...######",
+            "#############....S....,,,,,,,,,,,......#####.....######.....######",
+            "################.........,,,,,,,..##########.....#######...#######",
+            "###################.......,,,,..######################.....#######",
+            "#####################################################.....########",
+            "##################################################################"
+          ]
+        }
+      ],
+      "fixed_packs": [
+        {
+          "id": "z01_p01",
+          "template": "pk_dockhand_shamble",
+          "submap": "z01_rail_cut",
+          "cell": [
+            15,
+            5
+          ],
+          "pos_m": [
+            62.0,
+            58.0
+          ],
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Tutorial: 3 dockhands, dormant on the carriage seats; scripted: exactly 3, never magic."
+        },
+        {
+          "id": "z01_p02",
+          "template": "pk_rat_crack",
+          "submap": "z01_rail_cut",
+          "cell": [
+            24,
+            9
+          ],
+          "pos_m": [
+            98.0,
+            42.0
+          ],
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Brakeman's van wall crack: first swarm, teaches area damage."
+        },
+        {
+          "id": "z01_p03",
+          "template": "pk_dockhand_spitter",
+          "submap": "z01_rail_cut",
+          "cell": [
+            33,
+            13
+          ],
+          "pos_m": [
+            134.0,
+            26.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "South marsh route."
+        },
+        {
+          "id": "z01_p04",
+          "template": "pk_dockhand_shamble",
+          "submap": "z01_rail_cut",
+          "cell": [
+            41,
+            4
+          ],
+          "pos_m": [
+            166.0,
+            62.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "North ridge route, near the gibbet."
+        },
+        {
+          "id": "z01_p05",
+          "template": "pk_dockhand_spitter",
+          "submap": "z01_rail_cut",
+          "cell": [
+            49,
+            9
+          ],
+          "pos_m": [
+            198.0,
+            42.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": ""
+        }
+      ],
+      "elite_packs": [
+        {
+          "id": "z01_e01",
+          "template": "rk_rare_dockhand",
+          "submap": "z01_rail_cut",
+          "cell": [
+            61,
+            6
+          ],
+          "pos_m": [
+            246.0,
+            54.0
+          ],
+          "monster_level": 2,
+          "note": "First rare (fixed mod: Brine-Soaked) at the level crossing; drops a guaranteed magic item."
+        }
+      ],
+      "bosses": [],
+      "chests": [
+        {
+          "id": "z01_chest_01",
+          "loot_table": "chest_tutorial_footlocker",
+          "desc": "first carriage luggage rack (tutorial loot, guaranteed weapon for class)",
+          "submap": "z01_rail_cut",
+          "cell": [
+            9,
+            5
+          ],
+          "pos_m": [
+            38.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z01_chest_02",
+          "loot_table": "chest_footlocker",
+          "desc": "crossing keeper's lockbox",
+          "submap": "z01_rail_cut",
+          "cell": [
+            59,
+            13
+          ],
+          "pos_m": [
+            238.0,
+            26.0
+          ]
+        }
+      ],
+      "secrets": [
+        {
+          "id": "z01_secret_01",
+          "loot_table": "chest_footlocker",
+          "desc": "Drowned culvert in the south marsh: chest_secret behind collapsed fencing (break 3 boards)",
+          "submap": "z01_rail_cut",
+          "cell": [
+            17,
+            15
+          ],
+          "pos_m": [
+            70.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z01_secret_02",
+          "loot_table": "chest_footlocker",
+          "desc": "Brakeman's lookout on the north ridge: chest_secret with a Tonic and 2 Reagents",
+          "submap": "z01_rail_cut",
+          "cell": [
+            19,
+            3
+          ],
+          "pos_m": [
+            78.0,
+            66.0
+          ]
+        }
+      ],
+      "lore": [
+        {
+          "id": "lore_z01_01",
+          "lore_id": "lore_conductors_watch",
+          "submap": "z01_rail_cut",
+          "cell": [
+            11,
+            10
+          ],
+          "pos_m": [
+            46.0,
+            38.0
+          ]
+        },
+        {
+          "id": "lore_z01_02",
+          "lore_id": "lore_gibbet_broadside",
+          "submap": "z01_rail_cut",
+          "cell": [
+            54,
+            5
+          ],
+          "pos_m": [
+            218.0,
+            58.0
+          ]
+        }
+      ],
+      "quest_markers": [
+        {
+          "id": "z01_q01",
+          "objectives": [
+            "obj_m01_find_marsh"
+          ],
+          "desc": "the ridge gibbet (sanity tutorial, first whisper; optional by route but the objective marker routes north)",
+          "submap": "z01_rail_cut",
+          "cell": [
+            36,
+            2
+          ],
+          "pos_m": [
+            146.0,
+            70.0
+          ]
+        },
+        {
+          "id": "z01_q02",
+          "objectives": [
+            "obj_m01_find_marsh"
+          ],
+          "desc": "Hollis Marsh at the signal box (gives Whitcombe's Surgery Key)",
+          "submap": "z01_rail_cut",
+          "cell": [
+            39,
+            9
+          ],
+          "pos_m": [
+            158.0,
+            42.0
+          ]
+        }
+      ],
+      "unseen_points": [],
+      "stairs": []
+    },
+    {
+      "id": "z00_marrow_harbor",
+      "name": "Marrow Harbor",
+      "type": "hub",
+      "level_range": [
+        0,
+        0
+      ],
+      "optional": false,
+      "entry_title": "Marrow Harbor",
+      "entry_subtitle": "Essex County, Massachusetts. Population: uncertain.",
+      "entry_text": "Every window on Front Street holds a lamp, and every threshold a line of salt. The people who are left watch the harbour the way you watch a dog that has bitten once. Above the rooftops the stars are in the wrong places, and everyone has stopped mentioning it.",
+      "purpose": "Hub town: waypoint obelisk, vendor (Pell's Chandlery), stash (hotel strongbox), safe haven (the Lamplight Hotel), quest givers. Compact: every service within 25 m of the waypoint. Gates to the three combat routes.",
+      "critical_path": "Arrive from Gallows Cut (<, west road past the station) -> Water Street -> Lamplight Hotel (Rook, quest_m01 turn-in, Ingersoll) -> waypoint obelisk in the square -> gates: wharf stair (SE) to z02, ridge road (N) to z03 after quest_m02, bluff road (E) to z04 after quest_m03.",
+      "lighting": "Overcast late afternoon through the act, getting darker each return (time-of-day step per main quest). Every window has a lamp in it; the hotel is the warmest light in the game. Harbour water faintly Hue-lit at night.",
+      "ambience": "Gulls (fewer than there should be), rigging creak, the hotel's phonograph, low town murmur, distant Hymn from the sea that fades inside the hotel. No combat music.",
+      "est_minutes": 6,
+      "magic_pack_chance_pct": 0,
+      "rare_pack_chance_pct": 0,
+      "enemy_pool": [],
+      "unseen": [],
+      "random_packs": {
+        "count": 0,
+        "pool": []
+      },
+      "waypoints": [
+        {
+          "id": "wp_marrow_harbor",
+          "desc": "wp_marrow_harbor",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            27,
+            7
+          ],
+          "pos_m": [
+            110.0,
+            66.0
+          ]
+        }
+      ],
+      "havens": [
+        {
+          "id": "haven_lamplight_hotel",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            19,
+            12
+          ],
+          "pos_m": [
+            78.0,
+            46.0
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "z03_hollow_fields",
+          "label": "Ridge road north to Thessaly Farm",
+          "unlock": "quest_m02_complete",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            22,
+            1
+          ],
+          "pos_m": [
+            90.0,
+            90.0
+          ]
+        },
+        {
+          "to": "z02_saltworks",
+          "label": "Wharf stair down to the Saltworks",
+          "unlock": "quest_m01_complete",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            46,
+            20
+          ],
+          "pos_m": [
+            186.0,
+            14.0
+          ]
+        },
+        {
+          "to": "z04_st_brine",
+          "label": "Bluff road east to St. Brendan-by-the-Sea",
+          "unlock": "quest_m03_complete",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            48,
+            4
+          ],
+          "pos_m": [
+            194.0,
+            78.0
+          ]
+        }
+      ],
+      "entrances": [
+        {
+          "from": "z01_rail_cut",
+          "label": "West road from Gallows Cut",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            0,
+            7
+          ],
+          "pos_m": [
+            2.0,
+            66.0
+          ]
+        }
+      ],
+      "submaps": [
+        {
+          "id": "z00_marrow_harbor",
+          "cell_m": 4,
+          "width_cells": 49,
+          "height_cells": 24,
+          "size_m": [
+            196,
+            96
+          ],
+          "note": "",
+          "layout_ascii": [
+            "#################################################",
+            "###################TT:>:TT#######################",
+            "##TTTT############T..:::..T####TTTTTT############",
+            "#.....############...:::........######.........##",
+            "#.RRR.#######.....oo.:::.oo.....................>",
+            "#.RRR.#.L...#..........:.........######.........#",
+            "#.RRR.#.....+:::::::::::::::::::::::::::::......#",
+            "<.....:::::::::::::::::::::W::::::::::::::......#",
+            "#.RRR.#.....+::::::::::::::::::::::::::::::.....#",
+            "#.RRR.#######..........:.........#######::......#",
+            "#.RRR.#.................:.......##.....#::#######",
+            "#.....#.######+#########:#####+###..7..#::......#",
+            "#.....#.#..........H...#:#...........2.#::......#",
+            "#.....#.#.1.8......3...#:#....######...#::......#",
+            "#######.#..........4...#:#....#....#...#::......#",
+            "#.......#.....5........#:###+##....##+##::......#",
+            "#.......#####+###6######:::::::::::::::::::.....#",
+            "#.......#....:::::::::::::::::::::::::::::::....#",
+            "###TT####.,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,::....#",
+            "###TTT##,,,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~,::....#",
+            "##TTTT#,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~,::::>.#",
+            "########~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~,,::::##",
+            "#######~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~######",
+            "#################################################"
+          ]
+        }
+      ],
+      "fixed_packs": [],
+      "elite_packs": [],
+      "bosses": [],
+      "chests": [],
+      "secrets": [],
+      "lore": [
+        {
+          "id": "lore_z00_01",
+          "lore_id": "lore_rook_ledger",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            8,
+            5
+          ],
+          "pos_m": [
+            34.0,
+            74.0
+          ]
+        },
+        {
+          "id": "lore_z00_02",
+          "lore_id": "lore_pells_price_list",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            37,
+            12
+          ],
+          "pos_m": [
+            150.0,
+            46.0
+          ]
+        }
+      ],
+      "quest_markers": [],
+      "unseen_points": [],
+      "stairs": [],
+      "hub_npcs": [
+        {
+          "npc": "npc_delphine_rook",
+          "role": "Hotel proprietor; safe haven host; quest_m01 turn-in; reads names in the ending",
+          "place": "Lamplight Hotel front desk",
+          "marker": "1",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            10,
+            13
+          ],
+          "pos_m": [
+            42.0,
+            42.0
+          ]
+        },
+        {
+          "npc": "npc_ozias_pell",
+          "role": "Vendor: buys, sells, identifies (Pell's Chandlery)",
+          "place": "Chandlery counter",
+          "marker": "2",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            37,
+            12
+          ],
+          "pos_m": [
+            150.0,
+            46.0
+          ]
+        },
+        {
+          "npc": "npc_ruth_ingersoll",
+          "role": "Main quest giver (quest_m02, quest_m04, quest_m05)",
+          "place": "Hotel parlour, at the map table",
+          "marker": "3",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            19,
+            13
+          ],
+          "pos_m": [
+            78.0,
+            42.0
+          ]
+        },
+        {
+          "npc": "npc_miriam_coffin",
+          "role": "quest_m04 co-giver, quest_s04 giver",
+          "place": "Hotel parlour, by the fire",
+          "marker": "4",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            19,
+            14
+          ],
+          "pos_m": [
+            78.0,
+            38.0
+          ]
+        },
+        {
+          "npc": "npc_ada_thessaly",
+          "role": "quest_s03 giver",
+          "place": "Hotel stair landing",
+          "marker": "5",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            14,
+            15
+          ],
+          "pos_m": [
+            58.0,
+            34.0
+          ]
+        },
+        {
+          "npc": "npc_tom_greeley",
+          "role": "quest_s02 giver",
+          "place": "Hotel front steps (outside; won't come in)",
+          "marker": "6",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            17,
+            16
+          ],
+          "pos_m": [
+            70.0,
+            30.0
+          ]
+        },
+        {
+          "npc": "npc_dutch_calloway",
+          "role": "quest_s01 giver",
+          "place": "Pell's back room",
+          "marker": "7",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            36,
+            11
+          ],
+          "pos_m": [
+            146.0,
+            50.0
+          ]
+        }
+      ],
+      "stash": {
+        "marker": "8",
+        "submap": "z00_marrow_harbor",
+        "cell": [
+          12,
+          13
+        ],
+        "pos_m": [
+          50.0,
+          42.0
+        ]
+      },
+      "services": {
+        "waypoint": "wp_marrow_harbor: obelisk in the town square (W)",
+        "haven": "The Lamplight Hotel interior and porch (H marks the lamp): full Sanity restore, Tonic refill, respawn point",
+        "train_station": "West edge (R = the station's idle train on the siding; ticket office has lore L); not usable in the slice (Act II hook: the line is cut)"
+      }
+    },
+    {
+      "id": "z02_saltworks",
+      "name": "The Saltworks Wharf",
+      "type": "combat",
+      "level_range": [
+        3,
+        6
+      ],
+      "optional": false,
+      "entry_title": "The Saltworks Wharf",
+      "entry_subtitle": "Fish-houses, canneries, and streets the tide now keeps",
+      "entry_text": "The cannery lines still run, though no one has worked them since September. Seawater stands in the streets at every tide and goes out a little less each time. Something in the cold-houses has been keeping very still.",
+      "purpose": "First real zone. Dense mixed packs, cover for gunmen, flooded streets, wall ambushes. Mid-zone haven (Harbourmaster's Office) that the player relights. Main objective: the cold-house surgery. Side quest: Nell's net-loft. Side exit: the causeway to Grey Rock Light.",
+      "critical_path": "Wharf stair (<) and waypoint -> Water Street flooded west (P01) or the fish-house row (P04, P05) -> cannery yard (P06, E01 cannery floor) -> Harbourmaster's Office: relight the lamp (H) and waypoint -> east pier -> Coffin & Sons cold-house: rare pack by the salt bins (E02), Whitcombe's surgery and casebook (Q2). Optional: Nell's net-loft (Q1, west flooded lane), causeway south (>) to Grey Rock Light.",
+      "lighting": "Overcast dusk; wet everything; sodium-free (1928: gas and oil lamps). Cannery windows lit Hue from inside. Fog off the water rolls in on a 90 s cycle and thins again. Haven lamp is a beacon you can see from the entrance.",
+      "ambience": "Cannery line machinery still running by itself (rhythmic clank), water slap under piers, gulls, foghorn from Grey Rock every 40 s, gutting knives on tables, the Hymn louder near the water.",
+      "est_minutes": 16,
+      "magic_pack_chance_pct": 8,
+      "rare_pack_chance_pct": 3,
+      "enemy_pool": [
+        "enemy_tidebound_dockhand",
+        "enemy_gill_gutter",
+        "enemy_brine_spitter",
+        "enemy_wall_rats",
+        "enemy_lath_crawler",
+        "enemy_congregation_gunman",
+        "enemy_hearer"
+      ],
+      "unseen": [
+        "enemy_unseen_usher"
+      ],
+      "random_packs": {
+        "count": 14,
+        "pool": [
+          "pk_dockhand_shamble",
+          "pk_dockhand_spitter",
+          "pk_gutter_gang",
+          "pk_rat_crack",
+          "pk_gunman_post"
+        ]
+      },
+      "waypoints": [
+        {
+          "id": "wp_saltworks_stair",
+          "desc": "wp_saltworks_stair (entrance)",
+          "submap": "z02_saltworks",
+          "cell": [
+            7,
+            3
+          ],
+          "pos_m": [
+            30.0,
+            94.0
+          ]
+        },
+        {
+          "id": "wp_harbourmaster",
+          "desc": "wp_harbourmaster (by the haven)",
+          "submap": "z02_saltworks",
+          "cell": [
+            53,
+            9
+          ],
+          "pos_m": [
+            214.0,
+            70.0
+          ]
+        }
+      ],
+      "havens": [
+        {
+          "id": "haven_harbourmaster_office",
+          "submap": "z02_saltworks",
+          "cell": [
+            50,
+            8
+          ],
+          "pos_m": [
+            202.0,
+            74.0
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "z02b_lighthouse",
+          "label": "Tidal causeway to Grey Rock Light",
+          "unlock": "quest_s01 active",
+          "submap": "z02_saltworks",
+          "cell": [
+            58,
+            25
+          ],
+          "pos_m": [
+            234.0,
+            6.0
+          ]
+        }
+      ],
+      "entrances": [
+        {
+          "from": "z00_marrow_harbor",
+          "label": "Wharf stair",
+          "submap": "z02_saltworks",
+          "cell": [
+            7,
+            1
+          ],
+          "pos_m": [
+            30.0,
+            102.0
+          ]
+        }
+      ],
+      "submaps": [
+        {
+          "id": "z02_saltworks",
+          "cell_m": 4,
+          "width_cells": 72,
+          "height_cells": 27,
+          "size_m": [
+            288,
+            108
+          ],
+          "note": "",
+          "layout_ascii": [
+            "########################################################################",
+            "#####::<::#############TTT###########################################~~~",
+            "####::::::::.......####...L.####.......#########################~~~~~~~~",
+            "####:::W::::..P....####......####.....S#######.....P..######~~~~~~~~~~~~",
+            "####::::::::.....C.+..........+....P...+.......o......+.....,,~~~~~~~~~~",
+            "######::::###########....oo...##########.......o......####..,,,,~~~~~~~~",
+            "########::####.....####......####......####::::::::::::::..,,,,,,~~~~~~~",
+            "#####.,,::,,,......####..P...####..E...####::::::::::::::..,,P,,,~~~~~~~",
+            "####.,,,::,,,,.....+....................U...::::::H:::::::...,,,,,~~~~~~",
+            "####.,P,::,,,,,....####......####......####::::::::::W:::::..,,,,,~~~~~~",
+            "####.,,,::,,,,,....#######+######......####..::::::::::::::...,,,,~~~~~~",
+            "######,,::,,,######..........####......######+#########::::.....,,~~~~~~",
+            "#####,,,::,,,####...L.....P...###+######..........,,,,.::::......,,~~~~~",
+            "####,,,,::,,,,+...............+.....###...P.....,,,,,,.::::....E...~~~~~",
+            "####,,Q,::,,,,####.....C......###...###....,,,,,,,,,,,,::::........~~~~~",
+            "#####,,,::,,,,#######+#########.....###...,,,,,~~~~,,,,::::....Q.C.~~~~~",
+            "######,,::,,,,,,......U...,,,,,,....,,,..,,,,~~~~~~,,,,::::......L.~~~~~",
+            "#######,::,,,,,,,,,..P..,,,,,,,,,,,,,,,,,,,~~~~~~~~,,,,::::........#~~~~",
+            "#########::,,,~~~~,,,,,,,,,,,~~~~~,,,,,,,,~~~~~~~~~~,,,::::,,,....##~~~~",
+            "########:::,,~~~~~~,,,,,,,,~~~~~~~~~,,P,,~~~~~~~~~~~~,,::::,,,,,,###~~~~",
+            "#######::::,~~~~~~~~,,,,,,~~~~~~~~~~~~,,,~~~~~~~~~~~~~,::::,,,,,,###~~~~",
+            "######::::::~~~~~~~~~~,,,~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~::::~~~~~~~~~~~~~",
+            "#####::S:::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~::::~~~~~~~~~~~~~",
+            "####::::::~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~,::,~~~~~~~~~~~~~",
+            "#####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~,::,~~~~~~~~~~~~",
+            "#####~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~,:>,~~~~~~~~~~~~",
+            "########################################################################"
+          ]
+        }
+      ],
+      "fixed_packs": [
+        {
+          "id": "z02_p01",
+          "template": "pk_dockhand_spitter",
+          "submap": "z02_saltworks",
+          "cell": [
+            6,
+            9
+          ],
+          "pos_m": [
+            26.0,
+            70.0
+          ],
+          "monster_level": 3,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 3,
+          "note": ""
+        },
+        {
+          "id": "z02_p02",
+          "template": "pk_dockhand_shamble",
+          "submap": "z02_saltworks",
+          "cell": [
+            14,
+            3
+          ],
+          "pos_m": [
+            58.0,
+            94.0
+          ],
+          "monster_level": 3,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 3,
+          "note": ""
+        },
+        {
+          "id": "z02_p03",
+          "template": "pk_gutter_gang",
+          "submap": "z02_saltworks",
+          "cell": [
+            21,
+            17
+          ],
+          "pos_m": [
+            86.0,
+            38.0
+          ],
+          "monster_level": 4,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 3,
+          "note": ""
+        },
+        {
+          "id": "z02_p04",
+          "template": "pk_crawler_ambush",
+          "submap": "z02_saltworks",
+          "cell": [
+            25,
+            7
+          ],
+          "pos_m": [
+            102.0,
+            78.0
+          ],
+          "monster_level": 4,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 3,
+          "note": "Fish-house interior; crawlers use the walls."
+        },
+        {
+          "id": "z02_p05",
+          "template": "pk_rat_crack",
+          "submap": "z02_saltworks",
+          "cell": [
+            26,
+            12
+          ],
+          "pos_m": [
+            106.0,
+            58.0
+          ],
+          "monster_level": 4,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 3,
+          "note": ""
+        },
+        {
+          "id": "z02_p06",
+          "template": "pk_gunman_post",
+          "submap": "z02_saltworks",
+          "cell": [
+            35,
+            4
+          ],
+          "pos_m": [
+            142.0,
+            90.0
+          ],
+          "monster_level": 4,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 3,
+          "note": "Gunmen behind crate cover (o) in the cannery yard: first cover lesson."
+        },
+        {
+          "id": "z02_p07",
+          "template": "pk_spitter_nest",
+          "submap": "z02_saltworks",
+          "cell": [
+            38,
+            19
+          ],
+          "pos_m": [
+            154.0,
+            30.0
+          ],
+          "monster_level": 5,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 3,
+          "note": "Spitters on the shore flats across shallow water."
+        },
+        {
+          "id": "z02_p08",
+          "template": "pk_gutter_spitter",
+          "submap": "z02_saltworks",
+          "cell": [
+            42,
+            13
+          ],
+          "pos_m": [
+            170.0,
+            54.0
+          ],
+          "monster_level": 5,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 3,
+          "note": ""
+        },
+        {
+          "id": "z02_p09",
+          "template": "pk_congregation_cell",
+          "submap": "z02_saltworks",
+          "cell": [
+            51,
+            3
+          ],
+          "pos_m": [
+            206.0,
+            94.0
+          ],
+          "monster_level": 5,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 3,
+          "note": ""
+        },
+        {
+          "id": "z02_p10",
+          "template": "pk_dockhand_spitter",
+          "submap": "z02_saltworks",
+          "cell": [
+            61,
+            7
+          ],
+          "pos_m": [
+            246.0,
+            78.0
+          ],
+          "monster_level": 5,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 3,
+          "note": ""
+        }
+      ],
+      "elite_packs": [
+        {
+          "id": "z02_e01",
+          "template": "rk_rare_gutter",
+          "submap": "z02_saltworks",
+          "cell": [
+            35,
+            7
+          ],
+          "pos_m": [
+            142.0,
+            78.0
+          ],
+          "monster_level": 4,
+          "note": "Cannery floor rare; the line keeps running."
+        },
+        {
+          "id": "z02_e02",
+          "template": "rk_rare_gunman",
+          "submap": "z02_saltworks",
+          "cell": [
+            63,
+            13
+          ],
+          "pos_m": [
+            254.0,
+            54.0
+          ],
+          "monster_level": 6,
+          "note": "Lore: 'a rare pack waits by the salt bins' at the cold-house."
+        }
+      ],
+      "bosses": [],
+      "chests": [
+        {
+          "id": "z02_chest_01",
+          "loot_table": "chest_footlocker",
+          "desc": "chandlery storeroom",
+          "submap": "z02_saltworks",
+          "cell": [
+            17,
+            4
+          ],
+          "pos_m": [
+            70.0,
+            90.0
+          ]
+        },
+        {
+          "id": "z02_chest_02",
+          "loot_table": "chest_footlocker",
+          "desc": "net-loft",
+          "submap": "z02_saltworks",
+          "cell": [
+            23,
+            14
+          ],
+          "pos_m": [
+            94.0,
+            50.0
+          ]
+        },
+        {
+          "id": "z02_chest_03",
+          "loot_table": "chest_strongbox",
+          "desc": "cold-house office safe (guaranteed magic+)",
+          "submap": "z02_saltworks",
+          "cell": [
+            65,
+            15
+          ],
+          "pos_m": [
+            262.0,
+            46.0
+          ]
+        }
+      ],
+      "secrets": [
+        {
+          "id": "z02_secret_01",
+          "loot_table": "chest_footlocker",
+          "desc": "Tide pool under the south seawall, reached along the slipway: chest_secret, 3 Reagents",
+          "submap": "z02_saltworks",
+          "cell": [
+            7,
+            22
+          ],
+          "pos_m": [
+            30.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z02_secret_02",
+          "loot_table": "chest_footlocker",
+          "desc": "Sealed smugglers' cellar under the cannery office (breakable boards): chest_secret",
+          "submap": "z02_saltworks",
+          "cell": [
+            38,
+            3
+          ],
+          "pos_m": [
+            154.0,
+            94.0
+          ]
+        }
+      ],
+      "lore": [
+        {
+          "id": "lore_z02_01",
+          "lore_id": "lore_cannery_notice",
+          "submap": "z02_saltworks",
+          "cell": [
+            20,
+            12
+          ],
+          "pos_m": [
+            82.0,
+            58.0
+          ]
+        },
+        {
+          "id": "lore_z02_02",
+          "lore_id": "lore_harbourmaster_log",
+          "submap": "z02_saltworks",
+          "cell": [
+            26,
+            2
+          ],
+          "pos_m": [
+            106.0,
+            98.0
+          ]
+        },
+        {
+          "id": "lore_z02_03",
+          "lore_id": "lore_casebook_excerpt",
+          "submap": "z02_saltworks",
+          "cell": [
+            65,
+            16
+          ],
+          "pos_m": [
+            262.0,
+            42.0
+          ]
+        }
+      ],
+      "quest_markers": [
+        {
+          "id": "z02_q01",
+          "objectives": [
+            "obj_s02_find_nell"
+          ],
+          "desc": "Nell's net-loft (quest_s02; enemy_named_nell_greeley or non-hostile)",
+          "submap": "z02_saltworks",
+          "cell": [
+            6,
+            14
+          ],
+          "pos_m": [
+            26.0,
+            50.0
+          ]
+        },
+        {
+          "id": "z02_q02",
+          "objectives": [
+            "obj_m02_cold_house",
+            "obj_m02_casebook"
+          ],
+          "desc": "Whitcombe's surgery in the Coffin & Sons cold-house",
+          "submap": "z02_saltworks",
+          "cell": [
+            63,
+            15
+          ],
+          "pos_m": [
+            254.0,
+            46.0
+          ]
+        }
+      ],
+      "unseen_points": [
+        {
+          "id": "z02_unseen_01",
+          "enemies": [
+            "enemy_unseen_usher"
+          ],
+          "submap": "z02_saltworks",
+          "cell": [
+            22,
+            16
+          ],
+          "pos_m": [
+            90.0,
+            42.0
+          ]
+        },
+        {
+          "id": "z02_unseen_02",
+          "enemies": [
+            "enemy_unseen_usher"
+          ],
+          "submap": "z02_saltworks",
+          "cell": [
+            40,
+            8
+          ],
+          "pos_m": [
+            162.0,
+            74.0
+          ]
+        }
+      ],
+      "stairs": []
+    },
+    {
+      "id": "z02b_lighthouse",
+      "name": "Grey Rock Light",
+      "type": "combat",
+      "level_range": [
+        5,
+        7
+      ],
+      "optional": true,
+      "entry_title": "Grey Rock Light",
+      "entry_subtitle": "A tidal islet, a causeway, and a lamp that should be white",
+      "entry_text": "Grey Rock Light has shone every night since 1871. It still does, but no longer in any colour a ship would know. The causeway opens at low water and closes behind you.",
+      "purpose": "Optional side area for quest_s01_the_dark_lamp (+1 passive point). Short, vertical (cottage, tower, lamp gallery), ends with the Wreck-Captain elite and Abijah Lowe's lamp choice.",
+      "critical_path": "Causeway landing (<) and waypoint -> tidal causeway (P01) -> keeper's cottage yard (P02; cottage interior chest) -> tower door (P03) -> tower base (E01) -> stair up (^ to v) -> lamp gallery: the Wreck-Captain (B) -> Abijah Lowe at the lens (Q).",
+      "lighting": "Night. The lamp's Hue beam sweeps the whole islet every 12 s (lights the scene, no damage outside the gallery), lighting rain sheets. Cottage lit by a dying hearth. Gallery: blinding Hue lens, deep shadows behind pillars.",
+      "ambience": "Surf on rocks, wind, rain on brass, the lamp's clockwork turning, the foghorn (it is the Wreck-Captain), Abijah muttering a count.",
+      "est_minutes": 9,
+      "magic_pack_chance_pct": 10,
+      "rare_pack_chance_pct": 4,
+      "enemy_pool": [
+        "enemy_gill_gutter",
+        "enemy_brine_spitter",
+        "enemy_drowned_diver",
+        "enemy_tidebound_dockhand"
+      ],
+      "unseen": [
+        "enemy_unseen_usher"
+      ],
+      "random_packs": {
+        "count": 5,
+        "pool": [
+          "pk_gutter_gang",
+          "pk_spitter_nest",
+          "pk_diver_dredge"
+        ]
+      },
+      "waypoints": [
+        {
+          "id": "wp_grey_rock_landing",
+          "desc": "wp_grey_rock_landing",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            10,
+            19
+          ],
+          "pos_m": [
+            42.0,
+            10.0
+          ]
+        }
+      ],
+      "havens": [],
+      "exits": [],
+      "entrances": [
+        {
+          "from": "z02_saltworks",
+          "label": "Causeway landing",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            8,
+            20
+          ],
+          "pos_m": [
+            34.0,
+            6.0
+          ]
+        }
+      ],
+      "submaps": [
+        {
+          "id": "z02b_lighthouse",
+          "cell_m": 4,
+          "width_cells": 44,
+          "height_cells": 22,
+          "size_m": [
+            176,
+            88
+          ],
+          "note": "",
+          "layout_ascii": [
+            "############################################",
+            "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~~~#########~~~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~~##...B...##~~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~##.o.....o.##~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~#.....Q.....#~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~##.o.....o.##~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~~##...v...##~~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~~~#########~~~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~~~~##.^.##~~~~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~~##.E..C.##~~~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~,,#.........#,,~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~,,,,###+###+###,,,,~~~~#",
+            "#~~~~~~~~~~~~~~~~,,,,,U....P.....,,,,,,~~~~#",
+            "#~~~~~~~~~~~~~~,,,,....######......L.,,,~~~#",
+            "#~~~~~~~~~~~~,,,,..P...#.C..+....P...,,,~~~#",
+            "#~~~~~~~~~~,,,,,.......######......S.,,~~~~#",
+            "#~~~~~~~~,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~~~#",
+            "#~~~~~~,,,,,,,,P,,,,,,,,,,~~~~~~~~~~~~~~~~~#",
+            "#~~~~,,,,,W,,,,,,,,,,,~~~~~~~~~~~~~~~~~~~~~#",
+            "#~~~,,,,<,,,,,,,,~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+            "############################################"
+          ]
+        }
+      ],
+      "fixed_packs": [
+        {
+          "id": "z02b_p01",
+          "template": "pk_gutter_gang",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            15,
+            18
+          ],
+          "pos_m": [
+            62.0,
+            14.0
+          ],
+          "monster_level": 5,
+          "magic_chance_pct": 10,
+          "rare_chance_pct": 4,
+          "note": ""
+        },
+        {
+          "id": "z02b_p02",
+          "template": "pk_diver_dredge",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            19,
+            15
+          ],
+          "pos_m": [
+            78.0,
+            26.0
+          ],
+          "monster_level": 6,
+          "magic_chance_pct": 10,
+          "rare_chance_pct": 4,
+          "note": ""
+        },
+        {
+          "id": "z02b_p03",
+          "template": "pk_gutter_spitter",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            27,
+            13
+          ],
+          "pos_m": [
+            110.0,
+            34.0
+          ],
+          "monster_level": 6,
+          "magic_chance_pct": 10,
+          "rare_chance_pct": 4,
+          "note": ""
+        },
+        {
+          "id": "z02b_p04",
+          "template": "pk_spitter_nest",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            33,
+            15
+          ],
+          "pos_m": [
+            134.0,
+            26.0
+          ],
+          "monster_level": 7,
+          "magic_chance_pct": 10,
+          "rare_chance_pct": 4,
+          "note": ""
+        }
+      ],
+      "elite_packs": [
+        {
+          "id": "z02b_e01",
+          "template": "rk_rare_diver",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            27,
+            10
+          ],
+          "pos_m": [
+            110.0,
+            46.0
+          ],
+          "monster_level": 7,
+          "note": ""
+        }
+      ],
+      "bosses": [
+        {
+          "enemy": "enemy_elite_wreck_captain",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            29,
+            3
+          ],
+          "pos_m": [
+            118.0,
+            74.0
+          ]
+        }
+      ],
+      "chests": [
+        {
+          "id": "z02b_chest_01",
+          "loot_table": "chest_footlocker",
+          "desc": "cottage pantry",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            25,
+            15
+          ],
+          "pos_m": [
+            102.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z02b_chest_02",
+          "loot_table": "chest_strongbox",
+          "desc": "tower base keeper's locker",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            30,
+            10
+          ],
+          "pos_m": [
+            122.0,
+            46.0
+          ]
+        }
+      ],
+      "secrets": [
+        {
+          "id": "z02b_secret_01",
+          "loot_table": "chest_footlocker",
+          "desc": "Rum cache in a rock cleft east of the cottage (Dutch's contraband): chest_secret with a guaranteed magic belt",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            35,
+            16
+          ],
+          "pos_m": [
+            142.0,
+            22.0
+          ]
+        }
+      ],
+      "lore": [
+        {
+          "id": "lore_z02b_01",
+          "lore_id": "lore_lowe_journal",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            35,
+            14
+          ],
+          "pos_m": [
+            142.0,
+            30.0
+          ]
+        }
+      ],
+      "quest_markers": [
+        {
+          "id": "z02b_q01",
+          "objectives": [
+            "obj_s01_find_keeper",
+            "obj_s01_decide_lamp"
+          ],
+          "desc": "Abijah Lowe at the lens",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            29,
+            5
+          ],
+          "pos_m": [
+            118.0,
+            66.0
+          ]
+        }
+      ],
+      "unseen_points": [
+        {
+          "id": "z02b_unseen_01",
+          "enemies": [
+            "enemy_unseen_usher"
+          ],
+          "submap": "z02b_lighthouse",
+          "cell": [
+            22,
+            13
+          ],
+          "pos_m": [
+            90.0,
+            34.0
+          ]
+        }
+      ],
+      "stairs": [
+        {
+          "dir": "up",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            29,
+            9
+          ],
+          "pos_m": [
+            118.0,
+            50.0
+          ]
+        },
+        {
+          "dir": "down",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            29,
+            7
+          ],
+          "pos_m": [
+            118.0,
+            58.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z03_hollow_fields",
+      "name": "Thessaly Farm & The Hollow Fields",
+      "type": "combat",
+      "level_range": [
+        6,
+        9
+      ],
+      "optional": false,
+      "entry_title": "Thessaly Farm & The Hollow Fields",
+      "entry_subtitle": "The ridge road, two miles inland",
+      "entry_text": "In August this was a ten-acre orchard. Now it is a forest, and the apples glow in the dark like lamps someone forgot to put out. The cattle stand at the fence and face the sea, and they have not moved in weeks.",
+      "purpose": "Open, wide zone in contrast to the wharf: long sightlines, chargers and ambushing scarecrows, horde husks. Mid-zone haven (Merrimack camp in the barn). Mini-boss Orchard-Father at the well-pit.",
+      "critical_path": "Ridge road (<) and waypoint -> down the farm lane (P02, P01) -> barn: Merrimack camp haven, Voss (H, W) -> south lane to the survey tent (P08, P09, E01): spectroscope plates (Q1) -> back north-east along the field road (P10) -> farmhouse (Q2, side quest music box, Jonas's letter) -> orchard edge (E02) -> orchard rows (P12) -> the well-pit: Orchard-Father (B).",
+      "lighting": "Bright, wrong daylight: overcast but the grass and apples glow faintly. Colours drain toward grey the closer you get to the orchard (post-process saturation by distance to the well). The barn is warm lamp light. The orchard is darker, lit from below by the Hue.",
+      "ambience": "Insect drone that is too regular, wind through dry grey crop, a creaking windmill, cows lowing wrong, the music box tune faint in the farmhouse, a hum from the well that rises in pitch as you approach.",
+      "est_minutes": 16,
+      "magic_pack_chance_pct": 12,
+      "rare_pack_chance_pct": 5,
+      "enemy_pool": [
+        "enemy_hue_scarecrow",
+        "enemy_blighted_heifer",
+        "enemy_grey_husk",
+        "enemy_hue_moth_swarm",
+        "enemy_hearer"
+      ],
+      "unseen": [
+        "enemy_unseen_angle_whelp",
+        "enemy_unseen_colour_that_walks"
+      ],
+      "random_packs": {
+        "count": 14,
+        "pool": [
+          "pk_husk_crowd",
+          "pk_scarecrow_row",
+          "pk_heifer_herd",
+          "pk_husk_moths",
+          "pk_moth_cloud"
+        ]
+      },
+      "waypoints": [
+        {
+          "id": "wp_ridge_road",
+          "desc": "wp_ridge_road (entrance)",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            10,
+            2
+          ],
+          "pos_m": [
+            42.0,
+            106.0
+          ]
+        },
+        {
+          "id": "wp_merrimack_camp",
+          "desc": "wp_merrimack_camp (barn)",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            20,
+            11
+          ],
+          "pos_m": [
+            82.0,
+            70.0
+          ]
+        }
+      ],
+      "havens": [
+        {
+          "id": "haven_merrimack_camp",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            20,
+            10
+          ],
+          "pos_m": [
+            82.0,
+            74.0
+          ]
+        }
+      ],
+      "exits": [],
+      "entrances": [
+        {
+          "from": "z00_marrow_harbor",
+          "label": "Ridge road",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            10,
+            1
+          ],
+          "pos_m": [
+            42.0,
+            110.0
+          ]
+        }
+      ],
+      "submaps": [
+        {
+          "id": "z03_hollow_fields",
+          "cell_m": 4,
+          "width_cells": 73,
+          "height_cells": 29,
+          "size_m": [
+            292,
+            116
+          ],
+          "note": "",
+          "layout_ascii": [
+            "#########################################################################",
+            "#######TT:<:TTTTT####TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT###################",
+            "#####TT..:W:..TTT..TTT.......TTTT............TTTTTTTTTTTT################",
+            "####T....:::.........C...P....TT.....TTTTTT..........TTTTTT##############",
+            "###T.....:::....oooo..........TT..P..T....T....S......TTTTTTT############",
+            "###T..P..::::::::::::::::::::::::::::::::..........oooo..TTTTTTTT########",
+            "###......::.....oooo...........:::.....::.....P.....oooo.....TTTTT#######",
+            "##...L...::.......................+....::....................E....TTTT###",
+            "##.......::....######+######......:....::....######+######...........TT##",
+            "##.......::....#..........#....P..:....::....#..........#.T.T.T.T.T.T..##",
+            "##...oo..::....#....H.....#.......:....::....#...C..Q...#.............T##",
+            "##...oo..::....#....W.....+:::::::::::::::::::+..........#.T.T.T.T.T.T.##",
+            "##.......::....#..........#.......:....::....#.....L....#.......P......##",
+            "##..P....::....######+######......:....::....######+######T.T.T.T.T.T.T##",
+            "##.......::........:..............:....::...........:..................##",
+            "###......::::::::::::::::::::::::::....:::::::::::::::::::.T.T.....T.T.##",
+            "###...........oooo..........P.....:..........oooo........:....o...o....##",
+            "####..........oooo................:.....E.....oooo.....P.:.T.....B...T.##",
+            "####..........oooo...........oooo.:..........oooo........:....o...o....##",
+            "#####....C.........L.........oooo.:.....P................:.T.T.....T.T.##",
+            "######..............P........oooo.:.........S.....oooo...:..........U..##",
+            "#######......oooo.................:...............oooo....T.T.T.T.T.T.T##",
+            "########.....oooo....##...........:.....P.........oooo........L........##",
+            "##########...........##...........:......................CTTTTTTTTTTTTT##",
+            "############.........##.......U...:.......................TTTTTTTTTTTTT##",
+            "###############...................Q......................TTTTTTTTTTTTTT##",
+            "####################################################TTTTTTTTT############",
+            "#########################################################################",
+            "#########################################################################"
+          ]
+        }
+      ],
+      "fixed_packs": [
+        {
+          "id": "z03_p01",
+          "template": "pk_husk_crowd",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            4,
+            13
+          ],
+          "pos_m": [
+            18.0,
+            62.0
+          ],
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": ""
+        },
+        {
+          "id": "z03_p02",
+          "template": "pk_scarecrow_row",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            6,
+            5
+          ],
+          "pos_m": [
+            26.0,
+            94.0
+          ],
+          "monster_level": 6,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": "First scarecrows, disguised among 4 prop scarecrows that never wake."
+        },
+        {
+          "id": "z03_p03",
+          "template": "pk_heifer_herd",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            20,
+            20
+          ],
+          "pos_m": [
+            82.0,
+            34.0
+          ],
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": "Heifers in the south pasture with fences (o) to bait charges into."
+        },
+        {
+          "id": "z03_p04",
+          "template": "pk_husk_moths",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            25,
+            3
+          ],
+          "pos_m": [
+            102.0,
+            102.0
+          ],
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": ""
+        },
+        {
+          "id": "z03_p05",
+          "template": "pk_scarecrow_row",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            28,
+            16
+          ],
+          "pos_m": [
+            114.0,
+            50.0
+          ],
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": ""
+        },
+        {
+          "id": "z03_p06",
+          "template": "pk_hearer_vigil",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            31,
+            9
+          ],
+          "pos_m": [
+            126.0,
+            78.0
+          ],
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": "A Hearer preaching to husks: first Congregation caster."
+        },
+        {
+          "id": "z03_p07",
+          "template": "pk_moth_cloud",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            34,
+            4
+          ],
+          "pos_m": [
+            138.0,
+            98.0
+          ],
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": ""
+        },
+        {
+          "id": "z03_p08",
+          "template": "pk_heifer_herd",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            40,
+            19
+          ],
+          "pos_m": [
+            162.0,
+            38.0
+          ],
+          "monster_level": 8,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": ""
+        },
+        {
+          "id": "z03_p09",
+          "template": "pk_husk_crowd",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            40,
+            22
+          ],
+          "pos_m": [
+            162.0,
+            26.0
+          ],
+          "monster_level": 8,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": ""
+        },
+        {
+          "id": "z03_p10",
+          "template": "pk_scarecrow_husks",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            46,
+            6
+          ],
+          "pos_m": [
+            186.0,
+            90.0
+          ],
+          "monster_level": 8,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": ""
+        },
+        {
+          "id": "z03_p11",
+          "template": "pk_heifer_herd",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            55,
+            17
+          ],
+          "pos_m": [
+            222.0,
+            46.0
+          ],
+          "monster_level": 9,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": ""
+        },
+        {
+          "id": "z03_p12",
+          "template": "pk_moth_cloud",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            64,
+            12
+          ],
+          "pos_m": [
+            258.0,
+            66.0
+          ],
+          "monster_level": 9,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 5,
+          "note": ""
+        }
+      ],
+      "elite_packs": [
+        {
+          "id": "z03_e01",
+          "template": "rk_rare_heifer",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            40,
+            17
+          ],
+          "pos_m": [
+            162.0,
+            46.0
+          ],
+          "monster_level": 8,
+          "note": ""
+        },
+        {
+          "id": "z03_e02",
+          "template": "rk_rare_scarecrow",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            61,
+            7
+          ],
+          "pos_m": [
+            246.0,
+            86.0
+          ],
+          "monster_level": 8,
+          "note": "Orchard gate rare scarecrow (fixed mod Hue-Touched)."
+        }
+      ],
+      "bosses": [
+        {
+          "enemy": "enemy_mini_orchard_father",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            65,
+            17
+          ],
+          "pos_m": [
+            262.0,
+            46.0
+          ]
+        }
+      ],
+      "chests": [
+        {
+          "id": "z03_chest_01",
+          "loot_table": "chest_footlocker",
+          "desc": "root cellar by the south-west field",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            9,
+            19
+          ],
+          "pos_m": [
+            38.0,
+            38.0
+          ]
+        },
+        {
+          "id": "z03_chest_02",
+          "loot_table": "chest_footlocker",
+          "desc": "hay wagon north of the barn",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            21,
+            3
+          ],
+          "pos_m": [
+            86.0,
+            102.0
+          ]
+        },
+        {
+          "id": "z03_chest_03",
+          "loot_table": "chest_strongbox",
+          "desc": "farmhouse parlour",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            49,
+            10
+          ],
+          "pos_m": [
+            198.0,
+            74.0
+          ]
+        },
+        {
+          "id": "z03_chest_04",
+          "loot_table": "chest_footlocker",
+          "desc": "orchard shed",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            57,
+            23
+          ],
+          "pos_m": [
+            230.0,
+            22.0
+          ]
+        }
+      ],
+      "secrets": [
+        {
+          "id": "z03_secret_01",
+          "loot_table": "chest_footlocker",
+          "desc": "Drainage ditch under the field road bridge: 2 Reagents",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            44,
+            20
+          ],
+          "pos_m": [
+            178.0,
+            34.0
+          ]
+        },
+        {
+          "id": "z03_secret_02",
+          "loot_table": "chest_footlocker",
+          "desc": "Collapsed silo north of the farmhouse: chest_secret",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            47,
+            4
+          ],
+          "pos_m": [
+            190.0,
+            98.0
+          ]
+        }
+      ],
+      "lore": [
+        {
+          "id": "lore_z03_01",
+          "lore_id": "lore_voss_field_notes",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            5,
+            7
+          ],
+          "pos_m": [
+            22.0,
+            86.0
+          ]
+        },
+        {
+          "id": "lore_z03_02",
+          "lore_id": "lore_county_extension_report",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            19,
+            19
+          ],
+          "pos_m": [
+            78.0,
+            38.0
+          ]
+        },
+        {
+          "id": "lore_z03_03",
+          "lore_id": "lore_jonas_to_ada",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            51,
+            12
+          ],
+          "pos_m": [
+            206.0,
+            66.0
+          ]
+        },
+        {
+          "id": "lore_z03_04",
+          "lore_id": null,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            62,
+            22
+          ],
+          "pos_m": [
+            250.0,
+            26.0
+          ]
+        }
+      ],
+      "quest_markers": [
+        {
+          "id": "z03_q01",
+          "objectives": [
+            "obj_m03_plates"
+          ],
+          "desc": "spectroscope plates in the abandoned survey tent (south end of the field road)",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            34,
+            25
+          ],
+          "pos_m": [
+            138.0,
+            14.0
+          ]
+        },
+        {
+          "id": "z03_q02",
+          "objectives": [
+            "obj_s03_music_box"
+          ],
+          "desc": "the nursery in the farmhouse",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            52,
+            10
+          ],
+          "pos_m": [
+            210.0,
+            74.0
+          ]
+        }
+      ],
+      "unseen_points": [
+        {
+          "id": "z03_unseen_01",
+          "enemies": [
+            "enemy_unseen_angle_whelp",
+            "enemy_unseen_colour_that_walks"
+          ],
+          "submap": "z03_hollow_fields",
+          "cell": [
+            30,
+            24
+          ],
+          "pos_m": [
+            122.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z03_unseen_02",
+          "enemies": [
+            "enemy_unseen_angle_whelp",
+            "enemy_unseen_colour_that_walks"
+          ],
+          "submap": "z03_hollow_fields",
+          "cell": [
+            68,
+            20
+          ],
+          "pos_m": [
+            274.0,
+            34.0
+          ]
+        }
+      ],
+      "stairs": []
+    },
+    {
+      "id": "z04_st_brine",
+      "name": "St. Brendan-by-the-Sea",
+      "type": "combat",
+      "level_range": [
+        9,
+        12
+      ],
+      "optional": false,
+      "entry_title": "St. Brendan-by-the-Sea",
+      "entry_subtitle": "Parish church of Marrow Harbor, consecrated 1838",
+      "entry_text": "The church split in September, and half the nave slid down into the tide-caves without a single pew overturning. The bell rings on its own at the turn of every tide. Inside, the congregation is still singing.",
+      "purpose": "Interior-heavy zone: tight church spaces with Congregation gunlines and casters, then the claustrophobic undercroft with Gnawing Mother crawlers and rats. Mid-zone haven in the Lady Chapel. Elite: the Lantern-Deacon guards the cistern stair.",
+      "critical_path": "Bluff road (<) and waypoint -> churchyard (P01, P04) -> nave doors -> the split nave: front pew, the Sexton's Key from Eben Coffin (Q1) -> Lady Chapel: relight the votive rack (H) -> south cloister (P03, P05) -> sacristy tide-door (v) -> undercroft (^): crypt corridors (P09, P08, P10) -> rare crawler nest (E02) -> flooded crypt hall (P11) -> old chapel: Lantern-Deacon (B) -> Crane's Sermon Book (Q) -> cistern stair waypoint and exit (>). Optional: vestry (E01, register Q2) for quest_s04.",
+      "lighting": "Surface: storm light through broken stained glass (one window still shows a saint; it now has the Hue in its halo); candle racks; lightning every 20-40 s that lights the nave. Undercroft: near-total darkness, the player's light radius matters; Hue glow from the cistern stair; oil lamps on crypt walls that can be lit (cosmetic, +light).",
+      "ambience": "The Congregation singing inside the nave (stops when the player enters, then resumes from all directions), organ pipes moaning in the wind, rain, surf below the bluff; undercroft: scratching in the walls, dripping, distant gnawing, the bell of a drowned buoy through the rock.",
+      "est_minutes": 17,
+      "magic_pack_chance_pct": 15,
+      "rare_pack_chance_pct": 6,
+      "enemy_pool": [
+        "enemy_congregation_gunman",
+        "enemy_hearer",
+        "enemy_gill_gutter",
+        "enemy_grey_husk",
+        "enemy_hue_moth_swarm",
+        "enemy_wall_rats",
+        "enemy_lath_crawler"
+      ],
+      "unseen": [
+        "enemy_unseen_usher",
+        "enemy_unseen_angle_whelp"
+      ],
+      "random_packs": {
+        "count": 14,
+        "pool": [
+          "pk_gunman_post",
+          "pk_congregation_cell",
+          "pk_gutter_gang",
+          "pk_husk_moths",
+          "pk_rat_crack",
+          "pk_crawler_ambush"
+        ]
+      },
+      "waypoints": [
+        {
+          "id": "wp_bluff_road",
+          "desc": "wp_bluff_road (entrance)",
+          "submap": "z04_st_brine",
+          "cell": [
+            7,
+            4
+          ],
+          "pos_m": [
+            30.0,
+            78.0
+          ]
+        },
+        {
+          "id": "wp_cistern_stair",
+          "desc": "wp_cistern_stair (undercroft exit)",
+          "submap": "z04u_undercroft",
+          "cell": [
+            62,
+            8
+          ],
+          "pos_m": [
+            250.0,
+            34.0
+          ]
+        }
+      ],
+      "havens": [
+        {
+          "id": "haven_lady_chapel",
+          "submap": "z04_st_brine",
+          "cell": [
+            17,
+            10
+          ],
+          "pos_m": [
+            70.0,
+            54.0
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "z05_cistern",
+          "label": "The cistern stair",
+          "unlock": null,
+          "submap": "z04u_undercroft",
+          "cell": [
+            62,
+            9
+          ],
+          "pos_m": [
+            250.0,
+            30.0
+          ]
+        }
+      ],
+      "entrances": [
+        {
+          "from": "z00_marrow_harbor",
+          "label": "Bluff road",
+          "submap": "z04_st_brine",
+          "cell": [
+            5,
+            3
+          ],
+          "pos_m": [
+            22.0,
+            82.0
+          ]
+        }
+      ],
+      "submaps": [
+        {
+          "id": "z04_st_brine",
+          "cell_m": 4,
+          "width_cells": 65,
+          "height_cells": 24,
+          "size_m": [
+            260,
+            96
+          ],
+          "note": "Surface: bluff road, graveyard, the split nave, Lady Chapel, vestry, sacristy. Ground level 0 m.",
+          "layout_ascii": [
+            "#################################################################",
+            "##########TTTT####TTTTT##########################################",
+            "#######.........#.......P....######..........####################",
+            "#####<.........S.......:::.......##...o..o..o..##################",
+            "#####::W::::::::::::::::::::.......+...o.P.o..o..################",
+            "######::........::.......:::........o..o....o..L..###############",
+            "#######:...P.....::...L....:::.......o...o..U..o..###############",
+            "########.........::.........:::.......o......o....###############",
+            "#########......#########+###########+#########....###############",
+            "#########......#....#.......,,.......#.......#....###############",
+            "##########.....#.H..+..o.o..,,.o.o...+...E...#..P.###############",
+            "##########..C..#....#..o.o.,,,.o.o...#.......#....###############",
+            "###########....###+##..o.o.,,,.o.o...####+####....###############",
+            "###########.......#.....Q..,,,.......#.......#....###############",
+            "############..P...#..o.o..,,,..o.o...#...C...#.....##############",
+            "#############.....#..o.o..,,,..o.o...#...Q...#......#############",
+            "##############....#.......,,,........#########.......############",
+            "###############...####+####,,,,###+###...............############",
+            "################.....:::...,,,,,..:....P.....L........###########",
+            "#################....:::....,,,,,.:.......................S######",
+            "##################..P.:::....,,,,,:..............##...v...#######",
+            "###################....:::.....,,,,......U.......##.......#######",
+            "####################......................#######################",
+            "#################################################################"
+          ]
+        },
+        {
+          "id": "z04u_undercroft",
+          "cell_m": 4,
+          "width_cells": 66,
+          "height_cells": 17,
+          "size_m": [
+            264,
+            68
+          ],
+          "note": "Undercroft: crypts, flooded old chapel, Lantern-Deacon arena, cistern stair. Floor at -8 m. Suggested world offset: (0, -8, -100) from the surface origin so both can be in one scene. The surface 'v' (sacristy tide-door) links to the undercroft '^'.",
+          "layout_ascii": [
+            "##################################################################",
+            "#############^####################################################",
+            "#############.###########.....#######.....##########...........###",
+            "##########.........P......U......E............###...........B..###",
+            "#########...###......###......###.....###.....+.....~~~~~....#####",
+            "########...##.##..C..##..L..###.###...##.##...###..~~~~~~~...Q.###",
+            "#########..#...#.....#...........#....#...#...###..~~~~~~~.....###",
+            "##########.##+##.....##+##...P...##+###.###...###...~~~~~......###",
+            "##########.....,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,###.............W###",
+            "###########...,,,,P,,,,,,,,,,,,,,,,,,,,,,,,,,,###...........::>###",
+            "###########...,,,,,,,,,,,,,,,,,,,,,,,P,,,,,,,,####################",
+            "############.,,,,,~~~~~~~,,,,,,,,,,,,,,,,,,,,,####################",
+            "############.,,,,~~~~~~~~~,,,,,,,,,U,,,,,,,,,,####################",
+            "#############.,,,,,~~~~~,,,,,,,,,,,,,,,,,S,,,,####################",
+            "##############...,,,,,,,,,,,,,,,,,,,,,,,,,,,,,####################",
+            "###############...............C.......L.....######################",
+            "##################################################################"
+          ]
+        }
+      ],
+      "fixed_packs": [
+        {
+          "id": "z04_p01",
+          "template": "pk_gunman_post",
+          "submap": "z04_st_brine",
+          "cell": [
+            11,
+            6
+          ],
+          "pos_m": [
+            46.0,
+            70.0
+          ],
+          "monster_level": 9,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": "Bluff road gunmen behind gravestones."
+        },
+        {
+          "id": "z04_p02",
+          "template": "pk_husk_crowd",
+          "submap": "z04_st_brine",
+          "cell": [
+            14,
+            14
+          ],
+          "pos_m": [
+            58.0,
+            38.0
+          ],
+          "monster_level": 9,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": ""
+        },
+        {
+          "id": "z04_p03",
+          "template": "pk_gutter_gang",
+          "submap": "z04_st_brine",
+          "cell": [
+            20,
+            20
+          ],
+          "pos_m": [
+            82.0,
+            14.0
+          ],
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": ""
+        },
+        {
+          "id": "z04_p04",
+          "template": "pk_moth_cloud",
+          "submap": "z04_st_brine",
+          "cell": [
+            24,
+            2
+          ],
+          "pos_m": [
+            98.0,
+            86.0
+          ],
+          "monster_level": 9,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": ""
+        },
+        {
+          "id": "z04_p05",
+          "template": "pk_congregation_cell",
+          "submap": "z04_st_brine",
+          "cell": [
+            39,
+            18
+          ],
+          "pos_m": [
+            158.0,
+            22.0
+          ],
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": ""
+        },
+        {
+          "id": "z04_p06",
+          "template": "pk_husk_moths",
+          "submap": "z04_st_brine",
+          "cell": [
+            41,
+            4
+          ],
+          "pos_m": [
+            166.0,
+            78.0
+          ],
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": ""
+        },
+        {
+          "id": "z04_p07",
+          "template": "pk_gunline",
+          "submap": "z04_st_brine",
+          "cell": [
+            48,
+            10
+          ],
+          "pos_m": [
+            194.0,
+            54.0
+          ],
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": ""
+        },
+        {
+          "id": "z04_p08",
+          "template": "pk_crawler_ambush",
+          "submap": "z04u_undercroft",
+          "cell": [
+            18,
+            9
+          ],
+          "pos_m": [
+            74.0,
+            30.0
+          ],
+          "monster_level": 11,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": "Undercroft starts here."
+        },
+        {
+          "id": "z04_p09",
+          "template": "pk_rat_crack",
+          "submap": "z04u_undercroft",
+          "cell": [
+            19,
+            3
+          ],
+          "pos_m": [
+            78.0,
+            54.0
+          ],
+          "monster_level": 11,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": ""
+        },
+        {
+          "id": "z04_p10",
+          "template": "pk_crawler_ambush",
+          "submap": "z04u_undercroft",
+          "cell": [
+            29,
+            7
+          ],
+          "pos_m": [
+            118.0,
+            38.0
+          ],
+          "monster_level": 11,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": ""
+        },
+        {
+          "id": "z04_p11",
+          "template": "pk_gutter_gang",
+          "submap": "z04u_undercroft",
+          "cell": [
+            37,
+            10
+          ],
+          "pos_m": [
+            150.0,
+            26.0
+          ],
+          "monster_level": 11,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 6,
+          "note": ""
+        }
+      ],
+      "elite_packs": [
+        {
+          "id": "z04_e01",
+          "template": "rk_rare_hearer",
+          "submap": "z04_st_brine",
+          "cell": [
+            41,
+            10
+          ],
+          "pos_m": [
+            166.0,
+            54.0
+          ],
+          "monster_level": 10,
+          "note": "Vestry: the rare Congregation pack of quest_s04."
+        },
+        {
+          "id": "z04_e02",
+          "template": "rk_rare_crawler",
+          "submap": "z04u_undercroft",
+          "cell": [
+            33,
+            3
+          ],
+          "pos_m": [
+            134.0,
+            54.0
+          ],
+          "monster_level": 11,
+          "note": "Undercroft crawler nest: Gnawing Mother versions (pinker, gnawed), not Hue."
+        }
+      ],
+      "bosses": [
+        {
+          "enemy": "enemy_elite_lantern_deacon",
+          "submap": "z04u_undercroft",
+          "cell": [
+            60,
+            3
+          ],
+          "pos_m": [
+            242.0,
+            54.0
+          ]
+        }
+      ],
+      "chests": [
+        {
+          "id": "z04_chest_01",
+          "loot_table": "chest_footlocker",
+          "desc": "lychgate",
+          "submap": "z04_st_brine",
+          "cell": [
+            12,
+            11
+          ],
+          "pos_m": [
+            50.0,
+            50.0
+          ]
+        },
+        {
+          "id": "z04_chest_02",
+          "loot_table": "chest_strongbox",
+          "desc": "vestry",
+          "submap": "z04_st_brine",
+          "cell": [
+            41,
+            14
+          ],
+          "pos_m": [
+            166.0,
+            38.0
+          ]
+        },
+        {
+          "id": "z04_chest_03",
+          "loot_table": "chest_footlocker",
+          "desc": "crypt ossuary",
+          "submap": "z04u_undercroft",
+          "cell": [
+            18,
+            5
+          ],
+          "pos_m": [
+            74.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z04_chest_04",
+          "loot_table": "chest_reliquary",
+          "desc": "flooded crypt hall reliquary",
+          "submap": "z04u_undercroft",
+          "cell": [
+            30,
+            15
+          ],
+          "pos_m": [
+            122.0,
+            6.0
+          ]
+        }
+      ],
+      "secrets": [
+        {
+          "id": "z04_secret_01",
+          "loot_table": "chest_footlocker",
+          "desc": "Bell-ringer's loft over the lychgate (surface, x=15)",
+          "submap": "z04_st_brine",
+          "cell": [
+            15,
+            3
+          ],
+          "pos_m": [
+            62.0,
+            82.0
+          ]
+        },
+        {
+          "id": "z04_secret_02",
+          "loot_table": "chest_footlocker",
+          "desc": "Grave of the founding Marrow family, a loose slab (surface, x=58)",
+          "submap": "z04_st_brine",
+          "cell": [
+            58,
+            19
+          ],
+          "pos_m": [
+            234.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z04_secret_03",
+          "loot_table": "chest_footlocker",
+          "desc": "Bricked-up niche in the flooded crypt (undercroft, x=41): Gnawing Mother lore + chest_secret",
+          "submap": "z04u_undercroft",
+          "cell": [
+            41,
+            13
+          ],
+          "pos_m": [
+            166.0,
+            14.0
+          ]
+        }
+      ],
+      "lore": [
+        {
+          "id": "lore_z04_01",
+          "lore_id": "lore_parish_bulletin",
+          "submap": "z04_st_brine",
+          "cell": [
+            22,
+            6
+          ],
+          "pos_m": [
+            90.0,
+            70.0
+          ]
+        },
+        {
+          "id": "lore_z04_02",
+          "lore_id": "lore_eben_coffins_note",
+          "submap": "z04_st_brine",
+          "cell": [
+            45,
+            18
+          ],
+          "pos_m": [
+            182.0,
+            22.0
+          ]
+        },
+        {
+          "id": "lore_z04_03",
+          "lore_id": null,
+          "submap": "z04_st_brine",
+          "cell": [
+            47,
+            5
+          ],
+          "pos_m": [
+            190.0,
+            74.0
+          ]
+        },
+        {
+          "id": "lore_z04_04",
+          "lore_id": "lore_undercroft_scratchings",
+          "submap": "z04u_undercroft",
+          "cell": [
+            25,
+            5
+          ],
+          "pos_m": [
+            102.0,
+            46.0
+          ]
+        },
+        {
+          "id": "lore_z04_05",
+          "lore_id": "lore_crane_sermon_book",
+          "submap": "z04u_undercroft",
+          "cell": [
+            38,
+            15
+          ],
+          "pos_m": [
+            154.0,
+            6.0
+          ]
+        }
+      ],
+      "quest_markers": [
+        {
+          "id": "z04_q01",
+          "objectives": [
+            "obj_m04_sexton_key"
+          ],
+          "desc": "the front pew (Eben Coffin, Tidebound, sitting; non-hostile if named)",
+          "submap": "z04_st_brine",
+          "cell": [
+            24,
+            13
+          ],
+          "pos_m": [
+            98.0,
+            42.0
+          ]
+        },
+        {
+          "id": "z04_q02",
+          "objectives": [
+            "obj_s04_register"
+          ],
+          "desc": "the parish register in the vestry",
+          "submap": "z04_st_brine",
+          "cell": [
+            41,
+            15
+          ],
+          "pos_m": [
+            166.0,
+            34.0
+          ]
+        },
+        {
+          "id": "z04_q03",
+          "objectives": [
+            "obj_m04_sermon_book"
+          ],
+          "desc": "Crane's Sermon Book on the old chapel altar",
+          "submap": "z04u_undercroft",
+          "cell": [
+            61,
+            5
+          ],
+          "pos_m": [
+            246.0,
+            46.0
+          ]
+        }
+      ],
+      "unseen_points": [
+        {
+          "id": "z04_unseen_01",
+          "enemies": [
+            "enemy_unseen_usher",
+            "enemy_unseen_angle_whelp"
+          ],
+          "submap": "z04_st_brine",
+          "cell": [
+            41,
+            21
+          ],
+          "pos_m": [
+            166.0,
+            10.0
+          ]
+        },
+        {
+          "id": "z04_unseen_02",
+          "enemies": [
+            "enemy_unseen_usher",
+            "enemy_unseen_angle_whelp"
+          ],
+          "submap": "z04_st_brine",
+          "cell": [
+            44,
+            6
+          ],
+          "pos_m": [
+            178.0,
+            70.0
+          ]
+        },
+        {
+          "id": "z04_unseen_03",
+          "enemies": [
+            "enemy_unseen_usher",
+            "enemy_unseen_angle_whelp"
+          ],
+          "submap": "z04u_undercroft",
+          "cell": [
+            26,
+            3
+          ],
+          "pos_m": [
+            106.0,
+            54.0
+          ]
+        },
+        {
+          "id": "z04_unseen_04",
+          "enemies": [
+            "enemy_unseen_usher",
+            "enemy_unseen_angle_whelp"
+          ],
+          "submap": "z04u_undercroft",
+          "cell": [
+            35,
+            12
+          ],
+          "pos_m": [
+            142.0,
+            18.0
+          ]
+        }
+      ],
+      "stairs": [
+        {
+          "dir": "down",
+          "submap": "z04_st_brine",
+          "cell": [
+            54,
+            20
+          ],
+          "pos_m": [
+            218.0,
+            14.0
+          ]
+        },
+        {
+          "dir": "up",
+          "submap": "z04u_undercroft",
+          "cell": [
+            13,
+            1
+          ],
+          "pos_m": [
+            54.0,
+            62.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z05_cistern",
+      "name": "The Star-Cistern",
+      "type": "boss",
+      "level_range": [
+        12,
+        15
+      ],
+      "optional": false,
+      "entry_title": "The Star-Cistern",
+      "entry_subtitle": "Beneath the town",
+      "entry_text": "The smugglers dug these cisterns to hide brandy from the King's men. Now the water is black and warm, and it hums. At the bottom of everything something hangs in the dark, giving off a light your eyes keep trying to forget.",
+      "purpose": "Short, dense final descent with the hardest trash (divers, rare packs), the moral beat of the kneeling Hearers (passable without fighting), Whitcombe's phonograph, then the Tide-Bishop arena.",
+      "critical_path": "Cistern stair (<) and waypoint (respawn point for the boss) -> smugglers' tunnel (P02 kneeling Hearers) -> coral-ribbed gallery (P05 kneeling, P03) -> descend into the flooded caverns (P01 diver) -> phonograph ledge (Q, optional) -> south cavern (P04 crawlers, P06 diver pair) -> rare diver (E01) -> arena approach (E02 rare Hearer) -> arena door (+) -> the Tide-Bishop (B).",
+      "lighting": "Dark, wet, coral-ribbed rock lit only by the Hue glow seeping from the fragment ahead (gets brighter as you approach) and the player's light. Kneeling Hearers hold candles (warm pools). The arena: the fragment overhead lights everything Hue; braziers are the only warm light.",
+      "ambience": "The Hymn sung by the kneeling Hearers in the tunnels, deep sea pressure rumble, dripping, tide breathing through the rock (a slow 8 s in/out cycle), the phonograph crackle.",
+      "est_minutes": 14,
+      "magic_pack_chance_pct": 18,
+      "rare_pack_chance_pct": 7,
+      "enemy_pool": [
+        "enemy_tidebound_dockhand",
+        "enemy_brine_spitter",
+        "enemy_drowned_diver",
+        "enemy_hearer",
+        "enemy_lath_crawler",
+        "enemy_congregation_gunman",
+        "enemy_wall_rats"
+      ],
+      "unseen": [
+        "enemy_unseen_angle_whelp",
+        "enemy_unseen_colour_that_walks"
+      ],
+      "random_packs": {
+        "count": 10,
+        "pool": [
+          "pk_dockhand_spitter",
+          "pk_diver_dredge",
+          "pk_gunline",
+          "pk_crawler_ambush"
+        ]
+      },
+      "waypoints": [
+        {
+          "id": "wp_cistern_descent",
+          "desc": "wp_cistern_stair (entrance, boss respawn)",
+          "submap": "z05_cistern",
+          "cell": [
+            9,
+            1
+          ],
+          "pos_m": [
+            38.0,
+            82.0
+          ]
+        }
+      ],
+      "havens": [],
+      "exits": [],
+      "entrances": [
+        {
+          "from": "z04_st_brine",
+          "label": "Cistern stair",
+          "submap": "z05_cistern",
+          "cell": [
+            6,
+            1
+          ],
+          "pos_m": [
+            26.0,
+            82.0
+          ]
+        }
+      ],
+      "submaps": [
+        {
+          "id": "z05_cistern",
+          "cell_m": 4,
+          "width_cells": 60,
+          "height_cells": 22,
+          "size_m": [
+            240,
+            88
+          ],
+          "note": "",
+          "layout_ascii": [
+            "############################################################",
+            "######<::W::###############################~~~~~~~~~~~~~~~~#",
+            "######:::::::######....L...################~~~~~~~~~~~~~~~~#",
+            "#######::::::::::......P.....##############~~~~~~~~~~~~~~~~#",
+            "##########:::::::::.............~~~~~~~####~~###########~~~#",
+            "###############,,,,,,,,,.....P...~~~~~~~##~~###.......###~~#",
+            "################,,,,,,,,,,,,......~~~~~~~~~###.........###~#",
+            "#################,,,,,,P,,,,,,,,,....~~~~~~#...o.....o...#~#",
+            "#####...S........,,,,,,,,,,,,,,,,,,,,...~~~#.............#~#",
+            "####.....##########,,,,,,,,,,,,,,,,,,,,,.~~#.....B.......#~#",
+            "####.U...#########,,,,,,,,,,,,,,E,,,,,,,,~~#.............#~#",
+            "#####...##########,,,,,,,,,,,,,,,,,,,,,,,~~#...o.....o...#~#",
+            "#######.#########,,,,,,~~~~~~~~,,,,,,,,,,~~###.........###~#",
+            "#######.#######,,,,,,~~~~~~~~~~~~,,,,,,,,~~~###.......###~~#",
+            "######...#####,,,,P,,,~~~~~~~~~~,,,,,,,,,,~~~####+####~~~~~#",
+            "#####..C...,,,,,,,,,,,,,~~~~~~,,,,,,,,P,,,,,,,,,::,,~~~~~~~#",
+            "######......,,,,,Q,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,::,,,~~~~~~#",
+            "########..,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,E,,,,,::,,,,~~~~~#",
+            "##########,,,,L,,,,,,,,,,P,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~~#",
+            "############,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,~~#",
+            "################,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,,#",
+            "############################################################"
+          ]
+        }
+      ],
+      "fixed_packs": [
+        {
+          "id": "z05_p01",
+          "template": "pk_diver_dredge",
+          "submap": "z05_cistern",
+          "cell": [
+            18,
+            14
+          ],
+          "pos_m": [
+            74.0,
+            30.0
+          ],
+          "monster_level": 13,
+          "magic_chance_pct": 18,
+          "rare_chance_pct": 7,
+          "note": ""
+        },
+        {
+          "id": "z05_p02",
+          "template": "pk_hearers_kneeling",
+          "submap": "z05_cistern",
+          "cell": [
+            23,
+            3
+          ],
+          "pos_m": [
+            94.0,
+            74.0
+          ],
+          "monster_level": 13,
+          "magic_chance_pct": 18,
+          "rare_chance_pct": 7,
+          "note": "Kneeling Hearers: passive; the path squeezes past them (2 m from them). Attacking is allowed but costs Sanity."
+        },
+        {
+          "id": "z05_p03",
+          "template": "pk_dockhand_spitter",
+          "submap": "z05_cistern",
+          "cell": [
+            23,
+            7
+          ],
+          "pos_m": [
+            94.0,
+            58.0
+          ],
+          "monster_level": 13,
+          "magic_chance_pct": 18,
+          "rare_chance_pct": 7,
+          "note": ""
+        },
+        {
+          "id": "z05_p04",
+          "template": "pk_crawler_ambush",
+          "submap": "z05_cistern",
+          "cell": [
+            25,
+            18
+          ],
+          "pos_m": [
+            102.0,
+            14.0
+          ],
+          "monster_level": 13,
+          "magic_chance_pct": 18,
+          "rare_chance_pct": 7,
+          "note": ""
+        },
+        {
+          "id": "z05_p05",
+          "template": "pk_hearers_kneeling",
+          "submap": "z05_cistern",
+          "cell": [
+            29,
+            5
+          ],
+          "pos_m": [
+            118.0,
+            66.0
+          ],
+          "monster_level": 13,
+          "magic_chance_pct": 18,
+          "rare_chance_pct": 7,
+          "note": "Kneeling Hearers on the gallery; same rule."
+        },
+        {
+          "id": "z05_p06",
+          "template": "pk_diver_pair",
+          "submap": "z05_cistern",
+          "cell": [
+            38,
+            15
+          ],
+          "pos_m": [
+            154.0,
+            26.0
+          ],
+          "monster_level": 13,
+          "magic_chance_pct": 18,
+          "rare_chance_pct": 7,
+          "note": ""
+        }
+      ],
+      "elite_packs": [
+        {
+          "id": "z05_e01",
+          "template": "rk_rare_diver",
+          "submap": "z05_cistern",
+          "cell": [
+            32,
+            10
+          ],
+          "pos_m": [
+            130.0,
+            46.0
+          ],
+          "monster_level": 13,
+          "note": ""
+        },
+        {
+          "id": "z05_e02",
+          "template": "rk_rare_hearer",
+          "submap": "z05_cistern",
+          "cell": [
+            42,
+            17
+          ],
+          "pos_m": [
+            170.0,
+            18.0
+          ],
+          "monster_level": 14,
+          "note": "Rare Hearer with 'Kindred' guarding the arena approach."
+        }
+      ],
+      "bosses": [
+        {
+          "enemy": "enemy_boss_tide_bishop",
+          "submap": "z05_cistern",
+          "cell": [
+            49,
+            9
+          ],
+          "pos_m": [
+            198.0,
+            50.0
+          ]
+        }
+      ],
+      "chests": [
+        {
+          "id": "z05_chest_01",
+          "loot_table": "chest_strongbox",
+          "desc": "smugglers' strongbox in the west cave",
+          "submap": "z05_cistern",
+          "cell": [
+            7,
+            15
+          ],
+          "pos_m": [
+            30.0,
+            26.0
+          ]
+        }
+      ],
+      "secrets": [
+        {
+          "id": "z05_secret_01",
+          "loot_table": "chest_footlocker",
+          "desc": "Dry smugglers' cave west of the descent (S): chest_secret, a Tonic upgrade suggestion for Items/Mechanics",
+          "submap": "z05_cistern",
+          "cell": [
+            8,
+            8
+          ],
+          "pos_m": [
+            34.0,
+            54.0
+          ]
+        }
+      ],
+      "lore": [
+        {
+          "id": "lore_z05_01",
+          "lore_id": "lore_hearers_hymnal",
+          "submap": "z05_cistern",
+          "cell": [
+            14,
+            18
+          ],
+          "pos_m": [
+            58.0,
+            14.0
+          ]
+        },
+        {
+          "id": "lore_z05_02",
+          "lore_id": "lore_whitcombe_cylinder",
+          "submap": "z05_cistern",
+          "cell": [
+            23,
+            2
+          ],
+          "pos_m": [
+            94.0,
+            78.0
+          ]
+        }
+      ],
+      "quest_markers": [
+        {
+          "id": "z05_q01",
+          "objectives": [
+            "obj_m05_cylinder"
+          ],
+          "desc": "Whitcombe's phonograph on the ledge (optional)",
+          "submap": "z05_cistern",
+          "cell": [
+            17,
+            16
+          ],
+          "pos_m": [
+            70.0,
+            22.0
+          ]
+        }
+      ],
+      "unseen_points": [
+        {
+          "id": "z05_unseen_01",
+          "enemies": [
+            "enemy_unseen_angle_whelp",
+            "enemy_unseen_colour_that_walks"
+          ],
+          "submap": "z05_cistern",
+          "cell": [
+            5,
+            10
+          ],
+          "pos_m": [
+            22.0,
+            46.0
+          ]
+        }
+      ],
+      "stairs": []
+    }
+  ]
+}

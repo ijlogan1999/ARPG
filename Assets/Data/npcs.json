@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "special_speakers": [
+    "player",
+    "narrator",
+    "whisper"
+  ],
+  "npcs": [
+    {
+      "id": "npc_hollis_marsh",
+      "name": "Hollis Marsh",
+      "title": "Stationmaster (the dying contact)",
+      "zones": [
+        "z01_rail_cut"
+      ],
+      "role": "tutorial contact who hands on the quest and the key, then dies",
+      "enemy": null,
+      "voice": "a reedy older man, thick North Shore accent, wet breathing. He speaks in short bursts and loses breath mid-sentence. **Direction:** do not play the death big. He is embarrassed to be dying in front of a stranger. His last line is almost conversational."
+    },
+    {
+      "id": "npc_delphine_rook",
+      "name": "Mrs. Delphine Rook",
+      "title": "Proprietor of the Lamplight Hotel (stash keeper)",
+      "zones": [
+        "z00_marrow_harbor"
+      ],
+      "role": "stash, safe-haven keeper, emotional anchor of the hub",
+      "enemy": null,
+      "voice": "a low alto, Yankee flat, very dry wit and few wasted words. **Direction:** warmth shown through action, never stated. She never raises her voice. When she is frightened she gets *more* practical."
+    },
+    {
+      "id": "npc_ozias_pell",
+      "name": "Ozias Pell",
+      "title": "Chandler (hub vendor)",
+      "zones": [
+        "z00_marrow_harbor"
+      ],
+      "role": "vendor who buys, sells and identifies items",
+      "enemy": null,
+      "voice": "a quick tenor, salesman's patter and big vowels, with a laugh that ends too soon. **Direction:** keep it bright and fast, with a flicker of fear when the player sells him something Hue-touched."
+    },
+    {
+      "id": "npc_ruth_ingersoll",
+      "name": "Special Agent Ruth Ingersoll",
+      "title": "Bureau of Investigation",
+      "zones": [
+        "z00_marrow_harbor",
+        "z04_st_brine"
+      ],
+      "role": "main quest giver (m02, m04, m05)",
+      "enemy": null,
+      "voice": "a clear Boston alto, clipped and precise like dictation. **Direction:** professional calm hiding exhaustion. She allows one crack in Act I, at the cistern stair."
+    },
+    {
+      "id": "npc_adelaide_voss",
+      "name": "Professor Adelaide Voss",
+      "title": "Merrimack University",
+      "zones": [
+        "z03_hollow_fields"
+      ],
+      "role": "quest giver (m03); grants the first quest passive point",
+      "enemy": null,
+      "voice": "a crisp mid-Atlantic academic, fast and precise, with dry humour. **Direction:** lecture cadence that speeds up when she is frightened. When she talks about the dead students, she slows almost to a stop."
+    },
+    {
+      "id": "npc_dutch_calloway",
+      "name": "Vincent \"Dutch\" Calloway",
+      "title": "Night-Tide Company",
+      "zones": [
+        "z00_marrow_harbor"
+      ],
+      "role": "side quest giver (`quest_s01_the_dark_lamp`)",
+      "enemy": null,
+      "voice": "a quiet baritone, slow and even, with a Gloucester waterfront accent. **Direction:** never threatening on the surface. The menace is in the pauses. He is a businessman first."
+    },
+    {
+      "id": "npc_miriam_coffin",
+      "name": "Miriam Coffin",
+      "title": "Sexton's Widow",
+      "zones": [
+        "z00_marrow_harbor"
+      ],
+      "role": "quest giver (m04 info; `quest_s04_the_parish_register`)",
+      "enemy": null,
+      "voice": "an elderly North Shore woman with a church-hall cadence and soft vowels. **Direction:** gentle, then suddenly iron when she talks about Crane. She speaks of Eben in the present tense, then corrects herself."
+    },
+    {
+      "id": "npc_ada_thessaly",
+      "name": "Ada Thessaly",
+      "title": "Farmer's Daughter",
+      "zones": [
+        "z00_marrow_harbor"
+      ],
+      "role": "side quest giver (`quest_s03_a_song_for_ada`)",
+      "enemy": null,
+      "voice": "a young girl (cast a child or a young-sounding adult) with a rural Essex County accent. **Direction:** matter-of-fact, never cute. She becomes very quiet, not tearful, on the emotional lines."
+    },
+    {
+      "id": "npc_tom_greeley",
+      "name": "Tom Greeley",
+      "title": "Fisherman (changed)",
+      "zones": [
+        "z00_marrow_harbor"
+      ],
+      "role": "side quest giver (`quest_s02_what_the_water_kept`)",
+      "enemy": null,
+      "voice": "a young local man, soft-spoken, with a faint harmonic doubling on certain words that audio can add as an effect. **Direction:** gentle, sad and a little amused at himself. Never play him as monstrous."
+    },
+    {
+      "id": "npc_abijah_lowe",
+      "name": "Abijah Lowe",
+      "title": "Keeper of Grey Rock Light",
+      "zones": [
+        "z02b_lighthouse"
+      ],
+      "role": "side quest NPC; gives `uniq_keepers_prism` and the second passive point",
+      "enemy": null,
+      "voice": "a very old Down East man with a slow, salt-cured voice. **Direction:** calm authority. He has made peace with dying and is only worried about getting the explanation right before he goes."
+    },
+    {
+      "id": "npc_edmund_whitcombe",
+      "name": "Dr. Edmund Whitcombe (deceased; the letter-writer)",
+      "title": "",
+      "zones": [
+        "z05_cistern"
+      ],
+      "role": "inciting voice and mystery",
+      "enemy": null,
+      "voice": "a warm, educated Boston Brahmin baritone, tired. **Direction:** the letter is read intimate and urgent. The phonograph has a period recording filter, and he is terrified but trying to sound calm. In the Choir, his voice should drift subtly out of tune in the last line."
+    },
+    {
+      "id": "npc_josiah_crane",
+      "name": "Father Josiah Crane",
+      "title": "the Tide-Bishop (Act boss)",
+      "zones": [
+        "z05_cistern"
+      ],
+      "role": "Act I boss. Dialogue is in `boss_tide_bishop.json`",
+      "enemy": "enemy_boss_tide_bishop",
+      "voice": "a resonant older baritone and pulpit-trained, beautiful and warm. **Direction:** Phase 1 is a tender sermon. In Phase 2, layer a second voice, a held chord pitched beneath him; the line reads should be calm and slightly too slow. Phase 3 is raw, breathless and human, frightened, with no reverb. The death line is a whisper."
+    },
+    {
+      "id": "npc_eben_coffin",
+      "name": "Eben Coffin",
+      "title": "Sexton of St. Brendan's (Tidebound)",
+      "zones": [
+        "z04_st_brine"
+      ],
+      "role": "Scripted non-hostile Tidebound in the front pew; holds the Sexton's Key (quest_m04)",
+      "enemy": null,
+      "voice": "Elderly North Shore man under the Hymn; few words."
+    }
+  ]
+}

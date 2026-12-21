@@ -1,0 +1,93 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "lore_pickups.schema.json",
+  "title": "Lore pickups (readable documents)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "text_markup": {
+      "type": "string"
+    },
+    "forbidden_reading_sanity": {
+      "type": "string"
+    },
+    "pickups": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "lore",
+            "pattern": "^lore_[a-z0-9_]+$",
+            "description": "Unique lore id."
+          },
+          "title": {
+            "type": "string",
+            "minLength": 1
+          },
+          "zone": {
+            "type": "string",
+            "x-ref": "zone"
+          },
+          "spot": {
+            "type": "string"
+          },
+          "sanity_cost": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "placement": {
+            "type": "string",
+            "enum": [
+              "slot",
+              "given_in_intro",
+              "unplaced"
+            ]
+          },
+          "slot": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "lore_slot"
+          },
+          "quest_item": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "quest_item"
+          }
+        },
+        "required": [
+          "id",
+          "title",
+          "zone",
+          "spot",
+          "sanity_cost",
+          "text",
+          "placement",
+          "slot",
+          "quest_item"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "text_markup",
+    "forbidden_reading_sanity",
+    "pickups"
+  ],
+  "additionalProperties": false
+}

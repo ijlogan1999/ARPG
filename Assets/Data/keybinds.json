@@ -1,0 +1,238 @@
+{
+  "version": 1,
+  "binding_format": "Unity Input System control path; a modifier chord is written '<Keyboard>/ctrl+<Keyboard>/h'.",
+  "actions": [
+    {
+      "id": "move_up",
+      "name": "Move up",
+      "group": "movement",
+      "primary": "<Keyboard>/w",
+      "secondary": "<Keyboard>/upArrow",
+      "rebindable": true
+    },
+    {
+      "id": "move_left",
+      "name": "Move left",
+      "group": "movement",
+      "primary": "<Keyboard>/a",
+      "secondary": "<Keyboard>/leftArrow",
+      "rebindable": true
+    },
+    {
+      "id": "move_down",
+      "name": "Move down",
+      "group": "movement",
+      "primary": "<Keyboard>/s",
+      "secondary": "<Keyboard>/downArrow",
+      "rebindable": true
+    },
+    {
+      "id": "move_right",
+      "name": "Move right",
+      "group": "movement",
+      "primary": "<Keyboard>/d",
+      "secondary": "<Keyboard>/rightArrow",
+      "rebindable": true
+    },
+    {
+      "id": "dodge",
+      "name": "Dodge roll",
+      "group": "movement",
+      "primary": "<Keyboard>/space",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "rite_slot_1",
+      "name": "Rite slot 1",
+      "group": "skills",
+      "primary": "<Mouse>/leftButton",
+      "secondary": null,
+      "rebindable": true,
+      "rite_slot": 1
+    },
+    {
+      "id": "rite_slot_2",
+      "name": "Rite slot 2",
+      "group": "skills",
+      "primary": "<Mouse>/rightButton",
+      "secondary": null,
+      "rebindable": true,
+      "rite_slot": 2
+    },
+    {
+      "id": "rite_slot_3",
+      "name": "Rite slot 3",
+      "group": "skills",
+      "primary": "<Keyboard>/q",
+      "secondary": null,
+      "rebindable": true,
+      "rite_slot": 3
+    },
+    {
+      "id": "rite_slot_4",
+      "name": "Rite slot 4",
+      "group": "skills",
+      "primary": "<Keyboard>/e",
+      "secondary": null,
+      "rebindable": true,
+      "rite_slot": 4
+    },
+    {
+      "id": "rite_slot_5",
+      "name": "Rite slot 5",
+      "group": "skills",
+      "primary": "<Keyboard>/r",
+      "secondary": null,
+      "rebindable": true,
+      "rite_slot": 5
+    },
+    {
+      "id": "rite_slot_6",
+      "name": "Rite slot 6",
+      "group": "skills",
+      "primary": "<Keyboard>/f",
+      "secondary": null,
+      "rebindable": true,
+      "rite_slot": 6
+    },
+    {
+      "id": "class_action",
+      "name": "Class action",
+      "group": "skills",
+      "primary": "<Keyboard>/t",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "tonic_1",
+      "name": "Tonic 1",
+      "group": "tonics",
+      "primary": "<Keyboard>/1",
+      "secondary": null,
+      "rebindable": true,
+      "tonic_slot": 1
+    },
+    {
+      "id": "tonic_2",
+      "name": "Tonic 2",
+      "group": "tonics",
+      "primary": "<Keyboard>/2",
+      "secondary": null,
+      "rebindable": true,
+      "tonic_slot": 2
+    },
+    {
+      "id": "interact",
+      "name": "Interact / pick up",
+      "group": "interface",
+      "primary": "<Keyboard>/g",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "show_labels",
+      "name": "Show item labels (hold)",
+      "group": "interface",
+      "primary": "<Keyboard>/leftAlt",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "inventory",
+      "name": "Inventory",
+      "group": "interface",
+      "primary": "<Keyboard>/i",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "character",
+      "name": "Character sheet",
+      "group": "interface",
+      "primary": "<Keyboard>/c",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "rite_panel",
+      "name": "Rite panel",
+      "group": "interface",
+      "primary": "<Keyboard>/k",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "constellation",
+      "name": "Constellation",
+      "group": "interface",
+      "primary": "<Keyboard>/p",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "journal",
+      "name": "Journal / quests",
+      "group": "interface",
+      "primary": "<Keyboard>/j",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "map_overlay",
+      "name": "Map overlay",
+      "group": "interface",
+      "primary": "<Keyboard>/tab",
+      "secondary": "<Keyboard>/m",
+      "rebindable": true
+    },
+    {
+      "id": "minimap_zoom_in",
+      "name": "Minimap zoom in",
+      "group": "interface",
+      "primary": "<Keyboard>/equals",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "minimap_zoom_out",
+      "name": "Minimap zoom out",
+      "group": "interface",
+      "primary": "<Keyboard>/minus",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "combat_log",
+      "name": "Chat / combat log",
+      "group": "interface",
+      "primary": "<Keyboard>/l",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "pause",
+      "name": "Pause / back",
+      "group": "interface",
+      "primary": "<Keyboard>/escape",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "screenshot",
+      "name": "Screenshot",
+      "group": "interface",
+      "primary": "<Keyboard>/f12",
+      "secondary": null,
+      "rebindable": true
+    },
+    {
+      "id": "toggle_hud",
+      "name": "Toggle HUD",
+      "group": "interface",
+      "primary": "<Keyboard>/ctrl+<Keyboard>/h",
+      "secondary": null,
+      "rebindable": true
+    }
+  ]
+}

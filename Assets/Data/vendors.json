@@ -1,0 +1,63 @@
+{
+  "version": 1,
+  "vendors": [
+    {
+      "id": "vendor_pell",
+      "npc": "npc_ozias_pell",
+      "zone": "z00_marrow_harbor",
+      "item_value_formula": "value = vendor_base_value * rarity_mult[rarity] * (1 + 0.05*ilvl) * (1 + 0.08*affix_count)",
+      "rarity_mult": {
+        "common": 1,
+        "magic": 2.5,
+        "rare": 6,
+        "unique": 15
+      },
+      "sell_to_vendor": "max(1, floor(value * 0.5)). Unidentified items sell for half that.",
+      "buy_from_vendor": "ceil(value * 4)",
+      "buyback": {
+        "slots": 12,
+        "price": "the price the vendor paid"
+      },
+      "stock_grid": {
+        "w": 12,
+        "h": 10
+      },
+      "stock_items": [
+        {
+          "rarity": "common",
+          "count": 6
+        },
+        {
+          "rarity": "magic",
+          "count": 5
+        },
+        {
+          "rarity": "rare",
+          "count": 1
+        }
+      ],
+      "stock_ilvl": "player level, capped at highest area level reached",
+      "smart_loot": true,
+      "tonic_stock": "one of every tonic base with drop_level <= player level, common, infinite",
+      "stock_reagents": [
+        "reag_loupe",
+        "reag_quickening_ink",
+        "reag_brine_wash",
+        "reag_witch_glass"
+      ],
+      "sells_all_class_rites": true,
+      "random_glyphs_in_stock": 2,
+      "refresh": [
+        "player level up",
+        "first return to hub after activating a new waypoint"
+      ],
+      "identify": {
+        "service": true,
+        "price_formula": "2 + ilvl (dollars)",
+        "button": "Examine All",
+        "unique_sanity_cost": 3
+      },
+      "contraband_flag": "flag_lamp_clean"
+    }
+  ]
+}

@@ -1,0 +1,143 @@
+{
+  "id": "ending_act1",
+  "lines": [
+    {
+      "id": "line_ending_001",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "You're alive. Good. I'd have hated the paperwork.",
+      "emotion": "weary",
+      "direction": "At the stair. Bleeding, sitting down at last.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "complete",
+        "trigger": "act1_ending"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ending_002",
+      "speaker": "narrator",
+      "text": "Up on the bluff, the Congregation has stopped singing. Some of them are weeping. Some of them are only people again. Some of them do not wake.",
+      "emotion": "neutral",
+      "direction": "Ending card over the town at dawn. Survivors on the bluff, wet and blinking.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "complete",
+        "trigger": "act1_ending"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ending_003",
+      "speaker": "npc_delphine_rook",
+      "text": "Just the one. Let's not be greedy.",
+      "emotion": "tender",
+      "direction": "At the hotel window. She blows out one lamp. Just one.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "complete",
+        "trigger": "act1_ending"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ending_004",
+      "speaker": "npc_miriam_coffin",
+      "text": "Hester Doane. Amos Pruitt. Eben Coffin. Eleanor Greeley...",
+      "emotion": "reverent",
+      "direction": "Only if the register was recovered. Reading names aloud in the hotel lobby.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "complete",
+        "trigger": "act1_ending",
+        "flag": "flag_register_recovered"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ending_005",
+      "speaker": "narrator",
+      "text": "In Marrow Harbor, the Hymn has stopped. Off Grey Rock, the water glows brighter than it has since August.",
+      "emotion": "grim",
+      "direction": "Wide shot: the sea off Grey Rock, glowing.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "complete",
+        "trigger": "act1_ending"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ending_006",
+      "speaker": "narrator",
+      "text": "That evening the tide goes out for an hour and eleven minutes, and does not come back on schedule.",
+      "emotion": "grim",
+      "direction": "Slow. Let it land.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "complete",
+        "trigger": "act1_ending"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ending_007",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "Thank you. Thank you.",
+      "emotion": "tender",
+      "direction": "As the Choir. Many voices, his on top.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "complete",
+        "trigger": "act1_ending"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ending_008",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "Now write to the next one.",
+      "emotion": "neutral",
+      "direction": "The last line drifts out of tune. Not quite his voice by the end.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "complete",
+        "trigger": "act1_ending"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_ending_009",
+      "speaker": "narrator",
+      "text": "End of Act I.",
+      "emotion": "neutral",
+      "direction": "Title card.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "complete",
+        "trigger": "act1_ending"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": [
+        "flag_act1_complete"
+      ]
+    }
+  ]
+}

@@ -1,0 +1,208 @@
+{
+  "version": 1,
+  "reagents": [
+    {
+      "id": "reag_loupe",
+      "name": "Jeweller's Loupe",
+      "stack": 40,
+      "drop_weight": 400,
+      "min_ilvl": 1,
+      "vendor_buy": 5,
+      "vendor_sell": 1,
+      "vendor_stocks": true,
+      "rule": "identify",
+      "targets": [
+        "unidentified"
+      ],
+      "text": "Identifies an item.",
+      "flavor": ""
+    },
+    {
+      "id": "reag_quickening_ink",
+      "name": "Quickening Ink",
+      "stack": 20,
+      "drop_weight": 250,
+      "min_ilvl": 1,
+      "vendor_buy": 15,
+      "vendor_sell": 3,
+      "vendor_stocks": true,
+      "rule": "upgrade_common_to_magic",
+      "targets": [
+        "common"
+      ],
+      "text": "Turns a common item into a magic item with 1-2 random affixes.",
+      "flavor": ""
+    },
+    {
+      "id": "reag_brine_wash",
+      "name": "Brine Wash",
+      "stack": 20,
+      "drop_weight": 110,
+      "min_ilvl": 1,
+      "vendor_buy": 20,
+      "vendor_sell": 4,
+      "vendor_stocks": true,
+      "rule": "scour",
+      "targets": [
+        "magic",
+        "rare"
+      ],
+      "text": "Removes all affixes; the item becomes common. Implicits are kept.",
+      "flavor": ""
+    },
+    {
+      "id": "reag_witch_glass",
+      "name": "Witch-Glass",
+      "stack": 20,
+      "drop_weight": 120,
+      "min_ilvl": 2,
+      "vendor_buy": 45,
+      "vendor_sell": 9,
+      "vendor_stocks": true,
+      "rule": "reroll_affixes",
+      "targets": [
+        "magic",
+        "rare"
+      ],
+      "text": "Rerolls all affixes on a magic or rare item. Rarity is kept; rare affix count rerolls (3-6).",
+      "flavor": "Look through it once. Don't look through it twice."
+    },
+    {
+      "id": "reag_salt_of_unmaking",
+      "name": "Salt of Unmaking",
+      "stack": 20,
+      "drop_weight": 80,
+      "min_ilvl": 3,
+      "vendor_buy": null,
+      "vendor_sell": 8,
+      "vendor_stocks": false,
+      "rule": "remove_random_affix",
+      "targets": [
+        "magic",
+        "rare"
+      ],
+      "text": "Removes one random affix from a magic or rare item. Rarity is kept, even at 0 affixes.",
+      "flavor": "Clear as glass. It forgets what it touches."
+    },
+    {
+      "id": "reag_star_metal_filings",
+      "name": "Star-Metal Filings",
+      "stack": 20,
+      "drop_weight": 60,
+      "min_ilvl": 3,
+      "vendor_buy": null,
+      "vendor_sell": 12,
+      "vendor_stocks": false,
+      "rule": "upgrade_magic_to_rare",
+      "targets": [
+        "magic"
+      ],
+      "text": "Upgrades a magic item to rare, keeping its affixes and adding random affixes until it has at least 3 (always adds at least 1).",
+      "flavor": "Warm, and faintly singing, like a kettle three rooms away."
+    },
+    {
+      "id": "reag_drowned_pearl",
+      "name": "Drowned Pearl",
+      "stack": 10,
+      "drop_weight": 18,
+      "min_ilvl": 7,
+      "vendor_buy": null,
+      "vendor_sell": 30,
+      "vendor_stocks": false,
+      "rule": "add_affix_rare",
+      "targets": [
+        "rare"
+      ],
+      "text": "Adds one random affix to a rare item with fewer than 6 affixes.",
+      "flavor": ""
+    },
+    {
+      "id": "reag_hue_shard",
+      "name": "Shard of the Hue",
+      "stack": 10,
+      "drop_weight": 12,
+      "min_ilvl": 6,
+      "vendor_buy": null,
+      "vendor_sell": 25,
+      "vendor_stocks": false,
+      "rule": "hue_touch",
+      "targets": [
+        "common",
+        "magic",
+        "rare",
+        "unique"
+      ],
+      "text": "Touch an item with the Hue. Unpredictable. The item can never be altered again.",
+      "flavor": "",
+      "sanity_cost": 5,
+      "unseen_weight_mult": 5,
+      "always": "The item becomes Hue-Touched: it can no longer be modified by any reagent except the Loupe. Using a Shard costs 5 Sanity.",
+      "outcomes": [
+        {
+          "id": "hue_implicit",
+          "weight": 30,
+          "text": "Replaces the item's implicit with a random Hue implicit."
+        },
+        {
+          "id": "hue_reforge",
+          "weight": 25,
+          "text": "Rerolls the item as a rare with 4-6 affixes, at least one Eldritch-tagged (uniques: no change to mods; gains a Hue implicit instead)."
+        },
+        {
+          "id": "hue_ascend",
+          "weight": 20,
+          "text": "One random affix is raised one tier (ignoring item level). Rolls within the new tier. If none can be raised, gains a Hue implicit."
+        },
+        {
+          "id": "hue_nothing",
+          "weight": 25,
+          "text": "Nothing visible changes."
+        }
+      ],
+      "hue_implicits": [
+        {
+          "stat": "eldritch_res_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 15,
+          "text": "+{0}% to Eldritch Resistance"
+        },
+        {
+          "stat": "damage_pct_while_fractured_or_lower",
+          "kind": "flat",
+          "min": 10,
+          "max": 15,
+          "text": "{0}% increased Damage while Fractured or Mad"
+        },
+        {
+          "stat": "sanity_on_kill_chance_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 12,
+          "text": "{0}% chance to recover 1 Sanity when you kill an enemy"
+        },
+        {
+          "stat": "damage_vs_unseen_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 30,
+          "text": "{0}% increased Damage against Unseen enemies"
+        },
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 15,
+          "text": "{0}% increased Eldritch Damage"
+        },
+        {
+          "stat": "item_rarity_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 12,
+          "text": "{0}% increased Rarity of Items found"
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,210 @@
+{
+  "id": "npc_tom_greeley",
+  "lines": [
+    {
+      "id": "line_tom_001",
+      "speaker": "npc_tom_greeley",
+      "text": "Evening. Don't mind me. I'd come in, but the lamps hurt now. Sitting out here's kinder on everybody.",
+      "emotion": "wry",
+      "direction": "On the hotel steps. Eyes catch the lamplight. Polite, a little amused at himself.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tom_002",
+      "speaker": "npc_tom_greeley",
+      "text": "Tom Greeley. I fished out of this harbour since I was nine. Now the harbour's fishing me. Slow, but it's patient.",
+      "emotion": "neutral",
+      "direction": "Holding up a hand, pearly in the light.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tom_003",
+      "speaker": "npc_tom_greeley",
+      "text": "My wife, Nell. Walked into the water by the Saltworks in September. Barefoot. Humming. I was asleep.",
+      "emotion": "sad",
+      "direction": "Softer.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tom_004",
+      "speaker": "npc_tom_greeley",
+      "text": "She'll be down in the fish-houses, I think. Our old net-loft. If you find her, or what's left, bring me her ring. I'd like something to bury that isn't the sea's.",
+      "emotion": "sad",
+      "direction": "The request, plainly.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "not_started"
+      },
+      "choices": [
+        {
+          "text": "I'll find her, Tom.",
+          "next": "line_tom_006"
+        },
+        {
+          "text": "Is there anything that can be done for you?",
+          "next": "line_tom_005"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tom_005",
+      "speaker": "npc_tom_greeley",
+      "text": "Kind of you to ask. No. But I'll be polite about it to the end. Find Nell.",
+      "emotion": "wry",
+      "direction": "Gentle.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tom_006",
+      "speaker": "npc_tom_greeley",
+      "text": "Thank you. She'll be humming. She always hummed when she was mending nets.",
+      "emotion": "tender",
+      "direction": "Grateful.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tom_007",
+      "speaker": "npc_tom_greeley",
+      "text": "Net-loft, Saltworks, north end. Blue door. Or it was blue.",
+      "emotion": "neutral",
+      "direction": "Progress.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tom_008",
+      "speaker": "npc_tom_greeley",
+      "text": "That's hers. I can hear her on it. Isn't that something.",
+      "emotion": "sad",
+      "direction": "Seeing the ring. Very still.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tom_009",
+      "speaker": "npc_tom_greeley",
+      "text": "Give it here, and I'll go down at dawn and give it back to her myself. Or keep it, and I'll stay and be polite a while longer. Your choice. I can't make it.",
+      "emotion": "neutral",
+      "direction": "Holding out his hand. The choice.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "ready"
+      },
+      "choices": [
+        {
+          "text": "Here, Tom. Go to her.",
+          "next": "line_tom_010"
+        },
+        {
+          "text": "Keep holding on, Tom. I'll keep it safe.",
+          "next": "line_tom_012"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tom_010",
+      "speaker": "npc_tom_greeley",
+      "text": "Thank you. I'll take my boots off at the waterline. She'd want that. Goodnight.",
+      "emotion": "tender",
+      "direction": "Peaceful. A man going home.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": [
+        "flag_tom_walked"
+      ]
+    },
+    {
+      "id": "line_tom_011",
+      "speaker": "npc_tom_greeley",
+      "text": "Grandfather's gutting knife. It's a good knife. Don't let it get lonely.",
+      "emotion": "neutral",
+      "direction": "Handing over a worn knife.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tom_012",
+      "speaker": "npc_tom_greeley",
+      "text": "All right. All right. I'll sit here a while longer. Somebody ought to keep the steps warm.",
+      "emotion": "wry",
+      "direction": "A small laugh, doubled in harmony.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": [
+        "flag_tom_stayed"
+      ]
+    },
+    {
+      "id": "line_tom_013",
+      "speaker": "npc_tom_greeley",
+      "text": "Still here. Still polite. The singing's louder, but I hum over it.",
+      "emotion": "wry",
+      "direction": "Greeting. A little further gone each time.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "complete",
+        "flag": "flag_tom_stayed"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

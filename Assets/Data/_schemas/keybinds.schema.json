@@ -1,0 +1,82 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "keybinds.schema.json",
+  "title": "Default key bindings",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "binding_format": {
+      "type": "string"
+    },
+    "actions": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "action",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique action id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "group": {
+            "type": "string",
+            "enum": [
+              "movement",
+              "skills",
+              "tonics",
+              "interface"
+            ]
+          },
+          "primary": {
+            "type": "string",
+            "pattern": "^<(Keyboard|Mouse)>/",
+            "description": "Input System control path."
+          },
+          "secondary": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^<(Keyboard|Mouse)>/"
+          },
+          "rebindable": {
+            "type": "boolean"
+          },
+          "rite_slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 6
+          },
+          "tonic_slot": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 2
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "group",
+          "primary",
+          "secondary",
+          "rebindable"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "binding_format",
+    "actions"
+  ],
+  "additionalProperties": false
+}

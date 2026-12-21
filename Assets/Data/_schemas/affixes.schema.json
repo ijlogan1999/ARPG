@@ -1,0 +1,347 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "affixes.schema.json",
+  "title": "Item affixes",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "affix_count": {
+          "type": "object",
+          "properties": {
+            "common": {
+              "$ref": "common.schema.json#/definitions/range2"
+            },
+            "magic": {
+              "$ref": "common.schema.json#/definitions/range2"
+            },
+            "rare": {
+              "$ref": "common.schema.json#/definitions/range2"
+            }
+          },
+          "required": [
+            "common",
+            "magic",
+            "rare"
+          ],
+          "additionalProperties": false
+        },
+        "affix_limits": {
+          "type": "object",
+          "properties": {
+            "magic": {
+              "type": "object",
+              "properties": {
+                "prefix": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "suffix": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "prefix",
+                "suffix"
+              ],
+              "additionalProperties": false
+            },
+            "rare": {
+              "type": "object",
+              "properties": {
+                "prefix": {
+                  "type": "integer",
+                  "minimum": 0
+                },
+                "suffix": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "prefix",
+                "suffix"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "magic",
+            "rare"
+          ],
+          "additionalProperties": false
+        },
+        "magic_affix_count_weights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "weight": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "count",
+              "weight"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "rare_affix_count_weights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "count": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "weight": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "count",
+              "weight"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "tier_weights": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "tier": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "weight": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "tier",
+              "weight"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "magic_name_rule": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "affix_count",
+        "affix_limits",
+        "magic_affix_count_weights",
+        "rare_affix_count_weights",
+        "tier_weights",
+        "magic_name_rule"
+      ],
+      "additionalProperties": false
+    },
+    "affixes": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "affix",
+            "pattern": "^affix_[a-z0-9_]+$",
+            "description": "Unique affix id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1,
+            "description": "Name part used in magic item names."
+          },
+          "type": {
+            "type": "string",
+            "enum": [
+              "prefix",
+              "suffix"
+            ]
+          },
+          "group": {
+            "type": "string",
+            "description": "Only one affix per group per item."
+          },
+          "text": {
+            "type": "string",
+            "description": "Tooltip template; {0}/{1} = rolled values in stats order."
+          },
+          "allowed_tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "item_tag"
+            },
+            "minItems": 1
+          },
+          "weight": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "local": {
+            "type": "boolean",
+            "description": "Applies to the item itself (local_* stats)."
+          },
+          "eldritch": {
+            "type": "boolean",
+            "description": "Eldritch-tagged (Shard of the Hue reforge guarantees one)."
+          },
+          "sanity": {
+            "type": "boolean",
+            "description": "Sanity-themed affix."
+          },
+          "two_hand_multiplier": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "tag_multipliers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tag": {
+                  "type": "string",
+                  "x-ref": "item_tag"
+                },
+                "mult": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "tag",
+                "mult"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "item_class_multipliers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "item_class": {
+                  "type": "string",
+                  "x-ref": "item_class"
+                },
+                "mult": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                }
+              },
+              "required": [
+                "item_class",
+                "mult"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "same_roll": {
+            "type": "boolean",
+            "description": "All stats share one roll."
+          },
+          "tiers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tier": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "1 = best."
+                },
+                "ilvl": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 100,
+                  "description": "Minimum item level."
+                },
+                "stats": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "stat": {
+                        "type": "string",
+                        "x-ref": "stat"
+                      },
+                      "kind": {
+                        "type": "string",
+                        "enum": [
+                          "flat",
+                          "increased",
+                          "more",
+                          "override"
+                        ]
+                      },
+                      "min": {
+                        "type": "number"
+                      },
+                      "max": {
+                        "type": "number"
+                      }
+                    },
+                    "required": [
+                      "stat",
+                      "kind",
+                      "min",
+                      "max"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1
+                }
+              },
+              "required": [
+                "tier",
+                "ilvl",
+                "stats"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "type",
+          "group",
+          "text",
+          "allowed_tags",
+          "weight",
+          "local",
+          "eldritch",
+          "sanity",
+          "tiers"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "rules",
+    "affixes"
+  ],
+  "additionalProperties": false
+}

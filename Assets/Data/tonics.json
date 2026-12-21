@@ -1,0 +1,316 @@
+{
+  "version": 1,
+  "rules": {
+    "tonic_slots": 2,
+    "rarities_allowed": [
+      "common",
+      "magic"
+    ],
+    "drop_magic_chance_pct": 25,
+    "drop_base_selection": "uniform among tonic bases with drop_level <= ilvl",
+    "magic_affix_limits": {
+      "prefix": 1,
+      "suffix": 1
+    },
+    "grid": {
+      "w": 1,
+      "h": 2
+    },
+    "life_tonic_sanity_instant": 3,
+    "keybind_actions": [
+      "tonic_1",
+      "tonic_2"
+    ],
+    "charges_source": "constants.json tonics (charges_on_kill, unseen_kill_charges, boss_phase_change_charges)",
+    "refill_full_at": [
+      "safe_haven",
+      "respawn"
+    ]
+  },
+  "bases": [
+    {
+      "id": "base_tonic_restorative_small",
+      "name": "Restorative Tonic (Vial)",
+      "kind": "life",
+      "drop_level": 1,
+      "recover": {
+        "life_pct_of_max": 30,
+        "sanity_instant": 3
+      },
+      "duration_s": 1.5,
+      "max_charges": 30,
+      "charges_per_use": 10,
+      "vendor_base_value": 2
+    },
+    {
+      "id": "base_tonic_restorative_medium",
+      "name": "Restorative Tonic (Bottle)",
+      "kind": "life",
+      "drop_level": 5,
+      "recover": {
+        "life_pct_of_max": 35,
+        "sanity_instant": 3
+      },
+      "duration_s": 1.5,
+      "max_charges": 30,
+      "charges_per_use": 10,
+      "vendor_base_value": 5
+    },
+    {
+      "id": "base_tonic_restorative_large",
+      "name": "Restorative Tonic (Apothecary Bottle)",
+      "kind": "life",
+      "drop_level": 10,
+      "recover": {
+        "life_pct_of_max": 40,
+        "sanity_instant": 3
+      },
+      "duration_s": 1.5,
+      "max_charges": 35,
+      "charges_per_use": 10,
+      "vendor_base_value": 9
+    },
+    {
+      "id": "base_tonic_smelling_salts",
+      "name": "Smelling Salts",
+      "kind": "will",
+      "drop_level": 1,
+      "recover": {
+        "will_pct_of_max": 40
+      },
+      "duration_s": 2.0,
+      "max_charges": 30,
+      "charges_per_use": 10,
+      "vendor_base_value": 2
+    },
+    {
+      "id": "base_tonic_smelling_salts_strong",
+      "name": "Ammoniac Smelling Salts",
+      "kind": "will",
+      "drop_level": 7,
+      "recover": {
+        "will_pct_of_max": 55
+      },
+      "duration_s": 2.0,
+      "max_charges": 32,
+      "charges_per_use": 10,
+      "vendor_base_value": 6
+    },
+    {
+      "id": "base_tonic_laudanum",
+      "name": "Laudanum",
+      "kind": "sanity",
+      "drop_level": 3,
+      "recover": {
+        "sanity": 20,
+        "will_pct_of_max": 20
+      },
+      "duration_s": 3.0,
+      "max_charges": 40,
+      "charges_per_use": 20,
+      "vendor_base_value": 6,
+      "side_effect": {
+        "mods": [
+          {
+            "stat": "attack_speed_pct",
+            "kind": "flat",
+            "value": -10
+          },
+          {
+            "stat": "cast_speed_pct",
+            "kind": "flat",
+            "value": -10
+          }
+        ],
+        "duration_s": 5.0,
+        "text": "-10% Attack and Cast Speed for 5 s (drowsy)"
+      }
+    },
+    {
+      "id": "base_tonic_laudanum_strong",
+      "name": "Black-Drop Laudanum",
+      "kind": "sanity",
+      "drop_level": 9,
+      "recover": {
+        "sanity": 26,
+        "will_pct_of_max": 20
+      },
+      "duration_s": 3.0,
+      "max_charges": 45,
+      "charges_per_use": 20,
+      "vendor_base_value": 10,
+      "side_effect": {
+        "mods": [
+          {
+            "stat": "attack_speed_pct",
+            "kind": "flat",
+            "value": -10
+          },
+          {
+            "stat": "cast_speed_pct",
+            "kind": "flat",
+            "value": -10
+          }
+        ],
+        "duration_s": 5.0,
+        "text": "-10% Attack and Cast Speed for 5 s (drowsy)"
+      }
+    },
+    {
+      "id": "base_tonic_doctors_elixir",
+      "name": "Doctor's Elixir",
+      "kind": "hybrid",
+      "drop_level": 4,
+      "recover": {
+        "life_pct_of_max": 20,
+        "will_pct_of_max": 20
+      },
+      "duration_s": 2.0,
+      "max_charges": 30,
+      "charges_per_use": 12,
+      "vendor_base_value": 5
+    },
+    {
+      "id": "base_tonic_doctors_elixir_strong",
+      "name": "Doctor's Elixir (Double Strength)",
+      "kind": "hybrid",
+      "drop_level": 10,
+      "recover": {
+        "life_pct_of_max": 26,
+        "will_pct_of_max": 26
+      },
+      "duration_s": 2.0,
+      "max_charges": 32,
+      "charges_per_use": 12,
+      "vendor_base_value": 10
+    }
+  ],
+  "affixes": [
+    {
+      "id": "affix_tonic_concentrated",
+      "name": "Concentrated",
+      "type": "prefix",
+      "text": "{0}% increased amount recovered",
+      "ilvl": 1,
+      "weight": 1000,
+      "mod": {
+        "stat": "tonic_effect_pct",
+        "kind": "flat",
+        "min": 20,
+        "max": 40
+      }
+    },
+    {
+      "id": "affix_tonic_bonded",
+      "name": "Bottled-in-Bond",
+      "type": "prefix",
+      "text": "+{0} to maximum Charges",
+      "ilvl": 1,
+      "weight": 1000,
+      "mod": {
+        "stat": "tonic_max_charges_flat",
+        "kind": "flat",
+        "min": 10,
+        "max": 20
+      }
+    },
+    {
+      "id": "affix_tonic_quick",
+      "name": "Quick-Acting",
+      "type": "prefix",
+      "text": "{0}% faster recovery (same total)",
+      "ilvl": 3,
+      "weight": 800,
+      "mod": {
+        "stat": "tonic_recovery_speed_pct",
+        "kind": "flat",
+        "min": 40,
+        "max": 70
+      }
+    },
+    {
+      "id": "affix_tonic_frugal",
+      "name": "Watered",
+      "type": "prefix",
+      "text": "{0}% reduced Charges used",
+      "ilvl": 5,
+      "weight": 700,
+      "mod": {
+        "stat": "tonic_charges_used_reduced_pct",
+        "kind": "flat",
+        "min": 15,
+        "max": 25
+      }
+    },
+    {
+      "id": "affix_tonic_stanching",
+      "name": "of Stanching",
+      "type": "suffix",
+      "text": "Removes Bleeding on use; immune to Bleeding during effect",
+      "ilvl": 2,
+      "weight": 800,
+      "mod": {
+        "stat": "tonic_cure_bleed",
+        "kind": "flat",
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "affix_tonic_warming",
+      "name": "of Warming",
+      "type": "suffix",
+      "text": "Removes Chill and Freeze on use; immune during effect",
+      "ilvl": 4,
+      "weight": 800,
+      "mod": {
+        "stat": "tonic_cure_chill",
+        "kind": "flat",
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "affix_tonic_clarity",
+      "name": "of Clarity",
+      "type": "suffix",
+      "text": "Removes Dread on use; immune to Dread during effect",
+      "ilvl": 6,
+      "weight": 600,
+      "mod": {
+        "stat": "tonic_cure_dread",
+        "kind": "flat",
+        "min": 1,
+        "max": 1
+      }
+    },
+    {
+      "id": "affix_tonic_second_wind",
+      "name": "of the Second Wind",
+      "type": "suffix",
+      "text": "{0}% increased Movement Speed during effect",
+      "ilvl": 3,
+      "weight": 800,
+      "mod": {
+        "stat": "tonic_movement_speed_pct",
+        "kind": "flat",
+        "min": 8,
+        "max": 14
+      }
+    },
+    {
+      "id": "affix_tonic_iron_lungs",
+      "name": "of Iron Lungs",
+      "type": "suffix",
+      "text": "{0}% increased Armour and Evasion during effect",
+      "ilvl": 5,
+      "weight": 700,
+      "mod": {
+        "stat": "tonic_defences_pct",
+        "kind": "flat",
+        "min": 30,
+        "max": 50
+      }
+    }
+  ]
+}

@@ -1,0 +1,81 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "npcs.schema.json",
+  "title": "Story characters",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "special_speakers": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "player",
+          "narrator",
+          "whisper"
+        ]
+      }
+    },
+    "npcs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "npc",
+            "pattern": "^npc_[a-z0-9_]+$",
+            "description": "Unique npc id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "title": {
+            "type": "string"
+          },
+          "zones": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "zone"
+            }
+          },
+          "role": {
+            "type": "string"
+          },
+          "enemy": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "enemy",
+            "description": "Combat stats when this character is fought."
+          },
+          "voice": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "title",
+          "zones",
+          "role",
+          "enemy",
+          "voice"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "special_speakers",
+    "npcs"
+  ],
+  "additionalProperties": false
+}

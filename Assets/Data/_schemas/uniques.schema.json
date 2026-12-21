@@ -1,0 +1,147 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "uniques.schema.json",
+  "title": "Eldritch Unique items",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "effects": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "effect",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique effect id."
+          },
+          "description": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "description"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Registry of unique effect handlers."
+    },
+    "unused_lore_names": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "pattern": "^uniq_"
+          },
+          "name": {
+            "type": "string"
+          },
+          "flavor": {
+            "type": "string"
+          },
+          "hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "flavor",
+          "hint"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "uniques": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "unique",
+            "pattern": "^uniq_[a-z0-9_]+$",
+            "description": "Unique unique id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "base": {
+            "type": "string",
+            "x-ref": "base"
+          },
+          "drop_level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "weight": {
+            "type": "number",
+            "minimum": 0,
+            "description": "World-drop weight; 0 allowed only when world_drop is false."
+          },
+          "world_drop": {
+            "type": "boolean",
+            "description": "False = encounter/quest only."
+          },
+          "flavor": {
+            "type": "string",
+            "minLength": 1
+          },
+          "mods": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/rolled_mod"
+            }
+          },
+          "effects": {
+            "type": "array",
+            "items": {
+              "$ref": "common.schema.json#/definitions/effect"
+            }
+          },
+          "build_intent": {
+            "type": "string"
+          },
+          "draft_id": {
+            "type": "string",
+            "description": "Id used in design/data_drafts/items.json."
+          },
+          "lore_hint": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "base",
+          "drop_level",
+          "weight",
+          "world_drop",
+          "flavor",
+          "mods",
+          "effects",
+          "build_intent",
+          "draft_id",
+          "lore_hint"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "effects",
+    "unused_lore_names",
+    "uniques"
+  ],
+  "additionalProperties": false
+}

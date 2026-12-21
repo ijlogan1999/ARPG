@@ -1,0 +1,216 @@
+{
+  "id": "npc_dutch_calloway",
+  "lines": [
+    {
+      "id": "line_dutch_001",
+      "speaker": "npc_dutch_calloway",
+      "text": "Close the door. Pell's a good man, but he's got ears like a church mouse.",
+      "emotion": "neutral",
+      "direction": "Seated behind crates, ledger open. Soft, even.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_002",
+      "speaker": "npc_dutch_calloway",
+      "text": "Calloway. Some call me Dutch. I'm in imports. You've maybe noticed the town's dry, and the sea isn't.",
+      "emotion": "neutral",
+      "direction": "Introducing himself without hurry.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_003",
+      "speaker": "npc_dutch_calloway",
+      "text": "My boats land at Grey Rock. The keeper shows a green lamp on clear nights, and I pay him for it. Since August the lamp's been showing something else.",
+      "emotion": "grim",
+      "direction": "The pause is the menace.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_004",
+      "speaker": "npc_dutch_calloway",
+      "text": "Three boats steered for it. Singing, the survivors said. Right onto the rocks. Local boys. I hired them.",
+      "emotion": "sad",
+      "direction": "A businessman admitting a loss. Barely.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "not_started"
+      },
+      "choices": [
+        {
+          "text": "What do you want done?",
+          "next": "line_dutch_006"
+        },
+        {
+          "text": "Sounds like your problem, not mine.",
+          "next": "line_dutch_005"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_005",
+      "speaker": "npc_dutch_calloway",
+      "text": "It's everybody's problem when the lighthouse is pointing at the town. But I'll pay you to see it my way.",
+      "emotion": "wry",
+      "direction": "Unruffled.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_006",
+      "speaker": "npc_dutch_calloway",
+      "text": "Cross the causeway at low water. Put a clean flame in that lamp. The old kind. And find Abijah Lowe, the keeper. I'd like to know if I owe him wages or a wreath.",
+      "emotion": "neutral",
+      "direction": "Plain terms.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_007",
+      "speaker": "npc_dutch_calloway",
+      "text": "Causeway's open at low water. Grey Rock. Clean flame. I'm a patient man, but my creditors are not.",
+      "emotion": "neutral",
+      "direction": "Progress.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_008",
+      "speaker": "npc_dutch_calloway",
+      "text": "Clean flame. White as a Methodist. Good.",
+      "emotion": "neutral",
+      "direction": "Hearing the report. A long exhale.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "ready",
+        "flag": "flag_lamp_clean"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_009",
+      "speaker": "npc_dutch_calloway",
+      "text": "And the old man. Well. He kept that light forty years. I'll see he's buried facing the water.",
+      "emotion": "sad",
+      "direction": "On Abijah.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "ready",
+        "flag": "flag_lamp_clean"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_010",
+      "speaker": "npc_dutch_calloway",
+      "text": "Full rate, as agreed. And if you want anything that fires, tell Pell you're a friend of mine.",
+      "emotion": "neutral",
+      "direction": "Pushing an envelope across the crate.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "ready",
+        "flag": "flag_lamp_clean"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_011",
+      "speaker": "npc_dutch_calloway",
+      "text": "You left it burning. The wrong colour. On purpose.",
+      "emotion": "cold",
+      "direction": "Very quiet. The most dangerous he gets.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "ready",
+        "flag": "flag_lamp_hue"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_012",
+      "speaker": "player",
+      "text": "The keeper turned it out to sea. It's holding something down out there. Put it out and the town gets it instead.",
+      "emotion": "neutral",
+      "direction": "Any class. Firm.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "ready",
+        "flag": "flag_lamp_hue"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_013",
+      "speaker": "npc_dutch_calloway",
+      "text": "Then my boats stay in harbour and my boys stay alive. That's not nothing. Half rate. Don't come back here for a while.",
+      "emotion": "grim",
+      "direction": "Long pause. Then the businessman wins.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "ready",
+        "flag": "flag_lamp_hue"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_dutch_014",
+      "speaker": "npc_dutch_calloway",
+      "text": "Business is business. Shut the door on your way out.",
+      "emotion": "neutral",
+      "direction": "Greeting after completion.",
+      "conditions": {
+        "quest": "quest_s01_the_dark_lamp",
+        "state": "complete"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

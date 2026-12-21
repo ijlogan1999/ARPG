@@ -1,0 +1,211 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "vendors.schema.json",
+  "title": "Vendors",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number"
+    },
+    "vendors": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "vendor",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique vendor id."
+          },
+          "npc": {
+            "type": "string",
+            "x-ref": "npc"
+          },
+          "zone": {
+            "type": "string",
+            "x-ref": "zone"
+          },
+          "item_value_formula": {
+            "type": "string"
+          },
+          "rarity_mult": {
+            "type": "object",
+            "properties": {
+              "common": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "magic": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "rare": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              },
+              "unique": {
+                "type": "number",
+                "exclusiveMinimum": 0
+              }
+            },
+            "required": [
+              "common",
+              "magic",
+              "rare",
+              "unique"
+            ],
+            "additionalProperties": false
+          },
+          "sell_to_vendor": {
+            "type": "string"
+          },
+          "buy_from_vendor": {
+            "type": "string"
+          },
+          "buyback": {
+            "type": "object",
+            "properties": {
+              "slots": {
+                "type": "number"
+              },
+              "price": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slots",
+              "price"
+            ],
+            "additionalProperties": false
+          },
+          "stock_grid": {
+            "type": "object",
+            "properties": {
+              "w": {
+                "type": "number"
+              },
+              "h": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "w",
+              "h"
+            ],
+            "additionalProperties": false
+          },
+          "stock_items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "rarity": {
+                  "type": "string",
+                  "enum": [
+                    "common",
+                    "magic",
+                    "rare",
+                    "unique"
+                  ]
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 0
+                }
+              },
+              "required": [
+                "rarity",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "stock_ilvl": {
+            "type": "string"
+          },
+          "smart_loot": {
+            "type": "boolean"
+          },
+          "tonic_stock": {
+            "type": "string"
+          },
+          "stock_reagents": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "reagent"
+            }
+          },
+          "sells_all_class_rites": {
+            "type": "boolean"
+          },
+          "random_glyphs_in_stock": {
+            "type": "number"
+          },
+          "refresh": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "identify": {
+            "type": "object",
+            "properties": {
+              "service": {
+                "type": "boolean"
+              },
+              "price_formula": {
+                "type": "string"
+              },
+              "button": {
+                "type": "string"
+              },
+              "unique_sanity_cost": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "service",
+              "price_formula",
+              "button",
+              "unique_sanity_cost"
+            ],
+            "additionalProperties": false
+          },
+          "contraband_flag": {
+            "type": "string",
+            "x-ref": "flag"
+          }
+        },
+        "required": [
+          "id",
+          "npc",
+          "zone",
+          "item_value_formula",
+          "rarity_mult",
+          "sell_to_vendor",
+          "buy_from_vendor",
+          "buyback",
+          "stock_grid",
+          "stock_items",
+          "stock_ilvl",
+          "smart_loot",
+          "tonic_stock",
+          "stock_reagents",
+          "sells_all_class_rites",
+          "random_glyphs_in_stock",
+          "refresh",
+          "identify",
+          "contraband_flag"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "vendors"
+  ],
+  "additionalProperties": false
+}

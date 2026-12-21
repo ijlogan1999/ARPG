@@ -1,0 +1,786 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "loot_tables.schema.json",
+  "title": "Loot tables and drop rules",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "rules": {
+      "type": "object",
+      "properties": {
+        "item_level": {
+          "type": "string"
+        },
+        "rarity_weights": {
+          "type": "object",
+          "properties": {
+            "common": {
+              "type": "number",
+              "minimum": 0
+            },
+            "magic": {
+              "type": "number",
+              "minimum": 0
+            },
+            "rare": {
+              "type": "number",
+              "minimum": 0
+            },
+            "unique": {
+              "type": "number",
+              "minimum": 0
+            }
+          },
+          "required": [
+            "common",
+            "magic",
+            "rare",
+            "unique"
+          ],
+          "additionalProperties": false
+        },
+        "rarity_formula": {
+          "type": "string"
+        },
+        "ilvl_curve": {
+          "type": "object",
+          "properties": {
+            "base": {
+              "type": "number"
+            },
+            "per_ilvl": {
+              "type": "number"
+            },
+            "max": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "base",
+            "per_ilvl",
+            "max"
+          ],
+          "additionalProperties": false
+        },
+        "quantity_formula": {
+          "type": "string"
+        },
+        "category_weights": {
+          "type": "object",
+          "properties": {
+            "weapon": {
+              "type": "number"
+            },
+            "off_hand": {
+              "type": "number"
+            },
+            "armour": {
+              "type": "number"
+            },
+            "accessory": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "weapon",
+            "off_hand",
+            "armour",
+            "accessory"
+          ],
+          "additionalProperties": false
+        },
+        "smart_loot": {
+          "type": "object",
+          "properties": {
+            "primary_attribute_weight_mult": {
+              "type": "number"
+            },
+            "text": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "primary_attribute_weight_mult",
+            "text"
+          ],
+          "additionalProperties": false
+        },
+        "unseen_bonus": {
+          "type": "object",
+          "properties": {
+            "rarity_bonus_pct": {
+              "type": "number"
+            },
+            "quantity_bonus_pct": {
+              "type": "number"
+            },
+            "min_drop_rarity": {
+              "type": "string"
+            },
+            "reagent_chance_mult": {
+              "type": "number"
+            },
+            "hue_shard_weight_mult": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "rarity_bonus_pct",
+            "quantity_bonus_pct",
+            "min_drop_rarity",
+            "reagent_chance_mult",
+            "hue_shard_weight_mult"
+          ],
+          "additionalProperties": false
+        },
+        "sanity_state_rarity_bonus_pct": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "sanity_state": {
+                "type": "string",
+                "enum": [
+                  "lucid",
+                  "unsettled",
+                  "fractured",
+                  "mad",
+                  "breakdown"
+                ]
+              },
+              "pct": {
+                "type": "number",
+                "minimum": 0
+              }
+            },
+            "required": [
+              "sanity_state",
+              "pct"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "gold": {
+          "type": "object",
+          "properties": {
+            "currency": {
+              "type": "string"
+            },
+            "symbol": {
+              "type": "string"
+            },
+            "formula": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "currency",
+            "symbol",
+            "formula"
+          ],
+          "additionalProperties": false
+        },
+        "gold_autopickup_radius_m": {
+          "type": "number"
+        },
+        "label_show_rule": {
+          "type": "string"
+        },
+        "world_unique_rule": {
+          "type": "string"
+        },
+        "presentation": {
+          "type": "object",
+          "properties": {
+            "common": {
+              "type": "object",
+              "properties": {
+                "label_text": {
+                  "type": "string"
+                },
+                "label_bg": {
+                  "type": "string"
+                },
+                "beam": {
+                  "type": "null"
+                },
+                "minimap_icon": {
+                  "type": "null"
+                },
+                "drop_sfx": {
+                  "type": "string"
+                },
+                "notes": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label_text",
+                "label_bg",
+                "beam",
+                "minimap_icon",
+                "drop_sfx",
+                "notes"
+              ],
+              "additionalProperties": false
+            },
+            "magic": {
+              "type": "object",
+              "properties": {
+                "label_text": {
+                  "type": "string"
+                },
+                "label_bg": {
+                  "type": "string"
+                },
+                "label_border": {
+                  "type": "string"
+                },
+                "beam": {
+                  "type": "null"
+                },
+                "minimap_icon": {
+                  "type": "null"
+                },
+                "drop_sfx": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label_text",
+                "label_bg",
+                "label_border",
+                "beam",
+                "minimap_icon",
+                "drop_sfx"
+              ],
+              "additionalProperties": false
+            },
+            "rare": {
+              "type": "object",
+              "properties": {
+                "label_text": {
+                  "type": "string"
+                },
+                "label_bg": {
+                  "type": "string"
+                },
+                "label_border": {
+                  "type": "string"
+                },
+                "beam": {
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "type": "string"
+                    },
+                    "height_m": {
+                      "type": "number"
+                    },
+                    "pulse": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "color",
+                    "height_m",
+                    "pulse"
+                  ],
+                  "additionalProperties": false
+                },
+                "minimap_icon": {
+                  "type": "string"
+                },
+                "drop_sfx": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label_text",
+                "label_bg",
+                "label_border",
+                "beam",
+                "minimap_icon",
+                "drop_sfx"
+              ],
+              "additionalProperties": false
+            },
+            "unique": {
+              "type": "object",
+              "properties": {
+                "label_text": {
+                  "type": "string"
+                },
+                "label_text_alt": {
+                  "type": "string"
+                },
+                "label_bg": {
+                  "type": "string"
+                },
+                "label_border": {
+                  "type": "string"
+                },
+                "beam": {
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "type": "string"
+                    },
+                    "height_m": {
+                      "type": "number"
+                    },
+                    "pulse": {
+                      "type": "boolean"
+                    },
+                    "ground_ring": {
+                      "type": "boolean"
+                    }
+                  },
+                  "required": [
+                    "color",
+                    "height_m",
+                    "pulse",
+                    "ground_ring"
+                  ],
+                  "additionalProperties": false
+                },
+                "minimap_icon": {
+                  "type": "string"
+                },
+                "drop_sfx": {
+                  "type": "string"
+                },
+                "camera": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label_text",
+                "label_text_alt",
+                "label_bg",
+                "label_border",
+                "beam",
+                "minimap_icon",
+                "drop_sfx",
+                "camera"
+              ],
+              "additionalProperties": false
+            },
+            "reagent": {
+              "type": "object",
+              "properties": {
+                "label_text": {
+                  "type": "string"
+                },
+                "label_bg": {
+                  "type": "string"
+                },
+                "beam": {
+                  "type": "null"
+                },
+                "drop_sfx": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label_text",
+                "label_bg",
+                "beam",
+                "drop_sfx"
+              ],
+              "additionalProperties": false
+            },
+            "reagent_rare": {
+              "type": "object",
+              "properties": {
+                "applies_to": {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  }
+                },
+                "label_text": {
+                  "type": "string"
+                },
+                "beam": {
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "type": "string"
+                    },
+                    "height_m": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "color",
+                    "height_m"
+                  ],
+                  "additionalProperties": false
+                },
+                "drop_sfx": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "applies_to",
+                "label_text",
+                "beam",
+                "drop_sfx"
+              ],
+              "additionalProperties": false
+            },
+            "hue_shard": {
+              "type": "object",
+              "properties": {
+                "label_text": {
+                  "type": "string"
+                },
+                "beam": {
+                  "type": "object",
+                  "properties": {
+                    "color": {
+                      "type": "string"
+                    },
+                    "height_m": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "color",
+                    "height_m"
+                  ],
+                  "additionalProperties": false
+                },
+                "drop_sfx": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label_text",
+                "beam",
+                "drop_sfx"
+              ],
+              "additionalProperties": false
+            },
+            "gold": {
+              "type": "object",
+              "properties": {
+                "label_text": {
+                  "type": "string"
+                },
+                "beam": {
+                  "type": "null"
+                },
+                "drop_sfx": {
+                  "type": "string"
+                },
+                "pickup_sfx": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label_text",
+                "beam",
+                "drop_sfx",
+                "pickup_sfx"
+              ],
+              "additionalProperties": false
+            },
+            "tonic": {
+              "type": "object",
+              "properties": {
+                "label_text": {
+                  "type": "string"
+                },
+                "beam": {
+                  "type": "null"
+                },
+                "drop_sfx": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "label_text",
+                "beam",
+                "drop_sfx"
+              ],
+              "additionalProperties": false
+            },
+            "unidentified": {
+              "type": "object",
+              "properties": {
+                "name_display": {
+                  "type": "string"
+                },
+                "label_text": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "name_display",
+                "label_text"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "common",
+            "magic",
+            "rare",
+            "unique",
+            "reagent",
+            "reagent_rare",
+            "hue_shard",
+            "gold",
+            "tonic",
+            "unidentified"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "item_level",
+        "rarity_weights",
+        "rarity_formula",
+        "ilvl_curve",
+        "quantity_formula",
+        "category_weights",
+        "smart_loot",
+        "unseen_bonus",
+        "sanity_state_rarity_bonus_pct",
+        "gold",
+        "gold_autopickup_radius_m",
+        "label_show_rule",
+        "world_unique_rule",
+        "presentation"
+      ],
+      "additionalProperties": false
+    },
+    "tables": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "loot_table",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique loot_table id."
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "monster",
+              "chest",
+              "encounter"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "source_enemy": {
+            "type": "string",
+            "x-ref": "enemy"
+          },
+          "monster_rarity": {
+            "type": "string",
+            "enum": [
+              "normal",
+              "magic",
+              "rare",
+              "unique",
+              "boss"
+            ]
+          },
+          "item_pulls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "item_chance_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "guaranteed": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "min_rarity": {
+                  "type": "string",
+                  "enum": [
+                    "common",
+                    "magic",
+                    "rare",
+                    "unique"
+                  ]
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "category": {
+                  "type": "string",
+                  "enum": [
+                    "weapon",
+                    "off_hand",
+                    "armour",
+                    "accessory"
+                  ]
+                },
+                "class_appropriate": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "min_rarity",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "rarity_bonus_pct": {
+            "type": "number",
+            "minimum": 0
+          },
+          "quantity_bonus_pct": {
+            "type": "number",
+            "minimum": 0
+          },
+          "gold_chance_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "gold_mult": {
+            "type": "number",
+            "minimum": 0
+          },
+          "reagent_chance_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "reagent_pulls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "reagent_guaranteed": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "tonic_chance_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "unique_weight_mult": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "hue_shard_chance_pct": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 100
+          },
+          "visible_at_or_below": {
+            "type": "string",
+            "enum": [
+              "lucid",
+              "unsettled",
+              "fractured",
+              "mad",
+              "breakdown"
+            ]
+          },
+          "first_kill_extra_unique_rolls": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "guaranteed_glyphs": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "quest_items": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "quest_item"
+            }
+          },
+          "unique_pool": {
+            "type": "object",
+            "properties": {
+              "first_kill_chance_pct": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "chance_pct": {
+                "type": "number",
+                "minimum": 0,
+                "maximum": 100
+              },
+              "entries": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "unique": {
+                      "type": "string",
+                      "x-ref": "unique"
+                    },
+                    "weight": {
+                      "type": "number",
+                      "exclusiveMinimum": 0
+                    }
+                  },
+                  "required": [
+                    "unique",
+                    "weight"
+                  ],
+                  "additionalProperties": false
+                },
+                "minItems": 1
+              }
+            },
+            "required": [
+              "first_kill_chance_pct",
+              "chance_pct",
+              "entries"
+            ],
+            "additionalProperties": false
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "kind",
+          "item_pulls",
+          "item_chance_pct",
+          "guaranteed",
+          "rarity_bonus_pct",
+          "quantity_bonus_pct",
+          "gold_chance_pct",
+          "gold_mult",
+          "reagent_chance_pct",
+          "reagent_pulls",
+          "tonic_chance_pct"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "rules",
+    "tables"
+  ],
+  "additionalProperties": false
+}

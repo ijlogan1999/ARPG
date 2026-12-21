@@ -1,0 +1,104 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "glyphs.schema.json",
+  "title": "Glyphs (support gems)",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "glyphs": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "glyph",
+            "pattern": "^glyph_[a-z0-9_]+$",
+            "description": "Unique glyph id."
+          },
+          "name": {
+            "type": "string",
+            "minLength": 1
+          },
+          "allowed_tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "rite_tag|any",
+              "description": "Rite tag id or 'any'."
+            },
+            "minItems": 1
+          },
+          "excluded_tags": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "rite_tag"
+            }
+          },
+          "effect_text": {
+            "type": "string"
+          },
+          "mods": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "op": {
+                  "type": "string",
+                  "x-ref": "stat",
+                  "description": "Skill-local stat id."
+                },
+                "value": {
+                  "type": "number"
+                },
+                "params": {
+                  "type": "object",
+                  "additionalProperties": true,
+                  "x-free": true,
+                  "description": "Free-form parameter object read by a named handler."
+                }
+              },
+              "required": [
+                "op"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1
+          },
+          "cost_mult_pct": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          },
+          "min_drop_level": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "notes": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "name",
+          "allowed_tags",
+          "excluded_tags",
+          "effect_text",
+          "mods",
+          "cost_mult_pct",
+          "min_drop_level",
+          "notes"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 1
+    }
+  },
+  "required": [
+    "version",
+    "glyphs"
+  ],
+  "additionalProperties": false
+}

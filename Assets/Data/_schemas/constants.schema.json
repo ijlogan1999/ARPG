@@ -1,0 +1,2372 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "constants.schema.json",
+  "title": "Global mechanics constants",
+  "description": "Formula coefficients and tuning numbers from MECHANICS.md. Shape is fixed (every key required); formula strings are documentation for programmers, the numbers beside them are authoritative.",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "number"
+    },
+    "units": {
+      "type": "string"
+    },
+    "modifier_kinds": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "damage_types": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "conversion_order": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "damage_tags": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "ailment_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "sanity_state_ids": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "item_rarities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "monster_rarities": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "equipment_slots": {
+      "type": "array",
+      "items": {
+        "type": "string"
+      }
+    },
+    "attributes": {
+      "type": "object",
+      "properties": {
+        "ids": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "per_point": {
+          "type": "object",
+          "properties": {
+            "str": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/definitions/mod"
+              }
+            },
+            "dex": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/definitions/mod"
+              }
+            },
+            "int": {
+              "type": "array",
+              "items": {
+                "$ref": "common.schema.json#/definitions/mod"
+              }
+            }
+          },
+          "required": [
+            "str",
+            "dex",
+            "int"
+          ],
+          "additionalProperties": false
+        },
+        "growth_source": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "ids",
+        "per_point",
+        "growth_source"
+      ],
+      "additionalProperties": false
+    },
+    "player_base": {
+      "type": "object",
+      "properties": {
+        "life_base_l1": {
+          "type": "number"
+        },
+        "life_per_level": {
+          "type": "number"
+        },
+        "will_base_l1": {
+          "type": "number"
+        },
+        "will_per_level": {
+          "type": "number"
+        },
+        "sanity": {
+          "type": "number"
+        },
+        "ward": {
+          "type": "number"
+        },
+        "will_regen_pct": {
+          "type": "number"
+        },
+        "life_regen_pct": {
+          "type": "number"
+        },
+        "crit_multiplier_pct": {
+          "type": "number"
+        },
+        "res_pct": {
+          "type": "number"
+        },
+        "max_res_pct": {
+          "type": "number"
+        },
+        "res_hard_cap_pct": {
+          "type": "number"
+        },
+        "res_floor_pct": {
+          "type": "number"
+        },
+        "block_cap_pct": {
+          "type": "number"
+        },
+        "block_hard_cap_pct": {
+          "type": "number"
+        },
+        "evade_cap_pct": {
+          "type": "number"
+        },
+        "armour_dr_cap_pct": {
+          "type": "number"
+        },
+        "light_radius": {
+          "type": "number"
+        },
+        "out_of_combat_delay": {
+          "type": "number"
+        },
+        "out_of_combat_life_regen_pct": {
+          "type": "number"
+        },
+        "out_of_combat_will_regen_pct": {
+          "type": "number"
+        },
+        "ward_recharge_delay": {
+          "type": "number"
+        },
+        "ward_recharge_pct_per_sec": {
+          "type": "number"
+        },
+        "leech_rate_cap_pct_per_sec": {
+          "type": "number"
+        },
+        "leech_duration": {
+          "type": "number"
+        },
+        "level_up_restores_life_will": {
+          "type": "boolean"
+        },
+        "level_up_sanity_restore": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "life_base_l1",
+        "life_per_level",
+        "will_base_l1",
+        "will_per_level",
+        "sanity",
+        "ward",
+        "will_regen_pct",
+        "life_regen_pct",
+        "crit_multiplier_pct",
+        "res_pct",
+        "max_res_pct",
+        "res_hard_cap_pct",
+        "res_floor_pct",
+        "block_cap_pct",
+        "block_hard_cap_pct",
+        "evade_cap_pct",
+        "armour_dr_cap_pct",
+        "light_radius",
+        "out_of_combat_delay",
+        "out_of_combat_life_regen_pct",
+        "out_of_combat_will_regen_pct",
+        "ward_recharge_delay",
+        "ward_recharge_pct_per_sec",
+        "leech_rate_cap_pct_per_sec",
+        "leech_duration",
+        "level_up_restores_life_will",
+        "level_up_sanity_restore"
+      ],
+      "additionalProperties": false
+    },
+    "damage": {
+      "type": "object",
+      "properties": {
+        "armour_formula": {
+          "type": "string"
+        },
+        "armour_k": {
+          "type": "number"
+        },
+        "resistance_formula": {
+          "type": "string"
+        },
+        "evasion_formula": {
+          "type": "string"
+        },
+        "evasion_k": {
+          "type": "number"
+        },
+        "evasion_uses_entropy": {
+          "type": "boolean"
+        },
+        "entropy_init": {
+          "type": "string"
+        },
+        "evasion_applies_to": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "block_applies_to": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "player_hits_always_hit": {
+          "type": "boolean"
+        },
+        "staggered_damage_taken_more_pct": {
+          "type": "number"
+        },
+        "conversion_cap_pct": {
+          "type": "number"
+        },
+        "per_type_roll": {
+          "type": "string"
+        },
+        "min_damage_to_register": {
+          "type": "number"
+        },
+        "life_display_rounding": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "armour_formula",
+        "armour_k",
+        "resistance_formula",
+        "evasion_formula",
+        "evasion_k",
+        "evasion_uses_entropy",
+        "entropy_init",
+        "evasion_applies_to",
+        "block_applies_to",
+        "player_hits_always_hit",
+        "staggered_damage_taken_more_pct",
+        "conversion_cap_pct",
+        "per_type_roll",
+        "min_damage_to_register",
+        "life_display_rounding"
+      ],
+      "additionalProperties": false
+    },
+    "crit": {
+      "type": "object",
+      "properties": {
+        "formula": {
+          "type": "string"
+        },
+        "roll": {
+          "type": "string"
+        },
+        "default_spell_base_crit": {
+          "type": "number"
+        },
+        "default_attack_base_crit_from_weapon": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "formula",
+        "roll",
+        "default_spell_base_crit",
+        "default_attack_base_crit_from_weapon"
+      ],
+      "additionalProperties": false
+    },
+    "ailments": {
+      "type": "object",
+      "properties": {
+        "threshold_chance_formula": {
+          "type": "string"
+        },
+        "ailment_chance_scale": {
+          "type": "number"
+        },
+        "threshold_monster": {
+          "type": "string"
+        },
+        "threshold_player": {
+          "type": "string"
+        },
+        "duration_formula": {
+          "type": "string"
+        },
+        "types": {
+          "type": "object",
+          "properties": {
+            "bleed": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "dot": {
+                  "type": "boolean"
+                },
+                "dot_pct_of_hit_per_sec": {
+                  "type": "number"
+                },
+                "base_duration": {
+                  "type": "number"
+                },
+                "stacking": {
+                  "type": "string"
+                },
+                "max_stored": {
+                  "type": "number"
+                },
+                "mitigated_by": {
+                  "type": "string"
+                },
+                "enemies_can_inflict": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "type",
+                "model",
+                "dot",
+                "dot_pct_of_hit_per_sec",
+                "base_duration",
+                "stacking",
+                "max_stored",
+                "mitigated_by",
+                "enemies_can_inflict"
+              ],
+              "additionalProperties": false
+            },
+            "burn": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "dot": {
+                  "type": "boolean"
+                },
+                "dot_pct_of_hit_per_sec": {
+                  "type": "number"
+                },
+                "base_duration": {
+                  "type": "number"
+                },
+                "stacking": {
+                  "type": "string"
+                },
+                "max_stored": {
+                  "type": "number"
+                },
+                "mitigated_by": {
+                  "type": "string"
+                },
+                "enemies_can_inflict": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "type",
+                "model",
+                "dot",
+                "dot_pct_of_hit_per_sec",
+                "base_duration",
+                "stacking",
+                "max_stored",
+                "mitigated_by",
+                "enemies_can_inflict"
+              ],
+              "additionalProperties": false
+            },
+            "chill": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "magnitude_formula": {
+                  "type": "string"
+                },
+                "min_effect_pct": {
+                  "type": "number"
+                },
+                "max_effect_pct": {
+                  "type": "number"
+                },
+                "base_duration": {
+                  "type": "number"
+                },
+                "stacking": {
+                  "type": "string"
+                },
+                "enemies_can_inflict": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "type",
+                "model",
+                "magnitude_formula",
+                "min_effect_pct",
+                "max_effect_pct",
+                "base_duration",
+                "stacking",
+                "enemies_can_inflict"
+              ],
+              "additionalProperties": false
+            },
+            "freeze": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "buildup_threshold_ratio": {
+                  "type": "number"
+                },
+                "decay_delay": {
+                  "type": "number"
+                },
+                "decay_pct_of_threshold_per_sec": {
+                  "type": "number"
+                },
+                "base_duration": {
+                  "type": "number"
+                },
+                "player_max_duration": {
+                  "type": "number"
+                },
+                "immunity_after": {
+                  "type": "number"
+                },
+                "unique_boss_threshold_growth_pct_per_freeze": {
+                  "type": "number"
+                },
+                "threshold_growth_cap_mult": {
+                  "type": "number"
+                },
+                "growth_reset_after": {
+                  "type": "number"
+                },
+                "enemies_can_inflict": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "type",
+                "model",
+                "buildup_threshold_ratio",
+                "decay_delay",
+                "decay_pct_of_threshold_per_sec",
+                "base_duration",
+                "player_max_duration",
+                "immunity_after",
+                "unique_boss_threshold_growth_pct_per_freeze",
+                "threshold_growth_cap_mult",
+                "growth_reset_after",
+                "enemies_can_inflict"
+              ],
+              "additionalProperties": false
+            },
+            "shock": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "effect_damage_taken_increased_pct": {
+                  "type": "number"
+                },
+                "max_effect_pct": {
+                  "type": "number"
+                },
+                "base_duration": {
+                  "type": "number"
+                },
+                "stacking": {
+                  "type": "string"
+                },
+                "enemies_can_inflict": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "type",
+                "model",
+                "effect_damage_taken_increased_pct",
+                "max_effect_pct",
+                "base_duration",
+                "stacking",
+                "enemies_can_inflict"
+              ],
+              "additionalProperties": false
+            },
+            "dread": {
+              "type": "object",
+              "properties": {
+                "type": {
+                  "type": "string"
+                },
+                "model": {
+                  "type": "string"
+                },
+                "max_stacks": {
+                  "type": "number"
+                },
+                "base_duration": {
+                  "type": "number"
+                },
+                "per_stack_move_slow_pct": {
+                  "type": "number"
+                },
+                "per_stack_monster_damage_less_pct": {
+                  "type": "number"
+                },
+                "per_stack_player_sanity_drain_per_sec": {
+                  "type": "number"
+                },
+                "stacking": {
+                  "type": "string"
+                },
+                "enemies_can_inflict": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "type",
+                "model",
+                "max_stacks",
+                "base_duration",
+                "per_stack_move_slow_pct",
+                "per_stack_monster_damage_less_pct",
+                "per_stack_player_sanity_drain_per_sec",
+                "stacking",
+                "enemies_can_inflict"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "bleed",
+            "burn",
+            "chill",
+            "freeze",
+            "shock",
+            "dread"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "threshold_chance_formula",
+        "ailment_chance_scale",
+        "threshold_monster",
+        "threshold_player",
+        "duration_formula",
+        "types"
+      ],
+      "additionalProperties": false
+    },
+    "sanity": {
+      "type": "object",
+      "properties": {
+        "max": {
+          "type": "number"
+        },
+        "start": {
+          "type": "number"
+        },
+        "thresholds": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "min": {
+                "type": "number"
+              },
+              "max": {
+                "type": "number"
+              },
+              "insight_level": {
+                "type": "number"
+              },
+              "more_damage_pct": {
+                "type": "number"
+              },
+              "crit_chance_base": {
+                "type": "number"
+              },
+              "crit_multiplier_pct": {
+                "type": "number"
+              },
+              "player_damage_taken_more_pct": {
+                "type": "number"
+              },
+              "distortion_level": {
+                "type": "number"
+              },
+              "hallucination_interval": {
+                "type": "number"
+              },
+              "hallucination_chance": {
+                "type": "number"
+              },
+              "hallucination_group": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                }
+              },
+              "hallucination_pack_add_chance": {
+                "type": "number"
+              },
+              "unseen_enabled": {
+                "type": "boolean"
+              },
+              "whispers_per_min": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "id",
+              "min",
+              "max",
+              "insight_level",
+              "more_damage_pct",
+              "crit_chance_base",
+              "crit_multiplier_pct",
+              "player_damage_taken_more_pct",
+              "distortion_level",
+              "hallucination_interval",
+              "hallucination_chance",
+              "hallucination_group",
+              "hallucination_pack_add_chance",
+              "unseen_enabled",
+              "whispers_per_min"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "threshold_bonus_scaled_by": {
+          "type": "string"
+        },
+        "threshold_change_hysteresis": {
+          "type": "number"
+        },
+        "drains": {
+          "type": "object",
+          "properties": {
+            "eldritch_damage": {
+              "type": "object",
+              "properties": {
+                "formula": {
+                  "type": "string"
+                },
+                "eldritch_ratio": {
+                  "type": "number"
+                },
+                "applies_to": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "formula",
+                "eldritch_ratio",
+                "applies_to"
+              ],
+              "additionalProperties": false
+            },
+            "horror_sight": {
+              "type": "object",
+              "properties": {
+                "desc": {
+                  "type": "string"
+                },
+                "range": {
+                  "type": "number"
+                },
+                "base_by_enemy": {
+                  "type": "string"
+                },
+                "rarity_bonus": {
+                  "type": "object",
+                  "properties": {
+                    "normal": {
+                      "type": "number"
+                    },
+                    "magic": {
+                      "type": "number"
+                    },
+                    "rare": {
+                      "type": "number"
+                    },
+                    "unique": {
+                      "type": "number"
+                    },
+                    "boss": {
+                      "type": "number"
+                    }
+                  },
+                  "required": [
+                    "normal",
+                    "magic",
+                    "rare",
+                    "unique",
+                    "boss"
+                  ],
+                  "additionalProperties": false
+                },
+                "rate_cap": {
+                  "type": "number"
+                },
+                "rate_cap_window": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "desc",
+                "range",
+                "base_by_enemy",
+                "rarity_bonus",
+                "rate_cap",
+                "rate_cap_window"
+              ],
+              "additionalProperties": false
+            },
+            "forbidden_reading": {
+              "type": "object",
+              "properties": {
+                "minor": {
+                  "type": "number"
+                },
+                "major": {
+                  "type": "number"
+                },
+                "once_per_pickup": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "minor",
+                "major",
+                "once_per_pickup"
+              ],
+              "additionalProperties": false
+            },
+            "skill_cost": {
+              "type": "object",
+              "properties": {
+                "desc": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "desc"
+              ],
+              "additionalProperties": false
+            },
+            "dread_per_stack_per_sec": {
+              "type": "number"
+            },
+            "hallucination_hit": {
+              "type": "object",
+              "properties": {
+                "normal": {
+                  "type": "number"
+                },
+                "magic": {
+                  "type": "number"
+                },
+                "rare": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "normal",
+                "magic",
+                "rare"
+              ],
+              "additionalProperties": false
+            },
+            "hue_zone_per_sec": {
+              "type": "number"
+            },
+            "deep_darkness_per_sec": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "eldritch_damage",
+            "horror_sight",
+            "forbidden_reading",
+            "skill_cost",
+            "dread_per_stack_per_sec",
+            "hallucination_hit",
+            "hue_zone_per_sec",
+            "deep_darkness_per_sec"
+          ],
+          "additionalProperties": false
+        },
+        "restores": {
+          "type": "object",
+          "properties": {
+            "safe_haven_per_sec": {
+              "type": "number"
+            },
+            "safe_haven_radius": {
+              "type": "number"
+            },
+            "safe_haven_cap": {
+              "type": "number"
+            },
+            "lamplight_per_sec": {
+              "type": "number"
+            },
+            "lamplight_radius": {
+              "type": "number"
+            },
+            "lamplight_cap": {
+              "type": "number"
+            },
+            "life_tonic_instant": {
+              "type": "number"
+            },
+            "sanity_tonic": {
+              "type": "object",
+              "properties": {
+                "amount": {
+                  "type": "number"
+                },
+                "duration": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "amount",
+                "duration"
+              ],
+              "additionalProperties": false
+            },
+            "level_up": {
+              "type": "number"
+            },
+            "kill_unseen": {
+              "type": "number"
+            },
+            "respawn_set_to": {
+              "type": "number"
+            },
+            "natural_regen_per_sec": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "safe_haven_per_sec",
+            "safe_haven_radius",
+            "safe_haven_cap",
+            "lamplight_per_sec",
+            "lamplight_radius",
+            "lamplight_cap",
+            "life_tonic_instant",
+            "sanity_tonic",
+            "level_up",
+            "kill_unseen",
+            "respawn_set_to",
+            "natural_regen_per_sec"
+          ],
+          "additionalProperties": false
+        },
+        "resistance_cap_pct": {
+          "type": "number"
+        },
+        "hallucinations": {
+          "type": "object",
+          "properties": {
+            "max_alive": {
+              "type": "number"
+            },
+            "life": {
+              "type": "number"
+            },
+            "lifetime": {
+              "type": "number"
+            },
+            "spawn_distance": {
+              "type": "array",
+              "items": {
+                "type": "number"
+              }
+            },
+            "despawn_when_threshold": {
+              "type": "string"
+            },
+            "gives_xp": {
+              "type": "boolean"
+            },
+            "gives_loot": {
+              "type": "boolean"
+            },
+            "gives_tonic_charges": {
+              "type": "boolean"
+            },
+            "triggers_on_kill": {
+              "type": "boolean"
+            },
+            "deal_life_damage": {
+              "type": "boolean"
+            },
+            "tells": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "reveal_assist_setting": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "max_alive",
+            "life",
+            "lifetime",
+            "spawn_distance",
+            "despawn_when_threshold",
+            "gives_xp",
+            "gives_loot",
+            "gives_tonic_charges",
+            "triggers_on_kill",
+            "deal_life_damage",
+            "tells",
+            "reveal_assist_setting"
+          ],
+          "additionalProperties": false
+        },
+        "unseen": {
+          "type": "object",
+          "properties": {
+            "default_min_threshold": {
+              "type": "string"
+            },
+            "fade_out_delay": {
+              "type": "number"
+            },
+            "fade_out_duration": {
+              "type": "number"
+            },
+            "item_quantity_pct": {
+              "type": "number"
+            },
+            "item_rarity_pct": {
+              "type": "number"
+            },
+            "min_drop_rarity": {
+              "type": "string"
+            },
+            "xp_more_pct": {
+              "type": "number"
+            },
+            "fade_requires_out_of_combat": {
+              "type": "boolean"
+            },
+            "fade_requires_sanity_above_threshold": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "default_min_threshold",
+            "fade_out_delay",
+            "fade_out_duration",
+            "item_quantity_pct",
+            "item_rarity_pct",
+            "min_drop_rarity",
+            "xp_more_pct",
+            "fade_requires_out_of_combat",
+            "fade_requires_sanity_above_threshold"
+          ],
+          "additionalProperties": false
+        },
+        "breakdown": {
+          "type": "object",
+          "properties": {
+            "duration": {
+              "type": "number"
+            },
+            "input_locked": {
+              "type": "boolean"
+            },
+            "invulnerable": {
+              "type": "boolean"
+            },
+            "backlash_radius": {
+              "type": "number"
+            },
+            "backlash_knockback": {
+              "type": "number"
+            },
+            "backlash_damage": {
+              "type": "number"
+            },
+            "reset_sanity_to": {
+              "type": "number"
+            },
+            "shattered": {
+              "type": "object",
+              "properties": {
+                "duration": {
+                  "type": "number"
+                },
+                "damage_dealt_less_pct": {
+                  "type": "number"
+                },
+                "movement_speed_pct": {
+                  "type": "number"
+                },
+                "threshold_bonuses_suppressed": {
+                  "type": "boolean"
+                },
+                "insight_suppressed": {
+                  "type": "boolean"
+                },
+                "sanity_restore_less_pct": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "duration",
+                "damage_dealt_less_pct",
+                "movement_speed_pct",
+                "threshold_bonuses_suppressed",
+                "insight_suppressed",
+                "sanity_restore_less_pct"
+              ],
+              "additionalProperties": false
+            },
+            "numb": {
+              "type": "object",
+              "properties": {
+                "duration": {
+                  "type": "number"
+                },
+                "desc": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "duration",
+                "desc"
+              ],
+              "additionalProperties": false
+            },
+            "clears": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "enemy_damage_to_player_less_pct": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "duration",
+            "input_locked",
+            "invulnerable",
+            "backlash_radius",
+            "backlash_knockback",
+            "backlash_damage",
+            "reset_sanity_to",
+            "shattered",
+            "numb",
+            "clears",
+            "enemy_damage_to_player_less_pct"
+          ],
+          "additionalProperties": false
+        },
+        "accessibility": {
+          "type": "object",
+          "properties": {
+            "distortion_intensity": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "default": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "min",
+                "max",
+                "default"
+              ],
+              "additionalProperties": false
+            },
+            "reduce_flashing": {
+              "type": "boolean"
+            },
+            "whisper_text_enabled": {
+              "type": "boolean"
+            },
+            "hallucination_tell_strength": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "default": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "min",
+                "max",
+                "default"
+              ],
+              "additionalProperties": false
+            },
+            "screen_shake_intensity": {
+              "type": "object",
+              "properties": {
+                "min": {
+                  "type": "number"
+                },
+                "max": {
+                  "type": "number"
+                },
+                "default": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "min",
+                "max",
+                "default"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "distortion_intensity",
+            "reduce_flashing",
+            "whisper_text_enabled",
+            "hallucination_tell_strength",
+            "screen_shake_intensity"
+          ],
+          "additionalProperties": false
+        },
+        "distortion_levels": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "level": {
+                "type": "number"
+              },
+              "vignette": {
+                "type": "number"
+              },
+              "chromatic": {
+                "type": "number"
+              },
+              "grain": {
+                "type": "number"
+              },
+              "wave": {
+                "type": "number"
+              },
+              "hue_flash_interval": {
+                "type": [
+                  "array",
+                  "null"
+                ],
+                "items": {
+                  "type": "number"
+                }
+              }
+            },
+            "required": [
+              "level",
+              "vignette",
+              "chromatic",
+              "grain",
+              "wave",
+              "hue_flash_interval"
+            ],
+            "additionalProperties": false
+          }
+        }
+      },
+      "required": [
+        "max",
+        "start",
+        "thresholds",
+        "threshold_bonus_scaled_by",
+        "threshold_change_hysteresis",
+        "drains",
+        "restores",
+        "resistance_cap_pct",
+        "hallucinations",
+        "unseen",
+        "breakdown",
+        "accessibility",
+        "distortion_levels"
+      ],
+      "additionalProperties": false
+    },
+    "movement": {
+      "type": "object",
+      "properties": {
+        "move_speed": {
+          "type": "number"
+        },
+        "accel_time": {
+          "type": "number"
+        },
+        "decel_time": {
+          "type": "number"
+        },
+        "turn_rate_deg_per_sec": {
+          "type": "number"
+        },
+        "faces": {
+          "type": "string"
+        },
+        "backpedal_angle_deg": {
+          "type": "number"
+        },
+        "backpedal_speed_mult": {
+          "type": "number"
+        },
+        "skill_root_default": {
+          "type": "boolean"
+        },
+        "channel_move_speed_mult": {
+          "type": "number"
+        },
+        "input_buffer": {
+          "type": "number"
+        },
+        "recovery_cancel_ratio": {
+          "type": "number"
+        },
+        "dodge": {
+          "type": "object",
+          "properties": {
+            "distance": {
+              "type": "number"
+            },
+            "duration": {
+              "type": "number"
+            },
+            "iframe_start": {
+              "type": "number"
+            },
+            "iframe_end": {
+              "type": "number"
+            },
+            "recovery": {
+              "type": "number"
+            },
+            "cancel_into_skill_from": {
+              "type": "number"
+            },
+            "cooldown": {
+              "type": "number"
+            },
+            "cooldown_starts": {
+              "type": "string"
+            },
+            "stamina": {
+              "type": "boolean"
+            },
+            "direction": {
+              "type": "string"
+            },
+            "passes_through_enemies": {
+              "type": "boolean"
+            },
+            "blocked_by": {
+              "type": "string"
+            },
+            "cancels": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "blocked_while": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "iframes_ignore": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "iframes_do_not_ignore": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "keybind_action": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "distance",
+            "duration",
+            "iframe_start",
+            "iframe_end",
+            "recovery",
+            "cancel_into_skill_from",
+            "cooldown",
+            "cooldown_starts",
+            "stamina",
+            "direction",
+            "passes_through_enemies",
+            "blocked_by",
+            "cancels",
+            "blocked_while",
+            "iframes_ignore",
+            "iframes_do_not_ignore",
+            "keybind_action"
+          ],
+          "additionalProperties": false
+        },
+        "skill_timeline": {
+          "type": "object",
+          "properties": {
+            "phases": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "cost_paid_at": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "phases",
+            "cost_paid_at"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "move_speed",
+        "accel_time",
+        "decel_time",
+        "turn_rate_deg_per_sec",
+        "faces",
+        "backpedal_angle_deg",
+        "backpedal_speed_mult",
+        "skill_root_default",
+        "channel_move_speed_mult",
+        "input_buffer",
+        "recovery_cancel_ratio",
+        "dodge",
+        "skill_timeline"
+      ],
+      "additionalProperties": false
+    },
+    "feedback": {
+      "type": "object",
+      "properties": {
+        "hit_stop": {
+          "type": "object",
+          "properties": {
+            "melee_hit": {
+              "type": "number"
+            },
+            "ranged_hit_target_only": {
+              "type": "number"
+            },
+            "crit_add": {
+              "type": "number"
+            },
+            "heavy_add": {
+              "type": "number"
+            },
+            "kill_add": {
+              "type": "number"
+            },
+            "boss_stagger": {
+              "type": "number"
+            },
+            "player_hit_heavy": {
+              "type": "number"
+            },
+            "max_per_second": {
+              "type": "number"
+            },
+            "retrigger_min_gap": {
+              "type": "number"
+            },
+            "boss_kill_slowmo": {
+              "type": "object",
+              "properties": {
+                "time_scale": {
+                  "type": "number"
+                },
+                "duration": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "time_scale",
+                "duration"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "melee_hit",
+            "ranged_hit_target_only",
+            "crit_add",
+            "heavy_add",
+            "kill_add",
+            "boss_stagger",
+            "player_hit_heavy",
+            "max_per_second",
+            "retrigger_min_gap",
+            "boss_kill_slowmo"
+          ],
+          "additionalProperties": false
+        },
+        "screen_shake": {
+          "type": "object",
+          "properties": {
+            "small": {
+              "type": "object",
+              "properties": {
+                "amplitude": {
+                  "type": "number"
+                },
+                "duration": {
+                  "type": "number"
+                },
+                "frequency": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "amplitude",
+                "duration",
+                "frequency"
+              ],
+              "additionalProperties": false
+            },
+            "medium": {
+              "type": "object",
+              "properties": {
+                "amplitude": {
+                  "type": "number"
+                },
+                "duration": {
+                  "type": "number"
+                },
+                "frequency": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "amplitude",
+                "duration",
+                "frequency"
+              ],
+              "additionalProperties": false
+            },
+            "large": {
+              "type": "object",
+              "properties": {
+                "amplitude": {
+                  "type": "number"
+                },
+                "duration": {
+                  "type": "number"
+                },
+                "frequency": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "amplitude",
+                "duration",
+                "frequency"
+              ],
+              "additionalProperties": false
+            },
+            "huge": {
+              "type": "object",
+              "properties": {
+                "amplitude": {
+                  "type": "number"
+                },
+                "duration": {
+                  "type": "number"
+                },
+                "frequency": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "amplitude",
+                "duration",
+                "frequency"
+              ],
+              "additionalProperties": false
+            },
+            "events": {
+              "type": "object",
+              "properties": {
+                "player_crit_dealt": {
+                  "type": "string"
+                },
+                "player_heavy_hit_dealt": {
+                  "type": "string"
+                },
+                "player_hit_taken": {
+                  "type": "string"
+                },
+                "player_hit_taken_over_20pct_life": {
+                  "type": "string"
+                },
+                "enemy_slam_near": {
+                  "type": "string"
+                },
+                "boss_slam": {
+                  "type": "string"
+                },
+                "boss_phase_change": {
+                  "type": "string"
+                },
+                "breakdown": {
+                  "type": "string"
+                },
+                "player_death": {
+                  "type": "string"
+                }
+              },
+              "required": [
+                "player_crit_dealt",
+                "player_heavy_hit_dealt",
+                "player_hit_taken",
+                "player_hit_taken_over_20pct_life",
+                "enemy_slam_near",
+                "boss_slam",
+                "boss_phase_change",
+                "breakdown",
+                "player_death"
+              ],
+              "additionalProperties": false
+            },
+            "falloff": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "small",
+            "medium",
+            "large",
+            "huge",
+            "events",
+            "falloff"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "hit_stop",
+        "screen_shake"
+      ],
+      "additionalProperties": false
+    },
+    "stagger": {
+      "type": "object",
+      "properties": {
+        "enemy": {
+          "type": "object",
+          "properties": {
+            "threshold_formula": {
+              "type": "string"
+            },
+            "buildup_formula": {
+              "type": "string"
+            },
+            "skill_stagger_mult_default": {
+              "type": "number"
+            },
+            "skill_stagger_mult_heavy": {
+              "type": "number"
+            },
+            "decay_delay": {
+              "type": "number"
+            },
+            "decay_pct_of_threshold_per_sec": {
+              "type": "number"
+            },
+            "immunity_after": {
+              "type": "number"
+            },
+            "boss_threshold_growth_pct_per_stagger": {
+              "type": "number"
+            },
+            "duration_by_rarity": {
+              "type": "object",
+              "properties": {
+                "normal": {
+                  "type": "number"
+                },
+                "magic": {
+                  "type": "number"
+                },
+                "rare": {
+                  "type": "number"
+                },
+                "unique": {
+                  "type": "number"
+                },
+                "boss": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "normal",
+                "magic",
+                "rare",
+                "unique",
+                "boss"
+              ],
+              "additionalProperties": false
+            },
+            "staggered_damage_taken_more_pct": {
+              "type": "number"
+            },
+            "uninterruptible_attacks_still_build": {
+              "type": "boolean"
+            }
+          },
+          "required": [
+            "threshold_formula",
+            "buildup_formula",
+            "skill_stagger_mult_default",
+            "skill_stagger_mult_heavy",
+            "decay_delay",
+            "decay_pct_of_threshold_per_sec",
+            "immunity_after",
+            "boss_threshold_growth_pct_per_stagger",
+            "duration_by_rarity",
+            "staggered_damage_taken_more_pct",
+            "uninterruptible_attacks_still_build"
+          ],
+          "additionalProperties": false
+        },
+        "player": {
+          "type": "object",
+          "properties": {
+            "threshold_formula": {
+              "type": "string"
+            },
+            "buildup": {
+              "type": "string"
+            },
+            "decay_delay": {
+              "type": "number"
+            },
+            "decay_time": {
+              "type": "number"
+            },
+            "stun_duration": {
+              "type": "number"
+            },
+            "immunity_after": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "threshold_formula",
+            "buildup",
+            "decay_delay",
+            "decay_time",
+            "stun_duration",
+            "immunity_after"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "enemy",
+        "player"
+      ],
+      "additionalProperties": false
+    },
+    "camera": {
+      "type": "object",
+      "properties": {
+        "projection": {
+          "type": "string"
+        },
+        "pitch_deg": {
+          "type": "number"
+        },
+        "yaw_deg": {
+          "type": "number"
+        },
+        "yaw_rotatable": {
+          "type": "boolean"
+        },
+        "fov_vertical_deg": {
+          "type": "number"
+        },
+        "distance_default": {
+          "type": "number"
+        },
+        "distance_min": {
+          "type": "number"
+        },
+        "distance_max": {
+          "type": "number"
+        },
+        "zoom_step": {
+          "type": "number"
+        },
+        "zoom_smooth_time": {
+          "type": "number"
+        },
+        "follow_smooth_time": {
+          "type": "number"
+        },
+        "lookahead_ratio": {
+          "type": "number"
+        },
+        "lookahead_max": {
+          "type": "number"
+        },
+        "lookahead_smooth_time": {
+          "type": "number"
+        },
+        "near_clip": {
+          "type": "number"
+        },
+        "far_clip": {
+          "type": "number"
+        },
+        "occluder_fade_alpha": {
+          "type": "number"
+        },
+        "occluder_fade_time": {
+          "type": "number"
+        },
+        "boss_arena_distance": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "projection",
+        "pitch_deg",
+        "yaw_deg",
+        "yaw_rotatable",
+        "fov_vertical_deg",
+        "distance_default",
+        "distance_min",
+        "distance_max",
+        "zoom_step",
+        "zoom_smooth_time",
+        "follow_smooth_time",
+        "lookahead_ratio",
+        "lookahead_max",
+        "lookahead_smooth_time",
+        "near_clip",
+        "far_clip",
+        "occluder_fade_alpha",
+        "occluder_fade_time",
+        "boss_arena_distance"
+      ],
+      "additionalProperties": false
+    },
+    "combat_state": {
+      "type": "object",
+      "properties": {
+        "in_combat_window": {
+          "type": "number"
+        },
+        "definition": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "in_combat_window",
+        "definition"
+      ],
+      "additionalProperties": false
+    },
+    "ttk_targets": {
+      "type": "object",
+      "properties": {
+        "normal": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "magic": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "rare": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "unique_elite": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "mini_boss": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "act_boss_total": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "ref_dps_formula": {
+          "type": "string"
+        },
+        "boss_uptime_assumed": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "normal",
+        "magic",
+        "rare",
+        "unique_elite",
+        "mini_boss",
+        "act_boss_total",
+        "ref_dps_formula",
+        "boss_uptime_assumed"
+      ],
+      "additionalProperties": false
+    },
+    "tonics": {
+      "type": "object",
+      "properties": {
+        "slots": {
+          "type": "number"
+        },
+        "use_gap": {
+          "type": "number"
+        },
+        "concurrent_instances": {
+          "type": "boolean"
+        },
+        "refill_at_safe_haven": {
+          "type": "boolean"
+        },
+        "refill_on_respawn": {
+          "type": "boolean"
+        },
+        "charges_on_kill": {
+          "type": "object",
+          "properties": {
+            "normal": {
+              "type": "number"
+            },
+            "magic": {
+              "type": "number"
+            },
+            "rare": {
+              "type": "number"
+            },
+            "unique": {
+              "type": "number"
+            },
+            "boss": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "normal",
+            "magic",
+            "rare",
+            "unique",
+            "boss"
+          ],
+          "additionalProperties": false
+        },
+        "unseen_kill_charges": {
+          "type": "number"
+        },
+        "hallucination_kill_charges": {
+          "type": "number"
+        },
+        "boss_phase_change_charges": {
+          "type": "number"
+        },
+        "keybind_actions": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "sanity_tonic_base": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "slots",
+        "use_gap",
+        "concurrent_instances",
+        "refill_at_safe_haven",
+        "refill_on_respawn",
+        "charges_on_kill",
+        "unseen_kill_charges",
+        "hallucination_kill_charges",
+        "boss_phase_change_charges",
+        "keybind_actions",
+        "sanity_tonic_base"
+      ],
+      "additionalProperties": false
+    },
+    "death": {
+      "type": "object",
+      "properties": {
+        "respawn_at": {
+          "type": "string"
+        },
+        "death_screen_delay": {
+          "type": "number"
+        },
+        "on_respawn": {
+          "type": "object",
+          "properties": {
+            "life": {
+              "type": "string"
+            },
+            "will": {
+              "type": "string"
+            },
+            "ward": {
+              "type": "string"
+            },
+            "tonics": {
+              "type": "string"
+            },
+            "ailments": {
+              "type": "string"
+            },
+            "hallucinations": {
+              "type": "string"
+            },
+            "buffs": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "life",
+            "will",
+            "ward",
+            "tonics",
+            "ailments",
+            "hallucinations",
+            "buffs"
+          ],
+          "additionalProperties": false
+        },
+        "monsters": {
+          "type": "object",
+          "properties": {
+            "killed": {
+              "type": "string"
+            },
+            "alive": {
+              "type": "string"
+            },
+            "boss": {
+              "type": "string"
+            }
+          },
+          "required": [
+            "killed",
+            "alive",
+            "boss"
+          ],
+          "additionalProperties": false
+        },
+        "xp_loss_pct_by_act": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          }
+        },
+        "item_loss": {
+          "type": "boolean"
+        },
+        "respawn_sanity": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "respawn_at",
+        "death_screen_delay",
+        "on_respawn",
+        "monsters",
+        "xp_loss_pct_by_act",
+        "item_loss",
+        "respawn_sanity"
+      ],
+      "additionalProperties": false
+    },
+    "inventory": {
+      "type": "object",
+      "properties": {
+        "grid": {
+          "type": "object",
+          "properties": {
+            "w": {
+              "type": "number"
+            },
+            "h": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "w",
+            "h"
+          ],
+          "additionalProperties": false
+        },
+        "stash_tab_grid": {
+          "type": "object",
+          "properties": {
+            "w": {
+              "type": "number"
+            },
+            "h": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "w",
+            "h"
+          ],
+          "additionalProperties": false
+        },
+        "other_grid_sizes": {
+          "type": "object",
+          "properties": {
+            "reagent": {
+              "type": "object",
+              "properties": {
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "w",
+                "h"
+              ],
+              "additionalProperties": false
+            },
+            "tonic": {
+              "type": "object",
+              "properties": {
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "w",
+                "h"
+              ],
+              "additionalProperties": false
+            },
+            "gold": {
+              "type": "string"
+            },
+            "rite": {
+              "type": "object",
+              "properties": {
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "w",
+                "h"
+              ],
+              "additionalProperties": false
+            },
+            "glyph": {
+              "type": "object",
+              "properties": {
+                "w": {
+                  "type": "number"
+                },
+                "h": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "w",
+                "h"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "required": [
+            "reagent",
+            "tonic",
+            "gold",
+            "rite",
+            "glyph"
+          ],
+          "additionalProperties": false
+        },
+        "currency": {
+          "type": "string"
+        },
+        "currency_symbol": {
+          "type": "string"
+        },
+        "gold_formula": {
+          "type": "string"
+        },
+        "gold_autopickup_radius_m": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "grid",
+        "stash_tab_grid",
+        "other_grid_sizes",
+        "currency",
+        "currency_symbol",
+        "gold_formula",
+        "gold_autopickup_radius_m"
+      ],
+      "additionalProperties": false
+    },
+    "identification": {
+      "type": "object",
+      "properties": {
+        "kept": {
+          "type": "boolean"
+        },
+        "unidentified_rarities": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "unidentified_shows": {
+          "type": "string"
+        },
+        "unique_identify_sanity_cost": {
+          "type": "number"
+        },
+        "can_equip_unidentified": {
+          "type": "boolean"
+        },
+        "identify_reagent": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "kept",
+        "unidentified_rarities",
+        "unidentified_shows",
+        "unique_identify_sanity_cost",
+        "can_equip_unidentified",
+        "identify_reagent"
+      ],
+      "additionalProperties": false
+    },
+    "respec": {
+      "type": "object",
+      "properties": {
+        "constellation_free_in_town": {
+          "type": "boolean"
+        },
+        "rites_free_out_of_combat": {
+          "type": "boolean"
+        },
+        "out_of_combat_radius_m": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "constellation_free_in_town",
+        "rites_free_out_of_combat",
+        "out_of_combat_radius_m"
+      ],
+      "additionalProperties": false
+    },
+    "flavor_strings": {
+      "type": "object",
+      "properties": {
+        "safe_haven_lit": {
+          "type": "string"
+        },
+        "waypoint_attuned": {
+          "type": "string"
+        },
+        "breakdown_caption": {
+          "type": "string"
+        },
+        "breakdown_recover": {
+          "type": "string"
+        },
+        "unique_dropped": {
+          "type": "string"
+        },
+        "tonic": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "safe_haven_lit",
+        "waypoint_attuned",
+        "breakdown_caption",
+        "breakdown_recover",
+        "unique_dropped",
+        "tonic"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "units",
+    "modifier_kinds",
+    "damage_types",
+    "conversion_order",
+    "damage_tags",
+    "ailment_ids",
+    "sanity_state_ids",
+    "item_rarities",
+    "monster_rarities",
+    "equipment_slots",
+    "attributes",
+    "player_base",
+    "damage",
+    "crit",
+    "ailments",
+    "sanity",
+    "movement",
+    "feedback",
+    "stagger",
+    "camera",
+    "combat_state",
+    "ttk_targets",
+    "tonics",
+    "death",
+    "inventory",
+    "identification",
+    "respec",
+    "flavor_strings"
+  ],
+  "additionalProperties": false
+}

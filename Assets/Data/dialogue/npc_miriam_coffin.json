@@ -1,0 +1,235 @@
+{
+  "id": "npc_miriam_coffin",
+  "lines": [
+    {
+      "id": "line_miriam_001",
+      "speaker": "npc_miriam_coffin",
+      "text": "Agent Ingersoll says you're going up to St. Brendan's. Sit down. You'll want to hear this sitting.",
+      "emotion": "neutral",
+      "direction": "Peeling potatoes very hard. Doesn't look up.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active",
+        "objective": "obj_m04_speak_miriam"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_002",
+      "speaker": "npc_miriam_coffin",
+      "text": "I kept Father Crane's house nine years. Darned his socks. He used to read me his sermons in the kitchen to see if they'd make me cry. They mostly did.",
+      "emotion": "tender",
+      "direction": "Softening, remembering.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active",
+        "objective": "obj_m04_speak_miriam"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_003",
+      "speaker": "npc_miriam_coffin",
+      "text": "He came up that slipway dry. Dry as a Bible page after three days in the sea. I stopped going to Mass that Sunday. He started giving people new names on the Friday.",
+      "emotion": "angry",
+      "direction": "Iron. The knife stops.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active",
+        "objective": "obj_m04_speak_miriam"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_004",
+      "speaker": "npc_miriam_coffin",
+      "text": "The way down's the tide-door in the sacristy. Opens at low water. It wants the sexton's key.",
+      "emotion": "urgent",
+      "direction": "Practical, quick.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active",
+        "objective": "obj_m04_speak_miriam"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_005",
+      "speaker": "npc_miriam_coffin",
+      "text": "My Eben has it. Had it. He's — they sat him in the front pew. He's still there.",
+      "emotion": "sad",
+      "direction": "Present tense, then correcting herself.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active",
+        "objective": "obj_m04_speak_miriam"
+      },
+      "choices": [
+        {
+          "text": "I'm sorry, Mrs. Coffin.",
+          "next": "line_miriam_006"
+        },
+        {
+          "text": "Will he fight me?",
+          "next": "line_miriam_007"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_006",
+      "speaker": "npc_miriam_coffin",
+      "text": "Don't be sorry. Be quick.",
+      "emotion": "neutral",
+      "direction": "Brushing it off. Not unkind.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active",
+        "objective": "obj_m04_speak_miriam"
+      },
+      "choices": [],
+      "next": "line_miriam_008",
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_007",
+      "speaker": "npc_miriam_coffin",
+      "text": "I don't know what he'll do. I don't know what he is.",
+      "emotion": "sad",
+      "direction": "Honest.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active",
+        "objective": "obj_m04_speak_miriam"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_008",
+      "speaker": "npc_miriam_coffin",
+      "text": "Say his name. Eben Coffin. His own name, not whatever Crane called him. It might give you a moment. It might give him one.",
+      "emotion": "tender",
+      "direction": "Leaning in. Important.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active",
+        "objective": "obj_m04_speak_miriam"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_009",
+      "speaker": "npc_miriam_coffin",
+      "text": "Sacristy. Tide-door. Low water. And say his name.",
+      "emotion": "neutral",
+      "direction": "Progress greeting.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_010",
+      "speaker": "npc_miriam_coffin",
+      "text": "There's another thing. The parish register, in the vestry. Every baptism, every wedding, every burial since 1838.",
+      "emotion": "grim",
+      "direction": "Offering the side quest.",
+      "conditions": {
+        "quest": "quest_s04_the_parish_register",
+        "state": "not_started",
+        "objective": "obj_m04_speak_miriam"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_011",
+      "speaker": "npc_miriam_coffin",
+      "text": "He's renaming them. Sister Sounding. Brother Ninth-Fathom. If nobody writes down who they were, then he's won, whatever you do to him. Bring me the book.",
+      "emotion": "angry",
+      "direction": "Low and fierce.",
+      "conditions": {
+        "quest": "quest_s04_the_parish_register",
+        "state": "not_started",
+        "objective": "obj_m04_speak_miriam"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_012",
+      "speaker": "npc_miriam_coffin",
+      "text": "The register. Vestry, off the north aisle. Big green book. Heavy as sin.",
+      "emotion": "neutral",
+      "direction": "Progress.",
+      "conditions": {
+        "quest": "quest_s04_the_parish_register",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_013",
+      "speaker": "npc_miriam_coffin",
+      "text": "He's crossed them out. Look. Hester Doane, crossed out. 'Sister Low Water' in his hand.",
+      "emotion": "sad",
+      "direction": "Opening the register. Turning to the last pages. Long pause.",
+      "conditions": {
+        "quest": "quest_s04_the_parish_register",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_014",
+      "speaker": "npc_miriam_coffin",
+      "text": "Well. I've a pen. I'll write them back in. Every one. Go with God, or whatever's still listening. Go with my thanks, anyway.",
+      "emotion": "reverent",
+      "direction": "Firm. A blessing in plain words.",
+      "conditions": {
+        "quest": "quest_s04_the_parish_register",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_miriam_015",
+      "speaker": "npc_miriam_coffin",
+      "text": "Two hundred and six names. I'm on the Fs. Mind the ink.",
+      "emotion": "tender",
+      "direction": "Greeting after s04. Writing names at the kitchen table.",
+      "conditions": {
+        "quest": "quest_s04_the_parish_register",
+        "state": "complete"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

@@ -1,0 +1,577 @@
+{
+  "version": 1,
+  "rules": {
+    "item_level": "ilvl = monster level; chests use area level; bosses/uniques use monster level + 1 (system cap 100).",
+    "rarity_weights": {
+      "common": 700,
+      "magic": 250,
+      "rare": 45,
+      "unique": 5
+    },
+    "rarity_formula": "w_magic, w_rare, w_unique are each multiplied by (1 + total_rarity_pct/100). Rare and unique weights are then multiplied by ilvl_curve = min(1, 0.4 + 0.06*ilvl). If a unique is rolled but no unique with drop_level <= ilvl and world_drop=true exists, the item becomes rare.",
+    "ilvl_curve": {
+      "base": 0.4,
+      "per_ilvl": 0.06,
+      "max": 1.0
+    },
+    "quantity_formula": "each item pull's chance is multiplied by (1 + item_quantity_pct/100); item_quantity comes only from monster rarity, Unseen and chests in this slice (no gear quantity mods).",
+    "category_weights": {
+      "weapon": 30,
+      "off_hand": 8,
+      "armour": 45,
+      "accessory": 17
+    },
+    "smart_loot": {
+      "primary_attribute_weight_mult": 1.5,
+      "text": "Bases whose attr_req includes the player's class primary attribute get x1.5 base-selection weight. Accessories are unaffected."
+    },
+    "unseen_bonus": {
+      "rarity_bonus_pct": 100,
+      "quantity_bonus_pct": 50,
+      "min_drop_rarity": "magic",
+      "reagent_chance_mult": 2,
+      "hue_shard_weight_mult": 5
+    },
+    "sanity_state_rarity_bonus_pct": [
+      {
+        "sanity_state": "lucid",
+        "pct": 0
+      },
+      {
+        "sanity_state": "unsettled",
+        "pct": 5
+      },
+      {
+        "sanity_state": "fractured",
+        "pct": 15
+      },
+      {
+        "sanity_state": "mad",
+        "pct": 30
+      },
+      {
+        "sanity_state": "breakdown",
+        "pct": 0
+      }
+    ],
+    "gold": {
+      "currency": "dollars",
+      "symbol": "$",
+      "formula": "max(1, round((1 + 0.8*ilvl) * gold_mult * uniform(0.6, 1.4)))"
+    },
+    "gold_autopickup_radius_m": 1.5,
+    "label_show_rule": "all reagents, gold, magic+; commons shown unless the 'hide commons' filter is on",
+    "world_unique_rule": "Every unique with world_drop true and drop_level <= ilvl, weighted by uniques[].weight.",
+    "presentation": {
+      "common": {
+        "label_text": "#D8CDB4",
+        "label_bg": "#0E1A1C",
+        "beam": null,
+        "minimap_icon": null,
+        "drop_sfx": "sfx_loot_drop_<material>",
+        "notes": "Material-based clink (cloth, leather, metal, glass, paper)."
+      },
+      "magic": {
+        "label_text": "#7C9CC9",
+        "label_bg": "#0E1A1C",
+        "label_border": "#3D5A80",
+        "beam": null,
+        "minimap_icon": null,
+        "drop_sfx": "sfx_loot_drop_<material> + sfx_loot_magic_chime"
+      },
+      "rare": {
+        "label_text": "#E2C25A",
+        "label_bg": "#1A140C",
+        "label_border": "#8A6D24",
+        "beam": {
+          "color": "#E8A14A",
+          "height_m": 2.5,
+          "pulse": false
+        },
+        "minimap_icon": "diamond_amber",
+        "drop_sfx": "sfx_loot_rare (brass bell, low hum tail 1.5 s)"
+      },
+      "unique": {
+        "label_text": "#9BCB6C",
+        "label_text_alt": "#A777C4",
+        "label_bg": "#1A0F24",
+        "label_border": "hue_cycle",
+        "beam": {
+          "color": "hue_cycle (SG_Hue)",
+          "height_m": 8,
+          "pulse": true,
+          "ground_ring": true
+        },
+        "minimap_icon": "star_hue",
+        "drop_sfx": "sfx_loot_unique (reversed choir chord into distant foghorn swell, 3 s)",
+        "camera": "no shake; subtle 0.3 s vignette pulse (disabled by reduce-flashing setting)"
+      },
+      "reagent": {
+        "label_text": "#C9A66B",
+        "label_bg": "#0E1A1C",
+        "beam": null,
+        "drop_sfx": "sfx_loot_reagent (glass vial tink)"
+      },
+      "reagent_rare": {
+        "applies_to": [
+          "reag_drowned_pearl",
+          "reag_hue_shard",
+          "reag_star_metal_filings"
+        ],
+        "label_text": "#C9A66B",
+        "beam": {
+          "color": "#C9A66B",
+          "height_m": 1.5
+        },
+        "drop_sfx": "sfx_loot_reagent_rare"
+      },
+      "hue_shard": {
+        "label_text": "hue_ref #C6FF3A (cycling)",
+        "beam": {
+          "color": "hue_cycle",
+          "height_m": 4
+        },
+        "drop_sfx": "sfx_loot_hue_shard (detuned glass harmonics)"
+      },
+      "gold": {
+        "label_text": "#A8B88A",
+        "beam": null,
+        "drop_sfx": "sfx_loot_coins",
+        "pickup_sfx": "sfx_pickup_coins"
+      },
+      "tonic": {
+        "label_text": "#5C8A7A",
+        "beam": null,
+        "drop_sfx": "sfx_loot_bottle"
+      },
+      "unidentified": {
+        "name_display": "Unexamined <base name>",
+        "label_text": "rarity colour"
+      }
+    }
+  },
+  "tables": [
+    {
+      "id": "lt_monster_normal",
+      "kind": "monster",
+      "monster_rarity": "normal",
+      "item_pulls": 1,
+      "item_chance_pct": 9,
+      "guaranteed": [],
+      "rarity_bonus_pct": 0,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 8,
+      "gold_mult": 1,
+      "reagent_chance_pct": 2.5,
+      "reagent_pulls": 1,
+      "tonic_chance_pct": 1.2
+    },
+    {
+      "id": "lt_monster_magic",
+      "kind": "monster",
+      "monster_rarity": "magic",
+      "item_pulls": 2,
+      "item_chance_pct": 20,
+      "guaranteed": [],
+      "rarity_bonus_pct": 50,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 25,
+      "gold_mult": 2,
+      "reagent_chance_pct": 6,
+      "reagent_pulls": 1,
+      "tonic_chance_pct": 3
+    },
+    {
+      "id": "lt_monster_rare",
+      "kind": "monster",
+      "monster_rarity": "rare",
+      "item_pulls": 4,
+      "item_chance_pct": 40,
+      "guaranteed": [
+        {
+          "min_rarity": "magic",
+          "count": 1
+        }
+      ],
+      "rarity_bonus_pct": 150,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 60,
+      "gold_mult": 4,
+      "reagent_chance_pct": 20,
+      "reagent_pulls": 1,
+      "tonic_chance_pct": 5
+    },
+    {
+      "id": "lt_monster_unique",
+      "kind": "monster",
+      "monster_rarity": "unique",
+      "item_pulls": 3,
+      "item_chance_pct": 100,
+      "guaranteed": [
+        {
+          "min_rarity": "rare",
+          "count": 1
+        }
+      ],
+      "rarity_bonus_pct": 300,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 100,
+      "gold_mult": 8,
+      "reagent_chance_pct": 50,
+      "reagent_pulls": 2,
+      "tonic_chance_pct": 20
+    },
+    {
+      "id": "lt_monster_boss",
+      "kind": "monster",
+      "monster_rarity": "boss",
+      "item_pulls": 6,
+      "item_chance_pct": 100,
+      "guaranteed": [
+        {
+          "min_rarity": "rare",
+          "count": 2
+        }
+      ],
+      "rarity_bonus_pct": 400,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 100,
+      "gold_mult": 20,
+      "reagent_chance_pct": 100,
+      "reagent_pulls": 3,
+      "tonic_chance_pct": 50
+    },
+    {
+      "id": "chest_crate",
+      "kind": "chest",
+      "name": "Crate / Barrel (breakable)",
+      "item_pulls": 1,
+      "item_chance_pct": 5,
+      "guaranteed": [],
+      "rarity_bonus_pct": 0,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 25,
+      "gold_mult": 0.5,
+      "reagent_chance_pct": 2,
+      "reagent_pulls": 1,
+      "reagent_guaranteed": 0,
+      "tonic_chance_pct": 0
+    },
+    {
+      "id": "chest_footlocker",
+      "kind": "chest",
+      "name": "Footlocker",
+      "item_pulls": 2,
+      "item_chance_pct": 50,
+      "guaranteed": [],
+      "rarity_bonus_pct": 25,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 60,
+      "gold_mult": 2,
+      "reagent_chance_pct": 15,
+      "reagent_pulls": 1,
+      "reagent_guaranteed": 0,
+      "tonic_chance_pct": 0
+    },
+    {
+      "id": "chest_strongbox",
+      "kind": "chest",
+      "name": "Customs Strongbox (guarded)",
+      "item_pulls": 4,
+      "item_chance_pct": 75,
+      "guaranteed": [
+        {
+          "min_rarity": "magic",
+          "count": 1
+        }
+      ],
+      "rarity_bonus_pct": 100,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 100,
+      "gold_mult": 4,
+      "reagent_chance_pct": 40,
+      "reagent_pulls": 1,
+      "reagent_guaranteed": 1,
+      "tonic_chance_pct": 0
+    },
+    {
+      "id": "chest_reliquary",
+      "kind": "chest",
+      "name": "Reliquary (St. Brendan's, z04 only)",
+      "item_pulls": 3,
+      "item_chance_pct": 100,
+      "guaranteed": [
+        {
+          "min_rarity": "rare",
+          "count": 1
+        }
+      ],
+      "rarity_bonus_pct": 200,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 100,
+      "gold_mult": 4,
+      "reagent_chance_pct": 60,
+      "reagent_pulls": 1,
+      "reagent_guaranteed": 2,
+      "tonic_chance_pct": 0
+    },
+    {
+      "id": "chest_hue_cache",
+      "kind": "chest",
+      "name": "Hue-Lit Cache (visible only while Fractured or lower)",
+      "item_pulls": 3,
+      "item_chance_pct": 100,
+      "guaranteed": [],
+      "rarity_bonus_pct": 250,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 50,
+      "gold_mult": 3,
+      "reagent_chance_pct": 60,
+      "reagent_pulls": 1,
+      "reagent_guaranteed": 0,
+      "tonic_chance_pct": 0,
+      "unique_weight_mult": 3,
+      "hue_shard_chance_pct": 50,
+      "visible_at_or_below": "fractured"
+    },
+    {
+      "id": "chest_tutorial_footlocker",
+      "kind": "chest",
+      "name": "Luggage Rack Footlocker (scripted)",
+      "item_pulls": 2,
+      "item_chance_pct": 50,
+      "guaranteed": [
+        {
+          "min_rarity": "magic",
+          "count": 1,
+          "category": "weapon",
+          "class_appropriate": true
+        }
+      ],
+      "rarity_bonus_pct": 25,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 60,
+      "gold_mult": 2,
+      "reagent_chance_pct": 15,
+      "reagent_pulls": 1,
+      "reagent_guaranteed": 0,
+      "tonic_chance_pct": 0
+    },
+    {
+      "id": "lt_enc_tide_bishop",
+      "kind": "encounter",
+      "source_enemy": "enemy_boss_tide_bishop",
+      "monster_rarity": "boss",
+      "item_pulls": 6,
+      "item_chance_pct": 100,
+      "guaranteed": [
+        {
+          "min_rarity": "rare",
+          "count": 3
+        }
+      ],
+      "rarity_bonus_pct": 400,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 100,
+      "gold_mult": 20,
+      "reagent_chance_pct": 100,
+      "reagent_pulls": 3,
+      "tonic_chance_pct": 50,
+      "reagent_guaranteed": 3,
+      "first_kill_extra_unique_rolls": 1,
+      "guaranteed_glyphs": 1,
+      "unique_pool": {
+        "first_kill_chance_pct": 100,
+        "chance_pct": 35,
+        "entries": [
+          {
+            "unique": "uniq_the_brass_saint",
+            "weight": 50
+          },
+          {
+            "unique": "uniq_codex_of_the_ninth_fathom",
+            "weight": 25
+          },
+          {
+            "unique": "uniq_the_ring_that_came_back",
+            "weight": 25
+          },
+          {
+            "unique": "uniq_the_tide_bishops_thurible",
+            "weight": 25
+          }
+        ]
+      },
+      "notes": "Guaranteed unique on first kill (+1 extra unique roll), 3 rares, 3 reagents."
+    },
+    {
+      "id": "lt_enc_orchard_father",
+      "kind": "encounter",
+      "source_enemy": "enemy_mini_orchard_father",
+      "monster_rarity": "unique",
+      "item_pulls": 3,
+      "item_chance_pct": 100,
+      "guaranteed": [
+        {
+          "min_rarity": "rare",
+          "count": 2
+        }
+      ],
+      "rarity_bonus_pct": 300,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 100,
+      "gold_mult": 8,
+      "reagent_chance_pct": 50,
+      "reagent_pulls": 2,
+      "tonic_chance_pct": 20,
+      "guaranteed_glyphs": 1,
+      "quest_items": [
+        "qitem_thessaly_shard"
+      ],
+      "unique_pool": {
+        "first_kill_chance_pct": 0,
+        "chance_pct": 40,
+        "entries": [
+          {
+            "unique": "uniq_bitter_harvest",
+            "weight": 1
+          },
+          {
+            "unique": "uniq_the_undertakers_frock",
+            "weight": 1
+          },
+          {
+            "unique": "uniq_the_montfaucon_witness",
+            "weight": 1
+          }
+        ]
+      },
+      "notes": "Thessaly Shard quest item always; 1 random Glyph guaranteed (skills acquisition)."
+    },
+    {
+      "id": "lt_enc_lantern_deacon",
+      "kind": "encounter",
+      "source_enemy": "enemy_elite_lantern_deacon",
+      "monster_rarity": "unique",
+      "item_pulls": 3,
+      "item_chance_pct": 100,
+      "guaranteed": [
+        {
+          "min_rarity": "rare",
+          "count": 2
+        }
+      ],
+      "rarity_bonus_pct": 300,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 100,
+      "gold_mult": 8,
+      "reagent_chance_pct": 50,
+      "reagent_pulls": 2,
+      "tonic_chance_pct": 20,
+      "guaranteed_glyphs": 1,
+      "unique_pool": {
+        "first_kill_chance_pct": 100,
+        "chance_pct": 40,
+        "entries": [
+          {
+            "unique": "uniq_whitcombes_last_lancet",
+            "weight": 1
+          },
+          {
+            "unique": "uniq_the_tide_bishops_thurible",
+            "weight": 1
+          },
+          {
+            "unique": "uniq_night_tide_chopper",
+            "weight": 1
+          },
+          {
+            "unique": "uniq_lantern_of_the_low_mass",
+            "weight": 1
+          }
+        ]
+      },
+      "notes": "Guaranteed unique on first kill (quest_m04 reward), 40% after; 1 random Glyph guaranteed."
+    },
+    {
+      "id": "lt_enc_wreck_captain",
+      "kind": "encounter",
+      "source_enemy": "enemy_elite_wreck_captain",
+      "monster_rarity": "unique",
+      "item_pulls": 3,
+      "item_chance_pct": 100,
+      "guaranteed": [
+        {
+          "min_rarity": "rare",
+          "count": 1
+        }
+      ],
+      "rarity_bonus_pct": 300,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 100,
+      "gold_mult": 8,
+      "reagent_chance_pct": 50,
+      "reagent_pulls": 2,
+      "tonic_chance_pct": 20,
+      "unique_pool": {
+        "first_kill_chance_pct": 0,
+        "chance_pct": 50,
+        "entries": [
+          {
+            "unique": "uniq_lantern_of_the_low_mass",
+            "weight": 1
+          }
+        ]
+      },
+      "notes": "Grey Rock Light encounter pool (Lantern of the Low Mass target farm)."
+    },
+    {
+      "id": "lt_enc_nell_greeley",
+      "kind": "encounter",
+      "source_enemy": "enemy_named_nell_greeley",
+      "monster_rarity": "unique",
+      "item_pulls": 3,
+      "item_chance_pct": 100,
+      "guaranteed": [
+        {
+          "min_rarity": "rare",
+          "count": 1
+        }
+      ],
+      "rarity_bonus_pct": 300,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 100,
+      "gold_mult": 8,
+      "reagent_chance_pct": 50,
+      "reagent_pulls": 2,
+      "tonic_chance_pct": 20,
+      "quest_items": [
+        "qitem_nells_ring"
+      ],
+      "notes": "Nell's ring quest item always (also granted if she is named and spared)."
+    },
+    {
+      "id": "lt_enc_colour_that_walks",
+      "kind": "encounter",
+      "source_enemy": "enemy_unseen_colour_that_walks",
+      "monster_rarity": "rare",
+      "item_pulls": 4,
+      "item_chance_pct": 40,
+      "guaranteed": [
+        {
+          "min_rarity": "rare",
+          "count": 1
+        }
+      ],
+      "rarity_bonus_pct": 150,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 60,
+      "gold_mult": 4,
+      "reagent_chance_pct": 20,
+      "reagent_pulls": 1,
+      "tonic_chance_pct": 5,
+      "reagent_guaranteed": 1,
+      "notes": "Unseen: guaranteed rare + 1 reagent (Enemies' proposal, accepted)."
+    }
+  ]
+}

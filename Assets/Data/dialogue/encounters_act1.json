@@ -1,0 +1,324 @@
+{
+  "id": "encounters_act1",
+  "lines": [
+    {
+      "id": "line_enc_001",
+      "speaker": "enemy_mini_orchard_father",
+      "text": "Off my land. Off it. They're nearly ripe.",
+      "emotion": "angry",
+      "direction": "Mini-boss intro. Jonas Thessaly, voice through bark and sap. Creaking.",
+      "conditions": {
+        "trigger": "miniboss_intro",
+        "zone": "z03_hollow_fields"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_002",
+      "speaker": "enemy_mini_orchard_father",
+      "text": "Ada? Is that you? No. No, she's in town. Good girl.",
+      "emotion": "tender",
+      "direction": "Mini-boss bark. Mid-fight.",
+      "conditions": {
+        "trigger": "miniboss_bark"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_003",
+      "speaker": "enemy_mini_orchard_father",
+      "text": "I've fed them. I've fed them everything.",
+      "emotion": "angry",
+      "direction": "Mini-boss bark. Roots erupt.",
+      "conditions": {
+        "trigger": "miniboss_bark"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_004",
+      "speaker": "enemy_mini_orchard_father",
+      "text": "Tell her... the apples were for her. All of them.",
+      "emotion": "sad",
+      "direction": "Mini-boss death. Human again for one breath.",
+      "conditions": {
+        "trigger": "miniboss_death"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": [
+        "flag_orchard_father_dead"
+      ]
+    },
+    {
+      "id": "line_enc_005",
+      "speaker": "enemy_elite_lantern_deacon",
+      "text": "I ran this town's lines for thirty years. Now I run its light. Kneel, and I'll make it quick.",
+      "emotion": "angry",
+      "direction": "Elite intro. Absalom Hurd, booming cannery-owner pride.",
+      "conditions": {
+        "trigger": "elite_intro",
+        "zone": "z04_st_brine"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_006",
+      "speaker": "enemy_elite_lantern_deacon",
+      "text": "See by the Morning's light!",
+      "emotion": "ecstatic",
+      "direction": "Elite bark. Raising the lantern.",
+      "conditions": {
+        "trigger": "elite_bark"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_007",
+      "speaker": "enemy_elite_lantern_deacon",
+      "text": "You're docked a day's pay. And your eyes.",
+      "emotion": "angry",
+      "direction": "Elite bark.",
+      "conditions": {
+        "trigger": "elite_bark"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_008",
+      "speaker": "enemy_elite_lantern_deacon",
+      "text": "It's gone out. It's never gone out. Father — Father, it's dark—",
+      "emotion": "afraid",
+      "direction": "Elite death. The lantern gutters.",
+      "conditions": {
+        "trigger": "elite_death"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": [
+        "flag_lantern_deacon_dead"
+      ]
+    },
+    {
+      "id": "line_enc_009",
+      "speaker": "npc_eben_coffin",
+      "text": "Service hasn't started. Sit down. Sit.",
+      "emotion": "neutral",
+      "direction": "Eben in the front pew, Tidebound. Not turning.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active",
+        "trigger": "eben_encounter"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_010",
+      "speaker": "player",
+      "text": "...",
+      "emotion": "tender",
+      "direction": "Choice prompt context. Any class.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active",
+        "trigger": "eben_encounter"
+      },
+      "choices": [
+        {
+          "text": "Eben Coffin. Miriam sent me.",
+          "next": "line_enc_011"
+        },
+        {
+          "text": "(Take the key by force.)",
+          "next": "line_enc_012"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_011",
+      "speaker": "npc_eben_coffin",
+      "text": "Miriam? Tell her... tell her I kept the doors. Here. Take it. Quick, before I forget again.",
+      "emotion": "sad",
+      "direction": "His real name lands. He turns, almost himself. Slow.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": [
+        "flag_eben_named",
+        "flag_has_sexton_key"
+      ]
+    },
+    {
+      "id": "line_enc_012",
+      "speaker": "npc_eben_coffin",
+      "text": "Brother Doorkeeper keeps the doors.",
+      "emotion": "angry",
+      "direction": "Rising from the pew. Hymn undertone.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_013",
+      "speaker": "enemy_named_nell_greeley",
+      "text": "Hush, now. Tom's out on the boat. He'll be back on the tide.",
+      "emotion": "tender",
+      "direction": "Nell, singing to an empty cradle in the net-loft. Lullaby hum, then one line.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "active",
+        "trigger": "nell_encounter"
+      },
+      "choices": [
+        {
+          "text": "Nell Greeley. Tom sent me.",
+          "next": "line_enc_014"
+        },
+        {
+          "text": "(Attack.)",
+          "next": "line_enc_015"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_014",
+      "speaker": "enemy_named_nell_greeley",
+      "text": "Tom? Give him this. Tell him the water's warm. Tell him not to hurry.",
+      "emotion": "sad",
+      "direction": "Name lands. She holds out her hand; the ring slides off a cold finger.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": [
+        "flag_nell_named"
+      ]
+    },
+    {
+      "id": "line_enc_015",
+      "speaker": "enemy_named_nell_greeley",
+      "text": "You'll wake the baby.",
+      "emotion": "angry",
+      "direction": "Rising. The lullaby goes atonal.",
+      "conditions": {
+        "quest": "quest_s02_what_the_water_kept",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_016",
+      "speaker": "enemy_hearer",
+      "text": "Oh, you poor thing. You're still dry.",
+      "emotion": "tender",
+      "direction": "Kind townsfolk voice with Hymn undertone. On aggro.",
+      "conditions": {
+        "trigger": "enemy_bark",
+        "enemy": "enemy_hearer"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_017",
+      "speaker": "enemy_hearer",
+      "text": "Don't be frightened. It only hurts at the top.",
+      "emotion": "tender",
+      "direction": "On aggro.",
+      "conditions": {
+        "trigger": "enemy_bark",
+        "enemy": "enemy_hearer"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_018",
+      "speaker": "enemy_hearer",
+      "text": "Gone ahead! Gone ahead!",
+      "emotion": "ecstatic",
+      "direction": "Mid-fight.",
+      "conditions": {
+        "trigger": "enemy_bark",
+        "enemy": "enemy_hearer"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_019",
+      "speaker": "enemy_hearer",
+      "text": "Shh. It's nearly time. Kneel with us.",
+      "emotion": "neutral",
+      "direction": "Kneeling, cistern. Non-hostile idle.",
+      "conditions": {
+        "trigger": "enemy_idle",
+        "enemy": "enemy_hearer",
+        "zone": "z05_cistern"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_020",
+      "speaker": "enemy_hearer",
+      "text": "Thank you. Thank you.",
+      "emotion": "sad",
+      "direction": "Death.",
+      "conditions": {
+        "trigger": "enemy_death",
+        "enemy": "enemy_hearer"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_enc_021",
+      "speaker": "enemy_hearer",
+      "text": "Where's — where's my house?",
+      "emotion": "afraid",
+      "direction": "Death. Briefly themselves.",
+      "conditions": {
+        "trigger": "enemy_death",
+        "enemy": "enemy_hearer"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    }
+  ]
+}

@@ -1,0 +1,3260 @@
+{
+  "version": 1,
+  "coordinate_system": "tree units, x right, y up (flip y for screen space); origin = The Pole That Moved",
+  "points_available_in_slice": 16,
+  "root_node": "node_pole",
+  "nodes": [
+    {
+      "id": "node_pole",
+      "name": "The Pole That Moved",
+      "type": "notable",
+      "x": 0,
+      "y": 0,
+      "cluster": "The Pole That Moved",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "increased",
+          "value": 6
+        },
+        {
+          "stat": "max_will",
+          "kind": "increased",
+          "value": 6
+        },
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": 6
+        },
+        {
+          "stat": "str",
+          "kind": "flat",
+          "value": 5
+        },
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "value": 5
+        },
+        {
+          "stat": "int",
+          "kind": "flat",
+          "value": 5
+        }
+      ],
+      "description": "The star every sailor steered by has slipped a finger's width. +6% Life, +6% Will, 6% reduced Sanity loss, +5 to all Attributes."
+    },
+    {
+      "id": "node_ring_s",
+      "name": "Life",
+      "type": "minor",
+      "x": 0,
+      "y": 110,
+      "cluster": "The Pole That Moved",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Life."
+    },
+    {
+      "id": "node_ring_sg",
+      "name": "Will",
+      "type": "minor",
+      "x": -95,
+      "y": 55,
+      "cluster": "The Pole That Moved",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_will",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Will."
+    },
+    {
+      "id": "node_ring_g",
+      "name": "Life",
+      "type": "minor",
+      "x": -95,
+      "y": -55,
+      "cluster": "The Pole That Moved",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Life."
+    },
+    {
+      "id": "node_ring_gz",
+      "name": "Will",
+      "type": "minor",
+      "x": 0,
+      "y": -110,
+      "cluster": "The Pole That Moved",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_will",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Will."
+    },
+    {
+      "id": "node_ring_z",
+      "name": "Life",
+      "type": "minor",
+      "x": 95,
+      "y": -55,
+      "cluster": "The Pole That Moved",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Life."
+    },
+    {
+      "id": "node_ring_sz",
+      "name": "Steadied Mind",
+      "type": "minor",
+      "x": 95,
+      "y": 55,
+      "cluster": "The Pole That Moved",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": 3
+        }
+      ],
+      "description": "3% reduced Sanity loss."
+    },
+    {
+      "id": "node_s_start",
+      "name": "The Scholar's Lectern",
+      "type": "start",
+      "x": 0,
+      "y": 260,
+      "cluster": "The Lectern",
+      "class_start": "occult_scholar",
+      "mods": [],
+      "description": "Occult Scholar begins here. A reading-lamp in the dark of the chart."
+    },
+    {
+      "id": "node_s_core",
+      "name": "Intellect",
+      "type": "minor",
+      "x": 0,
+      "y": 175,
+      "cluster": "The Lectern",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "int",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10 Intellect."
+    },
+    {
+      "id": "node_s_l1",
+      "name": "Will",
+      "type": "minor",
+      "x": -52,
+      "y": 326,
+      "cluster": "The Lantern",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_will",
+          "kind": "flat",
+          "value": 12
+        }
+      ],
+      "description": "+12 Will."
+    },
+    {
+      "id": "node_s_l2",
+      "name": "Steadied Mind",
+      "type": "minor",
+      "x": -121,
+      "y": 371,
+      "cluster": "The Lantern",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": 5
+        }
+      ],
+      "description": "5% reduced Sanity loss."
+    },
+    {
+      "id": "node_s_l3",
+      "name": "Lamp Against the Dark",
+      "type": "notable",
+      "x": -200,
+      "y": 392,
+      "cluster": "The Lantern",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "will_regen_rate_pct",
+          "kind": "flat",
+          "value": 20
+        },
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": 8
+        },
+        {
+          "stat": "light_radius_pct",
+          "kind": "flat",
+          "value": 15
+        }
+      ],
+      "description": "The wick is trimmed, the glass is clean, and the shadows keep their distance. +20% Will regeneration, 8% reduced Sanity loss, +15% light radius."
+    },
+    {
+      "id": "node_s_m1",
+      "name": "Spell Damage",
+      "type": "minor",
+      "x": 52,
+      "y": 326,
+      "cluster": "The Marginal Hand",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Spell Damage."
+    },
+    {
+      "id": "node_s_m2",
+      "name": "Cast Speed",
+      "type": "minor",
+      "x": 121,
+      "y": 371,
+      "cluster": "The Marginal Hand",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "cast_speed_pct",
+          "kind": "flat",
+          "value": 4
+        }
+      ],
+      "description": "+4% Cast Speed."
+    },
+    {
+      "id": "node_s_m3",
+      "name": "Annotated in a Dead Hand",
+      "type": "notable",
+      "x": 200,
+      "y": 392,
+      "cluster": "The Marginal Hand",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "value": 16
+        },
+        {
+          "stat": "marginalia_max_stacks",
+          "kind": "flat",
+          "value": 1
+        }
+      ],
+      "description": "Someone has been writing in your books. The handwriting is yours, from a later date. +16% Spell damage, +1 maximum Marginalia."
+    },
+    {
+      "id": "node_s_o1",
+      "name": "Intellect",
+      "type": "minor",
+      "x": 0,
+      "y": 340,
+      "cluster": "The Unbound Library",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "int",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10 Intellect."
+    },
+    {
+      "id": "node_s_o2",
+      "name": "Eldritch Damage",
+      "type": "minor",
+      "x": 0,
+      "y": 410,
+      "cluster": "The Unbound Library",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Eldritch Damage."
+    },
+    {
+      "id": "node_s_o3",
+      "name": "Forbidden Folio",
+      "type": "notable",
+      "x": 0,
+      "y": 480,
+      "cluster": "The Unbound Library",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 18
+        },
+        {
+          "stat": "dread_chance_pct",
+          "kind": "flat",
+          "value": 10
+        },
+        {
+          "stat": "int",
+          "kind": "flat",
+          "value": 5
+        }
+      ],
+      "description": "Catalogued under no subject. +18% Eldritch damage, +10% chance to inflict Dread, +5 Intellect."
+    },
+    {
+      "id": "node_s_o4a",
+      "name": "Critical Chance",
+      "type": "minor",
+      "x": -58,
+      "y": 552,
+      "cluster": "The Unbound Library",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "crit_chance_pct",
+          "kind": "flat",
+          "value": 12
+        }
+      ],
+      "description": "+12% Critical Chance."
+    },
+    {
+      "id": "node_s_o4b",
+      "name": "Spell Damage",
+      "type": "minor",
+      "x": 58,
+      "y": 552,
+      "cluster": "The Unbound Library",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Spell Damage."
+    },
+    {
+      "id": "node_s_o5",
+      "name": "Will",
+      "type": "minor",
+      "x": 0,
+      "y": 625,
+      "cluster": "The Unbound Library",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_will",
+          "kind": "increased",
+          "value": 8
+        }
+      ],
+      "description": "+8% Will."
+    },
+    {
+      "id": "node_s_o6",
+      "name": "Geometry of the Garret",
+      "type": "notable",
+      "x": 0,
+      "y": 695,
+      "cluster": "The Unbound Library",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "cast_speed_pct",
+          "kind": "flat",
+          "value": 8
+        },
+        {
+          "stat": "crit_chance_pct",
+          "kind": "flat",
+          "value": 20
+        },
+        {
+          "stat": "crit_multiplier_pct",
+          "kind": "flat",
+          "value": 15
+        }
+      ],
+      "description": "The corner of the attic room meets at an angle the plaster should not allow. +8% Cast speed, +20% Critical chance, +15% Critical multiplier."
+    },
+    {
+      "id": "node_s_o7",
+      "name": "Eldritch Damage",
+      "type": "minor",
+      "x": 0,
+      "y": 765,
+      "cluster": "The Unbound Library",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Eldritch Damage."
+    },
+    {
+      "id": "node_s_ks",
+      "name": "Unbound Mind",
+      "type": "keystone",
+      "x": 0,
+      "y": 850,
+      "cluster": "The Unbound Library",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "keystone_unbound_mind",
+          "kind": "flat",
+          "value": 1
+        },
+        {
+          "stat": "damage_pct",
+          "kind": "flat",
+          "value": 25
+        },
+        {
+          "stat": "marginalia_max_stacks",
+          "kind": "flat",
+          "value": 1
+        },
+        {
+          "stat": "sanity_restore_cap",
+          "kind": "flat",
+          "value": 50
+        }
+      ],
+      "description": "KEYSTONE. You have read the last page. +25% Damage. +1 maximum Marginalia. DRAWBACK: Sanity cannot be restored above 50 by any source (havens, tonics, passives); a Breakdown resets you to 15 Sanity instead of the normal value."
+    },
+    {
+      "id": "node_s_f1",
+      "name": "Minion Damage",
+      "type": "minor",
+      "x": -132,
+      "y": 493,
+      "cluster": "The Wainscot",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "minion_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Minion Damage."
+    },
+    {
+      "id": "node_s_f2",
+      "name": "Minion Life",
+      "type": "minor",
+      "x": -195,
+      "y": 536,
+      "cluster": "The Wainscot",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "minion_life_pct",
+          "kind": "flat",
+          "value": 12
+        }
+      ],
+      "description": "+12% Minion Life."
+    },
+    {
+      "id": "node_s_f3",
+      "name": "The Thing in the Wainscot",
+      "type": "notable",
+      "x": -246,
+      "y": 580,
+      "cluster": "The Wainscot",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "minion_damage_pct",
+          "kind": "flat",
+          "value": 20
+        },
+        {
+          "stat": "minion_attack_speed_pct",
+          "kind": "flat",
+          "value": 10
+        },
+        {
+          "stat": "minion_life_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "It scratches all night. It answers when you call it by the name you found. +20% Minion damage, +10% Minion attack speed, +10% Minion life."
+    },
+    {
+      "id": "node_s_c1",
+      "name": "Curse Effect",
+      "type": "minor",
+      "x": 132,
+      "y": 493,
+      "cluster": "The Unread Page",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "curse_effect_pct",
+          "kind": "flat",
+          "value": 6
+        }
+      ],
+      "description": "+6% Curse Effect."
+    },
+    {
+      "id": "node_s_c2",
+      "name": "Curse Duration",
+      "type": "minor",
+      "x": 195,
+      "y": 536,
+      "cluster": "The Unread Page",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "curse_duration_pct",
+          "kind": "flat",
+          "value": 15
+        }
+      ],
+      "description": "+15% Curse Duration."
+    },
+    {
+      "id": "node_s_c3",
+      "name": "Words Better Left Unread",
+      "type": "notable",
+      "x": 246,
+      "y": 580,
+      "cluster": "The Unread Page",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "curse_effect_pct",
+          "kind": "flat",
+          "value": 15
+        },
+        {
+          "stat": "area_of_effect_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "Spoken once, they cannot be unheard by anyone in earshot. +15% Curse effect, +10% Area of effect."
+    },
+    {
+      "id": "node_g_start",
+      "name": "The Gunfighter's Badge",
+      "type": "start",
+      "x": -225,
+      "y": -130,
+      "cluster": "The Badge",
+      "class_start": "gunfighter",
+      "mods": [],
+      "description": "Gunfighter begins here. A tarnished shield of tin, or a soldier's tag, catching starlight."
+    },
+    {
+      "id": "node_g_core",
+      "name": "Dexterity",
+      "type": "minor",
+      "x": -152,
+      "y": -88,
+      "cluster": "The Badge",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10 Dexterity."
+    },
+    {
+      "id": "node_g_l1",
+      "name": "Life",
+      "type": "minor",
+      "x": -256,
+      "y": -208,
+      "cluster": "The Trench",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "value": 12
+        }
+      ],
+      "description": "+12 Life."
+    },
+    {
+      "id": "node_g_l2",
+      "name": "Evasion",
+      "type": "minor",
+      "x": -261,
+      "y": -290,
+      "cluster": "The Trench",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "evasion",
+          "kind": "increased",
+          "value": 10
+        }
+      ],
+      "description": "+10% Evasion."
+    },
+    {
+      "id": "node_g_l3",
+      "name": "Over the Top",
+      "type": "notable",
+      "x": -240,
+      "y": -369,
+      "cluster": "The Trench",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "increased",
+          "value": 8
+        },
+        {
+          "stat": "evasion",
+          "kind": "increased",
+          "value": 15
+        },
+        {
+          "stat": "movement_speed_pct",
+          "kind": "flat",
+          "value": 4
+        }
+      ],
+      "description": "You went over once at the Argonne. Nothing in Marrow Harbor is worse. Yet. +8% Life, +15% Evasion, +4% Movement speed."
+    },
+    {
+      "id": "node_g_m1",
+      "name": "Eldritch Damage",
+      "type": "minor",
+      "x": -308,
+      "y": -118,
+      "cluster": "The Inscribed Round",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Eldritch Damage."
+    },
+    {
+      "id": "node_g_m2",
+      "name": "Projectile Damage",
+      "type": "minor",
+      "x": -381,
+      "y": -81,
+      "cluster": "The Inscribed Round",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "projectile_damage_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Projectile Damage."
+    },
+    {
+      "id": "node_g_m3",
+      "name": "Scripture in the Casing",
+      "type": "notable",
+      "x": -439,
+      "y": -23,
+      "cluster": "The Inscribed Round",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "inscribed_rounds_flat",
+          "kind": "flat",
+          "value": 1
+        },
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 12
+        }
+      ],
+      "description": "A verse scratched into brass with a nail, one letter per round. +1 Inscribed Round per cylinder, +12% Eldritch damage."
+    },
+    {
+      "id": "node_g_o1",
+      "name": "Dexterity",
+      "type": "minor",
+      "x": -294,
+      "y": -170,
+      "cluster": "The Long Night Road",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10 Dexterity."
+    },
+    {
+      "id": "node_g_o2",
+      "name": "Projectile Damage",
+      "type": "minor",
+      "x": -355,
+      "y": -205,
+      "cluster": "The Long Night Road",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "projectile_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Projectile Damage."
+    },
+    {
+      "id": "node_g_o3",
+      "name": "Dead-Eye",
+      "type": "notable",
+      "x": -416,
+      "y": -240,
+      "cluster": "The Long Night Road",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "crit_chance_pct",
+          "kind": "flat",
+          "value": 20
+        },
+        {
+          "stat": "projectile_damage_pct",
+          "kind": "flat",
+          "value": 12
+        }
+      ],
+      "description": "You only miss on purpose. +20% Critical chance, +12% Projectile damage."
+    },
+    {
+      "id": "node_g_o4a",
+      "name": "Attack Speed",
+      "type": "minor",
+      "x": -449,
+      "y": -326,
+      "cluster": "The Long Night Road",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "attack_speed_pct",
+          "kind": "flat",
+          "value": 5
+        }
+      ],
+      "description": "+5% Attack Speed."
+    },
+    {
+      "id": "node_g_o4b",
+      "name": "Reload Speed",
+      "type": "minor",
+      "x": -507,
+      "y": -226,
+      "cluster": "The Long Night Road",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "reload_speed_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Reload Speed."
+    },
+    {
+      "id": "node_g_o5",
+      "name": "Critical Multiplier",
+      "type": "minor",
+      "x": -541,
+      "y": -313,
+      "cluster": "The Long Night Road",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "crit_multiplier_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Critical Multiplier."
+    },
+    {
+      "id": "node_g_o6",
+      "name": "Six for the Devil",
+      "type": "notable",
+      "x": -602,
+      "y": -348,
+      "cluster": "The Long Night Road",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "chamber_count_flat",
+          "kind": "flat",
+          "value": 1
+        },
+        {
+          "stat": "attack_speed_pct",
+          "kind": "flat",
+          "value": 6
+        },
+        {
+          "stat": "crit_multiplier_pct",
+          "kind": "flat",
+          "value": 15
+        }
+      ],
+      "description": "There is always one more round than you counted. +1 Chamber on firearms, +6% Attack speed, +15% Critical multiplier."
+    },
+    {
+      "id": "node_g_o7",
+      "name": "Projectile Damage",
+      "type": "minor",
+      "x": -663,
+      "y": -383,
+      "cluster": "The Long Night Road",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "projectile_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Projectile Damage."
+    },
+    {
+      "id": "node_g_ks",
+      "name": "Dead Man's Hand",
+      "type": "keystone",
+      "x": -736,
+      "y": -425,
+      "cluster": "The Long Night Road",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "keystone_dead_mans_hand",
+          "kind": "flat",
+          "value": 1
+        },
+        {
+          "stat": "crit_multiplier_pct",
+          "kind": "flat",
+          "value": 75
+        },
+        {
+          "stat": "reload_speed_pct",
+          "kind": "flat",
+          "value": -20
+        }
+      ],
+      "description": "KEYSTONE. Aces and eights. Your Critical chance is 0 for every shot EXCEPT the last round fired from each cylinder or magazine, which always critically strikes and has +75% Critical multiplier. DRAWBACK: 20% reduced Reload speed; non-firearm hits can never critically strike."
+    },
+    {
+      "id": "node_g_f1",
+      "name": "Trap Damage",
+      "type": "minor",
+      "x": -361,
+      "y": -361,
+      "cluster": "The Snare",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "trap_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Trap Damage."
+    },
+    {
+      "id": "node_g_f2",
+      "name": "Trap Throwing Speed",
+      "type": "minor",
+      "x": -366,
+      "y": -437,
+      "cluster": "The Snare",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "trap_throw_speed_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Trap Throwing Speed."
+    },
+    {
+      "id": "node_g_f3",
+      "name": "Bear-Trap Patience",
+      "type": "notable",
+      "x": -379,
+      "y": -503,
+      "cluster": "The Snare",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "trap_damage_pct",
+          "kind": "flat",
+          "value": 20
+        },
+        {
+          "stat": "area_of_effect_pct",
+          "kind": "flat",
+          "value": 10
+        },
+        {
+          "stat": "trap_cooldown_recovery_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "Set it, step back, light a cigarette. +20% Trap damage, +10% Area of effect, +10% Trap cooldown recovery."
+    },
+    {
+      "id": "node_g_c1",
+      "name": "Movement Speed",
+      "type": "minor",
+      "x": -493,
+      "y": -132,
+      "cluster": "The Getaway Car",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "movement_speed_pct",
+          "kind": "flat",
+          "value": 3
+        }
+      ],
+      "description": "+3% Movement Speed."
+    },
+    {
+      "id": "node_g_c2",
+      "name": "Dodge Recovery",
+      "type": "minor",
+      "x": -561,
+      "y": -99,
+      "cluster": "The Getaway Car",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "dodge_cooldown_recovery_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "8% faster Dodge recovery."
+    },
+    {
+      "id": "node_g_c3",
+      "name": "Running Boards and Rain",
+      "type": "notable",
+      "x": -625,
+      "y": -77,
+      "cluster": "The Getaway Car",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "movement_speed_pct",
+          "kind": "flat",
+          "value": 6
+        },
+        {
+          "stat": "dodge_cooldown_recovery_pct",
+          "kind": "flat",
+          "value": 12
+        },
+        {
+          "stat": "reload_on_dodge_flat",
+          "kind": "flat",
+          "value": 1
+        }
+      ],
+      "description": "Model T, engine running, headlamps off. +6% Movement speed, 12% faster Dodge recovery, Dodge roll loads +1 additional round."
+    },
+    {
+      "id": "node_z_start",
+      "name": "The Zealot's Anvil",
+      "type": "start",
+      "x": 225,
+      "y": -130,
+      "cluster": "The Anvil",
+      "class_start": "zealot",
+      "mods": [],
+      "description": "Zealot begins here. An anvil, or an altar; from far enough away they look the same."
+    },
+    {
+      "id": "node_z_core",
+      "name": "Strength",
+      "type": "minor",
+      "x": 152,
+      "y": -88,
+      "cluster": "The Anvil",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "str",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10 Strength."
+    },
+    {
+      "id": "node_z_l1",
+      "name": "Steadied Mind",
+      "type": "minor",
+      "x": 308,
+      "y": -118,
+      "cluster": "The Penitent",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": 5
+        }
+      ],
+      "description": "5% reduced Sanity loss."
+    },
+    {
+      "id": "node_z_l2",
+      "name": "Fervour",
+      "type": "minor",
+      "x": 381,
+      "y": -81,
+      "cluster": "The Penitent",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "fervour_gain_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Fervour."
+    },
+    {
+      "id": "node_z_l3",
+      "name": "Mortification",
+      "type": "notable",
+      "x": 439,
+      "y": -23,
+      "cluster": "The Penitent",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "fervour_sanity_absorb_pct",
+          "kind": "flat",
+          "value": 25
+        },
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": 8
+        },
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "value": 15
+        }
+      ],
+      "description": "Pain is a door you can hold shut. +25% Sanity absorbed per point of Fervour, 8% reduced Sanity loss, +15 Life."
+    },
+    {
+      "id": "node_z_m1",
+      "name": "Melee Damage",
+      "type": "minor",
+      "x": 256,
+      "y": -208,
+      "cluster": "The Ring",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "melee_damage_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Melee Damage."
+    },
+    {
+      "id": "node_z_m2",
+      "name": "Attack Speed",
+      "type": "minor",
+      "x": 261,
+      "y": -290,
+      "cluster": "The Ring",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "attack_speed_pct",
+          "kind": "flat",
+          "value": 4
+        }
+      ],
+      "description": "+4% Attack Speed."
+    },
+    {
+      "id": "node_z_m3",
+      "name": "The Eighth Round",
+      "type": "notable",
+      "x": 240,
+      "y": -369,
+      "cluster": "The Ring",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "attack_speed_pct",
+          "kind": "flat",
+          "value": 8
+        },
+        {
+          "stat": "melee_damage_pct",
+          "kind": "flat",
+          "value": 12
+        },
+        {
+          "stat": "stagger_damage_pct",
+          "kind": "flat",
+          "value": 15
+        }
+      ],
+      "description": "By the eighth round the other fellow is tired. You are never tired. +8% Attack speed, +12% Melee damage, +15% Stagger dealt."
+    },
+    {
+      "id": "node_z_o1",
+      "name": "Strength",
+      "type": "minor",
+      "x": 294,
+      "y": -170,
+      "cluster": "The Anchor",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "str",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10 Strength."
+    },
+    {
+      "id": "node_z_o2",
+      "name": "Armour",
+      "type": "minor",
+      "x": 355,
+      "y": -205,
+      "cluster": "The Anchor",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "armour",
+          "kind": "increased",
+          "value": 12
+        }
+      ],
+      "description": "+12% Armour."
+    },
+    {
+      "id": "node_z_o3",
+      "name": "Dockside Shoulders",
+      "type": "notable",
+      "x": 416,
+      "y": -240,
+      "cluster": "The Anchor",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "increased",
+          "value": 10
+        },
+        {
+          "stat": "armour",
+          "kind": "increased",
+          "value": 20
+        }
+      ],
+      "description": "Twelve years hauling cod and ice. +10% Life, +20% Armour."
+    },
+    {
+      "id": "node_z_o4a",
+      "name": "Life",
+      "type": "minor",
+      "x": 507,
+      "y": -226,
+      "cluster": "The Anchor",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "value": 15
+        }
+      ],
+      "description": "+15 Life."
+    },
+    {
+      "id": "node_z_o4b",
+      "name": "Block",
+      "type": "minor",
+      "x": 449,
+      "y": -326,
+      "cluster": "The Anchor",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "block_chance_pct",
+          "kind": "flat",
+          "value": 3
+        }
+      ],
+      "description": "+3% Block."
+    },
+    {
+      "id": "node_z_o5",
+      "name": "Life Regeneration",
+      "type": "minor",
+      "x": 541,
+      "y": -313,
+      "cluster": "The Anchor",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "life_regen_per_sec",
+          "kind": "flat",
+          "value": 2
+        }
+      ],
+      "description": "+2 Life Regeneration."
+    },
+    {
+      "id": "node_z_o6",
+      "name": "Weighed Down With Chain",
+      "type": "notable",
+      "x": 602,
+      "y": -348,
+      "cluster": "The Anchor",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "armour",
+          "kind": "increased",
+          "value": 25
+        },
+        {
+          "stat": "poise",
+          "kind": "increased",
+          "value": 20
+        },
+        {
+          "stat": "max_life",
+          "kind": "increased",
+          "value": 6
+        }
+      ],
+      "description": "The chain was meant to keep you on the bottom. You walked back up wearing it. +25% Armour, +20% Stagger resistance, +6% Life."
+    },
+    {
+      "id": "node_z_o7",
+      "name": "Physical Damage",
+      "type": "minor",
+      "x": 663,
+      "y": -383,
+      "cluster": "The Anchor",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "physical_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Physical Damage."
+    },
+    {
+      "id": "node_z_ks",
+      "name": "The Unbending Vow",
+      "type": "keystone",
+      "x": 736,
+      "y": -425,
+      "cluster": "The Anchor",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "keystone_unbending_vow",
+          "kind": "flat",
+          "value": 1
+        },
+        {
+          "stat": "armour",
+          "kind": "increased",
+          "value": 30
+        },
+        {
+          "stat": "max_life",
+          "kind": "increased",
+          "value": 12
+        }
+      ],
+      "description": "KEYSTONE. You do not run from what comes out of the water. +30% Armour, +12% Life. Your Dodge roll is replaced by BRACE: for 1.0 s you take 50% less damage, cannot be staggered or knocked back, and restore 10 Fervour per hit taken; same cooldown as Dodge. DRAWBACK: you can never Dodge roll (no i-frames, no repositioning)."
+    },
+    {
+      "id": "node_z_f1",
+      "name": "Fire Damage",
+      "type": "minor",
+      "x": 493,
+      "y": -132,
+      "cluster": "The Reliquary",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "fire_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Fire Damage."
+    },
+    {
+      "id": "node_z_f2",
+      "name": "Fire Resistance",
+      "type": "minor",
+      "x": 561,
+      "y": -99,
+      "cluster": "The Reliquary",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "fire_res_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Fire Resistance."
+    },
+    {
+      "id": "node_z_f3",
+      "name": "Bone of a Saint, Unconfirmed",
+      "type": "notable",
+      "x": 625,
+      "y": -77,
+      "cluster": "The Reliquary",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "fire_damage_pct",
+          "kind": "flat",
+          "value": 15
+        },
+        {
+          "stat": "burn_chance_pct",
+          "kind": "flat",
+          "value": 10
+        },
+        {
+          "stat": "eldritch_res_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "The diocese never verified it. It burns warm in your pocket anyway. +15% Fire damage, +10% chance to Burn, +8% Eldritch resistance."
+    },
+    {
+      "id": "node_z_c1",
+      "name": "Stun Duration",
+      "type": "minor",
+      "x": 361,
+      "y": -361,
+      "cluster": "The Bell Rope",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "stun_duration_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Stun Duration."
+    },
+    {
+      "id": "node_z_c2",
+      "name": "Area of Effect",
+      "type": "minor",
+      "x": 366,
+      "y": -437,
+      "cluster": "The Bell Rope",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "area_of_effect_pct",
+          "kind": "flat",
+          "value": 6
+        }
+      ],
+      "description": "+6% Area of Effect."
+    },
+    {
+      "id": "node_z_c3",
+      "name": "Ring the Bell Backwards",
+      "type": "notable",
+      "x": 379,
+      "y": -503,
+      "cluster": "The Bell Rope",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "area_of_effect_pct",
+          "kind": "flat",
+          "value": 12
+        },
+        {
+          "stat": "stun_duration_pct",
+          "kind": "flat",
+          "value": 15
+        },
+        {
+          "stat": "stagger_damage_pct",
+          "kind": "flat",
+          "value": 15
+        }
+      ],
+      "description": "Rung backwards, a church bell calls things to stop. +12% Area of effect, +15% Stun duration, +15% Stagger dealt."
+    },
+    {
+      "id": "node_sg_inner",
+      "name": "Intellect & Dexterity",
+      "type": "minor",
+      "x": -286,
+      "y": 165,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "int",
+          "kind": "flat",
+          "value": 5
+        },
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "value": 5
+        }
+      ],
+      "description": "+5 Intellect, +5 Dexterity."
+    },
+    {
+      "id": "node_sg_ea",
+      "name": "Cast Speed",
+      "type": "minor",
+      "x": -308,
+      "y": 394,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "cast_speed_pct",
+          "kind": "flat",
+          "value": 4
+        }
+      ],
+      "description": "+4% Cast Speed."
+    },
+    {
+      "id": "node_sg_eb",
+      "name": "Attack Speed",
+      "type": "minor",
+      "x": -495,
+      "y": 70,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "attack_speed_pct",
+          "kind": "flat",
+          "value": 4
+        }
+      ],
+      "description": "+4% Attack Speed."
+    },
+    {
+      "id": "node_sg_a2",
+      "name": "Critical Chance",
+      "type": "minor",
+      "x": -434,
+      "y": 377,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "crit_chance_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Critical Chance."
+    },
+    {
+      "id": "node_sg_b2",
+      "name": "Critical Chance",
+      "type": "minor",
+      "x": -544,
+      "y": 187,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "crit_chance_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Critical Chance."
+    },
+    {
+      "id": "node_sg_hub",
+      "name": "Angles That Are Not Right",
+      "type": "notable",
+      "x": -546,
+      "y": 315,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "crit_chance_pct",
+          "kind": "flat",
+          "value": 20
+        },
+        {
+          "stat": "damage_pct",
+          "kind": "flat",
+          "value": 10
+        },
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": -5
+        }
+      ],
+      "description": "Count the corners of the room again. +20% Critical chance, +10% Damage, but 5% increased Sanity loss."
+    },
+    {
+      "id": "node_sg_sa1",
+      "name": "Lightning Damage",
+      "type": "minor",
+      "x": -403,
+      "y": 516,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "lightning_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Lightning Damage."
+    },
+    {
+      "id": "node_sg_sa",
+      "name": "Static Between Stations",
+      "type": "notable",
+      "x": -389,
+      "y": 623,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "lightning_damage_pct",
+          "kind": "flat",
+          "value": 18
+        },
+        {
+          "stat": "shock_chance_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "Turn the wireless dial between the stations and someone is whispering numbers. +18% Lightning damage, +10% chance to Shock."
+    },
+    {
+      "id": "node_sg_sb1",
+      "name": "Cold Damage",
+      "type": "minor",
+      "x": -649,
+      "y": 91,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "cold_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Cold Damage."
+    },
+    {
+      "id": "node_sg_sb",
+      "name": "Frost on the Inside of the Glass",
+      "type": "notable",
+      "x": -735,
+      "y": 26,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "cold_damage_pct",
+          "kind": "flat",
+          "value": 18
+        },
+        {
+          "stat": "chill_effect_pct",
+          "kind": "flat",
+          "value": 15
+        }
+      ],
+      "description": "The window rimes over from the room side. +18% Cold damage, +15% Chill effect."
+    },
+    {
+      "id": "node_sg_h1",
+      "name": "Movement Speed",
+      "type": "minor",
+      "x": -606,
+      "y": 350,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "movement_speed_pct",
+          "kind": "flat",
+          "value": 3
+        }
+      ],
+      "description": "+3% Movement Speed."
+    },
+    {
+      "id": "node_sg_h2",
+      "name": "The Landlady Never Saw Him Leave",
+      "type": "notable",
+      "x": -667,
+      "y": 385,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "dodge_cooldown_recovery_pct",
+          "kind": "flat",
+          "value": 10
+        },
+        {
+          "stat": "movement_speed_pct",
+          "kind": "flat",
+          "value": 5
+        },
+        {
+          "stat": "evasion",
+          "kind": "increased",
+          "value": 15
+        }
+      ],
+      "description": "The door was bolted from the inside. 10% faster Dodge recovery, +5% Movement speed, +15% Evasion."
+    },
+    {
+      "id": "node_sg_ks",
+      "name": "Wrong Angles",
+      "type": "keystone",
+      "x": -745,
+      "y": 430,
+      "cluster": "The Witch-House",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "keystone_wrong_angles",
+          "kind": "flat",
+          "value": 1
+        },
+        {
+          "stat": "dodge_cooldown_recovery_pct",
+          "kind": "flat",
+          "value": 30
+        }
+      ],
+      "description": "KEYSTONE. You have learned to step through the corner. Your Dodge roll becomes a BLINK: instant 6 m teleport toward the cursor, passes through enemies and gaps up to 1 m, 0.25 s of i-frames on arrival; 30% faster Dodge recovery. DRAWBACK: every blink costs 3 Sanity; blinking while Mad (sanity 1-24) spawns one hallucinated phantom at your departure point."
+    },
+    {
+      "id": "node_gz_inner",
+      "name": "Dexterity & Strength",
+      "type": "minor",
+      "x": 0,
+      "y": -330,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "value": 5
+        },
+        {
+          "stat": "str",
+          "kind": "flat",
+          "value": 5
+        }
+      ],
+      "description": "+5 Dexterity, +5 Strength."
+    },
+    {
+      "id": "node_gz_ea",
+      "name": "Attack Damage",
+      "type": "minor",
+      "x": -187,
+      "y": -464,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "attack_damage_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Attack Damage."
+    },
+    {
+      "id": "node_gz_eb",
+      "name": "Life",
+      "type": "minor",
+      "x": 187,
+      "y": -464,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "value": 12
+        }
+      ],
+      "description": "+12 Life."
+    },
+    {
+      "id": "node_gz_a2",
+      "name": "Physical Damage",
+      "type": "minor",
+      "x": -110,
+      "y": -564,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "physical_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Physical Damage."
+    },
+    {
+      "id": "node_gz_b2",
+      "name": "Armour",
+      "type": "minor",
+      "x": 110,
+      "y": -564,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "armour",
+          "kind": "increased",
+          "value": 10
+        }
+      ],
+      "description": "+10% Armour."
+    },
+    {
+      "id": "node_gz_hub",
+      "name": "Last Call at the Blind Tiger",
+      "type": "notable",
+      "x": 0,
+      "y": -630,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "attack_speed_pct",
+          "kind": "flat",
+          "value": 8
+        },
+        {
+          "stat": "life_on_kill",
+          "kind": "flat",
+          "value": 5
+        },
+        {
+          "stat": "physical_damage_pct",
+          "kind": "flat",
+          "value": 12
+        }
+      ],
+      "description": "The band plays faster when the raid whistle blows. +8% Attack speed, +5 Life on kill, +12% Physical damage."
+    },
+    {
+      "id": "node_gz_sa1",
+      "name": "Bleed Chance",
+      "type": "minor",
+      "x": -245,
+      "y": -607,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "bleed_chance_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Bleed Chance."
+    },
+    {
+      "id": "node_gz_sa",
+      "name": "Razor in the Hatband",
+      "type": "notable",
+      "x": -345,
+      "y": -649,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "bleed_chance_pct",
+          "kind": "flat",
+          "value": 15
+        },
+        {
+          "stat": "bleed_damage_pct",
+          "kind": "flat",
+          "value": 20
+        }
+      ],
+      "description": "A gentleman never shows it until it's already over. +15% chance to Bleed, +20% Bleed damage."
+    },
+    {
+      "id": "node_gz_sb1",
+      "name": "Tonic Charges",
+      "type": "minor",
+      "x": 245,
+      "y": -607,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "tonic_charges_gained_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Tonic Charges."
+    },
+    {
+      "id": "node_gz_sb",
+      "name": "Bathtub Gin",
+      "type": "notable",
+      "x": 345,
+      "y": -649,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "tonic_effect_pct",
+          "kind": "flat",
+          "value": 20
+        },
+        {
+          "stat": "tonic_charges_gained_pct",
+          "kind": "flat",
+          "value": 15
+        },
+        {
+          "stat": "sanity_restore_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "Strictly medicinal. +20% Tonic effect, +15% Tonic charges gained, +10% Sanity restored."
+    },
+    {
+      "id": "node_gz_h1",
+      "name": "Life",
+      "type": "minor",
+      "x": 0,
+      "y": -700,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "increased",
+          "value": 4
+        }
+      ],
+      "description": "+4% Life."
+    },
+    {
+      "id": "node_gz_h2",
+      "name": "Raid at Midnight",
+      "type": "notable",
+      "x": 0,
+      "y": -770,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "movement_speed_pct",
+          "kind": "flat",
+          "value": 4
+        },
+        {
+          "stat": "attack_speed_pct",
+          "kind": "flat",
+          "value": 6
+        },
+        {
+          "stat": "stagger_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "Out the back, over the wall, into the fog. +4% Movement speed, +6% Attack speed, +10% Stagger dealt."
+    },
+    {
+      "id": "node_gz_ks",
+      "name": "Dry Law",
+      "type": "keystone",
+      "x": 0,
+      "y": -860,
+      "cluster": "The Speakeasy",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "keystone_dry_law",
+          "kind": "flat",
+          "value": 1
+        },
+        {
+          "stat": "life_regen_pct",
+          "kind": "flat",
+          "value": 1.5
+        },
+        {
+          "stat": "life_on_kill_pct",
+          "kind": "flat",
+          "value": 4
+        }
+      ],
+      "description": "KEYSTONE. You took the pledge, and meant it. Regenerate 1.5% of maximum Life per second; recover 4% of maximum Life on kill. DRAWBACK: you cannot use Tonics of any kind (life or sanity)."
+    },
+    {
+      "id": "node_sz_inner",
+      "name": "Strength & Intellect",
+      "type": "minor",
+      "x": 286,
+      "y": 165,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "str",
+          "kind": "flat",
+          "value": 5
+        },
+        {
+          "stat": "int",
+          "kind": "flat",
+          "value": 5
+        }
+      ],
+      "description": "+5 Strength, +5 Intellect."
+    },
+    {
+      "id": "node_sz_ea",
+      "name": "Eldritch Damage",
+      "type": "minor",
+      "x": 495,
+      "y": 70,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Eldritch Damage."
+    },
+    {
+      "id": "node_sz_eb",
+      "name": "Eldritch Damage",
+      "type": "minor",
+      "x": 308,
+      "y": 394,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Eldritch Damage."
+    },
+    {
+      "id": "node_sz_a2",
+      "name": "Dread Chance",
+      "type": "minor",
+      "x": 544,
+      "y": 187,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "dread_chance_pct",
+          "kind": "flat",
+          "value": 6
+        }
+      ],
+      "description": "+6% Dread Chance."
+    },
+    {
+      "id": "node_sz_b2",
+      "name": "Steadied Mind",
+      "type": "minor",
+      "x": 434,
+      "y": 377,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": 4
+        }
+      ],
+      "description": "4% reduced Sanity loss."
+    },
+    {
+      "id": "node_sz_hub",
+      "name": "Hymnal Swollen With Seawater",
+      "type": "notable",
+      "x": 546,
+      "y": 315,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 18
+        },
+        {
+          "stat": "dread_effect_pct",
+          "kind": "flat",
+          "value": 15
+        },
+        {
+          "stat": "eldritch_res_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "The pages are stuck together, but the choir sings from it anyway. +18% Eldritch damage, +15% Dread effect, +10% Eldritch resistance."
+    },
+    {
+      "id": "node_sz_sa1",
+      "name": "Eldritch Resistance",
+      "type": "minor",
+      "x": 649,
+      "y": 91,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_res_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8% Eldritch Resistance."
+    },
+    {
+      "id": "node_sz_sa",
+      "name": "The Bell Under the Water",
+      "type": "notable",
+      "x": 735,
+      "y": 26,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_res_pct",
+          "kind": "flat",
+          "value": 15
+        },
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "value": 10
+        },
+        {
+          "stat": "max_life",
+          "kind": "increased",
+          "value": 5
+        }
+      ],
+      "description": "On still nights it rings from beneath the harbour. Learn its rhythm and it cannot startle you. +15% Eldritch resistance, 10% reduced Sanity loss, +5% Life."
+    },
+    {
+      "id": "node_sz_sb1",
+      "name": "Will Regeneration",
+      "type": "minor",
+      "x": 403,
+      "y": 516,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "will_regen_rate_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Will Regeneration."
+    },
+    {
+      "id": "node_sz_sb",
+      "name": "Antiphon",
+      "type": "notable",
+      "x": 389,
+      "y": 623,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "will_regen_rate_pct",
+          "kind": "flat",
+          "value": 20
+        },
+        {
+          "stat": "max_will",
+          "kind": "increased",
+          "value": 10
+        },
+        {
+          "stat": "curse_effect_pct",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "You sing a line; something below sings the reply. +20% Will regeneration, +10% Will, +8% Curse effect."
+    },
+    {
+      "id": "node_sz_h1",
+      "name": "Eldritch Damage",
+      "type": "minor",
+      "x": 606,
+      "y": 350,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "+10% Eldritch Damage."
+    },
+    {
+      "id": "node_sz_h2",
+      "name": "What the Tide Returns",
+      "type": "notable",
+      "x": 667,
+      "y": 385,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "sanity_restore_pct",
+          "kind": "flat",
+          "value": 15
+        },
+        {
+          "stat": "life_on_kill",
+          "kind": "flat",
+          "value": 4
+        },
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "The sea gives back what it takes, mostly. +15% Sanity restored, +4 Life on kill, +10% Eldritch damage."
+    },
+    {
+      "id": "node_sz_ks",
+      "name": "Hymn from Below",
+      "type": "keystone",
+      "x": 745,
+      "y": 430,
+      "cluster": "The Drowned Choir",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "keystone_hymn_from_below",
+          "kind": "flat",
+          "value": 1
+        },
+        {
+          "stat": "physical_to_eldritch_pct",
+          "kind": "flat",
+          "value": 40
+        },
+        {
+          "stat": "dread_chance_pct",
+          "kind": "flat",
+          "value": 25
+        },
+        {
+          "stat": "eldritch_damage_taken_pct",
+          "kind": "flat",
+          "value": 20
+        }
+      ],
+      "description": "KEYSTONE. You know the words now. 40% of Physical damage you deal is converted to Eldritch; +25% chance to inflict Dread with Eldritch hits; Dread you inflict also slows enemy attack speed by 10%. DRAWBACK: you take 20% increased Eldritch damage (which also drains more Sanity)."
+    },
+    {
+      "id": "node_rim_s_sg_1",
+      "name": "Intellect",
+      "type": "minor",
+      "x": -230,
+      "y": 860,
+      "cluster": "The Comet's Tail",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "int",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Intellect."
+    },
+    {
+      "id": "node_rim_s_sg_2",
+      "name": "Ill Omen over Essex",
+      "type": "notable",
+      "x": -452,
+      "y": 784,
+      "cluster": "The Comet's Tail",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "crit_chance_pct",
+          "kind": "flat",
+          "value": 15
+        },
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "The almanac did not predict it. The almanac's author has since stopped sleeping. +15% Critical chance, +10% Spell damage."
+    },
+    {
+      "id": "node_rim_s_sg_3",
+      "name": "Dexterity",
+      "type": "minor",
+      "x": -629,
+      "y": 629,
+      "cluster": "The Comet's Tail",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Dexterity."
+    },
+    {
+      "id": "node_rim_s_sz_1",
+      "name": "Intellect",
+      "type": "minor",
+      "x": 230,
+      "y": 860,
+      "cluster": "The Ebbing Arc",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "int",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Intellect."
+    },
+    {
+      "id": "node_rim_s_sz_2",
+      "name": "Low Tide at the Wrong Hour",
+      "type": "notable",
+      "x": 453,
+      "y": 784,
+      "cluster": "The Ebbing Arc",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "value": 12
+        },
+        {
+          "stat": "max_will",
+          "kind": "increased",
+          "value": 8
+        }
+      ],
+      "description": "The harbour drained at noon and showed what lies on the bottom. +12% Eldritch damage, +8% Will."
+    },
+    {
+      "id": "node_rim_s_sz_3",
+      "name": "Strength",
+      "type": "minor",
+      "x": 629,
+      "y": 629,
+      "cluster": "The Ebbing Arc",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "str",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Strength."
+    },
+    {
+      "id": "node_rim_g_sg_1",
+      "name": "Dexterity",
+      "type": "minor",
+      "x": -860,
+      "y": -230,
+      "cluster": "Orion Misplaced",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Dexterity."
+    },
+    {
+      "id": "node_rim_g_sg_2",
+      "name": "The Hunter Has Moved",
+      "type": "notable",
+      "x": -905,
+      "y": 0,
+      "cluster": "Orion Misplaced",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "projectile_damage_pct",
+          "kind": "flat",
+          "value": 12
+        },
+        {
+          "stat": "crit_multiplier_pct",
+          "kind": "flat",
+          "value": 12
+        }
+      ],
+      "description": "His belt is where it always was. His bow arm is pointing at you. +12% Projectile damage, +12% Critical multiplier."
+    },
+    {
+      "id": "node_rim_g_sg_3",
+      "name": "Intellect",
+      "type": "minor",
+      "x": -860,
+      "y": 230,
+      "cluster": "Orion Misplaced",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "int",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Intellect."
+    },
+    {
+      "id": "node_rim_g_gz_1",
+      "name": "Dexterity",
+      "type": "minor",
+      "x": -629,
+      "y": -629,
+      "cluster": "The Hangman's Belt",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Dexterity."
+    },
+    {
+      "id": "node_rim_g_gz_2",
+      "name": "Three Knots",
+      "type": "notable",
+      "x": -453,
+      "y": -784,
+      "cluster": "The Hangman's Belt",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "attack_speed_pct",
+          "kind": "flat",
+          "value": 6
+        },
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "value": 15
+        }
+      ],
+      "description": "One for the thief, one for the liar, one kept spare. +6% Attack speed, +15 Life."
+    },
+    {
+      "id": "node_rim_g_gz_3",
+      "name": "Strength",
+      "type": "minor",
+      "x": -230,
+      "y": -860,
+      "cluster": "The Hangman's Belt",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "str",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Strength."
+    },
+    {
+      "id": "node_rim_z_gz_1",
+      "name": "Strength",
+      "type": "minor",
+      "x": 629,
+      "y": -629,
+      "cluster": "The Broken Plough",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "str",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Strength."
+    },
+    {
+      "id": "node_rim_z_gz_2",
+      "name": "Furrow of Iron",
+      "type": "notable",
+      "x": 453,
+      "y": -784,
+      "cluster": "The Broken Plough",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "armour",
+          "kind": "increased",
+          "value": 15
+        },
+        {
+          "stat": "melee_damage_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "The ploughshare struck something under Thessaly's field and rang like a bell. +15% Armour, +10% Melee damage."
+    },
+    {
+      "id": "node_rim_z_gz_3",
+      "name": "Dexterity",
+      "type": "minor",
+      "x": 230,
+      "y": -860,
+      "cluster": "The Broken Plough",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Dexterity."
+    },
+    {
+      "id": "node_rim_z_sz_1",
+      "name": "Strength",
+      "type": "minor",
+      "x": 860,
+      "y": -230,
+      "cluster": "The Fisher's Net",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "str",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Strength."
+    },
+    {
+      "id": "node_rim_z_sz_2",
+      "name": "Hauled Up Wrong",
+      "type": "notable",
+      "x": 905,
+      "y": 0,
+      "cluster": "The Fisher's Net",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "increased",
+          "value": 6
+        },
+        {
+          "stat": "eldritch_res_pct",
+          "kind": "flat",
+          "value": 10
+        }
+      ],
+      "description": "The net came up full and none of it had eyes where eyes go. +6% Life, +10% Eldritch resistance."
+    },
+    {
+      "id": "node_rim_z_sz_3",
+      "name": "Intellect",
+      "type": "minor",
+      "x": 860,
+      "y": 230,
+      "cluster": "The Fisher's Net",
+      "class_start": null,
+      "mods": [
+        {
+          "stat": "int",
+          "kind": "flat",
+          "value": 8
+        }
+      ],
+      "description": "+8 Intellect."
+    }
+  ],
+  "edges": [
+    {
+      "from": "node_ring_s",
+      "to": "node_ring_sg"
+    },
+    {
+      "from": "node_ring_sg",
+      "to": "node_ring_g"
+    },
+    {
+      "from": "node_ring_g",
+      "to": "node_ring_gz"
+    },
+    {
+      "from": "node_ring_gz",
+      "to": "node_ring_z"
+    },
+    {
+      "from": "node_ring_z",
+      "to": "node_ring_sz"
+    },
+    {
+      "from": "node_ring_sz",
+      "to": "node_ring_s"
+    },
+    {
+      "from": "node_pole",
+      "to": "node_ring_sg"
+    },
+    {
+      "from": "node_pole",
+      "to": "node_ring_gz"
+    },
+    {
+      "from": "node_pole",
+      "to": "node_ring_sz"
+    },
+    {
+      "from": "node_s_start",
+      "to": "node_s_core"
+    },
+    {
+      "from": "node_s_core",
+      "to": "node_ring_s"
+    },
+    {
+      "from": "node_s_start",
+      "to": "node_s_l1"
+    },
+    {
+      "from": "node_s_l1",
+      "to": "node_s_l2"
+    },
+    {
+      "from": "node_s_l2",
+      "to": "node_s_l3"
+    },
+    {
+      "from": "node_s_start",
+      "to": "node_s_m1"
+    },
+    {
+      "from": "node_s_m1",
+      "to": "node_s_m2"
+    },
+    {
+      "from": "node_s_m2",
+      "to": "node_s_m3"
+    },
+    {
+      "from": "node_s_start",
+      "to": "node_s_o1"
+    },
+    {
+      "from": "node_s_o1",
+      "to": "node_s_o2"
+    },
+    {
+      "from": "node_s_o2",
+      "to": "node_s_o3"
+    },
+    {
+      "from": "node_s_o3",
+      "to": "node_s_o4a"
+    },
+    {
+      "from": "node_s_o4a",
+      "to": "node_s_o5"
+    },
+    {
+      "from": "node_s_o3",
+      "to": "node_s_o4b"
+    },
+    {
+      "from": "node_s_o4b",
+      "to": "node_s_o5"
+    },
+    {
+      "from": "node_s_o5",
+      "to": "node_s_o6"
+    },
+    {
+      "from": "node_s_o6",
+      "to": "node_s_o7"
+    },
+    {
+      "from": "node_s_o7",
+      "to": "node_s_ks"
+    },
+    {
+      "from": "node_s_o3",
+      "to": "node_s_f1"
+    },
+    {
+      "from": "node_s_f1",
+      "to": "node_s_f2"
+    },
+    {
+      "from": "node_s_f2",
+      "to": "node_s_f3"
+    },
+    {
+      "from": "node_s_o3",
+      "to": "node_s_c1"
+    },
+    {
+      "from": "node_s_c1",
+      "to": "node_s_c2"
+    },
+    {
+      "from": "node_s_c2",
+      "to": "node_s_c3"
+    },
+    {
+      "from": "node_g_start",
+      "to": "node_g_core"
+    },
+    {
+      "from": "node_g_core",
+      "to": "node_ring_g"
+    },
+    {
+      "from": "node_g_start",
+      "to": "node_g_l1"
+    },
+    {
+      "from": "node_g_l1",
+      "to": "node_g_l2"
+    },
+    {
+      "from": "node_g_l2",
+      "to": "node_g_l3"
+    },
+    {
+      "from": "node_g_start",
+      "to": "node_g_m1"
+    },
+    {
+      "from": "node_g_m1",
+      "to": "node_g_m2"
+    },
+    {
+      "from": "node_g_m2",
+      "to": "node_g_m3"
+    },
+    {
+      "from": "node_g_start",
+      "to": "node_g_o1"
+    },
+    {
+      "from": "node_g_o1",
+      "to": "node_g_o2"
+    },
+    {
+      "from": "node_g_o2",
+      "to": "node_g_o3"
+    },
+    {
+      "from": "node_g_o3",
+      "to": "node_g_o4a"
+    },
+    {
+      "from": "node_g_o4a",
+      "to": "node_g_o5"
+    },
+    {
+      "from": "node_g_o3",
+      "to": "node_g_o4b"
+    },
+    {
+      "from": "node_g_o4b",
+      "to": "node_g_o5"
+    },
+    {
+      "from": "node_g_o5",
+      "to": "node_g_o6"
+    },
+    {
+      "from": "node_g_o6",
+      "to": "node_g_o7"
+    },
+    {
+      "from": "node_g_o7",
+      "to": "node_g_ks"
+    },
+    {
+      "from": "node_g_o3",
+      "to": "node_g_f1"
+    },
+    {
+      "from": "node_g_f1",
+      "to": "node_g_f2"
+    },
+    {
+      "from": "node_g_f2",
+      "to": "node_g_f3"
+    },
+    {
+      "from": "node_g_o3",
+      "to": "node_g_c1"
+    },
+    {
+      "from": "node_g_c1",
+      "to": "node_g_c2"
+    },
+    {
+      "from": "node_g_c2",
+      "to": "node_g_c3"
+    },
+    {
+      "from": "node_z_start",
+      "to": "node_z_core"
+    },
+    {
+      "from": "node_z_core",
+      "to": "node_ring_z"
+    },
+    {
+      "from": "node_z_start",
+      "to": "node_z_l1"
+    },
+    {
+      "from": "node_z_l1",
+      "to": "node_z_l2"
+    },
+    {
+      "from": "node_z_l2",
+      "to": "node_z_l3"
+    },
+    {
+      "from": "node_z_start",
+      "to": "node_z_m1"
+    },
+    {
+      "from": "node_z_m1",
+      "to": "node_z_m2"
+    },
+    {
+      "from": "node_z_m2",
+      "to": "node_z_m3"
+    },
+    {
+      "from": "node_z_start",
+      "to": "node_z_o1"
+    },
+    {
+      "from": "node_z_o1",
+      "to": "node_z_o2"
+    },
+    {
+      "from": "node_z_o2",
+      "to": "node_z_o3"
+    },
+    {
+      "from": "node_z_o3",
+      "to": "node_z_o4a"
+    },
+    {
+      "from": "node_z_o4a",
+      "to": "node_z_o5"
+    },
+    {
+      "from": "node_z_o3",
+      "to": "node_z_o4b"
+    },
+    {
+      "from": "node_z_o4b",
+      "to": "node_z_o5"
+    },
+    {
+      "from": "node_z_o5",
+      "to": "node_z_o6"
+    },
+    {
+      "from": "node_z_o6",
+      "to": "node_z_o7"
+    },
+    {
+      "from": "node_z_o7",
+      "to": "node_z_ks"
+    },
+    {
+      "from": "node_z_o3",
+      "to": "node_z_f1"
+    },
+    {
+      "from": "node_z_f1",
+      "to": "node_z_f2"
+    },
+    {
+      "from": "node_z_f2",
+      "to": "node_z_f3"
+    },
+    {
+      "from": "node_z_o3",
+      "to": "node_z_c1"
+    },
+    {
+      "from": "node_z_c1",
+      "to": "node_z_c2"
+    },
+    {
+      "from": "node_z_c2",
+      "to": "node_z_c3"
+    },
+    {
+      "from": "node_ring_sg",
+      "to": "node_sg_inner"
+    },
+    {
+      "from": "node_sg_inner",
+      "to": "node_sg_ea"
+    },
+    {
+      "from": "node_sg_inner",
+      "to": "node_sg_eb"
+    },
+    {
+      "from": "node_s_l3",
+      "to": "node_sg_ea"
+    },
+    {
+      "from": "node_g_m3",
+      "to": "node_sg_eb"
+    },
+    {
+      "from": "node_sg_ea",
+      "to": "node_sg_a2"
+    },
+    {
+      "from": "node_sg_eb",
+      "to": "node_sg_b2"
+    },
+    {
+      "from": "node_sg_a2",
+      "to": "node_sg_hub"
+    },
+    {
+      "from": "node_sg_b2",
+      "to": "node_sg_hub"
+    },
+    {
+      "from": "node_sg_a2",
+      "to": "node_sg_sa1"
+    },
+    {
+      "from": "node_sg_sa1",
+      "to": "node_sg_sa"
+    },
+    {
+      "from": "node_sg_b2",
+      "to": "node_sg_sb1"
+    },
+    {
+      "from": "node_sg_sb1",
+      "to": "node_sg_sb"
+    },
+    {
+      "from": "node_sg_hub",
+      "to": "node_sg_h1"
+    },
+    {
+      "from": "node_sg_h1",
+      "to": "node_sg_h2"
+    },
+    {
+      "from": "node_sg_h2",
+      "to": "node_sg_ks"
+    },
+    {
+      "from": "node_ring_gz",
+      "to": "node_gz_inner"
+    },
+    {
+      "from": "node_gz_inner",
+      "to": "node_gz_ea"
+    },
+    {
+      "from": "node_gz_inner",
+      "to": "node_gz_eb"
+    },
+    {
+      "from": "node_g_l3",
+      "to": "node_gz_ea"
+    },
+    {
+      "from": "node_z_m3",
+      "to": "node_gz_eb"
+    },
+    {
+      "from": "node_gz_ea",
+      "to": "node_gz_a2"
+    },
+    {
+      "from": "node_gz_eb",
+      "to": "node_gz_b2"
+    },
+    {
+      "from": "node_gz_a2",
+      "to": "node_gz_hub"
+    },
+    {
+      "from": "node_gz_b2",
+      "to": "node_gz_hub"
+    },
+    {
+      "from": "node_gz_a2",
+      "to": "node_gz_sa1"
+    },
+    {
+      "from": "node_gz_sa1",
+      "to": "node_gz_sa"
+    },
+    {
+      "from": "node_gz_b2",
+      "to": "node_gz_sb1"
+    },
+    {
+      "from": "node_gz_sb1",
+      "to": "node_gz_sb"
+    },
+    {
+      "from": "node_gz_hub",
+      "to": "node_gz_h1"
+    },
+    {
+      "from": "node_gz_h1",
+      "to": "node_gz_h2"
+    },
+    {
+      "from": "node_gz_h2",
+      "to": "node_gz_ks"
+    },
+    {
+      "from": "node_ring_sz",
+      "to": "node_sz_inner"
+    },
+    {
+      "from": "node_sz_inner",
+      "to": "node_sz_ea"
+    },
+    {
+      "from": "node_sz_inner",
+      "to": "node_sz_eb"
+    },
+    {
+      "from": "node_z_l3",
+      "to": "node_sz_ea"
+    },
+    {
+      "from": "node_s_m3",
+      "to": "node_sz_eb"
+    },
+    {
+      "from": "node_sz_ea",
+      "to": "node_sz_a2"
+    },
+    {
+      "from": "node_sz_eb",
+      "to": "node_sz_b2"
+    },
+    {
+      "from": "node_sz_a2",
+      "to": "node_sz_hub"
+    },
+    {
+      "from": "node_sz_b2",
+      "to": "node_sz_hub"
+    },
+    {
+      "from": "node_sz_a2",
+      "to": "node_sz_sa1"
+    },
+    {
+      "from": "node_sz_sa1",
+      "to": "node_sz_sa"
+    },
+    {
+      "from": "node_sz_b2",
+      "to": "node_sz_sb1"
+    },
+    {
+      "from": "node_sz_sb1",
+      "to": "node_sz_sb"
+    },
+    {
+      "from": "node_sz_hub",
+      "to": "node_sz_h1"
+    },
+    {
+      "from": "node_sz_h1",
+      "to": "node_sz_h2"
+    },
+    {
+      "from": "node_sz_h2",
+      "to": "node_sz_ks"
+    },
+    {
+      "from": "node_s_o7",
+      "to": "node_rim_s_sg_1"
+    },
+    {
+      "from": "node_rim_s_sg_1",
+      "to": "node_rim_s_sg_2"
+    },
+    {
+      "from": "node_rim_s_sg_2",
+      "to": "node_rim_s_sg_3"
+    },
+    {
+      "from": "node_rim_s_sg_3",
+      "to": "node_sg_h2"
+    },
+    {
+      "from": "node_s_o7",
+      "to": "node_rim_s_sz_1"
+    },
+    {
+      "from": "node_rim_s_sz_1",
+      "to": "node_rim_s_sz_2"
+    },
+    {
+      "from": "node_rim_s_sz_2",
+      "to": "node_rim_s_sz_3"
+    },
+    {
+      "from": "node_rim_s_sz_3",
+      "to": "node_sz_h2"
+    },
+    {
+      "from": "node_g_o7",
+      "to": "node_rim_g_sg_1"
+    },
+    {
+      "from": "node_rim_g_sg_1",
+      "to": "node_rim_g_sg_2"
+    },
+    {
+      "from": "node_rim_g_sg_2",
+      "to": "node_rim_g_sg_3"
+    },
+    {
+      "from": "node_rim_g_sg_3",
+      "to": "node_sg_h2"
+    },
+    {
+      "from": "node_g_o7",
+      "to": "node_rim_g_gz_1"
+    },
+    {
+      "from": "node_rim_g_gz_1",
+      "to": "node_rim_g_gz_2"
+    },
+    {
+      "from": "node_rim_g_gz_2",
+      "to": "node_rim_g_gz_3"
+    },
+    {
+      "from": "node_rim_g_gz_3",
+      "to": "node_gz_h2"
+    },
+    {
+      "from": "node_z_o7",
+      "to": "node_rim_z_gz_1"
+    },
+    {
+      "from": "node_rim_z_gz_1",
+      "to": "node_rim_z_gz_2"
+    },
+    {
+      "from": "node_rim_z_gz_2",
+      "to": "node_rim_z_gz_3"
+    },
+    {
+      "from": "node_rim_z_gz_3",
+      "to": "node_gz_h2"
+    },
+    {
+      "from": "node_z_o7",
+      "to": "node_rim_z_sz_1"
+    },
+    {
+      "from": "node_rim_z_sz_1",
+      "to": "node_rim_z_sz_2"
+    },
+    {
+      "from": "node_rim_z_sz_2",
+      "to": "node_rim_z_sz_3"
+    },
+    {
+      "from": "node_rim_z_sz_3",
+      "to": "node_sz_h2"
+    }
+  ]
+}

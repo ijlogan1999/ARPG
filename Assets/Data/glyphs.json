@@ -1,0 +1,233 @@
+{
+  "version": 1,
+  "glyphs": [
+    {
+      "id": "glyph_of_the_many",
+      "name": "Glyph of the Many",
+      "allowed_tags": [
+        "projectile"
+      ],
+      "excluded_tags": [],
+      "effect_text": "+2 projectiles (fired in a spread); 25% less damage.",
+      "mods": [
+        {
+          "op": "projectile_count_add",
+          "value": 2
+        },
+        {
+          "op": "more_damage_pct",
+          "value": -25
+        }
+      ],
+      "cost_mult_pct": 140,
+      "min_drop_level": 3,
+      "notes": "On returning or line projectiles, extra copies fan out 15 degrees apart. Lobbed projectiles land 2.5 m apart."
+    },
+    {
+      "id": "glyph_of_passage",
+      "name": "Glyph of Passage",
+      "allowed_tags": [
+        "projectile"
+      ],
+      "excluded_tags": [],
+      "effect_text": "Projectiles pierce 2 additional enemies; 20% increased projectile speed.",
+      "mods": [
+        {
+          "op": "pierce_add",
+          "value": 2
+        },
+        {
+          "op": "projectile_speed_pct",
+          "value": 20
+        }
+      ],
+      "cost_mult_pct": 120,
+      "min_drop_level": 2,
+      "notes": "No effect on already infinite pierce (The Wrong-Coloured Round, Relic Hurl) except speed."
+    },
+    {
+      "id": "glyph_of_the_wide_circle",
+      "name": "Glyph of the Wide Circle",
+      "allowed_tags": [
+        "area"
+      ],
+      "excluded_tags": [],
+      "effect_text": "30% increased area of effect.",
+      "mods": [
+        {
+          "op": "area_pct",
+          "value": 30
+        }
+      ],
+      "cost_mult_pct": 130,
+      "min_drop_level": 2,
+      "notes": "Radius scales by sqrt(1 + area_pct/100); cones scale length and angle by the same factor (angle capped at 180)."
+    },
+    {
+      "id": "glyph_of_the_narrow_way",
+      "name": "Glyph of the Narrow Way",
+      "allowed_tags": [
+        "area"
+      ],
+      "excluded_tags": [],
+      "effect_text": "25% less area of effect; 30% more area damage.",
+      "mods": [
+        {
+          "op": "area_pct",
+          "value": -25
+        },
+        {
+          "op": "more_area_damage_pct",
+          "value": 30
+        }
+      ],
+      "cost_mult_pct": 130,
+      "min_drop_level": 4,
+      "notes": "'Area damage' = damage from area, ground_effect, melee_arc and trap blasts."
+    },
+    {
+      "id": "glyph_of_the_heavy_hand",
+      "name": "Glyph of the Heavy Hand",
+      "allowed_tags": [
+        "melee"
+      ],
+      "excluded_tags": [],
+      "effect_text": "30% more melee damage; 40% more stagger.",
+      "mods": [
+        {
+          "op": "more_melee_damage_pct",
+          "value": 30
+        },
+        {
+          "op": "stagger_more_pct",
+          "value": 40
+        }
+      ],
+      "cost_mult_pct": 130,
+      "min_drop_level": 2,
+      "notes": ""
+    },
+    {
+      "id": "glyph_of_quick_hands",
+      "name": "Glyph of Quick Hands",
+      "allowed_tags": [
+        "attack",
+        "spell"
+      ],
+      "excluded_tags": [
+        "channel"
+      ],
+      "effect_text": "20% more cast/attack speed; 10% less damage.",
+      "mods": [
+        {
+          "op": "use_speed_more_pct",
+          "value": 20
+        },
+        {
+          "op": "more_damage_pct",
+          "value": -10
+        }
+      ],
+      "cost_mult_pct": 120,
+      "min_drop_level": 1,
+      "notes": "Guaranteed first Glyph (see acquisition)."
+    },
+    {
+      "id": "glyph_of_lingering",
+      "name": "Glyph of Lingering",
+      "allowed_tags": [
+        "duration"
+      ],
+      "excluded_tags": [],
+      "effect_text": "40% increased skill effect duration; 15% more damage over time.",
+      "mods": [
+        {
+          "op": "duration_pct",
+          "value": 40
+        },
+        {
+          "op": "more_dot_damage_pct",
+          "value": 15
+        }
+      ],
+      "cost_mult_pct": 115,
+      "min_drop_level": 3,
+      "notes": ""
+    },
+    {
+      "id": "glyph_of_the_hue",
+      "name": "Glyph of the Hue",
+      "allowed_tags": [
+        "attack",
+        "spell"
+      ],
+      "excluded_tags": [],
+      "effect_text": "50% of physical, fire, cold and lightning damage converted to eldritch; +20% chance to inflict Dread on hit.",
+      "mods": [
+        {
+          "op": "convert_to_eldritch_pct",
+          "value": 50
+        },
+        {
+          "op": "ailment_chance_add",
+          "params": {
+            "dread": 20
+          }
+        }
+      ],
+      "cost_mult_pct": 120,
+      "min_drop_level": 5,
+      "notes": "Conversion happens after the Rite's own conversions (total capped at 100%). Adds the 'eldritch' tag to the Rite while socketed."
+    },
+    {
+      "id": "glyph_of_obedience",
+      "name": "Glyph of Obedience",
+      "allowed_tags": [
+        "minion",
+        "totem",
+        "trap"
+      ],
+      "excluded_tags": [],
+      "effect_text": "35% more damage for minions, totems and traps; +1 to their maximum number; 20% increased minion/totem life.",
+      "mods": [
+        {
+          "op": "more_summoned_damage_pct",
+          "value": 35
+        },
+        {
+          "op": "max_instances_add",
+          "value": 1
+        },
+        {
+          "op": "summoned_life_pct",
+          "value": 20
+        }
+      ],
+      "cost_mult_pct": 140,
+      "min_drop_level": 6,
+      "notes": "For Inkborn Servitors, +1 maximum minion."
+    },
+    {
+      "id": "glyph_of_the_unquiet_mind",
+      "name": "Glyph of the Unquiet Mind",
+      "allowed_tags": [
+        "any"
+      ],
+      "excluded_tags": [],
+      "effect_text": "+1 insight_level for this Rite: its Fractured bonuses activate at Unsettled and its Mad bonuses at Fractured. Each use costs 1 sanity (channels: 1 sanity per second).",
+      "mods": [
+        {
+          "op": "insight_level_add",
+          "value": 1
+        },
+        {
+          "op": "sanity_cost_add",
+          "value": 1
+        }
+      ],
+      "cost_mult_pct": 100,
+      "min_drop_level": 7,
+      "notes": "Signature risk Glyph. No effect at insight_level 0 (Lucid, Breakdown, Shattered). Sanity cost is never multiplied by cost multipliers."
+    }
+  ]
+}

@@ -1,0 +1,407 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "progression.schema.json",
+  "title": "Levelling and monster scaling",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "level_cap_slice": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "level_cap_system": {
+      "type": "integer",
+      "minimum": 1,
+      "maximum": 100
+    },
+    "xp_formula": {
+      "type": "string"
+    },
+    "monster_xp_formula": {
+      "type": "string"
+    },
+    "level_penalty": {
+      "type": "object",
+      "properties": {
+        "formula": {
+          "type": "string"
+        },
+        "safe_base": {
+          "type": "number"
+        },
+        "safe_per_levels": {
+          "type": "number"
+        },
+        "exponent_inner": {
+          "type": "number"
+        },
+        "exponent_outer": {
+          "type": "number"
+        },
+        "min_mult": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "formula",
+        "safe_base",
+        "safe_per_levels",
+        "exponent_inner",
+        "exponent_outer",
+        "min_mult"
+      ],
+      "additionalProperties": false
+    },
+    "unseen_xp_more_pct": {
+      "type": "number",
+      "minimum": 0
+    },
+    "quest_xp_pct_of_level": {
+      "type": "object",
+      "properties": {
+        "main": {
+          "type": "number",
+          "minimum": 0
+        },
+        "side": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "main",
+        "side"
+      ],
+      "additionalProperties": false,
+      "description": "D72"
+    },
+    "passive_points": {
+      "type": "object",
+      "properties": {
+        "per_level_after_1": {
+          "type": "number"
+        },
+        "from_quests": {
+          "type": "number"
+        },
+        "total_at_slice_cap": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "per_level_after_1",
+        "from_quests",
+        "total_at_slice_cap"
+      ],
+      "additionalProperties": false
+    },
+    "death_xp_loss_pct_by_act": {
+      "type": "array",
+      "items": {
+        "type": "number",
+        "minimum": 0,
+        "maximum": 100
+      }
+    },
+    "xp_table": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "xp_to_next": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "XP needed for the next level (0 at 100)."
+          },
+          "total_xp": {
+            "type": "integer",
+            "minimum": 0,
+            "description": "Cumulative XP at the start of this level."
+          }
+        },
+        "required": [
+          "level",
+          "xp_to_next",
+          "total_xp"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 100,
+      "maxItems": 100,
+      "description": "Rows for levels 1..100 in order."
+    },
+    "monster_scaling": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "level": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 100
+          },
+          "life": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Base life of a 1.0x archetype normal monster."
+          },
+          "damage": {
+            "type": "number",
+            "exclusiveMinimum": 0,
+            "description": "Average hit of a 1.0x archetype attack."
+          },
+          "accuracy": {
+            "type": "number",
+            "minimum": 0
+          },
+          "armour_ref": {
+            "type": "number",
+            "minimum": 0
+          },
+          "xp": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "ailment_threshold": {
+            "type": "number",
+            "exclusiveMinimum": 0
+          }
+        },
+        "required": [
+          "level",
+          "life",
+          "damage",
+          "accuracy",
+          "armour_ref",
+          "xp",
+          "ailment_threshold"
+        ],
+        "additionalProperties": false
+      },
+      "minItems": 100,
+      "maxItems": 100,
+      "description": "Rows for monster levels 1..100."
+    },
+    "monster_rarities": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "monster_rarity",
+            "pattern": "^[a-z0-9_]+$",
+            "description": "Unique monster_rarity id."
+          },
+          "life_mult": {
+            "type": "number",
+            "minimum": 0
+          },
+          "damage_mult": {
+            "type": "number",
+            "minimum": 0
+          },
+          "xp_mult": {
+            "type": "number",
+            "minimum": 0
+          },
+          "stagger_threshold_mult": {
+            "type": "number",
+            "minimum": 0
+          },
+          "stagger_duration": {
+            "type": "number",
+            "minimum": 0
+          },
+          "ailment_threshold_mult": {
+            "type": "number",
+            "minimum": 0
+          },
+          "ailment_duration_mult": {
+            "type": "number",
+            "minimum": 0
+          },
+          "tonic_charges_on_kill": {
+            "type": "number",
+            "minimum": 0
+          },
+          "horror_bonus": {
+            "type": "number",
+            "minimum": 0
+          },
+          "random_mods_min": {
+            "type": "number",
+            "minimum": 0
+          },
+          "random_mods_max": {
+            "type": "number",
+            "minimum": 0
+          },
+          "size_scale": {
+            "type": "number",
+            "minimum": 0
+          },
+          "windup_mult": {
+            "type": "number",
+            "minimum": 0
+          },
+          "rim_light": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "id",
+          "life_mult",
+          "damage_mult",
+          "xp_mult",
+          "stagger_threshold_mult",
+          "stagger_duration",
+          "ailment_threshold_mult",
+          "ailment_duration_mult",
+          "tonic_charges_on_kill",
+          "horror_bonus",
+          "random_mods_min",
+          "random_mods_max",
+          "size_scale",
+          "windup_mult",
+          "rim_light"
+        ],
+        "additionalProperties": false
+      },
+      "description": "Per monster rarity multipliers (normal, magic, rare, unique, boss)."
+    },
+    "pack_rules": {
+      "type": "object",
+      "properties": {
+        "magic_pack_max_members": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "rare_escort_leash_m": {
+          "type": "number",
+          "minimum": 0
+        },
+        "magic_pack_chance_pct_by_zone": {
+          "type": "object",
+          "properties": {
+            "z01_rail_cut": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "z02_saltworks": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "z02b_lighthouse": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "z03_hollow_fields": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "z04_st_brine": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "z05_cistern": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "z01_rail_cut",
+            "z02_saltworks",
+            "z02b_lighthouse",
+            "z03_hollow_fields",
+            "z04_st_brine",
+            "z05_cistern"
+          ],
+          "additionalProperties": false
+        },
+        "rare_pack_chance_pct_by_zone": {
+          "type": "object",
+          "properties": {
+            "z01_rail_cut": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "z02_saltworks": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "z02b_lighthouse": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "z03_hollow_fields": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "z04_st_brine": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            },
+            "z05_cistern": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 100
+            }
+          },
+          "required": [
+            "z01_rail_cut",
+            "z02_saltworks",
+            "z02b_lighthouse",
+            "z03_hollow_fields",
+            "z04_st_brine",
+            "z05_cistern"
+          ],
+          "additionalProperties": false
+        }
+      },
+      "required": [
+        "magic_pack_max_members",
+        "rare_escort_leash_m",
+        "magic_pack_chance_pct_by_zone",
+        "rare_pack_chance_pct_by_zone"
+      ],
+      "additionalProperties": false
+    }
+  },
+  "required": [
+    "version",
+    "level_cap_slice",
+    "level_cap_system",
+    "xp_formula",
+    "monster_xp_formula",
+    "level_penalty",
+    "unseen_xp_more_pct",
+    "quest_xp_pct_of_level",
+    "passive_points",
+    "death_xp_loss_pct_by_act",
+    "xp_table",
+    "monster_scaling",
+    "monster_rarities",
+    "pack_rules"
+  ],
+  "additionalProperties": false
+}

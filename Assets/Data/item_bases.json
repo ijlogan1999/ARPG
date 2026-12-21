@@ -1,0 +1,3373 @@
+{
+  "version": 1,
+  "item_classes": [
+    {
+      "id": "revolver",
+      "category": "weapon",
+      "name_group": "firearm"
+    },
+    {
+      "id": "shotgun",
+      "category": "weapon",
+      "name_group": "firearm"
+    },
+    {
+      "id": "tommy_gun",
+      "category": "weapon",
+      "name_group": "firearm"
+    },
+    {
+      "id": "rifle",
+      "category": "weapon",
+      "name_group": "firearm"
+    },
+    {
+      "id": "ritual_dagger",
+      "category": "weapon",
+      "name_group": "weapon"
+    },
+    {
+      "id": "walking_cane",
+      "category": "weapon",
+      "name_group": "weapon"
+    },
+    {
+      "id": "sceptre",
+      "category": "weapon",
+      "name_group": "weapon"
+    },
+    {
+      "id": "brass_knuckles",
+      "category": "weapon",
+      "name_group": "weapon"
+    },
+    {
+      "id": "cudgel",
+      "category": "weapon",
+      "name_group": "weapon"
+    },
+    {
+      "id": "maul",
+      "category": "weapon",
+      "name_group": "weapon"
+    },
+    {
+      "id": "tome",
+      "category": "weapon",
+      "name_group": "tome"
+    },
+    {
+      "id": "lantern",
+      "category": "off_hand",
+      "name_group": "off_hand"
+    },
+    {
+      "id": "hatch_shield",
+      "category": "off_hand",
+      "name_group": "off_hand"
+    },
+    {
+      "id": "reliquary",
+      "category": "off_hand",
+      "name_group": "off_hand"
+    },
+    {
+      "id": "bandolier",
+      "category": "off_hand",
+      "name_group": "off_hand"
+    },
+    {
+      "id": "head_armour",
+      "category": "armour",
+      "name_group": "armour"
+    },
+    {
+      "id": "body_armour",
+      "category": "armour",
+      "name_group": "armour"
+    },
+    {
+      "id": "hands_armour",
+      "category": "armour",
+      "name_group": "armour"
+    },
+    {
+      "id": "feet_armour",
+      "category": "armour",
+      "name_group": "armour"
+    },
+    {
+      "id": "belt",
+      "category": "accessory",
+      "name_group": "armour"
+    },
+    {
+      "id": "amulet",
+      "category": "accessory",
+      "name_group": "jewellery"
+    },
+    {
+      "id": "ring",
+      "category": "accessory",
+      "name_group": "jewellery"
+    },
+    {
+      "id": "charm",
+      "category": "accessory",
+      "name_group": "charm"
+    }
+  ],
+  "bases": [
+    {
+      "id": "base_service_revolver",
+      "name": ".38 Service Revolver",
+      "item_class": "revolver",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand",
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "revolver",
+        "one_hand",
+        "firearm",
+        "ranged",
+        "projectile_weapon",
+        "dex"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "dex": 11
+      },
+      "base_stats": {
+        "physical_min": 3,
+        "physical_max": 7,
+        "attacks_per_second": 1.5,
+        "crit_chance_pct": 6.0,
+        "range_m": 18,
+        "chambers": 6,
+        "reload_time_s": 1.1
+      },
+      "implicits": [
+        {
+          "stat": "crit_chance_pct",
+          "kind": "flat",
+          "min": 15,
+          "max": 20,
+          "text": "{0}% increased Critical Strike Chance"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.45
+    },
+    {
+      "id": "base_snub_nose_revolver",
+      "name": "Snub-Nose Revolver",
+      "item_class": "revolver",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand",
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "revolver",
+        "one_hand",
+        "firearm",
+        "ranged",
+        "projectile_weapon",
+        "dex"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 5,
+      "level_req": 5,
+      "attr_req": {
+        "dex": 23
+      },
+      "base_stats": {
+        "physical_min": 5,
+        "physical_max": 10,
+        "attacks_per_second": 1.7,
+        "crit_chance_pct": 6.0,
+        "range_m": 14,
+        "chambers": 6,
+        "reload_time_s": 1.1
+      },
+      "implicits": [
+        {
+          "stat": "movement_speed_pct",
+          "kind": "flat",
+          "min": 3,
+          "max": 3,
+          "text": "{0}% increased Movement Speed"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 5.25
+    },
+    {
+      "id": "base_long_barrel_revolver",
+      "name": "Long-Barrel .45",
+      "item_class": "revolver",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand",
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "revolver",
+        "one_hand",
+        "firearm",
+        "ranged",
+        "projectile_weapon",
+        "dex"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 10,
+      "level_req": 10,
+      "attr_req": {
+        "dex": 38
+      },
+      "base_stats": {
+        "physical_min": 10,
+        "physical_max": 20,
+        "attacks_per_second": 1.35,
+        "crit_chance_pct": 7.0,
+        "range_m": 22,
+        "chambers": 6,
+        "reload_time_s": 1.1
+      },
+      "implicits": [
+        {
+          "stat": "projectile_speed_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 25,
+          "text": "{0}% increased Projectile Speed"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 7.5
+    },
+    {
+      "id": "base_coach_gun",
+      "name": "Double-Barrel Coach Gun",
+      "item_class": "shotgun",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 2,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "shotgun",
+        "two_hand",
+        "firearm",
+        "ranged",
+        "projectile_weapon",
+        "dex",
+        "str"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 4
+      },
+      "drop_level": 2,
+      "level_req": 2,
+      "attr_req": {
+        "dex": 8,
+        "str": 8
+      },
+      "base_stats": {
+        "physical_min": 8,
+        "physical_max": 18,
+        "attacks_per_second": 0.9,
+        "crit_chance_pct": 5.0,
+        "range_m": 9,
+        "chambers": 2,
+        "reload_time_s": 0.9
+      },
+      "implicits": [
+        {
+          "stat": "knockback_chance_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 20,
+          "text": "{0}% chance to Knock Back on hit"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 5.2
+    },
+    {
+      "id": "base_trench_shotgun",
+      "name": "Trench Pump Shotgun",
+      "item_class": "shotgun",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 2,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "shotgun",
+        "two_hand",
+        "firearm",
+        "ranged",
+        "projectile_weapon",
+        "dex",
+        "str"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 4
+      },
+      "drop_level": 9,
+      "level_req": 9,
+      "attr_req": {
+        "dex": 21,
+        "str": 21
+      },
+      "base_stats": {
+        "physical_min": 16,
+        "physical_max": 34,
+        "attacks_per_second": 1.0,
+        "crit_chance_pct": 5.0,
+        "range_m": 10,
+        "chambers": 2,
+        "reload_time_s": 0.9
+      },
+      "implicits": [
+        {
+          "stat": "stagger_damage_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 25,
+          "text": "{0}% increased Stagger"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 9.4
+    },
+    {
+      "id": "base_drum_tommy_gun",
+      "name": "Drum-Fed Submachine Gun",
+      "item_class": "tommy_gun",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 2,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "tommy_gun",
+        "two_hand",
+        "firearm",
+        "ranged",
+        "projectile_weapon",
+        "dex"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 6,
+      "level_req": 6,
+      "attr_req": {
+        "dex": 26
+      },
+      "base_stats": {
+        "physical_min": 3,
+        "physical_max": 7,
+        "attacks_per_second": 3.2,
+        "crit_chance_pct": 4.0,
+        "range_m": 15,
+        "chambers": 30,
+        "reload_time_s": 1.6
+      },
+      "implicits": [
+        {
+          "stat": "projectile_damage_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 14,
+          "text": "{0}% increased Projectile Damage"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 9.5
+    },
+    {
+      "id": "base_trench_broom",
+      "name": "Trench Broom",
+      "item_class": "tommy_gun",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 2,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "tommy_gun",
+        "two_hand",
+        "firearm",
+        "ranged",
+        "projectile_weapon",
+        "dex"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 12,
+      "level_req": 12,
+      "attr_req": {
+        "dex": 44
+      },
+      "base_stats": {
+        "physical_min": 5,
+        "physical_max": 11,
+        "attacks_per_second": 3.4,
+        "crit_chance_pct": 4.0,
+        "range_m": 16,
+        "chambers": 30,
+        "reload_time_s": 1.6
+      },
+      "implicits": [
+        {
+          "stat": "reload_speed_pct",
+          "kind": "flat",
+          "min": 15,
+          "max": 20,
+          "text": "{0}% increased Reload Speed"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 14.0
+    },
+    {
+      "id": "base_lever_rifle",
+      "name": "Lever-Action Rifle",
+      "item_class": "rifle",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 2,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "rifle",
+        "two_hand",
+        "firearm",
+        "ranged",
+        "projectile_weapon",
+        "dex"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 4
+      },
+      "drop_level": 3,
+      "level_req": 3,
+      "attr_req": {
+        "dex": 17
+      },
+      "base_stats": {
+        "physical_min": 11,
+        "physical_max": 21,
+        "attacks_per_second": 0.95,
+        "crit_chance_pct": 7.0,
+        "range_m": 26,
+        "chambers": 5,
+        "reload_time_s": 1.4
+      },
+      "implicits": [
+        {
+          "stat": "projectile_speed_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 20,
+          "text": "{0}% increased Projectile Speed"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 5.8
+    },
+    {
+      "id": "base_bolt_rifle",
+      "name": "Bolt-Action Service Rifle",
+      "item_class": "rifle",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 2,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "rifle",
+        "two_hand",
+        "firearm",
+        "ranged",
+        "projectile_weapon",
+        "dex"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 4
+      },
+      "drop_level": 11,
+      "level_req": 11,
+      "attr_req": {
+        "dex": 41
+      },
+      "base_stats": {
+        "physical_min": 22,
+        "physical_max": 40,
+        "attacks_per_second": 0.85,
+        "crit_chance_pct": 8.0,
+        "range_m": 30,
+        "chambers": 5,
+        "reload_time_s": 1.4
+      },
+      "implicits": [
+        {
+          "stat": "crit_multiplier_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 25,
+          "text": "+{0}% to Critical Strike Multiplier"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 10.6
+    },
+    {
+      "id": "base_brass_letter_opener",
+      "name": "Brass Letter Opener",
+      "item_class": "ritual_dagger",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "ritual_dagger",
+        "one_hand",
+        "melee",
+        "caster",
+        "dex",
+        "int"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "dex": 7,
+        "int": 7
+      },
+      "base_stats": {
+        "physical_min": 2,
+        "physical_max": 6,
+        "attacks_per_second": 1.5,
+        "crit_chance_pct": 7.0,
+        "range_m": 1.6
+      },
+      "implicits": [
+        {
+          "stat": "crit_chance_pct",
+          "kind": "flat",
+          "min": 25,
+          "max": 30,
+          "text": "{0}% increased global Critical Strike Chance"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.45
+    },
+    {
+      "id": "base_trench_knife",
+      "name": "Trench Knife",
+      "item_class": "ritual_dagger",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "ritual_dagger",
+        "one_hand",
+        "melee",
+        "caster",
+        "dex"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 4,
+      "level_req": 4,
+      "attr_req": {
+        "dex": 20
+      },
+      "base_stats": {
+        "physical_min": 4,
+        "physical_max": 10,
+        "attacks_per_second": 1.55,
+        "crit_chance_pct": 6.5,
+        "range_m": 1.6
+      },
+      "implicits": [
+        {
+          "stat": "bleed_chance_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 10,
+          "text": "{0}% chance to cause Bleeding on hit"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 4.8
+    },
+    {
+      "id": "base_ritual_athame",
+      "name": "Ritual Athame",
+      "item_class": "ritual_dagger",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "ritual_dagger",
+        "one_hand",
+        "melee",
+        "caster",
+        "dex",
+        "int"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 8,
+      "level_req": 8,
+      "attr_req": {
+        "dex": 19,
+        "int": 19
+      },
+      "base_stats": {
+        "physical_min": 5,
+        "physical_max": 16,
+        "attacks_per_second": 1.45,
+        "crit_chance_pct": 7.5,
+        "range_m": 1.6
+      },
+      "implicits": [
+        {
+          "stat": "dread_chance_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 10,
+          "text": "{0}% chance to inflict Dread on hit"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 6.6
+    },
+    {
+      "id": "base_ash_walking_cane",
+      "name": "Ash Walking Cane",
+      "item_class": "walking_cane",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "walking_cane",
+        "one_hand",
+        "melee",
+        "caster",
+        "int",
+        "str"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "int": 7,
+        "str": 7
+      },
+      "base_stats": {
+        "physical_min": 3,
+        "physical_max": 7,
+        "attacks_per_second": 1.25,
+        "crit_chance_pct": 6.0,
+        "range_m": 2.0
+      },
+      "implicits": [
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 12,
+          "text": "{0}% increased Spell Damage"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.45
+    },
+    {
+      "id": "base_sword_cane",
+      "name": "Sword-Cane",
+      "item_class": "walking_cane",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "walking_cane",
+        "one_hand",
+        "melee",
+        "caster",
+        "int",
+        "dex"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 8,
+      "level_req": 8,
+      "attr_req": {
+        "int": 19,
+        "dex": 19
+      },
+      "base_stats": {
+        "physical_min": 7,
+        "physical_max": 14,
+        "attacks_per_second": 1.35,
+        "crit_chance_pct": 7.0,
+        "range_m": 2.0
+      },
+      "implicits": [
+        {
+          "stat": "cast_speed_pct",
+          "kind": "flat",
+          "min": 6,
+          "max": 8,
+          "text": "{0}% increased Cast Speed"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 6.6
+    },
+    {
+      "id": "base_brass_censer",
+      "name": "Brass Censer",
+      "item_class": "sceptre",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "sceptre",
+        "one_hand",
+        "melee",
+        "caster",
+        "str",
+        "int"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 3,
+      "level_req": 3,
+      "attr_req": {
+        "str": 10,
+        "int": 10
+      },
+      "base_stats": {
+        "physical_min": 5,
+        "physical_max": 9,
+        "attacks_per_second": 1.2,
+        "crit_chance_pct": 6.0,
+        "range_m": 1.9
+      },
+      "implicits": [
+        {
+          "stat": "elemental_damage_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 12,
+          "text": "{0}% increased Elemental Damage"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 4.35
+    },
+    {
+      "id": "base_coral_crozier",
+      "name": "Coral Crozier",
+      "item_class": "sceptre",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "sceptre",
+        "one_hand",
+        "melee",
+        "caster",
+        "str",
+        "int"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 10,
+      "level_req": 10,
+      "attr_req": {
+        "str": 23,
+        "int": 23
+      },
+      "base_stats": {
+        "physical_min": 10,
+        "physical_max": 18,
+        "attacks_per_second": 1.25,
+        "crit_chance_pct": 6.0,
+        "range_m": 2.0
+      },
+      "implicits": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "min": 12,
+          "max": 16,
+          "text": "{0}% increased Eldritch Damage"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 7.5
+    },
+    {
+      "id": "base_brass_knuckles",
+      "name": "Brass Knuckles",
+      "item_class": "brass_knuckles",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand",
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "brass_knuckles",
+        "one_hand",
+        "melee",
+        "str"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 1
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "str": 11
+      },
+      "base_stats": {
+        "physical_min": 3,
+        "physical_max": 6,
+        "attacks_per_second": 1.8,
+        "crit_chance_pct": 5.0,
+        "range_m": 1.4
+      },
+      "implicits": [
+        {
+          "stat": "stagger_damage_pct",
+          "kind": "flat",
+          "min": 15,
+          "max": 15,
+          "text": "{0}% increased Stagger"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 2.88
+    },
+    {
+      "id": "base_spiked_knuckle_duster",
+      "name": "Spiked Knuckle-Duster",
+      "item_class": "brass_knuckles",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand",
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "brass_knuckles",
+        "one_hand",
+        "melee",
+        "str",
+        "dex"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 1
+      },
+      "drop_level": 8,
+      "level_req": 8,
+      "attr_req": {
+        "str": 19,
+        "dex": 19
+      },
+      "base_stats": {
+        "physical_min": 6,
+        "physical_max": 13,
+        "attacks_per_second": 1.8,
+        "crit_chance_pct": 5.5,
+        "range_m": 1.4
+      },
+      "implicits": [
+        {
+          "stat": "bleed_chance_pct",
+          "kind": "flat",
+          "min": 15,
+          "max": 15,
+          "text": "{0}% chance to cause Bleeding on hit"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 5.5
+    },
+    {
+      "id": "base_police_nightstick",
+      "name": "Police Nightstick",
+      "item_class": "cudgel",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "cudgel",
+        "one_hand",
+        "melee",
+        "str"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "str": 11
+      },
+      "base_stats": {
+        "physical_min": 4,
+        "physical_max": 9,
+        "attacks_per_second": 1.35,
+        "crit_chance_pct": 5.0,
+        "range_m": 1.8
+      },
+      "implicits": [
+        {
+          "stat": "stagger_damage_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 20,
+          "text": "{0}% increased Stagger"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 2.88
+    },
+    {
+      "id": "base_cargo_hook",
+      "name": "Cargo Hook",
+      "item_class": "cudgel",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "cudgel",
+        "one_hand",
+        "melee",
+        "str",
+        "dex"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 4,
+      "level_req": 4,
+      "attr_req": {
+        "str": 12,
+        "dex": 12
+      },
+      "base_stats": {
+        "physical_min": 6,
+        "physical_max": 12,
+        "attacks_per_second": 1.4,
+        "crit_chance_pct": 5.5,
+        "range_m": 2.0
+      },
+      "implicits": [
+        {
+          "stat": "life_on_hit",
+          "kind": "flat",
+          "min": 2,
+          "max": 3,
+          "text": "Gain {0} Life per enemy hit"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 4.0
+    },
+    {
+      "id": "base_railway_sledge",
+      "name": "Railway Sledge",
+      "item_class": "maul",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 2,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "maul",
+        "two_hand",
+        "melee",
+        "str"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 4
+      },
+      "drop_level": 3,
+      "level_req": 3,
+      "attr_req": {
+        "str": 17
+      },
+      "base_stats": {
+        "physical_min": 13,
+        "physical_max": 27,
+        "attacks_per_second": 0.95,
+        "crit_chance_pct": 5.0,
+        "range_m": 2.3
+      },
+      "implicits": [
+        {
+          "stat": "stagger_damage_pct",
+          "kind": "flat",
+          "min": 30,
+          "max": 30,
+          "text": "{0}% increased Stagger"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 5.8
+    },
+    {
+      "id": "base_anchor_fluke_maul",
+      "name": "Anchor-Fluke Maul",
+      "item_class": "maul",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand"
+      ],
+      "hands": 2,
+      "tags": [
+        "weapon",
+        "attack_weapon",
+        "maul",
+        "two_hand",
+        "melee",
+        "str"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 4
+      },
+      "drop_level": 11,
+      "level_req": 11,
+      "attr_req": {
+        "str": 41
+      },
+      "base_stats": {
+        "physical_min": 28,
+        "physical_max": 56,
+        "attacks_per_second": 0.9,
+        "crit_chance_pct": 5.0,
+        "range_m": 2.4
+      },
+      "implicits": [
+        {
+          "stat": "area_of_effect_pct",
+          "kind": "flat",
+          "min": 15,
+          "max": 20,
+          "text": "{0}% increased Area of Effect"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 10.6
+    },
+    {
+      "id": "base_cracked_grimoire",
+      "name": "Cracked Grimoire",
+      "item_class": "tome",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand",
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "tome",
+        "caster",
+        "one_hand",
+        "int"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "int": 11
+      },
+      "base_stats": {
+        "spell_weapon": true
+      },
+      "implicits": [
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 14,
+          "text": "{0}% increased Spell Damage"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.45,
+      "notes": "No attack. In main hand the player's default attack is an unarmed strike; Scholar Rites are spells."
+    },
+    {
+      "id": "base_annotated_almanac",
+      "name": "Annotated Farmer's Almanac",
+      "item_class": "tome",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand",
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "tome",
+        "caster",
+        "one_hand",
+        "int"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 5,
+      "level_req": 5,
+      "attr_req": {
+        "int": 23
+      },
+      "base_stats": {
+        "spell_weapon": true
+      },
+      "implicits": [
+        {
+          "stat": "max_will",
+          "kind": "flat",
+          "min": 15,
+          "max": 20,
+          "text": "+{0} to maximum Will"
+        },
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 10,
+          "text": "{0}% increased Spell Damage"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 5.25,
+      "notes": "No attack. In main hand the player's default attack is an unarmed strike; Scholar Rites are spells."
+    },
+    {
+      "id": "base_unbound_codex",
+      "name": "Unbound Codex",
+      "item_class": "tome",
+      "category": "weapon",
+      "equip_slots": [
+        "main_hand",
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "weapon",
+        "tome",
+        "caster",
+        "one_hand",
+        "int"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 10,
+      "level_req": 10,
+      "attr_req": {
+        "int": 38
+      },
+      "base_stats": {
+        "spell_weapon": true
+      },
+      "implicits": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "min": 18,
+          "max": 24,
+          "text": "{0}% increased Eldritch Damage"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 7.5,
+      "notes": "No attack. In main hand the player's default attack is an unarmed strike; Scholar Rites are spells."
+    },
+    {
+      "id": "base_hurricane_lantern",
+      "name": "Hurricane Lantern",
+      "item_class": "lantern",
+      "category": "off_hand",
+      "equip_slots": [
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "off_hand",
+        "lantern",
+        "int",
+        "def_ward",
+        "caster"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "int": 11
+      },
+      "base_stats": {
+        "ward": 6
+      },
+      "implicits": [
+        {
+          "stat": "light_radius_pct",
+          "kind": "flat",
+          "min": 15,
+          "max": 15,
+          "text": "{0}% increased Light Radius"
+        }
+      ],
+      "drop_weight": 800,
+      "vendor_base_value": 2.88
+    },
+    {
+      "id": "base_bullseye_lantern",
+      "name": "Bullseye Lantern",
+      "item_class": "lantern",
+      "category": "off_hand",
+      "equip_slots": [
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "off_hand",
+        "lantern",
+        "int",
+        "def_ward",
+        "caster"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 8,
+      "level_req": 8,
+      "attr_req": {
+        "int": 32
+      },
+      "base_stats": {
+        "ward": 23
+      },
+      "implicits": [
+        {
+          "stat": "light_radius_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 10,
+          "text": "{0}% increased Light Radius"
+        },
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 14,
+          "text": "{0}% increased Spell Damage"
+        }
+      ],
+      "drop_weight": 800,
+      "vendor_base_value": 5.5
+    },
+    {
+      "id": "base_hatch_cover",
+      "name": "Hatch-Cover Shield",
+      "item_class": "hatch_shield",
+      "category": "off_hand",
+      "equip_slots": [
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "off_hand",
+        "hatch_shield",
+        "str",
+        "def_ar",
+        "shield"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "str": 11
+      },
+      "base_stats": {
+        "armour": 22
+      },
+      "implicits": [
+        {
+          "stat": "block_chance_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 20,
+          "text": "{0}% Chance to Block"
+        }
+      ],
+      "drop_weight": 800,
+      "vendor_base_value": 2.88
+    },
+    {
+      "id": "base_iron_banded_door",
+      "name": "Iron-Banded Door-Ward",
+      "item_class": "hatch_shield",
+      "category": "off_hand",
+      "equip_slots": [
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "off_hand",
+        "hatch_shield",
+        "str",
+        "int",
+        "def_ar",
+        "def_ward",
+        "shield"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 8,
+      "level_req": 8,
+      "attr_req": {
+        "str": 19,
+        "int": 19
+      },
+      "base_stats": {
+        "armour": 45,
+        "ward": 22
+      },
+      "implicits": [
+        {
+          "stat": "block_chance_pct",
+          "kind": "flat",
+          "min": 22,
+          "max": 22,
+          "text": "{0}% Chance to Block"
+        },
+        {
+          "stat": "eldritch_res_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 10,
+          "text": "+{0}% to Eldritch Resistance"
+        }
+      ],
+      "drop_weight": 800,
+      "vendor_base_value": 5.5
+    },
+    {
+      "id": "base_tin_reliquary",
+      "name": "Tin Reliquary",
+      "item_class": "reliquary",
+      "category": "off_hand",
+      "equip_slots": [
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "off_hand",
+        "reliquary",
+        "str",
+        "int",
+        "def_ar",
+        "def_ward",
+        "caster"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 2
+      },
+      "drop_level": 2,
+      "level_req": 2,
+      "attr_req": {
+        "str": 8,
+        "int": 8
+      },
+      "base_stats": {
+        "armour": 7,
+        "ward": 4
+      },
+      "implicits": [
+        {
+          "stat": "stagger_damage_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 10,
+          "text": "{0}% increased Stagger"
+        },
+        {
+          "stat": "spell_damage_pct",
+          "kind": "flat",
+          "min": 6,
+          "max": 8,
+          "text": "{0}% increased Spell Damage"
+        }
+      ],
+      "drop_weight": 800,
+      "vendor_base_value": 3.25
+    },
+    {
+      "id": "base_saints_reliquary",
+      "name": "Saint's-Finger Reliquary",
+      "item_class": "reliquary",
+      "category": "off_hand",
+      "equip_slots": [
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "off_hand",
+        "reliquary",
+        "str",
+        "int",
+        "def_ar",
+        "def_ward",
+        "caster"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 2
+      },
+      "drop_level": 10,
+      "level_req": 10,
+      "attr_req": {
+        "str": 23,
+        "int": 23
+      },
+      "base_stats": {
+        "armour": 23,
+        "ward": 12
+      },
+      "implicits": [
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 10,
+          "text": "{0}% reduced Sanity loss"
+        }
+      ],
+      "drop_weight": 800,
+      "vendor_base_value": 6.25
+    },
+    {
+      "id": "base_shell_bandolier",
+      "name": "Shell Bandolier",
+      "item_class": "bandolier",
+      "category": "off_hand",
+      "equip_slots": [
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "off_hand",
+        "bandolier",
+        "dex"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "dex": 11
+      },
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "attack_added_physical_min",
+          "kind": "flat",
+          "min": 1,
+          "max": 1,
+          "text": ""
+        },
+        {
+          "stat": "attack_added_physical_max",
+          "kind": "flat",
+          "min": 3,
+          "max": 3,
+          "text": "Adds {lo} to {hi} Physical Damage to Firearm Attacks"
+        }
+      ],
+      "drop_weight": 800,
+      "vendor_base_value": 2.88,
+      "notes": "Quiver equivalent. Only useful with firearms; may be equipped with any 1H or 2H firearm."
+    },
+    {
+      "id": "base_inscribed_bandolier",
+      "name": "Inscribed-Round Bandolier",
+      "item_class": "bandolier",
+      "category": "off_hand",
+      "equip_slots": [
+        "off_hand"
+      ],
+      "hands": 1,
+      "tags": [
+        "off_hand",
+        "bandolier",
+        "dex"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 3
+      },
+      "drop_level": 8,
+      "level_req": 8,
+      "attr_req": {
+        "dex": 32
+      },
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "inscribed_rounds_flat",
+          "kind": "flat",
+          "min": 1,
+          "max": 1,
+          "text": "+{0} Inscribed Round per reload"
+        }
+      ],
+      "drop_weight": 800,
+      "vendor_base_value": 5.5,
+      "notes": "Quiver equivalent. Only useful with firearms; may be equipped with any 1H or 2H firearm."
+    },
+    {
+      "id": "base_battered_fedora",
+      "name": "Battered Fedora",
+      "item_class": "head_armour",
+      "category": "armour",
+      "equip_slots": [
+        "head"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "head",
+        "dex",
+        "def_ev"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "dex": 11
+      },
+      "base_stats": {
+        "evasion": 16
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 2.3
+    },
+    {
+      "id": "base_brodie_helmet",
+      "name": "Brodie Helmet",
+      "item_class": "head_armour",
+      "category": "armour",
+      "equip_slots": [
+        "head"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "head",
+        "str",
+        "def_ar"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "str": 11
+      },
+      "base_stats": {
+        "armour": 16
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 2.3
+    },
+    {
+      "id": "base_mourning_veil",
+      "name": "Mourning Veil",
+      "item_class": "head_armour",
+      "category": "armour",
+      "equip_slots": [
+        "head"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "head",
+        "int",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "int": 11
+      },
+      "base_stats": {
+        "ward": 8
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 2.3
+    },
+    {
+      "id": "base_bowler_hat",
+      "name": "Steel-Lined Bowler",
+      "item_class": "head_armour",
+      "category": "armour",
+      "equip_slots": [
+        "head"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "head",
+        "str",
+        "dex",
+        "def_ar",
+        "def_ev"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 5,
+      "level_req": 5,
+      "attr_req": {
+        "str": 14,
+        "dex": 14
+      },
+      "base_stats": {
+        "armour": 22,
+        "evasion": 22
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.5
+    },
+    {
+      "id": "base_salt_crusted_mitre",
+      "name": "Salt-Crusted Mitre",
+      "item_class": "head_armour",
+      "category": "armour",
+      "equip_slots": [
+        "head"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "head",
+        "str",
+        "int",
+        "def_ar",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 8,
+      "level_req": 8,
+      "attr_req": {
+        "str": 19,
+        "int": 19
+      },
+      "base_stats": {
+        "armour": 32,
+        "ward": 16
+      },
+      "implicits": [
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "min": 5,
+          "max": 5,
+          "text": "{0}% reduced Sanity loss"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 4.4
+    },
+    {
+      "id": "base_leather_flying_cap",
+      "name": "Leather Flying Cap & Goggles",
+      "item_class": "head_armour",
+      "category": "armour",
+      "equip_slots": [
+        "head"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "head",
+        "dex",
+        "int",
+        "def_ev",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 8,
+      "level_req": 8,
+      "attr_req": {
+        "dex": 19,
+        "int": 19
+      },
+      "base_stats": {
+        "evasion": 32,
+        "ward": 16
+      },
+      "implicits": [
+        {
+          "stat": "light_radius_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 10,
+          "text": "{0}% increased Light Radius"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 4.4
+    },
+    {
+      "id": "base_brass_diving_helmet",
+      "name": "Brass Diving Helmet",
+      "item_class": "head_armour",
+      "category": "armour",
+      "equip_slots": [
+        "head"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "head",
+        "str",
+        "def_ar"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 11,
+      "level_req": 11,
+      "attr_req": {
+        "str": 41
+      },
+      "base_stats": {
+        "armour": 76
+      },
+      "implicits": [
+        {
+          "stat": "cold_res_pct",
+          "kind": "flat",
+          "min": 12,
+          "max": 15,
+          "text": "+{0}% to Cold Resistance"
+        },
+        {
+          "stat": "self_dread_duration_reduced_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 20,
+          "text": "{0}% reduced Dread duration on you"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 5.3
+    },
+    {
+      "id": "base_dockers_pea_coat",
+      "name": "Docker's Pea Coat",
+      "item_class": "body_armour",
+      "category": "armour",
+      "equip_slots": [
+        "body"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "body",
+        "str",
+        "def_ar"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "str": 11
+      },
+      "base_stats": {
+        "armour": 32
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.45
+    },
+    {
+      "id": "base_army_trench_coat",
+      "name": "Army Trench Coat",
+      "item_class": "body_armour",
+      "category": "armour",
+      "equip_slots": [
+        "body"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "body",
+        "dex",
+        "def_ev"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "dex": 11
+      },
+      "base_stats": {
+        "evasion": 32
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.45
+    },
+    {
+      "id": "base_tweed_jacket",
+      "name": "Tweed Jacket",
+      "item_class": "body_armour",
+      "category": "armour",
+      "equip_slots": [
+        "body"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "body",
+        "int",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "int": 11
+      },
+      "base_stats": {
+        "ward": 16
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.45
+    },
+    {
+      "id": "base_oilskin_slicker",
+      "name": "Oilskin Slicker",
+      "item_class": "body_armour",
+      "category": "armour",
+      "equip_slots": [
+        "body"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "body",
+        "str",
+        "dex",
+        "def_ar",
+        "def_ev"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 4,
+      "level_req": 4,
+      "attr_req": {
+        "str": 12,
+        "dex": 12
+      },
+      "base_stats": {
+        "armour": 37,
+        "evasion": 37
+      },
+      "implicits": [
+        {
+          "stat": "cold_res_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 10,
+          "text": "+{0}% to Cold Resistance"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 4.8
+    },
+    {
+      "id": "base_clerical_vestments",
+      "name": "Clerical Vestments",
+      "item_class": "body_armour",
+      "category": "armour",
+      "equip_slots": [
+        "body"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "body",
+        "str",
+        "int",
+        "def_ar",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 7,
+      "level_req": 7,
+      "attr_req": {
+        "str": 17,
+        "int": 17
+      },
+      "base_stats": {
+        "armour": 57,
+        "ward": 29
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 6.15
+    },
+    {
+      "id": "base_three_piece_suit",
+      "name": "Three-Piece Suit",
+      "item_class": "body_armour",
+      "category": "armour",
+      "equip_slots": [
+        "body"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "body",
+        "dex",
+        "int",
+        "def_ev",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 7,
+      "level_req": 7,
+      "attr_req": {
+        "dex": 17,
+        "int": 17
+      },
+      "base_stats": {
+        "evasion": 57,
+        "ward": 29
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 6.15
+    },
+    {
+      "id": "base_army_greatcoat",
+      "name": "Army Greatcoat",
+      "item_class": "body_armour",
+      "category": "armour",
+      "equip_slots": [
+        "body"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "body",
+        "str",
+        "def_ar"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 10,
+      "level_req": 10,
+      "attr_req": {
+        "str": 38
+      },
+      "base_stats": {
+        "armour": 140
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 7.5
+    },
+    {
+      "id": "base_long_duster",
+      "name": "Long Duster",
+      "item_class": "body_armour",
+      "category": "armour",
+      "equip_slots": [
+        "body"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "body",
+        "dex",
+        "def_ev"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 10,
+      "level_req": 10,
+      "attr_req": {
+        "dex": 38
+      },
+      "base_stats": {
+        "evasion": 140
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 7.5
+    },
+    {
+      "id": "base_seance_robe",
+      "name": "Seance Robe",
+      "item_class": "body_armour",
+      "category": "armour",
+      "equip_slots": [
+        "body"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "body",
+        "int",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 3
+      },
+      "drop_level": 10,
+      "level_req": 10,
+      "attr_req": {
+        "int": 38
+      },
+      "base_stats": {
+        "ward": 70
+      },
+      "implicits": [
+        {
+          "stat": "eldritch_res_pct",
+          "kind": "flat",
+          "min": 6,
+          "max": 8,
+          "text": "+{0}% to Eldritch Resistance"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 7.5
+    },
+    {
+      "id": "base_taped_wraps",
+      "name": "Taped Boxing Wraps",
+      "item_class": "hands_armour",
+      "category": "armour",
+      "equip_slots": [
+        "hands"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "hands",
+        "str",
+        "def_ar"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "str": 11
+      },
+      "base_stats": {
+        "armour": 11
+      },
+      "implicits": [
+        {
+          "stat": "attack_added_physical_min",
+          "kind": "flat",
+          "min": 1,
+          "max": 1,
+          "text": ""
+        },
+        {
+          "stat": "attack_added_physical_max",
+          "kind": "flat",
+          "min": 2,
+          "max": 2,
+          "text": "Adds {lo} to {hi} Physical Damage to Attacks"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 1.72
+    },
+    {
+      "id": "base_driving_gloves",
+      "name": "Driving Gloves",
+      "item_class": "hands_armour",
+      "category": "armour",
+      "equip_slots": [
+        "hands"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "hands",
+        "dex",
+        "def_ev"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "dex": 11
+      },
+      "base_stats": {
+        "evasion": 11
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 1.72
+    },
+    {
+      "id": "base_kid_gloves",
+      "name": "Kid-Leather Gloves",
+      "item_class": "hands_armour",
+      "category": "armour",
+      "equip_slots": [
+        "hands"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "hands",
+        "int",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "int": 11
+      },
+      "base_stats": {
+        "ward": 6
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 1.72
+    },
+    {
+      "id": "base_longshoreman_gloves",
+      "name": "Longshoreman's Gloves",
+      "item_class": "hands_armour",
+      "category": "armour",
+      "equip_slots": [
+        "hands"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "hands",
+        "str",
+        "dex",
+        "def_ar",
+        "def_ev"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 6,
+      "level_req": 6,
+      "attr_req": {
+        "str": 16,
+        "dex": 16
+      },
+      "base_stats": {
+        "armour": 18,
+        "evasion": 18
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 2.85
+    },
+    {
+      "id": "base_embalmers_gloves",
+      "name": "Embalmer's Rubber Gloves",
+      "item_class": "hands_armour",
+      "category": "armour",
+      "equip_slots": [
+        "hands"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "hands",
+        "str",
+        "int",
+        "def_ar",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 9,
+      "level_req": 9,
+      "attr_req": {
+        "str": 21,
+        "int": 21
+      },
+      "base_stats": {
+        "armour": 25,
+        "ward": 12
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.52
+    },
+    {
+      "id": "base_fingerless_gloves",
+      "name": "Fingerless Shooting Gloves",
+      "item_class": "hands_armour",
+      "category": "armour",
+      "equip_slots": [
+        "hands"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "hands",
+        "dex",
+        "int",
+        "def_ev",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 9,
+      "level_req": 9,
+      "attr_req": {
+        "dex": 21,
+        "int": 21
+      },
+      "base_stats": {
+        "evasion": 25,
+        "ward": 12
+      },
+      "implicits": [
+        {
+          "stat": "attack_speed_pct",
+          "kind": "flat",
+          "min": 4,
+          "max": 5,
+          "text": "{0}% increased Attack Speed"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.52
+    },
+    {
+      "id": "base_hobnail_boots",
+      "name": "Hobnail Boots",
+      "item_class": "feet_armour",
+      "category": "armour",
+      "equip_slots": [
+        "feet"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "feet",
+        "str",
+        "def_ar"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "str": 11
+      },
+      "base_stats": {
+        "armour": 13
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 1.72
+    },
+    {
+      "id": "base_army_boots",
+      "name": "Army Boots",
+      "item_class": "feet_armour",
+      "category": "armour",
+      "equip_slots": [
+        "feet"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "feet",
+        "dex",
+        "def_ev"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "dex": 11
+      },
+      "base_stats": {
+        "evasion": 13
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 1.72
+    },
+    {
+      "id": "base_worn_oxfords",
+      "name": "Worn Oxfords",
+      "item_class": "feet_armour",
+      "category": "armour",
+      "equip_slots": [
+        "feet"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "feet",
+        "int",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {
+        "int": 11
+      },
+      "base_stats": {
+        "ward": 6
+      },
+      "implicits": [],
+      "drop_weight": 1000,
+      "vendor_base_value": 1.72
+    },
+    {
+      "id": "base_rubber_galoshes",
+      "name": "Rubber Galoshes",
+      "item_class": "feet_armour",
+      "category": "armour",
+      "equip_slots": [
+        "feet"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "feet",
+        "str",
+        "dex",
+        "def_ar",
+        "def_ev"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 5,
+      "level_req": 5,
+      "attr_req": {
+        "str": 14,
+        "dex": 14
+      },
+      "base_stats": {
+        "armour": 18,
+        "evasion": 18
+      },
+      "implicits": [
+        {
+          "stat": "water_slow_reduced_pct",
+          "kind": "flat",
+          "min": 50,
+          "max": 50,
+          "text": "{0}% reduced movement penalty from water"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 2.62
+    },
+    {
+      "id": "base_fishermans_waders",
+      "name": "Fisherman's Waders",
+      "item_class": "feet_armour",
+      "category": "armour",
+      "equip_slots": [
+        "feet"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "feet",
+        "str",
+        "int",
+        "def_ar",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 9,
+      "level_req": 9,
+      "attr_req": {
+        "str": 21,
+        "int": 21
+      },
+      "base_stats": {
+        "armour": 28,
+        "ward": 14
+      },
+      "implicits": [
+        {
+          "stat": "water_slow_reduced_pct",
+          "kind": "flat",
+          "min": 100,
+          "max": 100,
+          "text": "Immune to movement penalty from water"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.52
+    },
+    {
+      "id": "base_crepe_soled_shoes",
+      "name": "Crepe-Soled Shoes",
+      "item_class": "feet_armour",
+      "category": "armour",
+      "equip_slots": [
+        "feet"
+      ],
+      "hands": 1,
+      "tags": [
+        "armour_piece",
+        "feet",
+        "dex",
+        "int",
+        "def_ev",
+        "def_ward"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 2
+      },
+      "drop_level": 9,
+      "level_req": 9,
+      "attr_req": {
+        "dex": 21,
+        "int": 21
+      },
+      "base_stats": {
+        "evasion": 28,
+        "ward": 14
+      },
+      "implicits": [
+        {
+          "stat": "movement_speed_pct",
+          "kind": "flat",
+          "min": 5,
+          "max": 5,
+          "text": "{0}% increased Movement Speed"
+        }
+      ],
+      "drop_weight": 1000,
+      "vendor_base_value": 3.52
+    },
+    {
+      "id": "base_satchel_strap",
+      "name": "Satchel Strap",
+      "item_class": "belt",
+      "category": "accessory",
+      "equip_slots": [
+        "belt"
+      ],
+      "hands": 1,
+      "tags": [
+        "belt"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 1
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "max_will",
+          "kind": "flat",
+          "min": 10,
+          "max": 15,
+          "text": "+{0} to maximum Will"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 2.3
+    },
+    {
+      "id": "base_cartridge_belt",
+      "name": "Cartridge Belt",
+      "item_class": "belt",
+      "category": "accessory",
+      "equip_slots": [
+        "belt"
+      ],
+      "hands": 1,
+      "tags": [
+        "belt"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 1
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "reload_speed_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 12,
+          "text": "{0}% increased Reload Speed"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 2.3
+    },
+    {
+      "id": "base_leather_belt",
+      "name": "Heavy Leather Belt",
+      "item_class": "belt",
+      "category": "accessory",
+      "equip_slots": [
+        "belt"
+      ],
+      "hands": 1,
+      "tags": [
+        "belt"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 1
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "min": 12,
+          "max": 18,
+          "text": "+{0} to maximum Life"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 2.3
+    },
+    {
+      "id": "base_tool_belt",
+      "name": "Chandler's Tool Belt",
+      "item_class": "belt",
+      "category": "accessory",
+      "equip_slots": [
+        "belt"
+      ],
+      "hands": 1,
+      "tags": [
+        "belt"
+      ],
+      "grid": {
+        "w": 2,
+        "h": 1
+      },
+      "drop_level": 8,
+      "level_req": 8,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "tonic_charges_gained_pct",
+          "kind": "flat",
+          "min": 15,
+          "max": 20,
+          "text": "{0}% increased Tonic Charges gained"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 4.4
+    },
+    {
+      "id": "base_silver_locket",
+      "name": "Silver Locket",
+      "item_class": "amulet",
+      "category": "accessory",
+      "equip_slots": [
+        "amulet"
+      ],
+      "hands": 1,
+      "tags": [
+        "amulet",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "min": 10,
+          "max": 15,
+          "text": "+{0} to maximum Life"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 3.45
+    },
+    {
+      "id": "base_scrimshaw_pendant",
+      "name": "Scrimshaw Pendant",
+      "item_class": "amulet",
+      "category": "accessory",
+      "equip_slots": [
+        "amulet"
+      ],
+      "hands": 1,
+      "tags": [
+        "amulet",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 3,
+      "level_req": 3,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "str",
+          "kind": "flat",
+          "min": 10,
+          "max": 14,
+          "text": "+{0} to Strength"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 4.35
+    },
+    {
+      "id": "base_compass_fob",
+      "name": "Compass Fob",
+      "item_class": "amulet",
+      "category": "accessory",
+      "equip_slots": [
+        "amulet"
+      ],
+      "hands": 1,
+      "tags": [
+        "amulet",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 3,
+      "level_req": 3,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "dex",
+          "kind": "flat",
+          "min": 10,
+          "max": 14,
+          "text": "+{0} to Dexterity"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 4.35
+    },
+    {
+      "id": "base_jet_cameo",
+      "name": "Jet Cameo",
+      "item_class": "amulet",
+      "category": "accessory",
+      "equip_slots": [
+        "amulet"
+      ],
+      "hands": 1,
+      "tags": [
+        "amulet",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 3,
+      "level_req": 3,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "int",
+          "kind": "flat",
+          "min": 10,
+          "max": 14,
+          "text": "+{0} to Intellect"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 4.35
+    },
+    {
+      "id": "base_star_glass_pendant",
+      "name": "Star-Glass Pendant",
+      "item_class": "amulet",
+      "category": "accessory",
+      "equip_slots": [
+        "amulet"
+      ],
+      "hands": 1,
+      "tags": [
+        "amulet",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 12,
+      "level_req": 12,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "eldritch_damage_pct",
+          "kind": "flat",
+          "min": 12,
+          "max": 16,
+          "text": "{0}% increased Eldritch Damage"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 8.4
+    },
+    {
+      "id": "base_iron_ring",
+      "name": "Iron Ring",
+      "item_class": "ring",
+      "category": "accessory",
+      "equip_slots": [
+        "ring_l",
+        "ring_r"
+      ],
+      "hands": 1,
+      "tags": [
+        "ring",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "attack_added_physical_min",
+          "kind": "flat",
+          "min": 1,
+          "max": 1,
+          "text": ""
+        },
+        {
+          "stat": "attack_added_physical_max",
+          "kind": "flat",
+          "min": 3,
+          "max": 3,
+          "text": "Adds {lo} to {hi} Physical Damage to Attacks"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 2.88
+    },
+    {
+      "id": "base_coral_ring",
+      "name": "Coral Ring",
+      "item_class": "ring",
+      "category": "accessory",
+      "equip_slots": [
+        "ring_l",
+        "ring_r"
+      ],
+      "hands": 1,
+      "tags": [
+        "ring",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "max_life",
+          "kind": "flat",
+          "min": 8,
+          "max": 12,
+          "text": "+{0} to maximum Life"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 2.88
+    },
+    {
+      "id": "base_garnet_ring",
+      "name": "Garnet Ring",
+      "item_class": "ring",
+      "category": "accessory",
+      "equip_slots": [
+        "ring_l",
+        "ring_r"
+      ],
+      "hands": 1,
+      "tags": [
+        "ring",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 3,
+      "level_req": 3,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "fire_res_pct",
+          "kind": "flat",
+          "min": 12,
+          "max": 16,
+          "text": "+{0}% to Fire Resistance"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 3.62
+    },
+    {
+      "id": "base_moonstone_ring",
+      "name": "Moonstone Ring",
+      "item_class": "ring",
+      "category": "accessory",
+      "equip_slots": [
+        "ring_l",
+        "ring_r"
+      ],
+      "hands": 1,
+      "tags": [
+        "ring",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 3,
+      "level_req": 3,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "cold_res_pct",
+          "kind": "flat",
+          "min": 12,
+          "max": 16,
+          "text": "+{0}% to Cold Resistance"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 3.62
+    },
+    {
+      "id": "base_opal_ring",
+      "name": "Opal Ring",
+      "item_class": "ring",
+      "category": "accessory",
+      "equip_slots": [
+        "ring_l",
+        "ring_r"
+      ],
+      "hands": 1,
+      "tags": [
+        "ring",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 3,
+      "level_req": 3,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "lightning_res_pct",
+          "kind": "flat",
+          "min": 12,
+          "max": 16,
+          "text": "+{0}% to Lightning Resistance"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 3.62
+    },
+    {
+      "id": "base_jet_mourning_ring",
+      "name": "Jet Mourning Ring",
+      "item_class": "ring",
+      "category": "accessory",
+      "equip_slots": [
+        "ring_l",
+        "ring_r"
+      ],
+      "hands": 1,
+      "tags": [
+        "ring",
+        "jewellery"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 7,
+      "level_req": 7,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "eldritch_res_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 12,
+          "text": "+{0}% to Eldritch Resistance"
+        }
+      ],
+      "drop_weight": 700,
+      "vendor_base_value": 5.12
+    },
+    {
+      "id": "base_st_brendan_medal",
+      "name": "St. Brendan Medal",
+      "item_class": "charm",
+      "category": "accessory",
+      "equip_slots": [
+        "charm"
+      ],
+      "hands": 1,
+      "tags": [
+        "charm"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "sanity_resistance_pct",
+          "kind": "flat",
+          "min": 5,
+          "max": 5,
+          "text": "{0}% reduced Sanity loss"
+        }
+      ],
+      "drop_weight": 500,
+      "vendor_base_value": 2.88
+    },
+    {
+      "id": "base_rabbits_foot",
+      "name": "Rabbit's Foot",
+      "item_class": "charm",
+      "category": "accessory",
+      "equip_slots": [
+        "charm"
+      ],
+      "hands": 1,
+      "tags": [
+        "charm"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 1,
+      "level_req": 1,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "crit_chance_pct",
+          "kind": "flat",
+          "min": 10,
+          "max": 12,
+          "text": "{0}% increased global Critical Strike Chance"
+        }
+      ],
+      "drop_weight": 500,
+      "vendor_base_value": 2.88
+    },
+    {
+      "id": "base_silver_dollar",
+      "name": "Silver Dollar",
+      "item_class": "charm",
+      "category": "accessory",
+      "equip_slots": [
+        "charm"
+      ],
+      "hands": 1,
+      "tags": [
+        "charm"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 2,
+      "level_req": 2,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "item_rarity_pct",
+          "kind": "flat",
+          "min": 6,
+          "max": 8,
+          "text": "{0}% increased Rarity of Items found"
+        }
+      ],
+      "drop_weight": 500,
+      "vendor_base_value": 3.25
+    },
+    {
+      "id": "base_hag_stone",
+      "name": "Hag-Stone",
+      "item_class": "charm",
+      "category": "accessory",
+      "equip_slots": [
+        "charm"
+      ],
+      "hands": 1,
+      "tags": [
+        "charm"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 4,
+      "level_req": 4,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "self_dread_duration_reduced_pct",
+          "kind": "flat",
+          "min": 20,
+          "max": 25,
+          "text": "{0}% reduced Dread duration on you"
+        }
+      ],
+      "drop_weight": 500,
+      "vendor_base_value": 4.0
+    },
+    {
+      "id": "base_pocket_watch",
+      "name": "Stopped Pocket Watch",
+      "item_class": "charm",
+      "category": "accessory",
+      "equip_slots": [
+        "charm"
+      ],
+      "hands": 1,
+      "tags": [
+        "charm"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 7,
+      "level_req": 7,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "dodge_cooldown_recovery_pct",
+          "kind": "flat",
+          "min": 8,
+          "max": 10,
+          "text": "{0}% increased Dodge Roll cooldown recovery"
+        }
+      ],
+      "drop_weight": 500,
+      "vendor_base_value": 5.12
+    },
+    {
+      "id": "base_tintype_photograph",
+      "name": "Tintype Photograph",
+      "item_class": "charm",
+      "category": "accessory",
+      "equip_slots": [
+        "charm"
+      ],
+      "hands": 1,
+      "tags": [
+        "charm"
+      ],
+      "grid": {
+        "w": 1,
+        "h": 1
+      },
+      "drop_level": 10,
+      "level_req": 10,
+      "attr_req": {},
+      "base_stats": {},
+      "implicits": [
+        {
+          "stat": "sanity_regen_per_min_while_lucid",
+          "kind": "flat",
+          "min": 6,
+          "max": 6,
+          "text": "Regenerate {0} Sanity per minute while Lucid"
+        }
+      ],
+      "drop_weight": 500,
+      "vendor_base_value": 6.25
+    }
+  ]
+}

@@ -1,0 +1,305 @@
+{
+  "version": 1,
+  "zone_order": [
+    "z01_rail_cut",
+    "z02_saltworks",
+    "z02b_lighthouse",
+    "z03_hollow_fields",
+    "z04_st_brine",
+    "z05_cistern"
+  ],
+  "mods": [
+    {
+      "id": "mod_brine_soaked",
+      "name": "Brine-Soaked",
+      "allowed_rarities": [
+        "magic",
+        "rare"
+      ],
+      "weight": 100,
+      "mods": [
+        {
+          "stat": "max_life",
+          "kind": "increased",
+          "value": 40
+        },
+        {
+          "stat": "cold_res_pct",
+          "kind": "flat",
+          "value": 30
+        }
+      ],
+      "effects": [
+        {
+          "effect": "death_puddle",
+          "params": {
+            "radius_m": 3,
+            "duration_s": 4,
+            "applies_ailment": "chill",
+            "movement_speed_pct": -15
+          }
+        }
+      ],
+      "text": "+40% maximum life; +30% cold resistance; leaves a 3 m brine puddle on death for 4 s (chills, -15% move speed).",
+      "visual": "constantly dripping, wet specular sheen, puddle trail"
+    },
+    {
+      "id": "mod_hue_touched",
+      "name": "Hue-Touched",
+      "allowed_rarities": [
+        "magic",
+        "rare"
+      ],
+      "weight": 90,
+      "mods": [
+        {
+          "stat": "physical_gain_as_eldritch_pct",
+          "kind": "flat",
+          "value": 30
+        },
+        {
+          "stat": "dread_chance_pct",
+          "kind": "flat",
+          "value": 20
+        }
+      ],
+      "effects": [],
+      "text": "Gains 30% of physical damage as extra eldritch damage; hits have +20% chance to inflict dread.",
+      "visual": "Hue light leaking from eyes and mouth",
+      "min_zone": "z02_saltworks"
+    },
+    {
+      "id": "mod_whispering",
+      "name": "Whispering",
+      "allowed_rarities": [
+        "magic",
+        "rare"
+      ],
+      "weight": 70,
+      "mods": [
+        {
+          "stat": "sanity_loss_aura_per_sec",
+          "kind": "flat",
+          "value": 0.6
+        }
+      ],
+      "effects": [
+        {
+          "effect": "aura",
+          "params": {
+            "radius_m": 8,
+            "whisper_text": true
+          }
+        }
+      ],
+      "text": "Aura 8 m: player loses 0.6 Sanity/s while inside. Whisper text appears in the combat log while in range.",
+      "visual": "faint lip-movement, distortion halo; audio: layered whispers",
+      "min_zone": "z02_saltworks"
+    },
+    {
+      "id": "mod_barnacled",
+      "name": "Barnacled",
+      "allowed_rarities": [
+        "magic",
+        "rare"
+      ],
+      "weight": 90,
+      "mods": [
+        {
+          "stat": "armour",
+          "kind": "increased",
+          "value": 60
+        },
+        {
+          "stat": "poise",
+          "kind": "more",
+          "value": 100
+        },
+        {
+          "stat": "bleed_avoid_pct",
+          "kind": "flat",
+          "value": 100
+        }
+      ],
+      "effects": [],
+      "text": "+60% armour, poise_mult x2, immune to bleed.",
+      "visual": "barnacle and shell crust on shoulders and back"
+    },
+    {
+      "id": "mod_gaunt",
+      "name": "Gaunt",
+      "allowed_rarities": [
+        "magic",
+        "rare"
+      ],
+      "weight": 90,
+      "mods": [
+        {
+          "stat": "movement_speed_pct",
+          "kind": "flat",
+          "value": 25
+        },
+        {
+          "stat": "attack_speed_pct",
+          "kind": "flat",
+          "value": 20
+        },
+        {
+          "stat": "max_life",
+          "kind": "increased",
+          "value": -15
+        }
+      ],
+      "effects": [],
+      "text": "+25% movement speed, +20% attack speed, -15% life.",
+      "visual": "stretched, too-thin limbs (scale Y 1.06, X 0.9)"
+    },
+    {
+      "id": "mod_hollow",
+      "name": "Hollow",
+      "allowed_rarities": [
+        "magic",
+        "rare"
+      ],
+      "weight": 70,
+      "mods": [],
+      "effects": [
+        {
+          "effect": "death_burst",
+          "params": {
+            "delay_s": 1.0,
+            "radius_m": 2.5,
+            "damage_type": "eldritch",
+            "damage_pct_of_hit": 100,
+            "applies_ailment": "dread"
+          }
+        }
+      ],
+      "text": "On death bursts after 1.0 s: 2.5 m circle, eldritch 100% of a hit, dread. Telegraph: Hue circle on the corpse.",
+      "visual": "body caved in, light through cracks"
+    },
+    {
+      "id": "mod_kindred",
+      "name": "Kindred",
+      "allowed_rarities": [
+        "rare"
+      ],
+      "weight": 60,
+      "mods": [],
+      "effects": [
+        {
+          "effect": "ally_aura",
+          "params": {
+            "radius_m": 10,
+            "damage_pct": 20,
+            "movement_speed_pct": 15,
+            "stops_when_staggered": true
+          }
+        }
+      ],
+      "text": "Allies within 10 m deal +20% damage and gain +15% movement speed. Stops if the bearer is staggered.",
+      "visual": "thin Hue threads linking the bearer to nearby allies"
+    },
+    {
+      "id": "mod_lamp_eater",
+      "name": "Lamp-Eater",
+      "allowed_rarities": [
+        "magic",
+        "rare"
+      ],
+      "weight": 60,
+      "mods": [
+        {
+          "stat": "light_radius_aura_pct",
+          "kind": "flat",
+          "value": -40
+        }
+      ],
+      "effects": [
+        {
+          "effect": "aura",
+          "params": {
+            "radius_m": 10,
+            "extinguishes_player_lamps": true
+          }
+        }
+      ],
+      "text": "Aura 10 m: player light radius -40%; extinguishes player-lit lamps and braziers it walks past (not safe havens).",
+      "visual": "lamps nearby gutter; the monster casts an oversized black shadow"
+    },
+    {
+      "id": "mod_tidebound_step",
+      "name": "Tidewalking",
+      "allowed_rarities": [
+        "magic",
+        "rare"
+      ],
+      "weight": 60,
+      "mods": [],
+      "effects": [
+        {
+          "effect": "water_blink",
+          "params": {
+            "interval_s": 6,
+            "max_distance_m": 8,
+            "tell_s": 0.5
+          }
+        }
+      ],
+      "text": "Every 6 s, if standing in water or a puddle, blinks up to 8 m to another water cell near the player (0.5 s ripple tell at the destination).",
+      "visual": "water ripples follow its feet even on dry ground",
+      "zones": [
+        "z02_saltworks",
+        "z02b_lighthouse",
+        "z04_st_brine",
+        "z05_cistern"
+      ]
+    },
+    {
+      "id": "mod_many_mouthed",
+      "name": "Many-Mouthed",
+      "allowed_rarities": [
+        "rare"
+      ],
+      "weight": 50,
+      "mods": [
+        {
+          "stat": "life_leech_pct",
+          "kind": "flat",
+          "value": 5
+        }
+      ],
+      "effects": [
+        {
+          "effect": "regen_when_unhit",
+          "params": {
+            "life_regen_pct": 2,
+            "after_s": 4
+          }
+        }
+      ],
+      "text": "5% of damage dealt leeched as life; regenerates 2% life/s if not hit for 4 s.",
+      "visual": "extra mouths opening along the arms when it hits"
+    },
+    {
+      "id": "mod_star_marked",
+      "name": "Star-Marked",
+      "allowed_rarities": [
+        "rare"
+      ],
+      "weight": 40,
+      "mods": [],
+      "effects": [
+        {
+          "effect": "phantom_on_hit",
+          "params": {
+            "chance_pct": 20
+          }
+        }
+      ],
+      "text": "Each hit has 20% chance to spawn a phantom copy of itself (hallucination rules) near the player, regardless of sanity.",
+      "visual": "a five-point mark burning on the forehead",
+      "min_zone": "z03_hollow_fields"
+    }
+  ]
+}
