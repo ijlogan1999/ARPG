@@ -1092,6 +1092,9 @@ Final monster stats = progression.monster_scaling[level] x progression.monster_r
 | `unseen_rules.source` | string | yes |  |  |
 | `unseen_rules.this_file` | string | yes |  |  |
 | `unseen_rules.additions_proposed` | string | yes |  |  |
+| `unseen_rules.spawner_radius_m` | number | yes | >= 0 | U marker activation radius (Core/AI UnseenSpawner). |
+| `unseen_rules.max_alive_per_zone` | integer | yes | >= 0 | Unseen alive at once per zone. |
+| `unseen_rules.max_alive_by_zone` | object | no | free-form object | Per-zone overrides of max_alive_per_zone (zone id -> count). |
 | `enemies` | array of object | yes | min 1 items |  |
 | `enemies[].id` | string | yes | pattern `^enemy_[a-z0-9_]+$`; **id** (enemy) | Unique enemy id. |
 | `enemies[].name` | string | yes |  |  |
@@ -1133,6 +1136,41 @@ Final monster stats = progression.monster_scaling[level] x progression.monster_r
 | `enemies[].attacks[].hits` | number | no |  |  |
 | `enemies[].attacks[].channel_s` | number | no |  |  |
 | `enemies[].attacks[].phase` | string | no |  |  |
+| `enemies[].attacks[].telegraphs` | array of object | no | min 1 items | Structured telegraphs read by Core/AI (the free-text telegraph stays for designers). |
+| `enemies[].attacks[].telegraphs[].shape` | string | yes | one of: `cone`, `circle`, `line`, `ring`, `band`, `safe_ring`, `tell`, `none` | Decal shape; tell = body/animation tell only (no ground decal); none = no telegraph (non-damaging utility). |
+| `enemies[].attacks[].telegraphs[].anchor` | string | yes | one of: `self`, `target`, `landing`, `behind_target`, `wall`, `corner`, `corpse`, `arena`, `ally`, `ahead` | Where the decal is drawn: self (from the monster, facing the target), target (the player's position at wind-up start), behind_target, wall/corner (from the anchor it emerges from), corpse, arena (arena-relative, placed by the encounter), ally, ahead (in a line ahead of the monster). |
+| `enemies[].attacks[].telegraphs[].radius_m` | number | no | >= 0 | Circle/ring/cone radius (cone and ring: reach). |
+| `enemies[].attacks[].telegraphs[].angle_deg` | number | no | >= 0; <= 360 | Cone arc. |
+| `enemies[].attacks[].telegraphs[].length_m` | number | no | >= 0 | Line/band length. |
+| `enemies[].attacks[].telegraphs[].width_m` | number | no | >= 0 | Line width. |
+| `enemies[].attacks[].telegraphs[].thickness_m` | number | no | >= 0 | Ring/band thickness; safe_ring: width of the safe annulus beyond inner_radius_m. |
+| `enemies[].attacks[].telegraphs[].inner_radius_m` | number | no | >= 0 | safe_ring: inner edge of the safe annulus. |
+| `enemies[].attacks[].telegraphs[].count` | integer | no | >= 1 | Number of decals (default 1). |
+| `enemies[].attacks[].telegraphs[].interval_s` | number | no | >= 0 | Delay between successive decals of this entry (each has its own full fill). |
+| `enemies[].attacks[].telegraphs[].spacing_m` | number | no | >= 0 | Distance between parallel lines or between decals placed ahead. |
+| `enemies[].attacks[].telegraphs[].travel_s` | number | no | >= 0 | Time the effect travels after the fill (projectile flight, ring expansion, band crossing, sweep). |
+| `enemies[].attacks[].telegraphs[].sweep_deg` | number | no | >= 0 | Rotation of a line/cone over travel_s (or the active burst). |
+| `enemies[].attacks[].telegraphs[].closing` | boolean | no |  | Ring closes from radius_m inwards instead of expanding. |
+| `enemies[].attacks[].telegraphs[].grab` | boolean | no |  | Grab: double outline. |
+| `enemies[].attacks[].telegraphs[].unblockable` | boolean | no |  | White pulsing rim: cover does not block it; leave or roll through. |
+| `enemies[].attacks[].min_range_m` | number | no | >= 0 | AI only starts the attack at or beyond this distance (default 0). |
+| `enemies[].attacks[].weight` | number | no | >= 0 | AI selection weight among ready attacks (default 1). |
+| `enemies[].attacks[].hit_interval_s` | number | no | >= 0 | Seconds between the hits of a multi-hit attack (hits or a damage_mult list without separate wind-ups). |
+| `enemies[].attacks[].sanity_loss_on_hit` | number | no | >= 0 | Extra flat Sanity lost when the hit lands (AttackRequest.SanityLossOnHit). |
+| `enemies[].attacks[].use` | object | no |  | When the AI may use the attack (default: whenever ready and in range). |
+| `enemies[].attacks[].use.trigger` | string | yes | enum (15 values, see schema) |  |
+| `enemies[].attacks[].use.values` | array of number | no |  | Trigger parameters: hp_threshold = life % marks; interval = seconds; life_below_pct = %; after_attacks = count; swarm = members touching; support_buff = engaged allies; support_ward = ally life %; lights_nearby = radius m. |
+| `enemies[].attacks[].use.once` | boolean | no |  | Fires at most once per value. |
+| `enemies[].attacks[].use.min_zone` | string | no | **ref** -> zone | Only from this zone on (monster_mods.json zone_order). |
+| `enemies[].attacks[].use.rare_anywhere` | boolean | no |  | Rare and better monsters ignore min_zone. |
+| `enemies[].attacks[].follow_up` | object | no |  | Attack chained immediately after this one lands (e.g. a hook into a sweep). |
+| `enemies[].attacks[].follow_up.attack` | string | yes | **ref** -> attack |  |
+| `enemies[].attacks[].follow_up.windup_s` | number | yes | >= 0 |  |
+| `enemies[].attacks[].leaves_hazard` | object | no |  | Ground hazard left where the attack lands (AiEvent Hazard). |
+| `enemies[].attacks[].leaves_hazard.id` | string | yes |  | Hazard id for the view/level (brine_puddle, burning_ground, ...). |
+| `enemies[].attacks[].leaves_hazard.radius_m` | number | yes | >= 0 |  |
+| `enemies[].attacks[].leaves_hazard.duration_s` | number | yes | >= 0 |  |
+| `enemies[].attacks[].leaves_hazard.movement_speed_pct` | number | no |  | Slow applied to the player inside (negative). |
 | `enemies[].behaviour` | object | no |  |  |
 | `enemies[].behaviour.states` | array of string | yes |  |  |
 | `enemies[].behaviour.notes` | string | yes |  |  |
@@ -1176,6 +1214,11 @@ Final monster stats = progression.monster_scaling[level] x progression.monster_r
 | `enemies[].phases[].at_hp_pct` | number | no |  |  |
 | `enemies[].phases[].duration_s` | number | no |  |  |
 | `enemies[].phases[].notes` | string | no |  |  |
+| `enemies[].phases[].attack_speed_pct` | number | no |  | Attack speed bonus during the phase. |
+| `enemies[].phases[].ambient_sanity_per_s` | number | no | >= 0 | Ambient Sanity drain during the phase. |
+| `enemies[].phases[].water_level` | string | no |  | Arena water level id (arena.water_levels) during the phase. |
+| `enemies[].phases[].rooted` | boolean | no |  | The monster does not move during the phase. |
+| `enemies[].phases[].transition_s` | number | no | >= 0 | Invulnerable transition at the start of the phase (when no separate transition entry exists). |
 | `enemies[].optional` | boolean | no |  |  |
 | `enemies[].arena` | object or string | no |  |  |
 | `enemies[].arena.shape` | string | yes |  |  |
@@ -1200,6 +1243,117 @@ Final monster stats = progression.monster_scaling[level] x progression.monster_r
 | `enemies[].expected_player_level` | number | no |  |  |
 | `enemies[].life_split_note` | string | no |  |  |
 | `enemies[].poise_note` | string | no |  |  |
+| `enemies[].ai` | object | yes |  | Core/AI tuning (archetype and behaviour numbers from ENEMIES.md). |
+| `enemies[].ai.archetype` | string | yes | enum (19 values, see schema) | Core/AI behaviour class. |
+| `enemies[].ai.start_state` | string | no | one of: `idle`, `dormant`, `hidden`, `disguised`, `guard`, `kneel_passive` | Initial state (default idle). |
+| `enemies[].ai.orbit_m` | array of number | no | min 2 items; max 2 items | Flanker orbit band [min, max] m. |
+| `enemies[].ai.wake_radius_m` | number | no | >= 0 | Dormant/hidden/disguised: player distance that wakes it. |
+| `enemies[].ai.wake_s` | number | no | >= 0 | Seconds to rise/awaken. |
+| `enemies[].ai.alert_s` | number | no | >= 0 | Alert (head-snap/shout) duration before engaging. |
+| `enemies[].ai.call_radius_m` | number | no | >= 0 | Alerts packmates within this radius. |
+| `enemies[].ai.flee_below_pct` | number | no | >= 0 | Flees below this life %. |
+| `enemies[].ai.return_above_pct` | number | no | >= 0 | Returns above this life % (flanker). |
+| `enemies[].ai.flee_search_m` | number | no | >= 0 | Search radius for water/exit when fleeing. |
+| `enemies[].ai.flee_return_s` | number | no | >= 0 | Seconds fleeing before returning. |
+| `enemies[].ai.regen_pct_per_s` | number | no | >= 0 | Life %/s regenerated while fleeing in water. |
+| `enemies[].ai.behind_arc_deg` | number | no | >= 0 | Flanker: arc behind the player it prefers. |
+| `enemies[].ai.kite_within_m` | number | no | >= 0 | Kiter: backpedal when the player is closer. |
+| `enemies[].ai.kite_backpedals` | number | no | >= 0 | Kiter: backpedals before spraying. |
+| `enemies[].ai.backpedal_mps` | number | no | >= 0 | Kiter backpedal speed. |
+| `enemies[].ai.reposition_m` | number | no | >= 0 | Side-step distance after a ranged attack. |
+| `enemies[].ai.emit_count` | number | no | >= 0 | Swarm spawner: members per emission. |
+| `enemies[].ai.emit_interval_s` | number | no | >= 0 | Swarm spawner: seconds between emissions. |
+| `enemies[].ai.scatter_dead_pct` | number | no | >= 0 | Swarm scatters when this % of the stream is dead. |
+| `enemies[].ai.scatter_s` | number | no | >= 0 | Seconds scattered. |
+| `enemies[].ai.retreat_after_s` | number | no | >= 0 | Ambusher: seconds of combat before retreating. |
+| `enemies[].ai.retreat_below_pct` | number | no | >= 0 | Ambusher: retreats below this life %. |
+| `enemies[].ai.retreats_max` | number | no | >= 0 | Ambusher: max retreats. |
+| `enemies[].ai.retreat_s` | number | no | >= 0 | Seconds to sink into the wall (interruptible). |
+| `enemies[].ai.reemerge_s` | number | no | >= 0 | Seconds hidden before re-emerging. |
+| `enemies[].ai.reemerge_radius_m` | number | no | >= 0 | Re-emerges at an anchor within this radius. |
+| `enemies[].ai.cover_search_m` | number | no | >= 0 | Gunner: cover search radius. |
+| `enemies[].ai.reposition_every_s` | number | no | >= 0 | Gunner: reposition interval. |
+| `enemies[].ai.melee_within_m` | number | no | >= 0 | Gunner: melee when the player is closer. |
+| `enemies[].ai.reload_s` | number | no | >= 0 | Gunner: exposed reload after a burst. |
+| `enemies[].ai.blink_m` | number | no | >= 0 | Caster: blink distance. |
+| `enemies[].ai.blink_cooldown_s` | number | no | >= 0 | Caster: blink cooldown. |
+| `enemies[].ai.blink_trigger_m` | number | no | >= 0 | Caster: blinks when the player is closer. |
+| `enemies[].ai.provoke_radius_m` | number | no | >= 0 | kneel_passive: aggro when a packmate is hit within this radius. |
+| `enemies[].ai.kill_sanity_loss` | number | no | >= 0 | Sanity the player loses for killing it while passive. |
+| `enemies[].ai.awaken_sanity_loss` | number | no | >= 0 | Sanity lost the first time it awakens. |
+| `enemies[].ai.stun_s` | number | no | >= 0 | Charger: self-stun on collision. |
+| `enemies[].ai.stun_damage_taken_pct` | number | no | >= 0 | Damage taken while stunned. |
+| `enemies[].ai.herd_delay_s` | number | no | >= 0 | Charger: second herd member charges this much later. |
+| `enemies[].ai.death_burst_delay_s` | number | no | >= 0 | Horde: seconds from death to the on-death burst. |
+| `enemies[].ai.lure_radius_m` | number | no | >= 0 | Moth: player within this of a light lures it. |
+| `enemies[].ai.lure_s` | number | no | >= 0 | Moth: seconds lured. |
+| `enemies[].ai.lure_damage_taken_pct` | number | no | >= 0 | Moth: damage taken while lured. |
+| `enemies[].ai.split_at_pct` | number | no | >= 0 | Moth: splits at this life %. |
+| `enemies[].ai.stagger_s` | number | no | >= 0 | Stagger duration override (AI hold). |
+| `enemies[].ai.enrage_below_pct` | number | no | >= 0 | Enrages below this life %. |
+| `enemies[].ai.enrage_attack_speed_pct` | number | no | >= 0 | Attack speed while enraged. |
+| `enemies[].ai.attacks_before_recede` | number | no | >= 0 | Angle hunter: attacks before receding. |
+| `enemies[].ai.drain_heal_pct` | number | no | >= 0 | Drifter: life % healed per light drained. |
+| `enemies[].ai.projectile_count` | number | no | >= 0 | Projectiles per cast (fan). |
+| `enemies[].ai.projectile_fan_deg` | number | no | >= 0 | Fan arc for projectile_count. |
+| `enemies[].ai.buff_attack_speed_pct` | number | no | >= 0 | Caster support_buff: allies' attack speed. |
+| `enemies[].ai.buff_regen_pct_per_s` | number | no | >= 0 | Caster support_buff: allies' life regen %/s. |
+| `enemies[].ai.buff_s` | number | no | >= 0 | Caster support_buff duration. |
+| `enemies[].ai.ward_pct` | number | no | >= 0 | Caster support_ward: ward as % of the ally's max life. |
+| `enemies[].ai.ward_s` | number | no | >= 0 | Caster support_ward duration. |
+| `enemies[].ai.spawner_radius_m` | number | no | >= 0 | Unseen: spawner activation radius (U markers). |
+| `enemies[].add_waves` | array of object | no |  | Scripted adds for named/elite/boss encounters (Core/AI EncounterController). |
+| `enemies[].add_waves[].at_hp_pct` | number | no | >= 0 | Spawns when the encounter's life falls to this % (100 = at the start). |
+| `enemies[].add_waves[].phase` | string | no |  | Spawns repeatedly during this phase (with every_s). |
+| `enemies[].add_waves[].every_s` | number | no | >= 0 | Repeat interval during phase. |
+| `enemies[].add_waves[].via_attack` | string | no | **ref** -> attack | Spawned when this attack completes instead of instantly. |
+| `enemies[].add_waves[].enemy` | string | yes | **ref** -> enemy |  |
+| `enemies[].add_waves[].count` | integer | yes | >= 1 |  |
+| `enemies[].add_waves[].max_alive` | integer | no | >= 1 | Cap on this wave's members alive. |
+| `enemies[].add_waves[].phantom` | boolean | no |  | Hallucinations (sanity-only damage) regardless of Sanity. |
+| `enemies[].add_waves[].kneel` | boolean | no |  | Spawn in kneel_passive state. |
+| `enemies[].add_waves[].release_every_s` | number | no | >= 0 | Kneeling members stand one by one at this interval (all at once if one is attacked). |
+| `enemies[].add_waves[].despawn_at_phase` | string | no |  | Members die when this phase starts. |
+| `enemies[].add_waves[].tag` | string | no |  | Placement hint for the level (niche, ledge, reflection). |
+| `enemies[].add_waves[].attacks` | array of string | no | items **ref** -> attack | Phantom echoes of an encounter monster use only these attacks (e.g. phantom Cranes cast Grasp of the Deep). |
+| `enemies[].encounter_params` | object | no | free-form object | Named numbers for an elite/boss encounter script (keys per encounter in DATA_SCHEMA.md); read by Core/AI and missing keys fail loudly. |
+
+#### Core/AI fields (`Assets/Scripts/Core/AI`, wave 2)
+
+The AI layer reads enemies.json directly; these fields exist for it.
+
+- **`attacks[].telegraphs`**: required on every attack. There is one entry per wind-up step (a combo with 3 `windup_s` values has 3 entries). Each entry is the ground decal (or body `tell`) that fills over the step's wind-up; damage lands when the fill ends.
+  - Shapes: `cone`, `circle`, `line`, `ring`, `band`, `safe_ring`, `tell`, `none`. The validator checks that each shape has the size fields it needs.
+  - Anchors: `self`, `target`, `landing`, `behind_target`, `wall`, `corner`, `corpse`, `arena`, `ally`, `ahead`.
+  - Optional fields: `count` and `interval_s` (several decals, each with its own full fill), `spacing_m`, `travel_s` (projectile flight / moving band; the hit lands after travel), `sweep_deg`, `closing`, `grab` (double outline), `unblockable` (white pulsing rim).
+  - Timing: AI wind-up = `windup_s` x rarity `windup_mult` / (1 + attack speed), never below 0.35 s for a decal (`AiDirector.MinDecalWindup`).
+- **`attacks[].use`**: when the AI may use the attack.
+  - `trigger` values: `default`, `opener`, `on_death`, `hp_threshold` (values = life % marks), `interval` (values[0] = seconds), `life_below_pct`, `after_attacks`, `swarm` (values[0] = members touching), `target_disabled`, `support_buff` (values[0] = engaged allies), `support_ward` (values[0] = ally life %), `lights_nearby` (values[0] = radius), `continuous`, `teleport`, `charge`.
+  - `once` makes each value fire at most once.
+  - `min_zone` / `rare_anywhere` gate an attack by zone (diver Helmet Flood).
+- **Other per-attack fields:**
+  - `min_range_m`, `weight`: selection band and weight.
+  - `hit_interval_s`: spacing of extra hits; `hits` or a `damage_mult` list longer than `windup_s` means extra hits after the fill.
+  - `cooldown_s`, `recovery_s`: required by the AI on elites and the boss.
+  - `follow_up {attack, windup_s}`: a chained attack with its own shorter wind-up (Boathook Cast into Crozier Sweep).
+  - `sanity_loss_on_hit`: flat Sanity lost when the hit lands (`AttackRequest.SanityLossOnHit`).
+  - `leaves_hazard {id, radius_m, duration_s}`: a ground hazard emitted as an `AiEvent` Hazard.
+- **`ai`**: required on every enemy.
+  - `archetype` picks the behaviour class: `brute`, `flanker`, `kiter`, `swarm`, `ambusher`, `gunner`, `caster`, `disguised`, `charger`, `horde`, `moth`, `heavy`, `stalker`, `angle_hunter`, `drifter`, `wreck_captain`, `orchard_father`, `lantern_deacon`, `tide_bishop`.
+  - The other keys are tuning numbers from ENEMIES.md and are only read by the archetypes named in their notes above.
+  - Speeds, aggro radius and leash come from the existing `move_speed_mps`, `aggro_radius_m` and `leash_m` fields.
+- **`phases[]`** gains `attack_speed_pct`, `ambient_sanity_per_s`, `water_level` (an id in `arena.water_levels`), `rooted` and `transition_s`.
+  - Transitions: a phase entry with `at_hp_pct` + `duration_s` is the invulnerable transition into the phase whose `hp_range_pct` starts at that %. `transition_s` on a combat phase gives a transition without its own entry.
+  - Life is held at the threshold during a transition, so phases cannot be skipped. The stagger bar resets at each phase.
+- **`add_waves[]`**: scripted adds.
+  - Each wave fires once at `at_hp_pct`, or after `via_attack` completes for that threshold, or every `every_s` during `phase` (capped by `max_alive`).
+  - Flags: `kneel` (passive, released one per `release_every_s`, or all at once when one is attacked), `phantom` (hallucination rules), `despawn_at_phase`, `tag` (level placement hint), and `attacks` (attack filter for phantom echoes; it must be attacks of the wave's enemy).
+- **`encounter_params`**: free-form numbers read by the encounter scripts, which fail loudly on a missing key. The validator checks the required keys per archetype (`ENCOUNTER_PARAM_KEYS`):
+  - `wreck_captain`: beam_length_m, beam_width_m, beam_deg_per_s [p1, p2], beam_reverse_every_s, beam_shutter_s, beam_tick_s, beam_hit_mult, beam_sanity_per_tick, beam_self_life_pct, beam_self_stagger_s.
+  - `orchard_father`: patch_every_s, patch_radius_m, patch_max, patch_sanity_per_s, patch_slow_pct, drum_radius_m, drum_self_life_pct, drum_respawn_s, arena_radius_m.
+  - `lantern_deacon`: lights_out_s, lights_out_heal_pct_per_s, lights_out_light_radius_m, lights_out_sanity_per_s, brazier_count, brazier_radius_m, brazier_relight_s, salt_line_m, salt_block_s, salt_add_slow_pct, flame_trail_s [p1, p2, p3], hue_flame_eldritch_pct.
+  - `tide_bishop`: soft_enrage_s, soft_enrage_phase, soft_enrage_phase_s, soft_attack_speed_pct, soft_water_level, soft_water_rise_s, soft_tide_interval_s, hard_enrage_s, hard_sanity_per_s, escape_s, escape_water_mps, escape_damage_pct_per_s, p1_rise_attack, p1_rise_by_hp_pct, p1_rise_by_s, drain_s, star_notices_damage_taken_pct, brazier_radius_m, brazier_sanity_per_s, dais_radius_m.
+- **`unseen_rules`** gains `spawner_radius_m`, `max_alive_per_zone` and `max_alive_by_zone`, which are read by `UnseenSpawner`.
 
 ### `zones.json` — Zones (Act I)
 
@@ -1647,6 +1801,15 @@ Schema: `_schemas/common.schema.json`.
 7. Items: starting gear fits the slot, affix allowed tags exist on some base, unique bases exist, encounter pools reference uniques.
 8. Dialogue: every `next` / choice target exists; quest+state conditions refer to real quests; speakers resolve.
 9. Every stat in stats.json is either used somewhere or reported as unused (warning only).
+10. Enemy AI data (Core/AI):
+    - every attack has structured `telegraphs` with the size fields its shape needs, and combos have one telegraph per wind-up;
+    - decal wind-ups are at least 0.35 s (except `continuous`), and a damaging attack cannot have only `none` telegraphs;
+    - `use` triggers that need values have them;
+    - `follow_up`, `via_attack` and `add_waves[].attacks` resolve to real attacks;
+    - multi-hit attacks have `hit_interval_s`;
+    - `ai.orbit_m` is ordered, and phase `water_level` ids exist;
+    - waves have `at_hp_pct` or `phase` + `every_s`;
+    - encounter archetypes have phases and their required `encounter_params` keys.
 10. Integration checks (D120–D133): `affixes[].same_roll` tiers roll identical ranges; enemy `horror_rating` <= `constants.sanity.drains.horror_sight.rating_max`; flat-chance ailments (bleed) carry `ailment_chance_pct`; attack `tags` = one of attack/spell + at least one of melee/projectile/area; quest objective `target` matches its `type` and `count` > 1 only on kill; exit `unlock` is exactly `{flag}` or `{quest, state}`; lore slots marked `spare` must be empty and are reported as info.
 
 Stats registered but not referenced by any data yet (fine; Mechanics/code use them): `action_speed_pct`, `ailment_chance_pct`, `ailment_duration_pct`, `ailment_threshold_pct`, `area_damage_pct`, `attack_added_cold_max`, `attack_added_cold_min`, `attack_added_eldritch_max`, `attack_added_eldritch_min`, `attack_added_fire_max`, `attack_added_fire_min`, `attack_added_lightning_max`, `attack_added_lightning_min`, `bleed_duration_pct`, `burn_avoid_pct`, `burn_damage_pct`, `burn_duration_pct`, `chain_add`, `chill_avoid_pct`, `chill_duration_pct`, `cold_pen_pct`, `convert`, `cooldown_add_s`, `cooldown_more_pct`, `cooldown_recovery_pct`, `cost_mult_pct`, `crit_chance_base`, `damage_over_time_pct`, `dodge_distance_pct`, `dread_avoid_pct`, `dread_duration_pct`, `duration_add_s`, `eldritch_pen_pct`, `eldritch_sanity_ratio_pct`, `fire_pen_pct`, `freeze_avoid_pct`, `freeze_duration_pct`, `gain_as_extra`, `item_quantity_pct`, `life_recovery_pct`, `lightning_pen_pct`, `max_block_chance_pct`, `max_cold_res_pct`, `max_eldritch_res_pct`, `max_elemental_res_pct`, `max_fire_res_pct`, `max_lightning_res_pct`, `max_sanity`, `minion_count`, `physical_damage_reduction_pct`, `projectile_count`, `radius_add_m`, `range_add_m`, `rite_level_add` (read by the Rite panel, D124), `rounds_per_tick`, `rounds_per_use`, `sanity_bonus_effect_pct`, `sanity_cost_pct`, `sanity_on_kill`, `self_ailment_duration_pct`, `shock_avoid_pct`, `shock_duration_pct`, `shock_effect_pct`, `skill_duration_pct`, `spell_added_physical_max`, `spell_added_physical_min`, `spread_deg_set`, `strikes_add`, `ward_recharge_delay_pct`, `ward_recharge_rate_pct`, `will_cost_pct`, `will_regen_pct`, `xp_gain_pct`.

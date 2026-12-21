@@ -130,6 +130,18 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>additions_proposed</c>.</summary>
         [JsonProperty("additions_proposed", Required = Required.Always)]
         public string AdditionsProposed { get; set; }
+
+        /// <summary>U marker activation radius (Core/AI UnseenSpawner).</summary>
+        [JsonProperty("spawner_radius_m", Required = Required.Always)]
+        public double SpawnerRadiusM { get; set; }
+
+        /// <summary>Unseen alive at once per zone.</summary>
+        [JsonProperty("max_alive_per_zone", Required = Required.Always)]
+        public int MaxAlivePerZone { get; set; }
+
+        /// <summary>Per-zone overrides of max_alive_per_zone (zone id -&gt; count). Optional.</summary>
+        [JsonProperty("max_alive_by_zone", Required = Required.DisallowNull)]
+        public JObject MaxAliveByZone { get; set; }
     }
 
     /// <summary>Model for <c>enemies.json enemies[]</c>.</summary>
@@ -346,6 +358,18 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>poise_note</c>. Optional.</summary>
         [JsonProperty("poise_note", Required = Required.DisallowNull)]
         public string PoiseNote { get; set; }
+
+        /// <summary>Core/AI tuning (archetype and behaviour numbers from ENEMIES.md).</summary>
+        [JsonProperty("ai", Required = Required.Always)]
+        public EnemyAi Ai { get; set; }
+
+        /// <summary>Scripted adds for named/elite/boss encounters (Core/AI EncounterController). Optional.</summary>
+        [JsonProperty("add_waves", Required = Required.DisallowNull)]
+        public List<EnemyAddWave> AddWaves { get; set; } = new List<EnemyAddWave>();
+
+        /// <summary>Named numbers for an elite/boss encounter script (keys per encounter in DATA_SCHEMA.md); read by Core/AI and missing keys fail loudly. Optional.</summary>
+        [JsonProperty("encounter_params", Required = Required.DisallowNull)]
+        public JObject EncounterParams { get; set; }
     }
 
     /// <summary>Model for <c>enemies.json enemies[].move_speed_mps</c>.</summary>
@@ -438,6 +462,162 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>phase</c>. Optional.</summary>
         [JsonProperty("phase", Required = Required.DisallowNull)]
         public string Phase { get; set; }
+
+        /// <summary>Structured telegraphs read by Core/AI (the free-text telegraph stays for designers). Optional.</summary>
+        [JsonProperty("telegraphs", Required = Required.DisallowNull)]
+        public List<EnemyAttackTelegraph> Telegraphs { get; set; } = new List<EnemyAttackTelegraph>();
+
+        /// <summary>AI only starts the attack at or beyond this distance (default 0). Optional.</summary>
+        [JsonProperty("min_range_m", Required = Required.DisallowNull)]
+        public double? MinRangeM { get; set; }
+
+        /// <summary>AI selection weight among ready attacks (default 1). Optional.</summary>
+        [JsonProperty("weight", Required = Required.DisallowNull)]
+        public double? Weight { get; set; }
+
+        /// <summary>Seconds between the hits of a multi-hit attack (hits or a damage_mult list without separate wind-ups). Optional.</summary>
+        [JsonProperty("hit_interval_s", Required = Required.DisallowNull)]
+        public double? HitIntervalS { get; set; }
+
+        /// <summary>Extra flat Sanity lost when the hit lands (AttackRequest.SanityLossOnHit). Optional.</summary>
+        [JsonProperty("sanity_loss_on_hit", Required = Required.DisallowNull)]
+        public double? SanityLossOnHit { get; set; }
+
+        /// <summary>When the AI may use the attack (default: whenever ready and in range). Optional.</summary>
+        [JsonProperty("use", Required = Required.DisallowNull)]
+        public EnemyAttackUse Use { get; set; }
+
+        /// <summary>Attack chained immediately after this one lands (e.g. a hook into a sweep). Optional.</summary>
+        [JsonProperty("follow_up", Required = Required.DisallowNull)]
+        public EnemyAttackFollowUp FollowUp { get; set; }
+
+        /// <summary>Ground hazard left where the attack lands (AiEvent Hazard). Optional.</summary>
+        [JsonProperty("leaves_hazard", Required = Required.DisallowNull)]
+        public EnemyAttackLeavesHazard LeavesHazard { get; set; }
+    }
+
+    /// <summary>Model for <c>enemies.json enemies[].attacks[].telegraphs[]</c>. Structured telegraph decal for the AI layer (TelegraphRequest). One entry per wind-up step (combo attacks list one per hit).</summary>
+    public sealed partial class EnemyAttackTelegraph
+    {
+        /// <summary>Decal shape; tell = body/animation tell only (no ground decal); none = no telegraph (non-damaging utility). One of: <c>cone</c>, <c>circle</c>, <c>line</c>, <c>ring</c>, <c>band</c>, <c>safe_ring</c>, <c>tell</c>, <c>none</c>.</summary>
+        [JsonProperty("shape", Required = Required.Always)]
+        public string Shape { get; set; }
+
+        /// <summary>Where the decal is drawn: self (from the monster, facing the target), target (the player's position at wind-up start), behind_target, wall/corner (from the anchor it emerges from), corpse, arena (arena-relative, placed by the encounter), ally, ahead (in a line ahead of the monster). One of: <c>self</c>, <c>target</c>, <c>landing</c>, <c>behind_target</c>, <c>wall</c>, <c>corner</c>, <c>corpse</c>, <c>arena</c>, <c>ally</c>, <c>ahead</c>.</summary>
+        [JsonProperty("anchor", Required = Required.Always)]
+        public string Anchor { get; set; }
+
+        /// <summary>Circle/ring/cone radius (cone and ring: reach). Optional.</summary>
+        [JsonProperty("radius_m", Required = Required.DisallowNull)]
+        public double? RadiusM { get; set; }
+
+        /// <summary>Cone arc. Optional.</summary>
+        [JsonProperty("angle_deg", Required = Required.DisallowNull)]
+        public double? AngleDeg { get; set; }
+
+        /// <summary>Line/band length. Optional.</summary>
+        [JsonProperty("length_m", Required = Required.DisallowNull)]
+        public double? LengthM { get; set; }
+
+        /// <summary>Line width. Optional.</summary>
+        [JsonProperty("width_m", Required = Required.DisallowNull)]
+        public double? WidthM { get; set; }
+
+        /// <summary>Ring/band thickness; safe_ring: width of the safe annulus beyond inner_radius_m. Optional.</summary>
+        [JsonProperty("thickness_m", Required = Required.DisallowNull)]
+        public double? ThicknessM { get; set; }
+
+        /// <summary>safe_ring: inner edge of the safe annulus. Optional.</summary>
+        [JsonProperty("inner_radius_m", Required = Required.DisallowNull)]
+        public double? InnerRadiusM { get; set; }
+
+        /// <summary>Number of decals (default 1). Optional.</summary>
+        [JsonProperty("count", Required = Required.DisallowNull)]
+        public int? Count { get; set; }
+
+        /// <summary>Delay between successive decals of this entry (each has its own full fill). Optional.</summary>
+        [JsonProperty("interval_s", Required = Required.DisallowNull)]
+        public double? IntervalS { get; set; }
+
+        /// <summary>Distance between parallel lines or between decals placed ahead. Optional.</summary>
+        [JsonProperty("spacing_m", Required = Required.DisallowNull)]
+        public double? SpacingM { get; set; }
+
+        /// <summary>Time the effect travels after the fill (projectile flight, ring expansion, band crossing, sweep). Optional.</summary>
+        [JsonProperty("travel_s", Required = Required.DisallowNull)]
+        public double? TravelS { get; set; }
+
+        /// <summary>Rotation of a line/cone over travel_s (or the active burst). Optional.</summary>
+        [JsonProperty("sweep_deg", Required = Required.DisallowNull)]
+        public double? SweepDeg { get; set; }
+
+        /// <summary>Ring closes from radius_m inwards instead of expanding. Optional.</summary>
+        [JsonProperty("closing", Required = Required.DisallowNull)]
+        public bool? Closing { get; set; }
+
+        /// <summary>Grab: double outline. Optional.</summary>
+        [JsonProperty("grab", Required = Required.DisallowNull)]
+        public bool? Grab { get; set; }
+
+        /// <summary>White pulsing rim: cover does not block it; leave or roll through. Optional.</summary>
+        [JsonProperty("unblockable", Required = Required.DisallowNull)]
+        public bool? Unblockable { get; set; }
+    }
+
+    /// <summary>Model for <c>enemies.json enemies[].attacks[].use</c>. When the AI may use the attack (default: whenever ready and in range).</summary>
+    public sealed partial class EnemyAttackUse
+    {
+        /// <summary>JSON key <c>trigger</c>. One of: <c>default</c>, <c>opener</c>, <c>on_death</c>, <c>hp_threshold</c>, <c>interval</c>, <c>life_below_pct</c>, <c>after_attacks</c>, <c>swarm</c>, <c>target_disabled</c>, <c>support_buff</c>, <c>support_ward</c>, <c>lights_nearby</c>, <c>continuous</c>, <c>teleport</c>, <c>charge</c>.</summary>
+        [JsonProperty("trigger", Required = Required.Always)]
+        public string Trigger { get; set; }
+
+        /// <summary>Trigger parameters: hp_threshold = life % marks; interval = seconds; life_below_pct = %; after_attacks = count; swarm = members touching; support_buff = engaged allies; support_ward = ally life %; lights_nearby = radius m. Optional.</summary>
+        [JsonProperty("values", Required = Required.DisallowNull)]
+        public List<double> Values { get; set; } = new List<double>();
+
+        /// <summary>Fires at most once per value. Optional.</summary>
+        [JsonProperty("once", Required = Required.DisallowNull)]
+        public bool? Once { get; set; }
+
+        /// <summary>Only from this zone on (monster_mods.json zone_order). References a <c>zone</c> id. Optional.</summary>
+        [JsonProperty("min_zone", Required = Required.DisallowNull)]
+        public string MinZone { get; set; }
+
+        /// <summary>Rare and better monsters ignore min_zone. Optional.</summary>
+        [JsonProperty("rare_anywhere", Required = Required.DisallowNull)]
+        public bool? RareAnywhere { get; set; }
+    }
+
+    /// <summary>Model for <c>enemies.json enemies[].attacks[].follow_up</c>. Attack chained immediately after this one lands (e.g. a hook into a sweep).</summary>
+    public sealed partial class EnemyAttackFollowUp
+    {
+        /// <summary>JSON key <c>attack</c>. References a <c>attack</c> id.</summary>
+        [JsonProperty("attack", Required = Required.Always)]
+        public string Attack { get; set; }
+
+        /// <summary>JSON key <c>windup_s</c>.</summary>
+        [JsonProperty("windup_s", Required = Required.Always)]
+        public double WindupS { get; set; }
+    }
+
+    /// <summary>Model for <c>enemies.json enemies[].attacks[].leaves_hazard</c>. Ground hazard left where the attack lands (AiEvent Hazard).</summary>
+    public sealed partial class EnemyAttackLeavesHazard
+    {
+        /// <summary>Hazard id for the view/level (brine_puddle, burning_ground, ...).</summary>
+        [JsonProperty("id", Required = Required.Always)]
+        public string Id { get; set; }
+
+        /// <summary>JSON key <c>radius_m</c>.</summary>
+        [JsonProperty("radius_m", Required = Required.Always)]
+        public double RadiusM { get; set; }
+
+        /// <summary>JSON key <c>duration_s</c>.</summary>
+        [JsonProperty("duration_s", Required = Required.Always)]
+        public double DurationS { get; set; }
+
+        /// <summary>Slow applied to the player inside (negative). Optional.</summary>
+        [JsonProperty("movement_speed_pct", Required = Required.DisallowNull)]
+        public double? MovementSpeedPct { get; set; }
     }
 
     /// <summary>Model for <c>enemies.json enemies[].behaviour</c>.</summary>
@@ -554,6 +734,26 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>notes</c>. Optional.</summary>
         [JsonProperty("notes", Required = Required.DisallowNull)]
         public string Notes { get; set; }
+
+        /// <summary>Attack speed bonus during the phase. Optional.</summary>
+        [JsonProperty("attack_speed_pct", Required = Required.DisallowNull)]
+        public double? AttackSpeedPct { get; set; }
+
+        /// <summary>Ambient Sanity drain during the phase. Optional.</summary>
+        [JsonProperty("ambient_sanity_per_s", Required = Required.DisallowNull)]
+        public double? AmbientSanityPerS { get; set; }
+
+        /// <summary>Arena water level id (arena.water_levels) during the phase. Optional.</summary>
+        [JsonProperty("water_level", Required = Required.DisallowNull)]
+        public string WaterLevel { get; set; }
+
+        /// <summary>The monster does not move during the phase. Optional.</summary>
+        [JsonProperty("rooted", Required = Required.DisallowNull)]
+        public bool? Rooted { get; set; }
+
+        /// <summary>Invulnerable transition at the start of the phase (when no separate transition entry exists). Optional.</summary>
+        [JsonProperty("transition_s", Required = Required.DisallowNull)]
+        public double? TransitionS { get; set; }
     }
 
     /// <summary>Model for <c>enemies.json enemies[].arena</c>.</summary>
@@ -602,5 +802,297 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>hard</c>.</summary>
         [JsonProperty("hard", Required = Required.Always)]
         public string Hard { get; set; }
+    }
+
+    /// <summary>Model for <c>enemies.json enemies[].ai</c>. Core/AI tuning (archetype and behaviour numbers from ENEMIES.md).</summary>
+    public sealed partial class EnemyAi
+    {
+        /// <summary>Core/AI behaviour class. One of: <c>brute</c>, <c>flanker</c>, <c>kiter</c>, <c>swarm</c>, <c>ambusher</c>, <c>gunner</c>, <c>caster</c>, <c>disguised</c>, <c>charger</c>, <c>horde</c>, <c>moth</c>, <c>heavy</c>, <c>stalker</c>, <c>angle_hunter</c>, <c>drifter</c>, <c>wreck_captain</c>, <c>orchard_father</c>, <c>lantern_deacon</c>, <c>tide_bishop</c>.</summary>
+        [JsonProperty("archetype", Required = Required.Always)]
+        public string Archetype { get; set; }
+
+        /// <summary>Initial state (default idle). One of: <c>idle</c>, <c>dormant</c>, <c>hidden</c>, <c>disguised</c>, <c>guard</c>, <c>kneel_passive</c>. Optional.</summary>
+        [JsonProperty("start_state", Required = Required.DisallowNull)]
+        public string StartState { get; set; }
+
+        /// <summary>Flanker orbit band [min, max] m. Optional.</summary>
+        [JsonProperty("orbit_m", Required = Required.DisallowNull)]
+        public List<double> OrbitM { get; set; } = new List<double>();
+
+        /// <summary>Dormant/hidden/disguised: player distance that wakes it. Optional.</summary>
+        [JsonProperty("wake_radius_m", Required = Required.DisallowNull)]
+        public double? WakeRadiusM { get; set; }
+
+        /// <summary>Seconds to rise/awaken. Optional.</summary>
+        [JsonProperty("wake_s", Required = Required.DisallowNull)]
+        public double? WakeS { get; set; }
+
+        /// <summary>Alert (head-snap/shout) duration before engaging. Optional.</summary>
+        [JsonProperty("alert_s", Required = Required.DisallowNull)]
+        public double? AlertS { get; set; }
+
+        /// <summary>Alerts packmates within this radius. Optional.</summary>
+        [JsonProperty("call_radius_m", Required = Required.DisallowNull)]
+        public double? CallRadiusM { get; set; }
+
+        /// <summary>Flees below this life %. Optional.</summary>
+        [JsonProperty("flee_below_pct", Required = Required.DisallowNull)]
+        public double? FleeBelowPct { get; set; }
+
+        /// <summary>Returns above this life % (flanker). Optional.</summary>
+        [JsonProperty("return_above_pct", Required = Required.DisallowNull)]
+        public double? ReturnAbovePct { get; set; }
+
+        /// <summary>Search radius for water/exit when fleeing. Optional.</summary>
+        [JsonProperty("flee_search_m", Required = Required.DisallowNull)]
+        public double? FleeSearchM { get; set; }
+
+        /// <summary>Seconds fleeing before returning. Optional.</summary>
+        [JsonProperty("flee_return_s", Required = Required.DisallowNull)]
+        public double? FleeReturnS { get; set; }
+
+        /// <summary>Life %/s regenerated while fleeing in water. Optional.</summary>
+        [JsonProperty("regen_pct_per_s", Required = Required.DisallowNull)]
+        public double? RegenPctPerS { get; set; }
+
+        /// <summary>Flanker: arc behind the player it prefers. Optional.</summary>
+        [JsonProperty("behind_arc_deg", Required = Required.DisallowNull)]
+        public double? BehindArcDeg { get; set; }
+
+        /// <summary>Kiter: backpedal when the player is closer. Optional.</summary>
+        [JsonProperty("kite_within_m", Required = Required.DisallowNull)]
+        public double? KiteWithinM { get; set; }
+
+        /// <summary>Kiter: backpedals before spraying. Optional.</summary>
+        [JsonProperty("kite_backpedals", Required = Required.DisallowNull)]
+        public double? KiteBackpedals { get; set; }
+
+        /// <summary>Kiter backpedal speed. Optional.</summary>
+        [JsonProperty("backpedal_mps", Required = Required.DisallowNull)]
+        public double? BackpedalMps { get; set; }
+
+        /// <summary>Side-step distance after a ranged attack. Optional.</summary>
+        [JsonProperty("reposition_m", Required = Required.DisallowNull)]
+        public double? RepositionM { get; set; }
+
+        /// <summary>Swarm spawner: members per emission. Optional.</summary>
+        [JsonProperty("emit_count", Required = Required.DisallowNull)]
+        public double? EmitCount { get; set; }
+
+        /// <summary>Swarm spawner: seconds between emissions. Optional.</summary>
+        [JsonProperty("emit_interval_s", Required = Required.DisallowNull)]
+        public double? EmitIntervalS { get; set; }
+
+        /// <summary>Swarm scatters when this % of the stream is dead. Optional.</summary>
+        [JsonProperty("scatter_dead_pct", Required = Required.DisallowNull)]
+        public double? ScatterDeadPct { get; set; }
+
+        /// <summary>Seconds scattered. Optional.</summary>
+        [JsonProperty("scatter_s", Required = Required.DisallowNull)]
+        public double? ScatterS { get; set; }
+
+        /// <summary>Ambusher: seconds of combat before retreating. Optional.</summary>
+        [JsonProperty("retreat_after_s", Required = Required.DisallowNull)]
+        public double? RetreatAfterS { get; set; }
+
+        /// <summary>Ambusher: retreats below this life %. Optional.</summary>
+        [JsonProperty("retreat_below_pct", Required = Required.DisallowNull)]
+        public double? RetreatBelowPct { get; set; }
+
+        /// <summary>Ambusher: max retreats. Optional.</summary>
+        [JsonProperty("retreats_max", Required = Required.DisallowNull)]
+        public double? RetreatsMax { get; set; }
+
+        /// <summary>Seconds to sink into the wall (interruptible). Optional.</summary>
+        [JsonProperty("retreat_s", Required = Required.DisallowNull)]
+        public double? RetreatS { get; set; }
+
+        /// <summary>Seconds hidden before re-emerging. Optional.</summary>
+        [JsonProperty("reemerge_s", Required = Required.DisallowNull)]
+        public double? ReemergeS { get; set; }
+
+        /// <summary>Re-emerges at an anchor within this radius. Optional.</summary>
+        [JsonProperty("reemerge_radius_m", Required = Required.DisallowNull)]
+        public double? ReemergeRadiusM { get; set; }
+
+        /// <summary>Gunner: cover search radius. Optional.</summary>
+        [JsonProperty("cover_search_m", Required = Required.DisallowNull)]
+        public double? CoverSearchM { get; set; }
+
+        /// <summary>Gunner: reposition interval. Optional.</summary>
+        [JsonProperty("reposition_every_s", Required = Required.DisallowNull)]
+        public double? RepositionEveryS { get; set; }
+
+        /// <summary>Gunner: melee when the player is closer. Optional.</summary>
+        [JsonProperty("melee_within_m", Required = Required.DisallowNull)]
+        public double? MeleeWithinM { get; set; }
+
+        /// <summary>Gunner: exposed reload after a burst. Optional.</summary>
+        [JsonProperty("reload_s", Required = Required.DisallowNull)]
+        public double? ReloadS { get; set; }
+
+        /// <summary>Caster: blink distance. Optional.</summary>
+        [JsonProperty("blink_m", Required = Required.DisallowNull)]
+        public double? BlinkM { get; set; }
+
+        /// <summary>Caster: blink cooldown. Optional.</summary>
+        [JsonProperty("blink_cooldown_s", Required = Required.DisallowNull)]
+        public double? BlinkCooldownS { get; set; }
+
+        /// <summary>Caster: blinks when the player is closer. Optional.</summary>
+        [JsonProperty("blink_trigger_m", Required = Required.DisallowNull)]
+        public double? BlinkTriggerM { get; set; }
+
+        /// <summary>kneel_passive: aggro when a packmate is hit within this radius. Optional.</summary>
+        [JsonProperty("provoke_radius_m", Required = Required.DisallowNull)]
+        public double? ProvokeRadiusM { get; set; }
+
+        /// <summary>Sanity the player loses for killing it while passive. Optional.</summary>
+        [JsonProperty("kill_sanity_loss", Required = Required.DisallowNull)]
+        public double? KillSanityLoss { get; set; }
+
+        /// <summary>Sanity lost the first time it awakens. Optional.</summary>
+        [JsonProperty("awaken_sanity_loss", Required = Required.DisallowNull)]
+        public double? AwakenSanityLoss { get; set; }
+
+        /// <summary>Charger: self-stun on collision. Optional.</summary>
+        [JsonProperty("stun_s", Required = Required.DisallowNull)]
+        public double? StunS { get; set; }
+
+        /// <summary>Damage taken while stunned. Optional.</summary>
+        [JsonProperty("stun_damage_taken_pct", Required = Required.DisallowNull)]
+        public double? StunDamageTakenPct { get; set; }
+
+        /// <summary>Charger: second herd member charges this much later. Optional.</summary>
+        [JsonProperty("herd_delay_s", Required = Required.DisallowNull)]
+        public double? HerdDelayS { get; set; }
+
+        /// <summary>Horde: seconds from death to the on-death burst. Optional.</summary>
+        [JsonProperty("death_burst_delay_s", Required = Required.DisallowNull)]
+        public double? DeathBurstDelayS { get; set; }
+
+        /// <summary>Moth: player within this of a light lures it. Optional.</summary>
+        [JsonProperty("lure_radius_m", Required = Required.DisallowNull)]
+        public double? LureRadiusM { get; set; }
+
+        /// <summary>Moth: seconds lured. Optional.</summary>
+        [JsonProperty("lure_s", Required = Required.DisallowNull)]
+        public double? LureS { get; set; }
+
+        /// <summary>Moth: damage taken while lured. Optional.</summary>
+        [JsonProperty("lure_damage_taken_pct", Required = Required.DisallowNull)]
+        public double? LureDamageTakenPct { get; set; }
+
+        /// <summary>Moth: splits at this life %. Optional.</summary>
+        [JsonProperty("split_at_pct", Required = Required.DisallowNull)]
+        public double? SplitAtPct { get; set; }
+
+        /// <summary>Stagger duration override (AI hold). Optional.</summary>
+        [JsonProperty("stagger_s", Required = Required.DisallowNull)]
+        public double? StaggerS { get; set; }
+
+        /// <summary>Enrages below this life %. Optional.</summary>
+        [JsonProperty("enrage_below_pct", Required = Required.DisallowNull)]
+        public double? EnrageBelowPct { get; set; }
+
+        /// <summary>Attack speed while enraged. Optional.</summary>
+        [JsonProperty("enrage_attack_speed_pct", Required = Required.DisallowNull)]
+        public double? EnrageAttackSpeedPct { get; set; }
+
+        /// <summary>Angle hunter: attacks before receding. Optional.</summary>
+        [JsonProperty("attacks_before_recede", Required = Required.DisallowNull)]
+        public double? AttacksBeforeRecede { get; set; }
+
+        /// <summary>Drifter: life % healed per light drained. Optional.</summary>
+        [JsonProperty("drain_heal_pct", Required = Required.DisallowNull)]
+        public double? DrainHealPct { get; set; }
+
+        /// <summary>Projectiles per cast (fan). Optional.</summary>
+        [JsonProperty("projectile_count", Required = Required.DisallowNull)]
+        public double? ProjectileCount { get; set; }
+
+        /// <summary>Fan arc for projectile_count. Optional.</summary>
+        [JsonProperty("projectile_fan_deg", Required = Required.DisallowNull)]
+        public double? ProjectileFanDeg { get; set; }
+
+        /// <summary>Caster support_buff: allies' attack speed. Optional.</summary>
+        [JsonProperty("buff_attack_speed_pct", Required = Required.DisallowNull)]
+        public double? BuffAttackSpeedPct { get; set; }
+
+        /// <summary>Caster support_buff: allies' life regen %/s. Optional.</summary>
+        [JsonProperty("buff_regen_pct_per_s", Required = Required.DisallowNull)]
+        public double? BuffRegenPctPerS { get; set; }
+
+        /// <summary>Caster support_buff duration. Optional.</summary>
+        [JsonProperty("buff_s", Required = Required.DisallowNull)]
+        public double? BuffS { get; set; }
+
+        /// <summary>Caster support_ward: ward as % of the ally's max life. Optional.</summary>
+        [JsonProperty("ward_pct", Required = Required.DisallowNull)]
+        public double? WardPct { get; set; }
+
+        /// <summary>Caster support_ward duration. Optional.</summary>
+        [JsonProperty("ward_s", Required = Required.DisallowNull)]
+        public double? WardS { get; set; }
+
+        /// <summary>Unseen: spawner activation radius (U markers). Optional.</summary>
+        [JsonProperty("spawner_radius_m", Required = Required.DisallowNull)]
+        public double? SpawnerRadiusM { get; set; }
+    }
+
+    /// <summary>Model for <c>enemies.json enemies[].add_waves[]</c>.</summary>
+    public sealed partial class EnemyAddWave
+    {
+        /// <summary>Spawns when the encounter's life falls to this % (100 = at the start). Optional.</summary>
+        [JsonProperty("at_hp_pct", Required = Required.DisallowNull)]
+        public double? AtHpPct { get; set; }
+
+        /// <summary>Spawns repeatedly during this phase (with every_s). Optional.</summary>
+        [JsonProperty("phase", Required = Required.DisallowNull)]
+        public string Phase { get; set; }
+
+        /// <summary>Repeat interval during phase. Optional.</summary>
+        [JsonProperty("every_s", Required = Required.DisallowNull)]
+        public double? EveryS { get; set; }
+
+        /// <summary>Spawned when this attack completes instead of instantly. References a <c>attack</c> id. Optional.</summary>
+        [JsonProperty("via_attack", Required = Required.DisallowNull)]
+        public string ViaAttack { get; set; }
+
+        /// <summary>JSON key <c>enemy</c>. References a <c>enemy</c> id.</summary>
+        [JsonProperty("enemy", Required = Required.Always)]
+        public string Enemy { get; set; }
+
+        /// <summary>JSON key <c>count</c>.</summary>
+        [JsonProperty("count", Required = Required.Always)]
+        public int Count { get; set; }
+
+        /// <summary>Cap on this wave's members alive. Optional.</summary>
+        [JsonProperty("max_alive", Required = Required.DisallowNull)]
+        public int? MaxAlive { get; set; }
+
+        /// <summary>Hallucinations (sanity-only damage) regardless of Sanity. Optional.</summary>
+        [JsonProperty("phantom", Required = Required.DisallowNull)]
+        public bool? Phantom { get; set; }
+
+        /// <summary>Spawn in kneel_passive state. Optional.</summary>
+        [JsonProperty("kneel", Required = Required.DisallowNull)]
+        public bool? Kneel { get; set; }
+
+        /// <summary>Kneeling members stand one by one at this interval (all at once if one is attacked). Optional.</summary>
+        [JsonProperty("release_every_s", Required = Required.DisallowNull)]
+        public double? ReleaseEveryS { get; set; }
+
+        /// <summary>Members die when this phase starts. Optional.</summary>
+        [JsonProperty("despawn_at_phase", Required = Required.DisallowNull)]
+        public string DespawnAtPhase { get; set; }
+
+        /// <summary>Placement hint for the level (niche, ledge, reflection). Optional.</summary>
+        [JsonProperty("tag", Required = Required.DisallowNull)]
+        public string Tag { get; set; }
+
+        /// <summary>Phantom echoes of an encounter monster use only these attacks (e.g. phantom Cranes cast Grasp of the Deep). Items reference <c>attack</c> ids. Optional.</summary>
+        [JsonProperty("attacks", Required = Required.DisallowNull)]
+        public List<string> Attacks { get; set; } = new List<string>();
     }
 }

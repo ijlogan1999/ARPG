@@ -36,7 +36,12 @@
   "unseen_rules": {
     "source": "Mechanics owns the core rules (MECHANICS doc 5.6; mechanics.json sanity.unseen): unseen_spawner markers with a min_threshold, activate when the player is in radius and Sanity <= that threshold's max; if Sanity recovers they keep fighting 3 s then fade over 1 s; loot +50% quantity, +100% rarity, minimum drop magic; XP +25%.",
     "this_file": "Each Unseen type below sets its spawner min_threshold (Usher and Angle-Whelp: fractured; the Colour That Walks: mad). U markers in zones.json are those spawners (radius 30 m). Max 1 Unseen alive per zone (2 in z05). Safe havens force a despawn.",
-    "additions_proposed": "Each Unseen kill also drops 1 guaranteed Reagent; the Colour That Walks guarantees a rare item. Unseen always know where the player is (no aggro radius), don't leash and don't alert packs."
+    "additions_proposed": "Each Unseen kill also drops 1 guaranteed Reagent; the Colour That Walks guarantees a rare item. Unseen always know where the player is (no aggro radius), don't leash and don't alert packs.",
+    "spawner_radius_m": 30,
+    "max_alive_per_zone": 1,
+    "max_alive_by_zone": {
+      "z05_cistern": 2
+    }
   },
   "enemies": [
     {
@@ -90,7 +95,15 @@
           "damage_mult": 1.0,
           "ailment": "bleed",
           "ailment_chance_pct": 15,
-          "counterplay": "Step back out of the cone or roll through behind it."
+          "counterplay": "Step back out of the cone or roll through behind it.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 2.5,
+              "angle_deg": 90
+            }
+          ]
         },
         {
           "id": "atk_dockhand_lunge_grab",
@@ -109,7 +122,17 @@
           "damage_mult": 1.4,
           "ailment": null,
           "notes": "On hit holds the player 1.0 s (mash/any input shortens to 0.6 s); deals damage on release. Tutorial dodge prompt.",
-          "counterplay": "Roll sideways; the lunge cannot turn."
+          "counterplay": "Roll sideways; the lunge cannot turn.",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "self",
+              "length_m": 4.5,
+              "width_m": 1.2,
+              "grab": true
+            }
+          ],
+          "min_range_m": 3
         }
       ],
       "behaviour": {
@@ -160,7 +183,15 @@
         "sfx_dockhand_grab",
         "sfx_dockhand_hit",
         "sfx_dockhand_death_splash"
-      ]
+      ],
+      "ai": {
+        "archetype": "brute",
+        "start_state": "dormant",
+        "wake_radius_m": 6,
+        "wake_s": 1.4,
+        "alert_s": 0.4,
+        "call_radius_m": 10
+      }
     },
     {
       "id": "enemy_gill_gutter",
@@ -213,7 +244,16 @@
           "hits": 3,
           "ailment": "bleed",
           "ailment_chance_pct": 25,
-          "counterplay": "Roll away after the first flash; each hit is weak alone."
+          "counterplay": "Roll away after the first flash; each hit is weak alone.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 2,
+              "angle_deg": 70
+            }
+          ],
+          "hit_interval_s": 0.15
         },
         {
           "id": "atk_gutter_leap_slash",
@@ -232,7 +272,15 @@
           "damage_mult": 1.2,
           "ailment": "bleed",
           "ailment_chance_pct": 40,
-          "counterplay": "Move off the landing circle; it lands helpless for 0.9 s."
+          "counterplay": "Move off the landing circle; it lands helpless for 0.9 s.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 1.5
+            }
+          ],
+          "min_range_m": 4
         }
       ],
       "behaviour": {
@@ -285,7 +333,21 @@
         "sfx_gutter_gill_flutter",
         "sfx_gutter_hit",
         "sfx_gutter_death"
-      ]
+      ],
+      "ai": {
+        "archetype": "flanker",
+        "alert_s": 0.4,
+        "call_radius_m": 10,
+        "orbit_m": [
+          4,
+          6
+        ],
+        "behind_arc_deg": 120,
+        "flee_below_pct": 25,
+        "return_above_pct": 60,
+        "flee_search_m": 15,
+        "regen_pct_per_s": 3
+      }
     },
     {
       "id": "enemy_brine_spitter",
@@ -340,7 +402,22 @@
           "ailment": "chill",
           "ailment_chance_pct": 60,
           "notes": "Leaves a 2 m brine puddle for 3 s (chill ground, -15% move speed). Aims at the player's position at wind-up start, so moving always dodges it.",
-          "counterplay": "Keep moving; close in, it is fragile."
+          "counterplay": "Keep moving; close in, it is fragile.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 2,
+              "travel_s": 0.9
+            }
+          ],
+          "min_range_m": 5,
+          "leaves_hazard": {
+            "id": "brine_puddle",
+            "radius_m": 2,
+            "duration_s": 3,
+            "movement_speed_pct": -15
+          }
         },
         {
           "id": "atk_spitter_bile_spray",
@@ -359,7 +436,15 @@
           "damage_mult": 0.9,
           "ailment": "chill",
           "ailment_chance_pct": 100,
-          "counterplay": "Approach from the side or wait for the spray before closing."
+          "counterplay": "Approach from the side or wait for the spray before closing.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 4,
+              "angle_deg": 60
+            }
+          ]
         }
       ],
       "behaviour": {
@@ -412,7 +497,16 @@
         "sfx_spitter_spray",
         "sfx_spitter_hit",
         "sfx_spitter_death_burst"
-      ]
+      ],
+      "ai": {
+        "archetype": "kiter",
+        "alert_s": 0.5,
+        "call_radius_m": 10,
+        "kite_within_m": 7,
+        "kite_backpedals": 2,
+        "backpedal_mps": 1.4,
+        "reposition_m": 3
+      }
     },
     {
       "id": "enemy_wall_rats",
@@ -465,7 +559,13 @@
           "damage_mult": 1.0,
           "ailment": "bleed",
           "ailment_chance_pct": 10,
-          "counterplay": "Area damage; destroy the crack."
+          "counterplay": "Area damage; destroy the crack.",
+          "telegraphs": [
+            {
+              "shape": "tell",
+              "anchor": "self"
+            }
+          ]
         },
         {
           "id": "atk_rats_swarm_climb",
@@ -484,7 +584,19 @@
           "damage_mult": 0.5,
           "ailment": null,
           "notes": "If 6+ rats touch the player for 1.5 s: -20% movement speed until shaken. A dodge roll shakes all of them off and kills 2.",
-          "counterplay": "Dodge roll."
+          "counterplay": "Dodge roll.",
+          "telegraphs": [
+            {
+              "shape": "tell",
+              "anchor": "target"
+            }
+          ],
+          "use": {
+            "trigger": "swarm",
+            "values": [
+              6
+            ]
+          }
         }
       ],
       "behaviour": {
@@ -535,7 +647,16 @@
         "sfx_rats_shake_off",
         "sfx_rats_death_squeak",
         "sfx_rats_crack_destroyed"
-      ]
+      ],
+      "ai": {
+        "archetype": "swarm",
+        "start_state": "hidden",
+        "wake_radius_m": 14,
+        "emit_count": 4,
+        "emit_interval_s": 1.2,
+        "scatter_dead_pct": 50,
+        "scatter_s": 3
+      }
     },
     {
       "id": "enemy_lath_crawler",
@@ -587,7 +708,18 @@
           "damage_mult": 1.3,
           "ailment": null,
           "notes": "Knockback 3 m. Opening move from hiding.",
-          "counterplay": "Cracking plaster and a scratching sound give the warning; roll along the wall."
+          "counterplay": "Cracking plaster and a scratching sound give the warning; roll along the wall.",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "wall",
+              "length_m": 5,
+              "width_m": 1.5
+            }
+          ],
+          "use": {
+            "trigger": "opener"
+          }
         },
         {
           "id": "atk_crawler_rake",
@@ -606,7 +738,15 @@
           "damage_mult": 1.0,
           "ailment": "bleed",
           "ailment_chance_pct": 20,
-          "counterplay": "Back off; it has short reach."
+          "counterplay": "Back off; it has short reach.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 2.5,
+              "angle_deg": 100
+            }
+          ]
         },
         {
           "id": "atk_crawler_pin",
@@ -625,7 +765,17 @@
           "damage_mult": 1.8,
           "ailment": "bleed",
           "ailment_chance_pct": 50,
-          "counterplay": "Roll as soon as you stand up."
+          "counterplay": "Roll as soon as you stand up.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 1.2
+            }
+          ],
+          "use": {
+            "trigger": "target_disabled"
+          }
         }
       ],
       "behaviour": {
@@ -677,7 +827,18 @@
         "sfx_crawler_retreat",
         "sfx_crawler_hit",
         "sfx_crawler_death"
-      ]
+      ],
+      "ai": {
+        "archetype": "ambusher",
+        "start_state": "hidden",
+        "wake_radius_m": 6,
+        "retreat_after_s": 6,
+        "retreat_below_pct": 40,
+        "retreats_max": 2,
+        "retreat_s": 1.0,
+        "reemerge_s": 1.5,
+        "reemerge_radius_m": 12
+      }
     },
     {
       "id": "enemy_congregation_gunman",
@@ -731,7 +892,18 @@
           "ailment": "bleed",
           "ailment_chance_pct": 5,
           "notes": "Bullets are blocked by cover props (o) and walls.",
-          "counterplay": "Break line of sight behind cover; close in during the 1.0 s reload."
+          "counterplay": "Break line of sight behind cover; close in during the 1.0 s reload.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 16,
+              "angle_deg": 30,
+              "sweep_deg": 30
+            }
+          ],
+          "hit_interval_s": 0.1,
+          "min_range_m": 3
         },
         {
           "id": "atk_gunman_pistol_whip",
@@ -749,7 +921,13 @@
           "damage_type": "physical",
           "damage_mult": 0.7,
           "ailment": null,
-          "counterplay": "Weak; punishable."
+          "counterplay": "Weak; punishable.",
+          "telegraphs": [
+            {
+              "shape": "tell",
+              "anchor": "self"
+            }
+          ]
         },
         {
           "id": "atk_gunman_bottle_bomb",
@@ -770,7 +948,25 @@
           "ailment": "burn",
           "ailment_chance_pct": 80,
           "notes": "Only z04+ (or rare gunmen anywhere). Leaves burning ground 4 s.",
-          "counterplay": "Leave the circle; don't fight in the fire."
+          "counterplay": "Leave the circle; don't fight in the fire.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 2.5
+            }
+          ],
+          "min_range_m": 4,
+          "use": {
+            "trigger": "default",
+            "min_zone": "z04_st_brine",
+            "rare_anywhere": true
+          },
+          "leaves_hazard": {
+            "id": "burning_ground",
+            "radius_m": 2.5,
+            "duration_s": 4
+          }
         }
       ],
       "behaviour": {
@@ -835,7 +1031,19 @@
         "sfx_gunman_mask_breathe",
         "sfx_gunman_hit",
         "sfx_gunman_death"
-      ]
+      ],
+      "ai": {
+        "archetype": "gunner",
+        "start_state": "guard",
+        "alert_s": 0.6,
+        "call_radius_m": 20,
+        "cover_search_m": 8,
+        "reposition_every_s": 6,
+        "melee_within_m": 3,
+        "flee_below_pct": 30,
+        "flee_return_s": 6,
+        "reload_s": 1.0
+      }
     },
     {
       "id": "enemy_hearer",
@@ -888,7 +1096,14 @@
           "damage_mult": 1.0,
           "ailment": "dread",
           "ailment_chance_pct": 30,
-          "counterplay": "Sidestep late; it turns slowly."
+          "counterplay": "Sidestep late; it turns slowly.",
+          "telegraphs": [
+            {
+              "shape": "tell",
+              "anchor": "self"
+            }
+          ],
+          "min_range_m": 0
         },
         {
           "id": "atk_hearer_hymn_of_the_deep",
@@ -908,7 +1123,20 @@
           "damage_mult": 0,
           "ailment": null,
           "notes": "Allies in range gain +25% attack speed and 1% life regen/s for 8 s. Cancelled if the Hearer is staggered during the channel (its low poise_mult makes this easy).",
-          "counterplay": "Hit it hard while it sings, or kill it first."
+          "counterplay": "Hit it hard while it sings, or kill it first.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "self",
+              "radius_m": 12
+            }
+          ],
+          "use": {
+            "trigger": "support_buff",
+            "values": [
+              3
+            ]
+          }
         },
         {
           "id": "atk_hearer_tide_ward",
@@ -927,7 +1155,19 @@
           "damage_mult": 0,
           "ailment": null,
           "notes": "Ally gains a ward equal to 30% of its max life for 6 s (visible water bubble).",
-          "counterplay": "Kill the Hearer; the ward pops on its death."
+          "counterplay": "Kill the Hearer; the ward pops on its death.",
+          "telegraphs": [
+            {
+              "shape": "tell",
+              "anchor": "ally"
+            }
+          ],
+          "use": {
+            "trigger": "support_ward",
+            "values": [
+              80
+            ]
+          }
         }
       ],
       "behaviour": {
@@ -984,7 +1224,22 @@
         "sfx_hearer_blink",
         "sfx_hearer_hit",
         "sfx_hearer_death_song_tail"
-      ]
+      ],
+      "ai": {
+        "archetype": "caster",
+        "alert_s": 0.6,
+        "call_radius_m": 15,
+        "blink_m": 6,
+        "blink_cooldown_s": 8,
+        "blink_trigger_m": 3,
+        "provoke_radius_m": 8,
+        "kill_sanity_loss": 2,
+        "buff_attack_speed_pct": 25,
+        "buff_regen_pct_per_s": 1,
+        "buff_s": 8,
+        "ward_pct": 30,
+        "ward_s": 6
+      }
     },
     {
       "id": "enemy_hue_scarecrow",
@@ -1034,7 +1289,15 @@
           "damage_mult": 1.1,
           "ailment": "bleed",
           "ailment_chance_pct": 30,
-          "counterplay": "Get behind it; the reap only covers the front."
+          "counterplay": "Get behind it; the reap only covers the front.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 3,
+              "angle_deg": 180
+            }
+          ]
         },
         {
           "id": "atk_scarecrow_seed_blast",
@@ -1053,7 +1316,16 @@
           "damage_mult": 0.9,
           "ailment": "dread",
           "ailment_chance_pct": 25,
-          "counterplay": "Step out of the narrow cone."
+          "counterplay": "Step out of the narrow cone.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 8,
+              "angle_deg": 45
+            }
+          ],
+          "min_range_m": 3
         },
         {
           "id": "atk_scarecrow_pole_vault",
@@ -1072,7 +1344,15 @@
           "damage_mult": 1.0,
           "ailment": null,
           "notes": "Gap closer; knockdown 0.6 s.",
-          "counterplay": "Move off the circle."
+          "counterplay": "Move off the circle.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 2
+            }
+          ],
+          "min_range_m": 5
         }
       ],
       "behaviour": {
@@ -1117,7 +1397,15 @@
         "sfx_scarecrow_vault",
         "sfx_scarecrow_hit_burlap",
         "sfx_scarecrow_death"
-      ]
+      ],
+      "ai": {
+        "archetype": "disguised",
+        "start_state": "disguised",
+        "wake_radius_m": 7,
+        "wake_s": 1.2,
+        "awaken_sanity_loss": 2,
+        "call_radius_m": 8
+      }
     },
     {
       "id": "enemy_blighted_heifer",
@@ -1168,7 +1456,19 @@
           "damage_mult": 1.5,
           "ailment": null,
           "notes": "Knockdown 0.8 s. If the charge hits a wall, fence or cover prop it stuns itself for 2.0 s and takes +30% damage.",
-          "counterplay": "Stand in front of a fence or wall and sidestep at the last moment."
+          "counterplay": "Stand in front of a fence or wall and sidestep at the last moment.",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "self",
+              "length_m": 18,
+              "width_m": 2.5
+            }
+          ],
+          "min_range_m": 6,
+          "use": {
+            "trigger": "charge"
+          }
         },
         {
           "id": "atk_heifer_horn_toss",
@@ -1187,7 +1487,15 @@
           "damage_mult": 1.0,
           "ailment": null,
           "notes": "Knock-up 0.5 s.",
-          "counterplay": "Fight it from the side."
+          "counterplay": "Fight it from the side.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 2.5,
+              "angle_deg": 90
+            }
+          ]
         },
         {
           "id": "atk_heifer_bellow",
@@ -1207,7 +1515,15 @@
           "ailment": "dread",
           "ailment_chance_pct": 50,
           "notes": "-3 Sanity on hit.",
-          "counterplay": "Leave the 8 m circle."
+          "counterplay": "Leave the 8 m circle.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "self",
+              "radius_m": 8
+            }
+          ],
+          "sanity_loss_on_hit": 3
         }
       ],
       "behaviour": {
@@ -1260,7 +1576,16 @@
         "sfx_heifer_bellow_wrong",
         "sfx_heifer_hit",
         "sfx_heifer_death"
-      ]
+      ],
+      "ai": {
+        "archetype": "charger",
+        "start_state": "idle",
+        "alert_s": 0.5,
+        "call_radius_m": 12,
+        "stun_s": 2.0,
+        "stun_damage_taken_pct": 30,
+        "herd_delay_s": 1.0
+      }
     },
     {
       "id": "enemy_grey_husk",
@@ -1311,7 +1636,13 @@
           "damage_mult": 1.0,
           "ailment": "dread",
           "ailment_chance_pct": 15,
-          "counterplay": "Kill it before it reaches you."
+          "counterplay": "Kill it before it reaches you.",
+          "telegraphs": [
+            {
+              "shape": "tell",
+              "anchor": "self"
+            }
+          ]
         },
         {
           "id": "atk_husk_ash_burst",
@@ -1331,7 +1662,18 @@
           "ailment": "dread",
           "ailment_chance_pct": 60,
           "notes": "-2 Sanity on hit. Bursts do not chain.",
-          "counterplay": "Kill from range or step away after the kill."
+          "counterplay": "Kill from range or step away after the kill.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "corpse",
+              "radius_m": 2.5
+            }
+          ],
+          "use": {
+            "trigger": "on_death"
+          },
+          "sanity_loss_on_hit": 2
         }
       ],
       "behaviour": {
@@ -1369,7 +1711,13 @@
         "sfx_husk_grasp",
         "sfx_husk_hit_crumble",
         "sfx_husk_ash_burst"
-      ]
+      ],
+      "ai": {
+        "archetype": "horde",
+        "alert_s": 0.3,
+        "call_radius_m": 10,
+        "death_burst_delay_s": 1.0
+      }
     },
     {
       "id": "enemy_hue_moth_swarm",
@@ -1421,7 +1769,18 @@
           "ailment": "dread",
           "ailment_chance_pct": 10,
           "notes": "Ticks every 0.5 s while overlapping.",
-          "counterplay": "Keep moving; it is slower than you."
+          "counterplay": "Keep moving; it is slower than you.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "self",
+              "radius_m": 1.5
+            }
+          ],
+          "use": {
+            "trigger": "continuous"
+          },
+          "hit_interval_s": 0.5
         },
         {
           "id": "atk_moth_dust_veil",
@@ -1440,7 +1799,14 @@
           "damage_mult": 0.3,
           "ailment": null,
           "notes": "Player light radius -50% and 10% chance to miss for 4 s.",
-          "counterplay": "Leave the circle."
+          "counterplay": "Leave the circle.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "self",
+              "radius_m": 4
+            }
+          ]
         }
       ],
       "behaviour": {
@@ -1486,7 +1852,16 @@
         "sfx_moth_split",
         "sfx_moth_burn_crackle",
         "sfx_moth_death_fall"
-      ]
+      ],
+      "ai": {
+        "archetype": "moth",
+        "alert_s": 0.3,
+        "call_radius_m": 10,
+        "lure_radius_m": 6,
+        "lure_s": 3,
+        "lure_damage_taken_pct": 25,
+        "split_at_pct": 50
+      }
     },
     {
       "id": "enemy_drowned_diver",
@@ -1537,7 +1912,14 @@
           "damage_mult": 1.2,
           "ailment": null,
           "notes": "Stun 0.5 s.",
-          "counterplay": "Leave the circle or roll out."
+          "counterplay": "Leave the circle or roll out.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "self",
+              "radius_m": 3.5
+            }
+          ]
         },
         {
           "id": "atk_diver_wrench_swing",
@@ -1555,7 +1937,15 @@
           "damage_type": "physical",
           "damage_mult": 1.3,
           "ailment": null,
-          "counterplay": "Stay out of the front arc."
+          "counterplay": "Stay out of the front arc.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 2.8,
+              "angle_deg": 120
+            }
+          ]
         },
         {
           "id": "atk_diver_hose_lash",
@@ -1574,7 +1964,16 @@
           "damage_mult": 0.8,
           "ailment": null,
           "notes": "Pulls the player 3 m toward the diver.",
-          "counterplay": "Sidestep the line."
+          "counterplay": "Sidestep the line.",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "self",
+              "length_m": 10,
+              "width_m": 1.5
+            }
+          ],
+          "min_range_m": 4
         },
         {
           "id": "atk_diver_helmet_flood",
@@ -1594,7 +1993,28 @@
           "ailment": "chill",
           "ailment_chance_pct": 100,
           "notes": "Once, at <50% life: the faceplate cracks and floods the area; leaves water 5 s (-15% move speed).",
-          "counterplay": "Run out of the circle when the faceplate cracks."
+          "counterplay": "Run out of the circle when the faceplate cracks.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "self",
+              "radius_m": 5,
+              "unblockable": true
+            }
+          ],
+          "use": {
+            "trigger": "life_below_pct",
+            "values": [
+              50
+            ],
+            "once": true
+          },
+          "leaves_hazard": {
+            "id": "flood_water",
+            "radius_m": 5,
+            "duration_s": 5,
+            "movement_speed_pct": -15
+          }
         }
       ],
       "behaviour": {
@@ -1644,7 +2064,18 @@
         "sfx_diver_flood_burst",
         "sfx_diver_hit_brass",
         "sfx_diver_death"
-      ]
+      ],
+      "ai": {
+        "archetype": "heavy",
+        "start_state": "dormant",
+        "wake_radius_m": 14,
+        "wake_s": 0.8,
+        "alert_s": 0.6,
+        "call_radius_m": 10,
+        "stagger_s": 1.5,
+        "enrage_below_pct": 30,
+        "enrage_attack_speed_pct": 20
+      }
     },
     {
       "id": "enemy_named_nell_greeley",
@@ -1725,6 +2156,28 @@
         "sfx_hearer_blink",
         "sfx_hearer_hit",
         "sfx_hearer_death_song_tail"
+      ],
+      "ai": {
+        "archetype": "caster",
+        "alert_s": 0.6,
+        "call_radius_m": 15,
+        "blink_m": 6,
+        "blink_cooldown_s": 8,
+        "blink_trigger_m": 3,
+        "projectile_count": 3,
+        "projectile_fan_deg": 30,
+        "buff_attack_speed_pct": 25,
+        "buff_regen_pct_per_s": 1,
+        "buff_s": 8,
+        "ward_pct": 30,
+        "ward_s": 6
+      },
+      "add_waves": [
+        {
+          "at_hp_pct": 50,
+          "enemy": "enemy_gill_gutter",
+          "count": 3
+        }
       ]
     },
     {
@@ -1777,7 +2230,18 @@
           "damage_mult": 0,
           "ailment": null,
           "notes": "Teleport to behind the player.",
-          "counterplay": "When the ripple appears behind you, roll forward."
+          "counterplay": "When the ripple appears behind you, roll forward.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "behind_target",
+              "radius_m": 1.2
+            }
+          ],
+          "min_range_m": 6,
+          "use": {
+            "trigger": "teleport"
+          }
         },
         {
           "id": "atk_usher_hand_on_shoulder",
@@ -1797,7 +2261,16 @@
           "ailment": "dread",
           "ailment_chance_pct": 100,
           "notes": "-6 Sanity on hit.",
-          "counterplay": "Roll out after the step."
+          "counterplay": "Roll out after the step.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "self",
+              "radius_m": 1.5,
+              "grab": true
+            }
+          ],
+          "sanity_loss_on_hit": 6
         },
         {
           "id": "atk_usher_hymnal_hush",
@@ -1817,7 +2290,14 @@
           "ailment": "dread",
           "ailment_chance_pct": 50,
           "notes": "Silences: the player's Rites cost +50% Will for 3 s; all sound ducks.",
-          "counterplay": "Move out."
+          "counterplay": "Move out.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 5
+            }
+          ]
         }
       ],
       "behaviour": {
@@ -1854,7 +2334,10 @@
         "sfx_usher_hush",
         "sfx_usher_hit",
         "sfx_usher_death"
-      ]
+      ],
+      "ai": {
+        "archetype": "stalker"
+      }
     },
     {
       "id": "enemy_unseen_angle_whelp",
@@ -1907,7 +2390,18 @@
           "ailment": "bleed",
           "ailment_chance_pct": 40,
           "notes": "Also applies dread.",
-          "counterplay": "Watch corners; step out of the line."
+          "counterplay": "Watch corners; step out of the line.",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "corner",
+              "length_m": 12,
+              "width_m": 1.5
+            }
+          ],
+          "use": {
+            "trigger": "opener"
+          }
         },
         {
           "id": "atk_whelp_bite",
@@ -1926,7 +2420,13 @@
           "damage_mult": 0.9,
           "ailment": "dread",
           "ailment_chance_pct": 20,
-          "counterplay": "Kite in curves; it can only turn in 90 deg steps."
+          "counterplay": "Kite in curves; it can only turn in 90 deg steps.",
+          "telegraphs": [
+            {
+              "shape": "tell",
+              "anchor": "self"
+            }
+          ]
         },
         {
           "id": "atk_whelp_recede",
@@ -1945,7 +2445,19 @@
           "damage_mult": 0,
           "ailment": null,
           "notes": "After 3 attacks it dissolves into the nearest corner and re-emerges from another corner within 15 m 2 s later with Corner Lunge.",
-          "counterplay": "Move away from corners while it is gone."
+          "counterplay": "Move away from corners while it is gone.",
+          "telegraphs": [
+            {
+              "shape": "none",
+              "anchor": "self"
+            }
+          ],
+          "use": {
+            "trigger": "after_attacks",
+            "values": [
+              3
+            ]
+          }
         }
       ],
       "behaviour": {
@@ -1986,7 +2498,13 @@
         "sfx_whelp_recede",
         "sfx_whelp_hit",
         "sfx_whelp_death"
-      ]
+      ],
+      "ai": {
+        "archetype": "angle_hunter",
+        "attacks_before_recede": 3,
+        "reemerge_s": 2,
+        "reemerge_radius_m": 15
+      }
     },
     {
       "id": "enemy_unseen_colour_that_walks",
@@ -2037,7 +2555,16 @@
           "damage_mult": 1.5,
           "ailment": "dread",
           "ailment_chance_pct": 100,
-          "counterplay": "Sidestep; the lance is thin."
+          "counterplay": "Sidestep; the lance is thin.",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "self",
+              "length_m": 20,
+              "width_m": 1,
+              "unblockable": true
+            }
+          ]
         },
         {
           "id": "atk_colour_bloom",
@@ -2057,7 +2584,15 @@
           "ailment": "dread",
           "ailment_chance_pct": 100,
           "notes": "-8 Sanity on hit.",
-          "counterplay": "Leave the circle; don't melee during the 1.8 s bloom."
+          "counterplay": "Leave the circle; don't melee during the 1.8 s bloom.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "self",
+              "radius_m": 6
+            }
+          ],
+          "sanity_loss_on_hit": 8
         },
         {
           "id": "atk_colour_drain_light",
@@ -2076,7 +2611,19 @@
           "damage_mult": 0,
           "ailment": null,
           "notes": "Extinguishes player-lit lamps; heals 5% life per lamp drained.",
-          "counterplay": "Kill it away from your lamps."
+          "counterplay": "Kill it away from your lamps.",
+          "telegraphs": [
+            {
+              "shape": "tell",
+              "anchor": "self"
+            }
+          ],
+          "use": {
+            "trigger": "lights_nearby",
+            "values": [
+              12
+            ]
+          }
         }
       ],
       "loot_table": "lt_enc_colour_that_walks",
@@ -2115,7 +2662,11 @@
         "sfx_colour_drain",
         "sfx_colour_hit",
         "sfx_colour_death_implode"
-      ]
+      ],
+      "ai": {
+        "archetype": "drifter",
+        "drain_heal_pct": 5
+      }
     },
     {
       "id": "enemy_elite_wreck_captain",
@@ -2166,7 +2717,23 @@
           ],
           "ailment": "bleed",
           "ailment_chance_pct": 25,
-          "counterplay": "Roll back after the first swing; the second reaches further."
+          "counterplay": "Roll back after the first swing; the second reaches further.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 3,
+              "angle_deg": 120
+            },
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 4,
+              "angle_deg": 60
+            }
+          ],
+          "cooldown_s": 3,
+          "recovery_s": 0.8
         },
         {
           "id": "atk_wreck_anchor_throw",
@@ -2184,7 +2751,17 @@
           "damage_mult": 1.6,
           "ailment": null,
           "notes": "Then reels the chain in: line 14 m x 1.5 m, 0.6 s later, pulls the player 4 m.",
-          "counterplay": "Move off the circle, then out of the chain line."
+          "counterplay": "Move off the circle, then out of the chain line.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 3
+            }
+          ],
+          "cooldown_s": 8,
+          "recovery_s": 1.0,
+          "min_range_m": 5
         },
         {
           "id": "atk_wreck_foghorn",
@@ -2201,7 +2778,20 @@
           "damage_mult": 1.0,
           "ailment": "dread",
           "notes": "Knockback 2 m; -5 Sanity on hit.",
-          "counterplay": "Roll through the ring as it passes."
+          "counterplay": "Roll through the ring as it passes.",
+          "telegraphs": [
+            {
+              "shape": "ring",
+              "anchor": "self",
+              "radius_m": 18,
+              "thickness_m": 1.5,
+              "travel_s": 1.5,
+              "unblockable": true
+            }
+          ],
+          "cooldown_s": 14,
+          "recovery_s": 1.0,
+          "sanity_loss_on_hit": 5
         },
         {
           "id": "atk_wreck_brine_belch",
@@ -2217,7 +2807,17 @@
           "damage_type": "cold",
           "damage_mult": 1.0,
           "ailment": "chill",
-          "counterplay": "Get out of the front."
+          "counterplay": "Get out of the front.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 6,
+              "angle_deg": 70
+            }
+          ],
+          "cooldown_s": 6,
+          "recovery_s": 0.8
         }
       ],
       "phases": [
@@ -2227,7 +2827,8 @@
             100,
             50
           ],
-          "name": "Boarding Party"
+          "name": "Boarding Party",
+          "ambient_sanity_per_s": 0.2
         },
         {
           "id": "p2",
@@ -2236,7 +2837,9 @@
             0
           ],
           "name": "All Hands",
-          "change": "Calls 2 Gill-Touched Gutters up the stair every 20 s (max 4 alive). Attack speed +15%. The lamp beam now sweeps in both directions (Abijah loses his grip)."
+          "change": "Calls 2 Gill-Touched Gutters up the stair every 20 s (max 4 alive). Attack speed +15%. The lamp beam now sweeps in both directions (Abijah loses his grip).",
+          "ambient_sanity_per_s": 0.2,
+          "attack_speed_pct": 15
         }
       ],
       "loot_table": "lt_enc_wreck_captain",
@@ -2287,7 +2890,35 @@
         "sfx_wreck_summon_call",
         "sfx_wreck_hit",
         "sfx_wreck_death"
-      ]
+      ],
+      "ai": {
+        "archetype": "wreck_captain",
+        "alert_s": 1.0
+      },
+      "add_waves": [
+        {
+          "phase": "p2",
+          "every_s": 20,
+          "enemy": "enemy_gill_gutter",
+          "count": 2,
+          "max_alive": 4
+        }
+      ],
+      "encounter_params": {
+        "beam_length_m": 20,
+        "beam_width_m": 3,
+        "beam_deg_per_s": [
+          60,
+          90
+        ],
+        "beam_reverse_every_s": 4,
+        "beam_shutter_s": 1.5,
+        "beam_tick_s": 0.25,
+        "beam_hit_mult": 0.5,
+        "beam_sanity_per_tick": 1,
+        "beam_self_life_pct": 3,
+        "beam_self_stagger_s": 1.0
+      }
     },
     {
       "id": "enemy_mini_orchard_father",
@@ -2332,7 +2963,17 @@
           "damage_type": "eldritch",
           "damage_mult": 1.0,
           "ailment": "dread",
-          "counterplay": "Step to his side."
+          "counterplay": "Step to his side.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 6,
+              "angle_deg": 90
+            }
+          ],
+          "cooldown_s": 5,
+          "recovery_s": 0.8
         },
         {
           "id": "atk_orchard_pitchfork_thrust",
@@ -2350,7 +2991,19 @@
           "damage_mult": 1.1,
           "ailment": "bleed",
           "ailment_chance_pct": 25,
-          "counterplay": "Sidestep; the thrusts are straight."
+          "counterplay": "Sidestep; the thrusts are straight.",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "self",
+              "length_m": 4,
+              "width_m": 1
+            }
+          ],
+          "hits": 2,
+          "hit_interval_s": 0.5,
+          "cooldown_s": 4,
+          "recovery_s": 0.7
         },
         {
           "id": "atk_orchard_well_geyser",
@@ -2368,7 +3021,18 @@
           "damage_mult": 1.0,
           "ailment": "chill",
           "notes": "50% eldritch / 50% cold.",
-          "counterplay": "Keep moving in one direction, don't double back."
+          "counterplay": "Keep moving in one direction, don't double back.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 2.5,
+              "count": 3,
+              "interval_s": 0.6
+            }
+          ],
+          "cooldown_s": 9,
+          "recovery_s": 0.6
         },
         {
           "id": "atk_orchard_grey_call",
@@ -2386,7 +3050,24 @@
           "damage_mult": 0,
           "ailment": null,
           "notes": "At 80% and 40%: summons 4 enemy_grey_husk.",
-          "counterplay": "Kill husks at range or away from Jonas; their ash bursts hurt."
+          "counterplay": "Kill husks at range or away from Jonas; their ash bursts hurt.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "arena",
+              "radius_m": 1.5,
+              "count": 4
+            }
+          ],
+          "use": {
+            "trigger": "hp_threshold",
+            "values": [
+              80,
+              40
+            ],
+            "once": true
+          },
+          "recovery_s": 1.0
         },
         {
           "id": "atk_orchard_colour_bloom",
@@ -2404,7 +3085,20 @@
           "damage_mult": 1.3,
           "ailment": "dread",
           "notes": "-4 Sanity on hit.",
-          "counterplay": "Roll through the ring, or be beyond 14 m at the clearing edge."
+          "counterplay": "Roll through the ring, or be beyond 14 m at the clearing edge.",
+          "telegraphs": [
+            {
+              "shape": "ring",
+              "anchor": "self",
+              "radius_m": 14,
+              "thickness_m": 1.5,
+              "travel_s": 1.5,
+              "unblockable": true
+            }
+          ],
+          "cooldown_s": 12,
+          "recovery_s": 1.0,
+          "sanity_loss_on_hit": 4
         },
         {
           "id": "atk_orchard_root_rows",
@@ -2422,7 +3116,19 @@
           "damage_mult": 1.4,
           "ailment": null,
           "notes": "Roots erupt; root 1.0 s on hit.",
-          "counterplay": "Stand in the gaps between rows."
+          "counterplay": "Stand in the gaps between rows.",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "arena",
+              "length_m": 22,
+              "width_m": 2,
+              "count": 4,
+              "spacing_m": 4
+            }
+          ],
+          "cooldown_s": 10,
+          "recovery_s": 0.8
         },
         {
           "id": "atk_orchard_apple_fall",
@@ -2440,7 +3146,17 @@
           "damage_mult": 0.7,
           "ailment": "burn",
           "notes": "Glowing apples drop and burst.",
-          "counterplay": "Find the gaps."
+          "counterplay": "Find the gaps.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 1.5,
+              "count": 6
+            }
+          ],
+          "cooldown_s": 8,
+          "recovery_s": 0.6
         }
       ],
       "phases": [
@@ -2451,7 +3167,8 @@
             60
           ],
           "name": "The Farmer",
-          "change": "Jonas fights as a bloated man with a well bucket and a pitchfork, staying near the well."
+          "change": "Jonas fights as a bloated man with a well bucket and a pitchfork, staying near the well.",
+          "ambient_sanity_per_s": 0.2
         },
         {
           "id": "p2",
@@ -2460,7 +3177,10 @@
             0
           ],
           "name": "The Orchard",
-          "change": "Transition 3 s (invulnerable): Jonas climbs onto the well and roots grow from him into the flake. He becomes rooted to the well (no movement), gains Colour Bloom and Root Rows, and the ground starts greying (Grey Patch hazard)."
+          "change": "Transition 3 s (invulnerable): Jonas climbs onto the well and roots grow from him into the flake. He becomes rooted to the well (no movement), gains Colour Bloom and Root Rows, and the ground starts greying (Grey Patch hazard).",
+          "ambient_sanity_per_s": 0.5,
+          "transition_s": 3,
+          "rooted": true
         }
       ],
       "loot_table": "lt_enc_orchard_father",
@@ -2511,7 +3231,36 @@
         "sfx_orchard_drum_explode",
         "sfx_orchard_hit",
         "sfx_orchard_death_flake_crack"
-      ]
+      ],
+      "ai": {
+        "archetype": "orchard_father",
+        "alert_s": 1.0
+      },
+      "add_waves": [
+        {
+          "at_hp_pct": 80,
+          "via_attack": "atk_orchard_grey_call",
+          "enemy": "enemy_grey_husk",
+          "count": 4
+        },
+        {
+          "at_hp_pct": 40,
+          "via_attack": "atk_orchard_grey_call",
+          "enemy": "enemy_grey_husk",
+          "count": 4
+        }
+      ],
+      "encounter_params": {
+        "patch_every_s": 8,
+        "patch_radius_m": 4,
+        "patch_max": 6,
+        "patch_sanity_per_s": 2,
+        "patch_slow_pct": 20,
+        "drum_radius_m": 5,
+        "drum_self_life_pct": 4,
+        "drum_respawn_s": 30,
+        "arena_radius_m": 12
+      }
     },
     {
       "id": "enemy_elite_lantern_deacon",
@@ -2555,7 +3304,17 @@
           "damage_type": "fire",
           "damage_mult": 1.1,
           "ailment": "burn",
-          "counterplay": "Back off out of the arc."
+          "counterplay": "Back off out of the arc.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 4,
+              "angle_deg": 140
+            }
+          ],
+          "cooldown_s": 3,
+          "recovery_s": 0.7
         },
         {
           "id": "atk_deacon_cannery_hook",
@@ -2573,7 +3332,23 @@
           "ailment": "bleed",
           "ailment_chance_pct": 25,
           "notes": "Pulls the player to 2 m, followed by Lantern Swing (0.6 s wind-up).",
-          "counterplay": "Sidestep the line; if hooked, roll immediately on landing."
+          "counterplay": "Sidestep the line; if hooked, roll immediately on landing.",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "self",
+              "length_m": 14,
+              "width_m": 1.5,
+              "grab": true
+            }
+          ],
+          "cooldown_s": 9,
+          "recovery_s": 0.4,
+          "min_range_m": 4,
+          "follow_up": {
+            "attack": "atk_deacon_lantern_swing",
+            "windup_s": 0.6
+          }
         },
         {
           "id": "atk_deacon_flame_spill",
@@ -2590,7 +3365,22 @@
           "damage_mult": 1.0,
           "ailment": "burn",
           "notes": "Leaves burning ground for 5 s (P3: 10 s).",
-          "counterplay": "Don't fight in the trails; pull him to clean floor."
+          "counterplay": "Don't fight in the trails; pull him to clean floor.",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "self",
+              "length_m": 12,
+              "width_m": 2
+            }
+          ],
+          "cooldown_s": 7,
+          "recovery_s": 0.7,
+          "leaves_hazard": {
+            "id": "burning_trail",
+            "radius_m": 1,
+            "duration_s": 5
+          }
         },
         {
           "id": "atk_deacon_censer_slam",
@@ -2606,7 +3396,24 @@
           "damage_type": "fire",
           "damage_mult": 1.4,
           "ailment": "burn",
-          "counterplay": "Move sideways, not backwards."
+          "counterplay": "Move sideways, not backwards.",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "self",
+              "radius_m": 3
+            },
+            {
+              "shape": "circle",
+              "anchor": "ahead",
+              "radius_m": 2,
+              "count": 3,
+              "interval_s": 0.3,
+              "spacing_m": 2.5
+            }
+          ],
+          "cooldown_s": 8,
+          "recovery_s": 1.0
         },
         {
           "id": "atk_deacon_lights_out",
@@ -2623,7 +3430,22 @@
           "damage_mult": 0,
           "ailment": null,
           "notes": "At 66% and 33%: all light in the arena goes out for 10 s except his lantern. Player light radius 4 m. The 4 niche Hearers chant: each living one heals Hurd 1% max life/s. During darkness Hurd's attacks are telegraphed only by lantern glow (accessibility: high-contrast decals still show). Hearers are enemy_hearer at monster level 12 and can be killed in 2-3 hits.",
-          "counterplay": "Kill the chanting Hearers in the niches, or relight braziers (interact 1.0 s) to cut the darkness short (each lit brazier makes a 6 m lit circle)."
+          "counterplay": "Kill the chanting Hearers in the niches, or relight braziers (interact 1.0 s) to cut the darkness short (each lit brazier makes a 6 m lit circle).",
+          "telegraphs": [
+            {
+              "shape": "tell",
+              "anchor": "arena"
+            }
+          ],
+          "use": {
+            "trigger": "hp_threshold",
+            "values": [
+              66,
+              33
+            ],
+            "once": true
+          },
+          "recovery_s": 0.5
         }
       ],
       "phases": [
@@ -2633,7 +3455,8 @@
             100,
             66
           ],
-          "name": "Low Mass"
+          "name": "Low Mass",
+          "ambient_sanity_per_s": 0.3
         },
         {
           "id": "p2",
@@ -2642,7 +3465,9 @@
             33
           ],
           "name": "Lights Out",
-          "change": "At 66%: Lights Out event, then normal attacks resume +10% speed."
+          "change": "At 66%: Lights Out event, then normal attacks resume +10% speed.",
+          "ambient_sanity_per_s": 0.3,
+          "attack_speed_pct": 10
         },
         {
           "id": "p3",
@@ -2651,7 +3476,9 @@
             0
           ],
           "name": "Hue-Flame",
-          "change": "At 33%: second Lights Out; his lantern breaks open, all fire attacks become 50% fire / 50% eldritch, and Flame Spill leaves trails twice as long."
+          "change": "At 33%: second Lights Out; his lantern breaks open, all fire attacks become 50% fire / 50% eldritch, and Flame Spill leaves trails twice as long.",
+          "ambient_sanity_per_s": 0.3,
+          "attack_speed_pct": 10
         }
       ],
       "loot_table": "lt_enc_lantern_deacon",
@@ -2701,7 +3528,43 @@
         "sfx_deacon_lantern_break",
         "sfx_deacon_hit",
         "sfx_deacon_death"
-      ]
+      ],
+      "ai": {
+        "archetype": "lantern_deacon",
+        "alert_s": 1.0
+      },
+      "add_waves": [
+        {
+          "at_hp_pct": 100,
+          "enemy": "enemy_hearer",
+          "count": 4,
+          "kneel": true,
+          "tag": "niche"
+        },
+        {
+          "at_hp_pct": 50,
+          "enemy": "enemy_gill_gutter",
+          "count": 3
+        }
+      ],
+      "encounter_params": {
+        "lights_out_s": 10,
+        "lights_out_heal_pct_per_s": 1,
+        "lights_out_light_radius_m": 4,
+        "lights_out_sanity_per_s": 1.5,
+        "brazier_count": 3,
+        "brazier_radius_m": 6,
+        "brazier_relight_s": 1.0,
+        "salt_line_m": 6,
+        "salt_block_s": 4,
+        "salt_add_slow_pct": 50,
+        "flame_trail_s": [
+          5,
+          5,
+          10
+        ],
+        "hue_flame_eldritch_pct": 50
+      }
     },
     {
       "id": "enemy_boss_tide_bishop",
@@ -2748,7 +3611,16 @@
           "ailment": null,
           "notes": "Knockback 2 m.",
           "counterplay": "Roll back or through to his back.",
-          "phase": "p1"
+          "phase": "p1",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 5,
+              "angle_deg": 150
+            }
+          ],
+          "cooldown_s": 3
         },
         {
           "id": "atk_crane_boathook_cast",
@@ -2768,7 +3640,22 @@
           "ailment_chance_pct": 25,
           "notes": "Hooks and drags the player to 3 m, then an immediate Crozier Sweep (0.7 s wind-up).",
           "counterplay": "Sidestep the narrow line; if caught, roll the moment you land.",
-          "phase": "p1"
+          "phase": "p1",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "self",
+              "length_m": 16,
+              "width_m": 1.5,
+              "grab": true
+            }
+          ],
+          "cooldown_s": 10,
+          "min_range_m": 5,
+          "follow_up": {
+            "attack": "atk_crane_crozier_sweep",
+            "windup_s": 0.7
+          }
         },
         {
           "id": "atk_crane_salt_benediction",
@@ -2787,7 +3674,17 @@
           "ailment": "chill",
           "notes": "Chill 100%. A fan of falling Hue-salt.",
           "counterplay": "Keep moving; don't stop inside a circle.",
-          "phase": "p1"
+          "phase": "p1",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 3,
+              "count": 3,
+              "interval_s": 1.0
+            }
+          ],
+          "cooldown_s": 9
         },
         {
           "id": "atk_crane_baptism_wave",
@@ -2806,7 +3703,17 @@
           "ailment": "chill",
           "notes": "Knockdown 0.8 s.",
           "counterplay": "Leave the cone or roll through the crest.",
-          "phase": "p1"
+          "phase": "p1",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 12,
+              "angle_deg": 60,
+              "unblockable": true
+            }
+          ],
+          "cooldown_s": 12
         },
         {
           "id": "atk_crane_sermon_of_the_deep",
@@ -2826,7 +3733,16 @@
           "ailment": "dread",
           "notes": "Arena-wide at channel end: -6 Sanity and dread, unless inside a lit brazier circle (immune). Interrupted if he is staggered during the channel (his stagger bar is shown; heavy skills fill it fast).",
           "counterplay": "Light a brazier and stand in it, or stagger him.",
-          "phase": "p1"
+          "phase": "p1",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "self",
+              "radius_m": 40
+            }
+          ],
+          "cooldown_s": 25,
+          "sanity_loss_on_hit": 6
         },
         {
           "id": "atk_crane_brine_lash",
@@ -2853,7 +3769,28 @@
           "ailment": "chill",
           "notes": "50% physical / 50% cold. Third hit is the big one.",
           "counterplay": "Roll out after the second lash; the third reaches 7 m.",
-          "phase": "p2"
+          "phase": "p2",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 6,
+              "angle_deg": 120
+            },
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 6,
+              "angle_deg": 120
+            },
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 7,
+              "angle_deg": 180
+            }
+          ],
+          "cooldown_s": 5
         },
         {
           "id": "atk_crane_tidal_surge",
@@ -2872,7 +3809,18 @@
           "ailment": "chill",
           "notes": "Knockback 4 m. Extinguishes both braziers. Each pillar casts a 3 m-wide safe 'shadow lane' behind it (shown as a dry stripe).",
           "counterplay": "Stand in a pillar's shadow lane, or roll through the crest with i-frames (crest takes 0.5 s to pass).",
-          "phase": "p2"
+          "phase": "p2",
+          "telegraphs": [
+            {
+              "shape": "band",
+              "anchor": "arena",
+              "length_m": 52,
+              "thickness_m": 4,
+              "travel_s": 6.5,
+              "unblockable": true
+            }
+          ],
+          "cooldown_s": 16
         },
         {
           "id": "atk_crane_grasp_of_the_deep",
@@ -2891,7 +3839,17 @@
           "ailment": null,
           "notes": "Root 1.0 s on hit (tendrils from below).",
           "counterplay": "Run in a straight line, then cut sideways.",
-          "phase": "p2"
+          "phase": "p2",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 2,
+              "count": 4,
+              "interval_s": 0.4
+            }
+          ],
+          "cooldown_s": 8
         },
         {
           "id": "atk_crane_drowning_hymn",
@@ -2911,7 +3869,23 @@
           "ailment": "dread",
           "notes": "-10 Sanity on hit. Used every 30 s.",
           "counterplay": "Get close (3-8 m) but not under him; ranged players must commit.",
-          "phase": "p2"
+          "phase": "p2",
+          "telegraphs": [
+            {
+              "shape": "safe_ring",
+              "anchor": "self",
+              "radius_m": 24,
+              "inner_radius_m": 3,
+              "thickness_m": 5
+            }
+          ],
+          "use": {
+            "trigger": "interval",
+            "values": [
+              30
+            ]
+          },
+          "sanity_loss_on_hit": 10
         },
         {
           "id": "atk_crane_word_volley",
@@ -2929,7 +3903,17 @@
           "damage_mult": 0.7,
           "ailment": "dread",
           "counterplay": "Move between the orbs.",
-          "phase": "p2"
+          "phase": "p2",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 20,
+              "angle_deg": 60,
+              "count": 5
+            }
+          ],
+          "cooldown_s": 6
         },
         {
           "id": "atk_crane_starfall_gaze",
@@ -2948,7 +3932,21 @@
           "ailment": "dread",
           "notes": "Ticks every 0.5 s. Blocked by the 4 pillars.",
           "counterplay": "Get behind a pillar, or roll through the beam (it is thin).",
-          "phase": "p3"
+          "phase": "p3",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "self",
+              "length_m": 30,
+              "width_m": 2,
+              "sweep_deg": 180,
+              "travel_s": 3
+            }
+          ],
+          "hits": 6,
+          "hit_interval_s": 0.5,
+          "cooldown_s": 14,
+          "sanity_loss_on_hit": 8
         },
         {
           "id": "atk_crane_fall_of_lights",
@@ -2967,7 +3965,17 @@
           "ailment": "burn",
           "notes": "70% eldritch / 30% fire.",
           "counterplay": "Read the gaps; a roll gets you out of the cluster.",
-          "phase": "p3"
+          "phase": "p3",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "target",
+              "radius_m": 2.5,
+              "count": 8,
+              "interval_s": 0.15
+            }
+          ],
+          "cooldown_s": 8
         },
         {
           "id": "atk_crane_reliquary_pulse",
@@ -2985,7 +3993,20 @@
           "damage_mult": 1.0,
           "ailment": "dread",
           "counterplay": "Roll through each ring in rhythm.",
-          "phase": "p3"
+          "phase": "p3",
+          "telegraphs": [
+            {
+              "shape": "ring",
+              "anchor": "self",
+              "radius_m": 20,
+              "thickness_m": 1.5,
+              "travel_s": 1.5,
+              "count": 3,
+              "interval_s": 1.0,
+              "unblockable": true
+            }
+          ],
+          "cooldown_s": 12
         },
         {
           "id": "atk_crane_root_spear",
@@ -3005,7 +4026,17 @@
           "ailment_chance_pct": 25,
           "notes": "His melee answer to players on the dais.",
           "counterplay": "Stand between the lines.",
-          "phase": "p3"
+          "phase": "p3",
+          "telegraphs": [
+            {
+              "shape": "line",
+              "anchor": "self",
+              "length_m": 6,
+              "width_m": 1,
+              "count": 4
+            }
+          ],
+          "cooldown_s": 4
         },
         {
           "id": "atk_crane_return_of_the_tide",
@@ -3024,7 +4055,23 @@
           "ailment": "chill",
           "notes": "Every 25 s. Knockback toward the fragment (north) 3 m. Extinguishes braziers. The dais is safe.",
           "counterplay": "Get onto the dais (5 m from Crane) or roll through the ring.",
-          "phase": "p3"
+          "phase": "p3",
+          "telegraphs": [
+            {
+              "shape": "ring",
+              "anchor": "arena",
+              "radius_m": 26,
+              "thickness_m": 6,
+              "travel_s": 4,
+              "closing": true
+            }
+          ],
+          "use": {
+            "trigger": "interval",
+            "values": [
+              25
+            ]
+          }
         },
         {
           "id": "atk_crane_the_star_notices",
@@ -3043,7 +4090,22 @@
           "ailment": "dread",
           "notes": "-15 Sanity and the hit unless standing inside a brazier circle. Crane is vulnerable (+30% damage taken) during it: he is afraid, begging.",
           "counterplay": "Get to a brazier; or burst him down if your Sanity can take it.",
-          "phase": "p3"
+          "phase": "p3",
+          "telegraphs": [
+            {
+              "shape": "circle",
+              "anchor": "arena",
+              "radius_m": 52
+            }
+          ],
+          "use": {
+            "trigger": "hp_threshold",
+            "values": [
+              15
+            ],
+            "once": true
+          },
+          "sanity_loss_on_hit": 15
         }
       ],
       "phases": [
@@ -3057,14 +4119,18 @@
           "water": "starts w0 ankle; the tide rises on his gestures: each Baptism raises it a step, reaching w1 knee by 75% HP or 60 s into the fight, whichever comes first",
           "form": "A man in soaked vestments with a boathook crozier, preaching from the pulpit-stone. Warm, sorrowful voice. Fights mostly from the dais.",
           "sanity_pressure": "ambient -0.2/s; Sermon of the Deep -6 on hit",
-          "adds": "At 85%: 'Call to Mass': 6 Hearers rise from the water at the pew ring (3 east, 3 west) and kneel; they stand and fight one by one every 4 s, or all at once if the player attacks one. At 75%: 3 Tidebound Dockhands from the south edge."
+          "adds": "At 85%: 'Call to Mass': 6 Hearers rise from the water at the pew ring (3 east, 3 west) and kneel; they stand and fight one by one every 4 s, or all at once if the player attacks one. At 75%: 3 Tidebound Dockhands from the south edge.",
+          "ambient_sanity_per_s": 0.2,
+          "water_level": "w0"
         },
         {
           "id": "t1",
           "name": "Transition: The Fragment Descends",
           "at_hp_pct": 65,
           "duration_s": 5,
-          "notes": "Crane invulnerable. The fragment lowers on its chains, its light floods the cavern; water rises to w1 if not already, braziers extinguish. Crane's jaw unhinges and the Star speaks through him (two voices). Remaining P1 adds stay."
+          "notes": "Crane invulnerable. The fragment lowers on its chains, its light floods the cavern; water rises to w1 if not already, braziers extinguish. Crane's jaw unhinges and the Star speaks through him (two voices). Remaining P1 adds stay.",
+          "water_level": "w1",
+          "ambient_sanity_per_s": 0.2
         },
         {
           "id": "p2",
@@ -3076,14 +4142,18 @@
           "water": "w1 knee (outer floor), dais dry",
           "form": "Body lengthens to 3.2 m, vestments split, light pours from his throat and eyes; right arm opens into four tendrils. Faster and more mobile; leaves the dais.",
           "sanity_pressure": "ambient -0.5/s; Drowning Hymn -10; brief Sanity visions (screen: a beach facing the wrong way, a woman and child in the surf) at 55% and 40% (cosmetic, 2 s, skippable with accessibility setting)",
-          "adds": "At 55% and 40%: 2 Brine Spitters on the north ledges (unreachable for melee: they die to 3 ranged hits or when the phase ends) and 2 Gill-Touched Gutters from the water. Hallucinated Hearers: 3 phantom Hearers spawn with each wave regardless of Sanity (phantom rules)."
+          "adds": "At 55% and 40%: 2 Brine Spitters on the north ledges (unreachable for melee: they die to 3 ranged hits or when the phase ends) and 2 Gill-Touched Gutters from the water. Hallucinated Hearers: 3 phantom Hearers spawn with each wave regardless of Sanity (phantom rules).",
+          "ambient_sanity_per_s": 0.5,
+          "water_level": "w1"
         },
         {
           "id": "t2",
           "name": "Transition: Low Tide",
           "at_hp_pct": 30,
           "duration_s": 6,
-          "notes": "Crane invulnerable. The cistern drains in one breath (sea draws back outside): water to w2 over 3 s. The floor tilts toward the fragment. Crane is dragged back to the dais and half-fused to the fragment by roots of Hue-glass: he becomes stationary on the dais for P3. All adds die (washed out). Braziers can be lit again."
+          "notes": "Crane invulnerable. The cistern drains in one breath (sea draws back outside): water to w2 over 3 s. The floor tilts toward the fragment. Crane is dragged back to the dais and half-fused to the fragment by roots of Hue-glass: he becomes stationary on the dais for P3. All adds die (washed out). Braziers can be lit again.",
+          "water_level": "w2",
+          "ambient_sanity_per_s": 0.5
         },
         {
           "id": "p3",
@@ -3095,7 +4165,10 @@
           "water": "w2 drained, tilted; 'Return of the Tide' waves every 25 s",
           "form": "Fused to the fragment by roots, rooted on the dais, afraid. Between attacks the human Crane surfaces and begs (bark lines). Melee can reach him on the dais.",
           "sanity_pressure": "ambient -1.0/s (none inside a lit brazier circle); Starfall Gaze -8 on first tick; The Star Notices -15 unless in a brazier circle",
-          "adds": "No regular adds. At 20% and 10%: 'Reflections': 2 phantom Cranes (2.4 m, hallucination rules, Sanity damage only) appear on the floor and cast Grasp of the Deep. Tell: the real Crane casts a shadow from the fragment's light; phantoms do not."
+          "adds": "No regular adds. At 20% and 10%: 'Reflections': 2 phantom Cranes (2.4 m, hallucination rules, Sanity damage only) appear on the floor and cast Grasp of the Deep. Tell: the real Crane casts a shadow from the fragment's light; phantoms do not.",
+          "ambient_sanity_per_s": 1.0,
+          "water_level": "w2",
+          "rooted": true
         }
       ],
       "loot_table": "lt_enc_tide_bishop",
@@ -3218,7 +4291,109 @@
         "sfx_arena_water_rise_loop",
         "sfx_arena_brazier_light",
         "sfx_arena_brazier_douse"
-      ]
+      ],
+      "ai": {
+        "archetype": "tide_bishop",
+        "alert_s": 2.0
+      },
+      "add_waves": [
+        {
+          "at_hp_pct": 85,
+          "enemy": "enemy_hearer",
+          "count": 6,
+          "kneel": true,
+          "release_every_s": 4,
+          "despawn_at_phase": "t2"
+        },
+        {
+          "at_hp_pct": 75,
+          "enemy": "enemy_tidebound_dockhand",
+          "count": 3,
+          "despawn_at_phase": "t2"
+        },
+        {
+          "at_hp_pct": 55,
+          "enemy": "enemy_brine_spitter",
+          "count": 2,
+          "despawn_at_phase": "t2",
+          "tag": "ledge"
+        },
+        {
+          "at_hp_pct": 55,
+          "enemy": "enemy_gill_gutter",
+          "count": 2,
+          "despawn_at_phase": "t2"
+        },
+        {
+          "at_hp_pct": 55,
+          "enemy": "enemy_hearer",
+          "count": 3,
+          "phantom": true,
+          "despawn_at_phase": "t2"
+        },
+        {
+          "at_hp_pct": 40,
+          "enemy": "enemy_brine_spitter",
+          "count": 2,
+          "despawn_at_phase": "t2",
+          "tag": "ledge"
+        },
+        {
+          "at_hp_pct": 40,
+          "enemy": "enemy_gill_gutter",
+          "count": 2,
+          "despawn_at_phase": "t2"
+        },
+        {
+          "at_hp_pct": 40,
+          "enemy": "enemy_hearer",
+          "count": 3,
+          "phantom": true,
+          "despawn_at_phase": "t2"
+        },
+        {
+          "at_hp_pct": 20,
+          "enemy": "enemy_boss_tide_bishop",
+          "count": 2,
+          "phantom": true,
+          "tag": "reflection",
+          "attacks": [
+            "atk_crane_grasp_of_the_deep"
+          ]
+        },
+        {
+          "at_hp_pct": 10,
+          "enemy": "enemy_boss_tide_bishop",
+          "count": 2,
+          "phantom": true,
+          "tag": "reflection",
+          "attacks": [
+            "atk_crane_grasp_of_the_deep"
+          ]
+        }
+      ],
+      "encounter_params": {
+        "soft_enrage_s": 420,
+        "soft_enrage_phase": "p3",
+        "soft_enrage_phase_s": 180,
+        "soft_attack_speed_pct": 25,
+        "soft_water_level": "w3",
+        "soft_water_rise_s": 10,
+        "soft_tide_interval_s": 12,
+        "hard_enrage_s": 540,
+        "hard_sanity_per_s": 5,
+        "escape_s": 20,
+        "escape_water_mps": 3,
+        "escape_damage_pct_per_s": 5,
+        "p1_rise_attack": "atk_crane_baptism_wave",
+        "p1_rise_by_hp_pct": 75,
+        "p1_rise_by_s": 60,
+        "drain_s": 3,
+        "star_notices_damage_taken_pct": 30,
+        "brazier_radius_m": 6,
+        "brazier_sanity_per_s": 2,
+        "dais_radius_m": 5
+      }
     }
   ]
 }

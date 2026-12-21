@@ -75,6 +75,14 @@ namespace DrownedStar.Core.Actors
         /// <inheritdoc/>
         public override double Accuracy => _scaling.Accuracy(Level);
 
+        /// <summary>
+        /// Scripted invulnerability (boss/elite phase transitions, set by <c>Core/AI</c>): hits are ignored while true.
+        /// </summary>
+        public bool Invulnerable { get; set; }
+
+        /// <inheritdoc/>
+        public override bool IsInvulnerable => Invulnerable;
+
         /// <summary>Ailment-threshold multiplier of the archetype (D114: 1 until the data has the field).</summary>
         public double EnemyAilmentThresholdMult { get; set; } = 1.0;
 
@@ -130,6 +138,13 @@ namespace DrownedStar.Core.Actors
             Conditions.Set(ActorConditionIds.Staggered, true);
             Conditions.Set(ConditionIds.TargetStaggered, true);
             Staggered?.Invoke(this);
+        }
+
+        /// <summary>Clears stagger build-up without staggering (the boss bar resets at each phase change, ENEMIES.md 7).</summary>
+        public void ResetStaggerBuildup()
+        {
+            StaggerBuildup = 0;
+            _sinceBuildup = 0;
         }
 
         /// <inheritdoc/>
