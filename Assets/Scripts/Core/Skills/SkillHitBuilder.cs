@@ -87,7 +87,7 @@ namespace DrownedStar.Core.Skills
     }
 
     /// <summary>
-    /// Turns a <see cref="HitTemplate"/> into a <see cref="Hit"/> through <see cref="IDamagePipeline.BuildHit"/>
+    /// Turns a <see cref="HitTemplate"/> into a <see cref="Hit"/> through <see cref="IDamagePipeline.BuildHit(IDamageSource, DamageByType, double, SkillTags, double)"/>
     /// (MECHANICS 2.2). Skills own step 1 (base roll) and step 2 (conversion) for Rite hits; the pipeline owns added
     /// damage, increased, more (character), and crit.
     /// </summary>

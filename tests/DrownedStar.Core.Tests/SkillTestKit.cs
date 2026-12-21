@@ -121,6 +121,9 @@ namespace DrownedStar.Core.Tests
             return new Hit { Source = source, Damage = baseDamage, RawPhysical = baseDamage.Physical, Tags = tags, IsCrit = baseCritChancePct >= 100 };
         }
 
+        public Hit BuildHit(IDamageSource source, in HitSpec spec) =>
+            BuildHit(source, spec.BaseDamage, spec.DamageEffectiveness, spec.Tags, spec.BaseCritChancePct);
+
         public DamageResult Resolve(in Hit hit, IDamageable target) => new DamageResult { Damage = hit.Damage, Target = target };
 
         public DamageResult ResolveDot(IDamageSource source, IDamageable target, DamageType type, double amount) =>
