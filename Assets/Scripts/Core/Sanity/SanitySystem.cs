@@ -8,8 +8,7 @@ namespace DrownedStar.Core.Sanity
     /// restores (havens, lamplight cap 75, tonics, kills, level up, respawn), threshold changes, Breakdown,
     /// Shattered and Numb. Publishes <c>OnSanityThresholdChanged</c>, <c>OnBreakdownStarted</c>, <c>OnBreakdownEnded</c>.
     /// </summary>
-    // TODO(swarm): Gameplay Programmer — implement SanitySystem on top of SanityRules (state lookup, conditions,
-    // threshold modifiers) and the player's IEntity.Sanity Resource. Use ITimeSource for timers.
+    /// <remarks>Implemented by <see cref="SanitySystem"/> (timers advance through <see cref="Tick"/>).</remarks>
     public interface ISanitySystem
     {
         /// <summary>Current state.</summary>
