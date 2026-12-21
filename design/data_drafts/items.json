@@ -1,0 +1,10288 @@
+{
+ "version": 1,
+ "owner": "Items & Loot design agent",
+ "notes": "Draft for the Lead to normalise. Tiers: T1 = best. Grid = inventory cells (w x h) on the 12x5 grid. All _pct values are whole numbers.",
+ "class_aliases_from_classes_json": {
+  "ritual_dagger": "ritual_dagger (includes trench knife bases)",
+  "trench_knife": "ritual_dagger",
+  "walking_cane": "walking_cane",
+  "grimoire": "tome",
+  "lantern": "lantern",
+  "revolver": "revolver",
+  "shotgun": "shotgun",
+  "tommy_gun": "tommy_gun",
+  "brass_knuckles": "brass_knuckles",
+  "cargo_hook": "cudgel (base_cargo_hook)",
+  "reliquary": "reliquary",
+  "hatch_shield": "hatch_shield",
+  "sledgehammer": "maul"
+ },
+ "rarities": {
+  "common": {
+   "affixes": [
+    0,
+    0
+   ]
+  },
+  "magic": {
+   "affixes": [
+    1,
+    2
+   ]
+  },
+  "rare": {
+   "affixes": [
+    3,
+    6
+   ]
+  },
+  "unique": {
+   "affixes": "fixed"
+  }
+ },
+ "identification": {
+  "kept": true,
+  "unidentified_rarities": [
+   "rare",
+   "unique"
+  ],
+  "methods": [
+   "reag_loupe (right-click, then click item)",
+   "vendor 'Examine All' ($2 + ilvl each)"
+  ],
+  "unidentified_shows": "base name, rarity colour, item level, implicits; affixes hidden ('Unexamined')",
+  "unique_identify_sanity_cost": 3,
+  "can_equip_unidentified": false
+ },
+ "bases": [
+  {
+   "id": "base_service_revolver",
+   "name": ".38 Service Revolver",
+   "item_class": "revolver",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand",
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "revolver",
+    "one_hand",
+    "firearm",
+    "ranged",
+    "projectile_weapon",
+    "dex"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "dex": 11
+   },
+   "base_stats": {
+    "physical_min": 3,
+    "physical_max": 7,
+    "attacks_per_second": 1.5,
+    "crit_chance_pct": 6.0,
+    "range_m": 18,
+    "chambers": 6,
+    "reload_time_s": 1.1
+   },
+   "implicits": [
+    {
+     "stat": "crit_chance_pct",
+     "min": 15,
+     "max": 20,
+     "text": "{0}% increased Critical Strike Chance"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.45
+  },
+  {
+   "id": "base_snub_nose_revolver",
+   "name": "Snub-Nose Revolver",
+   "item_class": "revolver",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand",
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "revolver",
+    "one_hand",
+    "firearm",
+    "ranged",
+    "projectile_weapon",
+    "dex"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 5,
+   "level_req": 5,
+   "attr_req": {
+    "dex": 23
+   },
+   "base_stats": {
+    "physical_min": 5,
+    "physical_max": 10,
+    "attacks_per_second": 1.7,
+    "crit_chance_pct": 6.0,
+    "range_m": 14,
+    "chambers": 6,
+    "reload_time_s": 1.1
+   },
+   "implicits": [
+    {
+     "stat": "movement_speed_pct",
+     "min": 3,
+     "max": 3,
+     "text": "{0}% increased Movement Speed"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 5.25
+  },
+  {
+   "id": "base_long_barrel_revolver",
+   "name": "Long-Barrel .45",
+   "item_class": "revolver",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand",
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "revolver",
+    "one_hand",
+    "firearm",
+    "ranged",
+    "projectile_weapon",
+    "dex"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 10,
+   "level_req": 10,
+   "attr_req": {
+    "dex": 38
+   },
+   "base_stats": {
+    "physical_min": 10,
+    "physical_max": 20,
+    "attacks_per_second": 1.35,
+    "crit_chance_pct": 7.0,
+    "range_m": 22,
+    "chambers": 6,
+    "reload_time_s": 1.1
+   },
+   "implicits": [
+    {
+     "stat": "projectile_speed_pct",
+     "min": 20,
+     "max": 25,
+     "text": "{0}% increased Projectile Speed"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 7.5
+  },
+  {
+   "id": "base_coach_gun",
+   "name": "Double-Barrel Coach Gun",
+   "item_class": "shotgun",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 2,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "shotgun",
+    "two_hand",
+    "firearm",
+    "ranged",
+    "projectile_weapon",
+    "dex",
+    "str"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 4
+   },
+   "drop_level": 2,
+   "level_req": 2,
+   "attr_req": {
+    "dex": 8,
+    "str": 8
+   },
+   "base_stats": {
+    "physical_min": 8,
+    "physical_max": 18,
+    "attacks_per_second": 0.9,
+    "crit_chance_pct": 5.0,
+    "range_m": 9,
+    "chambers": 2,
+    "reload_time_s": 0.9
+   },
+   "implicits": [
+    {
+     "stat": "knockback_chance_pct",
+     "min": 20,
+     "max": 20,
+     "text": "{0}% chance to Knock Back on hit"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 5.2
+  },
+  {
+   "id": "base_trench_shotgun",
+   "name": "Trench Pump Shotgun",
+   "item_class": "shotgun",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 2,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "shotgun",
+    "two_hand",
+    "firearm",
+    "ranged",
+    "projectile_weapon",
+    "dex",
+    "str"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 4
+   },
+   "drop_level": 9,
+   "level_req": 9,
+   "attr_req": {
+    "dex": 21,
+    "str": 21
+   },
+   "base_stats": {
+    "physical_min": 16,
+    "physical_max": 34,
+    "attacks_per_second": 1.0,
+    "crit_chance_pct": 5.0,
+    "range_m": 10,
+    "chambers": 2,
+    "reload_time_s": 0.9
+   },
+   "implicits": [
+    {
+     "stat": "stagger_damage_pct",
+     "min": 20,
+     "max": 25,
+     "text": "{0}% increased Stagger"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 9.4
+  },
+  {
+   "id": "base_drum_tommy_gun",
+   "name": "Drum-Fed Submachine Gun",
+   "item_class": "tommy_gun",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 2,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "tommy_gun",
+    "two_hand",
+    "firearm",
+    "ranged",
+    "projectile_weapon",
+    "dex"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 6,
+   "level_req": 6,
+   "attr_req": {
+    "dex": 26
+   },
+   "base_stats": {
+    "physical_min": 3,
+    "physical_max": 7,
+    "attacks_per_second": 3.2,
+    "crit_chance_pct": 4.0,
+    "range_m": 15,
+    "chambers": 30,
+    "reload_time_s": 1.6
+   },
+   "implicits": [
+    {
+     "stat": "projectile_damage_pct",
+     "min": 10,
+     "max": 14,
+     "text": "{0}% increased Projectile Damage"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 9.5
+  },
+  {
+   "id": "base_trench_broom",
+   "name": "Trench Broom",
+   "item_class": "tommy_gun",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 2,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "tommy_gun",
+    "two_hand",
+    "firearm",
+    "ranged",
+    "projectile_weapon",
+    "dex"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 12,
+   "level_req": 12,
+   "attr_req": {
+    "dex": 44
+   },
+   "base_stats": {
+    "physical_min": 5,
+    "physical_max": 11,
+    "attacks_per_second": 3.4,
+    "crit_chance_pct": 4.0,
+    "range_m": 16,
+    "chambers": 30,
+    "reload_time_s": 1.6
+   },
+   "implicits": [
+    {
+     "stat": "reload_speed_pct",
+     "min": 15,
+     "max": 20,
+     "text": "{0}% increased Reload Speed"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 14.0
+  },
+  {
+   "id": "base_lever_rifle",
+   "name": "Lever-Action Rifle",
+   "item_class": "rifle",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 2,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "rifle",
+    "two_hand",
+    "firearm",
+    "ranged",
+    "projectile_weapon",
+    "dex"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 4
+   },
+   "drop_level": 3,
+   "level_req": 3,
+   "attr_req": {
+    "dex": 17
+   },
+   "base_stats": {
+    "physical_min": 11,
+    "physical_max": 21,
+    "attacks_per_second": 0.95,
+    "crit_chance_pct": 7.0,
+    "range_m": 26,
+    "chambers": 5,
+    "reload_time_s": 1.4
+   },
+   "implicits": [
+    {
+     "stat": "projectile_speed_pct",
+     "min": 20,
+     "max": 20,
+     "text": "{0}% increased Projectile Speed"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 5.8
+  },
+  {
+   "id": "base_bolt_rifle",
+   "name": "Bolt-Action Service Rifle",
+   "item_class": "rifle",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 2,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "rifle",
+    "two_hand",
+    "firearm",
+    "ranged",
+    "projectile_weapon",
+    "dex"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 4
+   },
+   "drop_level": 11,
+   "level_req": 11,
+   "attr_req": {
+    "dex": 41
+   },
+   "base_stats": {
+    "physical_min": 22,
+    "physical_max": 40,
+    "attacks_per_second": 0.85,
+    "crit_chance_pct": 8.0,
+    "range_m": 30,
+    "chambers": 5,
+    "reload_time_s": 1.4
+   },
+   "implicits": [
+    {
+     "stat": "crit_multiplier_pct",
+     "min": 20,
+     "max": 25,
+     "text": "+{0}% to Critical Strike Multiplier"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 10.6
+  },
+  {
+   "id": "base_brass_letter_opener",
+   "name": "Brass Letter Opener",
+   "item_class": "ritual_dagger",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "ritual_dagger",
+    "one_hand",
+    "melee",
+    "caster",
+    "dex",
+    "int"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "dex": 7,
+    "int": 7
+   },
+   "base_stats": {
+    "physical_min": 2,
+    "physical_max": 6,
+    "attacks_per_second": 1.5,
+    "crit_chance_pct": 7.0,
+    "range_m": 1.6
+   },
+   "implicits": [
+    {
+     "stat": "crit_chance_pct",
+     "min": 25,
+     "max": 30,
+     "text": "{0}% increased global Critical Strike Chance"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.45
+  },
+  {
+   "id": "base_trench_knife",
+   "name": "Trench Knife",
+   "item_class": "ritual_dagger",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "ritual_dagger",
+    "one_hand",
+    "melee",
+    "caster",
+    "dex"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 4,
+   "level_req": 4,
+   "attr_req": {
+    "dex": 20
+   },
+   "base_stats": {
+    "physical_min": 4,
+    "physical_max": 10,
+    "attacks_per_second": 1.55,
+    "crit_chance_pct": 6.5,
+    "range_m": 1.6
+   },
+   "implicits": [
+    {
+     "stat": "bleed_chance_pct",
+     "min": 10,
+     "max": 10,
+     "text": "{0}% chance to cause Bleeding on hit"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 4.8
+  },
+  {
+   "id": "base_ritual_athame",
+   "name": "Ritual Athame",
+   "item_class": "ritual_dagger",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "ritual_dagger",
+    "one_hand",
+    "melee",
+    "caster",
+    "dex",
+    "int"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 8,
+   "level_req": 8,
+   "attr_req": {
+    "dex": 19,
+    "int": 19
+   },
+   "base_stats": {
+    "physical_min": 5,
+    "physical_max": 16,
+    "attacks_per_second": 1.45,
+    "crit_chance_pct": 7.5,
+    "range_m": 1.6
+   },
+   "implicits": [
+    {
+     "stat": "dread_chance_pct",
+     "min": 8,
+     "max": 10,
+     "text": "{0}% chance to inflict Dread on hit"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 6.6
+  },
+  {
+   "id": "base_ash_walking_cane",
+   "name": "Ash Walking Cane",
+   "item_class": "walking_cane",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "walking_cane",
+    "one_hand",
+    "melee",
+    "caster",
+    "int",
+    "str"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "int": 7,
+    "str": 7
+   },
+   "base_stats": {
+    "physical_min": 3,
+    "physical_max": 7,
+    "attacks_per_second": 1.25,
+    "crit_chance_pct": 6.0,
+    "range_m": 2.0
+   },
+   "implicits": [
+    {
+     "stat": "spell_damage_pct",
+     "min": 8,
+     "max": 12,
+     "text": "{0}% increased Spell Damage"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.45
+  },
+  {
+   "id": "base_sword_cane",
+   "name": "Sword-Cane",
+   "item_class": "walking_cane",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "walking_cane",
+    "one_hand",
+    "melee",
+    "caster",
+    "int",
+    "dex"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 8,
+   "level_req": 8,
+   "attr_req": {
+    "int": 19,
+    "dex": 19
+   },
+   "base_stats": {
+    "physical_min": 7,
+    "physical_max": 14,
+    "attacks_per_second": 1.35,
+    "crit_chance_pct": 7.0,
+    "range_m": 2.0
+   },
+   "implicits": [
+    {
+     "stat": "cast_speed_pct",
+     "min": 6,
+     "max": 8,
+     "text": "{0}% increased Cast Speed"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 6.6
+  },
+  {
+   "id": "base_brass_censer",
+   "name": "Brass Censer",
+   "item_class": "sceptre",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "sceptre",
+    "one_hand",
+    "melee",
+    "caster",
+    "str",
+    "int"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 3,
+   "level_req": 3,
+   "attr_req": {
+    "str": 10,
+    "int": 10
+   },
+   "base_stats": {
+    "physical_min": 5,
+    "physical_max": 9,
+    "attacks_per_second": 1.2,
+    "crit_chance_pct": 6.0,
+    "range_m": 1.9
+   },
+   "implicits": [
+    {
+     "stat": "elemental_damage_pct",
+     "min": 10,
+     "max": 12,
+     "text": "{0}% increased Elemental Damage"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 4.35
+  },
+  {
+   "id": "base_coral_crozier",
+   "name": "Coral Crozier",
+   "item_class": "sceptre",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "sceptre",
+    "one_hand",
+    "melee",
+    "caster",
+    "str",
+    "int"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 10,
+   "level_req": 10,
+   "attr_req": {
+    "str": 23,
+    "int": 23
+   },
+   "base_stats": {
+    "physical_min": 10,
+    "physical_max": 18,
+    "attacks_per_second": 1.25,
+    "crit_chance_pct": 6.0,
+    "range_m": 2.0
+   },
+   "implicits": [
+    {
+     "stat": "eldritch_damage_pct",
+     "min": 12,
+     "max": 16,
+     "text": "{0}% increased Eldritch Damage"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 7.5
+  },
+  {
+   "id": "base_brass_knuckles",
+   "name": "Brass Knuckles",
+   "item_class": "brass_knuckles",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand",
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "brass_knuckles",
+    "one_hand",
+    "melee",
+    "str"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 1
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "str": 11
+   },
+   "base_stats": {
+    "physical_min": 3,
+    "physical_max": 6,
+    "attacks_per_second": 1.8,
+    "crit_chance_pct": 5.0,
+    "range_m": 1.4
+   },
+   "implicits": [
+    {
+     "stat": "stagger_damage_pct",
+     "min": 15,
+     "max": 15,
+     "text": "{0}% increased Stagger"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 2.88
+  },
+  {
+   "id": "base_spiked_knuckle_duster",
+   "name": "Spiked Knuckle-Duster",
+   "item_class": "brass_knuckles",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand",
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "brass_knuckles",
+    "one_hand",
+    "melee",
+    "str",
+    "dex"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 1
+   },
+   "drop_level": 8,
+   "level_req": 8,
+   "attr_req": {
+    "str": 19,
+    "dex": 19
+   },
+   "base_stats": {
+    "physical_min": 6,
+    "physical_max": 13,
+    "attacks_per_second": 1.8,
+    "crit_chance_pct": 5.5,
+    "range_m": 1.4
+   },
+   "implicits": [
+    {
+     "stat": "bleed_chance_pct",
+     "min": 15,
+     "max": 15,
+     "text": "{0}% chance to cause Bleeding on hit"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 5.5
+  },
+  {
+   "id": "base_police_nightstick",
+   "name": "Police Nightstick",
+   "item_class": "cudgel",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "cudgel",
+    "one_hand",
+    "melee",
+    "str"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "str": 11
+   },
+   "base_stats": {
+    "physical_min": 4,
+    "physical_max": 9,
+    "attacks_per_second": 1.35,
+    "crit_chance_pct": 5.0,
+    "range_m": 1.8
+   },
+   "implicits": [
+    {
+     "stat": "stagger_damage_pct",
+     "min": 20,
+     "max": 20,
+     "text": "{0}% increased Stagger"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 2.88
+  },
+  {
+   "id": "base_cargo_hook",
+   "name": "Cargo Hook",
+   "item_class": "cudgel",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "cudgel",
+    "one_hand",
+    "melee",
+    "str",
+    "dex"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 4,
+   "level_req": 4,
+   "attr_req": {
+    "str": 12,
+    "dex": 12
+   },
+   "base_stats": {
+    "physical_min": 6,
+    "physical_max": 12,
+    "attacks_per_second": 1.4,
+    "crit_chance_pct": 5.5,
+    "range_m": 2.0
+   },
+   "implicits": [
+    {
+     "stat": "life_on_hit",
+     "min": 2,
+     "max": 3,
+     "text": "Gain {0} Life per enemy hit"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 4.0
+  },
+  {
+   "id": "base_railway_sledge",
+   "name": "Railway Sledge",
+   "item_class": "maul",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 2,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "maul",
+    "two_hand",
+    "melee",
+    "str"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 4
+   },
+   "drop_level": 3,
+   "level_req": 3,
+   "attr_req": {
+    "str": 17
+   },
+   "base_stats": {
+    "physical_min": 13,
+    "physical_max": 27,
+    "attacks_per_second": 0.95,
+    "crit_chance_pct": 5.0,
+    "range_m": 2.3
+   },
+   "implicits": [
+    {
+     "stat": "stagger_damage_pct",
+     "min": 30,
+     "max": 30,
+     "text": "{0}% increased Stagger"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 5.8
+  },
+  {
+   "id": "base_anchor_fluke_maul",
+   "name": "Anchor-Fluke Maul",
+   "item_class": "maul",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand"
+   ],
+   "hands": 2,
+   "tags": [
+    "weapon",
+    "attack_weapon",
+    "maul",
+    "two_hand",
+    "melee",
+    "str"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 4
+   },
+   "drop_level": 11,
+   "level_req": 11,
+   "attr_req": {
+    "str": 41
+   },
+   "base_stats": {
+    "physical_min": 28,
+    "physical_max": 56,
+    "attacks_per_second": 0.9,
+    "crit_chance_pct": 5.0,
+    "range_m": 2.4
+   },
+   "implicits": [
+    {
+     "stat": "area_of_effect_pct",
+     "min": 15,
+     "max": 20,
+     "text": "{0}% increased Area of Effect"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 10.6
+  },
+  {
+   "id": "base_cracked_grimoire",
+   "name": "Cracked Grimoire",
+   "item_class": "tome",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand",
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "tome",
+    "caster",
+    "one_hand",
+    "int"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "int": 11
+   },
+   "base_stats": {
+    "spell_weapon": true
+   },
+   "implicits": [
+    {
+     "stat": "spell_damage_pct",
+     "min": 10,
+     "max": 14,
+     "text": "{0}% increased Spell Damage"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.45,
+   "notes": "No attack. In main hand the player's default attack is an unarmed strike; Scholar Rites are spells."
+  },
+  {
+   "id": "base_annotated_almanac",
+   "name": "Annotated Farmer's Almanac",
+   "item_class": "tome",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand",
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "tome",
+    "caster",
+    "one_hand",
+    "int"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 5,
+   "level_req": 5,
+   "attr_req": {
+    "int": 23
+   },
+   "base_stats": {
+    "spell_weapon": true
+   },
+   "implicits": [
+    {
+     "stat": "max_will",
+     "min": 15,
+     "max": 20,
+     "text": "+{0} to maximum Will"
+    },
+    {
+     "stat": "spell_damage_pct",
+     "min": 8,
+     "max": 10,
+     "text": "{0}% increased Spell Damage"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 5.25,
+   "notes": "No attack. In main hand the player's default attack is an unarmed strike; Scholar Rites are spells."
+  },
+  {
+   "id": "base_unbound_codex",
+   "name": "Unbound Codex",
+   "item_class": "tome",
+   "category": "weapon",
+   "equip_slots": [
+    "main_hand",
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "weapon",
+    "tome",
+    "caster",
+    "one_hand",
+    "int"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 10,
+   "level_req": 10,
+   "attr_req": {
+    "int": 38
+   },
+   "base_stats": {
+    "spell_weapon": true
+   },
+   "implicits": [
+    {
+     "stat": "eldritch_damage_pct",
+     "min": 18,
+     "max": 24,
+     "text": "{0}% increased Eldritch Damage"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 7.5,
+   "notes": "No attack. In main hand the player's default attack is an unarmed strike; Scholar Rites are spells."
+  },
+  {
+   "id": "base_hurricane_lantern",
+   "name": "Hurricane Lantern",
+   "item_class": "lantern",
+   "category": "off_hand",
+   "equip_slots": [
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "off_hand",
+    "lantern",
+    "int",
+    "def_ward",
+    "caster"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "int": 11
+   },
+   "base_stats": {
+    "ward": 6
+   },
+   "implicits": [
+    {
+     "stat": "light_radius_pct",
+     "min": 15,
+     "max": 15,
+     "text": "{0}% increased Light Radius"
+    }
+   ],
+   "drop_weight": 800,
+   "vendor_base_value": 2.88
+  },
+  {
+   "id": "base_bullseye_lantern",
+   "name": "Bullseye Lantern",
+   "item_class": "lantern",
+   "category": "off_hand",
+   "equip_slots": [
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "off_hand",
+    "lantern",
+    "int",
+    "def_ward",
+    "caster"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 8,
+   "level_req": 8,
+   "attr_req": {
+    "int": 32
+   },
+   "base_stats": {
+    "ward": 23
+   },
+   "implicits": [
+    {
+     "stat": "light_radius_pct",
+     "min": 10,
+     "max": 10,
+     "text": "{0}% increased Light Radius"
+    },
+    {
+     "stat": "spell_damage_pct",
+     "min": 10,
+     "max": 14,
+     "text": "{0}% increased Spell Damage"
+    }
+   ],
+   "drop_weight": 800,
+   "vendor_base_value": 5.5
+  },
+  {
+   "id": "base_hatch_cover",
+   "name": "Hatch-Cover Shield",
+   "item_class": "hatch_shield",
+   "category": "off_hand",
+   "equip_slots": [
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "off_hand",
+    "hatch_shield",
+    "str",
+    "def_ar",
+    "shield"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "str": 11
+   },
+   "base_stats": {
+    "armour": 22
+   },
+   "implicits": [
+    {
+     "stat": "block_chance_pct",
+     "min": 20,
+     "max": 20,
+     "text": "{0}% Chance to Block"
+    }
+   ],
+   "drop_weight": 800,
+   "vendor_base_value": 2.88
+  },
+  {
+   "id": "base_iron_banded_door",
+   "name": "Iron-Banded Door-Ward",
+   "item_class": "hatch_shield",
+   "category": "off_hand",
+   "equip_slots": [
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "off_hand",
+    "hatch_shield",
+    "str",
+    "int",
+    "def_ar",
+    "def_ward",
+    "shield"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 8,
+   "level_req": 8,
+   "attr_req": {
+    "str": 19,
+    "int": 19
+   },
+   "base_stats": {
+    "armour": 45,
+    "ward": 22
+   },
+   "implicits": [
+    {
+     "stat": "block_chance_pct",
+     "min": 22,
+     "max": 22,
+     "text": "{0}% Chance to Block"
+    },
+    {
+     "stat": "eldritch_res_pct",
+     "min": 8,
+     "max": 10,
+     "text": "+{0}% to Eldritch Resistance"
+    }
+   ],
+   "drop_weight": 800,
+   "vendor_base_value": 5.5
+  },
+  {
+   "id": "base_tin_reliquary",
+   "name": "Tin Reliquary",
+   "item_class": "reliquary",
+   "category": "off_hand",
+   "equip_slots": [
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "off_hand",
+    "reliquary",
+    "str",
+    "int",
+    "def_ar",
+    "def_ward",
+    "caster"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 2
+   },
+   "drop_level": 2,
+   "level_req": 2,
+   "attr_req": {
+    "str": 8,
+    "int": 8
+   },
+   "base_stats": {
+    "armour": 7,
+    "ward": 4
+   },
+   "implicits": [
+    {
+     "stat": "stagger_damage_pct",
+     "min": 10,
+     "max": 10,
+     "text": "{0}% increased Stagger"
+    },
+    {
+     "stat": "spell_damage_pct",
+     "min": 6,
+     "max": 8,
+     "text": "{0}% increased Spell Damage"
+    }
+   ],
+   "drop_weight": 800,
+   "vendor_base_value": 3.25
+  },
+  {
+   "id": "base_saints_reliquary",
+   "name": "Saint's-Finger Reliquary",
+   "item_class": "reliquary",
+   "category": "off_hand",
+   "equip_slots": [
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "off_hand",
+    "reliquary",
+    "str",
+    "int",
+    "def_ar",
+    "def_ward",
+    "caster"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 2
+   },
+   "drop_level": 10,
+   "level_req": 10,
+   "attr_req": {
+    "str": 23,
+    "int": 23
+   },
+   "base_stats": {
+    "armour": 23,
+    "ward": 12
+   },
+   "implicits": [
+    {
+     "stat": "sanity_resistance_pct",
+     "min": 8,
+     "max": 10,
+     "text": "{0}% reduced Sanity loss"
+    }
+   ],
+   "drop_weight": 800,
+   "vendor_base_value": 6.25
+  },
+  {
+   "id": "base_shell_bandolier",
+   "name": "Shell Bandolier",
+   "item_class": "bandolier",
+   "category": "off_hand",
+   "equip_slots": [
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "off_hand",
+    "bandolier",
+    "dex"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "dex": 11
+   },
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "attack_added_physical_min",
+     "min": 1,
+     "max": 1,
+     "text": ""
+    },
+    {
+     "stat": "attack_added_physical_max",
+     "min": 3,
+     "max": 3,
+     "text": "Adds {lo} to {hi} Physical Damage to Firearm Attacks"
+    }
+   ],
+   "drop_weight": 800,
+   "vendor_base_value": 2.88,
+   "notes": "Quiver equivalent. Only useful with firearms; may be equipped with any 1H or 2H firearm."
+  },
+  {
+   "id": "base_inscribed_bandolier",
+   "name": "Inscribed-Round Bandolier",
+   "item_class": "bandolier",
+   "category": "off_hand",
+   "equip_slots": [
+    "off_hand"
+   ],
+   "hands": 1,
+   "tags": [
+    "off_hand",
+    "bandolier",
+    "dex"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 3
+   },
+   "drop_level": 8,
+   "level_req": 8,
+   "attr_req": {
+    "dex": 32
+   },
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "inscribed_rounds_flat",
+     "min": 1,
+     "max": 1,
+     "text": "+{0} Inscribed Round per reload"
+    }
+   ],
+   "drop_weight": 800,
+   "vendor_base_value": 5.5,
+   "notes": "Quiver equivalent. Only useful with firearms; may be equipped with any 1H or 2H firearm."
+  },
+  {
+   "id": "base_battered_fedora",
+   "name": "Battered Fedora",
+   "item_class": "head_armour",
+   "category": "armour",
+   "equip_slots": [
+    "head"
+   ],
+   "tags": [
+    "armour_piece",
+    "head",
+    "dex",
+    "def_ev"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "dex": 11
+   },
+   "base_stats": {
+    "evasion": 16
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 2.3
+  },
+  {
+   "id": "base_brodie_helmet",
+   "name": "Brodie Helmet",
+   "item_class": "head_armour",
+   "category": "armour",
+   "equip_slots": [
+    "head"
+   ],
+   "tags": [
+    "armour_piece",
+    "head",
+    "str",
+    "def_ar"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "str": 11
+   },
+   "base_stats": {
+    "armour": 16
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 2.3
+  },
+  {
+   "id": "base_mourning_veil",
+   "name": "Mourning Veil",
+   "item_class": "head_armour",
+   "category": "armour",
+   "equip_slots": [
+    "head"
+   ],
+   "tags": [
+    "armour_piece",
+    "head",
+    "int",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "int": 11
+   },
+   "base_stats": {
+    "ward": 8
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 2.3
+  },
+  {
+   "id": "base_bowler_hat",
+   "name": "Steel-Lined Bowler",
+   "item_class": "head_armour",
+   "category": "armour",
+   "equip_slots": [
+    "head"
+   ],
+   "tags": [
+    "armour_piece",
+    "head",
+    "str",
+    "dex",
+    "def_ar",
+    "def_ev"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 5,
+   "level_req": 5,
+   "attr_req": {
+    "str": 14,
+    "dex": 14
+   },
+   "base_stats": {
+    "armour": 22,
+    "evasion": 22
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.5
+  },
+  {
+   "id": "base_salt_crusted_mitre",
+   "name": "Salt-Crusted Mitre",
+   "item_class": "head_armour",
+   "category": "armour",
+   "equip_slots": [
+    "head"
+   ],
+   "tags": [
+    "armour_piece",
+    "head",
+    "str",
+    "int",
+    "def_ar",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 8,
+   "level_req": 8,
+   "attr_req": {
+    "str": 19,
+    "int": 19
+   },
+   "base_stats": {
+    "armour": 32,
+    "ward": 16
+   },
+   "implicits": [
+    {
+     "stat": "sanity_resistance_pct",
+     "min": 5,
+     "max": 5,
+     "text": "{0}% reduced Sanity loss"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 4.4
+  },
+  {
+   "id": "base_leather_flying_cap",
+   "name": "Leather Flying Cap & Goggles",
+   "item_class": "head_armour",
+   "category": "armour",
+   "equip_slots": [
+    "head"
+   ],
+   "tags": [
+    "armour_piece",
+    "head",
+    "dex",
+    "int",
+    "def_ev",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 8,
+   "level_req": 8,
+   "attr_req": {
+    "dex": 19,
+    "int": 19
+   },
+   "base_stats": {
+    "evasion": 32,
+    "ward": 16
+   },
+   "implicits": [
+    {
+     "stat": "light_radius_pct",
+     "min": 10,
+     "max": 10,
+     "text": "{0}% increased Light Radius"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 4.4
+  },
+  {
+   "id": "base_brass_diving_helmet",
+   "name": "Brass Diving Helmet",
+   "item_class": "head_armour",
+   "category": "armour",
+   "equip_slots": [
+    "head"
+   ],
+   "tags": [
+    "armour_piece",
+    "head",
+    "str",
+    "def_ar"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 11,
+   "level_req": 11,
+   "attr_req": {
+    "str": 41
+   },
+   "base_stats": {
+    "armour": 76
+   },
+   "implicits": [
+    {
+     "stat": "cold_res_pct",
+     "min": 12,
+     "max": 15,
+     "text": "+{0}% to Cold Resistance"
+    },
+    {
+     "stat": "self_dread_duration_reduced_pct",
+     "min": 20,
+     "max": 20,
+     "text": "{0}% reduced Dread duration on you"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 5.3
+  },
+  {
+   "id": "base_dockers_pea_coat",
+   "name": "Docker's Pea Coat",
+   "item_class": "body_armour",
+   "category": "armour",
+   "equip_slots": [
+    "body"
+   ],
+   "tags": [
+    "armour_piece",
+    "body",
+    "str",
+    "def_ar"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "str": 11
+   },
+   "base_stats": {
+    "armour": 32
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.45
+  },
+  {
+   "id": "base_army_trench_coat",
+   "name": "Army Trench Coat",
+   "item_class": "body_armour",
+   "category": "armour",
+   "equip_slots": [
+    "body"
+   ],
+   "tags": [
+    "armour_piece",
+    "body",
+    "dex",
+    "def_ev"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "dex": 11
+   },
+   "base_stats": {
+    "evasion": 32
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.45
+  },
+  {
+   "id": "base_tweed_jacket",
+   "name": "Tweed Jacket",
+   "item_class": "body_armour",
+   "category": "armour",
+   "equip_slots": [
+    "body"
+   ],
+   "tags": [
+    "armour_piece",
+    "body",
+    "int",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "int": 11
+   },
+   "base_stats": {
+    "ward": 16
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.45
+  },
+  {
+   "id": "base_oilskin_slicker",
+   "name": "Oilskin Slicker",
+   "item_class": "body_armour",
+   "category": "armour",
+   "equip_slots": [
+    "body"
+   ],
+   "tags": [
+    "armour_piece",
+    "body",
+    "str",
+    "dex",
+    "def_ar",
+    "def_ev"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 4,
+   "level_req": 4,
+   "attr_req": {
+    "str": 12,
+    "dex": 12
+   },
+   "base_stats": {
+    "armour": 37,
+    "evasion": 37
+   },
+   "implicits": [
+    {
+     "stat": "cold_res_pct",
+     "min": 8,
+     "max": 10,
+     "text": "+{0}% to Cold Resistance"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 4.8
+  },
+  {
+   "id": "base_clerical_vestments",
+   "name": "Clerical Vestments",
+   "item_class": "body_armour",
+   "category": "armour",
+   "equip_slots": [
+    "body"
+   ],
+   "tags": [
+    "armour_piece",
+    "body",
+    "str",
+    "int",
+    "def_ar",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 7,
+   "level_req": 7,
+   "attr_req": {
+    "str": 17,
+    "int": 17
+   },
+   "base_stats": {
+    "armour": 57,
+    "ward": 29
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 6.15
+  },
+  {
+   "id": "base_three_piece_suit",
+   "name": "Three-Piece Suit",
+   "item_class": "body_armour",
+   "category": "armour",
+   "equip_slots": [
+    "body"
+   ],
+   "tags": [
+    "armour_piece",
+    "body",
+    "dex",
+    "int",
+    "def_ev",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 7,
+   "level_req": 7,
+   "attr_req": {
+    "dex": 17,
+    "int": 17
+   },
+   "base_stats": {
+    "evasion": 57,
+    "ward": 29
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 6.15
+  },
+  {
+   "id": "base_army_greatcoat",
+   "name": "Army Greatcoat",
+   "item_class": "body_armour",
+   "category": "armour",
+   "equip_slots": [
+    "body"
+   ],
+   "tags": [
+    "armour_piece",
+    "body",
+    "str",
+    "def_ar"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 10,
+   "level_req": 10,
+   "attr_req": {
+    "str": 38
+   },
+   "base_stats": {
+    "armour": 140
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 7.5
+  },
+  {
+   "id": "base_long_duster",
+   "name": "Long Duster",
+   "item_class": "body_armour",
+   "category": "armour",
+   "equip_slots": [
+    "body"
+   ],
+   "tags": [
+    "armour_piece",
+    "body",
+    "dex",
+    "def_ev"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 10,
+   "level_req": 10,
+   "attr_req": {
+    "dex": 38
+   },
+   "base_stats": {
+    "evasion": 140
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 7.5
+  },
+  {
+   "id": "base_seance_robe",
+   "name": "Seance Robe",
+   "item_class": "body_armour",
+   "category": "armour",
+   "equip_slots": [
+    "body"
+   ],
+   "tags": [
+    "armour_piece",
+    "body",
+    "int",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 3
+   },
+   "drop_level": 10,
+   "level_req": 10,
+   "attr_req": {
+    "int": 38
+   },
+   "base_stats": {
+    "ward": 70
+   },
+   "implicits": [
+    {
+     "stat": "eldritch_res_pct",
+     "min": 6,
+     "max": 8,
+     "text": "+{0}% to Eldritch Resistance"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 7.5
+  },
+  {
+   "id": "base_taped_wraps",
+   "name": "Taped Boxing Wraps",
+   "item_class": "hands_armour",
+   "category": "armour",
+   "equip_slots": [
+    "hands"
+   ],
+   "tags": [
+    "armour_piece",
+    "hands",
+    "str",
+    "def_ar"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "str": 11
+   },
+   "base_stats": {
+    "armour": 11
+   },
+   "implicits": [
+    {
+     "stat": "attack_added_physical_min",
+     "min": 1,
+     "max": 1,
+     "text": ""
+    },
+    {
+     "stat": "attack_added_physical_max",
+     "min": 2,
+     "max": 2,
+     "text": "Adds {lo} to {hi} Physical Damage to Attacks"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 1.72
+  },
+  {
+   "id": "base_driving_gloves",
+   "name": "Driving Gloves",
+   "item_class": "hands_armour",
+   "category": "armour",
+   "equip_slots": [
+    "hands"
+   ],
+   "tags": [
+    "armour_piece",
+    "hands",
+    "dex",
+    "def_ev"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "dex": 11
+   },
+   "base_stats": {
+    "evasion": 11
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 1.72
+  },
+  {
+   "id": "base_kid_gloves",
+   "name": "Kid-Leather Gloves",
+   "item_class": "hands_armour",
+   "category": "armour",
+   "equip_slots": [
+    "hands"
+   ],
+   "tags": [
+    "armour_piece",
+    "hands",
+    "int",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "int": 11
+   },
+   "base_stats": {
+    "ward": 6
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 1.72
+  },
+  {
+   "id": "base_longshoreman_gloves",
+   "name": "Longshoreman's Gloves",
+   "item_class": "hands_armour",
+   "category": "armour",
+   "equip_slots": [
+    "hands"
+   ],
+   "tags": [
+    "armour_piece",
+    "hands",
+    "str",
+    "dex",
+    "def_ar",
+    "def_ev"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 6,
+   "level_req": 6,
+   "attr_req": {
+    "str": 16,
+    "dex": 16
+   },
+   "base_stats": {
+    "armour": 18,
+    "evasion": 18
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 2.85
+  },
+  {
+   "id": "base_embalmers_gloves",
+   "name": "Embalmer's Rubber Gloves",
+   "item_class": "hands_armour",
+   "category": "armour",
+   "equip_slots": [
+    "hands"
+   ],
+   "tags": [
+    "armour_piece",
+    "hands",
+    "str",
+    "int",
+    "def_ar",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 9,
+   "level_req": 9,
+   "attr_req": {
+    "str": 21,
+    "int": 21
+   },
+   "base_stats": {
+    "armour": 25,
+    "ward": 12
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.52
+  },
+  {
+   "id": "base_fingerless_gloves",
+   "name": "Fingerless Shooting Gloves",
+   "item_class": "hands_armour",
+   "category": "armour",
+   "equip_slots": [
+    "hands"
+   ],
+   "tags": [
+    "armour_piece",
+    "hands",
+    "dex",
+    "int",
+    "def_ev",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 9,
+   "level_req": 9,
+   "attr_req": {
+    "dex": 21,
+    "int": 21
+   },
+   "base_stats": {
+    "evasion": 25,
+    "ward": 12
+   },
+   "implicits": [
+    {
+     "stat": "attack_speed_pct",
+     "min": 4,
+     "max": 5,
+     "text": "{0}% increased Attack Speed"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.52
+  },
+  {
+   "id": "base_hobnail_boots",
+   "name": "Hobnail Boots",
+   "item_class": "feet_armour",
+   "category": "armour",
+   "equip_slots": [
+    "feet"
+   ],
+   "tags": [
+    "armour_piece",
+    "feet",
+    "str",
+    "def_ar"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "str": 11
+   },
+   "base_stats": {
+    "armour": 13
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 1.72
+  },
+  {
+   "id": "base_army_boots",
+   "name": "Army Boots",
+   "item_class": "feet_armour",
+   "category": "armour",
+   "equip_slots": [
+    "feet"
+   ],
+   "tags": [
+    "armour_piece",
+    "feet",
+    "dex",
+    "def_ev"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "dex": 11
+   },
+   "base_stats": {
+    "evasion": 13
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 1.72
+  },
+  {
+   "id": "base_worn_oxfords",
+   "name": "Worn Oxfords",
+   "item_class": "feet_armour",
+   "category": "armour",
+   "equip_slots": [
+    "feet"
+   ],
+   "tags": [
+    "armour_piece",
+    "feet",
+    "int",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {
+    "int": 11
+   },
+   "base_stats": {
+    "ward": 6
+   },
+   "implicits": [],
+   "drop_weight": 1000,
+   "vendor_base_value": 1.72
+  },
+  {
+   "id": "base_rubber_galoshes",
+   "name": "Rubber Galoshes",
+   "item_class": "feet_armour",
+   "category": "armour",
+   "equip_slots": [
+    "feet"
+   ],
+   "tags": [
+    "armour_piece",
+    "feet",
+    "str",
+    "dex",
+    "def_ar",
+    "def_ev"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 5,
+   "level_req": 5,
+   "attr_req": {
+    "str": 14,
+    "dex": 14
+   },
+   "base_stats": {
+    "armour": 18,
+    "evasion": 18
+   },
+   "implicits": [
+    {
+     "stat": "water_slow_reduced_pct",
+     "min": 50,
+     "max": 50,
+     "text": "{0}% reduced movement penalty from water"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 2.62
+  },
+  {
+   "id": "base_fishermans_waders",
+   "name": "Fisherman's Waders",
+   "item_class": "feet_armour",
+   "category": "armour",
+   "equip_slots": [
+    "feet"
+   ],
+   "tags": [
+    "armour_piece",
+    "feet",
+    "str",
+    "int",
+    "def_ar",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 9,
+   "level_req": 9,
+   "attr_req": {
+    "str": 21,
+    "int": 21
+   },
+   "base_stats": {
+    "armour": 28,
+    "ward": 14
+   },
+   "implicits": [
+    {
+     "stat": "water_slow_reduced_pct",
+     "min": 100,
+     "max": 100,
+     "text": "Immune to movement penalty from water"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.52
+  },
+  {
+   "id": "base_crepe_soled_shoes",
+   "name": "Crepe-Soled Shoes",
+   "item_class": "feet_armour",
+   "category": "armour",
+   "equip_slots": [
+    "feet"
+   ],
+   "tags": [
+    "armour_piece",
+    "feet",
+    "dex",
+    "int",
+    "def_ev",
+    "def_ward"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 2
+   },
+   "drop_level": 9,
+   "level_req": 9,
+   "attr_req": {
+    "dex": 21,
+    "int": 21
+   },
+   "base_stats": {
+    "evasion": 28,
+    "ward": 14
+   },
+   "implicits": [
+    {
+     "stat": "movement_speed_pct",
+     "min": 5,
+     "max": 5,
+     "text": "{0}% increased Movement Speed"
+    }
+   ],
+   "drop_weight": 1000,
+   "vendor_base_value": 3.52
+  },
+  {
+   "id": "base_satchel_strap",
+   "name": "Satchel Strap",
+   "item_class": "belt",
+   "category": "accessory",
+   "equip_slots": [
+    "belt"
+   ],
+   "tags": [
+    "belt"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 1
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "max_will",
+     "min": 10,
+     "max": 15,
+     "text": "+{0} to maximum Will"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 2.3
+  },
+  {
+   "id": "base_cartridge_belt",
+   "name": "Cartridge Belt",
+   "item_class": "belt",
+   "category": "accessory",
+   "equip_slots": [
+    "belt"
+   ],
+   "tags": [
+    "belt"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 1
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "reload_speed_pct",
+     "min": 8,
+     "max": 12,
+     "text": "{0}% increased Reload Speed"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 2.3
+  },
+  {
+   "id": "base_leather_belt",
+   "name": "Heavy Leather Belt",
+   "item_class": "belt",
+   "category": "accessory",
+   "equip_slots": [
+    "belt"
+   ],
+   "tags": [
+    "belt"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 1
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "max_life",
+     "min": 12,
+     "max": 18,
+     "text": "+{0} to maximum Life"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 2.3
+  },
+  {
+   "id": "base_tool_belt",
+   "name": "Chandler's Tool Belt",
+   "item_class": "belt",
+   "category": "accessory",
+   "equip_slots": [
+    "belt"
+   ],
+   "tags": [
+    "belt"
+   ],
+   "grid": {
+    "w": 2,
+    "h": 1
+   },
+   "drop_level": 8,
+   "level_req": 8,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "tonic_charges_gained_pct",
+     "min": 15,
+     "max": 20,
+     "text": "{0}% increased Tonic Charges gained"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 4.4
+  },
+  {
+   "id": "base_silver_locket",
+   "name": "Silver Locket",
+   "item_class": "amulet",
+   "category": "accessory",
+   "equip_slots": [
+    "amulet"
+   ],
+   "tags": [
+    "amulet",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "max_life",
+     "min": 10,
+     "max": 15,
+     "text": "+{0} to maximum Life"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 3.45
+  },
+  {
+   "id": "base_scrimshaw_pendant",
+   "name": "Scrimshaw Pendant",
+   "item_class": "amulet",
+   "category": "accessory",
+   "equip_slots": [
+    "amulet"
+   ],
+   "tags": [
+    "amulet",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 3,
+   "level_req": 3,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "str",
+     "min": 10,
+     "max": 14,
+     "text": "+{0} to Strength"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 4.35
+  },
+  {
+   "id": "base_compass_fob",
+   "name": "Compass Fob",
+   "item_class": "amulet",
+   "category": "accessory",
+   "equip_slots": [
+    "amulet"
+   ],
+   "tags": [
+    "amulet",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 3,
+   "level_req": 3,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "dex",
+     "min": 10,
+     "max": 14,
+     "text": "+{0} to Dexterity"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 4.35
+  },
+  {
+   "id": "base_jet_cameo",
+   "name": "Jet Cameo",
+   "item_class": "amulet",
+   "category": "accessory",
+   "equip_slots": [
+    "amulet"
+   ],
+   "tags": [
+    "amulet",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 3,
+   "level_req": 3,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "int",
+     "min": 10,
+     "max": 14,
+     "text": "+{0} to Intellect"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 4.35
+  },
+  {
+   "id": "base_star_glass_pendant",
+   "name": "Star-Glass Pendant",
+   "item_class": "amulet",
+   "category": "accessory",
+   "equip_slots": [
+    "amulet"
+   ],
+   "tags": [
+    "amulet",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 12,
+   "level_req": 12,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "eldritch_damage_pct",
+     "min": 12,
+     "max": 16,
+     "text": "{0}% increased Eldritch Damage"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 8.4
+  },
+  {
+   "id": "base_iron_ring",
+   "name": "Iron Ring",
+   "item_class": "ring",
+   "category": "accessory",
+   "equip_slots": [
+    "ring_l",
+    "ring_r"
+   ],
+   "tags": [
+    "ring",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "attack_added_physical_min",
+     "min": 1,
+     "max": 1,
+     "text": ""
+    },
+    {
+     "stat": "attack_added_physical_max",
+     "min": 3,
+     "max": 3,
+     "text": "Adds {lo} to {hi} Physical Damage to Attacks"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 2.88
+  },
+  {
+   "id": "base_coral_ring",
+   "name": "Coral Ring",
+   "item_class": "ring",
+   "category": "accessory",
+   "equip_slots": [
+    "ring_l",
+    "ring_r"
+   ],
+   "tags": [
+    "ring",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "max_life",
+     "min": 8,
+     "max": 12,
+     "text": "+{0} to maximum Life"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 2.88
+  },
+  {
+   "id": "base_garnet_ring",
+   "name": "Garnet Ring",
+   "item_class": "ring",
+   "category": "accessory",
+   "equip_slots": [
+    "ring_l",
+    "ring_r"
+   ],
+   "tags": [
+    "ring",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 3,
+   "level_req": 3,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "fire_res_pct",
+     "min": 12,
+     "max": 16,
+     "text": "+{0}% to Fire Resistance"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 3.62
+  },
+  {
+   "id": "base_moonstone_ring",
+   "name": "Moonstone Ring",
+   "item_class": "ring",
+   "category": "accessory",
+   "equip_slots": [
+    "ring_l",
+    "ring_r"
+   ],
+   "tags": [
+    "ring",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 3,
+   "level_req": 3,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "cold_res_pct",
+     "min": 12,
+     "max": 16,
+     "text": "+{0}% to Cold Resistance"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 3.62
+  },
+  {
+   "id": "base_opal_ring",
+   "name": "Opal Ring",
+   "item_class": "ring",
+   "category": "accessory",
+   "equip_slots": [
+    "ring_l",
+    "ring_r"
+   ],
+   "tags": [
+    "ring",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 3,
+   "level_req": 3,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "lightning_res_pct",
+     "min": 12,
+     "max": 16,
+     "text": "+{0}% to Lightning Resistance"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 3.62
+  },
+  {
+   "id": "base_jet_mourning_ring",
+   "name": "Jet Mourning Ring",
+   "item_class": "ring",
+   "category": "accessory",
+   "equip_slots": [
+    "ring_l",
+    "ring_r"
+   ],
+   "tags": [
+    "ring",
+    "jewellery"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 7,
+   "level_req": 7,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "eldritch_res_pct",
+     "min": 8,
+     "max": 12,
+     "text": "+{0}% to Eldritch Resistance"
+    }
+   ],
+   "drop_weight": 700,
+   "vendor_base_value": 5.12
+  },
+  {
+   "id": "base_st_brendan_medal",
+   "name": "St. Brendan Medal",
+   "item_class": "charm",
+   "category": "accessory",
+   "equip_slots": [
+    "charm"
+   ],
+   "tags": [
+    "charm"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "sanity_resistance_pct",
+     "min": 5,
+     "max": 5,
+     "text": "{0}% reduced Sanity loss"
+    }
+   ],
+   "drop_weight": 500,
+   "vendor_base_value": 2.88
+  },
+  {
+   "id": "base_rabbits_foot",
+   "name": "Rabbit's Foot",
+   "item_class": "charm",
+   "category": "accessory",
+   "equip_slots": [
+    "charm"
+   ],
+   "tags": [
+    "charm"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 1,
+   "level_req": 1,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "crit_chance_pct",
+     "min": 10,
+     "max": 12,
+     "text": "{0}% increased global Critical Strike Chance"
+    }
+   ],
+   "drop_weight": 500,
+   "vendor_base_value": 2.88
+  },
+  {
+   "id": "base_silver_dollar",
+   "name": "Silver Dollar",
+   "item_class": "charm",
+   "category": "accessory",
+   "equip_slots": [
+    "charm"
+   ],
+   "tags": [
+    "charm"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 2,
+   "level_req": 2,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "item_rarity_pct",
+     "min": 6,
+     "max": 8,
+     "text": "{0}% increased Rarity of Items found"
+    }
+   ],
+   "drop_weight": 500,
+   "vendor_base_value": 3.25
+  },
+  {
+   "id": "base_hag_stone",
+   "name": "Hag-Stone",
+   "item_class": "charm",
+   "category": "accessory",
+   "equip_slots": [
+    "charm"
+   ],
+   "tags": [
+    "charm"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 4,
+   "level_req": 4,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "self_dread_duration_reduced_pct",
+     "min": 20,
+     "max": 25,
+     "text": "{0}% reduced Dread duration on you"
+    }
+   ],
+   "drop_weight": 500,
+   "vendor_base_value": 4.0
+  },
+  {
+   "id": "base_pocket_watch",
+   "name": "Stopped Pocket Watch",
+   "item_class": "charm",
+   "category": "accessory",
+   "equip_slots": [
+    "charm"
+   ],
+   "tags": [
+    "charm"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 7,
+   "level_req": 7,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "dodge_cooldown_recovery_pct",
+     "min": 8,
+     "max": 10,
+     "text": "{0}% increased Dodge Roll cooldown recovery"
+    }
+   ],
+   "drop_weight": 500,
+   "vendor_base_value": 5.12
+  },
+  {
+   "id": "base_tintype_photograph",
+   "name": "Tintype Photograph",
+   "item_class": "charm",
+   "category": "accessory",
+   "equip_slots": [
+    "charm"
+   ],
+   "tags": [
+    "charm"
+   ],
+   "grid": {
+    "w": 1,
+    "h": 1
+   },
+   "drop_level": 10,
+   "level_req": 10,
+   "attr_req": {},
+   "base_stats": {},
+   "implicits": [
+    {
+     "stat": "sanity_regen_per_min_while_lucid",
+     "min": 6,
+     "max": 6,
+     "text": "Regenerate {0} Sanity per minute while Lucid"
+    }
+   ],
+   "drop_weight": 500,
+   "vendor_base_value": 6.25
+  }
+ ],
+ "affixes": [
+  {
+   "id": "affix_local_phys_pct",
+   "name": "Honed",
+   "type": "prefix",
+   "group": "local_phys_pct",
+   "text": "{0}% increased Physical Damage",
+   "allowed_tags": [
+    "attack_weapon"
+   ],
+   "weight": 1000,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_physical_damage_pct",
+       "min": 80,
+       "max": 99
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_physical_damage_pct",
+       "min": 60,
+       "max": 79
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_physical_damage_pct",
+       "min": 40,
+       "max": 59
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_physical_damage_pct",
+       "min": 25,
+       "max": 39
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_physical_damage_pct",
+       "min": 15,
+       "max": 24
+      }
+     ]
+    }
+   ],
+   "local": true
+  },
+  {
+   "id": "affix_local_added_phys",
+   "name": "Riveted",
+   "type": "prefix",
+   "group": "local_added_phys",
+   "text": "Adds {0} to {1} Physical Damage",
+   "allowed_tags": [
+    "attack_weapon"
+   ],
+   "weight": 900,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_added_physical_min",
+       "min": 7,
+       "max": 9
+      },
+      {
+       "stat": "local_added_physical_max",
+       "min": 15,
+       "max": 19
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_added_physical_min",
+       "min": 5,
+       "max": 7
+      },
+      {
+       "stat": "local_added_physical_max",
+       "min": 11,
+       "max": 14
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_added_physical_min",
+       "min": 4,
+       "max": 5
+      },
+      {
+       "stat": "local_added_physical_max",
+       "min": 8,
+       "max": 10
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_added_physical_min",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "stat": "local_added_physical_max",
+       "min": 5,
+       "max": 7
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_added_physical_min",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "stat": "local_added_physical_max",
+       "min": 3,
+       "max": 4
+      }
+     ]
+    }
+   ],
+   "local": true,
+   "two_hand_multiplier": 1.7
+  },
+  {
+   "id": "affix_local_added_fire",
+   "name": "Kerosene",
+   "type": "prefix",
+   "group": "local_added_fire",
+   "text": "Adds {0} to {1} Fire Damage",
+   "allowed_tags": [
+    "attack_weapon"
+   ],
+   "weight": 700,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_added_fire_min",
+       "min": 8,
+       "max": 11
+      },
+      {
+       "stat": "local_added_fire_max",
+       "min": 18,
+       "max": 23
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_added_fire_min",
+       "min": 6,
+       "max": 8
+      },
+      {
+       "stat": "local_added_fire_max",
+       "min": 13,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_added_fire_min",
+       "min": 4,
+       "max": 6
+      },
+      {
+       "stat": "local_added_fire_max",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_added_fire_min",
+       "min": 2,
+       "max": 4
+      },
+      {
+       "stat": "local_added_fire_max",
+       "min": 6,
+       "max": 8
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_added_fire_min",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "stat": "local_added_fire_max",
+       "min": 3,
+       "max": 5
+      }
+     ]
+    }
+   ],
+   "local": true,
+   "two_hand_multiplier": 1.7
+  },
+  {
+   "id": "affix_local_added_cold",
+   "name": "Nor'easter",
+   "type": "prefix",
+   "group": "local_added_cold",
+   "text": "Adds {0} to {1} Cold Damage",
+   "allowed_tags": [
+    "attack_weapon"
+   ],
+   "weight": 700,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_added_cold_min",
+       "min": 7,
+       "max": 10
+      },
+      {
+       "stat": "local_added_cold_max",
+       "min": 17,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_added_cold_min",
+       "min": 5,
+       "max": 7
+      },
+      {
+       "stat": "local_added_cold_max",
+       "min": 12,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_added_cold_min",
+       "min": 4,
+       "max": 5
+      },
+      {
+       "stat": "local_added_cold_max",
+       "min": 9,
+       "max": 11
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_added_cold_min",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "stat": "local_added_cold_max",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_added_cold_min",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "stat": "local_added_cold_max",
+       "min": 3,
+       "max": 4
+      }
+     ]
+    }
+   ],
+   "local": true,
+   "two_hand_multiplier": 1.7
+  },
+  {
+   "id": "affix_local_added_lightning",
+   "name": "Dynamo",
+   "type": "prefix",
+   "group": "local_added_lightning",
+   "text": "Adds {0} to {1} Lightning Damage",
+   "allowed_tags": [
+    "attack_weapon"
+   ],
+   "weight": 700,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_added_lightning_min",
+       "min": 2,
+       "max": 5
+      },
+      {
+       "stat": "local_added_lightning_max",
+       "min": 26,
+       "max": 32
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_added_lightning_min",
+       "min": 2,
+       "max": 4
+      },
+      {
+       "stat": "local_added_lightning_max",
+       "min": 19,
+       "max": 24
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_added_lightning_min",
+       "min": 1,
+       "max": 3
+      },
+      {
+       "stat": "local_added_lightning_max",
+       "min": 13,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_added_lightning_min",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "stat": "local_added_lightning_max",
+       "min": 8,
+       "max": 11
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_added_lightning_min",
+       "min": 1,
+       "max": 1
+      },
+      {
+       "stat": "local_added_lightning_max",
+       "min": 4,
+       "max": 6
+      }
+     ]
+    }
+   ],
+   "local": true,
+   "two_hand_multiplier": 1.7
+  },
+  {
+   "id": "affix_local_added_eldritch",
+   "name": "Hue-Touched",
+   "type": "prefix",
+   "group": "local_added_eldritch",
+   "text": "Adds {0} to {1} Eldritch Damage",
+   "allowed_tags": [
+    "attack_weapon"
+   ],
+   "weight": 250,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_added_eldritch_min",
+       "min": 9,
+       "max": 12
+      },
+      {
+       "stat": "local_added_eldritch_max",
+       "min": 20,
+       "max": 26
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 11,
+     "stats": [
+      {
+       "stat": "local_added_eldritch_min",
+       "min": 6,
+       "max": 9
+      },
+      {
+       "stat": "local_added_eldritch_max",
+       "min": 14,
+       "max": 18
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 7,
+     "stats": [
+      {
+       "stat": "local_added_eldritch_min",
+       "min": 4,
+       "max": 6
+      },
+      {
+       "stat": "local_added_eldritch_max",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 3,
+     "stats": [
+      {
+       "stat": "local_added_eldritch_min",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "stat": "local_added_eldritch_max",
+       "min": 5,
+       "max": 7
+      }
+     ]
+    }
+   ],
+   "local": true,
+   "eldritch": true,
+   "two_hand_multiplier": 1.7
+  },
+  {
+   "id": "affix_spell_damage_pct",
+   "name": "Scholar's",
+   "type": "prefix",
+   "group": "spell_damage_pct",
+   "text": "{0}% increased Spell Damage",
+   "allowed_tags": [
+    "caster"
+   ],
+   "weight": 1000,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "spell_damage_pct",
+       "min": 40,
+       "max": 49
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "spell_damage_pct",
+       "min": 30,
+       "max": 39
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "spell_damage_pct",
+       "min": 20,
+       "max": 29
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "spell_damage_pct",
+       "min": 13,
+       "max": 19
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "spell_damage_pct",
+       "min": 8,
+       "max": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_added_fire_spell",
+   "name": "Brimstone",
+   "type": "prefix",
+   "group": "added_fire_spell",
+   "text": "Adds {0} to {1} Fire Damage to Spells",
+   "allowed_tags": [
+    "caster"
+   ],
+   "weight": 600,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "spell_added_fire_min",
+       "min": 7,
+       "max": 9
+      },
+      {
+       "stat": "spell_added_fire_max",
+       "min": 16,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "spell_added_fire_min",
+       "min": 5,
+       "max": 7
+      },
+      {
+       "stat": "spell_added_fire_max",
+       "min": 12,
+       "max": 15
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "spell_added_fire_min",
+       "min": 3,
+       "max": 5
+      },
+      {
+       "stat": "spell_added_fire_max",
+       "min": 8,
+       "max": 11
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "spell_added_fire_min",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "stat": "spell_added_fire_max",
+       "min": 5,
+       "max": 7
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "spell_added_fire_min",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "stat": "spell_added_fire_max",
+       "min": 3,
+       "max": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_added_cold_spell",
+   "name": "Rime-Written",
+   "type": "prefix",
+   "group": "added_cold_spell",
+   "text": "Adds {0} to {1} Cold Damage to Spells",
+   "allowed_tags": [
+    "caster"
+   ],
+   "weight": 600,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "spell_added_cold_min",
+       "min": 7,
+       "max": 9
+      },
+      {
+       "stat": "spell_added_cold_max",
+       "min": 16,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "spell_added_cold_min",
+       "min": 5,
+       "max": 7
+      },
+      {
+       "stat": "spell_added_cold_max",
+       "min": 12,
+       "max": 15
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "spell_added_cold_min",
+       "min": 3,
+       "max": 5
+      },
+      {
+       "stat": "spell_added_cold_max",
+       "min": 8,
+       "max": 11
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "spell_added_cold_min",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "stat": "spell_added_cold_max",
+       "min": 5,
+       "max": 7
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "spell_added_cold_min",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "stat": "spell_added_cold_max",
+       "min": 3,
+       "max": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_added_lightning_spell",
+   "name": "Galvanic",
+   "type": "prefix",
+   "group": "added_lightning_spell",
+   "text": "Adds {0} to {1} Lightning Damage to Spells",
+   "allowed_tags": [
+    "caster"
+   ],
+   "weight": 600,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "spell_added_lightning_min",
+       "min": 2,
+       "max": 5
+      },
+      {
+       "stat": "spell_added_lightning_max",
+       "min": 24,
+       "max": 29
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "spell_added_lightning_min",
+       "min": 2,
+       "max": 4
+      },
+      {
+       "stat": "spell_added_lightning_max",
+       "min": 17,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "spell_added_lightning_min",
+       "min": 1,
+       "max": 3
+      },
+      {
+       "stat": "spell_added_lightning_max",
+       "min": 12,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "spell_added_lightning_min",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "stat": "spell_added_lightning_max",
+       "min": 7,
+       "max": 10
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "spell_added_lightning_min",
+       "min": 1,
+       "max": 1
+      },
+      {
+       "stat": "spell_added_lightning_max",
+       "min": 4,
+       "max": 6
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_added_eldritch_spell",
+   "name": "Starlit",
+   "type": "prefix",
+   "group": "added_eldritch_spell",
+   "text": "Adds {0} to {1} Eldritch Damage to Spells",
+   "allowed_tags": [
+    "caster"
+   ],
+   "weight": 250,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "spell_added_eldritch_min",
+       "min": 7,
+       "max": 10
+      },
+      {
+       "stat": "spell_added_eldritch_max",
+       "min": 17,
+       "max": 21
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 11,
+     "stats": [
+      {
+       "stat": "spell_added_eldritch_min",
+       "min": 5,
+       "max": 7
+      },
+      {
+       "stat": "spell_added_eldritch_max",
+       "min": 12,
+       "max": 15
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 7,
+     "stats": [
+      {
+       "stat": "spell_added_eldritch_min",
+       "min": 3,
+       "max": 5
+      },
+      {
+       "stat": "spell_added_eldritch_max",
+       "min": 8,
+       "max": 10
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 3,
+     "stats": [
+      {
+       "stat": "spell_added_eldritch_min",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "stat": "spell_added_eldritch_max",
+       "min": 4,
+       "max": 6
+      }
+     ]
+    }
+   ],
+   "eldritch": true
+  },
+  {
+   "id": "affix_elemental_damage_pct",
+   "name": "Alchemist's",
+   "type": "prefix",
+   "group": "elemental_damage_pct",
+   "text": "{0}% increased Elemental Damage",
+   "allowed_tags": [
+    "weapon",
+    "amulet",
+    "ring",
+    "bandolier",
+    "charm"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "elemental_damage_pct",
+       "min": 30,
+       "max": 36
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "elemental_damage_pct",
+       "min": 23,
+       "max": 29
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "elemental_damage_pct",
+       "min": 16,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "elemental_damage_pct",
+       "min": 11,
+       "max": 15
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "elemental_damage_pct",
+       "min": 6,
+       "max": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_eldritch_damage_pct",
+   "name": "Abyssal",
+   "type": "prefix",
+   "group": "eldritch_damage_pct",
+   "text": "{0}% increased Eldritch Damage",
+   "allowed_tags": [
+    "caster",
+    "amulet",
+    "ring",
+    "charm"
+   ],
+   "weight": 300,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "eldritch_damage_pct",
+       "min": 26,
+       "max": 32
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 11,
+     "stats": [
+      {
+       "stat": "eldritch_damage_pct",
+       "min": 19,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 7,
+     "stats": [
+      {
+       "stat": "eldritch_damage_pct",
+       "min": 13,
+       "max": 18
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 3,
+     "stats": [
+      {
+       "stat": "eldritch_damage_pct",
+       "min": 8,
+       "max": 12
+      }
+     ]
+    }
+   ],
+   "eldritch": true
+  },
+  {
+   "id": "affix_local_phys_stagger",
+   "name": "Weighted",
+   "type": "prefix",
+   "group": "local_phys_stagger",
+   "text": "{0}% increased Physical Damage\n{1}% increased Stagger",
+   "allowed_tags": [
+    "attack_weapon"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_physical_damage_pct",
+       "min": 30,
+       "max": 36
+      },
+      {
+       "stat": "stagger_damage_pct",
+       "min": 26,
+       "max": 30
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_physical_damage_pct",
+       "min": 23,
+       "max": 29
+      },
+      {
+       "stat": "stagger_damage_pct",
+       "min": 21,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_physical_damage_pct",
+       "min": 16,
+       "max": 22
+      },
+      {
+       "stat": "stagger_damage_pct",
+       "min": 16,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_physical_damage_pct",
+       "min": 11,
+       "max": 15
+      },
+      {
+       "stat": "stagger_damage_pct",
+       "min": 11,
+       "max": 15
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_physical_damage_pct",
+       "min": 6,
+       "max": 10
+      },
+      {
+       "stat": "stagger_damage_pct",
+       "min": 6,
+       "max": 10
+      }
+     ]
+    }
+   ],
+   "local": true
+  },
+  {
+   "id": "affix_area_of_effect",
+   "name": "Sweeping",
+   "type": "prefix",
+   "group": "area_of_effect",
+   "text": "{0}% increased Area of Effect",
+   "allowed_tags": [
+    "maul",
+    "cudgel",
+    "sceptre",
+    "amulet",
+    "reliquary",
+    "tome",
+    "hands"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "area_of_effect_pct",
+       "min": 17,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "area_of_effect_pct",
+       "min": 14,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "area_of_effect_pct",
+       "min": 11,
+       "max": 13
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "area_of_effect_pct",
+       "min": 8,
+       "max": 10
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "area_of_effect_pct",
+       "min": 5,
+       "max": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_minion_damage_pct",
+   "name": "Conjurer's",
+   "type": "prefix",
+   "group": "minion_damage_pct",
+   "text": "Minions deal {0}% increased Damage",
+   "allowed_tags": [
+    "tome",
+    "lantern",
+    "head",
+    "amulet"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "minion_damage_pct",
+       "min": 36,
+       "max": 44
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "minion_damage_pct",
+       "min": 28,
+       "max": 35
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "minion_damage_pct",
+       "min": 20,
+       "max": 27
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "minion_damage_pct",
+       "min": 13,
+       "max": 19
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "minion_damage_pct",
+       "min": 8,
+       "max": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_minion_life_pct",
+   "name": "Shepherd's",
+   "type": "prefix",
+   "group": "minion_life_pct",
+   "text": "Minions have {0}% increased maximum Life",
+   "allowed_tags": [
+    "tome",
+    "lantern",
+    "body",
+    "amulet"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "minion_life_pct",
+       "min": 33,
+       "max": 40
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "minion_life_pct",
+       "min": 26,
+       "max": 32
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "minion_life_pct",
+       "min": 19,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "minion_life_pct",
+       "min": 13,
+       "max": 18
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "minion_life_pct",
+       "min": 8,
+       "max": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_added_phys_attacks",
+   "name": "Barbed",
+   "type": "prefix",
+   "group": "added_phys_attacks",
+   "text": "Adds {0} to {1} Physical Damage to Attacks",
+   "allowed_tags": [
+    "ring",
+    "hands",
+    "amulet",
+    "bandolier"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "attack_added_physical_min",
+       "min": 4,
+       "max": 5
+      },
+      {
+       "stat": "attack_added_physical_max",
+       "min": 9,
+       "max": 11
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "attack_added_physical_min",
+       "min": 3,
+       "max": 4
+      },
+      {
+       "stat": "attack_added_physical_max",
+       "min": 7,
+       "max": 8
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "attack_added_physical_min",
+       "min": 2,
+       "max": 3
+      },
+      {
+       "stat": "attack_added_physical_max",
+       "min": 5,
+       "max": 6
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "attack_added_physical_min",
+       "min": 1,
+       "max": 2
+      },
+      {
+       "stat": "attack_added_physical_max",
+       "min": 3,
+       "max": 4
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "attack_added_physical_min",
+       "min": 1,
+       "max": 1
+      },
+      {
+       "stat": "attack_added_physical_max",
+       "min": 2,
+       "max": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_projectile_damage_pct",
+   "name": "Ballistic",
+   "type": "prefix",
+   "group": "projectile_damage_pct",
+   "text": "{0}% increased Projectile Damage",
+   "allowed_tags": [
+    "bandolier",
+    "amulet",
+    "firearm"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "projectile_damage_pct",
+       "min": 31,
+       "max": 38
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "projectile_damage_pct",
+       "min": 24,
+       "max": 30
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "projectile_damage_pct",
+       "min": 17,
+       "max": 23
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "projectile_damage_pct",
+       "min": 11,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "projectile_damage_pct",
+       "min": 6,
+       "max": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_max_life",
+   "name": "Stout",
+   "type": "prefix",
+   "group": "max_life",
+   "text": "+{0} to maximum Life",
+   "allowed_tags": [
+    "armour_piece",
+    "belt",
+    "ring",
+    "amulet",
+    "shield",
+    "reliquary",
+    "bandolier",
+    "charm"
+   ],
+   "weight": 1000,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "max_life",
+       "min": 55,
+       "max": 69
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "max_life",
+       "min": 40,
+       "max": 54
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "max_life",
+       "min": 25,
+       "max": 39
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "max_life",
+       "min": 15,
+       "max": 24
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "max_life",
+       "min": 8,
+       "max": 14
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_max_will",
+   "name": "Lettered",
+   "type": "prefix",
+   "group": "max_will",
+   "text": "+{0} to maximum Will",
+   "allowed_tags": [
+    "head",
+    "hands",
+    "ring",
+    "amulet",
+    "tome",
+    "lantern",
+    "belt",
+    "reliquary"
+   ],
+   "weight": 800,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "max_will",
+       "min": 36,
+       "max": 45
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "max_will",
+       "min": 27,
+       "max": 35
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "max_will",
+       "min": 18,
+       "max": 26
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "max_will",
+       "min": 11,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "max_will",
+       "min": 6,
+       "max": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_local_armour",
+   "name": "Iron-Clad",
+   "type": "prefix",
+   "group": "local_armour",
+   "text": "+{0} to Armour",
+   "allowed_tags": [
+    "def_ar"
+   ],
+   "weight": 800,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_armour_flat",
+       "min": 71,
+       "max": 100
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_armour_flat",
+       "min": 46,
+       "max": 70
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_armour_flat",
+       "min": 26,
+       "max": 45
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_armour_flat",
+       "min": 13,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_armour_flat",
+       "min": 6,
+       "max": 12
+      }
+     ]
+    }
+   ],
+   "local": true,
+   "slot_multiplier": {
+    "body": 1.5,
+    "shield": 1.5
+   }
+  },
+  {
+   "id": "affix_local_armour_pct",
+   "name": "Plated",
+   "type": "prefix",
+   "group": "local_armour_pct",
+   "text": "{0}% increased Armour",
+   "allowed_tags": [
+    "def_ar"
+   ],
+   "weight": 700,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_armour_pct",
+       "min": 81,
+       "max": 100
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_armour_pct",
+       "min": 61,
+       "max": 80
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_armour_pct",
+       "min": 43,
+       "max": 60
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_armour_pct",
+       "min": 27,
+       "max": 42
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_armour_pct",
+       "min": 15,
+       "max": 26
+      }
+     ]
+    }
+   ],
+   "local": true
+  },
+  {
+   "id": "affix_local_evasion",
+   "name": "Nimble",
+   "type": "prefix",
+   "group": "local_evasion",
+   "text": "+{0} to Evasion Rating",
+   "allowed_tags": [
+    "def_ev"
+   ],
+   "weight": 800,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_evasion_flat",
+       "min": 71,
+       "max": 100
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_evasion_flat",
+       "min": 46,
+       "max": 70
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_evasion_flat",
+       "min": 26,
+       "max": 45
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_evasion_flat",
+       "min": 13,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_evasion_flat",
+       "min": 6,
+       "max": 12
+      }
+     ]
+    }
+   ],
+   "local": true,
+   "slot_multiplier": {
+    "body": 1.5
+   }
+  },
+  {
+   "id": "affix_local_evasion_pct",
+   "name": "Shadowed",
+   "type": "prefix",
+   "group": "local_evasion_pct",
+   "text": "{0}% increased Evasion Rating",
+   "allowed_tags": [
+    "def_ev"
+   ],
+   "weight": 700,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_evasion_pct",
+       "min": 81,
+       "max": 100
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_evasion_pct",
+       "min": 61,
+       "max": 80
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_evasion_pct",
+       "min": 43,
+       "max": 60
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_evasion_pct",
+       "min": 27,
+       "max": 42
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_evasion_pct",
+       "min": 15,
+       "max": 26
+      }
+     ]
+    }
+   ],
+   "local": true
+  },
+  {
+   "id": "affix_local_ward",
+   "name": "Warded",
+   "type": "prefix",
+   "group": "local_ward",
+   "text": "+{0} to maximum Ward",
+   "allowed_tags": [
+    "def_ward"
+   ],
+   "weight": 800,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_ward_flat",
+       "min": 31,
+       "max": 42
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_ward_flat",
+       "min": 21,
+       "max": 30
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_ward_flat",
+       "min": 13,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_ward_flat",
+       "min": 7,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_ward_flat",
+       "min": 3,
+       "max": 6
+      }
+     ]
+    }
+   ],
+   "local": true,
+   "slot_multiplier": {
+    "body": 1.5
+   }
+  },
+  {
+   "id": "affix_local_ward_pct",
+   "name": "Hallowed",
+   "type": "prefix",
+   "group": "local_ward_pct",
+   "text": "{0}% increased maximum Ward",
+   "allowed_tags": [
+    "def_ward"
+   ],
+   "weight": 700,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_ward_pct",
+       "min": 81,
+       "max": 100
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_ward_pct",
+       "min": 61,
+       "max": 80
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_ward_pct",
+       "min": 43,
+       "max": 60
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_ward_pct",
+       "min": 27,
+       "max": 42
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_ward_pct",
+       "min": 15,
+       "max": 26
+      }
+     ]
+    }
+   ],
+   "local": true
+  },
+  {
+   "id": "affix_local_def_life",
+   "name": "Reinforced",
+   "type": "prefix",
+   "group": "local_def_life",
+   "text": "{0}% increased Defences\n+{1} to maximum Life",
+   "allowed_tags": [
+    "def_ar",
+    "def_ev",
+    "def_ward"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_defences_pct",
+       "min": 36,
+       "max": 42
+      },
+      {
+       "stat": "max_life",
+       "min": 26,
+       "max": 32
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_defences_pct",
+       "min": 29,
+       "max": 35
+      },
+      {
+       "stat": "max_life",
+       "min": 20,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_defences_pct",
+       "min": 21,
+       "max": 28
+      },
+      {
+       "stat": "max_life",
+       "min": 14,
+       "max": 19
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_defences_pct",
+       "min": 14,
+       "max": 20
+      },
+      {
+       "stat": "max_life",
+       "min": 9,
+       "max": 13
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_defences_pct",
+       "min": 6,
+       "max": 13
+      },
+      {
+       "stat": "max_life",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ],
+   "local": true
+  },
+  {
+   "id": "affix_movement_speed",
+   "name": "Fleet",
+   "type": "prefix",
+   "group": "movement_speed",
+   "text": "{0}% increased Movement Speed",
+   "allowed_tags": [
+    "feet"
+   ],
+   "weight": 600,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "movement_speed_pct",
+       "min": 25,
+       "max": 30
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "movement_speed_pct",
+       "min": 20,
+       "max": 24
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "movement_speed_pct",
+       "min": 15,
+       "max": 19
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "movement_speed_pct",
+       "min": 11,
+       "max": 14
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "movement_speed_pct",
+       "min": 8,
+       "max": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_life_on_hit",
+   "name": "Leech-Kissed",
+   "type": "prefix",
+   "group": "life_on_hit",
+   "text": "Gain {0} Life per enemy hit with Attacks",
+   "allowed_tags": [
+    "attack_weapon",
+    "ring",
+    "hands"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "life_on_hit",
+       "min": 6,
+       "max": 7
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "life_on_hit",
+       "min": 4,
+       "max": 5
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "life_on_hit",
+       "min": 3,
+       "max": 3
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "life_on_hit",
+       "min": 2,
+       "max": 2
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "life_on_hit",
+       "min": 1,
+       "max": 1
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_local_chambers",
+   "name": "Extended",
+   "type": "prefix",
+   "group": "local_chambers",
+   "text": "+{0} Chambers",
+   "allowed_tags": [
+    "firearm"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "chamber_count_flat",
+       "min": 2,
+       "max": 2
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 5,
+     "stats": [
+      {
+       "stat": "chamber_count_flat",
+       "min": 1,
+       "max": 1
+      }
+     ]
+    }
+   ],
+   "local": true,
+   "class_multiplier": {
+    "tommy_gun": 5
+   }
+  },
+  {
+   "id": "affix_ailment_damage_pct",
+   "name": "Festering",
+   "type": "prefix",
+   "group": "ailment_damage_pct",
+   "text": "{0}% increased Damage with Ailments",
+   "allowed_tags": [
+    "weapon",
+    "amulet",
+    "ring"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "ailment_damage_pct",
+       "min": 33,
+       "max": 40
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "ailment_damage_pct",
+       "min": 26,
+       "max": 32
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "ailment_damage_pct",
+       "min": 19,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "ailment_damage_pct",
+       "min": 13,
+       "max": 18
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "ailment_damage_pct",
+       "min": 8,
+       "max": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_physical_damage_pct",
+   "name": "Brutal",
+   "type": "prefix",
+   "group": "physical_damage_pct",
+   "text": "{0}% increased Physical Damage",
+   "allowed_tags": [
+    "belt",
+    "amulet",
+    "ring",
+    "charm"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "physical_damage_pct",
+       "min": 21,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "physical_damage_pct",
+       "min": 17,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "physical_damage_pct",
+       "min": 13,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "physical_damage_pct",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "physical_damage_pct",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_global_armour",
+   "name": "Girded",
+   "type": "prefix",
+   "group": "global_armour",
+   "text": "+{0} to Armour",
+   "allowed_tags": [
+    "belt",
+    "amulet"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "armour",
+       "min": 91,
+       "max": 120
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "armour",
+       "min": 66,
+       "max": 90
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "armour",
+       "min": 41,
+       "max": 65
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "armour",
+       "min": 21,
+       "max": 40
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "armour",
+       "min": 10,
+       "max": 20
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_insight_damage",
+   "name": "Unhinged",
+   "type": "prefix",
+   "group": "insight_damage",
+   "text": "{0}% increased Damage while Fractured or Mad",
+   "allowed_tags": [
+    "weapon",
+    "amulet",
+    "ring",
+    "head",
+    "charm"
+   ],
+   "weight": 300,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 14,
+     "stats": [
+      {
+       "stat": "damage_pct_while_fractured_or_lower",
+       "min": 33,
+       "max": 42
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 10,
+     "stats": [
+      {
+       "stat": "damage_pct_while_fractured_or_lower",
+       "min": 23,
+       "max": 32
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 6,
+     "stats": [
+      {
+       "stat": "damage_pct_while_fractured_or_lower",
+       "min": 15,
+       "max": 22
+      }
+     ]
+    }
+   ],
+   "eldritch": true,
+   "sanity": true
+  },
+  {
+   "id": "affix_damage_per_missing_sanity",
+   "name": "Dreaming",
+   "type": "prefix",
+   "group": "damage_per_missing_sanity",
+   "text": "{0}% increased Damage per 10 Sanity missing",
+   "allowed_tags": [
+    "tome",
+    "lantern",
+    "amulet",
+    "charm",
+    "sceptre",
+    "walking_cane"
+   ],
+   "weight": 200,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "damage_pct_per_10_missing_sanity",
+       "min": 3,
+       "max": 3
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "damage_pct_per_10_missing_sanity",
+       "min": 2,
+       "max": 2
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "damage_pct_per_10_missing_sanity",
+       "min": 1,
+       "max": 1
+      }
+     ]
+    }
+   ],
+   "eldritch": true,
+   "sanity": true
+  },
+  {
+   "id": "affix_phys_to_eldritch",
+   "name": "Hue-Bled",
+   "type": "prefix",
+   "group": "phys_to_eldritch",
+   "text": "{0}% of Physical Damage from this weapon converted to Eldritch Damage",
+   "allowed_tags": [
+    "attack_weapon"
+   ],
+   "weight": 200,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_physical_to_eldritch_pct",
+       "min": 28,
+       "max": 35
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 13,
+     "stats": [
+      {
+       "stat": "local_physical_to_eldritch_pct",
+       "min": 21,
+       "max": 27
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 10,
+     "stats": [
+      {
+       "stat": "local_physical_to_eldritch_pct",
+       "min": 15,
+       "max": 20
+      }
+     ]
+    }
+   ],
+   "local": true,
+   "eldritch": true
+  },
+  {
+   "id": "affix_dread_effect_pct",
+   "name": "Nightmare's",
+   "type": "prefix",
+   "group": "dread_effect_pct",
+   "text": "{0}% increased Effect of Dread you inflict",
+   "allowed_tags": [
+    "caster",
+    "attack_weapon",
+    "amulet"
+   ],
+   "weight": 250,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "dread_effect_pct",
+       "min": 23,
+       "max": 30
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 10,
+     "stats": [
+      {
+       "stat": "dread_effect_pct",
+       "min": 16,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 5,
+     "stats": [
+      {
+       "stat": "dread_effect_pct",
+       "min": 10,
+       "max": 15
+      }
+     ]
+    }
+   ],
+   "eldritch": true
+  },
+  {
+   "id": "affix_str",
+   "name": "of the Stevedore",
+   "type": "suffix",
+   "group": "str",
+   "text": "+{0} to Strength",
+   "allowed_tags": [
+    "weapon",
+    "armour_piece",
+    "belt",
+    "ring",
+    "amulet",
+    "off_hand",
+    "charm"
+   ],
+   "weight": 1000,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "str",
+       "min": 23,
+       "max": 28
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "str",
+       "min": 18,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "str",
+       "min": 13,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "str",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "str",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_dex",
+   "name": "of the Pickpocket",
+   "type": "suffix",
+   "group": "dex",
+   "text": "+{0} to Dexterity",
+   "allowed_tags": [
+    "weapon",
+    "armour_piece",
+    "belt",
+    "ring",
+    "amulet",
+    "off_hand",
+    "charm"
+   ],
+   "weight": 1000,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "dex",
+       "min": 23,
+       "max": 28
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "dex",
+       "min": 18,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "dex",
+       "min": 13,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "dex",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "dex",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_int",
+   "name": "of the Archivist",
+   "type": "suffix",
+   "group": "int",
+   "text": "+{0} to Intellect",
+   "allowed_tags": [
+    "weapon",
+    "armour_piece",
+    "belt",
+    "ring",
+    "amulet",
+    "off_hand",
+    "charm"
+   ],
+   "weight": 1000,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "int",
+       "min": 23,
+       "max": 28
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "int",
+       "min": 18,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "int",
+       "min": 13,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "int",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "int",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_all_attributes",
+   "name": "of the Polymath",
+   "type": "suffix",
+   "group": "all_attributes",
+   "text": "+{0} to all Attributes",
+   "allowed_tags": [
+    "amulet",
+    "charm"
+   ],
+   "weight": 300,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "str",
+       "min": 14,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "str",
+       "min": 11,
+       "max": 13
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "str",
+       "min": 8,
+       "max": 10
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "str",
+       "min": 5,
+       "max": 7
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "str",
+       "min": 2,
+       "max": 4
+      }
+     ]
+    }
+   ],
+   "same_roll": true
+  },
+  {
+   "id": "affix_fire_res",
+   "name": "of the Stoker",
+   "type": "suffix",
+   "group": "fire_res",
+   "text": "+{0}% to Fire Resistance",
+   "allowed_tags": [
+    "armour_piece",
+    "belt",
+    "ring",
+    "amulet",
+    "off_hand",
+    "charm"
+   ],
+   "weight": 1000,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "fire_res_pct",
+       "min": 30,
+       "max": 35
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "fire_res_pct",
+       "min": 24,
+       "max": 29
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "fire_res_pct",
+       "min": 18,
+       "max": 23
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "fire_res_pct",
+       "min": 12,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "fire_res_pct",
+       "min": 6,
+       "max": 11
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_cold_res",
+   "name": "of the Trawlerman",
+   "type": "suffix",
+   "group": "cold_res",
+   "text": "+{0}% to Cold Resistance",
+   "allowed_tags": [
+    "armour_piece",
+    "belt",
+    "ring",
+    "amulet",
+    "off_hand",
+    "charm"
+   ],
+   "weight": 1000,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "cold_res_pct",
+       "min": 30,
+       "max": 35
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "cold_res_pct",
+       "min": 24,
+       "max": 29
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "cold_res_pct",
+       "min": 18,
+       "max": 23
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "cold_res_pct",
+       "min": 12,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "cold_res_pct",
+       "min": 6,
+       "max": 11
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_lightning_res",
+   "name": "of the Lineman",
+   "type": "suffix",
+   "group": "lightning_res",
+   "text": "+{0}% to Lightning Resistance",
+   "allowed_tags": [
+    "armour_piece",
+    "belt",
+    "ring",
+    "amulet",
+    "off_hand",
+    "charm"
+   ],
+   "weight": 1000,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "lightning_res_pct",
+       "min": 30,
+       "max": 35
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "lightning_res_pct",
+       "min": 24,
+       "max": 29
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "lightning_res_pct",
+       "min": 18,
+       "max": 23
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "lightning_res_pct",
+       "min": 12,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "lightning_res_pct",
+       "min": 6,
+       "max": 11
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_eldritch_res",
+   "name": "of the Unbeliever",
+   "type": "suffix",
+   "group": "eldritch_res",
+   "text": "+{0}% to Eldritch Resistance",
+   "allowed_tags": [
+    "armour_piece",
+    "belt",
+    "ring",
+    "amulet",
+    "off_hand",
+    "charm"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "eldritch_res_pct",
+       "min": 20,
+       "max": 24
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 11,
+     "stats": [
+      {
+       "stat": "eldritch_res_pct",
+       "min": 15,
+       "max": 19
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 7,
+     "stats": [
+      {
+       "stat": "eldritch_res_pct",
+       "min": 10,
+       "max": 14
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 3,
+     "stats": [
+      {
+       "stat": "eldritch_res_pct",
+       "min": 5,
+       "max": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_all_ele_res",
+   "name": "of the Lighthouse",
+   "type": "suffix",
+   "group": "all_ele_res",
+   "text": "+{0}% to all Elemental Resistances",
+   "allowed_tags": [
+    "ring",
+    "amulet",
+    "charm",
+    "shield"
+   ],
+   "weight": 300,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "elemental_res_pct",
+       "min": 15,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "elemental_res_pct",
+       "min": 12,
+       "max": 14
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "elemental_res_pct",
+       "min": 9,
+       "max": 11
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "elemental_res_pct",
+       "min": 6,
+       "max": 8
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "elemental_res_pct",
+       "min": 3,
+       "max": 5
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_local_attack_speed",
+   "name": "of the Quick-Draw",
+   "type": "suffix",
+   "group": "local_attack_speed",
+   "text": "{0}% increased Attack Speed",
+   "allowed_tags": [
+    "attack_weapon"
+   ],
+   "weight": 800,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_attack_speed_pct",
+       "min": 17,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_attack_speed_pct",
+       "min": 14,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_attack_speed_pct",
+       "min": 11,
+       "max": 13
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_attack_speed_pct",
+       "min": 8,
+       "max": 10
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_attack_speed_pct",
+       "min": 5,
+       "max": 7
+      }
+     ]
+    }
+   ],
+   "local": true
+  },
+  {
+   "id": "affix_attack_speed",
+   "name": "of the Bootlegger",
+   "type": "suffix",
+   "group": "attack_speed",
+   "text": "{0}% increased Attack Speed",
+   "allowed_tags": [
+    "hands",
+    "ring",
+    "bandolier",
+    "amulet"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "attack_speed_pct",
+       "min": 11,
+       "max": 13
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "attack_speed_pct",
+       "min": 9,
+       "max": 10
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "attack_speed_pct",
+       "min": 7,
+       "max": 8
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "attack_speed_pct",
+       "min": 5,
+       "max": 6
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "attack_speed_pct",
+       "min": 3,
+       "max": 4
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_cast_speed",
+   "name": "of the Recitation",
+   "type": "suffix",
+   "group": "cast_speed",
+   "text": "{0}% increased Cast Speed",
+   "allowed_tags": [
+    "caster",
+    "amulet",
+    "ring"
+   ],
+   "weight": 700,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "cast_speed_pct",
+       "min": 17,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "cast_speed_pct",
+       "min": 14,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "cast_speed_pct",
+       "min": 11,
+       "max": 13
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "cast_speed_pct",
+       "min": 8,
+       "max": 10
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "cast_speed_pct",
+       "min": 5,
+       "max": 7
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_local_crit_chance",
+   "name": "of Ruin",
+   "type": "suffix",
+   "group": "local_crit_chance",
+   "text": "{0}% increased Critical Strike Chance",
+   "allowed_tags": [
+    "attack_weapon"
+   ],
+   "weight": 700,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_crit_chance_pct",
+       "min": 30,
+       "max": 35
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_crit_chance_pct",
+       "min": 25,
+       "max": 29
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_crit_chance_pct",
+       "min": 20,
+       "max": 24
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_crit_chance_pct",
+       "min": 15,
+       "max": 19
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_crit_chance_pct",
+       "min": 10,
+       "max": 14
+      }
+     ]
+    }
+   ],
+   "local": true
+  },
+  {
+   "id": "affix_spell_crit_chance",
+   "name": "of Revelation",
+   "type": "suffix",
+   "group": "spell_crit_chance",
+   "text": "{0}% increased Critical Strike Chance for Spells",
+   "allowed_tags": [
+    "caster"
+   ],
+   "weight": 600,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "spell_crit_chance_pct",
+       "min": 65,
+       "max": 80
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "spell_crit_chance_pct",
+       "min": 50,
+       "max": 64
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "spell_crit_chance_pct",
+       "min": 35,
+       "max": 49
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "spell_crit_chance_pct",
+       "min": 25,
+       "max": 34
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "spell_crit_chance_pct",
+       "min": 15,
+       "max": 24
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_crit_multi",
+   "name": "of the Undertaker",
+   "type": "suffix",
+   "group": "crit_multi",
+   "text": "+{0}% to Critical Strike Multiplier",
+   "allowed_tags": [
+    "weapon",
+    "amulet"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "crit_multiplier_pct",
+       "min": 28,
+       "max": 33
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "crit_multiplier_pct",
+       "min": 23,
+       "max": 27
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "crit_multiplier_pct",
+       "min": 18,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "crit_multiplier_pct",
+       "min": 13,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "crit_multiplier_pct",
+       "min": 8,
+       "max": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_life_regen",
+   "name": "of the Convalescent",
+   "type": "suffix",
+   "group": "life_regen",
+   "text": "Regenerate {0} Life per second",
+   "allowed_tags": [
+    "body",
+    "belt",
+    "head",
+    "ring",
+    "amulet",
+    "shield"
+   ],
+   "weight": 600,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "life_regen_per_sec",
+       "min": 5.1,
+       "max": 7.0
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "life_regen_per_sec",
+       "min": 3.6,
+       "max": 5.0
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "life_regen_per_sec",
+       "min": 2.1,
+       "max": 3.5
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "life_regen_per_sec",
+       "min": 1.1,
+       "max": 2.0
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "life_regen_per_sec",
+       "min": 0.5,
+       "max": 1.0
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_will_regen_pct",
+   "name": "of the Contemplative",
+   "type": "suffix",
+   "group": "will_regen_pct",
+   "text": "{0}% increased Will Regeneration Rate",
+   "allowed_tags": [
+    "tome",
+    "lantern",
+    "ring",
+    "amulet",
+    "head",
+    "reliquary"
+   ],
+   "weight": 600,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "will_regen_rate_pct",
+       "min": 50,
+       "max": 60
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "will_regen_rate_pct",
+       "min": 40,
+       "max": 49
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "will_regen_rate_pct",
+       "min": 30,
+       "max": 39
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "will_regen_rate_pct",
+       "min": 20,
+       "max": 29
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "will_regen_rate_pct",
+       "min": 10,
+       "max": 19
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_life_on_kill",
+   "name": "of the Butcher",
+   "type": "suffix",
+   "group": "life_on_kill",
+   "text": "Gain {0} Life per enemy killed",
+   "allowed_tags": [
+    "weapon",
+    "hands",
+    "ring"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "life_on_kill",
+       "min": 12,
+       "max": 15
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "life_on_kill",
+       "min": 9,
+       "max": 11
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "life_on_kill",
+       "min": 6,
+       "max": 8
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "life_on_kill",
+       "min": 4,
+       "max": 5
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "life_on_kill",
+       "min": 2,
+       "max": 3
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_will_on_kill",
+   "name": "of the Inkwell",
+   "type": "suffix",
+   "group": "will_on_kill",
+   "text": "Gain {0} Will per enemy killed",
+   "allowed_tags": [
+    "weapon",
+    "hands",
+    "ring"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "will_on_kill",
+       "min": 5,
+       "max": 7
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "will_on_kill",
+       "min": 4,
+       "max": 5
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "will_on_kill",
+       "min": 3,
+       "max": 4
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "will_on_kill",
+       "min": 2,
+       "max": 3
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "will_on_kill",
+       "min": 1,
+       "max": 2
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_bleed_chance",
+   "name": "of the Gutter",
+   "type": "suffix",
+   "group": "bleed_chance",
+   "text": "{0}% chance to cause Bleeding on hit",
+   "allowed_tags": [
+    "melee",
+    "shotgun"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "bleed_chance_pct",
+       "min": 21,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "bleed_chance_pct",
+       "min": 17,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "bleed_chance_pct",
+       "min": 13,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "bleed_chance_pct",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "bleed_chance_pct",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_burn_chance",
+   "name": "of Kindling",
+   "type": "suffix",
+   "group": "burn_chance",
+   "text": "{0}% chance to Burn on hit",
+   "allowed_tags": [
+    "weapon",
+    "caster"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "burn_chance_pct",
+       "min": 21,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "burn_chance_pct",
+       "min": 17,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "burn_chance_pct",
+       "min": 13,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "burn_chance_pct",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "burn_chance_pct",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_freeze_buildup",
+   "name": "of the Ice-House",
+   "type": "suffix",
+   "group": "freeze_buildup",
+   "text": "{0}% increased Freeze Buildup",
+   "allowed_tags": [
+    "weapon",
+    "caster"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "freeze_buildup_pct",
+       "min": 39,
+       "max": 45
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "freeze_buildup_pct",
+       "min": 31,
+       "max": 38
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "freeze_buildup_pct",
+       "min": 23,
+       "max": 30
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "freeze_buildup_pct",
+       "min": 16,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "freeze_buildup_pct",
+       "min": 10,
+       "max": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_shock_chance",
+   "name": "of the Power-Line",
+   "type": "suffix",
+   "group": "shock_chance",
+   "text": "{0}% chance to Shock on hit",
+   "allowed_tags": [
+    "weapon",
+    "caster"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "shock_chance_pct",
+       "min": 21,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "shock_chance_pct",
+       "min": 17,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "shock_chance_pct",
+       "min": 13,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "shock_chance_pct",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "shock_chance_pct",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_stagger_pct",
+   "name": "of the Longshoreman",
+   "type": "suffix",
+   "group": "stagger_pct",
+   "text": "{0}% increased Stagger",
+   "allowed_tags": [
+    "cudgel",
+    "maul",
+    "brass_knuckles",
+    "shield",
+    "hands",
+    "sceptre",
+    "reliquary",
+    "shotgun"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "stagger_damage_pct",
+       "min": 39,
+       "max": 45
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "stagger_damage_pct",
+       "min": 31,
+       "max": 38
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "stagger_damage_pct",
+       "min": 23,
+       "max": 30
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "stagger_damage_pct",
+       "min": 16,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "stagger_damage_pct",
+       "min": 10,
+       "max": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_dodge_cd",
+   "name": "of the Escape Artist",
+   "type": "suffix",
+   "group": "dodge_cd",
+   "text": "{0}% increased Dodge Roll cooldown recovery",
+   "allowed_tags": [
+    "feet",
+    "belt",
+    "charm"
+   ],
+   "weight": 350,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 13,
+     "stats": [
+      {
+       "stat": "dodge_cooldown_recovery_pct",
+       "min": 13,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "dodge_cooldown_recovery_pct",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 3,
+     "stats": [
+      {
+       "stat": "dodge_cooldown_recovery_pct",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_tonic_charges",
+   "name": "of the Apothecary",
+   "type": "suffix",
+   "group": "tonic_charges",
+   "text": "{0}% increased Tonic Charges gained",
+   "allowed_tags": [
+    "belt"
+   ],
+   "weight": 600,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "tonic_charges_gained_pct",
+       "min": 39,
+       "max": 45
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "tonic_charges_gained_pct",
+       "min": 31,
+       "max": 38
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "tonic_charges_gained_pct",
+       "min": 23,
+       "max": 30
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "tonic_charges_gained_pct",
+       "min": 16,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "tonic_charges_gained_pct",
+       "min": 10,
+       "max": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_tonic_effect",
+   "name": "of the Patent Medicine",
+   "type": "suffix",
+   "group": "tonic_effect",
+   "text": "{0}% increased Tonic recovery",
+   "allowed_tags": [
+    "belt",
+    "amulet"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "tonic_effect_pct",
+       "min": 21,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "tonic_effect_pct",
+       "min": 17,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "tonic_effect_pct",
+       "min": 13,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "tonic_effect_pct",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "tonic_effect_pct",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_reload_speed",
+   "name": "of the Speed-Loader",
+   "type": "suffix",
+   "group": "reload_speed",
+   "text": "{0}% increased Reload Speed",
+   "allowed_tags": [
+    "firearm",
+    "bandolier",
+    "hands",
+    "belt"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "reload_speed_pct",
+       "min": 30,
+       "max": 36
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "reload_speed_pct",
+       "min": 24,
+       "max": 29
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "reload_speed_pct",
+       "min": 18,
+       "max": 23
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "reload_speed_pct",
+       "min": 13,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "reload_speed_pct",
+       "min": 8,
+       "max": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_projectile_speed",
+   "name": "of the Rifled Barrel",
+   "type": "suffix",
+   "group": "projectile_speed",
+   "text": "{0}% increased Projectile Speed",
+   "allowed_tags": [
+    "bandolier",
+    "firearm"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "projectile_speed_pct",
+       "min": 39,
+       "max": 45
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "projectile_speed_pct",
+       "min": 31,
+       "max": 38
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "projectile_speed_pct",
+       "min": 23,
+       "max": 30
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "projectile_speed_pct",
+       "min": 16,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "projectile_speed_pct",
+       "min": 10,
+       "max": 15
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_pierce_chance",
+   "name": "of the Armour-Piercer",
+   "type": "suffix",
+   "group": "pierce_chance",
+   "text": "Projectiles have {0}% chance to Pierce",
+   "allowed_tags": [
+    "bandolier",
+    "rifle",
+    "revolver"
+   ],
+   "weight": 350,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "pierce_chance_pct",
+       "min": 26,
+       "max": 32
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "pierce_chance_pct",
+       "min": 19,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "pierce_chance_pct",
+       "min": 13,
+       "max": 18
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "pierce_chance_pct",
+       "min": 8,
+       "max": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_light_radius",
+   "name": "of the Lantern-Bearer",
+   "type": "suffix",
+   "group": "light_radius",
+   "text": "{0}% increased Light Radius",
+   "allowed_tags": [
+    "lantern",
+    "head",
+    "amulet",
+    "charm"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "light_radius_pct",
+       "min": 21,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "light_radius_pct",
+       "min": 17,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "light_radius_pct",
+       "min": 14,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "light_radius_pct",
+       "min": 11,
+       "max": 13
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "light_radius_pct",
+       "min": 8,
+       "max": 10
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_block_chance",
+   "name": "of the Bulwark",
+   "type": "suffix",
+   "group": "block_chance",
+   "text": "+{0}% Chance to Block",
+   "allowed_tags": [
+    "shield"
+   ],
+   "weight": 600,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "local_block_chance_pct",
+       "min": 10,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "local_block_chance_pct",
+       "min": 8,
+       "max": 9
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "local_block_chance_pct",
+       "min": 6,
+       "max": 7
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "local_block_chance_pct",
+       "min": 4,
+       "max": 5
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "local_block_chance_pct",
+       "min": 2,
+       "max": 3
+      }
+     ]
+    }
+   ],
+   "local": true
+  },
+  {
+   "id": "affix_item_rarity",
+   "name": "of the Grave-Robber",
+   "type": "suffix",
+   "group": "item_rarity",
+   "text": "{0}% increased Rarity of Items found",
+   "allowed_tags": [
+    "head",
+    "ring",
+    "amulet",
+    "charm",
+    "feet"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "item_rarity_pct",
+       "min": 22,
+       "max": 26
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "item_rarity_pct",
+       "min": 18,
+       "max": 21
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "item_rarity_pct",
+       "min": 14,
+       "max": 17
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "item_rarity_pct",
+       "min": 10,
+       "max": 13
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "item_rarity_pct",
+       "min": 6,
+       "max": 9
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_fervour_gain",
+   "name": "of Fervour",
+   "type": "suffix",
+   "group": "fervour_gain",
+   "text": "{0}% increased Fervour gained",
+   "allowed_tags": [
+    "brass_knuckles",
+    "cudgel",
+    "maul",
+    "reliquary",
+    "amulet",
+    "hands"
+   ],
+   "weight": 300,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "fervour_gain_pct",
+       "min": 19,
+       "max": 25
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 7,
+     "stats": [
+      {
+       "stat": "fervour_gain_pct",
+       "min": 13,
+       "max": 18
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 2,
+     "stats": [
+      {
+       "stat": "fervour_gain_pct",
+       "min": 8,
+       "max": 12
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "id": "affix_sanity_on_kill",
+   "name": "of Steady Nerves",
+   "type": "suffix",
+   "group": "sanity_on_kill",
+   "text": "{0}% chance to recover 1 Sanity when you kill an enemy",
+   "allowed_tags": [
+    "weapon",
+    "ring",
+    "amulet",
+    "charm"
+   ],
+   "weight": 350,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 14,
+     "stats": [
+      {
+       "stat": "sanity_on_kill_chance_pct",
+       "min": 17,
+       "max": 20
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 10,
+     "stats": [
+      {
+       "stat": "sanity_on_kill_chance_pct",
+       "min": 13,
+       "max": 16
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 6,
+     "stats": [
+      {
+       "stat": "sanity_on_kill_chance_pct",
+       "min": 9,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 2,
+     "stats": [
+      {
+       "stat": "sanity_on_kill_chance_pct",
+       "min": 5,
+       "max": 8
+      }
+     ]
+    }
+   ],
+   "sanity": true
+  },
+  {
+   "id": "affix_sanity_loss_reduced",
+   "name": "of the Skeptic",
+   "type": "suffix",
+   "group": "sanity_loss_reduced",
+   "text": "{0}% reduced Sanity loss",
+   "allowed_tags": [
+    "head",
+    "body",
+    "amulet",
+    "charm",
+    "reliquary"
+   ],
+   "weight": 500,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "sanity_resistance_pct",
+       "min": 13,
+       "max": 15
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 10,
+     "stats": [
+      {
+       "stat": "sanity_resistance_pct",
+       "min": 10,
+       "max": 12
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 5,
+     "stats": [
+      {
+       "stat": "sanity_resistance_pct",
+       "min": 7,
+       "max": 9
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "sanity_resistance_pct",
+       "min": 4,
+       "max": 6
+      }
+     ]
+    }
+   ],
+   "sanity": true
+  },
+  {
+   "id": "affix_dread_duration_self",
+   "name": "of the Lamplighter",
+   "type": "suffix",
+   "group": "dread_duration_self",
+   "text": "{0}% reduced Dread duration on you",
+   "allowed_tags": [
+    "head",
+    "feet",
+    "charm",
+    "shield",
+    "body",
+    "lantern"
+   ],
+   "weight": 400,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 15,
+     "stats": [
+      {
+       "stat": "self_dread_duration_reduced_pct",
+       "min": 39,
+       "max": 45
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 12,
+     "stats": [
+      {
+       "stat": "self_dread_duration_reduced_pct",
+       "min": 31,
+       "max": 38
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 8,
+     "stats": [
+      {
+       "stat": "self_dread_duration_reduced_pct",
+       "min": 23,
+       "max": 30
+      }
+     ]
+    },
+    {
+     "tier": 4,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "self_dread_duration_reduced_pct",
+       "min": 16,
+       "max": 22
+      }
+     ]
+    },
+    {
+     "tier": 5,
+     "ilvl": 1,
+     "stats": [
+      {
+       "stat": "self_dread_duration_reduced_pct",
+       "min": 10,
+       "max": 15
+      }
+     ]
+    }
+   ],
+   "sanity": true
+  },
+  {
+   "id": "affix_unseen_damage",
+   "name": "of the Unseen Hunt",
+   "type": "suffix",
+   "group": "unseen_damage",
+   "text": "{0}% increased Damage against Unseen enemies",
+   "allowed_tags": [
+    "weapon",
+    "amulet",
+    "charm",
+    "ring"
+   ],
+   "weight": 250,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 14,
+     "stats": [
+      {
+       "stat": "damage_vs_unseen_pct",
+       "min": 33,
+       "max": 45
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 10,
+     "stats": [
+      {
+       "stat": "damage_vs_unseen_pct",
+       "min": 23,
+       "max": 32
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 6,
+     "stats": [
+      {
+       "stat": "damage_vs_unseen_pct",
+       "min": 15,
+       "max": 22
+      }
+     ]
+    }
+   ],
+   "eldritch": true
+  },
+  {
+   "id": "affix_res_while_lucid",
+   "name": "of Sound Mind",
+   "type": "suffix",
+   "group": "res_while_lucid",
+   "text": "+{0}% to all Resistances while Lucid",
+   "allowed_tags": [
+    "body",
+    "shield",
+    "amulet",
+    "charm",
+    "head"
+   ],
+   "weight": 300,
+   "tiers": [
+    {
+     "tier": 1,
+     "ilvl": 14,
+     "stats": [
+      {
+       "stat": "all_res_pct_while_lucid",
+       "min": 11,
+       "max": 14
+      }
+     ]
+    },
+    {
+     "tier": 2,
+     "ilvl": 9,
+     "stats": [
+      {
+       "stat": "all_res_pct_while_lucid",
+       "min": 8,
+       "max": 10
+      }
+     ]
+    },
+    {
+     "tier": 3,
+     "ilvl": 4,
+     "stats": [
+      {
+       "stat": "all_res_pct_while_lucid",
+       "min": 5,
+       "max": 7
+      }
+     ]
+    }
+   ],
+   "sanity": true
+  }
+ ],
+ "uniques": [
+  {
+   "id": "uniq_last_six",
+   "base": "base_service_revolver",
+   "name_placeholder": "The Last Six",
+   "drop_level": 4,
+   "weight": 100,
+   "world_drop": true,
+   "mods": [
+    {
+     "stat": "local_physical_damage_pct",
+     "min": 60,
+     "max": 80,
+     "text": "{0}% increased Physical Damage"
+    },
+    {
+     "stat": "local_attack_speed_pct",
+     "min": 8,
+     "max": 12,
+     "text": "{0}% increased Attack Speed"
+    },
+    {
+     "stat": "dex",
+     "min": 10,
+     "max": 15,
+     "text": "+{0} to Dexterity"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "nth_shot_hue_round",
+     "params": {
+      "n": 6,
+      "convert_to": "eldritch",
+      "always_crit": true,
+      "pierce_all": true,
+      "sanity_cost": 2
+     },
+     "text": "Every 6th shot fired with this weapon is a Hue Round: converted to Eldritch Damage, always Critically Strikes and Pierces all enemies. Firing a Hue Round costs 2 Sanity."
+    }
+   ],
+   "build_intent": "Gunfighter: turns the 6-chamber cylinder into a rhythm; the 6th round is the payload. Pushes the player toward lower sanity on purpose."
+  },
+  {
+   "id": "uniq_bootleggers_requiem",
+   "base": "base_drum_tommy_gun",
+   "name_placeholder": "The Bootlegger's Requiem",
+   "drop_level": 7,
+   "weight": 70,
+   "world_drop": true,
+   "mods": [
+    {
+     "stat": "local_added_physical_min",
+     "min": 2,
+     "max": 3,
+     "text": ""
+    },
+    {
+     "stat": "local_added_physical_max",
+     "min": 5,
+     "max": 7,
+     "text": "Adds {lo} to {hi} Physical Damage"
+    },
+    {
+     "stat": "damage_taken_pct",
+     "min": 10,
+     "max": 10,
+     "text": "You take {0}% increased Damage"
+    },
+    {
+     "stat": "chamber_count_flat",
+     "min": 20,
+     "max": 20,
+     "text": "+{0} Chambers"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "hit_momentum_stacks",
+     "params": {
+      "attack_speed_pct_per_stack": 2,
+      "move_speed_pct_per_stack": 1,
+      "max_stacks": 15,
+      "duration_s": 2.0,
+      "at_max_inflict": "dread",
+      "lose_on_dodge": true
+     },
+     "text": "Each hit grants 2% increased Attack Speed and 1% increased Movement Speed for 2 s, up to 15 stacks. While at 15 stacks, hits inflict Dread. Dodge Rolling removes all stacks."
+    }
+   ],
+   "build_intent": "Hold-to-fire spray build that rewards standing your ground instead of rolling: a deliberate tension with the dodge."
+  },
+  {
+   "id": "uniq_gravediggers_coach_gun",
+   "base": "base_coach_gun",
+   "name_placeholder": "Gravedigger's Coach Gun",
+   "drop_level": 3,
+   "weight": 100,
+   "world_drop": true,
+   "mods": [
+    {
+     "stat": "local_added_fire_min",
+     "min": 4,
+     "max": 6,
+     "text": ""
+    },
+    {
+     "stat": "local_added_fire_max",
+     "min": 9,
+     "max": 12,
+     "text": "Adds {lo} to {hi} Fire Damage"
+    },
+    {
+     "stat": "stagger_damage_pct",
+     "min": 25,
+     "max": 35,
+     "text": "{0}% increased Stagger"
+    },
+    {
+     "stat": "life_on_kill",
+     "min": 4,
+     "max": 6,
+     "text": "Gain {0} Life per enemy killed"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "corpse_burst_on_kill",
+     "params": {
+      "pct_of_max_life": 10,
+      "damage_type": "fire",
+      "radius_m": 3.0,
+      "can_chain": true
+     },
+     "text": "Enemies killed by this weapon burst, dealing 10% of their maximum Life as Fire Damage to enemies within 3 m."
+    }
+   ],
+   "build_intent": "Pack-clearing chain reactions. Strong in the Saltworks swarms; a reason a Zealot or Scholar might pick up a shotgun."
+  },
+  {
+   "id": "uniq_marginalia",
+   "base": "base_annotated_almanac",
+   "name_placeholder": "Marginalia",
+   "drop_level": 6,
+   "weight": 80,
+   "world_drop": true,
+   "mods": [
+    {
+     "stat": "spell_damage_pct",
+     "min": 30,
+     "max": 40,
+     "text": "{0}% increased Spell Damage"
+    },
+    {
+     "stat": "int",
+     "min": 15,
+     "max": 20,
+     "text": "+{0} to Intellect"
+    },
+    {
+     "stat": "max_will",
+     "min": 20,
+     "max": 30,
+     "text": "+{0} to maximum Will"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "more_spell_damage_per_missing_sanity",
+     "params": {
+      "more_pct_per_missing_sanity": 1,
+      "cap_pct": 75
+     },
+     "text": "Spells deal 1% more Damage per Sanity missing (up to 75%)."
+    },
+    {
+     "effect_id": "no_tonic_sanity",
+     "params": {},
+     "text": "You cannot recover Sanity from Tonics."
+    }
+   ],
+   "build_intent": "Occult Scholar 'drown in it' build: live at Mad without the Laudanum safety valve; recover only at havens or via kill effects."
+  },
+  {
+   "id": "uniq_keepers_lamp",
+   "base": "base_hurricane_lantern",
+   "name_placeholder": "The Keeper's Lamp",
+   "drop_level": 5,
+   "weight": 30,
+   "world_drop": true,
+   "target_drop": {
+    "source": "z02b_lighthouse_keeper_event",
+    "chance_pct": 50
+   },
+   "mods": [
+    {
+     "stat": "light_radius_pct",
+     "min": 30,
+     "max": 40,
+     "text": "{0}% increased Light Radius"
+    },
+    {
+     "stat": "local_ward_flat",
+     "min": 15,
+     "max": 25,
+     "text": "+{0} to maximum Ward"
+    },
+    {
+     "stat": "fire_res_pct",
+     "min": 15,
+     "max": 20,
+     "text": "+{0}% to Fire Resistance"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "light_radius_damage_taken",
+     "params": {
+      "enemy_damage_taken_pct": 12
+     },
+     "text": "Enemies inside your Light Radius take 12% increased Damage."
+    },
+    {
+     "effect_id": "sanity_floor",
+     "params": {
+      "floor": 25
+     },
+     "text": "Your Sanity cannot fall below 25. You cannot become Mad."
+    },
+    {
+     "effect_id": "no_unseen",
+     "params": {},
+     "text": "Unseen enemies never appear for you."
+    }
+   ],
+   "build_intent": "The 'stay Lucid' counter-build: safety and light at the cost of Mad-tier power and Unseen loot."
+  },
+  {
+   "id": "uniq_witch_house_athame",
+   "base": "base_ritual_athame",
+   "name_placeholder": "The Witch-House Athame",
+   "drop_level": 8,
+   "weight": 70,
+   "world_drop": true,
+   "mods": [
+    {
+     "stat": "spell_added_eldritch_min",
+     "min": 4,
+     "max": 6,
+     "text": ""
+    },
+    {
+     "stat": "spell_added_eldritch_max",
+     "min": 9,
+     "max": 12,
+     "text": "Adds {lo} to {hi} Eldritch Damage to Spells"
+    },
+    {
+     "stat": "cast_speed_pct",
+     "min": 10,
+     "max": 15,
+     "text": "{0}% increased Cast Speed"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "dread_deals_dot",
+     "params": {
+      "eldritch_dps_base": 20,
+      "scales_with": "spell_damage"
+     },
+     "text": "Dread you inflict deals 20 Eldritch Damage per second (scales with Spell Damage)."
+    },
+    {
+     "effect_id": "dreaded_kill_restore",
+     "params": {
+      "sanity": 2,
+      "will": 5
+     },
+     "text": "Killing an enemy afflicted by your Dread restores 2 Sanity and 5 Will."
+    }
+   ],
+   "build_intent": "Eldritch damage-over-time with sanity sustain: lets a Scholar spend sanity freely and earn it back from kills."
+  },
+  {
+   "id": "uniq_bare_knuckle_saint",
+   "base": "base_brass_knuckles",
+   "name_placeholder": "The Bare-Knuckle Saint",
+   "drop_level": 4,
+   "weight": 100,
+   "world_drop": true,
+   "mods": [
+    {
+     "stat": "str",
+     "min": 12,
+     "max": 18,
+     "text": "+{0} to Strength"
+    },
+    {
+     "stat": "armour_pct",
+     "min": 25,
+     "max": 35,
+     "text": "{0}% increased Armour"
+    },
+    {
+     "stat": "max_life",
+     "min": 20,
+     "max": 30,
+     "text": "+{0} to maximum Life"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "armour_to_added_phys",
+     "params": {
+      "per_armour": 40,
+      "add_min": 1,
+      "add_max": 2,
+      "cap_min": 30,
+      "cap_max": 60
+     },
+     "text": "Attacks with this weapon gain 1 to 2 added Physical Damage per 40 Armour you have (up to 30 to 60)."
+    }
+   ],
+   "build_intent": "Zealot tank build: stack armour, punch with it. Works in either hand."
+  },
+  {
+   "id": "uniq_harbourmasters_hook",
+   "base": "base_cargo_hook",
+   "name_placeholder": "The Harbourmaster's Hook",
+   "drop_level": 5,
+   "weight": 80,
+   "world_drop": true,
+   "mods": [
+    {
+     "stat": "local_physical_damage_pct",
+     "min": 50,
+     "max": 70,
+     "text": "{0}% increased Physical Damage"
+    },
+    {
+     "stat": "str",
+     "min": 10,
+     "max": 15,
+     "text": "+{0} to Strength"
+    },
+    {
+     "stat": "stagger_damage_pct",
+     "min": 30,
+     "max": 40,
+     "text": "{0}% increased Stagger"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "melee_pull",
+     "params": {
+      "pull_m": 2.0,
+      "excludes": [
+       "boss",
+       "heavy"
+      ]
+     },
+     "text": "Melee hits pull enemies up to 2 m towards you (not bosses or heavy enemies)."
+    },
+    {
+     "effect_id": "more_damage_vs_staggered",
+     "params": {
+      "more_pct": 40
+     },
+     "text": "Hits against Staggered enemies deal 40% more Damage."
+    }
+   ],
+   "build_intent": "Zealot crowd-gathering; pairs with slams and Testify."
+  },
+  {
+   "id": "uniq_drowned_mans_slicker",
+   "base": "base_oilskin_slicker",
+   "name_placeholder": "The Drowned Man's Slicker",
+   "drop_level": 4,
+   "weight": 100,
+   "world_drop": true,
+   "mods": [
+    {
+     "stat": "local_defences_pct",
+     "min": 40,
+     "max": 60,
+     "text": "{0}% increased Armour and Evasion"
+    },
+    {
+     "stat": "max_life",
+     "min": 30,
+     "max": 45,
+     "text": "+{0} to maximum Life"
+    },
+    {
+     "stat": "cold_res_pct",
+     "min": 20,
+     "max": 30,
+     "text": "+{0}% to Cold Resistance"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "in_water_regen",
+     "params": {
+      "life_pct_per_s": 2,
+      "sanity_per_s": 0.5,
+      "ignore_water_slow": true
+     },
+     "text": "While standing in water: regenerate 2% of maximum Life and 0.5 Sanity per second, and ignore movement penalties from water."
+    },
+    {
+     "effect_id": "in_water_lightning_vuln",
+     "params": {
+      "lightning_damage_taken_pct": 25
+     },
+     "text": "You take 25% increased Lightning Damage while standing in water."
+    }
+   ],
+   "build_intent": "Turns the flooded Saltworks and Star-Cistern into home ground; a positioning build for any class."
+  },
+  {
+   "id": "uniq_crown_of_wrong_stars",
+   "base": "base_salt_crusted_mitre",
+   "name_placeholder": "Crown of Wrong Stars",
+   "drop_level": 12,
+   "weight": 0,
+   "world_drop": false,
+   "mods": [
+    {
+     "stat": "local_ward_pct",
+     "min": 60,
+     "max": 80,
+     "text": "{0}% increased maximum Ward"
+    },
+    {
+     "stat": "int",
+     "min": 15,
+     "max": 25,
+     "text": "+{0} to Intellect"
+    },
+    {
+     "stat": "damage_pct_while_fractured_or_lower",
+     "min": 20,
+     "max": 30,
+     "text": "{0}% increased Damage while Fractured or Mad"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "unseen_threshold_shift",
+     "params": {
+      "thresholds": -1
+     },
+     "text": "Unseen enemies appear for you as though your Sanity were one threshold lower."
+    },
+    {
+     "effect_id": "unseen_kill_rarity",
+     "params": {
+      "item_rarity_pct": 50
+     },
+     "text": "Unseen enemies you kill drop items with 50% increased Rarity."
+    },
+    {
+     "effect_id": "sanity_loss_increase",
+     "params": {
+      "pct": 20
+     },
+     "text": "You take 20% increased Sanity loss."
+    }
+   ],
+   "build_intent": "Boss-exclusive (the Tide-Bishop). A loot-hunter helm for the post-boss replay: invite the Unseen in."
+  },
+  {
+   "id": "uniq_drowned_brides_band",
+   "base": "base_jet_mourning_ring",
+   "name_placeholder": "The Drowned Bride's Band",
+   "drop_level": 9,
+   "weight": 60,
+   "world_drop": true,
+   "mods": [
+    {
+     "stat": "max_will",
+     "min": 25,
+     "max": 35,
+     "text": "+{0} to maximum Will"
+    },
+    {
+     "stat": "will_regen_rate_pct",
+     "min": 30,
+     "max": 40,
+     "text": "{0}% increased Will Regeneration Rate"
+    },
+    {
+     "stat": "eldritch_res_pct",
+     "min": -10,
+     "max": -10,
+     "text": "{0}% to Eldritch Resistance"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "eldritch_sanity_to_will",
+     "params": {
+      "will_per_sanity": 3
+     },
+     "text": "Sanity loss from Eldritch Hits is taken from Will instead, at 3 Will per 1 Sanity. If you lack the Will, the rest is taken from Sanity."
+    }
+   ],
+   "build_intent": "Mind-over-madness: turns a big Will pool into a sanity buffer. Scholar defence; odd but strong for Zealot hybrids."
+  },
+  {
+   "id": "uniq_ferrymans_dollar",
+   "base": "base_silver_dollar",
+   "name_placeholder": "The Ferryman's Dollar",
+   "drop_level": 2,
+   "weight": 120,
+   "world_drop": true,
+   "mods": [
+    {
+     "stat": "item_rarity_pct",
+     "min": 15,
+     "max": 25,
+     "text": "{0}% increased Rarity of Items found"
+    },
+    {
+     "stat": "elemental_res_pct",
+     "min": 5,
+     "max": 8,
+     "text": "+{0}% to all Elemental Resistances"
+    }
+   ],
+   "effects": [
+    {
+     "effect_id": "breakdown_cheat",
+     "params": {
+      "set_sanity_to": 30,
+      "cooldown_s": 180
+     },
+     "text": "When you would suffer a Breakdown, your Sanity is set to 30 instead. 180 s cooldown."
+    }
+   ],
+   "build_intent": "The safety net that lets any build flirt with Mad. Common-ish so most players see one unique early."
+  }
+ ],
+ "boss_pools": {
+  "boss_tide_bishop": {
+   "guaranteed_first_kill": true,
+   "repeat_chance_pct": 35,
+   "pool": [
+    {
+     "unique": "uniq_crown_of_wrong_stars",
+     "weight": 50
+    },
+    {
+     "unique": "uniq_marginalia",
+     "weight": 25
+    },
+    {
+     "unique": "uniq_drowned_brides_band",
+     "weight": 25
+    }
+   ]
+  },
+  "miniboss_z03": {
+   "guaranteed_first_kill": false,
+   "chance_pct": 40,
+   "pool": [
+    {
+     "unique": "uniq_gravediggers_coach_gun",
+     "weight": 1
+    },
+    {
+     "unique": "uniq_drowned_mans_slicker",
+     "weight": 1
+    },
+    {
+     "unique": "uniq_last_six",
+     "weight": 1
+    }
+   ]
+  },
+  "elite_z04": {
+   "guaranteed_first_kill": false,
+   "chance_pct": 40,
+   "pool": [
+    {
+     "unique": "uniq_witch_house_athame",
+     "weight": 1
+    },
+    {
+     "unique": "uniq_harbourmasters_hook",
+     "weight": 1
+    },
+    {
+     "unique": "uniq_bootleggers_requiem",
+     "weight": 1
+    }
+   ]
+  },
+  "z02b_lighthouse_keeper_event": {
+   "guaranteed_first_kill": false,
+   "chance_pct": 50,
+   "pool": [
+    {
+     "unique": "uniq_keepers_lamp",
+     "weight": 1
+    }
+   ]
+  }
+ },
+ "reagents": [
+  {
+   "id": "reag_loupe",
+   "name": "Jeweller's Loupe",
+   "stack": 40,
+   "drop_weight": 400,
+   "min_ilvl": 1,
+   "vendor_buy": 5,
+   "vendor_sell": 1,
+   "vendor_stocks": true,
+   "rule": "identify",
+   "targets": [
+    "unidentified"
+   ],
+   "text": "Identifies an item."
+  },
+  {
+   "id": "reag_quickening_ink",
+   "name": "Quickening Ink",
+   "stack": 20,
+   "drop_weight": 250,
+   "min_ilvl": 1,
+   "vendor_buy": 15,
+   "vendor_sell": 3,
+   "vendor_stocks": true,
+   "rule": "upgrade_common_to_magic",
+   "targets": [
+    "common"
+   ],
+   "text": "Turns a common item into a magic item with 1-2 random affixes."
+  },
+  {
+   "id": "reag_brine_wash",
+   "name": "Brine Wash",
+   "stack": 20,
+   "drop_weight": 110,
+   "min_ilvl": 1,
+   "vendor_buy": 20,
+   "vendor_sell": 4,
+   "vendor_stocks": true,
+   "rule": "scour",
+   "targets": [
+    "magic",
+    "rare"
+   ],
+   "text": "Removes all affixes; the item becomes common. Implicits are kept."
+  },
+  {
+   "id": "reag_witch_glass",
+   "name": "Witch-Glass",
+   "stack": 20,
+   "drop_weight": 120,
+   "min_ilvl": 2,
+   "vendor_buy": 45,
+   "vendor_sell": 9,
+   "vendor_stocks": true,
+   "vendor_stock_per_refresh": 3,
+   "rule": "reroll_affixes",
+   "targets": [
+    "magic",
+    "rare"
+   ],
+   "text": "Rerolls all affixes on a magic or rare item. Rarity is kept; rare affix count rerolls (3-6)."
+  },
+  {
+   "id": "reag_salt_of_unmaking",
+   "name": "Salt of Unmaking",
+   "stack": 20,
+   "drop_weight": 80,
+   "min_ilvl": 3,
+   "vendor_buy": null,
+   "vendor_sell": 8,
+   "vendor_stocks": false,
+   "rule": "remove_random_affix",
+   "targets": [
+    "magic",
+    "rare"
+   ],
+   "text": "Removes one random affix from a magic or rare item. Rarity is kept, even at 0 affixes."
+  },
+  {
+   "id": "reag_star_metal_filings",
+   "name": "Star-Metal Filings",
+   "stack": 20,
+   "drop_weight": 60,
+   "min_ilvl": 3,
+   "vendor_buy": null,
+   "vendor_sell": 12,
+   "vendor_stocks": false,
+   "rule": "upgrade_magic_to_rare",
+   "targets": [
+    "magic"
+   ],
+   "text": "Upgrades a magic item to rare, keeping its affixes and adding random affixes until it has at least 3 (always adds at least 1)."
+  },
+  {
+   "id": "reag_drowned_pearl",
+   "name": "Drowned Pearl",
+   "stack": 10,
+   "drop_weight": 18,
+   "min_ilvl": 7,
+   "vendor_buy": null,
+   "vendor_sell": 30,
+   "vendor_stocks": false,
+   "rule": "add_affix_rare",
+   "targets": [
+    "rare"
+   ],
+   "text": "Adds one random affix to a rare item with fewer than 6 affixes."
+  },
+  {
+   "id": "reag_hue_shard",
+   "name": "Shard of the Hue",
+   "stack": 10,
+   "drop_weight": 12,
+   "min_ilvl": 6,
+   "unseen_weight_mult": 5,
+   "vendor_buy": null,
+   "vendor_sell": 25,
+   "vendor_stocks": false,
+   "rule": "hue_touch",
+   "targets": [
+    "common",
+    "magic",
+    "rare",
+    "unique"
+   ],
+   "sanity_cost": 5,
+   "outcomes": [
+    {
+     "id": "hue_implicit",
+     "weight": 30,
+     "text": "Replaces the item's implicit with a random Hue implicit."
+    },
+    {
+     "id": "hue_reforge",
+     "weight": 25,
+     "text": "Rerolls the item as a rare with 4-6 affixes, at least one Eldritch-tagged (uniques: no change to mods; gains a Hue implicit instead)."
+    },
+    {
+     "id": "hue_ascend",
+     "weight": 20,
+     "text": "One random affix is raised one tier (ignoring item level). Rolls within the new tier. If none can be raised, gains a Hue implicit."
+    },
+    {
+     "id": "hue_nothing",
+     "weight": 25,
+     "text": "Nothing visible changes."
+    }
+   ],
+   "always": "The item becomes Hue-Touched: it can no longer be modified by any reagent except the Loupe. Using a Shard costs 5 Sanity.",
+   "hue_implicits": [
+    {
+     "stat": "eldritch_res_pct",
+     "min": 10,
+     "max": 15,
+     "text": "+{0}% to Eldritch Resistance"
+    },
+    {
+     "stat": "damage_pct_while_fractured_or_lower",
+     "min": 10,
+     "max": 15,
+     "text": "{0}% increased Damage while Fractured or Mad"
+    },
+    {
+     "stat": "sanity_on_kill_chance_pct",
+     "min": 8,
+     "max": 12,
+     "text": "{0}% chance to recover 1 Sanity when you kill an enemy"
+    },
+    {
+     "stat": "damage_vs_unseen_pct",
+     "min": 20,
+     "max": 30,
+     "text": "{0}% increased Damage against Unseen enemies"
+    },
+    {
+     "stat": "eldritch_damage_pct",
+     "min": 10,
+     "max": 15,
+     "text": "{0}% increased Eldritch Damage"
+    },
+    {
+     "stat": "item_rarity_pct",
+     "min": 8,
+     "max": 12,
+     "text": "{0}% increased Rarity of Items found"
+    }
+   ],
+   "text": "Touch an item with the Hue. Unpredictable. The item can never be altered again."
+  }
+ ],
+ "tonics": {
+  "rules": {
+   "tonic_slots": 2,
+   "hotkeys": [
+    "1",
+    "2"
+   ],
+   "source": "slots, charges-on-kill, refill rules and default life/sanity numbers follow mechanics.json 'tonics'",
+   "charges_per_kill": {
+    "normal": 1,
+    "magic": 2,
+    "rare": 4,
+    "unique": 8,
+    "boss": 0,
+    "unseen_bonus": 2,
+    "boss_phase_change": 10
+   },
+   "refill_full_at": [
+    "safe_haven",
+    "respawn"
+   ],
+   "rarities_allowed": [
+    "common",
+    "magic"
+   ],
+   "drop_magic_chance_pct": 25,
+   "drop_base_selection": "uniform among tonic bases with drop_level <= ilvl",
+   "magic_affix_limits": {
+    "prefix": 1,
+    "suffix": 1
+   },
+   "grid": {
+    "w": 1,
+    "h": 2
+   },
+   "life_tonic_sanity_instant": 3,
+   "stacking": "Per mechanics: concurrent instances allowed, 0.5 s use gap."
+  },
+  "bases": [
+   {
+    "id": "base_tonic_restorative_small",
+    "name": "Restorative Tonic (Vial)",
+    "kind": "life",
+    "drop_level": 1,
+    "recover": {
+     "life_pct_of_max": 30,
+     "sanity_instant": 3
+    },
+    "duration_s": 1.5,
+    "max_charges": 30,
+    "charges_per_use": 10,
+    "vendor_base_value": 2
+   },
+   {
+    "id": "base_tonic_restorative_medium",
+    "name": "Restorative Tonic (Bottle)",
+    "kind": "life",
+    "drop_level": 5,
+    "recover": {
+     "life_pct_of_max": 35,
+     "sanity_instant": 3
+    },
+    "duration_s": 1.5,
+    "max_charges": 30,
+    "charges_per_use": 10,
+    "vendor_base_value": 5
+   },
+   {
+    "id": "base_tonic_restorative_large",
+    "name": "Restorative Tonic (Apothecary Bottle)",
+    "kind": "life",
+    "drop_level": 10,
+    "recover": {
+     "life_pct_of_max": 40,
+     "sanity_instant": 3
+    },
+    "duration_s": 1.5,
+    "max_charges": 35,
+    "charges_per_use": 10,
+    "vendor_base_value": 9
+   },
+   {
+    "id": "base_tonic_smelling_salts",
+    "name": "Smelling Salts",
+    "kind": "will",
+    "drop_level": 1,
+    "recover": {
+     "will_pct_of_max": 40
+    },
+    "duration_s": 2.0,
+    "max_charges": 30,
+    "charges_per_use": 10,
+    "vendor_base_value": 2
+   },
+   {
+    "id": "base_tonic_smelling_salts_strong",
+    "name": "Ammoniac Smelling Salts",
+    "kind": "will",
+    "drop_level": 7,
+    "recover": {
+     "will_pct_of_max": 55
+    },
+    "duration_s": 2.0,
+    "max_charges": 32,
+    "charges_per_use": 10,
+    "vendor_base_value": 6
+   },
+   {
+    "id": "base_tonic_laudanum",
+    "name": "Laudanum",
+    "kind": "sanity",
+    "drop_level": 3,
+    "recover": {
+     "sanity": 20,
+     "will_pct_of_max": 20
+    },
+    "duration_s": 3.0,
+    "max_charges": 40,
+    "charges_per_use": 20,
+    "side_effect": {
+     "attack_cast_speed_pct": -10,
+     "duration_s": 5.0,
+     "text": "-10% Attack and Cast Speed for 5 s (drowsy)"
+    },
+    "vendor_base_value": 6
+   },
+   {
+    "id": "base_tonic_laudanum_strong",
+    "name": "Black-Drop Laudanum",
+    "kind": "sanity",
+    "drop_level": 9,
+    "recover": {
+     "sanity": 26,
+     "will_pct_of_max": 20
+    },
+    "duration_s": 3.0,
+    "max_charges": 45,
+    "charges_per_use": 20,
+    "side_effect": {
+     "attack_cast_speed_pct": -10,
+     "duration_s": 5.0,
+     "text": "-10% Attack and Cast Speed for 5 s (drowsy)"
+    },
+    "vendor_base_value": 10
+   },
+   {
+    "id": "base_tonic_doctors_elixir",
+    "name": "Doctor's Elixir",
+    "kind": "hybrid",
+    "drop_level": 4,
+    "recover": {
+     "life_pct_of_max": 20,
+     "will_pct_of_max": 20
+    },
+    "duration_s": 2.0,
+    "max_charges": 30,
+    "charges_per_use": 12,
+    "vendor_base_value": 5
+   },
+   {
+    "id": "base_tonic_doctors_elixir_strong",
+    "name": "Doctor's Elixir (Double Strength)",
+    "kind": "hybrid",
+    "drop_level": 10,
+    "recover": {
+     "life_pct_of_max": 26,
+     "will_pct_of_max": 26
+    },
+    "duration_s": 2.0,
+    "max_charges": 32,
+    "charges_per_use": 12,
+    "vendor_base_value": 10
+   }
+  ],
+  "affixes": [
+   {
+    "id": "affix_tonic_concentrated",
+    "name": "Concentrated",
+    "type": "prefix",
+    "text": "{0}% increased amount recovered",
+    "stat": "tonic_effect_pct",
+    "ilvl": 1,
+    "min": 20,
+    "max": 40,
+    "weight": 1000
+   },
+   {
+    "id": "affix_tonic_bonded",
+    "name": "Bottled-in-Bond",
+    "type": "prefix",
+    "text": "+{0} to maximum Charges",
+    "stat": "tonic_max_charges_flat",
+    "ilvl": 1,
+    "min": 10,
+    "max": 20,
+    "weight": 1000
+   },
+   {
+    "id": "affix_tonic_quick",
+    "name": "Quick-Acting",
+    "type": "prefix",
+    "text": "{0}% faster recovery (same total)",
+    "stat": "tonic_recovery_speed_pct",
+    "ilvl": 3,
+    "min": 40,
+    "max": 70,
+    "weight": 800
+   },
+   {
+    "id": "affix_tonic_frugal",
+    "name": "Watered",
+    "type": "prefix",
+    "text": "{0}% reduced Charges used",
+    "stat": "tonic_charges_used_reduced_pct",
+    "ilvl": 5,
+    "min": 15,
+    "max": 25,
+    "weight": 700
+   },
+   {
+    "id": "affix_tonic_stanching",
+    "name": "of Stanching",
+    "type": "suffix",
+    "text": "Removes Bleeding on use; immune to Bleeding during effect",
+    "stat": "tonic_cure_bleed",
+    "ilvl": 2,
+    "min": 1,
+    "max": 1,
+    "weight": 800
+   },
+   {
+    "id": "affix_tonic_warming",
+    "name": "of Warming",
+    "type": "suffix",
+    "text": "Removes Chill and Freeze on use; immune during effect",
+    "stat": "tonic_cure_chill",
+    "ilvl": 4,
+    "min": 1,
+    "max": 1,
+    "weight": 800
+   },
+   {
+    "id": "affix_tonic_clarity",
+    "name": "of Clarity",
+    "type": "suffix",
+    "text": "Removes Dread on use; immune to Dread during effect",
+    "stat": "tonic_cure_dread",
+    "ilvl": 6,
+    "min": 1,
+    "max": 1,
+    "weight": 600
+   },
+   {
+    "id": "affix_tonic_second_wind",
+    "name": "of the Second Wind",
+    "type": "suffix",
+    "text": "{0}% increased Movement Speed during effect",
+    "stat": "tonic_movement_speed_pct",
+    "ilvl": 3,
+    "min": 8,
+    "max": 14,
+    "weight": 800
+   },
+   {
+    "id": "affix_tonic_iron_lungs",
+    "name": "of Iron Lungs",
+    "type": "suffix",
+    "text": "{0}% increased Armour and Evasion during effect",
+    "stat": "tonic_defences_pct",
+    "ilvl": 5,
+    "min": 30,
+    "max": 50,
+    "weight": 700
+   }
+  ]
+ },
+ "drop_rules": {
+  "item_level": {
+   "rule": "ilvl = monster level; chests use area level; bosses/uniques use monster level + 1 (system cap 100)."
+  },
+  "rarity_weights": {
+   "common": 700,
+   "magic": 250,
+   "rare": 45,
+   "unique": 5
+  },
+  "rarity_formula": "w_magic, w_rare, w_unique are each multiplied by (1 + total_rarity_pct/100). Rare and unique weights are then multiplied by ilvl_curve = min(1, 0.4 + 0.06*ilvl). If a unique is rolled but no unique with drop_level <= ilvl and world_drop=true exists, the item becomes rare.",
+  "total_rarity_pct": "player item_rarity_pct + monster rarity bonus + unseen bonus + sanity-state bonus (proposed)",
+  "quantity_formula": "each item pull's chance is multiplied by (1 + item_quantity_pct/100); item_quantity comes only from monster rarity, Unseen and chests in this slice (no gear quantity mods).",
+  "rare_affix_count_weights": {
+   "3": 30,
+   "4": 35,
+   "5": 23,
+   "6": 12
+  },
+  "magic_affix_count_weights": {
+   "1": 40,
+   "2": 60
+  },
+  "affix_limits": {
+   "magic": {
+    "prefix": 1,
+    "suffix": 1
+   },
+   "rare": {
+    "prefix": 3,
+    "suffix": 3
+   }
+  },
+  "tier_weights": {
+   "1": 35,
+   "2": 55,
+   "3": 75,
+   "4": 90,
+   "5": 100
+  },
+  "smart_loot": {
+   "primary_attribute_weight_mult": 1.5,
+   "text": "Bases whose attr_req includes the player's class primary attribute get x1.5 base-selection weight. Accessories are unaffected."
+  },
+  "category_weights": {
+   "weapon": 30,
+   "off_hand": 8,
+   "armour": 45,
+   "accessory": 17
+  },
+  "monster_rarity": {
+   "normal": {
+    "item_pulls": 1,
+    "item_chance_pct": 9,
+    "gold_chance_pct": 8,
+    "gold_mult": 1,
+    "reagent_chance_pct": 2.5,
+    "tonic_chance_pct": 1.2,
+    "rarity_bonus_pct": 0,
+    "quantity_bonus_pct": 0
+   },
+   "magic": {
+    "item_pulls": 2,
+    "item_chance_pct": 20,
+    "gold_chance_pct": 25,
+    "gold_mult": 2,
+    "reagent_chance_pct": 6,
+    "tonic_chance_pct": 3,
+    "rarity_bonus_pct": 50,
+    "quantity_bonus_pct": 0
+   },
+   "rare": {
+    "item_pulls": 4,
+    "item_chance_pct": 40,
+    "gold_chance_pct": 60,
+    "gold_mult": 4,
+    "reagent_chance_pct": 20,
+    "tonic_chance_pct": 5,
+    "rarity_bonus_pct": 150,
+    "quantity_bonus_pct": 0,
+    "guaranteed": [
+     {
+      "min_rarity": "magic",
+      "count": 1
+     }
+    ]
+   },
+   "unique": {
+    "item_pulls": 3,
+    "item_chance_pct": 100,
+    "gold_chance_pct": 100,
+    "gold_mult": 8,
+    "reagent_chance_pct": 50,
+    "reagent_pulls": 2,
+    "tonic_chance_pct": 20,
+    "rarity_bonus_pct": 300,
+    "quantity_bonus_pct": 0,
+    "guaranteed": [
+     {
+      "min_rarity": "rare",
+      "count": 1
+     }
+    ],
+    "unique_pool": "see boss_pools by encounter id"
+   },
+   "boss": {
+    "item_pulls": 6,
+    "item_chance_pct": 100,
+    "gold_chance_pct": 100,
+    "gold_mult": 20,
+    "reagent_chance_pct": 100,
+    "reagent_pulls": 3,
+    "tonic_chance_pct": 50,
+    "rarity_bonus_pct": 400,
+    "quantity_bonus_pct": 0,
+    "guaranteed": [
+     {
+      "min_rarity": "rare",
+      "count": 2
+     }
+    ],
+    "unique_pool": "boss_tide_bishop"
+   }
+  },
+  "unseen_bonus": {
+   "rarity_bonus_pct": 100,
+   "quantity_bonus_pct": 50,
+   "min_drop_rarity": "magic",
+   "reagent_chance_mult": 2,
+   "hue_shard_weight_mult": 5,
+   "source": "rarity/quantity/min rarity match mechanics.json sanity.unseen"
+  },
+  "sanity_state_rarity_bonus_pct_proposal": {
+   "lucid": 0,
+   "unsettled": 5,
+   "fractured": 15,
+   "mad": 30,
+   "breakdown": 0
+  },
+  "gold": {
+   "currency": "dollars",
+   "symbol": "$",
+   "formula": "max(1, round((1 + 0.8*ilvl) * gold_mult * uniform(0.6, 1.4)))"
+  },
+  "pickup": {
+   "gold_autopickup_radius_m": 1.5,
+   "label_show_rule": "all reagents, gold, magic+; commons shown unless the 'hide commons' filter is on"
+  }
+ },
+ "chests": {
+  "chest_crate": {
+   "name": "Crate / Barrel (breakable)",
+   "item_pulls": 1,
+   "item_chance_pct": 5,
+   "gold_chance_pct": 25,
+   "gold_mult": 0.5,
+   "reagent_chance_pct": 2,
+   "rarity_bonus_pct": 0
+  },
+  "chest_footlocker": {
+   "name": "Footlocker",
+   "item_pulls": 2,
+   "item_chance_pct": 50,
+   "gold_chance_pct": 60,
+   "gold_mult": 2,
+   "reagent_chance_pct": 15,
+   "rarity_bonus_pct": 25
+  },
+  "chest_strongbox": {
+   "name": "Customs Strongbox (guarded)",
+   "item_pulls": 4,
+   "item_chance_pct": 75,
+   "gold_chance_pct": 100,
+   "gold_mult": 4,
+   "reagent_chance_pct": 40,
+   "reagent_guaranteed": 1,
+   "rarity_bonus_pct": 100,
+   "guaranteed": [
+    {
+     "min_rarity": "magic",
+     "count": 1
+    }
+   ]
+  },
+  "chest_reliquary": {
+   "name": "Reliquary (St. Brendan's, z04 only)",
+   "item_pulls": 3,
+   "item_chance_pct": 100,
+   "gold_chance_pct": 100,
+   "gold_mult": 4,
+   "reagent_chance_pct": 60,
+   "reagent_guaranteed": 2,
+   "rarity_bonus_pct": 200,
+   "guaranteed": [
+    {
+     "min_rarity": "rare",
+     "count": 1
+    }
+   ]
+  },
+  "chest_hue_cache": {
+   "name": "Hue-Lit Cache (visible only while Fractured or lower)",
+   "item_pulls": 3,
+   "item_chance_pct": 100,
+   "gold_chance_pct": 50,
+   "gold_mult": 3,
+   "reagent_chance_pct": 60,
+   "rarity_bonus_pct": 250,
+   "unique_weight_mult": 3,
+   "hue_shard_chance_pct": 50
+  }
+ },
+ "vendor": {
+  "npc": "npc_ozias_pell",
+  "item_value_formula": "value = vendor_base_value * rarity_mult[rarity] * (1 + 0.05*ilvl) * (1 + 0.08*affix_count)",
+  "rarity_mult": {
+   "common": 1,
+   "magic": 2.5,
+   "rare": 6,
+   "unique": 15
+  },
+  "sell_to_vendor": "max(1, floor(value * 0.5)). Unidentified items sell for half that.",
+  "buy_from_vendor": "ceil(value * 4)",
+  "buyback": {
+   "slots": 12,
+   "price": "the price the vendor paid"
+  },
+  "stock": {
+   "grid": {
+    "w": 12,
+    "h": 10
+   },
+   "items": [
+    {
+     "rarity": "common",
+     "count": 6
+    },
+    {
+     "rarity": "magic",
+     "count": 5
+    },
+    {
+     "rarity": "rare",
+     "count": 1
+    }
+   ],
+   "ilvl": "player level, capped at highest area level reached",
+   "smart_loot": true,
+   "tonic_stock": "one of every tonic base with drop_level <= player level, common, infinite",
+   "reagents": [
+    "reag_loupe",
+    "reag_quickening_ink",
+    "reag_brine_wash",
+    "reag_witch_glass"
+   ]
+  },
+  "refresh": [
+   "player level up",
+   "first return to hub after activating a new waypoint"
+  ],
+  "identify": {
+   "service": true,
+   "price_formula": "2 + ilvl (dollars)",
+   "button": "Examine All",
+   "unique_sanity_cost": 3
+  },
+  "reagent_prices": {
+   "reag_loupe": {
+    "buy": 5,
+    "sell": 1
+   },
+   "reag_quickening_ink": {
+    "buy": 15,
+    "sell": 3
+   },
+   "reag_brine_wash": {
+    "buy": 20,
+    "sell": 4
+   },
+   "reag_witch_glass": {
+    "buy": 45,
+    "sell": 9
+   },
+   "reag_salt_of_unmaking": {
+    "buy": null,
+    "sell": 8
+   },
+   "reag_star_metal_filings": {
+    "buy": null,
+    "sell": 12
+   },
+   "reag_drowned_pearl": {
+    "buy": null,
+    "sell": 30
+   },
+   "reag_hue_shard": {
+    "buy": null,
+    "sell": 25
+   }
+  }
+ },
+ "rare_names": {
+  "first": [
+   "Brine",
+   "Gallows",
+   "Tallow",
+   "Vesper",
+   "Hollow",
+   "Ashen",
+   "Drowned",
+   "Pallid",
+   "Rook",
+   "Cinder",
+   "Wrack",
+   "Saltmarsh",
+   "Gloam",
+   "Harrow",
+   "Widow's",
+   "Cipher",
+   "Sexton's",
+   "Fathom",
+   "Mire",
+   "Lantern",
+   "Tidewrack",
+   "Ember",
+   "Cairn",
+   "Fog",
+   "Grave",
+   "Psalter",
+   "Rust",
+   "Shoal",
+   "Whisper",
+   "Bleak",
+   "Moth",
+   "Coffin",
+   "Starless",
+   "Undertow",
+   "Gaslight",
+   "Bootleg",
+   "Foundry",
+   "Sabbath",
+   "Kelp",
+   "Bellwether"
+  ],
+  "second": {
+   "weapon": [
+    "Verdict",
+    "Psalm",
+    "Requiem",
+    "Bite",
+    "Oath",
+    "Sermon",
+    "Reckoning",
+    "Hymn",
+    "Last Word",
+    "Toll",
+    "Remedy",
+    "Mercy",
+    "Argument",
+    "Eulogy",
+    "Bargain",
+    "Kiss",
+    "Rebuke",
+    "Testament"
+   ],
+   "firearm": [
+    "Report",
+    "Retort",
+    "Cough",
+    "Bark",
+    "Chorus",
+    "Thunder",
+    "Last Call",
+    "Encore",
+    "Witness",
+    "Alibi"
+   ],
+   "tome": [
+    "Index",
+    "Folio",
+    "Gloss",
+    "Concordance",
+    "Codex",
+    "Errata",
+    "Palimpsest",
+    "Ledger",
+    "Primer",
+    "Annal"
+   ],
+   "armour": [
+    "Shroud",
+    "Mantle",
+    "Vigil",
+    "Husk",
+    "Shell",
+    "Pall",
+    "Cerement",
+    "Keep",
+    "Bulwark",
+    "Hide",
+    "Wrap",
+    "Habit",
+    "Cowl",
+    "Tread",
+    "March",
+    "Grip",
+    "Clutch"
+   ],
+   "off_hand": [
+    "Beacon",
+    "Wick",
+    "Bastion",
+    "Barricade",
+    "Ward",
+    "Halo",
+    "Lamp",
+    "Reserve",
+    "Relic"
+   ],
+   "jewellery": [
+    "Knot",
+    "Eye",
+    "Loop",
+    "Coil",
+    "Token",
+    "Promise",
+    "Circle",
+    "Locket",
+    "Keepsake",
+    "Tether",
+    "Vow",
+    "Noose"
+   ],
+   "charm": [
+    "Luck",
+    "Omen",
+    "Totem",
+    "Fetish",
+    "Talisman",
+    "Superstition",
+    "Secret",
+    "Penny"
+   ]
+  },
+  "rule": "'<first> <second>' (second list by item class: firearm for guns, tome for tomes, weapon for other weapons). Re-roll on duplicate word or if the pair equals a unique's name."
+ },
+ "magic_name_rule": "'<prefix name> <base name> <suffix name>', e.g. 'Riveted Police Nightstick of the Butcher'. Omit missing parts.",
+ "presentation": {
+  "common": {
+   "label_text": "#D8CDB4",
+   "label_bg": "#0E1A1C",
+   "beam": null,
+   "minimap_icon": null,
+   "drop_sfx": "sfx_loot_drop_<material>",
+   "notes": "Material-based clink (cloth, leather, metal, glass, paper)."
+  },
+  "magic": {
+   "label_text": "#7C9CC9",
+   "label_bg": "#0E1A1C",
+   "label_border": "#3D5A80",
+   "beam": null,
+   "minimap_icon": null,
+   "drop_sfx": "sfx_loot_drop_<material> + sfx_loot_magic_chime"
+  },
+  "rare": {
+   "label_text": "#E2C25A",
+   "label_bg": "#1A140C",
+   "label_border": "#8A6D24",
+   "beam": {
+    "color": "#E8A14A",
+    "height_m": 2.5,
+    "pulse": false
+   },
+   "minimap_icon": "diamond_amber",
+   "drop_sfx": "sfx_loot_rare (brass bell, low hum tail 1.5 s)"
+  },
+  "unique": {
+   "label_text": "#9BCB6C",
+   "label_text_alt": "#A777C4",
+   "label_bg": "#1A0F24",
+   "label_border": "hue_cycle",
+   "beam": {
+    "color": "hue_cycle (SG_Hue)",
+    "height_m": 8,
+    "pulse": true,
+    "ground_ring": true
+   },
+   "minimap_icon": "star_hue",
+   "drop_sfx": "sfx_loot_unique (reversed choir chord into distant foghorn swell, 3 s)",
+   "camera": "no shake; subtle 0.3 s vignette pulse (disabled by reduce-flashing setting)"
+  },
+  "reagent": {
+   "label_text": "#C9A66B",
+   "label_bg": "#0E1A1C",
+   "beam": null,
+   "drop_sfx": "sfx_loot_reagent (glass vial tink)"
+  },
+  "reagent_rare": {
+   "applies_to": [
+    "reag_drowned_pearl",
+    "reag_hue_shard",
+    "reag_star_metal_filings"
+   ],
+   "label_text": "#C9A66B",
+   "beam": {
+    "color": "#C9A66B",
+    "height_m": 1.5
+   },
+   "drop_sfx": "sfx_loot_reagent_rare"
+  },
+  "hue_shard": {
+   "label_text": "hue_ref #C6FF3A (cycling)",
+   "beam": {
+    "color": "hue_cycle",
+    "height_m": 4
+   },
+   "drop_sfx": "sfx_loot_hue_shard (detuned glass harmonics)"
+  },
+  "gold": {
+   "label_text": "#A8B88A",
+   "beam": null,
+   "drop_sfx": "sfx_loot_coins",
+   "pickup_sfx": "sfx_pickup_coins"
+  },
+  "tonic": {
+   "label_text": "#5C8A7A",
+   "beam": null,
+   "drop_sfx": "sfx_loot_bottle"
+  },
+  "unidentified": {
+   "name_display": "Unexamined <base name>",
+   "label_text": "rarity colour"
+  }
+ },
+ "other_grid_sizes": {
+  "reagent": {
+   "w": 1,
+   "h": 1
+  },
+  "tonic": {
+   "w": 1,
+   "h": 2
+  },
+  "gold": "not an item (wallet)",
+  "rite": {
+   "w": 1,
+   "h": 1
+  },
+  "glyph": {
+   "w": 1,
+   "h": 1
+  }
+ }
+}

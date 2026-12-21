@@ -1,0 +1,422 @@
+{
+ "version": 1,
+ "notes": "Draft by Classes agent. Stat ids are proposals for the Lead to reconcile with Mechanics. Item base ids are proposals for the Items agent. Recommended Rites are described by role; the Lead maps them to rite_ ids. Stat ids aligned to design/data_drafts/mechanics.json where one exists; class-mechanic stats (marginalia_*, chamber_*, inscribed_*, reload_*, fervour_*) are new.",
+ "equip_rule": "Any class may equip any weapon whose attribute requirement it meets. 'native_weapons' are what the class is built and animated around. Firearm chambers/reload apply to every class; Inscribed Rounds and dodge-reload are Gunfighter-only.",
+ "classes": [
+  {
+   "id": "occult_scholar",
+   "name": "Occult Scholar",
+   "primary_attribute": "int",
+   "start_node": "node_s_start",
+   "starting_attributes": {
+    "str": 12,
+    "dex": 14,
+    "int": 24
+   },
+   "attributes_per_level": {
+    "str": 1,
+    "dex": 1,
+    "int": 3
+   },
+   "base_stats": {
+    "max_life": 42,
+    "life_per_level": 9,
+    "max_will": 36,
+    "will_per_level": 5,
+    "max_sanity": 100,
+    "sanity_resistance_pct": 0,
+    "armour": 0,
+    "evasion": 10,
+    "move_speed": 5.0,
+    "note": "Values BEFORE attribute contributions (mechanics.json attributes.per_point: str +0.5 life, int +0.5 will, dex +2 evasion)."
+   },
+   "native_weapons": {
+    "main_hand": [
+     "ritual_dagger",
+     "walking_cane"
+    ],
+    "off_hand": [
+     "grimoire",
+     "lantern"
+    ],
+    "two_hand": [
+     "walking_cane"
+    ]
+   },
+   "starting_gear": {
+    "main_hand": "base_brass_letter_opener",
+    "off_hand": "base_cracked_grimoire",
+    "body": "base_tweed_jacket",
+    "feet": "base_worn_oxfords",
+    "belt": "base_satchel_strap"
+   },
+   "starting_tonics": [
+    {
+     "base": "base_tonic_restorative_small",
+     "count": 1
+    },
+    {
+     "base": "base_tonic_smelling_salts",
+     "count": 1
+    }
+   ],
+   "signature": {
+    "id": "marginalia",
+    "name": "Marginalia",
+    "class_action_key": "F",
+    "gain_per_spell_cast": 1,
+    "max_stacks_by_threshold": {
+     "lucid": 1,
+     "unsettled": 3,
+     "fractured": 4,
+     "mad": 5,
+     "breakdown": 0
+    },
+    "per_stack": {
+     "spell_damage_pct": 5,
+     "cast_speed_pct": 2
+    },
+    "decay_interval_s": 4.0,
+    "decay_amount": 1,
+    "annotate": {
+     "min_stacks": 3,
+     "window_s": 5.0,
+     "echo_delay_s": 0.35,
+     "echo_damage_base_pct": 40,
+     "echo_damage_per_stack_pct": 10,
+     "echo_damage_cap_pct": 100,
+     "sanity_cost_per_stack": 2,
+     "cooldown_s": 1.0
+    },
+    "modifier_stats": [
+     "marginalia_max_stacks"
+    ]
+   },
+   "recommended_rites": [
+    {
+     "level": 1,
+     "role": "primary ranged spell projectile (eldritch bolt), left-click spammable, low Will cost"
+    },
+    {
+     "level": 2,
+     "role": "ground-targeted area spell, cold or fire, delayed burst with telegraph"
+    },
+    {
+     "level": 4,
+     "role": "curse (enemies take more eldritch damage / are slowed)"
+    },
+    {
+     "level": 5,
+     "role": "summon minor horror (1-2 weak minions that draw aggro)"
+    },
+    {
+     "level": 8,
+     "role": "short-range blink or ward spell (defensive utility)"
+    },
+    {
+     "level": 10,
+     "role": "channelled beam or chain-lightning spell (sustained damage)"
+    },
+    {
+     "level": 12,
+     "role": "sanity-spending nuke: costs Sanity instead of Will, big single target damage"
+    },
+    {
+     "level": 14,
+     "role": "aura / lantern ward that reduces sanity loss for allies and minions"
+    }
+   ]
+  },
+  {
+   "id": "gunfighter",
+   "name": "Gunfighter",
+   "primary_attribute": "dex",
+   "start_node": "node_g_start",
+   "starting_attributes": {
+    "str": 14,
+    "dex": 24,
+    "int": 12
+   },
+   "attributes_per_level": {
+    "str": 1,
+    "dex": 3,
+    "int": 1
+   },
+   "base_stats": {
+    "max_life": 48,
+    "life_per_level": 10,
+    "max_will": 26,
+    "will_per_level": 3,
+    "max_sanity": 100,
+    "sanity_resistance_pct": 10,
+    "armour": 5,
+    "evasion": 30,
+    "move_speed": 5.2,
+    "note": "Values BEFORE attribute contributions (mechanics.json attributes.per_point: str +0.5 life, int +0.5 will, dex +2 evasion)."
+   },
+   "native_weapons": {
+    "main_hand": [
+     "revolver",
+     "trench_knife"
+    ],
+    "off_hand": [
+     "revolver"
+    ],
+    "two_hand": [
+     "shotgun",
+     "tommy_gun"
+    ]
+   },
+   "starting_gear": {
+    "main_hand": "base_service_revolver",
+    "body": "base_army_trench_coat",
+    "head": "base_battered_fedora",
+    "feet": "base_army_boots",
+    "belt": "base_cartridge_belt"
+   },
+   "starting_tonics": [
+    {
+     "base": "base_tonic_restorative_small",
+     "count": 2
+    }
+   ],
+   "signature": {
+    "id": "chambers",
+    "name": "Chambers & Inscribed Rounds",
+    "class_action_key": "F",
+    "chambers": {
+     "revolver": 6,
+     "shotgun": 2,
+     "tommy_gun": 30
+    },
+    "reload_time_s": {
+     "revolver": 1.1,
+     "shotgun": 0.9,
+     "tommy_gun": 1.6
+    },
+    "reload_move_speed_pct": -30,
+    "auto_reload_when_empty": true,
+    "dodge_reload_rounds": {
+     "revolver": 2,
+     "shotgun": 1,
+     "tommy_gun": 8
+    },
+    "inscribed_rounds_base": 1,
+    "inscribed_bonus": {
+     "damage_pct": 40,
+     "conversion_pct": 50
+    },
+    "inscriptions": [
+     {
+      "id": "inscription_salt",
+      "name": "Salt-Cut",
+      "element": "physical",
+      "effect": {
+       "bleed_chance_pct": 30,
+       "damage_vs_hue_touched_pct": 25
+      },
+      "unlock_level": 1
+     },
+     {
+      "id": "inscription_phosphor",
+      "name": "Phosphor",
+      "element": "fire",
+      "effect": {
+       "burn_chance_pct": 40
+      },
+      "unlock_level": 4
+     },
+     {
+      "id": "inscription_copper",
+      "name": "Copper-Wound",
+      "element": "lightning",
+      "effect": {
+       "shock_chance_pct": 35
+      },
+      "unlock_level": 8
+     },
+     {
+      "id": "inscription_star_metal",
+      "name": "Star-Metal",
+      "element": "eldritch",
+      "effect": {
+       "dread_chance_pct": 30,
+       "sanity_cost_per_shot": 1
+      },
+      "unlock_level": 11
+     }
+    ],
+    "modifier_stats": [
+     "chamber_count_flat",
+     "inscribed_rounds_flat",
+     "reload_speed_pct",
+     "reload_on_dodge_flat"
+    ]
+   },
+   "recommended_rites": [
+    {
+     "level": 1,
+     "role": "primary single-target revolver shot, consumes 1 round"
+    },
+    {
+     "level": 2,
+     "role": "fan-the-hammer / shotgun cone burst, consumes all remaining rounds for a spread"
+    },
+    {
+     "level": 4,
+     "role": "thrown trap (bear trap or dynamite bundle) with arm delay"
+    },
+    {
+     "level": 5,
+     "role": "mobility shot (backstep or slide that fires mid-move)"
+    },
+    {
+     "level": 8,
+     "role": "channelled tommy-gun spray (hold to fire, high round consumption)"
+    },
+    {
+     "level": 10,
+     "role": "piercing inscribed shot that converts the whole cylinder to inscribed rounds once"
+    },
+    {
+     "level": 12,
+     "role": "thrown molotov / flare (area denial, lights darkness = sanity relief)"
+    },
+    {
+     "level": 14,
+     "role": "dead-eye focus buff (crit and accuracy steroid on cooldown)"
+    }
+   ]
+  },
+  {
+   "id": "zealot",
+   "name": "Zealot",
+   "ui_long_name": "Brawler / Zealot",
+   "primary_attribute": "str",
+   "start_node": "node_z_start",
+   "starting_attributes": {
+    "str": 24,
+    "dex": 12,
+    "int": 14
+   },
+   "attributes_per_level": {
+    "str": 3,
+    "dex": 1,
+    "int": 1
+   },
+   "base_stats": {
+    "max_life": 54,
+    "life_per_level": 11,
+    "max_will": 22,
+    "will_per_level": 3,
+    "max_sanity": 100,
+    "sanity_resistance_pct": 25,
+    "armour": 25,
+    "evasion": 0,
+    "move_speed": 4.9,
+    "note": "Values BEFORE attribute contributions (mechanics.json attributes.per_point: str +0.5 life, int +0.5 will, dex +2 evasion)."
+   },
+   "native_weapons": {
+    "main_hand": [
+     "brass_knuckles",
+     "cargo_hook"
+    ],
+    "off_hand": [
+     "reliquary",
+     "hatch_shield",
+     "brass_knuckles"
+    ],
+    "two_hand": [
+     "sledgehammer"
+    ]
+   },
+   "starting_gear": {
+    "main_hand": "base_brass_knuckles",
+    "body": "base_dockers_pea_coat",
+    "hands": "base_taped_wraps",
+    "feet": "base_hobnail_boots",
+    "charm": "base_st_brendan_medal"
+   },
+   "starting_tonics": [
+    {
+     "base": "base_tonic_restorative_small",
+     "count": 2
+    }
+   ],
+   "signature": {
+    "id": "fervour",
+    "name": "Fervour",
+    "class_action_key": "F",
+    "max": 100,
+    "gain": {
+     "per_melee_hit": 4,
+     "per_melee_hit_cap_per_attack": 12,
+     "per_kill": 8,
+     "per_2pct_max_life_taken": 1
+    },
+    "decay": {
+     "delay_s": 4.0,
+     "per_s": 8
+    },
+    "per_10_fervour": {
+     "melee_damage_pct": 2
+    },
+    "sanity_shield": {
+     "fervour_per_sanity_absorbed": 4,
+     "min_fervour_to_absorb": 4,
+     "absorbs": "all sanity loss except Breakdown resets and scripted story drains"
+    },
+    "testify": {
+     "min_fervour": 60,
+     "consumes": "all",
+     "radius_m": 4.0,
+     "damage_pct_of_main_hand": 150,
+     "extra_damage_pct_per_fervour_over_60": 1,
+     "stun_s": 0.8,
+     "heavy_enemy_poise_damage": 40,
+     "sanity_restored_per_10_fervour": 1,
+     "cooldown_s": 6.0,
+     "cast_time_s": 0.6
+    },
+    "modifier_stats": [
+     "fervour_gain_pct",
+     "fervour_sanity_absorb_pct"
+    ]
+   },
+   "recommended_rites": [
+    {
+     "level": 1,
+     "role": "primary melee combo strike (3-hit punch chain, last hit staggers)"
+    },
+    {
+     "level": 2,
+     "role": "ground slam, short-radius AoE with knock-down"
+    },
+    {
+     "level": 4,
+     "role": "gap closer (leap or shoulder charge)"
+    },
+    {
+     "level": 5,
+     "role": "warcry / hymn: taunt nearby enemies, gain Fervour per enemy affected"
+    },
+    {
+     "level": 8,
+     "role": "cargo-hook pull (pulls ranged enemies into melee)"
+    },
+    {
+     "level": 10,
+     "role": "relic aura: fire damage pulse around the Zealot"
+    },
+    {
+     "level": 12,
+     "role": "counter / riposte stance (block window then retaliate)"
+    },
+    {
+     "level": 14,
+     "role": "abyssal heavy slam: long wind-up, huge eldritch AoE, costs a little Sanity"
+    }
+   ]
+  }
+ ]
+}

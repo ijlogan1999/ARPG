@@ -1,0 +1,159 @@
+{
+  "scene_id": "npc_hollis_marsh",
+  "lines": [
+    {
+      "id": "line_marsh_001",
+      "speaker": "npc_hollis_marsh",
+      "text": "Here. Over here. Don't — don't come at me fast, I've had enough of that tonight.",
+      "emotion": "pained",
+      "direction": "Wet breath. Calling out before the player is close.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_marsh_002",
+      "speaker": "npc_hollis_marsh",
+      "text": "You're off the train. Whitcombe's friend. Must be. Nobody else would come.",
+      "emotion": "pained",
+      "direction": "Squinting up. Relief.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_marsh_003",
+      "speaker": "npc_hollis_marsh",
+      "text": "Hollis Marsh. Stationmaster. I came out to meet you. Letter said the train would be let through.",
+      "emotion": "pained",
+      "direction": "Short bursts.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": [
+        {
+          "text": "Whitcombe sent me. Where is he?",
+          "next": "line_marsh_004"
+        },
+        {
+          "text": "Let me see the wound.",
+          "next": "line_marsh_005"
+        }
+      ]
+    },
+    {
+      "id": "line_marsh_004",
+      "speaker": "npc_hollis_marsh",
+      "text": "Edmund's dead, friend. Nine days now. Drowned in his own tub with the taps shut. Tub full of seawater.",
+      "emotion": "sad",
+      "direction": "Gentle, matter-of-fact.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": [],
+      "next": "line_marsh_006"
+    },
+    {
+      "id": "line_marsh_005",
+      "speaker": "npc_hollis_marsh",
+      "text": "Don't bother. I've seen worse on the B and M. Not much worse.",
+      "emotion": "wry",
+      "direction": "Almost a laugh, cut off by pain.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_marsh_006",
+      "speaker": "npc_hollis_marsh",
+      "text": "Edmund's dead nine days. So who posted you that letter? Ask yourself that. I have been.",
+      "emotion": "afraid",
+      "direction": "Leaning in. This is the thing that frightens him.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_marsh_007",
+      "speaker": "npc_hollis_marsh",
+      "text": "His surgery key. He gave it me for safekeeping. Said, 'Give it to whoever comes.' So.",
+      "emotion": "urgent",
+      "direction": "Pressing a key into the player's hand.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_marsh_008",
+      "speaker": "npc_hollis_marsh",
+      "text": "Road's past the gibbet. Hotel on Front Street. Lamps in every window, you can't miss it.",
+      "emotion": "pained",
+      "direction": "Fading.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_marsh_009",
+      "speaker": "npc_hollis_marsh",
+      "text": "Tell Delphine I tried. She'll say I'm an old fool. Tell her anyway.",
+      "emotion": "tender",
+      "direction": "Almost conversational. Not a big death.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_marsh_010",
+      "speaker": "npc_hollis_marsh",
+      "text": "Funny. I can hear singing. Can you—",
+      "emotion": "neutral",
+      "direction": "Barely a breath. Last line.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_marsh_011",
+      "speaker": "player",
+      "text": "Rest, Mr. Marsh. I'll tell her.",
+      "emotion": "sad",
+      "direction": "Quiet. Any class.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_find_marsh"
+      },
+      "choices": [],
+      "end": true
+    }
+  ]
+}

@@ -1,0 +1,398 @@
+{
+  "scene_id": "boss_tide_bishop",
+  "lines": [
+    {
+      "id": "line_crane_001",
+      "speaker": "npc_josiah_crane",
+      "text": "Welcome. Come down, come down. Mind the step; it's slick. Everything is, now.",
+      "emotion": "tender",
+      "direction": "Standing waist-deep in black water, vestments floating. Turns slowly. Warm pulpit voice.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "trigger": "boss_prefight"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_002",
+      "speaker": "npc_josiah_crane",
+      "text": "You've walked a long way to be angry at me. I understand. I was angry once. Then I was shown.",
+      "emotion": "tender",
+      "direction": "Gently, as to a new parishioner.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "trigger": "boss_prefight"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_003",
+      "speaker": "npc_josiah_crane",
+      "text": "And you can read it, can't you? The writing on the frost. Edmund said you would. Then you know I'm not lying.",
+      "emotion": "curious",
+      "direction": "Scholar variant. Delighted, collegial.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "trigger": "boss_prefight",
+        "class": "occult_scholar"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_004",
+      "speaker": "npc_josiah_crane",
+      "text": "Edmund's soldier. He spoke of you. He said you never once missed what you aimed at. Aim at me, then. See what it changes.",
+      "emotion": "wry",
+      "direction": "Gunfighter variant. Mild.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "trigger": "boss_prefight",
+        "class": "gunfighter"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_005",
+      "speaker": "npc_josiah_crane",
+      "text": "Oh. Oh, look at you. You came home.",
+      "emotion": "tender",
+      "direction": "Zealot variant. The voice breaks with real love.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "trigger": "boss_prefight",
+        "class": "zealot"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_006",
+      "speaker": "npc_josiah_crane",
+      "text": "I taught you your catechism in that undercroft. You had such a fine voice for the Te Deum. You'll have it back, below. Everyone gets everything back.",
+      "emotion": "sad",
+      "direction": "Zealot variant. A teacher's disappointment.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "trigger": "boss_prefight",
+        "class": "zealot"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_007",
+      "speaker": "player",
+      "text": "You taught me to bury the dead, Father. Not to drown the living.",
+      "emotion": "angry",
+      "direction": "Zealot reply. Local accent fully back.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "trigger": "boss_prefight",
+        "class": "zealot"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_008",
+      "speaker": "npc_josiah_crane",
+      "text": "Clara is waiting. Samuel is waiting. Everyone is waiting. The tide turns within the hour. Let us pray.",
+      "emotion": "reverent",
+      "direction": "Raising the boathook crozier. The Hymn swells under him.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "trigger": "boss_prefight"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_crane_009",
+      "speaker": "npc_josiah_crane",
+      "text": "Rise, my children. Our guest is cold.",
+      "emotion": "reverent",
+      "direction": "Phase 1 bark. Calling up Hearers.",
+      "conditions": {
+        "trigger": "boss_phase_1"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_010",
+      "speaker": "npc_josiah_crane",
+      "text": "I baptise you in the water that remembers.",
+      "emotion": "tender",
+      "direction": "Phase 1 bark. Baptism wave attack.",
+      "conditions": {
+        "trigger": "boss_phase_1"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_011",
+      "speaker": "npc_josiah_crane",
+      "text": "The Morning be with you.",
+      "emotion": "tender",
+      "direction": "Phase 1 bark. Benediction fan of Hue-light.",
+      "conditions": {
+        "trigger": "boss_phase_1"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_012",
+      "speaker": "npc_josiah_crane",
+      "text": "Gone ahead. Gone ahead. You only send them sooner.",
+      "emotion": "sad",
+      "direction": "Phase 1 bark. When a Hearer dies.",
+      "conditions": {
+        "trigger": "boss_phase_1"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_013",
+      "speaker": "npc_josiah_crane",
+      "text": "You were always quick on your feet. Not quick enough for the tide.",
+      "emotion": "wry",
+      "direction": "Phase 1 bark. Player dodges.",
+      "conditions": {
+        "trigger": "boss_phase_1"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_014",
+      "speaker": "npc_josiah_crane",
+      "text": "Ah. She's here. She wants to see you herself.",
+      "emotion": "ecstatic",
+      "direction": "Phase transition. The fragment descends. His mouth opens wider than a mouth should. Layer a second, chord voice.",
+      "conditions": {
+        "trigger": "boss_phase_2_start"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_015",
+      "speaker": "whisper",
+      "text": "WE HAVE KEPT A ROOM FOR YOU.",
+      "emotion": "neutral",
+      "direction": "Chord voice alone, through Crane. Too slow, too calm.",
+      "conditions": {
+        "trigger": "boss_phase_2_start"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_016",
+      "speaker": "npc_josiah_crane",
+      "text": "Look at it. Look at it. Don't look away.",
+      "emotion": "ecstatic",
+      "direction": "Phase 2. Doubled voice. Light pours from his throat.",
+      "conditions": {
+        "trigger": "boss_phase_2"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_017",
+      "speaker": "npc_josiah_crane",
+      "text": "Do you see the shore? It faces away from the sun. It is so quiet there.",
+      "emotion": "tender",
+      "direction": "Phase 2. Doubled voice. Vision of the wrong-facing beach.",
+      "conditions": {
+        "trigger": "boss_phase_2"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_018",
+      "speaker": "npc_josiah_crane",
+      "text": "Clara? Clara, it's me. I've brought them. I've brought nearly all of them.",
+      "emotion": "tender",
+      "direction": "Phase 2. Crane's voice only, breaking through, talking to a vision.",
+      "conditions": {
+        "trigger": "boss_phase_2"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_019",
+      "speaker": "whisper",
+      "text": "YOU WERE ALWAYS TOO SLOW, JOSIAH.",
+      "emotion": "neutral",
+      "direction": "Phase 2. Chord voice, replying for 'Clara'. Not her.",
+      "conditions": {
+        "trigger": "boss_phase_2"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_020",
+      "speaker": "npc_josiah_crane",
+      "text": "More of us than you can count. Some of us are even there.",
+      "emotion": "ecstatic",
+      "direction": "Phase 2. Hallucinated Hearers appear.",
+      "conditions": {
+        "trigger": "boss_phase_2"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_021",
+      "speaker": "npc_josiah_crane",
+      "text": "The water — where's the water going? No. No, not yet, it isn't time.",
+      "emotion": "afraid",
+      "direction": "Phase transition. The cistern drains in one breath. No reverb. Raw.",
+      "conditions": {
+        "trigger": "boss_phase_3_start"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_022",
+      "speaker": "npc_josiah_crane",
+      "text": "Something's looking. Not her. Something behind her. Oh God, it's so big.",
+      "emotion": "afraid",
+      "direction": "Phase transition. Looking up, past the fragment, at something vast.",
+      "conditions": {
+        "trigger": "boss_phase_3_start"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_023",
+      "speaker": "npc_josiah_crane",
+      "text": "Keep fighting. Keep it looking at you. Please. Don't let it look at me.",
+      "emotion": "desperate",
+      "direction": "Phase 3. Breathless. Fused to the fragment by Hue-glass roots.",
+      "conditions": {
+        "trigger": "boss_phase_3"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_024",
+      "speaker": "npc_josiah_crane",
+      "text": "It doesn't know her name. It never knew her name. I told it.",
+      "emotion": "desperate",
+      "direction": "Phase 3. Human, ashamed.",
+      "conditions": {
+        "trigger": "boss_phase_3"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_025",
+      "speaker": "npc_josiah_crane",
+      "text": "Two hundred and six. I christened half of them. I buried their parents.",
+      "emotion": "sad",
+      "direction": "Phase 3. Lucid. An apology.",
+      "conditions": {
+        "trigger": "boss_phase_3"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_026",
+      "speaker": "npc_josiah_crane",
+      "text": "You were the best of them. Finish it. Please. I can't stop by myself.",
+      "emotion": "desperate",
+      "direction": "Phase 3. Zealot variant. Pleading.",
+      "conditions": {
+        "trigger": "boss_phase_3",
+        "class": "zealot"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_027",
+      "speaker": "npc_josiah_crane",
+      "text": "Tell them their names. Somebody tell them their names.",
+      "emotion": "tender",
+      "direction": "Death. A whisper. Scholar.",
+      "conditions": {
+        "trigger": "boss_death",
+        "class": "occult_scholar"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_028",
+      "speaker": "npc_josiah_crane",
+      "text": "Good shot. Edmund was right about you.",
+      "emotion": "tender",
+      "direction": "Death. A whisper. Gunfighter.",
+      "conditions": {
+        "trigger": "boss_death",
+        "class": "gunfighter"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_029",
+      "speaker": "npc_josiah_crane",
+      "text": "Go and ring the bell, my child. Properly, this time. For the dead.",
+      "emotion": "tender",
+      "direction": "Death. A whisper. Zealot. Uses the player's role, not a name.",
+      "conditions": {
+        "trigger": "boss_death",
+        "class": "zealot"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_030",
+      "speaker": "narrator",
+      "text": "The Hymn stops. Far above, the tide remembers where it was going.",
+      "emotion": "neutral",
+      "direction": "The fragment cracks. Silence. Then the sea comes back.",
+      "conditions": {
+        "trigger": "boss_death"
+      },
+      "choices": [],
+      "sets_flags": [
+        "flag_crane_dead",
+        "flag_fragment_silenced"
+      ]
+    },
+    {
+      "id": "line_crane_031",
+      "speaker": "npc_josiah_crane",
+      "text": "There. There. It doesn't hurt for long.",
+      "emotion": "tender",
+      "direction": "Player died. Gentle, sincere.",
+      "conditions": {
+        "trigger": "player_death_boss"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_032",
+      "speaker": "npc_josiah_crane",
+      "text": "Another one gone ahead. Rest. You'll be back.",
+      "emotion": "reverent",
+      "direction": "Player died.",
+      "conditions": {
+        "trigger": "player_death_boss"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_crane_033",
+      "speaker": "npc_josiah_crane",
+      "text": "You keep coming back up the stair. I know the feeling.",
+      "emotion": "wry",
+      "direction": "Player died, repeat.",
+      "conditions": {
+        "trigger": "player_death_boss"
+      },
+      "choices": []
+    }
+  ]
+}

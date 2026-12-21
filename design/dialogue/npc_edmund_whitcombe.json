@@ -1,0 +1,71 @@
+{
+  "scene_id": "npc_edmund_whitcombe",
+  "lines": [
+    {
+      "id": "line_whitcombe_001",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "Whitcombe. Recording on — I don't know the date. They brought me down. I'm not hurt. That's the strangest part. Nobody here wants to hurt anyone.",
+      "emotion": "afraid",
+      "direction": "Phonograph filter. Crackle. Trying very hard to sound calm.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "objective": "obj_m05_cylinder"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_whitcombe_002",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "If you've come, the letter reached you. I didn't send it. I mean, I wrote it. I remember writing it. I don't remember being alive when I posted it.",
+      "emotion": "afraid",
+      "direction": "Lower. A confession into the horn.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "objective": "obj_m05_cylinder"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_whitcombe_003",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "Josiah thinks this is a door. It isn't. It's a mouth. It's calling something bigger, out past Grey Rock, under the shelf. When that answers, it won't come through a door.",
+      "emotion": "urgent",
+      "direction": "Faster. Diagnosis voice.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "objective": "obj_m05_cylinder"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_whitcombe_004",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "Light a lamp for me. I'd like to be remembered as a man who was afraid of the dark.",
+      "emotion": "tender",
+      "direction": "Quiet. A man who knows he's finished.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "objective": "obj_m05_cylinder"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_whitcombe_005",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "...",
+      "emotion": "neutral",
+      "direction": "Needle runs out. Hiss. Then, under the hiss, very faint singing with his voice in it.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active",
+        "objective": "obj_m05_cylinder"
+      },
+      "choices": [],
+      "end": true
+    }
+  ]
+}

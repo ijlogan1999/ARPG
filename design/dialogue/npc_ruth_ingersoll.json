@@ -1,0 +1,326 @@
+{
+  "scene_id": "npc_ruth_ingersoll",
+  "lines": [
+    {
+      "id": "line_ingersoll_001",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Special Agent Ingersoll, Bureau of Investigation. Sit if you like. Don't touch the files.",
+      "emotion": "neutral",
+      "direction": "Seated, files spread across the parlour table. Doesn't stand.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "not_started"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_002",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Whitcombe told me a friend was coming. He told me that on the ninth. He died on the eleventh. You'll forgive me if I find your timing interesting.",
+      "emotion": "neutral",
+      "direction": "Dictation cadence.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "not_started"
+      },
+      "choices": [
+        {
+          "text": "I got a letter. Dated after he died.",
+          "next": "line_ingersoll_003"
+        },
+        {
+          "text": "Are you accusing me of something?",
+          "next": "line_ingersoll_004"
+        }
+      ]
+    },
+    {
+      "id": "line_ingersoll_003",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Of course you did. Add it to the file.",
+      "emotion": "grim",
+      "direction": "A small, tired exhale.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "not_started"
+      },
+      "choices": [],
+      "next": "line_ingersoll_005"
+    },
+    {
+      "id": "line_ingersoll_004",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Not yet. You'd know. I'm very thorough.",
+      "emotion": "wry",
+      "direction": "Unbothered.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "not_started"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_005",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Two hundred and six people walked into that harbour since August. Not one body recovered. I came about a mass drowning. I'm staying because nobody else will.",
+      "emotion": "neutral",
+      "direction": "Getting to business.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "not_started"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_006",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Whitcombe kept a casebook. Every patient, every symptom. When the tides took his surgery he moved into the Coffin and Sons cold-house on the Saltworks. Ice and salt, he said. Keeps things quiet.",
+      "emotion": "urgent",
+      "direction": "Tapping a map of the wharf.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "not_started"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_007",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "I've been down there twice. Both times I came back with fewer bullets than I'd like. Bring me that book.",
+      "emotion": "grim",
+      "direction": "Flat.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "not_started"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_008",
+      "speaker": "player",
+      "text": "I have his key. I'll get your book.",
+      "emotion": "neutral",
+      "direction": "Any class. Accepting.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "not_started"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_009",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "The Harbourmaster's office has a lamp. If you can light it, you'll have somewhere to stand.",
+      "emotion": "neutral",
+      "direction": "Already back at the files.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_ingersoll_010",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "The casebook. Coffin and Sons cold-house. I'm not going anywhere.",
+      "emotion": "neutral",
+      "direction": "Without looking up.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_ingersoll_011",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "That's his hand. Let me see.",
+      "emotion": "curious",
+      "direction": "Standing for the first time. Takes the book carefully.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_012",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "'Every case drew from the parish pump. The parish pump draws from the old cisterns.' The cisterns run under the church.",
+      "emotion": "grim",
+      "direction": "Reading. Slowing down.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_013",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "'Crane asked me to help him bring the light ashore. I refused. He thanked me as if I had agreed.' Nine days later Whitcombe's in a bathtub full of the Atlantic.",
+      "emotion": "angry",
+      "direction": "Controlled. The first heat in her voice.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_014",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Two leads, then. The church. And the Thessaly farm, inland. He says something fell there too. There's a professor out there who's been writing to the hotel for 'anyone who can still shoot'.",
+      "emotion": "neutral",
+      "direction": "Recovering. Organising.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_015",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Start with the farm. I don't go into that church without knowing what I'm walking into. Neither do you.",
+      "emotion": "neutral",
+      "direction": "Handing over a folded note.",
+      "conditions": {
+        "quest": "quest_m02_salt_and_silence",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_ingersoll_016",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Professor Voss, Thessaly Farm, ridge road. If she's still alive, she's the only one in town with instruments.",
+      "emotion": "neutral",
+      "direction": "Progress, any time during m03.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_ingersoll_017",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "It's pointing at the church. It doesn't matter which way you hold it.",
+      "emotion": "curious",
+      "direction": "Watching the shard twitch in the player's palm.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "not_started",
+        "flag": "flag_has_thessaly_shard"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_018",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "All right. We go in. Mrs. Coffin in the kitchen kept house for Crane nine years. She knows every door. Talk to her before you talk to me again.",
+      "emotion": "grim",
+      "direction": "Decided.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "not_started",
+        "flag": "flag_has_thessaly_shard"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_ingersoll_019",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Miriam says the way down is a tide-door in the sacristy. Low water only. I'll be at the stair when you find it.",
+      "emotion": "neutral",
+      "direction": "Progress during m04.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_ingersoll_020",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "You read it? The sermon book.",
+      "emotion": "grim",
+      "direction": "At the cistern stair, shotgun across her knees. Wet, exhausted.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_021",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "He's taking the whole town down tonight. Spring tide. Every soul. Because his wife told him to. His dead wife.",
+      "emotion": "angry",
+      "direction": "Quietly furious.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_022",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "I've filed two hundred and six reports. Every one came back 'not received'. I don't think anybody's coming. I think it's us.",
+      "emotion": "sad",
+      "direction": "The one crack. Very quiet.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_ingersoll_023",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "I'll hold the stair. Nothing comes up behind you. Go.",
+      "emotion": "neutral",
+      "direction": "Pumping the shotgun. Steady again.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_ingersoll_024",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Still here. Still holding. Go finish it.",
+      "emotion": "grim",
+      "direction": "At the stair, holding.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_ingersoll_025",
+      "speaker": "npc_ruth_ingersoll",
+      "text": "Off Grey Rock. Look. It's brighter. Whatever you killed down there, it wasn't the whole of it.",
+      "emotion": "neutral",
+      "direction": "Post-ending idle, back at the hotel. Looking out at the sea.",
+      "conditions": {
+        "quest": "quest_m05_the_tide_bishop",
+        "state": "complete"
+      },
+      "choices": [],
+      "end": true
+    }
+  ]
+}

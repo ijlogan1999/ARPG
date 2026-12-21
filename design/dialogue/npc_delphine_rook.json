@@ -1,0 +1,197 @@
+{
+  "scene_id": "npc_delphine_rook",
+  "lines": [
+    {
+      "id": "line_rook_001",
+      "speaker": "npc_delphine_rook",
+      "text": "Mind the salt. Step over it, don't scuff it. Thank you.",
+      "emotion": "wary",
+      "direction": "From behind the desk, without looking up from a lamp wick.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_speak_rook"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_002",
+      "speaker": "npc_delphine_rook",
+      "text": "You'll be Edmund's friend. Room three. It's paid for. Don't ask me by whom; I've stopped asking.",
+      "emotion": "neutral",
+      "direction": "Now she looks. A long appraising beat.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_speak_rook"
+      },
+      "choices": [
+        {
+          "text": "Hollis Marsh is dead. He said to tell you he tried.",
+          "next": "line_rook_003"
+        },
+        {
+          "text": "Who paid for the room?",
+          "next": "line_rook_005"
+        }
+      ]
+    },
+    {
+      "id": "line_rook_003",
+      "speaker": "npc_delphine_rook",
+      "text": "Did he. Old fool. Walking out there in the dark.",
+      "emotion": "sad",
+      "direction": "Hands stop. Very still. Then back to the wick.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_speak_rook"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_004",
+      "speaker": "npc_delphine_rook",
+      "text": "Thank you for telling me.",
+      "emotion": "sad",
+      "direction": "Quiet. Not for the player.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_speak_rook"
+      },
+      "choices": [],
+      "next": "line_rook_006"
+    },
+    {
+      "id": "line_rook_005",
+      "speaker": "npc_delphine_rook",
+      "text": "Edmund did. In cash. Dated the twentieth. We buried him the thirteenth. Your guess is as good as mine.",
+      "emotion": "wry",
+      "direction": "Dry.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_speak_rook"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_006",
+      "speaker": "npc_delphine_rook",
+      "text": "Rules of the house. Lamps stay lit. Salt stays down. Nobody drinks from the tap. Anything you can't carry, I'll keep in the vault.",
+      "emotion": "neutral",
+      "direction": "Practical. House rules, recited.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_speak_rook"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_007",
+      "speaker": "npc_delphine_rook",
+      "text": "There's a woman from the Bureau of Investigation in my parlour who's been waiting on someone like you. Go and be useful to her.",
+      "emotion": "neutral",
+      "direction": "Nodding toward the parlour.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_speak_rook"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_rook_008",
+      "speaker": "npc_delphine_rook",
+      "text": "Back in one piece. Wipe your feet. The vault's where you left it.",
+      "emotion": "warm",
+      "direction": "Greeting. Brisk.",
+      "conditions": {
+        "trigger": "greeting"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_009",
+      "speaker": "npc_delphine_rook",
+      "text": "Still breathing? Good. Saves me changing the sheets.",
+      "emotion": "wry",
+      "direction": "Greeting.",
+      "conditions": {
+        "trigger": "greeting"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_010",
+      "speaker": "npc_delphine_rook",
+      "text": "Lamp's lit. You're safe as anyone is, here.",
+      "emotion": "neutral",
+      "direction": "Greeting, trimming a wick.",
+      "conditions": {
+        "trigger": "greeting"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_011",
+      "speaker": "npc_delphine_rook",
+      "text": "What's yours stays yours. Even in this town.",
+      "emotion": "warm",
+      "direction": "Stash open.",
+      "conditions": {
+        "trigger": "stash_open"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_012",
+      "speaker": "npc_delphine_rook",
+      "text": "I'll not look at it. Some of it's looking at me.",
+      "emotion": "wry",
+      "direction": "Stash close.",
+      "conditions": {
+        "trigger": "stash_close"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_013",
+      "speaker": "npc_delphine_rook",
+      "text": "You lit one. Down at the Harbourmaster's. I felt it, like a draught shutting.",
+      "emotion": "neutral",
+      "direction": "Reacting to haven lit at the Saltworks. Surprised, quiet.",
+      "conditions": {
+        "flag": "flag_saltworks_haven_lit"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_014",
+      "speaker": "npc_delphine_rook",
+      "text": "The Thessaly girl's upstairs. If you've news of her father, tell her plain. She's had enough of people being gentle at her.",
+      "emotion": "grim",
+      "direction": "After quest_m03 complete. Carefully.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "complete"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_rook_015",
+      "speaker": "npc_delphine_rook",
+      "text": "The church bell's not stopping between tides now. It's ringing for something. Go on, then. I'll keep the lamps.",
+      "emotion": "afraid",
+      "direction": "During m04. The first crack in her composure.",
+      "conditions": {
+        "quest": "quest_m04_the_drowned_church",
+        "state": "active"
+      },
+      "choices": []
+    }
+  ]
+}

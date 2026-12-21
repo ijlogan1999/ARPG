@@ -1,0 +1,220 @@
+{
+  "scene_id": "npc_adelaide_voss",
+  "lines": [
+    {
+      "id": "line_voss_001",
+      "speaker": "npc_adelaide_voss",
+      "text": "Stop there. Hold your hands where the lamp can see them. Your eyes — fine. Your eyes are fine. Come in.",
+      "emotion": "afraid",
+      "direction": "Rifle levelled from the barn loft, then lowered. Fast speech.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "active",
+        "objective": "obj_m03_find_voss"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_voss_002",
+      "speaker": "npc_adelaide_voss",
+      "text": "Adelaide Voss. Merrimack University, Geology and Antiquities. Six of us came. Lyle and I are what's left. You'll have seen the orchard.",
+      "emotion": "wry",
+      "direction": "Climbing down, brisk.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "active",
+        "objective": "obj_m03_find_voss"
+      },
+      "choices": [
+        {
+          "text": "What fell here?",
+          "next": "line_voss_003"
+        },
+        {
+          "text": "Where are the others?",
+          "next": "line_voss_004"
+        }
+      ]
+    },
+    {
+      "id": "line_voss_003",
+      "speaker": "npc_adelaide_voss",
+      "text": "A flake. A piece shed when the main body broke up on entry. It buried itself in Thessaly's well-pit and the orchard has been growing toward it ever since. Thirty years of growth in nine weeks.",
+      "emotion": "curious",
+      "direction": "Lecture cadence, speeding up.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "active",
+        "objective": "obj_m03_find_voss"
+      },
+      "choices": [],
+      "next": "line_voss_005"
+    },
+    {
+      "id": "line_voss_004",
+      "speaker": "npc_adelaide_voss",
+      "text": "Two walked into the trees. One went home to Haverhill talking in a voice that wasn't his. Daniel coughed up something that glowed. That's the others.",
+      "emotion": "sad",
+      "direction": "Slowing almost to a stop.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "active",
+        "objective": "obj_m03_find_voss"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_voss_005",
+      "speaker": "npc_adelaide_voss",
+      "text": "I need my plates. Spectroscope plates, in the survey tent in the low field. If the flake and whatever's under your town share a line, they're one body. And it's pulling itself back together.",
+      "emotion": "urgent",
+      "direction": "Back to business, a lecturer recovering her notes.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "active",
+        "objective": "obj_m03_find_voss"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_voss_006",
+      "speaker": "npc_adelaide_voss",
+      "text": "And Jonas Thessaly is at the heart of the orchard. He was a good man. Please don't assume he still is.",
+      "emotion": "grim",
+      "direction": "Quieter.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "active",
+        "objective": "obj_m03_find_voss"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_voss_007",
+      "speaker": "npc_adelaide_voss",
+      "text": "Plates, low field, survey tent. And whatever Jonas has become, in the well-pit. In that order, ideally.",
+      "emotion": "neutral",
+      "direction": "Progress. Not looking up from the spectroscope.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_voss_008",
+      "speaker": "npc_adelaide_voss",
+      "text": "There. Five-twelve. The same line. The same impossible line.",
+      "emotion": "curious",
+      "direction": "Holding a plate to the lamp. Breath catches.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_voss_009",
+      "speaker": "npc_adelaide_voss",
+      "text": "And it's pointing. Of course it's pointing. Every piece of it wants to be with the rest.",
+      "emotion": "afraid",
+      "direction": "Looking at the shard in the player's hand, not touching it.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_voss_010",
+      "speaker": "npc_adelaide_voss",
+      "text": "Come outside. I want to show you something, and I need you not to look away.",
+      "emotion": "neutral",
+      "direction": "Decision. Leading the player out of the barn into the night.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_voss_011",
+      "speaker": "npc_adelaide_voss",
+      "text": "Those aren't the wrong stars. They're a chart. Its chart. Everyone in town who's been touched can see it if they stop flinching.",
+      "emotion": "awed",
+      "direction": "Under the wrong stars. Hushed, lecture gone.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_voss_012",
+      "speaker": "npc_adelaide_voss",
+      "text": "There. You see it? The new one. That's yours. You've a place on the chart now. Choose where you stand in it.",
+      "emotion": "tender",
+      "direction": "Quiet, almost kind.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "ready"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_voss_013",
+      "speaker": "narrator",
+      "text": "A new star burns in your Constellation.",
+      "emotion": "neutral",
+      "direction": "UI moment: passive point granted.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "ready"
+      },
+      "choices": [],
+      "sets_flags": [
+        "flag_passive_point_voss"
+      ]
+    },
+    {
+      "id": "line_voss_014",
+      "speaker": "npc_adelaide_voss",
+      "text": "Take the shard to your Agent. It points at the church. I'd rather it pointed anywhere else.",
+      "emotion": "grim",
+      "direction": "Back to herself, briskly.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "ready"
+      },
+      "choices": [],
+      "end": true
+    },
+    {
+      "id": "line_voss_015",
+      "speaker": "npc_adelaide_voss",
+      "text": "Still sane? Measurably? Good. Sit by the lamp. Don't eat the apples.",
+      "emotion": "wry",
+      "direction": "Greeting after completion.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "complete"
+      },
+      "choices": []
+    },
+    {
+      "id": "line_voss_016",
+      "speaker": "npc_adelaide_voss",
+      "text": "Merrimack has a lump of glass in its restricted stacks, catalogued 1882. Same colour. I'm only now letting myself remember that.",
+      "emotion": "grim",
+      "direction": "Greeting after completion, Act II seed.",
+      "conditions": {
+        "quest": "quest_m03_the_hollow_fields",
+        "state": "complete"
+      },
+      "choices": [],
+      "end": true
+    }
+  ]
+}

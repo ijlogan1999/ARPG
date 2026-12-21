@@ -1,0 +1,3022 @@
+{
+ "_meta": {
+  "owner": "Enemies & Bosses agent",
+  "status": "draft",
+  "canon": "design/CANON.md",
+  "notes": "Machine form of design/enemies/ENEMIES.md. Multipliers are relative to the Mechanics monster level curve (normal = 1.0)."
+ },
+ "conventions": {
+  "level_curve_note": "Final monster stats = Mechanics level formula (mechanics.json monster_scaling: life_formula, damage_formula, monster_xp) x Mechanics rarity tier (monster_scaling.rarity: normal/magic/rare/unique/boss) x this file's per-enemy archetype multipliers (life_mult, damage_mult, xp_mult). A normal monster with archetype 1.0 is the reference. Attack damage_mult multiplies the monster's own hit.",
+  "player_reference_speed_mps": 5.0,
+  "poise_note": "Stagger follows Mechanics (mechanics.json stagger.enemy): threshold = max_life x rarity.stagger_threshold_mult x enemy.poise_mult. This file sets poise_mult per archetype (0 = staggers on almost any hit, 1.0 = reference, 2.0 = heavy). Stagger durations by rarity come from Mechanics; staggered enemies take 20% more damage.",
+  "telegraph_colours": {
+   "physical": "amber (warm bone-gold)",
+   "fire": "ember orange",
+   "cold": "brine cyan",
+   "lightning": "white-violet arc",
+   "eldritch": "the Hue (Art owns the exact shader; iridescent violet/sick green that shifts as the camera moves)"
+  },
+  "telegraph_rules": [
+   "Every attack with damage_mult >= 0.8 or any crowd control has a ground decal or a glowing body tell. Fast jabs under 0.8x may be tell-only (animation + sound).",
+   "Decals appear at the start of the wind-up as an outline and fill from the centre (or from the origin for lines and cones) in exactly windup_s. Damage happens when the fill reaches the edge.",
+   "Attacks that cannot be blocked by cover and must be rolled through have a pulsing white rim on the decal.",
+   "Grab attacks show a double outline.",
+   "Accessibility: 'High-contrast telegraphs' swaps fills to solid white with a coloured rim of the damage type; 'Telegraph size +10%' option for readability."
+  ],
+  "wind_up_scaling": "Magic monsters: wind-up unchanged. Rare monsters: wind-up x0.9 (min 0.35 s). Elites/boss: as listed per phase. Never below 0.35 s for anything with a decal.",
+  "resist_cap_note": "Monster resistances are in percent; negative = takes more. Mechanics owns caps and penetration.",
+  "sanity_on_sight_note": "sanity_on_sight is a one-time Sanity loss the first time the player sees this enemy type in a session (horror tutorial beat), then a smaller per-encounter loss for Unseen/elites/boss only."
+ },
+ "rarity": {
+  "source": "mechanics.json monster_scaling.rarity is authoritative for life, damage, XP, stagger and tonic charges per tier (normal 1/1/1, magic 2.5/1.15/2, rare 6/1.4/5, unique 18/1.6/15, boss 120/1.8/60 for life/damage/XP). This section only adds what Mechanics does not cover.",
+  "normal": {
+   "mods": 0,
+   "item_quantity_pct": 0,
+   "item_rarity_pct": 0
+  },
+  "magic": {
+   "mods": 1,
+   "item_quantity_pct": 60,
+   "item_rarity_pct": 30,
+   "size_scale": 1.05,
+   "rim_light": "pale blue"
+  },
+  "rare": {
+   "mods": "2-3",
+   "item_quantity_pct": 250,
+   "item_rarity_pct": 100,
+   "size_scale": 1.12,
+   "rim_light": "dirty yellow",
+   "name": "generated: one prefix + one suffix from rare_name_parts",
+   "windup_mult": 0.9
+  },
+  "unique": {
+   "mods": "fixed",
+   "item_quantity_pct": 300,
+   "item_rarity_pct": 150,
+   "size_scale": 1.1,
+   "rim_light": "sickly green/violet",
+   "used_by": "named quest uniques and the elites/mini-boss"
+  },
+  "boss": {
+   "used_by": "enemy_boss_tide_bishop"
+  },
+  "pack_rules": [
+   "A magic pack is all magic (same mod rolled once for the pack), max 4 members; extra members spawn normal.",
+   "A rare spawns as leader of its escort; escorts are normal and gain the rare's 'Kindred'-style leash (stay within 12 m of leader).",
+   "Base magic-pack chance per random pack by zone: z01 0%, z02 8%, z02b 10%, z03 12%, z04 15%, z05 18%. Base rare chance per random pack: z01 0%, z02 3%, z02b 4%, z03 5%, z04 6%, z05 7%. 'E' markers are always rare-led.",
+   "Monster level = zone level range interpolated by distance along the critical path (see zones.json packs[].level)."
+  ],
+  "rare_name_parts": {
+   "prefix": [
+    "Saltgrave",
+    "Fathom",
+    "Tallow",
+    "Brack",
+    "Gallows",
+    "Hollow",
+    "Marrow",
+    "Weeping",
+    "Lantern",
+    "Dredge",
+    "Silt",
+    "Moth",
+    "Rust",
+    "Gaff",
+    "Pale"
+   ],
+   "suffix": [
+    "Hookmaw",
+    "Throat",
+    "Psalm",
+    "Keel",
+    "Lamp-Eater",
+    "Tide",
+    "Cradle",
+    "Gill",
+    "Whisper",
+    "Wick",
+    "Bell",
+    "Net",
+    "Hymn",
+    "Fathom",
+    "Shroud"
+   ]
+  }
+ },
+ "monster_mods": [
+  {
+   "id": "mod_brine_soaked",
+   "name": "Brine-Soaked",
+   "allowed": [
+    "magic",
+    "rare"
+   ],
+   "effect": "+40% maximum life; +30% cold resistance; leaves a 3 m brine puddle on death for 4 s (chills, -15% move speed).",
+   "visual": "constantly dripping, wet specular sheen, puddle trail",
+   "weight": 100
+  },
+  {
+   "id": "mod_hue_touched",
+   "name": "Hue-Touched",
+   "allowed": [
+    "magic",
+    "rare"
+   ],
+   "effect": "Gains 30% of physical damage as extra eldritch damage; hits have +20% chance to inflict dread.",
+   "visual": "Hue light leaking from eyes and mouth",
+   "weight": 90,
+   "zone_min": "z02"
+  },
+  {
+   "id": "mod_whispering",
+   "name": "Whispering",
+   "allowed": [
+    "magic",
+    "rare"
+   ],
+   "effect": "Aura 8 m: player loses 0.6 Sanity/s while inside. Whisper text appears in the combat log while in range.",
+   "visual": "faint lip-movement, distortion halo; audio: layered whispers",
+   "weight": 70,
+   "zone_min": "z02"
+  },
+  {
+   "id": "mod_barnacled",
+   "name": "Barnacled",
+   "allowed": [
+    "magic",
+    "rare"
+   ],
+   "effect": "+60% armour, poise_mult x2, immune to bleed.",
+   "visual": "barnacle and shell crust on shoulders and back",
+   "weight": 90
+  },
+  {
+   "id": "mod_gaunt",
+   "name": "Gaunt",
+   "allowed": [
+    "magic",
+    "rare"
+   ],
+   "effect": "+25% movement speed, +20% attack speed, -15% life.",
+   "visual": "stretched, too-thin limbs (scale Y 1.06, X 0.9)",
+   "weight": 90
+  },
+  {
+   "id": "mod_hollow",
+   "name": "Hollow",
+   "allowed": [
+    "magic",
+    "rare"
+   ],
+   "effect": "On death bursts after 1.0 s: 2.5 m circle, eldritch 100% of a hit, dread. Telegraph: Hue circle on the corpse.",
+   "visual": "body caved in, light through cracks",
+   "weight": 70
+  },
+  {
+   "id": "mod_kindred",
+   "name": "Kindred",
+   "allowed": [
+    "rare"
+   ],
+   "effect": "Allies within 10 m deal +20% damage and gain +15% movement speed. Stops if the bearer is staggered.",
+   "visual": "thin Hue threads linking the bearer to nearby allies",
+   "weight": 60
+  },
+  {
+   "id": "mod_lamp_eater",
+   "name": "Lamp-Eater",
+   "allowed": [
+    "magic",
+    "rare"
+   ],
+   "effect": "Aura 10 m: player light radius -40%; extinguishes player-lit lamps and braziers it walks past (not safe havens).",
+   "visual": "lamps nearby gutter; the monster casts an oversized black shadow",
+   "weight": 60
+  },
+  {
+   "id": "mod_tidebound_step",
+   "name": "Tidewalking",
+   "allowed": [
+    "magic",
+    "rare"
+   ],
+   "effect": "Every 6 s, if standing in water or a puddle, blinks up to 8 m to another water cell near the player (0.5 s ripple tell at the destination).",
+   "visual": "water ripples follow its feet even on dry ground",
+   "weight": 60,
+   "zones": [
+    "z02_saltworks",
+    "z02b_lighthouse",
+    "z04_st_brine",
+    "z05_cistern"
+   ]
+  },
+  {
+   "id": "mod_many_mouthed",
+   "name": "Many-Mouthed",
+   "allowed": [
+    "rare"
+   ],
+   "effect": "5% of damage dealt leeched as life; regenerates 2% life/s if not hit for 4 s.",
+   "visual": "extra mouths opening along the arms when it hits",
+   "weight": 50
+  },
+  {
+   "id": "mod_star_marked",
+   "name": "Star-Marked",
+   "allowed": [
+    "rare"
+   ],
+   "effect": "Each hit has 20% chance to spawn a phantom copy of itself (hallucination rules) near the player, regardless of sanity.",
+   "visual": "a five-point mark burning on the forehead",
+   "weight": 40,
+   "zone_min": "z03"
+  }
+ ],
+ "hallucinations": {
+  "source": "Mechanics owns spawning, damage and despawn (mechanics.json sanity.hallucinations and sanity.thresholds; MECHANICS doc 5.5): roll interval/chance/group per threshold, pack-add chance, 8-14 m spawn distance, max 6 alive, 20 s lifetime, 1 life, Sanity damage 3/4/6 per hit (normal/magic/rare look), no XP/loot/tonic charges.",
+  "model_rule": "A phantom uses the model, animations and attacks of a regular enemy from the CURRENT zone's roster (zones.json enemy_pool), weighted by that pool, and for pack adds the same archetype as the pack. Never an elite or boss model while that fight is alive, except the boss's own scripted phantoms. Proposal for Mechanics: at Mad, 10% of phantoms may borrow the zone's Unseen model.",
+  "tells": "Mechanics tells (no shadow, no footstep audio, 0.08 s flicker every 3-5 s, faint Hue rim scaled by hallucination_tell_strength). This file adds two for Art/VFX: no reflection in water and puddles, and no footprint decals.",
+  "scripted": [
+   "Boss P2 'The Mouth Opens': 3 phantom Hearers per add wave regardless of Sanity.",
+   "Boss P3 'Low Tide': 2 phantom Cranes at 20% and 10% (P1 silhouette, 2.4 m); tell: the real Crane casts a shadow from the fragment's light.",
+   "Monster mod mod_star_marked: hits can spawn a phantom copy of the bearer at any Sanity."
+  ],
+  "proposal_real_in_disguise": "Proposal for Mechanics (not in their doc): at Mad, 10% of real normal monsters render with the phantom flicker and rim but keep their shadow and footsteps (the honest tell) and deal real damage. This delivers the vision's 'some real, some hallucinated'. Cut if Mechanics disagrees."
+ },
+ "unseen_rules": {
+  "source": "Mechanics owns the core rules (MECHANICS doc 5.6; mechanics.json sanity.unseen): unseen_spawner markers with a min_threshold, activate when the player is in radius and Sanity <= that threshold's max; if Sanity recovers they keep fighting 3 s then fade over 1 s; loot +50% quantity, +100% rarity, minimum drop magic; XP +25%.",
+  "this_file": "Each Unseen type below sets its spawner min_threshold (Usher and Angle-Whelp: fractured; the Colour That Walks: mad). U markers in zones.json are those spawners (radius 30 m). Max 1 Unseen alive per zone (2 in z05). Safe havens force a despawn.",
+  "additions_proposed": "Each Unseen kill also drops 1 guaranteed Reagent; the Colour That Walks guarantees a rare item. Unseen always know where the player is (no aggro radius), don't leash and don't alert packs."
+ },
+ "enemies": [
+  {
+   "id": "enemy_tidebound_dockhand",
+   "name": "Tidebound Dockhand",
+   "tier": "regular",
+   "faction": "tidebound",
+   "role": "Melee fodder / shambler. The tutorial enemy; teaches attacks, dodge and the first grab.",
+   "zones": [
+    "z01_rail_cut",
+    "z02_saltworks",
+    "z02b_lighthouse",
+    "z05_cistern"
+   ],
+   "size_m": 1.85,
+   "life_mult": 1.0,
+   "damage_mult": 1.0,
+   "xp_mult": 1.0,
+   "move_speed_mps": {
+    "walk": 1.6,
+    "chase": 3.2
+   },
+   "aggro_radius_m": 14,
+   "leash_m": 40,
+   "resistances": {
+    "physical": 0,
+    "fire": 0,
+    "cold": 25,
+    "lightning": -25,
+    "eldritch": 10
+   },
+   "attacks": [
+    {
+     "id": "atk_dockhand_gaff_swing",
+     "name": "Gaff Swing",
+     "range_m": 2.2,
+     "windup_s": 0.7,
+     "recovery_s": 0.6,
+     "cooldown_s": 1.5,
+     "telegraph": "cone 90 deg, 2.5 m",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.0,
+     "ailment": "bleed",
+     "ailment_chance_pct": 15,
+     "counterplay": "Step back out of the cone or roll through behind it."
+    },
+    {
+     "id": "atk_dockhand_lunge_grab",
+     "name": "Lunge Grab",
+     "range_m": 4.5,
+     "windup_s": 1.0,
+     "recovery_s": 1.0,
+     "cooldown_s": 8,
+     "telegraph": "line 4.5 m x 1.2 m, double outline (grab)",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.4,
+     "ailment": "none",
+     "notes": "On hit holds the player 1.0 s (mash/any input shortens to 0.6 s); deals damage on release. Tutorial dodge prompt.",
+     "counterplay": "Roll sideways; the lunge cannot turn."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "dormant",
+     "idle",
+     "wander",
+     "alert",
+     "chase",
+     "attack",
+     "stagger",
+     "dead"
+    ],
+    "notes": "Dormant: lying face-down in water or slumped on train seats; rises in 1.4 s when player enters 6 m (or pack alerted). Idle: stands swaying, facing the sea. Alert: head snaps toward the player (0.4 s), gurgling call alerts packmates within 10 m. Chase: lurch, path straight. Attack: gaff swing at <=2.2 m, lunge grab if 3-4.5 m and cooldown ready. Never flees. Stagger interrupts any wind-up."
+   },
+   "pack": {
+    "min": 3,
+    "max": 6,
+    "typical": "4 dockhands, often + 1 brine spitter"
+   },
+   "visual": {
+    "silhouette": "Broad dockworker in oilskin coat and sou'wester, gaff hook in right hand, head tilted too far back.",
+    "wrong": "It never breathes in; water pours steadily from its mouth and sleeves even on dry land. Its reflection in puddles stands upright while it stoops.",
+    "description": "Pale blue-grey skin with a pearly sheen in the Hue; clothes are real work clothes, patched and named (stencilled names on coats: the Tidebound were neighbours)."
+   },
+   "animations": [
+    "idle_sway",
+    "dormant_facedown",
+    "dormant_rise",
+    "walk_shamble",
+    "chase_lurch",
+    "attack_gaff_swing",
+    "attack_lunge",
+    "grab_hold_loop",
+    "grab_release",
+    "hit_react_light",
+    "stagger",
+    "death_collapse_splash",
+    "alert_headsnap"
+   ],
+   "sfx": [
+    "sfx_dockhand_idle_gurgle",
+    "sfx_dockhand_footstep_wet",
+    "sfx_dockhand_alert_call",
+    "sfx_dockhand_gaff_whoosh",
+    "sfx_dockhand_gaff_impact",
+    "sfx_dockhand_lunge",
+    "sfx_dockhand_grab",
+    "sfx_dockhand_hit",
+    "sfx_dockhand_death_splash"
+   ],
+   "sanity_on_sight": 1,
+   "poise_mult": 1.0
+  },
+  {
+   "id": "enemy_gill_gutter",
+   "name": "Gill-Touched Gutter",
+   "tier": "regular",
+   "faction": "tidebound",
+   "role": "Fast melee flanker. Punishes standing still; teaches watching your back.",
+   "zones": [
+    "z02_saltworks",
+    "z02b_lighthouse",
+    "z04_st_brine"
+   ],
+   "size_m": 1.6,
+   "life_mult": 0.7,
+   "damage_mult": 0.9,
+   "xp_mult": 0.9,
+   "move_speed_mps": {
+    "walk": 2.2,
+    "chase": 4.8
+   },
+   "aggro_radius_m": 16,
+   "leash_m": 45,
+   "resistances": {
+    "physical": 0,
+    "fire": -10,
+    "cold": 30,
+    "lightning": -20,
+    "eldritch": 0
+   },
+   "attacks": [
+    {
+     "id": "atk_gutter_fillet_flurry",
+     "name": "Fillet Flurry",
+     "range_m": 2.0,
+     "windup_s": 0.45,
+     "recovery_s": 0.7,
+     "cooldown_s": 2.5,
+     "telegraph": "tell only: knives flash amber; 3 quick slashes, small cone 70 deg 2 m decal on final slash",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 0.45,
+     "hits": 3,
+     "ailment": "bleed",
+     "ailment_chance_pct": 25,
+     "counterplay": "Roll away after the first flash; each hit is weak alone."
+    },
+    {
+     "id": "atk_gutter_leap_slash",
+     "name": "Leap Slash",
+     "range_m": 9,
+     "windup_s": 0.8,
+     "recovery_s": 0.9,
+     "cooldown_s": 6,
+     "telegraph": "circle 1.5 m at landing point",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.2,
+     "ailment": "bleed",
+     "ailment_chance_pct": 40,
+     "counterplay": "Move off the landing circle; it lands helpless for 0.9 s."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "idle",
+     "alert",
+     "circle_flank",
+     "attack",
+     "skulk_flee",
+     "stagger",
+     "dead"
+    ],
+    "notes": "Idle: hunched over a gutting table, working at nothing. Alert: hiss. Circle_flank: orbits the player at 4-6 m and prefers to attack from the player's back 120 deg arc (AI gets a 'behind' bonus score). Attack, then re-circle. At <25% life: skulk_flee toward the nearest water within 15 m, regenerates 3%/s in water, returns when >60%. Breaking line of sight with water ends regeneration."
+   },
+   "pack": {
+    "min": 4,
+    "max": 8,
+    "typical": "5 gutters, or 3 gutters + 2 spitters"
+   },
+   "visual": {
+    "silhouette": "Thin, hunched cannery worker in a rubber apron and long gloves, two fillet knives, moves low.",
+    "wrong": "Ruffled gill slits run from jaw to collarbone and open and close out of rhythm with each other. When it runs it drops to all fours for a few strides, then rises without slowing.",
+    "description": "Eyes wide-set and unblinking. Apron stained with old scales. Cannery number tag still pinned to the chest."
+   },
+   "animations": [
+    "idle_gutting",
+    "alert_hiss",
+    "run_low",
+    "run_allfours_transition",
+    "circle_strafe_l",
+    "circle_strafe_r",
+    "attack_flurry_3hit",
+    "attack_leap_windup",
+    "attack_leap_air",
+    "attack_leap_land",
+    "flee_skulk",
+    "regen_in_water_loop",
+    "hit_react_light",
+    "stagger",
+    "death_twitch"
+   ],
+   "sfx": [
+    "sfx_gutter_idle_scrape",
+    "sfx_gutter_hiss",
+    "sfx_gutter_footstep_slap",
+    "sfx_gutter_knife_flash",
+    "sfx_gutter_slash",
+    "sfx_gutter_leap",
+    "sfx_gutter_land",
+    "sfx_gutter_gill_flutter",
+    "sfx_gutter_hit",
+    "sfx_gutter_death"
+   ],
+   "sanity_on_sight": 1,
+   "poise_mult": 0.6
+  },
+  {
+   "id": "enemy_brine_spitter",
+   "name": "Brine Spitter",
+   "tier": "regular",
+   "faction": "tidebound",
+   "role": "Ranged artillery. Lobbed area attacks behind melee lines; teaches reading ground decals.",
+   "zones": [
+    "z01_rail_cut",
+    "z02_saltworks",
+    "z02b_lighthouse",
+    "z05_cistern"
+   ],
+   "size_m": 1.7,
+   "life_mult": 0.6,
+   "damage_mult": 1.1,
+   "xp_mult": 1.0,
+   "move_speed_mps": {
+    "walk": 1.4,
+    "chase": 2.6
+   },
+   "aggro_radius_m": 22,
+   "leash_m": 45,
+   "preferred_range_m": [
+    9,
+    14
+   ],
+   "resistances": {
+    "physical": -10,
+    "fire": 0,
+    "cold": 50,
+    "lightning": -25,
+    "eldritch": 0
+   },
+   "attacks": [
+    {
+     "id": "atk_spitter_brine_glob",
+     "name": "Brine Glob",
+     "range_m": 16,
+     "windup_s": 1.1,
+     "recovery_s": 0.8,
+     "cooldown_s": 2.8,
+     "telegraph": "circle 2 m at the target point, drawn at wind-up start; throat sac glows cyan; projectile flight 0.9 s (decal stays until impact)",
+     "colour": "cold",
+     "damage_type": "cold",
+     "damage_mult": 1.1,
+     "ailment": "chill",
+     "ailment_chance_pct": 60,
+     "notes": "Leaves a 2 m brine puddle for 3 s (chill ground, -15% move speed). Aims at the player's position at wind-up start, so moving always dodges it.",
+     "counterplay": "Keep moving; close in, it is fragile."
+    },
+    {
+     "id": "atk_spitter_bile_spray",
+     "name": "Bile Spray",
+     "range_m": 4,
+     "windup_s": 0.6,
+     "recovery_s": 0.8,
+     "cooldown_s": 5,
+     "telegraph": "cone 60 deg, 4 m",
+     "colour": "cold",
+     "damage_type": "cold",
+     "damage_mult": 0.9,
+     "ailment": "chill",
+     "ailment_chance_pct": 100,
+     "counterplay": "Approach from the side or wait for the spray before closing."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "idle",
+     "alert",
+     "kite",
+     "attack",
+     "reposition",
+     "stagger",
+     "dead"
+    ],
+    "notes": "Kite: if player within 7 m, backpedal (1.4 m/s) up to 2 times, then use Bile Spray. Reposition: after each glob, side-steps 3 m to find line of sight. Prefers elevated cells or the far side of water. Does not flee."
+   },
+   "pack": {
+    "min": 1,
+    "max": 3,
+    "typical": "support: 1-2 per melee pack; spitter nest of 3 on rooftops/ledges"
+   },
+   "visual": {
+    "silhouette": "Bloated, waddling figure with a huge pouched throat like a pelican's, slung low to the chest.",
+    "wrong": "The throat sac is translucent and lit faint cyan from inside; small things swim in it. When it spits, the sac empties and refills from nowhere.",
+    "description": "Fishwife's shawl or sailor's jersey stretched over a swollen body. Cheeks split back toward the ears."
+   },
+   "animations": [
+    "idle_breathe_sac",
+    "alert",
+    "walk_waddle",
+    "backpedal",
+    "attack_glob_windup",
+    "attack_glob_spit",
+    "attack_spray",
+    "sidestep_l",
+    "sidestep_r",
+    "hit_react_light",
+    "stagger",
+    "death_sac_burst"
+   ],
+   "sfx": [
+    "sfx_spitter_slosh_idle",
+    "sfx_spitter_alert",
+    "sfx_spitter_sac_fill",
+    "sfx_spitter_spit",
+    "sfx_spitter_glob_impact",
+    "sfx_spitter_puddle_hiss",
+    "sfx_spitter_spray",
+    "sfx_spitter_hit",
+    "sfx_spitter_death_burst"
+   ],
+   "sanity_on_sight": 1,
+   "poise_mult": 0.5
+  },
+  {
+   "id": "enemy_wall_rats",
+   "name": "Wall-Rats",
+   "tier": "regular",
+   "faction": "under_hunger",
+   "role": "Swarm. Streams of weak fast units from a destroyable wall crack; rewards area damage. The Rats in the Walls nod (Gnawing Mother thread).",
+   "zones": [
+    "z01_rail_cut",
+    "z02_saltworks",
+    "z04_st_brine",
+    "z05_cistern"
+   ],
+   "size_m": 0.3,
+   "life_mult": 0.12,
+   "damage_mult": 0.25,
+   "xp_mult": 0.15,
+   "move_speed_mps": {
+    "walk": 3.0,
+    "chase": 6.0
+   },
+   "aggro_radius_m": 12,
+   "leash_m": 25,
+   "resistances": {
+    "physical": 0,
+    "fire": -30,
+    "cold": 0,
+    "lightning": 0,
+    "eldritch": 20
+   },
+   "spawner": {
+    "id": "enemy_wall_rats_crack",
+    "name": "Gnawed Crack",
+    "life_mult": 0.5,
+    "total_rats": [
+     12,
+     18
+    ],
+    "stream": "emits 4 rats every 1.2 s while the player is within 14 m until empty; destroying the crack (it is targetable, poise n/a) stops the stream and grants 2x rat XP"
+   },
+   "attacks": [
+    {
+     "id": "atk_rats_nip",
+     "name": "Nip",
+     "range_m": 0.8,
+     "windup_s": 0.25,
+     "recovery_s": 0.3,
+     "cooldown_s": 0.6,
+     "telegraph": "none (tell: squeal)",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.0,
+     "ailment": "bleed",
+     "ailment_chance_pct": 10,
+     "counterplay": "Area damage; destroy the crack."
+    },
+    {
+     "id": "atk_rats_swarm_climb",
+     "name": "Swarm Climb",
+     "range_m": 0.5,
+     "windup_s": 1.5,
+     "recovery_s": 0,
+     "cooldown_s": 4,
+     "telegraph": "rats visibly climbing the player's legs; HUD buff icon",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 0.5,
+     "ailment": "none",
+     "notes": "If 6+ rats touch the player for 1.5 s: -20% movement speed until shaken. A dodge roll shakes all of them off and kills 2.",
+     "counterplay": "Dodge roll."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "emerge",
+     "swarm",
+     "attack",
+     "scatter",
+     "return",
+     "dead"
+    ],
+    "notes": "Boids flocking. Scatter: when 50% of a stream is dead, survivors flee to the nearest wall for 3 s then return. In z04 undercroft they belong to the Gnawing Mother, not the Star: they shy away from the Hue (avoid eldritch ground) and swarm toward Tidebound too (they will bite enemies at 25% rate)."
+   },
+   "pack": {
+    "min": 12,
+    "max": 18,
+    "typical": "1 Gnawed Crack, sometimes with a Lath-Crawler"
+   },
+   "visual": {
+    "silhouette": "Rats, many, moving as a carpet.",
+    "wrong": "They move in synchronised waves like one animal; tails have too many joints, some feet are like tiny human hands. When they scatter, they scatter in a perfect geometric spiral.",
+    "description": "Brown-grey, gnawed ears. In the undercroft their eyes reflect no light at all."
+   },
+   "animations": [
+    "emerge_from_crack",
+    "run_loop",
+    "attack_nip",
+    "climb_player",
+    "scatter",
+    "death_flip"
+   ],
+   "sfx": [
+    "sfx_rats_crack_scratch_loop",
+    "sfx_rats_emerge_pour",
+    "sfx_rats_squeal",
+    "sfx_rats_swarm_loop",
+    "sfx_rats_nip",
+    "sfx_rats_shake_off",
+    "sfx_rats_death_squeak",
+    "sfx_rats_crack_destroyed"
+   ],
+   "sanity_on_sight": 0,
+   "poise_mult": 0.0
+  },
+  {
+   "id": "enemy_lath_crawler",
+   "name": "Lath-Crawler",
+   "tier": "regular",
+   "faction": "under_hunger",
+   "role": "Ambusher from the walls. Bursts out of plaster with a knockback, then fights and retreats into walls.",
+   "zones": [
+    "z02_saltworks",
+    "z04_st_brine",
+    "z05_cistern"
+   ],
+   "size_m": 2.4,
+   "size_note": "2.4 m long, 0.6 m high when crawling; 1.9 m when it rears",
+   "life_mult": 0.9,
+   "damage_mult": 1.2,
+   "xp_mult": 1.2,
+   "move_speed_mps": {
+    "walk": 2.4,
+    "chase": 4.2
+   },
+   "aggro_radius_m": 10,
+   "ambush_trigger_m": 6,
+   "leash_m": 30,
+   "resistances": {
+    "physical": 10,
+    "fire": -25,
+    "cold": 0,
+    "lightning": 0,
+    "eldritch": 30
+   },
+   "attacks": [
+    {
+     "id": "atk_crawler_wall_burst",
+     "name": "Wall Burst",
+     "range_m": 5,
+     "windup_s": 0.9,
+     "recovery_s": 0.8,
+     "cooldown_s": 0,
+     "telegraph": "line 5 m x 1.5 m from the wall; plaster cracks visibly along the decal",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.3,
+     "ailment": "none",
+     "notes": "Knockback 3 m. Opening move from hiding.",
+     "counterplay": "Cracking plaster and a scratching sound give the warning; roll along the wall."
+    },
+    {
+     "id": "atk_crawler_rake",
+     "name": "Rake",
+     "range_m": 2.5,
+     "windup_s": 0.55,
+     "recovery_s": 0.6,
+     "cooldown_s": 1.8,
+     "telegraph": "cone 100 deg, 2.5 m",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.0,
+     "ailment": "bleed",
+     "ailment_chance_pct": 20,
+     "counterplay": "Back off; it has short reach."
+    },
+    {
+     "id": "atk_crawler_pin",
+     "name": "Pin",
+     "range_m": 1.5,
+     "windup_s": 1.0,
+     "recovery_s": 1.2,
+     "cooldown_s": 7,
+     "telegraph": "circle 1.2 m on the player; only used on a knocked-down or rooted target",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.8,
+     "ailment": "bleed",
+     "ailment_chance_pct": 50,
+     "counterplay": "Roll as soon as you stand up."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "hidden_in_wall",
+     "burst",
+     "chase",
+     "attack",
+     "retreat_into_wall",
+     "reemerge",
+     "stagger",
+     "dead"
+    ],
+    "notes": "Placed at wall anchor sockets (Level Builder: 'crawler_wall' markers on interior walls). Hidden: invisible, scratching sound within 10 m. Burst when the player passes within 6 m. After 6 s of combat or at <40% life, retreats into the nearest wall (1.0 s, interruptible by stagger) and re-emerges at another wall anchor within 12 m after 1.5 s with Wall Burst. Max 2 retreats."
+   },
+   "pack": {
+    "min": 1,
+    "max": 3,
+    "typical": "2 crawlers + 1 Gnawed Crack of Wall-Rats"
+   },
+   "visual": {
+    "silhouette": "Long, flat, ladder-like body, limbs with extra elbows, scuttles on walls and ceilings.",
+    "wrong": "Its face is on its underside; when it rears up to attack, the face looks up at you from its belly. Plaster and horsehair are stuck in its joints, as if it grew inside the wall.",
+    "description": "Grey-white, bony, lath strips fused into its ribs. In the undercroft it is pinker and gnawed: Gnawing Mother, not the Star."
+   },
+   "animations": [
+    "hidden_idle (none)",
+    "burst_from_wall",
+    "crawl_floor",
+    "crawl_wall",
+    "crawl_ceiling",
+    "rear_up",
+    "attack_rake",
+    "attack_pin",
+    "retreat_into_wall",
+    "hit_react",
+    "stagger_flip",
+    "death_curl"
+   ],
+   "sfx": [
+    "sfx_crawler_scratch_loop",
+    "sfx_crawler_plaster_crack",
+    "sfx_crawler_burst",
+    "sfx_crawler_skitter",
+    "sfx_crawler_rake",
+    "sfx_crawler_pin",
+    "sfx_crawler_retreat",
+    "sfx_crawler_hit",
+    "sfx_crawler_death"
+   ],
+   "sanity_on_sight": 2,
+   "poise_mult": 0.8
+  },
+  {
+   "id": "enemy_congregation_gunman",
+   "name": "Congregation Gunman",
+   "tier": "regular",
+   "faction": "congregation",
+   "role": "Ranged suppressor with a Thompson gun; uses cover. Human Hearer recruited from Hurd's cannery men. Teaches breaking line of sight.",
+   "zones": [
+    "z02_saltworks",
+    "z04_st_brine",
+    "z05_cistern"
+   ],
+   "size_m": 1.8,
+   "life_mult": 0.9,
+   "damage_mult": 1.0,
+   "xp_mult": 1.1,
+   "move_speed_mps": {
+    "walk": 1.8,
+    "chase": 3.6
+   },
+   "aggro_radius_m": 24,
+   "leash_m": 50,
+   "preferred_range_m": [
+    8,
+    16
+   ],
+   "resistances": {
+    "physical": 0,
+    "fire": 0,
+    "cold": 0,
+    "lightning": 0,
+    "eldritch": 15
+   },
+   "attacks": [
+    {
+     "id": "atk_gunman_tommy_burst",
+     "name": "Tommy Burst",
+     "range_m": 16,
+     "windup_s": 0.9,
+     "recovery_s": 1.0,
+     "cooldown_s": 4,
+     "telegraph": "cone 30 deg x 16 m; muzzle glow; the cone then sweeps 30 deg toward the player's movement during the 1.2 s burst",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 0.18,
+     "hits": 12,
+     "ailment": "bleed",
+     "ailment_chance_pct": 5,
+     "notes": "Bullets are blocked by cover props (o) and walls.",
+     "counterplay": "Break line of sight behind cover; close in during the 1.0 s reload."
+    },
+    {
+     "id": "atk_gunman_pistol_whip",
+     "name": "Pistol Whip",
+     "range_m": 2.0,
+     "windup_s": 0.5,
+     "recovery_s": 0.5,
+     "cooldown_s": 2,
+     "telegraph": "tell only",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 0.7,
+     "ailment": "none",
+     "counterplay": "Weak; punishable."
+    },
+    {
+     "id": "atk_gunman_bottle_bomb",
+     "name": "Bottle Bomb",
+     "range_m": 12,
+     "windup_s": 1.0,
+     "recovery_s": 0.8,
+     "cooldown_s": 12,
+     "telegraph": "circle 2.5 m at target point",
+     "colour": "fire",
+     "damage_type": "fire",
+     "damage_mult": 0.8,
+     "ailment": "burn",
+     "ailment_chance_pct": 80,
+     "notes": "Only z04+ (or rare gunmen anywhere). Leaves burning ground 4 s.",
+     "counterplay": "Leave the circle; don't fight in the fire."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "guard",
+     "alert",
+     "take_cover",
+     "suppress",
+     "reload",
+     "reposition",
+     "flank",
+     "melee",
+     "flee",
+     "stagger",
+     "dead"
+    ],
+    "notes": "Guard: stands at post, smoking. Alert: shouts, alerts all packmates within 20 m. Take_cover: moves to nearest cover node (o) within 8 m that has line of sight. Suppress: Tommy Burst. Reload 1.0 s (exposed). Reposition every 6 s or when flanked. Flank: if 2+ gunmen, one tries to reach the player's side. If player within 3 m: pistol whip and back off. Flee: when alone and <30% life, runs toward the nearest exit/door; returns after 6 s."
+   },
+   "pack": {
+    "min": 2,
+    "max": 4,
+    "typical": "2-3 gunmen; or 2 gunmen + 1 Hearer + 2 gutters (a Congregation cell)"
+   },
+   "visual": {
+    "silhouette": "Man in a three-piece suit under an oilskin coat, fedora, Thompson with drum magazine. Normal human proportions.",
+    "wrong": "Wears a pale fish-scale mask made in the cannery. The mask breathes: its gill-slits flutter when he's still. Up close his own breathing is perfectly in time with all the other gunmen's.",
+    "description": "Seaweed-green stole of the Congregation over the suit. Ordinary men from town; some wear wedding rings."
+   },
+   "animations": [
+    "idle_smoke",
+    "alert_shout",
+    "run_rifle",
+    "crouch_cover_enter",
+    "crouch_cover_idle",
+    "fire_burst_loop",
+    "reload",
+    "throw_bottle",
+    "pistol_whip",
+    "strafe_l",
+    "strafe_r",
+    "hit_react",
+    "stagger",
+    "flee_run",
+    "death_fall_back"
+   ],
+   "sfx": [
+    "sfx_gunman_alert_shout",
+    "sfx_gunman_footstep",
+    "sfx_gunman_tommy_spinup",
+    "sfx_gunman_tommy_loop",
+    "sfx_gunman_tommy_tail",
+    "sfx_gunman_reload",
+    "sfx_gunman_bullet_impact_wood",
+    "sfx_gunman_bullet_impact_stone",
+    "sfx_gunman_bottle_throw",
+    "sfx_gunman_bottle_shatter_fire",
+    "sfx_gunman_whip",
+    "sfx_gunman_mask_breathe",
+    "sfx_gunman_hit",
+    "sfx_gunman_death"
+   ],
+   "sanity_on_sight": 0,
+   "poise_mult": 0.8
+  },
+  {
+   "id": "enemy_hearer",
+   "name": "Hearer of the Congregation",
+   "tier": "regular",
+   "faction": "congregation",
+   "role": "Caster and support ('choir acolyte'). Eldritch bolts, buffs and wards allies; interruptible.",
+   "zones": [
+    "z02_saltworks",
+    "z03_hollow_fields",
+    "z04_st_brine",
+    "z05_cistern"
+   ],
+   "size_m": 1.7,
+   "life_mult": 0.8,
+   "damage_mult": 1.1,
+   "xp_mult": 1.2,
+   "move_speed_mps": {
+    "walk": 1.5,
+    "chase": 3.0
+   },
+   "aggro_radius_m": 20,
+   "leash_m": 45,
+   "preferred_range_m": [
+    10,
+    14
+   ],
+   "resistances": {
+    "physical": 0,
+    "fire": 0,
+    "cold": 20,
+    "lightning": 0,
+    "eldritch": 40
+   },
+   "attacks": [
+    {
+     "id": "atk_hearer_drowning_word",
+     "name": "Drowning Word",
+     "range_m": 18,
+     "windup_s": 0.8,
+     "recovery_s": 0.6,
+     "cooldown_s": 2.5,
+     "telegraph": "glowing Hue orb in the mouth; slow projectile (9 m/s), slight homing (25 deg/s)",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 1.0,
+     "ailment": "dread",
+     "ailment_chance_pct": 30,
+     "counterplay": "Sidestep late; it turns slowly."
+    },
+    {
+     "id": "atk_hearer_hymn_of_the_deep",
+     "name": "Hymn of the Deep",
+     "range_m": 12,
+     "windup_s": 0.5,
+     "recovery_s": 0.5,
+     "cooldown_s": 14,
+     "channel_s": 3.0,
+     "telegraph": "Hue ring 12 m around the Hearer, notes of light rising",
+     "colour": "eldritch",
+     "damage_type": "none",
+     "damage_mult": 0,
+     "ailment": "none",
+     "notes": "Allies in range gain +25% attack speed and 1% life regen/s for 8 s. Cancelled if the Hearer is staggered during the channel (its low poise_mult makes this easy).",
+     "counterplay": "Hit it hard while it sings, or kill it first."
+    },
+    {
+     "id": "atk_hearer_tide_ward",
+     "name": "Tide Ward",
+     "range_m": 14,
+     "windup_s": 1.2,
+     "recovery_s": 0.5,
+     "cooldown_s": 18,
+     "telegraph": "a thin water thread to the ally",
+     "colour": "cold",
+     "damage_type": "none",
+     "damage_mult": 0,
+     "ailment": "none",
+     "notes": "Ally gains a ward equal to 30% of its max life for 6 s (visible water bubble).",
+     "counterplay": "Kill the Hearer; the ward pops on its death."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "kneel_passive",
+     "idle_pray",
+     "alert",
+     "keep_range",
+     "buff",
+     "attack",
+     "blink_away",
+     "stagger",
+     "dead"
+    ],
+    "notes": "Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. Blink_away (8 s cooldown) 6 m away when the player is within 3 m. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore)."
+   },
+   "pack": {
+    "min": 1,
+    "max": 3,
+    "typical": "1-2 Hearers supporting dockhands, gutters or gunmen"
+   },
+   "visual": {
+    "silhouette": "Townsperson in a salt-stiffened surplice over everyday clothes, wet hair, hands open.",
+    "wrong": "Their mouths are sewn shut with fishing line, yet they sing; the voice comes from their chests. When they die, the singing goes on for three seconds.",
+    "description": "Pearly, cold skin; some still carry hymnals; a few wear the green stole. Victims, not villains: men and women of all ages."
+   },
+   "animations": [
+    "kneel_sing_loop",
+    "kneel_to_stand",
+    "idle_pray",
+    "walk",
+    "cast_word",
+    "channel_hymn_loop",
+    "cast_ward",
+    "blink_out",
+    "blink_in",
+    "hit_react",
+    "stagger",
+    "death_kneel_forward"
+   ],
+   "sfx": [
+    "sfx_hearer_hum_loop",
+    "sfx_hearer_alert_chord",
+    "sfx_hearer_word_cast",
+    "sfx_hearer_word_travel",
+    "sfx_hearer_word_impact",
+    "sfx_hearer_hymn_channel",
+    "sfx_hearer_ward_cast",
+    "sfx_hearer_ward_pop",
+    "sfx_hearer_blink",
+    "sfx_hearer_hit",
+    "sfx_hearer_death_song_tail"
+   ],
+   "sanity_on_sight": 1,
+   "poise_mult": 0.5
+  },
+  {
+   "id": "enemy_hue_scarecrow",
+   "name": "Hue-Touched Scarecrow",
+   "tier": "regular",
+   "faction": "hue",
+   "role": "Disguised ambusher; wide melee arcs; tests spatial awareness in the fields.",
+   "zones": [
+    "z03_hollow_fields"
+   ],
+   "size_m": 2.3,
+   "life_mult": 1.2,
+   "damage_mult": 1.1,
+   "xp_mult": 1.2,
+   "move_speed_mps": {
+    "walk": 1.8,
+    "chase": 3.4
+   },
+   "aggro_radius_m": 7,
+   "leash_m": 35,
+   "resistances": {
+    "physical": 15,
+    "fire": -40,
+    "cold": 10,
+    "lightning": 0,
+    "eldritch": 40
+   },
+   "attacks": [
+    {
+     "id": "atk_scarecrow_sickle_reap",
+     "name": "Sickle Reap",
+     "range_m": 3.0,
+     "windup_s": 0.8,
+     "recovery_s": 0.8,
+     "cooldown_s": 2.2,
+     "telegraph": "half-circle 180 deg, 3 m",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.1,
+     "ailment": "bleed",
+     "ailment_chance_pct": 30,
+     "counterplay": "Get behind it; the reap only covers the front."
+    },
+    {
+     "id": "atk_scarecrow_seed_blast",
+     "name": "Seed Blast",
+     "range_m": 8,
+     "windup_s": 0.9,
+     "recovery_s": 0.7,
+     "cooldown_s": 6,
+     "telegraph": "cone 45 deg, 8 m",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 0.9,
+     "ailment": "dread",
+     "ailment_chance_pct": 25,
+     "counterplay": "Step out of the narrow cone."
+    },
+    {
+     "id": "atk_scarecrow_pole_vault",
+     "name": "Pole Vault",
+     "range_m": 10,
+     "windup_s": 0.7,
+     "recovery_s": 1.0,
+     "cooldown_s": 8,
+     "telegraph": "circle 2 m at landing point",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.0,
+     "ailment": "none",
+     "notes": "Gap closer; knockdown 0.6 s.",
+     "counterplay": "Move off the circle."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "disguised",
+     "awaken",
+     "chase",
+     "attack",
+     "stagger",
+     "dead"
+    ],
+    "notes": "Disguised: stands on its post as set dressing. Its head slowly turns to follow the player (the tell). Awaken when the player enters 7 m or it is hit: tears free over 1.2 s; first-time awaken costs the player 2 Sanity. Several 'real' scarecrow props in the fields never wake (dread). Never flees."
+   },
+   "pack": {
+    "min": 2,
+    "max": 3,
+    "typical": "2-3 scarecrows in a field row, sometimes with Grey Husks"
+   },
+   "visual": {
+    "silhouette": "Too-tall scarecrow (2.3 m), burlap head, coat on a crossbar, a sickle, a long pole on its back.",
+    "wrong": "Its stuffing is grey crop that glows the Hue. The painted face has a different expression every time it comes back on screen (swap face texture while off-camera).",
+    "description": "Old farm coat of Jonas Thessaly's hired men; straw hands with real human fingernails pushed through."
+   },
+   "animations": [
+    "disguised_idle_headturn",
+    "awaken_tear_free",
+    "walk_stilt",
+    "run_lope",
+    "attack_reap",
+    "attack_seed_blast",
+    "attack_vault",
+    "hit_react",
+    "stagger",
+    "death_collapse_straw"
+   ],
+   "sfx": [
+    "sfx_scarecrow_creak_idle",
+    "sfx_scarecrow_awaken_rip",
+    "sfx_scarecrow_footstep_straw",
+    "sfx_scarecrow_reap",
+    "sfx_scarecrow_seed_blast",
+    "sfx_scarecrow_vault",
+    "sfx_scarecrow_hit_burlap",
+    "sfx_scarecrow_death"
+   ],
+   "sanity_on_sight": 2,
+   "poise_mult": 1.2
+  },
+  {
+   "id": "enemy_blighted_heifer",
+   "name": "Blighted Heifer",
+   "tier": "regular",
+   "faction": "hue",
+   "role": "Charger. Big, telegraphed line charge that stuns itself on walls; teaches using terrain.",
+   "zones": [
+    "z03_hollow_fields"
+   ],
+   "size_m": 1.5,
+   "size_note": "1.5 m at shoulder, 2.6 m long",
+   "life_mult": 2.0,
+   "damage_mult": 1.4,
+   "xp_mult": 2.0,
+   "move_speed_mps": {
+    "walk": 2.0,
+    "chase": 3.5,
+    "charge": 9.0
+   },
+   "aggro_radius_m": 18,
+   "leash_m": 50,
+   "resistances": {
+    "physical": 20,
+    "fire": -20,
+    "cold": 0,
+    "lightning": 0,
+    "eldritch": 25
+   },
+   "attacks": [
+    {
+     "id": "atk_heifer_stampede",
+     "name": "Stampede",
+     "range_m": 18,
+     "windup_s": 1.4,
+     "recovery_s": 1.2,
+     "cooldown_s": 7,
+     "telegraph": "line 18 m x 2.5 m, fills from the heifer; pawing ground",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.5,
+     "ailment": "none",
+     "notes": "Knockdown 0.8 s. If the charge hits a wall, fence or cover prop it stuns itself for 2.0 s and takes +30% damage.",
+     "counterplay": "Stand in front of a fence or wall and sidestep at the last moment."
+    },
+    {
+     "id": "atk_heifer_horn_toss",
+     "name": "Horn Toss",
+     "range_m": 2.5,
+     "windup_s": 0.8,
+     "recovery_s": 0.8,
+     "cooldown_s": 2.5,
+     "telegraph": "cone 90 deg, 2.5 m",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.0,
+     "ailment": "none",
+     "notes": "Knock-up 0.5 s.",
+     "counterplay": "Fight it from the side."
+    },
+    {
+     "id": "atk_heifer_bellow",
+     "name": "Wrong Bellow",
+     "range_m": 8,
+     "windup_s": 1.0,
+     "recovery_s": 0.6,
+     "cooldown_s": 12,
+     "telegraph": "circle 8 m around itself, Hue edge",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 0.4,
+     "ailment": "dread",
+     "ailment_chance_pct": 50,
+     "notes": "-3 Sanity on hit.",
+     "counterplay": "Leave the 8 m circle."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "graze",
+     "alert",
+     "charge_windup",
+     "charge",
+     "recover",
+     "stunned",
+     "melee",
+     "stagger",
+     "dead"
+    ],
+    "notes": "Graze: head down, chewing grey grass. Alert: head up, does not blink. Charge if player 6-18 m with clear path; else melee or bellow. Stunned if charge collides. Herd behaviour: if two heifers, the second charges 1.0 s after the first on a parallel line."
+   },
+   "pack": {
+    "min": 1,
+    "max": 2,
+    "typical": "1-2 heifers + 3 Grey Husks"
+   },
+   "visual": {
+    "silhouette": "Dairy cow, emaciated and too long, head low.",
+    "wrong": "Grey-white hide cracks like dried paint, flank peels open to Hue light. Too many teeth, and they are human molars. Its legs bend slightly the wrong way at the hock.",
+    "description": "Thessaly's herd. Brass bell on a rotting collar that never rings."
+   },
+   "animations": [
+    "graze_loop",
+    "alert_headup",
+    "walk",
+    "trot",
+    "charge_windup_paw",
+    "charge_loop",
+    "charge_hit_wall_stun",
+    "stun_loop",
+    "attack_horn_toss",
+    "bellow",
+    "hit_react",
+    "stagger",
+    "death_fall_side"
+   ],
+   "sfx": [
+    "sfx_heifer_chew",
+    "sfx_heifer_alert_snort",
+    "sfx_heifer_paw",
+    "sfx_heifer_charge_hooves_loop",
+    "sfx_heifer_wall_impact",
+    "sfx_heifer_horn",
+    "sfx_heifer_bellow_wrong",
+    "sfx_heifer_hit",
+    "sfx_heifer_death"
+   ],
+   "sanity_on_sight": 2,
+   "poise_mult": 1.5
+  },
+  {
+   "id": "enemy_grey_husk",
+   "name": "Grey Husk",
+   "tier": "regular",
+   "faction": "hue",
+   "role": "Weak horde fodder that bursts into Dread ash on death; rewards ranged kills and spacing.",
+   "zones": [
+    "z03_hollow_fields",
+    "z04_st_brine"
+   ],
+   "size_m": 1.7,
+   "life_mult": 0.5,
+   "damage_mult": 0.8,
+   "xp_mult": 0.6,
+   "move_speed_mps": {
+    "walk": 1.2,
+    "chase": 2.6
+   },
+   "aggro_radius_m": 12,
+   "leash_m": 35,
+   "resistances": {
+    "physical": -10,
+    "fire": 0,
+    "cold": 0,
+    "lightning": 0,
+    "eldritch": 50
+   },
+   "attacks": [
+    {
+     "id": "atk_husk_grasp",
+     "name": "Grasp",
+     "range_m": 1.6,
+     "windup_s": 0.6,
+     "recovery_s": 0.6,
+     "cooldown_s": 1.6,
+     "telegraph": "tell only (arms raise)",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.0,
+     "ailment": "dread",
+     "ailment_chance_pct": 15,
+     "counterplay": "Kill it before it reaches you."
+    },
+    {
+     "id": "atk_husk_ash_burst",
+     "name": "Ash Burst (on death)",
+     "range_m": 0,
+     "windup_s": 1.0,
+     "recovery_s": 0,
+     "cooldown_s": 0,
+     "telegraph": "circle 2.5 m on the corpse, grey-Hue swirl",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 0.8,
+     "ailment": "dread",
+     "ailment_chance_pct": 60,
+     "notes": "-2 Sanity on hit. Bursts do not chain.",
+     "counterplay": "Kill from range or step away after the kill."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "wander_skyward",
+     "alert",
+     "shamble",
+     "attack",
+     "dead_burst"
+    ],
+    "notes": "Wander: aimless, always staring up at the sky. Even while attacking, the head stays tilted up. Grouped husks move in a loose crowd."
+   },
+   "pack": {
+    "min": 5,
+    "max": 10,
+    "typical": "6-8 husks, or 3 escorting a heifer"
+   },
+   "visual": {
+    "silhouette": "Farmhand in overalls or a farm wife in a print dress, slack, head tilted back.",
+    "wrong": "Completely grey, like ash or old newsprint; they crumble as they walk and leave dust trails. Their eyes are just holes with faint Hue light deep inside.",
+    "description": "People drained by the Colour: the Thessaly hands and neighbours. Some hold tools they have forgotten how to use."
+   },
+   "animations": [
+    "wander_skyward",
+    "alert",
+    "shamble",
+    "attack_grasp",
+    "hit_react_crumble",
+    "death_ash_collapse"
+   ],
+   "sfx": [
+    "sfx_husk_crumble_loop",
+    "sfx_husk_alert_breath",
+    "sfx_husk_footstep_dust",
+    "sfx_husk_grasp",
+    "sfx_husk_hit_crumble",
+    "sfx_husk_ash_burst"
+   ],
+   "sanity_on_sight": 2,
+   "poise_mult": 0.5
+  },
+  {
+   "id": "enemy_hue_moth_swarm",
+   "name": "Hue-Moth Swarm",
+   "tier": "regular",
+   "faction": "hue",
+   "role": "Flying swarm entity. Hard to hit with single-target physical; weak to fire; drawn to light (counterplay).",
+   "zones": [
+    "z03_hollow_fields",
+    "z04_st_brine"
+   ],
+   "size_m": 2.5,
+   "size_note": "cloud 2-3 m diameter",
+   "life_mult": 0.8,
+   "damage_mult": 0.6,
+   "xp_mult": 1.0,
+   "move_speed_mps": {
+    "walk": 2.0,
+    "chase": 3.8
+   },
+   "flies": true,
+   "aggro_radius_m": 15,
+   "leash_m": 40,
+   "stagger_immune": true,
+   "resistances": {
+    "physical": 40,
+    "fire": -50,
+    "cold": 0,
+    "lightning": 0,
+    "eldritch": 60
+   },
+   "attacks": [
+    {
+     "id": "atk_moth_engulf",
+     "name": "Engulf",
+     "range_m": 1.5,
+     "windup_s": 0.0,
+     "recovery_s": 0,
+     "cooldown_s": 0.5,
+     "telegraph": "the cloud itself (glows brighter when within 1.5 m)",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 0.5,
+     "ailment": "dread",
+     "ailment_chance_pct": 10,
+     "notes": "Ticks every 0.5 s while overlapping.",
+     "counterplay": "Keep moving; it is slower than you."
+    },
+    {
+     "id": "atk_moth_dust_veil",
+     "name": "Dust Veil",
+     "range_m": 4,
+     "windup_s": 1.0,
+     "recovery_s": 0.5,
+     "cooldown_s": 10,
+     "telegraph": "circle 4 m around the swarm",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 0.3,
+     "ailment": "none",
+     "notes": "Player light radius -50% and 10% chance to miss for 4 s.",
+     "counterplay": "Leave the circle."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "drift",
+     "alert",
+     "pursue",
+     "engulf",
+     "lure_to_light",
+     "split",
+     "dead"
+    ],
+    "notes": "Drawn to light: if the player is within 6 m of a lit lamp, brazier or a fire-skill effect, the swarm diverts to that light for 3 s (vulnerable, +25% damage taken). At 50% life it splits into two half-size swarms with half the remaining life each (no further splits). Flies over water and low walls."
+   },
+   "pack": {
+    "min": 1,
+    "max": 3,
+    "typical": "1-2 swarms mixed into husk or scarecrow packs"
+   },
+   "visual": {
+    "silhouette": "A churning cloud of thumb-sized moths, lit from within.",
+    "wrong": "When it hovers still, the moths briefly arrange into a face, someone's face, that the player has never met.",
+    "description": "Wings dusted with the Hue; the dust falls and sticks to the ground in faint glowing streaks."
+   },
+   "animations": [
+    "drift_loop (VFX-driven)",
+    "pursue_stream",
+    "engulf_wrap",
+    "veil_burst",
+    "face_form",
+    "split",
+    "death_scatter_fall"
+   ],
+   "sfx": [
+    "sfx_moth_flutter_loop",
+    "sfx_moth_alert_rush",
+    "sfx_moth_engulf_loop",
+    "sfx_moth_veil_burst",
+    "sfx_moth_face_whisper",
+    "sfx_moth_split",
+    "sfx_moth_burn_crackle",
+    "sfx_moth_death_fall"
+   ],
+   "sanity_on_sight": 1,
+   "poise_mult": 0.0
+  },
+  {
+   "id": "enemy_drowned_diver",
+   "name": "Drowned Diver",
+   "tier": "regular",
+   "faction": "tidebound",
+   "role": "Heavy. Slow, armoured, high poise; teaches stagger-building and spacing. Weak to lightning.",
+   "zones": [
+    "z02b_lighthouse",
+    "z05_cistern"
+   ],
+   "size_m": 2.1,
+   "life_mult": 2.6,
+   "damage_mult": 1.5,
+   "xp_mult": 2.5,
+   "move_speed_mps": {
+    "walk": 1.6,
+    "chase": 2.2
+   },
+   "aggro_radius_m": 14,
+   "leash_m": 40,
+   "resistances": {
+    "physical": 30,
+    "fire": 10,
+    "cold": 50,
+    "lightning": -40,
+    "eldritch": 10
+   },
+   "attacks": [
+    {
+     "id": "atk_diver_boot_stomp",
+     "name": "Lead-Boot Stomp",
+     "range_m": 3.5,
+     "windup_s": 1.3,
+     "recovery_s": 1.0,
+     "cooldown_s": 6,
+     "telegraph": "circle 3.5 m around itself",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.2,
+     "ailment": "none",
+     "notes": "Stun 0.5 s.",
+     "counterplay": "Leave the circle or roll out."
+    },
+    {
+     "id": "atk_diver_wrench_swing",
+     "name": "Wrench Swing",
+     "range_m": 2.8,
+     "windup_s": 0.9,
+     "recovery_s": 0.9,
+     "cooldown_s": 2.5,
+     "telegraph": "cone 120 deg, 2.8 m",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.3,
+     "ailment": "none",
+     "counterplay": "Stay out of the front arc."
+    },
+    {
+     "id": "atk_diver_hose_lash",
+     "name": "Air-Hose Lash",
+     "range_m": 10,
+     "windup_s": 1.0,
+     "recovery_s": 0.8,
+     "cooldown_s": 8,
+     "telegraph": "line 10 m x 1.5 m",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 0.8,
+     "ailment": "none",
+     "notes": "Pulls the player 3 m toward the diver.",
+     "counterplay": "Sidestep the line."
+    },
+    {
+     "id": "atk_diver_helmet_flood",
+     "name": "Helmet Flood",
+     "range_m": 5,
+     "windup_s": 1.5,
+     "recovery_s": 1.5,
+     "cooldown_s": 0,
+     "telegraph": "circle 5 m, white pulsing rim (must leave)",
+     "colour": "cold",
+     "damage_type": "cold",
+     "damage_mult": 1.4,
+     "ailment": "chill",
+     "ailment_chance_pct": 100,
+     "notes": "Once, at <50% life: the faceplate cracks and floods the area; leaves water 5 s (-15% move speed).",
+     "counterplay": "Run out of the circle when the faceplate cracks."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "idle_dormant",
+     "alert",
+     "advance",
+     "attack",
+     "enraged",
+     "stagger",
+     "dead"
+    ],
+    "notes": "Idle: standing still, faceplate dark. Alert: faceplate lights the Hue. Advance: slow; does not flinch on light hits (heavy armour), but filling its stagger bar staggers it for 1.5 s (override of the normal 0.5 s). Enraged at <30%: +20% attack speed. Never flees."
+   },
+   "pack": {
+    "min": 1,
+    "max": 2,
+    "typical": "1 diver + 3 dockhands, or 2 divers + 2 spitters"
+   },
+   "visual": {
+    "silhouette": "Hard-hat diver in a brass helmet and swollen canvas suit, lead boots, a giant wrench, a hose trailing behind.",
+    "wrong": "The hose isn't attached to the helmet; it goes into the back of the neck under the suit and pulses. The porthole shows only dark water, and sometimes one eye, too close to the glass.",
+    "description": "Salvage divers sent to find what fell; they found it. Barnacles on the boots, dented brass."
+   },
+   "animations": [
+    "idle_dormant",
+    "alert_faceplate_light",
+    "walk_heavy",
+    "attack_stomp",
+    "attack_wrench",
+    "attack_hose_lash",
+    "helmet_flood",
+    "enraged_roar",
+    "hit_react_heavy",
+    "stagger_heavy",
+    "death_kneel_fall"
+   ],
+   "sfx": [
+    "sfx_diver_helmet_breath_loop",
+    "sfx_diver_footstep_lead",
+    "sfx_diver_alert_valve",
+    "sfx_diver_stomp",
+    "sfx_diver_wrench_swing",
+    "sfx_diver_wrench_impact",
+    "sfx_diver_hose_crack",
+    "sfx_diver_glass_crack",
+    "sfx_diver_flood_burst",
+    "sfx_diver_hit_brass",
+    "sfx_diver_death"
+   ],
+   "sanity_on_sight": 2,
+   "poise_mult": 2.0
+  },
+  {
+   "id": "enemy_named_nell_greeley",
+   "name": "Nell Greeley, Who Sings to the Cradle",
+   "tier": "unique_named",
+   "base": "enemy_hearer",
+   "role": "Quest encounter for quest_s02_what_the_water_kept. Non-hostile if the player says her name (flag_nell_named); otherwise a short unique-monster fight.",
+   "zones": [
+    "z02_saltworks"
+   ],
+   "life_mult": 0.35,
+   "damage_mult": 0.75,
+   "xp_mult": 0.7,
+   "attacks_note": "Uses the Hearer attacks; Drowning Word fires 3 projectiles in a 30 deg fan. Once, at 50% life, she sings 3 Gill-Touched Gutters up through the net-loft floor.",
+   "visual": {
+    "silhouette": "Woman in a net-mender's smock rocking an empty cradle.",
+    "wrong": "The cradle rocks on its own after she stands up."
+   },
+   "drop": "Nell's ring (quest item) always.",
+   "mechanics_rarity": "unique"
+  },
+  {
+   "id": "enemy_unseen_usher",
+   "name": "The Pale Usher",
+   "tier": "unseen",
+   "threshold": "fractured",
+   "threshold_max_sanity": 49,
+   "role": "Stalker that teleports behind the player; the first Unseen most players meet.",
+   "zones": [
+    "z02_saltworks",
+    "z02b_lighthouse",
+    "z04_st_brine"
+   ],
+   "size_m": 2.6,
+   "life_mult": 1.6,
+   "damage_mult": 1.3,
+   "xp_mult": 1.6,
+   "move_speed_mps": {
+    "walk": 2.0,
+    "chase": 3.0
+   },
+   "aggro_radius_m": "always aware",
+   "resistances": {
+    "physical": 20,
+    "fire": 0,
+    "cold": 20,
+    "lightning": 0,
+    "eldritch": 75
+   },
+   "attacks": [
+    {
+     "id": "atk_usher_step",
+     "name": "Usher's Step",
+     "range_m": 20,
+     "windup_s": 0.6,
+     "recovery_s": 0.4,
+     "cooldown_s": 7,
+     "telegraph": "ink-black ripple circle 1.2 m behind the player (destination)",
+     "colour": "eldritch",
+     "damage_type": "none",
+     "damage_mult": 0,
+     "ailment": "none",
+     "notes": "Teleport to behind the player.",
+     "counterplay": "When the ripple appears behind you, roll forward."
+    },
+    {
+     "id": "atk_usher_hand_on_shoulder",
+     "name": "A Hand on the Shoulder",
+     "range_m": 1.5,
+     "windup_s": 0.7,
+     "recovery_s": 1.0,
+     "cooldown_s": 5,
+     "telegraph": "double outline circle 1.5 m (grab)",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 1.6,
+     "ailment": "dread",
+     "ailment_chance_pct": 100,
+     "notes": "-6 Sanity on hit.",
+     "counterplay": "Roll out after the step."
+    },
+    {
+     "id": "atk_usher_hymnal_hush",
+     "name": "Hush",
+     "range_m": 10,
+     "windup_s": 1.2,
+     "recovery_s": 0.8,
+     "cooldown_s": 12,
+     "telegraph": "circle 5 m at the player's position",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 1.0,
+     "ailment": "dread",
+     "ailment_chance_pct": 50,
+     "notes": "Silences: the player's Rites cost +50% Will for 3 s; all sound ducks.",
+     "counterplay": "Move out."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "manifest",
+     "stalk",
+     "step",
+     "attack",
+     "fade",
+     "dead"
+    ],
+    "notes": "Stalk: walks toward the player without hurry. Step when the player is 6-20 m away. Never runs. Fades on despawn rule."
+   },
+   "visual": {
+    "silhouette": "Very tall, thin funeral usher in a morning coat, holding a closed hymnal.",
+    "wrong": "It has no face, just smooth skin. It is more visible at the edges of the screen than in the centre (shader: alpha by screen-space distance from centre; accessibility setting disables this).",
+    "description": "Black gloves, white carnation gone grey. Moves without bobbing, as if on a track."
+   },
+   "animations": [
+    "manifest",
+    "walk_glide",
+    "step_out",
+    "step_in",
+    "attack_hand",
+    "cast_hush",
+    "hit_react",
+    "death_fold"
+   ],
+   "sfx": [
+    "sfx_usher_presence_drone",
+    "sfx_usher_step_out",
+    "sfx_usher_step_in",
+    "sfx_usher_hand",
+    "sfx_usher_hush",
+    "sfx_usher_hit",
+    "sfx_usher_death"
+   ],
+   "sanity_on_sight": 3,
+   "poise_mult": 1.0
+  },
+  {
+   "id": "enemy_unseen_angle_whelp",
+   "name": "Angle-Whelp",
+   "tier": "unseen",
+   "threshold": "fractured",
+   "threshold_max_sanity": 49,
+   "role": "Fast hunter that emerges from sharp corners (an offspring of the Angle-Walker). Punishes fighting near buildings at low sanity.",
+   "zones": [
+    "z03_hollow_fields",
+    "z04_st_brine",
+    "z05_cistern"
+   ],
+   "size_m": 1.2,
+   "size_note": "1.2 m at the shoulder, 2.2 m long",
+   "life_mult": 1.4,
+   "damage_mult": 1.6,
+   "xp_mult": 1.6,
+   "move_speed_mps": {
+    "walk": 4.0,
+    "chase": 7.0
+   },
+   "aggro_radius_m": "always aware",
+   "resistances": {
+    "physical": 10,
+    "fire": 0,
+    "cold": 0,
+    "lightning": 20,
+    "eldritch": 75
+   },
+   "spawn_note": "Spawns only at U points placed at sharp (<=90 deg) wall corners.",
+   "attacks": [
+    {
+     "id": "atk_whelp_corner_lunge",
+     "name": "Corner Lunge",
+     "range_m": 12,
+     "windup_s": 0.8,
+     "recovery_s": 0.8,
+     "cooldown_s": 5,
+     "telegraph": "line 12 m x 1.5 m from the corner; corner geometry smokes blue-grey",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 1.3,
+     "ailment": "bleed",
+     "ailment_chance_pct": 40,
+     "notes": "Also applies dread.",
+     "counterplay": "Watch corners; step out of the line."
+    },
+    {
+     "id": "atk_whelp_bite",
+     "name": "Bite",
+     "range_m": 2.0,
+     "windup_s": 0.4,
+     "recovery_s": 0.5,
+     "cooldown_s": 1.2,
+     "telegraph": "tell only",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 0.9,
+     "ailment": "dread",
+     "ailment_chance_pct": 20,
+     "counterplay": "Kite in curves; it can only turn in 90 deg steps."
+    },
+    {
+     "id": "atk_whelp_recede",
+     "name": "Recede",
+     "range_m": 15,
+     "windup_s": 1.0,
+     "recovery_s": 0,
+     "cooldown_s": 0,
+     "telegraph": "none",
+     "colour": "eldritch",
+     "damage_type": "none",
+     "damage_mult": 0,
+     "ailment": "none",
+     "notes": "After 3 attacks it dissolves into the nearest corner and re-emerges from another corner within 15 m 2 s later with Corner Lunge.",
+     "counterplay": "Move away from corners while it is gone."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "emerge",
+     "hunt",
+     "attack",
+     "recede",
+     "reemerge",
+     "dead"
+    ],
+    "notes": "Moves only in straight lines with instant 90-degree turns (no curves). Circling the player in a curve makes it overshoot."
+   },
+   "visual": {
+    "silhouette": "Lean hound made of folded planes, like a paper dog with knife edges.",
+    "wrong": "It is never seen in a curve: it moves in straight segments and snaps 90 degrees. A blue-grey fluid drips upward from it.",
+    "description": "Surfaces are matte and seem to have no thickness when seen edge-on."
+   },
+   "animations": [
+    "emerge_from_corner",
+    "run_straight",
+    "snap_turn_90",
+    "attack_lunge",
+    "attack_bite",
+    "recede_into_corner",
+    "hit_react",
+    "death_unfold"
+   ],
+   "sfx": [
+    "sfx_whelp_corner_hiss",
+    "sfx_whelp_emerge",
+    "sfx_whelp_run_tick",
+    "sfx_whelp_snap_turn",
+    "sfx_whelp_lunge",
+    "sfx_whelp_bite",
+    "sfx_whelp_recede",
+    "sfx_whelp_hit",
+    "sfx_whelp_death"
+   ],
+   "sanity_on_sight": 4,
+   "poise_mult": 0.8
+  },
+  {
+   "id": "enemy_unseen_colour_that_walks",
+   "name": "The Colour That Walks",
+   "tier": "unseen",
+   "threshold": "mad",
+   "threshold_max_sanity": 24,
+   "role": "Rare, dangerous Unseen; a walking piece of the Hue. High risk, best loot in the act outside the boss.",
+   "zones": [
+    "z03_hollow_fields",
+    "z05_cistern"
+   ],
+   "size_m": 3.0,
+   "life_mult": 3.0,
+   "damage_mult": 1.8,
+   "xp_mult": 2.5,
+   "move_speed_mps": {
+    "walk": 1.8,
+    "chase": 2.4
+   },
+   "phases_through_walls": true,
+   "aggro_radius_m": "always aware",
+   "resistances": {
+    "physical": 50,
+    "fire": 0,
+    "cold": 0,
+    "lightning": 0,
+    "eldritch": 90
+   },
+   "attacks": [
+    {
+     "id": "atk_colour_prismatic_lance",
+     "name": "Prismatic Lance",
+     "range_m": 20,
+     "windup_s": 1.5,
+     "recovery_s": 1.0,
+     "cooldown_s": 6,
+     "telegraph": "line 20 m x 1 m, white pulsing rim",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 1.5,
+     "ailment": "dread",
+     "ailment_chance_pct": 100,
+     "counterplay": "Sidestep; the lance is thin."
+    },
+    {
+     "id": "atk_colour_bloom",
+     "name": "Bloom",
+     "range_m": 6,
+     "windup_s": 1.8,
+     "recovery_s": 1.2,
+     "cooldown_s": 10,
+     "telegraph": "circle 6 m around itself",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 1.2,
+     "ailment": "dread",
+     "ailment_chance_pct": 100,
+     "notes": "-8 Sanity on hit.",
+     "counterplay": "Leave the circle; don't melee during the 1.8 s bloom."
+    },
+    {
+     "id": "atk_colour_drain_light",
+     "name": "Drain the Light",
+     "range_m": 12,
+     "windup_s": 1.0,
+     "recovery_s": 0.5,
+     "cooldown_s": 15,
+     "telegraph": "Hue threads to every light source within 12 m",
+     "colour": "eldritch",
+     "damage_type": "none",
+     "damage_mult": 0,
+     "ailment": "none",
+     "notes": "Extinguishes player-lit lamps; heals 5% life per lamp drained.",
+     "counterplay": "Kill it away from your lamps."
+    }
+   ],
+   "behaviour": {
+    "states": [
+     "manifest",
+     "drift",
+     "attack",
+     "fade",
+     "dead"
+    ],
+    "notes": "Drifts straight at the player through walls. Shown only while sanity <= 24; at 25+ it fades with the standard despawn."
+   },
+   "visual": {
+    "silhouette": "A 3 m column of coloured light with a suggestion of a figure inside, too many arms.",
+    "wrong": "Its light falls on the wrong things: it lights surfaces behind walls and leaves nearby ones dark. Grass under it greys permanently (decal).",
+    "description": "Pure Hue. Accessibility: 'Reduce flashing' lowers its pulse rate and brightness."
+   },
+   "animations": [
+    "manifest_bloom",
+    "drift_loop (shader)",
+    "cast_lance",
+    "cast_bloom",
+    "drain_light",
+    "hit_flicker",
+    "death_collapse_to_point"
+   ],
+   "sfx": [
+    "sfx_colour_presence_hum",
+    "sfx_colour_manifest",
+    "sfx_colour_lance_charge",
+    "sfx_colour_lance_fire",
+    "sfx_colour_bloom",
+    "sfx_colour_drain",
+    "sfx_colour_hit",
+    "sfx_colour_death_implode"
+   ],
+   "sanity_on_sight": 6,
+   "guaranteed_drop": "1 rare item + 1 Reagent",
+   "poise_mult": 2.0
+  }
+ ],
+ "elites": [
+  {
+   "id": "enemy_elite_wreck_captain",
+   "role": "Optional elite of Grey Rock Light; beam-dodging duel.",
+   "name": "The Wreck-Captain (Skipper Amos Teague)",
+   "name_note": "Narrative name suggestion for Lore: the skipper of one of Dutch Calloway's three rum boats that ran onto Grey Rock singing.",
+   "tier": "elite",
+   "optional": true,
+   "zone": "z02b_lighthouse",
+   "arena": "The lamp gallery at the top of Grey Rock Light: round room 18 m across, the great lens in the centre (impassable, 4 m), 4 iron pillars (o) at 5 m from centre. Abijah Lowe (non-hostile, quest NPC) is chained to the lens rail and turns the lamp.",
+   "monster_level": 7,
+   "life_mult": 1.4,
+   "damage_mult": 0.9,
+   "xp_mult": 1.5,
+   "move_speed_mps": {
+    "walk": 1.8,
+    "chase": 3.0
+   },
+   "resistances": {
+    "physical": 25,
+    "fire": 0,
+    "cold": 40,
+    "lightning": -20,
+    "eldritch": 20
+   },
+   "target_fight_time_s": [
+    45,
+    75
+   ],
+   "phases": [
+    {
+     "id": "p1",
+     "hp_range_pct": [
+      100,
+      50
+     ],
+     "name": "Boarding Party"
+    },
+    {
+     "id": "p2",
+     "hp_range_pct": [
+      50,
+      0
+     ],
+     "name": "All Hands",
+     "change": "Calls 2 Gill-Touched Gutters up the stair every 20 s (max 4 alive). Attack speed +15%. The lamp beam now sweeps in both directions (Abijah loses his grip)."
+    }
+   ],
+   "attacks": [
+    {
+     "id": "atk_wreck_gaff_combo",
+     "name": "Gaff Combo",
+     "range_m": 3.0,
+     "windup_s": [
+      0.8,
+      0.5
+     ],
+     "telegraph": "cone 120 deg 3 m, then cone 60 deg 4 m",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": [
+      1.0,
+      1.3
+     ],
+     "ailment": "bleed",
+     "counterplay": "Roll back after the first swing; the second reaches further."
+    },
+    {
+     "id": "atk_wreck_anchor_throw",
+     "name": "Kedge Throw",
+     "range_m": 14,
+     "windup_s": 1.2,
+     "telegraph": "circle 3 m at target, chain line from captain",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.6,
+     "ailment": "none",
+     "notes": "Then reels the chain in: line 14 m x 1.5 m, 0.6 s later, pulls the player 4 m.",
+     "counterplay": "Move off the circle, then out of the chain line."
+    },
+    {
+     "id": "atk_wreck_foghorn",
+     "name": "Foghorn",
+     "range_m": 18,
+     "windup_s": 1.6,
+     "telegraph": "ring expanding from 0 to 18 m, 1.5 m thick, white pulsing rim",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 1.0,
+     "ailment": "dread",
+     "notes": "Knockback 2 m; -5 Sanity on hit.",
+     "counterplay": "Roll through the ring as it passes."
+    },
+    {
+     "id": "atk_wreck_brine_belch",
+     "name": "Bilge Belch",
+     "range_m": 6,
+     "windup_s": 0.9,
+     "telegraph": "cone 70 deg 6 m",
+     "colour": "cold",
+     "damage_type": "cold",
+     "damage_mult": 1.0,
+     "ailment": "chill",
+     "counterplay": "Get out of the front."
+    }
+   ],
+   "arena_hazard": "The Lamp Beam: Abijah turns the Hue lamp so the beam sweeps the gallery: line 20 m x 3 m from the lens, rotating 60 deg/s (P2: 90 deg/s, reverses every 4 s). Telegraph: lens shutters clank 1.5 s before the beam starts, the beam path glows faintly ahead of it. Damage: eldritch, 0.5x captain hit per 0.25 s tick, -1 Sanity per tick. Blocked by the 4 iron pillars. The beam ALSO hits the Wreck-Captain: 3% of his max life per tick and a 1.0 s stagger. Counterplay: hide behind pillars and lure him into the beam.",
+   "adds": "P2: 2 enemy_gill_gutter per 20 s, max 4 alive.",
+   "sanity_pressure": "Ambient -0.2/s in the gallery (Hue lamp). Foghorn and beam ticks as above.",
+   "loot": "Guaranteed 1 rare; 20% unique chance from the lighthouse table (Items agent). Quest: unlocks Abijah's dialogue and uniq_keepers_prism via quest_s01_the_dark_lamp (given, not dropped).",
+   "visual": {
+    "silhouette": "Huge drowned skipper (2.5 m) in an oilskin and cork life-vest, a boat gaff, a kedge anchor on a chain over his shoulder.",
+    "wrong": "His crew is inside him: when he opens his mouth to foghorn, you see several faces in his throat singing in harmony.",
+    "description": "Seaweed in his beard, a whisky crate lid still nailed to his back as armour."
+   },
+   "animations": [
+    "intro_climb_rail",
+    "idle",
+    "walk",
+    "run",
+    "gaff_combo_1",
+    "gaff_combo_2",
+    "anchor_throw",
+    "chain_reel",
+    "foghorn",
+    "belch",
+    "beam_hit_stagger",
+    "summon_call",
+    "phase_transition_roar",
+    "hit_react",
+    "stagger",
+    "death_fall_over_rail"
+   ],
+   "sfx": [
+    "sfx_wreck_intro_creak",
+    "sfx_wreck_footstep_heavy_wet",
+    "sfx_wreck_gaff_swing",
+    "sfx_wreck_anchor_throw",
+    "sfx_wreck_chain_rattle",
+    "sfx_wreck_foghorn_choir",
+    "sfx_wreck_belch",
+    "sfx_wreck_beam_burn",
+    "sfx_wreck_summon_call",
+    "sfx_wreck_hit",
+    "sfx_wreck_death"
+   ],
+   "sanity_on_sight": 4,
+   "mechanics_rarity": "unique",
+   "poise_mult": 1.0,
+   "total_life_vs_normal": 25.2
+  },
+  {
+   "id": "enemy_mini_orchard_father",
+   "role": "Mini-boss of the Hollow Fields; ring and row patterns, arena hazard management.",
+   "name": "Jonas Thessaly, the Orchard-Father",
+   "tier": "mini_boss",
+   "optional": false,
+   "zone": "z03_hollow_fields",
+   "arena": "The well-pit clearing at the heart of the orchard: open circle 24 m across, the old stone well in the centre (2.5 m, impassable) with the burning flake inside. Four kerosene drums (o) at the cardinal points. Trees ring the clearing (block projectiles).",
+   "monster_level": 9,
+   "life_mult": 2.2,
+   "damage_mult": 0.9,
+   "xp_mult": 2.0,
+   "move_speed_mps": {
+    "walk": 1.6,
+    "chase": 3.2
+   },
+   "resistances": {
+    "physical": 20,
+    "fire": -20,
+    "cold": 10,
+    "lightning": 0,
+    "eldritch": 50
+   },
+   "target_fight_time_s": [
+    55,
+    80
+   ],
+   "phases": [
+    {
+     "id": "p1",
+     "hp_range_pct": [
+      100,
+      60
+     ],
+     "name": "The Farmer",
+     "change": "Jonas fights as a bloated man with a well bucket and a pitchfork, staying near the well."
+    },
+    {
+     "id": "p2",
+     "hp_range_pct": [
+      60,
+      0
+     ],
+     "name": "The Orchard",
+     "change": "Transition 3 s (invulnerable): Jonas climbs onto the well and roots grow from him into the flake. He becomes rooted to the well (no movement), gains Colour Bloom and Root Rows, and the ground starts greying (Grey Patch hazard)."
+    }
+   ],
+   "attacks": [
+    {
+     "id": "atk_orchard_bucket_slosh",
+     "phase": "p1",
+     "name": "Bucket Slosh",
+     "range_m": 6,
+     "windup_s": 0.9,
+     "telegraph": "cone 90 deg 6 m",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 1.0,
+     "ailment": "dread",
+     "counterplay": "Step to his side."
+    },
+    {
+     "id": "atk_orchard_pitchfork_thrust",
+     "phase": "p1",
+     "name": "Pitchfork Thrust",
+     "range_m": 4,
+     "windup_s": 0.7,
+     "telegraph": "line 4 m x 1 m (x2 thrusts, 0.5 s apart)",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 1.1,
+     "ailment": "bleed",
+     "counterplay": "Sidestep; the thrusts are straight."
+    },
+    {
+     "id": "atk_orchard_well_geyser",
+     "phase": "both",
+     "name": "Well-Water Geyser",
+     "range_m": 20,
+     "windup_s": 1.2,
+     "telegraph": "3 circles 2.5 m that follow the player's trail, 0.6 s apart",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 1.0,
+     "ailment": "chill",
+     "notes": "50% eldritch / 50% cold.",
+     "counterplay": "Keep moving in one direction, don't double back."
+    },
+    {
+     "id": "atk_orchard_grey_call",
+     "phase": "both",
+     "name": "Grey Call",
+     "range_m": 0,
+     "windup_s": 1.5,
+     "telegraph": "Jonas kneels and calls; husks rise from the soil at 4 marked points (grey circles 1.5 m)",
+     "colour": "eldritch",
+     "damage_type": "none",
+     "damage_mult": 0,
+     "ailment": "none",
+     "notes": "At 80% and 40%: summons 4 enemy_grey_husk.",
+     "counterplay": "Kill husks at range or away from Jonas; their ash bursts hurt."
+    },
+    {
+     "id": "atk_orchard_colour_bloom",
+     "phase": "p2",
+     "name": "Colour Bloom",
+     "range_m": 14,
+     "windup_s": 2.0,
+     "telegraph": "ring expanding 0 to 14 m from the well, 1.5 m thick, white pulsing rim",
+     "colour": "eldritch",
+     "damage_type": "eldritch",
+     "damage_mult": 1.3,
+     "ailment": "dread",
+     "notes": "-4 Sanity on hit.",
+     "counterplay": "Roll through the ring, or be beyond 14 m at the clearing edge."
+    },
+    {
+     "id": "atk_orchard_root_rows",
+     "phase": "p2",
+     "name": "Root Rows",
+     "range_m": 22,
+     "windup_s": 1.6,
+     "telegraph": "4 parallel lines 22 m x 2 m across the clearing, 2 m gaps between them, aligned with the old crop rows",
+     "colour": "eldritch",
+     "damage_type": "physical",
+     "damage_mult": 1.4,
+     "ailment": "none",
+     "notes": "Roots erupt; root 1.0 s on hit.",
+     "counterplay": "Stand in the gaps between rows."
+    },
+    {
+     "id": "atk_orchard_apple_fall",
+     "phase": "p2",
+     "name": "Bright Apples",
+     "range_m": 22,
+     "windup_s": 1.0,
+     "telegraph": "6 small circles 1.5 m around the player",
+     "colour": "eldritch",
+     "damage_type": "fire",
+     "damage_mult": 0.7,
+     "ailment": "burn",
+     "notes": "Glowing apples drop and burst.",
+     "counterplay": "Find the gaps."
+    }
+   ],
+   "arena_hazard": "Grey Patches (P2): every 8 s a 4 m patch of grass greys out at a random point; standing on it drains 2 Sanity/s and slows 20%. Patches persist (max 6). Counterplay: shoot or hit a kerosene drum (o) to explode it (circle 5 m fire, damages Jonas 4% max life if in range, and burns away all patches inside). Drums respawn after 30 s.",
+   "adds": "4 Grey Husks at 80% and 40%.",
+   "sanity_pressure": "P1: ambient -0.2/s. P2: ambient -0.5/s, plus Grey Patches and Colour Bloom.",
+   "loot": "Guaranteed 2 rares; 25% unique chance (Items agent, Thessaly table). Quest item: Thessaly Shard (always).",
+   "visual": {
+    "silhouette": "Big farmer in overalls, bloated like a drowned man, carrying a well bucket and pitchfork; in P2 rooted to the well with branches growing from his back like an apple tree.",
+    "wrong": "He is glowing from inside like a lamp with a body around it; you can see his bones through his skin when he faces the flake. Apples grow from his shoulders and ripen in seconds.",
+    "description": "Kind face, tired; he talks to his trees. Ties to Ada's quest: he wears a child's ribbon on his wrist."
+   },
+   "animations": [
+    "intro_turn_from_well",
+    "idle",
+    "walk",
+    "slosh",
+    "thrust_x2",
+    "geyser_cast",
+    "grey_call_kneel",
+    "transition_climb_root",
+    "p2_idle_rooted",
+    "p2_bloom",
+    "p2_root_rows",
+    "p2_apple_fall",
+    "hit_react",
+    "stagger",
+    "p2_stagger",
+    "death_crack_flake"
+   ],
+   "sfx": [
+    "sfx_orchard_idle_hum",
+    "sfx_orchard_bucket_slosh",
+    "sfx_orchard_pitchfork",
+    "sfx_orchard_geyser",
+    "sfx_orchard_grey_call",
+    "sfx_orchard_root_creak",
+    "sfx_orchard_roots_erupt",
+    "sfx_orchard_bloom",
+    "sfx_orchard_apple_burst",
+    "sfx_orchard_drum_explode",
+    "sfx_orchard_hit",
+    "sfx_orchard_death_flake_crack"
+   ],
+   "sanity_on_sight": 5,
+   "mechanics_rarity": "unique",
+   "poise_mult": 1.2,
+   "total_life_vs_normal": 39.6
+  },
+  {
+   "id": "enemy_elite_lantern_deacon",
+   "role": "Elite of the St. Brendan undercroft; darkness phases and salt-line control.",
+   "name": "Deacon Absalom Hurd, the Lantern-Deacon",
+   "tier": "elite",
+   "optional": false,
+   "zone": "z04_st_brine",
+   "arena": "The old chapel beneath the undercroft, before the cistern stair (undercroft map columns 47-62, rows 2-9): a hall about 56 x 30 m with a sunken flooded centre of about 28 x 16 m (impassable deep water), 6 salt barrels along the walls, 3 iron braziers, 4 crypt niches in the walls where Hearers kneel. 4 crypt niches in the walls where Hearers kneel.",
+   "monster_level": 12,
+   "life_mult": 2.0,
+   "damage_mult": 0.95,
+   "xp_mult": 2.5,
+   "move_speed_mps": {
+    "walk": 1.8,
+    "chase": 3.6
+   },
+   "resistances": {
+    "physical": 15,
+    "fire": 40,
+    "cold": 0,
+    "lightning": 0,
+    "eldritch": 40
+   },
+   "target_fight_time_s": [
+    45,
+    75
+   ],
+   "phases": [
+    {
+     "id": "p1",
+     "hp_range_pct": [
+      100,
+      66
+     ],
+     "name": "Low Mass"
+    },
+    {
+     "id": "p2",
+     "hp_range_pct": [
+      66,
+      33
+     ],
+     "name": "Lights Out",
+     "change": "At 66%: Lights Out event, then normal attacks resume +10% speed."
+    },
+    {
+     "id": "p3",
+     "hp_range_pct": [
+      33,
+      0
+     ],
+     "name": "Hue-Flame",
+     "change": "At 33%: second Lights Out; his lantern breaks open, all fire attacks become 50% fire / 50% eldritch, and Flame Spill leaves trails twice as long."
+    }
+   ],
+   "attacks": [
+    {
+     "id": "atk_deacon_lantern_swing",
+     "name": "Lantern Swing",
+     "range_m": 4,
+     "windup_s": 0.8,
+     "telegraph": "cone 140 deg 4 m",
+     "colour": "fire",
+     "damage_type": "fire",
+     "damage_mult": 1.1,
+     "ailment": "burn",
+     "counterplay": "Back off out of the arc."
+    },
+    {
+     "id": "atk_deacon_cannery_hook",
+     "name": "Cannery Hook",
+     "range_m": 14,
+     "windup_s": 1.1,
+     "telegraph": "line 14 m x 1.5 m, chain glint",
+     "colour": "physical",
+     "damage_type": "physical",
+     "damage_mult": 0.9,
+     "ailment": "bleed",
+     "notes": "Pulls the player to 2 m, followed by Lantern Swing (0.6 s wind-up).",
+     "counterplay": "Sidestep the line; if hooked, roll immediately on landing."
+    },
+    {
+     "id": "atk_deacon_flame_spill",
+     "name": "Flame Spill",
+     "range_m": 12,
+     "windup_s": 1.0,
+     "telegraph": "line 12 m x 2 m",
+     "colour": "fire",
+     "damage_type": "fire",
+     "damage_mult": 1.0,
+     "ailment": "burn",
+     "notes": "Leaves burning ground for 5 s (P3: 10 s).",
+     "counterplay": "Don't fight in the trails; pull him to clean floor."
+    },
+    {
+     "id": "atk_deacon_censer_slam",
+     "name": "Censer Slam",
+     "range_m": 3,
+     "windup_s": 1.3,
+     "telegraph": "circle 3 m at his feet, then 3 more circles 2 m in a line ahead, 0.3 s apart",
+     "colour": "fire",
+     "damage_type": "fire",
+     "damage_mult": 1.4,
+     "ailment": "burn",
+     "counterplay": "Move sideways, not backwards."
+    },
+    {
+     "id": "atk_deacon_lights_out",
+     "name": "Lights Out",
+     "range_m": 0,
+     "windup_s": 2.0,
+     "telegraph": "he raises the lantern; all braziers gutter; screen vignette closes",
+     "colour": "eldritch",
+     "damage_type": "none",
+     "damage_mult": 0,
+     "ailment": "none",
+     "notes": "At 66% and 33%: all light in the arena goes out for 10 s except his lantern. Player light radius 4 m. The 4 niche Hearers chant: each living one heals Hurd 1% max life/s. During darkness Hurd's attacks are telegraphed only by lantern glow (accessibility: high-contrast decals still show). Hearers are enemy_hearer at monster level 12 and can be killed in 2-3 hits.",
+     "counterplay": "Kill the chanting Hearers in the niches, or relight braziers (interact 1.0 s) to cut the darkness short (each lit brazier makes a 6 m lit circle)."
+    }
+   ],
+   "arena_hazard": "Salt barrels (6): breaking one (any hit) spills a salt line 6 m long; Hurd cannot cross a salt line for 4 s (he paths around) and Tidebound adds are slowed 50% on it. Lore rule: salt is a ward. Barrels do not respawn.",
+   "adds": "4 kneeling Hearers in niches (activate during Lights Out). At 50%: 3 enemy_gill_gutter from the flooded centre.",
+   "sanity_pressure": "Ambient -0.3/s. During Lights Out: -1.5/s unless standing in a relit brazier circle.",
+   "loot": "Guaranteed unique (Lore suggestion: uniq_lantern_of_the_low_mass or uniq_st_brendans_drowned_medal; Items agent decides) + 2 rares.",
+   "visual": {
+    "silhouette": "Heavy-set man (2.0 m) in a cannery owner's good suit under a deacon's dalmatic, a great ship's lantern on a chain in one hand, a cannery hook in the other.",
+    "wrong": "The lantern flame is the Hue and lights everything except his face, which stays in darkness even under direct light.",
+    "description": "Gold watch chain, salt stains to the knee. He was the richest man in town."
+   },
+   "animations": [
+    "intro_lantern_raise",
+    "idle",
+    "walk",
+    "run",
+    "lantern_swing",
+    "hook_throw",
+    "hook_pull",
+    "flame_spill",
+    "censer_slam",
+    "lights_out_raise",
+    "salt_blocked_recoil",
+    "hit_react",
+    "stagger",
+    "phase_lantern_break",
+    "death_lantern_fall"
+   ],
+   "sfx": [
+    "sfx_deacon_lantern_hiss_loop",
+    "sfx_deacon_footstep",
+    "sfx_deacon_swing_whoosh_fire",
+    "sfx_deacon_hook_throw",
+    "sfx_deacon_chain_pull",
+    "sfx_deacon_flame_spill",
+    "sfx_deacon_censer_slam",
+    "sfx_deacon_lights_out",
+    "sfx_deacon_salt_recoil",
+    "sfx_deacon_lantern_break",
+    "sfx_deacon_hit",
+    "sfx_deacon_death"
+   ],
+   "sanity_on_sight": 5,
+   "mechanics_rarity": "unique",
+   "poise_mult": 1.0,
+   "total_life_vs_normal": 36.0
+  }
+ ],
+ "boss": {
+  "id": "enemy_boss_tide_bishop",
+  "role": "Act I boss; three phases driven by the tide.",
+  "name": "Father Josiah Crane, the Tide-Bishop",
+  "tier": "boss",
+  "zone": "z05_cistern",
+  "monster_level": 15,
+  "expected_player_level": 14,
+  "life_mult": 1.0,
+  "life_split_note": "One life bar with phase notches at 65% and 30% (Lore's phase thresholds; Lore doc 'ACT1_STORY.md' section 2).",
+  "damage_mult": 0.9,
+  "xp_mult": 2.5,
+  "poise_note": "Stagger bar per Mechanics (boss threshold grows 25% per stagger). A stagger lasts 2.0 s; staggered: +20% damage taken. The bar resets at each phase change.",
+  "move_speed_mps": {
+   "walk": 1.8,
+   "chase": 3.4
+  },
+  "resistances": {
+   "physical": 20,
+   "fire": 20,
+   "cold": 30,
+   "lightning": 10,
+   "eldritch": 60
+  },
+  "target_fight_time_s": [
+   180,
+   270
+  ],
+  "arena": {
+   "shape": "Oval flooded cavern 52 m x 40 m (map z05 'B' room). Centre: the pulpit-stone, a raised dais 10 m across, 1.2 m high, with steps on 4 sides. Ring of drowned pews (o, cover, block projectiles) at 12-16 m radius. 4 stone pillars at 14 m radius (block beams and waves). The fragment of the Star hangs above the north end, chained and rooted, out of reach. Two iron lamp braziers on the east and west edges (interactable).",
+   "water_levels": [
+    {
+     "id": "w0",
+     "depth_m": 0.2,
+     "name": "Ankle",
+     "effect": "none"
+    },
+    {
+     "id": "w1",
+     "depth_m": 0.6,
+     "name": "Knee",
+     "effect": "outside the dais: -15% move speed; lightning damage taken +15% (player and adds) while standing in water"
+    },
+    {
+     "id": "w2",
+     "depth_m": 0.0,
+     "name": "Drained",
+     "effect": "floor exposed and tilted 4 deg toward the north (fragment): player drifts 0.5 m/s north when not moving; stranded fish and bodies; dry"
+    },
+    {
+     "id": "w3",
+     "depth_m": 1.4,
+     "name": "Flood",
+     "effect": "outside the dais: -40% move speed, 3% max life/s drowning damage (physical), cannot dodge-roll (swim-kick instead, no i-frames)"
+    }
+   ],
+   "braziers": "2 braziers (east, west). Interact 1.5 s to light. Lit brazier: 6 m circle of lamp light: Sanity +2/s inside and no ambient Sanity drain inside. Extinguished by Tidal Surge or Return of the Tide. Relightable at any time."
+  },
+  "phases": [
+   {
+    "id": "p1",
+    "name": "The Sermon",
+    "hp_range_pct": [
+     100,
+     65
+    ],
+    "water": "starts w0 ankle; the tide rises on his gestures: each Baptism raises it a step, reaching w1 knee by 75% HP or 60 s into the fight, whichever comes first",
+    "form": "A man in soaked vestments with a boathook crozier, preaching from the pulpit-stone. Warm, sorrowful voice. Fights mostly from the dais.",
+    "sanity_pressure": "ambient -0.2/s; Sermon of the Deep -6 on hit",
+    "adds": "At 85%: 'Call to Mass': 6 Hearers rise from the water at the pew ring (3 east, 3 west) and kneel; they stand and fight one by one every 4 s, or all at once if the player attacks one. At 75%: 3 Tidebound Dockhands from the south edge.",
+    "attacks": [
+     {
+      "id": "atk_crane_crozier_sweep",
+      "name": "Crozier Sweep",
+      "range_m": 5,
+      "windup_s": 0.9,
+      "recovery_s": 0.8,
+      "telegraph": "cone 150 deg 5 m",
+      "colour": "physical",
+      "damage_type": "physical",
+      "damage_mult": 1.0,
+      "ailment": "none",
+      "notes": "Knockback 2 m.",
+      "counterplay": "Roll back or through to his back."
+     },
+     {
+      "id": "atk_crane_boathook_cast",
+      "name": "Fisher of Men",
+      "range_m": 16,
+      "windup_s": 1.1,
+      "recovery_s": 0.4,
+      "telegraph": "line 16 m x 1.5 m, double outline (grab)",
+      "colour": "physical",
+      "damage_type": "physical",
+      "damage_mult": 0.8,
+      "ailment": "bleed",
+      "notes": "Hooks and drags the player to 3 m, then an immediate Crozier Sweep (0.7 s wind-up).",
+      "counterplay": "Sidestep the narrow line; if caught, roll the moment you land."
+     },
+     {
+      "id": "atk_crane_salt_benediction",
+      "name": "Benediction of Salt",
+      "range_m": 20,
+      "windup_s": 1.4,
+      "recovery_s": 0.8,
+      "telegraph": "3 circles 3 m: on the player now, +1.0 s, +2.0 s (each with its own 1.4 s fill)",
+      "colour": "cold",
+      "damage_type": "cold",
+      "damage_mult": 1.1,
+      "ailment": "chill",
+      "notes": "Chill 100%. A fan of falling Hue-salt.",
+      "counterplay": "Keep moving; don't stop inside a circle."
+     },
+     {
+      "id": "atk_crane_baptism_wave",
+      "name": "Baptism",
+      "range_m": 12,
+      "windup_s": 1.6,
+      "recovery_s": 1.0,
+      "telegraph": "cone 60 deg 12 m, wave crest visual, white pulsing rim",
+      "colour": "cold",
+      "damage_type": "cold",
+      "damage_mult": 1.3,
+      "ailment": "chill",
+      "notes": "Knockdown 0.8 s.",
+      "counterplay": "Leave the cone or roll through the crest."
+     },
+     {
+      "id": "atk_crane_sermon_of_the_deep",
+      "name": "Sermon of the Deep",
+      "range_m": 40,
+      "windup_s": 0.5,
+      "channel_s": 3.0,
+      "recovery_s": 1.0,
+      "telegraph": "Hue column over Crane; ring of glyphs at the arena edge; channel bar over his head",
+      "colour": "eldritch",
+      "damage_type": "eldritch",
+      "damage_mult": 0.4,
+      "ailment": "dread",
+      "notes": "Arena-wide at channel end: -6 Sanity and dread, unless inside a lit brazier circle (immune). Interrupted if he is staggered during the channel (his stagger bar is shown; heavy skills fill it fast).",
+      "counterplay": "Light a brazier and stand in it, or stagger him."
+     }
+    ]
+   },
+   {
+    "id": "t1",
+    "name": "Transition: The Fragment Descends",
+    "at_hp_pct": 65,
+    "duration_s": 5,
+    "notes": "Crane invulnerable. The fragment lowers on its chains, its light floods the cavern; water rises to w1 if not already, braziers extinguish. Crane's jaw unhinges and the Star speaks through him (two voices). Remaining P1 adds stay."
+   },
+   {
+    "id": "p2",
+    "name": "The Mouth Opens",
+    "hp_range_pct": [
+     65,
+     30
+    ],
+    "water": "w1 knee (outer floor), dais dry",
+    "form": "Body lengthens to 3.2 m, vestments split, light pours from his throat and eyes; right arm opens into four tendrils. Faster and more mobile; leaves the dais.",
+    "sanity_pressure": "ambient -0.5/s; Drowning Hymn -10; brief Sanity visions (screen: a beach facing the wrong way, a woman and child in the surf) at 55% and 40% (cosmetic, 2 s, skippable with accessibility setting)",
+    "adds": "At 55% and 40%: 2 Brine Spitters on the north ledges (unreachable for melee: they die to 3 ranged hits or when the phase ends) and 2 Gill-Touched Gutters from the water. Hallucinated Hearers: 3 phantom Hearers spawn with each wave regardless of Sanity (phantom rules).",
+    "attacks": [
+     {
+      "id": "atk_crane_brine_lash",
+      "name": "Brine Lash",
+      "range_m": 6,
+      "windup_s": [
+       0.8,
+       0.5,
+       0.9
+      ],
+      "recovery_s": 1.2,
+      "telegraph": "cone 120 deg 6 m, cone 120 deg 6 m, then cone 180 deg 7 m",
+      "colour": "physical",
+      "damage_type": "physical",
+      "damage_mult": [
+       0.9,
+       0.9,
+       1.6
+      ],
+      "ailment": "chill",
+      "notes": "50% physical / 50% cold. Third hit is the big one.",
+      "counterplay": "Roll out after the second lash; the third reaches 7 m."
+     },
+     {
+      "id": "atk_crane_tidal_surge",
+      "name": "Tidal Surge",
+      "range_m": 52,
+      "windup_s": 2.0,
+      "recovery_s": 1.0,
+      "telegraph": "a full-width band 4 m thick across the arena from the north or south edge, moving at 8 m/s; water draws back and roars during wind-up; white pulsing rim",
+      "colour": "cold",
+      "damage_type": "cold",
+      "damage_mult": 1.5,
+      "ailment": "chill",
+      "notes": "Knockback 4 m. Extinguishes both braziers. Each pillar casts a 3 m-wide safe 'shadow lane' behind it (shown as a dry stripe).",
+      "counterplay": "Stand in a pillar's shadow lane, or roll through the crest with i-frames (crest takes 0.5 s to pass)."
+     },
+     {
+      "id": "atk_crane_grasp_of_the_deep",
+      "name": "Grasp of the Deep",
+      "range_m": 25,
+      "windup_s": 1.0,
+      "recovery_s": 0.8,
+      "telegraph": "4 circles 2 m that chase the player, 0.4 s apart",
+      "colour": "physical",
+      "damage_type": "physical",
+      "damage_mult": 1.0,
+      "ailment": "none",
+      "notes": "Root 1.0 s on hit (tendrils from below).",
+      "counterplay": "Run in a straight line, then cut sideways."
+     },
+     {
+      "id": "atk_crane_drowning_hymn",
+      "name": "Drowning Hymn",
+      "range_m": 24,
+      "windup_s": 0.5,
+      "channel_s": 3.0,
+      "recovery_s": 1.5,
+      "telegraph": "danger everywhere except a safe ring 3-8 m from Crane (the safe ring is shown clear and outlined in white; the rest fills with Hue)",
+      "colour": "eldritch",
+      "damage_type": "eldritch",
+      "damage_mult": 2.0,
+      "ailment": "dread",
+      "notes": "-10 Sanity on hit. Used every 30 s.",
+      "counterplay": "Get close (3-8 m) but not under him; ranged players must commit."
+     },
+     {
+      "id": "atk_crane_word_volley",
+      "name": "The Word Made Water",
+      "range_m": 20,
+      "windup_s": 0.8,
+      "recovery_s": 0.6,
+      "telegraph": "5 Hue orbs in a 60 deg fan, slow (8 m/s)",
+      "colour": "eldritch",
+      "damage_type": "eldritch",
+      "damage_mult": 0.7,
+      "ailment": "dread",
+      "counterplay": "Move between the orbs."
+     }
+    ]
+   },
+   {
+    "id": "t2",
+    "name": "Transition: Low Tide",
+    "at_hp_pct": 30,
+    "duration_s": 6,
+    "notes": "Crane invulnerable. The cistern drains in one breath (sea draws back outside): water to w2 over 3 s. The floor tilts toward the fragment. Crane is dragged back to the dais and half-fused to the fragment by roots of Hue-glass: he becomes stationary on the dais for P3. All adds die (washed out). Braziers can be lit again."
+   },
+   {
+    "id": "p3",
+    "name": "Low Tide",
+    "hp_range_pct": [
+     30,
+     0
+    ],
+    "water": "w2 drained, tilted; 'Return of the Tide' waves every 25 s",
+    "form": "Fused to the fragment by roots, rooted on the dais, afraid. Between attacks the human Crane surfaces and begs (bark lines). Melee can reach him on the dais.",
+    "sanity_pressure": "ambient -1.0/s (none inside a lit brazier circle); Starfall Gaze -8 on first tick; The Star Notices -15 unless in a brazier circle",
+    "adds": "No regular adds. At 20% and 10%: 'Reflections': 2 phantom Cranes (2.4 m, hallucination rules, Sanity damage only) appear on the floor and cast Grasp of the Deep. Tell: the real Crane casts a shadow from the fragment's light; phantoms do not.",
+    "attacks": [
+     {
+      "id": "atk_crane_starfall_gaze",
+      "name": "Starfall Gaze",
+      "range_m": 30,
+      "windup_s": 1.5,
+      "recovery_s": 1.0,
+      "telegraph": "line 30 m x 2 m from Crane, sweeping 180 deg over 3 s; his eye opens first (1.5 s)",
+      "colour": "eldritch",
+      "damage_type": "eldritch",
+      "damage_mult": 0.6,
+      "ailment": "dread",
+      "notes": "Ticks every 0.5 s. Blocked by the 4 pillars.",
+      "counterplay": "Get behind a pillar, or roll through the beam (it is thin)."
+     },
+     {
+      "id": "atk_crane_fall_of_lights",
+      "name": "Fall of Lights",
+      "range_m": 12,
+      "windup_s": 1.2,
+      "recovery_s": 0.6,
+      "telegraph": "8 circles 2.5 m around the player within 10 m, staggered 0.15 s",
+      "colour": "eldritch",
+      "damage_type": "eldritch",
+      "damage_mult": 0.9,
+      "ailment": "burn",
+      "notes": "70% eldritch / 30% fire.",
+      "counterplay": "Read the gaps; a roll gets you out of the cluster."
+     },
+     {
+      "id": "atk_crane_reliquary_pulse",
+      "name": "Reliquary Pulse",
+      "range_m": 20,
+      "windup_s": 1.6,
+      "recovery_s": 1.0,
+      "telegraph": "3 rings expanding from Crane 0 to 20 m, 1.5 m thick, 1.0 s apart, white pulsing rim",
+      "colour": "eldritch",
+      "damage_type": "eldritch",
+      "damage_mult": 1.0,
+      "ailment": "dread",
+      "counterplay": "Roll through each ring in rhythm."
+     },
+     {
+      "id": "atk_crane_root_spear",
+      "name": "Root Spears",
+      "range_m": 6,
+      "windup_s": 0.8,
+      "recovery_s": 0.8,
+      "telegraph": "4 lines 6 m x 1 m radiating from the dais in an X, rotating 45 deg between casts",
+      "colour": "physical",
+      "damage_type": "physical",
+      "damage_mult": 1.2,
+      "ailment": "bleed",
+      "notes": "His melee answer to players on the dais.",
+      "counterplay": "Stand between the lines."
+     },
+     {
+      "id": "atk_crane_return_of_the_tide",
+      "name": "Return of the Tide",
+      "range_m": 52,
+      "windup_s": 2.5,
+      "recovery_s": 0,
+      "telegraph": "ring closing from the arena edge to the dais over 4 s, 6 m thick; roar of returning sea",
+      "colour": "cold",
+      "damage_type": "cold",
+      "damage_mult": 1.2,
+      "ailment": "chill",
+      "notes": "Every 25 s. Knockback toward the fragment (north) 3 m. Extinguishes braziers. The dais is safe.",
+      "counterplay": "Get onto the dais (5 m from Crane) or roll through the ring."
+     },
+     {
+      "id": "atk_crane_the_star_notices",
+      "name": "The Star Notices",
+      "range_m": 52,
+      "windup_s": 4.0,
+      "recovery_s": 2.0,
+      "telegraph": "once at 15%: the fragment's eye opens; the whole arena tints Hue; both braziers flare (lit automatically)",
+      "colour": "eldritch",
+      "damage_type": "eldritch",
+      "damage_mult": 1.0,
+      "ailment": "dread",
+      "notes": "-15 Sanity and the hit unless standing inside a brazier circle. Crane is vulnerable (+30% damage taken) during it: he is afraid, begging.",
+      "counterplay": "Get to a brazier; or burst him down if your Sanity can take it."
+     }
+    ]
+   }
+  ],
+  "enrage": {
+   "soft": "At 7:00 fight time (or 3:00 into P3, whichever first): 'The Patient Tide': water rises to w3 Flood outside the dais over 10 s and stays; Crane +25% attack speed; Return of the Tide every 12 s.",
+   "hard": "At 9:00: 'The Star Opens': ambient Sanity -5/s everywhere (braziers no longer protect). The player reaches Breakdown in ~20 s and will likely die. Signals the fight is lost; respawn at the cistern stair waypoint."
+  },
+  "death": "Final class-specific line (Lore). The fragment cracks and goes dark. Water rushes back in: 20 s timed escape to the cistern stair (the path lights up with lamps; water rises behind the player at 3 m/s; deep water deals 5% life/s but cannot kill; it leaves the player at 1 life). Level Builder may replace with a cutscene.",
+  "loot": "Guaranteed 1 unique (boss table, Lore suggests uniq_the_tide_bishops_thurible) + 3 rares + 3 Reagents; first-kill bonus: 1 extra unique roll.",
+  "visual": {
+   "silhouette": "P1: 1.9 m priest in soaked vestments and mitre, boathook crozier. P2: 3.2 m, elongated, vestments split, four tendrils from the right arm. P3: torso rooted into a mass of Hue-glass roots rising to the fragment, 4 m tall total.",
+   "wrong": "P1: his vestments are dry where water should soak them, and wet where it shouldn't. P2: his voice and his mouth are out of sync by half a second. P3: his reflection in the drained floor puddles shows a man kneeling and weeping while he attacks.",
+   "description": "A beloved parish priest for nine years. He lost his wife and son to the sea; the Star used that grief as a door. Must read as tragic, not monstrous, in P1 and P3."
+  },
+  "animations": [
+   "intro_sermon",
+   "idle_p1_preach",
+   "walk_p1",
+   "crozier_sweep",
+   "boathook_cast",
+   "boathook_drag",
+   "salt_benediction_cast",
+   "baptism_wave",
+   "sermon_channel",
+   "call_to_mass",
+   "transition_1_jaw_unhinge",
+   "idle_p2",
+   "run_p2",
+   "brine_lash_1",
+   "brine_lash_2",
+   "brine_lash_3",
+   "tidal_surge_summon",
+   "grasp_cast",
+   "drowning_hymn_channel",
+   "word_volley",
+   "transition_2_dragged_fuse",
+   "idle_p3_rooted",
+   "beg_loop",
+   "starfall_gaze",
+   "fall_of_lights_cast",
+   "reliquary_pulse",
+   "root_spears",
+   "return_tide_call",
+   "star_notices",
+   "hit_react_p1",
+   "hit_react_p2",
+   "hit_react_p3",
+   "stagger_p1",
+   "stagger_p2",
+   "stagger_p3",
+   "death"
+  ],
+  "sfx": [
+   "sfx_crane_voice_layer_human (no VO",
+   "breaths and effort only)",
+   "sfx_crane_voice_layer_chord",
+   "sfx_crane_crozier_swing",
+   "sfx_crane_boathook_throw",
+   "sfx_crane_drag",
+   "sfx_crane_salt_fall",
+   "sfx_crane_baptism_wave",
+   "sfx_crane_sermon_channel",
+   "sfx_crane_call_to_mass",
+   "sfx_crane_jaw_unhinge",
+   "sfx_crane_lash",
+   "sfx_crane_tidal_draw_back",
+   "sfx_crane_tidal_surge",
+   "sfx_crane_tendrils_erupt",
+   "sfx_crane_drowning_hymn",
+   "sfx_crane_word_volley",
+   "sfx_crane_drain_breath",
+   "sfx_crane_glass_roots",
+   "sfx_crane_gaze_charge",
+   "sfx_crane_gaze_beam_loop",
+   "sfx_crane_lights_fall",
+   "sfx_crane_pulse",
+   "sfx_crane_root_spears",
+   "sfx_crane_tide_return_roar",
+   "sfx_crane_star_notices",
+   "sfx_crane_stagger",
+   "sfx_crane_death_fragment_crack",
+   "sfx_arena_water_rise_loop",
+   "sfx_arena_brazier_light",
+   "sfx_arena_brazier_douse"
+  ],
+  "music_hooks": "P1 Hymn in four-part harmony; P2 atonal Hymn + whispers; P3 near silence, sub-bass tide breath; death: Hymn returns at full and stops (Audio owns).",
+  "sanity_on_sight": 6,
+  "mechanics_rarity": "boss",
+  "poise_mult": 1.0,
+  "total_life_vs_normal": 120
+ }
+}
