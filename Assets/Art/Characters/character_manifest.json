@@ -1,0 +1,4307 @@
+{
+ "generated_by": "tools/blender/characters/build_all.py",
+ "units": "metres; Blender Z-up, faces -Y; FBX exported forward -Z, up Y (faces +Z in Unity)",
+ "texel_density": "UVs are world-scaled: 1 UV unit = 1 m; 1024 px textures = 10.24 px/cm (tiling material sets)",
+ "material_model": "HDRP Lit/Fabric: BaseColor = texture * tint_linear; MaskMap R metallic G AO B detail A smoothness; Normal OpenGL Y+",
+ "lods": "Unity auto-LODGroup from _LOD0/_LOD1 suffixes (LOD1 = 50% collapse decimate)",
+ "characters": [
+  {
+   "id": "occult_scholar",
+   "name": "Occult Scholar",
+   "kind": "player",
+   "body_variant": "female",
+   "file": "Assets/Art/Characters/occult_scholar/occult_scholar.fbx",
+   "height_m": 1.78,
+   "tris_lod0": 27011,
+   "tris_lod1": 14246,
+   "parts": {
+    "Body": 2721,
+    "Trousers": 2200,
+    "Shirt": 2198,
+    "Vest": 1498,
+    "Boots": 1800,
+    "Coat": 8998,
+    "Belt": 798,
+    "Scarf": 1600,
+    "Hair": 1498,
+    "Spectacles": 500,
+    "Tome": 3200
+   },
+   "materials": [
+    {
+     "name": "M_occult_scholar_Skin",
+     "family": "Skin",
+     "palette_hex": "#C29A82",
+     "tint_linear": [
+      0.6574,
+      0.4255,
+      0.3014
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    },
+    {
+     "name": "M_occult_scholar_Coat",
+     "family": "Wool",
+     "palette_hex": "#3A3630",
+     "tint_linear": [
+      0.0617,
+      0.055,
+      0.0462
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_occult_scholar_Shirt",
+     "family": "Linen",
+     "palette_hex": "#C9BFA8",
+     "tint_linear": [
+      0.7553,
+      0.6971,
+      0.5552
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_occult_scholar_Waistcoat",
+     "family": "Tweed",
+     "palette_hex": "#4C4A52",
+     "tint_linear": [
+      0.1164,
+      0.1155,
+      0.1526
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Tweed_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Tweed_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Tweed_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_occult_scholar_Trousers",
+     "family": "Wool",
+     "palette_hex": "#2E2B27",
+     "tint_linear": [
+      0.0398,
+      0.036,
+      0.0317
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_occult_scholar_Boots",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_occult_scholar_Scarf",
+     "family": "Knit",
+     "palette_hex": "#5A2E24",
+     "tint_linear": [
+      0.1426,
+      0.0381,
+      0.0246
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Knit_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Knit_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Knit_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_occult_scholar_Hair",
+     "family": "Hair",
+     "palette_hex": "#3A2A20",
+     "tint_linear": [
+      0.0753,
+      0.0412,
+      0.0257
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Hair_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Hair_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Hair_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_occult_scholar_Belt",
+     "family": "Leather",
+     "palette_hex": "#2E241C",
+     "tint_linear": [
+      0.0462,
+      0.0319,
+      0.0231
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_occult_scholar_Brass",
+     "family": "Metal",
+     "palette_hex": "#9A7B45",
+     "tint_linear": [
+      0.4004,
+      0.2454,
+      0.0737
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.55,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_occult_scholar_TomeCover",
+     "family": "Leather",
+     "palette_hex": "#4A2E22",
+     "tint_linear": [
+      0.1158,
+      0.0495,
+      0.0318
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": 0.35,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_occult_scholar_TomePages",
+     "family": "Paper",
+     "palette_hex": "#C9BCA0",
+     "tint_linear": [
+      0.7088,
+      0.6538,
+      0.5412
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Paper_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Paper_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Paper_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_occult_scholar_TomeBrass",
+     "family": "Metal",
+     "palette_hex": "#9A7B45",
+     "tint_linear": [
+      0.4004,
+      0.2454,
+      0.0737
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.55,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_occult_scholar_TomeGlyph",
+     "family": "Metal",
+     "palette_hex": "#5C8A7A",
+     "tint_linear": [
+      0.1326,
+      0.3149,
+      0.2411
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.6,
+     "metallic_override": 0.0,
+     "emission_hex": "#C6FF3A",
+     "emission_ev100": 7.0,
+     "hdrp_shader": "HDRP/Lit"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.7466,
+      -0.005,
+      1.3985
+     ],
+     "head_unity": [
+      0.7466,
+      1.3985,
+      0.005
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.7466,
+      -0.005,
+      1.3985
+     ],
+     "head_unity": [
+      -0.7466,
+      1.3985,
+      0.005
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1731,
+      0.0,
+      0.9246
+     ],
+     "head_unity": [
+      -0.1731,
+      0.9246,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1731,
+      0.0,
+      0.9246
+     ],
+     "head_unity": [
+      0.1731,
+      0.9246,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1434,
+      1.3449
+     ],
+     "head_unity": [
+      -0.0,
+      1.3449,
+      -0.1434
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0099,
+      1.78
+     ],
+     "head_unity": [
+      -0.0,
+      1.78,
+      -0.0099
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "Spire silhouette: high bun, raised collar, narrow ankle-length coat, chained tome at left hip.",
+   "colour_variants": null,
+   "preview": "docs/art_previews/characters/occult_scholar.png"
+  },
+  {
+   "id": "gunfighter",
+   "name": "Gunfighter",
+   "kind": "player",
+   "body_variant": "male",
+   "file": "Assets/Art/Characters/gunfighter/gunfighter.fbx",
+   "height_m": 1.82,
+   "tris_lod0": 27449,
+   "tris_lod1": 13842,
+   "parts": {
+    "Body": 3525,
+    "Trousers": 2200,
+    "Shirt": 2000,
+    "Vest": 1500,
+    "Boots": 1798,
+    "Coat": 9000,
+    "Belt": 698,
+    "HolsterLow": 900,
+    "HolsterHigh": 900,
+    "Sling": 700,
+    "BackGun": 1608,
+    "Hat": 1800,
+    "Hair": 700,
+    "Cigarette": 120
+   },
+   "materials": [
+    {
+     "name": "M_gunfighter_Skin",
+     "family": "Skin",
+     "palette_hex": "#B98A72",
+     "tint_linear": [
+      0.5912,
+      0.3347,
+      0.2272
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    },
+    {
+     "name": "M_gunfighter_Duster",
+     "family": "Canvas",
+     "palette_hex": "#6E5640",
+     "tint_linear": [
+      0.2338,
+      0.146,
+      0.0883
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Canvas_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Canvas_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Canvas_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_gunfighter_Shirt",
+     "family": "Linen",
+     "palette_hex": "#B49C7A",
+     "tint_linear": [
+      0.5902,
+      0.4448,
+      0.276
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_gunfighter_Waistcoat",
+     "family": "Wool",
+     "palette_hex": "#3A3630",
+     "tint_linear": [
+      0.0617,
+      0.055,
+      0.0462
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_gunfighter_Trousers",
+     "family": "Wool",
+     "palette_hex": "#463E36",
+     "tint_linear": [
+      0.0893,
+      0.0718,
+      0.0576
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_gunfighter_Boots",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_gunfighter_Hat",
+     "family": "Felt",
+     "palette_hex": "#2E2A26",
+     "tint_linear": [
+      0.0397,
+      0.0337,
+      0.0282
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Felt_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Felt_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Felt_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_gunfighter_HatBand",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_gunfighter_Hair",
+     "family": "Hair",
+     "palette_hex": "#4A3A2C",
+     "tint_linear": [
+      0.1219,
+      0.0753,
+      0.0448
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Hair_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Hair_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Hair_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_gunfighter_Belt",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_gunfighter_Brass",
+     "family": "Metal",
+     "palette_hex": "#9A7B45",
+     "tint_linear": [
+      0.4004,
+      0.2454,
+      0.0737
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.55,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_gunfighter_Sling",
+     "family": "Leather",
+     "palette_hex": "#4A3426",
+     "tint_linear": [
+      0.1158,
+      0.0622,
+      0.0386
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_gunfighter_Holster",
+     "family": "Leather",
+     "palette_hex": "#4A3426",
+     "tint_linear": [
+      0.1158,
+      0.0622,
+      0.0386
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": 0.4,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_gunfighter_GunGrip",
+     "family": "Wood",
+     "palette_hex": "#5A3A24",
+     "tint_linear": [
+      0.1629,
+      0.0794,
+      0.0394
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wood_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wood_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wood_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_gunfighter_GunSteel",
+     "family": "Metal",
+     "palette_hex": "#4A4A4E",
+     "tint_linear": [
+      0.0848,
+      0.0848,
+      0.0944
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.6,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_gunfighter_Cigarette",
+     "family": "Paper",
+     "palette_hex": "#D8CDB4",
+     "tint_linear": [
+      0.8334,
+      0.7937,
+      0.7026
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Paper_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Paper_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Paper_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_gunfighter_Ember",
+     "family": "Paper",
+     "palette_hex": "#6B3A2A",
+     "tint_linear": [
+      0.1784,
+      0.055,
+      0.0356
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Paper_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Paper_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Paper_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": "#C8502A",
+     "emission_ev100": 7.0,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_WP_GunSteel",
+     "family": "Metal",
+     "palette_hex": "#4A4A4E",
+     "tint_linear": [
+      0.0848,
+      0.0848,
+      0.0944
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.6,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_WP_Walnut",
+     "family": "Wood",
+     "palette_hex": "#5A3A24",
+     "tint_linear": [
+      0.1629,
+      0.0794,
+      0.0394
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wood_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wood_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wood_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_WP_Brass",
+     "family": "Metal",
+     "palette_hex": "#9A7B45",
+     "tint_linear": [
+      0.4004,
+      0.2454,
+      0.0737
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.55,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_WP_Leather",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_WP_Paper",
+     "family": "Paper",
+     "palette_hex": "#C9BCA0",
+     "tint_linear": [
+      0.7088,
+      0.6538,
+      0.5412
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Paper_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Paper_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Paper_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_WP_HueGlass",
+     "family": "Metal",
+     "palette_hex": "#5C8A7A",
+     "tint_linear": [
+      0.1326,
+      0.3149,
+      0.2411
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.8,
+     "metallic_override": 0.0,
+     "emission_hex": "#C6FF3A",
+     "emission_ev100": 7.0,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_WP_RustIron",
+     "family": "Metal",
+     "palette_hex": "#6A4A3A",
+     "tint_linear": [
+      0.1786,
+      0.0848,
+      0.0524
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.3,
+     "metallic_override": 0.0,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.8018,
+      -0.005,
+      1.4297
+     ],
+     "head_unity": [
+      0.8018,
+      1.4297,
+      0.005
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.8018,
+      -0.005,
+      1.4297
+     ],
+     "head_unity": [
+      -0.8018,
+      1.4297,
+      0.005
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1769,
+      0.0,
+      0.9454
+     ],
+     "head_unity": [
+      -0.1769,
+      0.9454,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1769,
+      0.0,
+      0.9454
+     ],
+     "head_unity": [
+      0.1769,
+      0.9454,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1466,
+      1.3751
+     ],
+     "head_unity": [
+      -0.0,
+      1.3751,
+      -0.1466
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0101,
+      1.82
+     ],
+     "head_unity": [
+      -0.0,
+      1.82,
+      -0.0101
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "Wedge silhouette: storm-cape trench + wide-brim hat, low right holster / high left holster, tommy gun slung diagonally (BackGun mesh, rigid to UpperChest).",
+   "colour_variants": null,
+   "preview": "docs/art_previews/characters/gunfighter.png"
+  },
+  {
+   "id": "zealot",
+   "name": "Zealot",
+   "kind": "player",
+   "body_variant": "male",
+   "file": "Assets/Art/Characters/zealot/zealot.fbx",
+   "height_m": 1.78,
+   "tris_lod0": 24074,
+   "tris_lod1": 12034,
+   "parts": {
+    "Body": 2778,
+    "Trousers": 3200,
+    "Sweater": 5000,
+    "Collar": 1198,
+    "Boots": 2000,
+    "Wraps": 5000,
+    "Belt": 600,
+    "ChainRelic": 2400,
+    "Cap": 1398,
+    "Hair": 500
+   },
+   "materials": [
+    {
+     "name": "M_zealot_Skin",
+     "family": "Skin",
+     "palette_hex": "#A87C66",
+     "tint_linear": [
+      0.4772,
+      0.2654,
+      0.1794
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    },
+    {
+     "name": "M_zealot_Sweater",
+     "family": "Knit",
+     "palette_hex": "#2E3640",
+     "tint_linear": [
+      0.0381,
+      0.0515,
+      0.0715
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Knit_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Knit_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Knit_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_zealot_Trousers",
+     "family": "Canvas",
+     "palette_hex": "#3A3630",
+     "tint_linear": [
+      0.0634,
+      0.0579,
+      0.0509
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Canvas_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Canvas_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Canvas_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_zealot_Boots",
+     "family": "Leather",
+     "palette_hex": "#2E241C",
+     "tint_linear": [
+      0.0462,
+      0.0319,
+      0.0231
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_zealot_Bandages",
+     "family": "Bandage",
+     "palette_hex": "#C9BFA8",
+     "tint_linear": [
+      0.7285,
+      0.7126,
+      0.6515
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Bandage_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Bandage_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Bandage_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_zealot_Cap",
+     "family": "Knit",
+     "palette_hex": "#4C4A52",
+     "tint_linear": [
+      0.1008,
+      0.0955,
+      0.1177
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Knit_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Knit_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Knit_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_zealot_Chain",
+     "family": "Metal",
+     "palette_hex": "#8A4A2B",
+     "tint_linear": [
+      0.3149,
+      0.0848,
+      0.0299
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.25,
+     "metallic_override": 0.0,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_zealot_Reliquary",
+     "family": "Metal",
+     "palette_hex": "#9A7B45",
+     "tint_linear": [
+      0.4004,
+      0.2454,
+      0.0737
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.5,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_zealot_RelicGlass",
+     "family": "Metal",
+     "palette_hex": "#5C8A7A",
+     "tint_linear": [
+      0.1326,
+      0.3149,
+      0.2411
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.8,
+     "metallic_override": 0.0,
+     "emission_hex": "#E8A14A",
+     "emission_ev100": 7.0,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_zealot_Belt",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_zealot_Stubble",
+     "family": "Hair",
+     "palette_hex": "#3A3028",
+     "tint_linear": [
+      0.0753,
+      0.0526,
+      0.0378
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Hair_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Hair_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Hair_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.7842,
+      -0.005,
+      1.3983
+     ],
+     "head_unity": [
+      0.7842,
+      1.3983,
+      0.005
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.7842,
+      -0.005,
+      1.3983
+     ],
+     "head_unity": [
+      -0.7842,
+      1.3983,
+      0.005
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1731,
+      0.0,
+      0.9246
+     ],
+     "head_unity": [
+      -0.1731,
+      0.9246,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1731,
+      0.0,
+      0.9246
+     ],
+     "head_unity": [
+      0.1731,
+      0.9246,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1434,
+      1.3449
+     ],
+     "head_unity": [
+      -0.0,
+      1.3449,
+      -0.1434
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0099,
+      1.78
+     ],
+     "head_unity": [
+      -0.0,
+      1.78,
+      -0.0099
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "Bollard silhouette: heavy turtleneck sweater, massive bandaged forearms, rust chain + reliquary on right fist, knit watch cap.",
+   "colour_variants": null,
+   "preview": "docs/art_previews/characters/zealot.png"
+  },
+  {
+   "id": "npc_delphine_rook",
+   "name": "Mrs. Delphine Rook",
+   "kind": "npc",
+   "body_variant": "female",
+   "file": "Assets/Art/Characters/npc_delphine_rook/npc_delphine_rook.fbx",
+   "height_m": 1.64,
+   "tris_lod0": 16662,
+   "tris_lod1": 8328,
+   "parts": {
+    "Body": 4066,
+    "Blouse": 1800,
+    "Dress": 2598,
+    "Cardigan": 4200,
+    "Belt": 500,
+    "Shoes": 1000,
+    "Hair": 1498,
+    "Keys": 500,
+    "Spectacles": 500
+   },
+   "materials": [
+    {
+     "name": "M_npc_delphine_rook_Skin",
+     "family": "Skin",
+     "palette_hex": "#C29A82",
+     "tint_linear": [
+      0.6574,
+      0.4255,
+      0.3014
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    },
+    {
+     "name": "M_npc_delphine_rook_Dress",
+     "family": "Wool",
+     "palette_hex": "#33302E",
+     "tint_linear": [
+      0.0483,
+      0.0441,
+      0.0427
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_delphine_rook_Blouse",
+     "family": "Linen",
+     "palette_hex": "#7A7266",
+     "tint_linear": [
+      0.2517,
+      0.2252,
+      0.1884
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_delphine_rook_Cardigan",
+     "family": "Knit",
+     "palette_hex": "#3E5F57",
+     "tint_linear": [
+      0.0672,
+      0.1596,
+      0.1329
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Knit_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Knit_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Knit_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_delphine_rook_Shoes",
+     "family": "Leather",
+     "palette_hex": "#2E241C",
+     "tint_linear": [
+      0.0462,
+      0.0319,
+      0.0231
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_delphine_rook_Hair",
+     "family": "Hair",
+     "palette_hex": "#8A8580",
+     "tint_linear": [
+      0.4525,
+      0.4176,
+      0.3843
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Hair_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Hair_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Hair_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_delphine_rook_Keys",
+     "family": "Metal",
+     "palette_hex": "#9A7B45",
+     "tint_linear": [
+      0.4004,
+      0.2454,
+      0.0737
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.5,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_delphine_rook_Belt",
+     "family": "Leather",
+     "palette_hex": "#2E241C",
+     "tint_linear": [
+      0.0462,
+      0.0319,
+      0.0231
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.6879,
+      -0.0046,
+      1.2885
+     ],
+     "head_unity": [
+      0.6879,
+      1.2885,
+      0.0046
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.6879,
+      -0.0046,
+      1.2885
+     ],
+     "head_unity": [
+      -0.6879,
+      1.2885,
+      0.0046
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1594,
+      0.0,
+      0.8519
+     ],
+     "head_unity": [
+      -0.1594,
+      0.8519,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1594,
+      0.0,
+      0.8519
+     ],
+     "head_unity": [
+      0.1594,
+      0.8519,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1321,
+      1.2391
+     ],
+     "head_unity": [
+      -0.0,
+      1.2391,
+      -0.1321
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0091,
+      1.64
+     ],
+     "head_unity": [
+      -0.0,
+      1.64,
+      -0.0091
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "",
+   "colour_variants": null,
+   "preview": "docs/art_previews/characters/npc_delphine_rook.png"
+  },
+  {
+   "id": "npc_ozias_pell",
+   "name": "Ozias Pell",
+   "kind": "npc",
+   "body_variant": "male",
+   "file": "Assets/Art/Characters/npc_ozias_pell/npc_ozias_pell.fbx",
+   "height_m": 1.72,
+   "tris_lod0": 13298,
+   "tris_lod1": 6644,
+   "parts": {
+    "Body": 3312,
+    "Trousers": 2000,
+    "Shirt": 2198,
+    "Vest": 1500,
+    "Apron": 996,
+    "Boots": 998,
+    "Hat": 1198,
+    "Hair": 600,
+    "Moustache": 198,
+    "Armbands": 298
+   },
+   "materials": [
+    {
+     "name": "M_npc_ozias_pell_Skin",
+     "family": "Skin",
+     "palette_hex": "#C49480",
+     "tint_linear": [
+      0.6727,
+      0.3899,
+      0.2914
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    },
+    {
+     "name": "M_npc_ozias_pell_Shirt",
+     "family": "Linen",
+     "palette_hex": "#C9BFA8",
+     "tint_linear": [
+      0.7553,
+      0.6971,
+      0.5552
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_ozias_pell_Waistcoat",
+     "family": "Tweed",
+     "palette_hex": "#5B4B3A",
+     "tint_linear": [
+      0.1685,
+      0.1187,
+      0.0765
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Tweed_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Tweed_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Tweed_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_ozias_pell_Apron",
+     "family": "Canvas",
+     "palette_hex": "#B49C7A",
+     "tint_linear": [
+      0.6843,
+      0.5217,
+      0.3353
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Canvas_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Canvas_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Canvas_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_ozias_pell_Trousers",
+     "family": "Wool",
+     "palette_hex": "#3A3630",
+     "tint_linear": [
+      0.0617,
+      0.055,
+      0.0462
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_ozias_pell_Boots",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_ozias_pell_Cap",
+     "family": "Tweed",
+     "palette_hex": "#6E5640",
+     "tint_linear": [
+      0.2512,
+      0.157,
+      0.0927
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Tweed_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Tweed_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Tweed_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_ozias_pell_Hair",
+     "family": "Hair",
+     "palette_hex": "#4A3A2C",
+     "tint_linear": [
+      0.1219,
+      0.0753,
+      0.0448
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Hair_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Hair_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Hair_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_ozias_pell_Armbands",
+     "family": "Leather",
+     "palette_hex": "#4A2419",
+     "tint_linear": [
+      0.1158,
+      0.0319,
+      0.0193
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.7578,
+      -0.0048,
+      1.3512
+     ],
+     "head_unity": [
+      0.7578,
+      1.3512,
+      0.0048
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.7578,
+      -0.0048,
+      1.3512
+     ],
+     "head_unity": [
+      -0.7578,
+      1.3512,
+      0.0048
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1672,
+      0.0,
+      0.8934
+     ],
+     "head_unity": [
+      -0.1672,
+      0.8934,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1672,
+      0.0,
+      0.8934
+     ],
+     "head_unity": [
+      0.1672,
+      0.8934,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1386,
+      1.2996
+     ],
+     "head_unity": [
+      -0.0,
+      1.2996,
+      -0.1386
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0096,
+      1.72
+     ],
+     "head_unity": [
+      -0.0,
+      1.72,
+      -0.0096
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "",
+   "colour_variants": null,
+   "preview": "docs/art_previews/characters/npc_ozias_pell.png"
+  },
+  {
+   "id": "npc_ruth_ingersoll",
+   "name": "Special Agent Ruth Ingersoll",
+   "kind": "npc",
+   "body_variant": "female",
+   "file": "Assets/Art/Characters/npc_ruth_ingersoll/npc_ruth_ingersoll.fbx",
+   "height_m": 1.7,
+   "tris_lod0": 16137,
+   "tris_lod1": 8333,
+   "parts": {
+    "Body": 3073,
+    "Stockings": 1000,
+    "Coat": 7000,
+    "Belt": 600,
+    "Shoes": 898,
+    "Hat": 1400,
+    "Hair": 998,
+    "Strap": 568,
+    "Satchel": 600
+   },
+   "materials": [
+    {
+     "name": "M_npc_ruth_ingersoll_Skin",
+     "family": "Skin",
+     "palette_hex": "#C8A08A",
+     "tint_linear": [
+      0.7039,
+      0.4629,
+      0.3431
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    },
+    {
+     "name": "M_npc_ruth_ingersoll_Coat",
+     "family": "Wool",
+     "palette_hex": "#4E5B63",
+     "tint_linear": [
+      0.1111,
+      0.156,
+      0.1948
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_ruth_ingersoll_Collar",
+     "family": "Felt",
+     "palette_hex": "#3A3630",
+     "tint_linear": [
+      0.0615,
+      0.0536,
+      0.043
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Felt_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Felt_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Felt_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_ruth_ingersoll_Stockings",
+     "family": "Linen",
+     "palette_hex": "#6E5A4C",
+     "tint_linear": [
+      0.2016,
+      0.1368,
+      0.1025
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png",
+     "smoothness_override": 0.3,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_ruth_ingersoll_Shoes",
+     "family": "Leather",
+     "palette_hex": "#2E241C",
+     "tint_linear": [
+      0.0462,
+      0.0319,
+      0.0231
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_ruth_ingersoll_Hat",
+     "family": "Felt",
+     "palette_hex": "#2B2A2E",
+     "tint_linear": [
+      0.0351,
+      0.0337,
+      0.0397
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Felt_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Felt_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Felt_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_ruth_ingersoll_HatBand",
+     "family": "Felt",
+     "palette_hex": "#4C3557",
+     "tint_linear": [
+      0.105,
+      0.0517,
+      0.1385
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Felt_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Felt_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Felt_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_ruth_ingersoll_Hair",
+     "family": "Hair",
+     "palette_hex": "#2E2520",
+     "tint_linear": [
+      0.0486,
+      0.0329,
+      0.0257
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Hair_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Hair_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Hair_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_ruth_ingersoll_Belt",
+     "family": "Leather",
+     "palette_hex": "#2E2B27",
+     "tint_linear": [
+      0.0462,
+      0.0437,
+      0.0404
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_ruth_ingersoll_Satchel",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.7131,
+      -0.0048,
+      1.3356
+     ],
+     "head_unity": [
+      0.7131,
+      1.3356,
+      0.0048
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.7131,
+      -0.0048,
+      1.3356
+     ],
+     "head_unity": [
+      -0.7131,
+      1.3356,
+      0.0048
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1653,
+      0.0,
+      0.8831
+     ],
+     "head_unity": [
+      -0.1653,
+      0.8831,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1653,
+      0.0,
+      0.8831
+     ],
+     "head_unity": [
+      0.1653,
+      0.8831,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1369,
+      1.2844
+     ],
+     "head_unity": [
+      -0.0,
+      1.2844,
+      -0.1369
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0094,
+      1.7
+     ],
+     "head_unity": [
+      -0.0,
+      1.7,
+      -0.0094
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "",
+   "colour_variants": null,
+   "preview": "docs/art_previews/characters/npc_ruth_ingersoll.png"
+  },
+  {
+   "id": "npc_adelaide_voss",
+   "name": "Professor Adelaide Voss",
+   "kind": "npc",
+   "body_variant": "female",
+   "file": "Assets/Art/Characters/npc_adelaide_voss/npc_adelaide_voss.fbx",
+   "height_m": 1.68,
+   "tris_lod0": 19309,
+   "tris_lod1": 9908,
+   "parts": {
+    "Body": 3883,
+    "Blouse": 1598,
+    "Skirt": 2398,
+    "Boots": 1598,
+    "Jacket": 4998,
+    "Belt": 600,
+    "Hat": 1498,
+    "Hair": 1098,
+    "Spectacles": 498,
+    "Strap": 540,
+    "Satchel": 600
+   },
+   "materials": [
+    {
+     "name": "M_npc_adelaide_voss_Skin",
+     "family": "Skin",
+     "palette_hex": "#C29A82",
+     "tint_linear": [
+      0.6574,
+      0.4255,
+      0.3014
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    },
+    {
+     "name": "M_npc_adelaide_voss_Jacket",
+     "family": "Tweed",
+     "palette_hex": "#5B4B3A",
+     "tint_linear": [
+      0.1685,
+      0.1187,
+      0.0765
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Tweed_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Tweed_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Tweed_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_adelaide_voss_Skirt",
+     "family": "Canvas",
+     "palette_hex": "#7A6A52",
+     "tint_linear": [
+      0.2918,
+      0.2262,
+      0.1454
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Canvas_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Canvas_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Canvas_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_adelaide_voss_Blouse",
+     "family": "Linen",
+     "palette_hex": "#C9BFA8",
+     "tint_linear": [
+      0.7553,
+      0.6971,
+      0.5552
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_adelaide_voss_Boots",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_adelaide_voss_Hat",
+     "family": "Felt",
+     "palette_hex": "#6E5640",
+     "tint_linear": [
+      0.2266,
+      0.1353,
+      0.0745
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Felt_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Felt_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Felt_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_adelaide_voss_HatBand",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_adelaide_voss_Hair",
+     "family": "Hair",
+     "palette_hex": "#6E6258",
+     "tint_linear": [
+      0.2776,
+      0.2174,
+      0.1737
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Hair_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Hair_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Hair_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_adelaide_voss_Belt",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_adelaide_voss_Brass",
+     "family": "Metal",
+     "palette_hex": "#9A7B45",
+     "tint_linear": [
+      0.4004,
+      0.2454,
+      0.0737
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+     "smoothness_override": 0.55,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_adelaide_voss_Satchel",
+     "family": "Leather",
+     "palette_hex": "#4A3426",
+     "tint_linear": [
+      0.1158,
+      0.0622,
+      0.0386
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.7047,
+      -0.0047,
+      1.3199
+     ],
+     "head_unity": [
+      0.7047,
+      1.3199,
+      0.0047
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.7047,
+      -0.0047,
+      1.3199
+     ],
+     "head_unity": [
+      -0.7047,
+      1.3199,
+      0.0047
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1633,
+      0.0,
+      0.8727
+     ],
+     "head_unity": [
+      -0.1633,
+      0.8727,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1633,
+      0.0,
+      0.8727
+     ],
+     "head_unity": [
+      0.1633,
+      0.8727,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1353,
+      1.2693
+     ],
+     "head_unity": [
+      -0.0,
+      1.2693,
+      -0.1353
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0093,
+      1.68
+     ],
+     "head_unity": [
+      -0.0,
+      1.68,
+      -0.0093
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "",
+   "colour_variants": null,
+   "preview": "docs/art_previews/characters/npc_adelaide_voss.png"
+  },
+  {
+   "id": "npc_dutch_calloway",
+   "name": "Vincent \"Dutch\" Calloway",
+   "kind": "npc",
+   "body_variant": "male",
+   "file": "Assets/Art/Characters/npc_dutch_calloway/npc_dutch_calloway.fbx",
+   "height_m": 1.83,
+   "tris_lod0": 15067,
+   "tris_lod1": 7529,
+   "parts": {
+    "Body": 2775,
+    "Trousers": 2000,
+    "Shirt": 1598,
+    "Tie": 198,
+    "Jacket": 5498,
+    "Shoes": 900,
+    "Hat": 1500,
+    "Hair": 598
+   },
+   "materials": [
+    {
+     "name": "M_npc_dutch_calloway_Skin",
+     "family": "Skin",
+     "palette_hex": "#B48A72",
+     "tint_linear": [
+      0.5562,
+      0.3347,
+      0.2272
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    },
+    {
+     "name": "M_npc_dutch_calloway_Suit",
+     "family": "Wool",
+     "palette_hex": "#2E2F33",
+     "tint_linear": [
+      0.0398,
+      0.0424,
+      0.0517
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_dutch_calloway_Shirt",
+     "family": "Linen",
+     "palette_hex": "#C9BFA8",
+     "tint_linear": [
+      0.7553,
+      0.6971,
+      0.5552
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_dutch_calloway_Tie",
+     "family": "Linen",
+     "palette_hex": "#4A2419",
+     "tint_linear": [
+      0.0886,
+      0.0236,
+      0.0138
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png",
+     "smoothness_override": 0.35,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_dutch_calloway_Shoes",
+     "family": "Leather",
+     "palette_hex": "#26201C",
+     "tint_linear": [
+      0.0328,
+      0.0262,
+      0.0231
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": 0.5,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_dutch_calloway_Hat",
+     "family": "Felt",
+     "palette_hex": "#3A3836",
+     "tint_linear": [
+      0.0615,
+      0.0575,
+      0.0536
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Felt_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Felt_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Felt_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_dutch_calloway_HatBand",
+     "family": "Felt",
+     "palette_hex": "#262422",
+     "tint_linear": [
+      0.0282,
+      0.0256,
+      0.0232
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Felt_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Felt_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Felt_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_dutch_calloway_Hair",
+     "family": "Hair",
+     "palette_hex": "#2A221C",
+     "tint_linear": [
+      0.0412,
+      0.0285,
+      0.0207
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Hair_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Hair_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Hair_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.8062,
+      -0.0051,
+      1.4376
+     ],
+     "head_unity": [
+      0.8062,
+      1.4376,
+      0.0051
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.8062,
+      -0.0051,
+      1.4376
+     ],
+     "head_unity": [
+      -0.8062,
+      1.4376,
+      0.0051
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1779,
+      0.0,
+      0.9506
+     ],
+     "head_unity": [
+      -0.1779,
+      0.9506,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1779,
+      0.0,
+      0.9506
+     ],
+     "head_unity": [
+      0.1779,
+      0.9506,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1474,
+      1.3827
+     ],
+     "head_unity": [
+      -0.0,
+      1.3827,
+      -0.1474
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0102,
+      1.83
+     ],
+     "head_unity": [
+      -0.0,
+      1.83,
+      -0.0102
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "",
+   "colour_variants": null,
+   "preview": "docs/art_previews/characters/npc_dutch_calloway.png"
+  },
+  {
+   "id": "npc_townsfolk_male",
+   "name": "Townsfolk (fisherman)",
+   "kind": "townsfolk",
+   "body_variant": "male",
+   "file": "Assets/Art/Characters/npc_townsfolk_male/npc_townsfolk_male.fbx",
+   "height_m": 1.76,
+   "tris_lod0": 10048,
+   "tris_lod1": 5279,
+   "parts": {
+    "Body": 1656,
+    "Trousers": 1198,
+    "Sweater": 1400,
+    "Slicker": 3500,
+    "Boots": 998,
+    "Hat": 898,
+    "Hair": 398
+   },
+   "materials": [
+    {
+     "name": "M_npc_townsfolk_male_Skin",
+     "family": "Skin",
+     "palette_hex": "#B98A72",
+     "tint_linear": [
+      0.5912,
+      0.3347,
+      0.2272
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    },
+    {
+     "name": "M_npc_townsfolk_male_Slicker",
+     "family": "Oilskin",
+     "palette_hex": "#B48A2E",
+     "tint_linear": [
+      0.6237,
+      0.3635,
+      0.045
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Oilskin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Oilskin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Oilskin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_townsfolk_male_Sweater",
+     "family": "Knit",
+     "palette_hex": "#4C4A52",
+     "tint_linear": [
+      0.1008,
+      0.0955,
+      0.1177
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Knit_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Knit_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Knit_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_townsfolk_male_Trousers",
+     "family": "Wool",
+     "palette_hex": "#3A3630",
+     "tint_linear": [
+      0.0617,
+      0.055,
+      0.0462
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_townsfolk_male_Boots",
+     "family": "Oilskin",
+     "palette_hex": "#26272A",
+     "tint_linear": [
+      0.0265,
+      0.029,
+      0.0382
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Oilskin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Oilskin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Oilskin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    },
+    {
+     "name": "M_npc_townsfolk_male_Hair",
+     "family": "Hair",
+     "palette_hex": "#5A4A3A",
+     "tint_linear": [
+      0.182,
+      0.1219,
+      0.0753
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Hair_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Hair_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Hair_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.7754,
+      -0.0049,
+      1.3826
+     ],
+     "head_unity": [
+      0.7754,
+      1.3826,
+      0.0049
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.7754,
+      -0.0049,
+      1.3826
+     ],
+     "head_unity": [
+      -0.7754,
+      1.3826,
+      0.0049
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1711,
+      0.0,
+      0.9142
+     ],
+     "head_unity": [
+      -0.1711,
+      0.9142,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1711,
+      0.0,
+      0.9142
+     ],
+     "head_unity": [
+      0.1711,
+      0.9142,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1418,
+      1.3298
+     ],
+     "head_unity": [
+      -0.0,
+      1.3298,
+      -0.1418
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0098,
+      1.76
+     ],
+     "head_unity": [
+      -0.0,
+      1.76,
+      -0.0098
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "",
+   "colour_variants": [
+    {
+     "name": "yellow_oilskin",
+     "M_npc_townsfolk_male_Slicker": "#B48A2E"
+    },
+    {
+     "name": "green_oilskin",
+     "M_npc_townsfolk_male_Slicker": "#3E5F57",
+     "M_npc_townsfolk_male_Sweater": "#6E5640"
+    },
+    {
+     "name": "sepia_oilskin",
+     "M_npc_townsfolk_male_Slicker": "#6E5640",
+     "M_npc_townsfolk_male_Skin": "#8E6450",
+     "M_npc_townsfolk_male_Hair": "#2A221C"
+    }
+   ],
+   "preview": "docs/art_previews/characters/npc_townsfolk_male.png"
+  },
+  {
+   "id": "npc_townsfolk_female",
+   "name": "Townsfolk (woman)",
+   "kind": "townsfolk",
+   "body_variant": "female",
+   "file": "Assets/Art/Characters/npc_townsfolk_female/npc_townsfolk_female.fbx",
+   "height_m": 1.63,
+   "tris_lod0": 9456,
+   "tris_lod1": 4725,
+   "parts": {
+    "Body": 2660,
+    "Dress": 1600,
+    "Bodice": 998,
+    "Shawl": 1800,
+    "Apron": 900,
+    "Shoes": 698,
+    "Headscarf": 800
+   },
+   "materials": [
+    {
+     "name": "M_npc_townsfolk_female_Skin",
+     "family": "Skin",
+     "palette_hex": "#C29A82",
+     "tint_linear": [
+      0.6574,
+      0.4255,
+      0.3014
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    },
+    {
+     "name": "M_npc_townsfolk_female_Dress",
+     "family": "Wool",
+     "palette_hex": "#5B4B3A",
+     "tint_linear": [
+      0.1525,
+      0.1049,
+      0.0661
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_townsfolk_female_Cardigan",
+     "family": "Knit",
+     "palette_hex": "#4C4A52",
+     "tint_linear": [
+      0.1008,
+      0.0955,
+      0.1177
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Knit_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Knit_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Knit_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_townsfolk_female_Apron",
+     "family": "Linen",
+     "palette_hex": "#C9BFA8",
+     "tint_linear": [
+      0.7553,
+      0.6971,
+      0.5552
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_townsfolk_female_Headscarf",
+     "family": "Linen",
+     "palette_hex": "#7E9C8E",
+     "tint_linear": [
+      0.2698,
+      0.4448,
+      0.3836
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Fabric (CottonWool)"
+    },
+    {
+     "name": "M_npc_townsfolk_female_Shoes",
+     "family": "Leather",
+     "palette_hex": "#3A2C20",
+     "tint_linear": [
+      0.0716,
+      0.0456,
+      0.0287
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.6837,
+      -0.0046,
+      1.2806
+     ],
+     "head_unity": [
+      0.6837,
+      1.2806,
+      0.0046
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.6837,
+      -0.0046,
+      1.2806
+     ],
+     "head_unity": [
+      -0.6837,
+      1.2806,
+      0.0046
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1585,
+      0.0,
+      0.8467
+     ],
+     "head_unity": [
+      -0.1585,
+      0.8467,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1585,
+      0.0,
+      0.8467
+     ],
+     "head_unity": [
+      0.1585,
+      0.8467,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1313,
+      1.2316
+     ],
+     "head_unity": [
+      -0.0,
+      1.2316,
+      -0.1313
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0091,
+      1.63
+     ],
+     "head_unity": [
+      -0.0,
+      1.63,
+      -0.0091
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "",
+   "colour_variants": [
+    {
+     "name": "brown_dress",
+     "M_npc_townsfolk_female_Dress": "#5B4B3A"
+    },
+    {
+     "name": "slate_dress",
+     "M_npc_townsfolk_female_Dress": "#4E5B63",
+     "M_npc_townsfolk_female_Headscarf": "#B49C7A"
+    },
+    {
+     "name": "bruise_dress",
+     "M_npc_townsfolk_female_Dress": "#4C3557",
+     "M_npc_townsfolk_female_Cardigan": "#3E5F57",
+     "M_npc_townsfolk_female_Skin": "#8E6450"
+    }
+   ],
+   "preview": "docs/art_previews/characters/npc_townsfolk_female.png"
+  }
+ ],
+ "bases": [
+  {
+   "id": "humanoid_base",
+   "name": "Humanoid base (male) - Tidebound/cultist base",
+   "kind": "base",
+   "body_variant": "male",
+   "file": "Assets/Art/Characters/Shared/humanoid_base.fbx",
+   "height_m": 1.8,
+   "tris_lod0": 14000,
+   "tris_lod1": 7000,
+   "parts": {
+    "Body": 14000
+   },
+   "materials": [
+    {
+     "name": "M_humanoid_base_Skin",
+     "family": "Skin",
+     "palette_hex": "#9A9088",
+     "tint_linear": [
+      0.3938,
+      0.3672,
+      0.3324
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.793,
+      -0.005,
+      1.414
+     ],
+     "head_unity": [
+      0.793,
+      1.414,
+      0.005
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.793,
+      -0.005,
+      1.414
+     ],
+     "head_unity": [
+      -0.793,
+      1.414,
+      0.005
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.175,
+      0.0,
+      0.935
+     ],
+     "head_unity": [
+      -0.175,
+      0.935,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.175,
+      0.0,
+      0.935
+     ],
+     "head_unity": [
+      0.175,
+      0.935,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.145,
+      1.36
+     ],
+     "head_unity": [
+      -0.0,
+      1.36,
+      -0.145
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.01,
+      1.8
+     ],
+     "head_unity": [
+      -0.0,
+      1.8,
+      -0.01
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "",
+   "colour_variants": null,
+   "preview": "docs/art_previews/characters/humanoid_base.png"
+  },
+  {
+   "id": "humanoid_base_female",
+   "name": "Humanoid base (female)",
+   "kind": "base",
+   "body_variant": "female",
+   "file": "Assets/Art/Characters/Shared/humanoid_base_female.fbx",
+   "height_m": 1.7,
+   "tris_lod0": 14000,
+   "tris_lod1": 7000,
+   "parts": {
+    "Body": 14000
+   },
+   "materials": [
+    {
+     "name": "M_humanoid_base_female_Skin",
+     "family": "Skin",
+     "palette_hex": "#9A9088",
+     "tint_linear": [
+      0.3938,
+      0.3672,
+      0.3324
+     ],
+     "base_color": "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+     "normal": "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+     "mask_map": "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png",
+     "smoothness_override": null,
+     "metallic_override": null,
+     "emission_hex": null,
+     "emission_ev100": null,
+     "hdrp_shader": "HDRP/Lit (SSS: Skin diffusion profile)"
+    }
+   ],
+   "sockets": {
+    "prop_r": {
+     "parent": "RightHand",
+     "head_blender": [
+      -0.7131,
+      -0.0048,
+      1.3356
+     ],
+     "head_unity": [
+      0.7131,
+      1.3356,
+      0.0048
+     ]
+    },
+    "prop_l": {
+     "parent": "LeftHand",
+     "head_blender": [
+      0.7131,
+      -0.0048,
+      1.3356
+     ],
+     "head_unity": [
+      -0.7131,
+      1.3356,
+      0.0048
+     ]
+    },
+    "hip_socket_l": {
+     "parent": "Hips",
+     "head_blender": [
+      0.1653,
+      0.0,
+      0.8831
+     ],
+     "head_unity": [
+      -0.1653,
+      0.8831,
+      -0.0
+     ]
+    },
+    "hip_socket_r": {
+     "parent": "Hips",
+     "head_blender": [
+      -0.1653,
+      0.0,
+      0.8831
+     ],
+     "head_unity": [
+      0.1653,
+      0.8831,
+      -0.0
+     ]
+    },
+    "spine_socket_back": {
+     "parent": "UpperChest",
+     "head_blender": [
+      0.0,
+      0.1369,
+      1.2844
+     ],
+     "head_unity": [
+      -0.0,
+      1.2844,
+      -0.1369
+     ]
+    },
+    "HeadTop_End": {
+     "parent": "Head",
+     "head_blender": [
+      0.0,
+      0.0094,
+      1.7
+     ],
+     "head_unity": [
+      -0.0,
+      1.7,
+      -0.0094
+     ]
+    }
+   },
+   "bones": 70,
+   "deform_bones": 57,
+   "lods": {
+    "LOD0": "suffix _LOD0 (100%)",
+    "LOD1": "suffix _LOD1 (50%)"
+   },
+   "notes": "",
+   "colour_variants": null,
+   "preview": "docs/art_previews/characters/humanoid_base_female.png"
+  }
+ ],
+ "weapons": [
+  {
+   "id": "WP_Revolver_Service",
+   "file": "Assets/Art/Weapons/WP_Revolver_Service.fbx",
+   "socket": "prop_r",
+   "description": "Smith & Wesson M10-style .38 service revolver",
+   "tris": 772,
+   "bounds_min": [
+    -0.021,
+    -0.047,
+    -0.045
+   ],
+   "bounds_max": [
+    0.021,
+    0.16,
+    0.077
+   ],
+   "materials": [
+    "M_WP_Walnut",
+    "M_WP_GunSteel"
+   ],
+   "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
+  },
+  {
+   "id": "WP_Shotgun_Coach",
+   "file": "Assets/Art/Weapons/WP_Shotgun_Coach.fbx",
+   "socket": "prop_r",
+   "description": "double-barrel coach gun (left hand on forend in anims)",
+   "tris": 776,
+   "bounds_min": [
+    -0.026,
+    -0.326,
+    -0.055
+   ],
+   "bounds_max": [
+    0.026,
+    0.52,
+    0.086
+   ],
+   "materials": [
+    "M_WP_GunSteel",
+    "M_WP_Walnut",
+    "M_WP_Leather"
+   ],
+   "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
+  },
+  {
+   "id": "WP_TommyGun_M1928",
+   "file": "Assets/Art/Weapons/WP_TommyGun_M1928.fbx",
+   "socket": "prop_r",
+   "description": "Thompson M1928-style SMG with 50-round drum",
+   "tris": 1608,
+   "bounds_min": [
+    -0.038,
+    -0.346,
+    -0.068
+   ],
+   "bounds_max": [
+    0.038,
+    0.528,
+    0.09
+   ],
+   "materials": [
+    "M_WP_GunSteel",
+    "M_WP_Walnut"
+   ],
+   "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
+  },
+  {
+   "id": "WP_Tome_Grimoire",
+   "file": "Assets/Art/Weapons/WP_Tome_Grimoire.fbx",
+   "socket": "prop_l",
+   "description": "Scholar's grimoire held by the spine",
+   "tris": 1476,
+   "bounds_min": [
+    -0.042,
+    -0.11,
+    -0.182
+   ],
+   "bounds_max": [
+    0.043,
+    0.258,
+    0.168
+   ],
+   "materials": [
+    "M_WP_Leather",
+    "M_WP_Paper",
+    "M_WP_Brass",
+    "M_WP_HueGlass"
+   ],
+   "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
+  },
+  {
+   "id": "WP_BrassKnuckles",
+   "file": "Assets/Art/Weapons/WP_BrassKnuckles.fbx",
+   "socket": "prop_r",
+   "description": "Zealot brass knuckles (mirror for prop_l)",
+   "tris": 1476,
+   "bounds_min": [
+    -0.03,
+    -0.012,
+    -0.044
+   ],
+   "bounds_max": [
+    0.013,
+    0.048,
+    0.048
+   ],
+   "materials": [
+    "M_WP_Brass"
+   ],
+   "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
+  },
+  {
+   "id": "WP_Relic_Sceptre",
+   "file": "Assets/Art/Weapons/WP_Relic_Sceptre.fbx",
+   "socket": "prop_r",
+   "description": "reliquary sceptre with Hue vial",
+   "tris": 2180,
+   "bounds_min": [
+    -0.048,
+    -0.048,
+    -0.152
+   ],
+   "bounds_max": [
+    0.048,
+    0.048,
+    0.53
+   ],
+   "materials": [
+    "M_WP_Walnut",
+    "M_WP_Brass",
+    "M_WP_HueGlass",
+    "M_WP_RustIron"
+   ],
+   "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
+  }
+ ],
+ "animations": [
+  {
+   "id": "A_Shared_Idle_Breathe",
+   "file": "Assets/Art/Animations/Shared/A_Shared_Idle_Breathe.fbx",
+   "length_s": 1.0,
+   "fps": 30,
+   "loop": true,
+   "root_motion": false,
+   "events": [],
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base), Loop Time on"
+  },
+  {
+   "id": "A_Shared_Walk",
+   "file": "Assets/Art/Animations/Shared/A_Shared_Walk.fbx",
+   "length_s": 1.0,
+   "fps": 30,
+   "loop": true,
+   "root_motion": false,
+   "events": [
+    {
+     "time": 0.0,
+     "function": "footstep_l"
+    },
+    {
+     "time": 0.5,
+     "function": "footstep_r"
+    }
+   ],
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base), Loop Time on"
+  }
+ ],
+ "textures": [
+  {
+   "family": "Skin",
+   "mean_linear": [
+    0.8206,
+    0.7594,
+    0.7407
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Skin_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Skin_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Skin_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Wool",
+   "mean_linear": [
+    0.6858,
+    0.6705,
+    0.6404
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Wool_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Wool_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Wool_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Tweed",
+   "mean_linear": [
+    0.6208,
+    0.5928,
+    0.5528
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Tweed_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Tweed_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Tweed_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Knit",
+   "mean_linear": [
+    0.717,
+    0.717,
+    0.717
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Knit_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Knit_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Knit_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Linen",
+   "mean_linear": [
+    0.7733,
+    0.7473,
+    0.7052
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Linen_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Linen_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Linen_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Canvas",
+   "mean_linear": [
+    0.6669,
+    0.6373,
+    0.5803
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Canvas_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Canvas_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Canvas_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Leather",
+   "mean_linear": [
+    0.5912,
+    0.5522,
+    0.5026
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Oilskin",
+   "mean_linear": [
+    0.7317,
+    0.6991,
+    0.6065
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Oilskin_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Oilskin_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Oilskin_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Felt",
+   "mean_linear": [
+    0.688,
+    0.688,
+    0.688
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Felt_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Felt_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Felt_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Hair",
+   "mean_linear": [
+    0.5617,
+    0.5617,
+    0.5617
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Hair_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Hair_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Hair_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Bandage",
+   "mean_linear": [
+    0.8018,
+    0.7311,
+    0.601
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Bandage_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Bandage_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Bandage_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Metal",
+   "mean_linear": [
+    0.8071,
+    0.8071,
+    0.8071
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Wood",
+   "mean_linear": [
+    0.6275,
+    0.5332,
+    0.4478
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Wood_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Wood_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Wood_MaskMap.png"
+   ]
+  },
+  {
+   "family": "Paper",
+   "mean_linear": [
+    0.824,
+    0.7691,
+    0.6496
+   ],
+   "files": [
+    "Assets/Art/Textures/Characters/T_Char_Paper_BaseColor.png",
+    "Assets/Art/Textures/Characters/T_Char_Paper_Normal.png",
+    "Assets/Art/Textures/Characters/T_Char_Paper_MaskMap.png"
+   ]
+  }
+ ],
+ "rig": {
+  "file": "Assets/Art/Characters/Shared/humanoid_base.fbx",
+  "bone_count": 70,
+  "deform_bone_count": 57,
+  "rest_pose": "T-pose, arms horizontal, palms down, thumbs 45 deg forward",
+  "bones": [
+   {
+    "name": "Root",
+    "parent": null,
+    "deform": false,
+    "humanoid": false
+   },
+   {
+    "name": "Hips",
+    "parent": "Root",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "Spine",
+    "parent": "Hips",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "Chest",
+    "parent": "Spine",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "UpperChest",
+    "parent": "Chest",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "Neck",
+    "parent": "UpperChest",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "Head",
+    "parent": "Neck",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "HeadTop_End",
+    "parent": "Head",
+    "deform": false,
+    "humanoid": false
+   },
+   {
+    "name": "LeftEye",
+    "parent": "Head",
+    "deform": false,
+    "humanoid": true
+   },
+   {
+    "name": "RightEye",
+    "parent": "Head",
+    "deform": false,
+    "humanoid": true
+   },
+   {
+    "name": "Jaw",
+    "parent": "Head",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "spine_socket_back",
+    "parent": "UpperChest",
+    "deform": false,
+    "humanoid": false
+   },
+   {
+    "name": "LeftShoulder",
+    "parent": "UpperChest",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftUpperArm",
+    "parent": "LeftShoulder",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftUpperArm_Twist",
+    "parent": "LeftUpperArm",
+    "deform": true,
+    "humanoid": false
+   },
+   {
+    "name": "LeftLowerArm",
+    "parent": "LeftUpperArm",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftLowerArm_Twist",
+    "parent": "LeftLowerArm",
+    "deform": true,
+    "humanoid": false
+   },
+   {
+    "name": "LeftHand",
+    "parent": "LeftLowerArm",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftThumbProximal",
+    "parent": "LeftHand",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftThumbIntermediate",
+    "parent": "LeftThumbProximal",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftThumbDistal",
+    "parent": "LeftThumbIntermediate",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftIndexProximal",
+    "parent": "LeftHand",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftIndexIntermediate",
+    "parent": "LeftIndexProximal",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftIndexDistal",
+    "parent": "LeftIndexIntermediate",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftMiddleProximal",
+    "parent": "LeftHand",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftMiddleIntermediate",
+    "parent": "LeftMiddleProximal",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftMiddleDistal",
+    "parent": "LeftMiddleIntermediate",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftRingProximal",
+    "parent": "LeftHand",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftRingIntermediate",
+    "parent": "LeftRingProximal",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftRingDistal",
+    "parent": "LeftRingIntermediate",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftLittleProximal",
+    "parent": "LeftHand",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftLittleIntermediate",
+    "parent": "LeftLittleProximal",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftLittleDistal",
+    "parent": "LeftLittleIntermediate",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "prop_l",
+    "parent": "LeftHand",
+    "deform": false,
+    "humanoid": false
+   },
+   {
+    "name": "RightShoulder",
+    "parent": "UpperChest",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightUpperArm",
+    "parent": "RightShoulder",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightUpperArm_Twist",
+    "parent": "RightUpperArm",
+    "deform": true,
+    "humanoid": false
+   },
+   {
+    "name": "RightLowerArm",
+    "parent": "RightUpperArm",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightLowerArm_Twist",
+    "parent": "RightLowerArm",
+    "deform": true,
+    "humanoid": false
+   },
+   {
+    "name": "RightHand",
+    "parent": "RightLowerArm",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightThumbProximal",
+    "parent": "RightHand",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightThumbIntermediate",
+    "parent": "RightThumbProximal",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightThumbDistal",
+    "parent": "RightThumbIntermediate",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightIndexProximal",
+    "parent": "RightHand",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightIndexIntermediate",
+    "parent": "RightIndexProximal",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightIndexDistal",
+    "parent": "RightIndexIntermediate",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightMiddleProximal",
+    "parent": "RightHand",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightMiddleIntermediate",
+    "parent": "RightMiddleProximal",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightMiddleDistal",
+    "parent": "RightMiddleIntermediate",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightRingProximal",
+    "parent": "RightHand",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightRingIntermediate",
+    "parent": "RightRingProximal",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightRingDistal",
+    "parent": "RightRingIntermediate",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightLittleProximal",
+    "parent": "RightHand",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightLittleIntermediate",
+    "parent": "RightLittleProximal",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightLittleDistal",
+    "parent": "RightLittleIntermediate",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "prop_r",
+    "parent": "RightHand",
+    "deform": false,
+    "humanoid": false
+   },
+   {
+    "name": "LeftUpperLeg",
+    "parent": "Hips",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftLowerLeg",
+    "parent": "LeftUpperLeg",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftFoot",
+    "parent": "LeftLowerLeg",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "LeftToes",
+    "parent": "LeftFoot",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "hip_socket_l",
+    "parent": "Hips",
+    "deform": false,
+    "humanoid": false
+   },
+   {
+    "name": "RightUpperLeg",
+    "parent": "Hips",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightLowerLeg",
+    "parent": "RightUpperLeg",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightFoot",
+    "parent": "RightLowerLeg",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "RightToes",
+    "parent": "RightFoot",
+    "deform": true,
+    "humanoid": true
+   },
+   {
+    "name": "hip_socket_r",
+    "parent": "Hips",
+    "deform": false,
+    "humanoid": false
+   },
+   {
+    "name": "ik_foot_l",
+    "parent": "Root",
+    "deform": false,
+    "humanoid": false
+   },
+   {
+    "name": "ik_hand_l",
+    "parent": "Root",
+    "deform": false,
+    "humanoid": false
+   },
+   {
+    "name": "ik_foot_r",
+    "parent": "Root",
+    "deform": false,
+    "humanoid": false
+   },
+   {
+    "name": "ik_hand_r",
+    "parent": "Root",
+    "deform": false,
+    "humanoid": false
+   }
+  ],
+  "humanoid_mapped": [
+   "Hips",
+   "Spine",
+   "Chest",
+   "UpperChest",
+   "Neck",
+   "Head",
+   "LeftEye",
+   "RightEye",
+   "Jaw",
+   "LeftShoulder",
+   "LeftUpperArm",
+   "LeftLowerArm",
+   "LeftHand",
+   "RightShoulder",
+   "RightUpperArm",
+   "RightLowerArm",
+   "RightHand",
+   "LeftUpperLeg",
+   "LeftLowerLeg",
+   "LeftFoot",
+   "LeftToes",
+   "RightUpperLeg",
+   "RightLowerLeg",
+   "RightFoot",
+   "RightToes",
+   "LeftThumbProximal",
+   "LeftThumbIntermediate",
+   "LeftThumbDistal",
+   "LeftIndexProximal",
+   "LeftIndexIntermediate",
+   "LeftIndexDistal",
+   "LeftMiddleProximal",
+   "LeftMiddleIntermediate",
+   "LeftMiddleDistal",
+   "LeftRingProximal",
+   "LeftRingIntermediate",
+   "LeftRingDistal",
+   "LeftLittleProximal",
+   "LeftLittleIntermediate",
+   "LeftLittleDistal",
+   "RightThumbProximal",
+   "RightThumbIntermediate",
+   "RightThumbDistal",
+   "RightIndexProximal",
+   "RightIndexIntermediate",
+   "RightIndexDistal",
+   "RightMiddleProximal",
+   "RightMiddleIntermediate",
+   "RightMiddleDistal",
+   "RightRingProximal",
+   "RightRingIntermediate",
+   "RightRingDistal",
+   "RightLittleProximal",
+   "RightLittleIntermediate",
+   "RightLittleDistal"
+  ],
+  "socket_frames": "(weapon FBX are modelled in this frame, grip at origin):\n  prop_r / prop_l : origin at the grip centre inside the closed fist.\n                    +Y = along the forearm away from the body (barrel / blade\n                    direction in T-pose), +Z = thumb side (top of a pistol).\n  hip_socket_l/r  : on the outer hip at belt height, +Y down the thigh,\n                    +Z forward.\n  spine_socket_back: centre of the upper back, +Y up, +Z backwards (away\n                    from the body).\n  HeadTop_End     : crown of the head (hat socket), +Y up, +Z forward.",
+  "note": "FBX exported with use_armature_deform_only=False so the non-deforming sockets (prop_r, prop_l, hip_socket_*, spine_socket_back, HeadTop_End, ik_*) are kept in the hierarchy."
+ },
+ "weapon_materials": [
+  {
+   "name": "M_WP_GunSteel",
+   "family": "Metal",
+   "palette_hex": "#4A4A4E",
+   "tint_linear": [
+    0.0848,
+    0.0848,
+    0.0944
+   ],
+   "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+   "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+   "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+   "smoothness_override": 0.6,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_Walnut",
+   "family": "Wood",
+   "palette_hex": "#5A3A24",
+   "tint_linear": [
+    0.1629,
+    0.0794,
+    0.0394
+   ],
+   "base_color": "Assets/Art/Textures/Characters/T_Char_Wood_BaseColor.png",
+   "normal": "Assets/Art/Textures/Characters/T_Char_Wood_Normal.png",
+   "mask_map": "Assets/Art/Textures/Characters/T_Char_Wood_MaskMap.png",
+   "smoothness_override": null,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_Brass",
+   "family": "Metal",
+   "palette_hex": "#9A7B45",
+   "tint_linear": [
+    0.4004,
+    0.2454,
+    0.0737
+   ],
+   "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+   "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+   "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+   "smoothness_override": 0.55,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_Leather",
+   "family": "Leather",
+   "palette_hex": "#3A2C20",
+   "tint_linear": [
+    0.0716,
+    0.0456,
+    0.0287
+   ],
+   "base_color": "Assets/Art/Textures/Characters/T_Char_Leather_BaseColor.png",
+   "normal": "Assets/Art/Textures/Characters/T_Char_Leather_Normal.png",
+   "mask_map": "Assets/Art/Textures/Characters/T_Char_Leather_MaskMap.png",
+   "smoothness_override": null,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_Paper",
+   "family": "Paper",
+   "palette_hex": "#C9BCA0",
+   "tint_linear": [
+    0.7088,
+    0.6538,
+    0.5412
+   ],
+   "base_color": "Assets/Art/Textures/Characters/T_Char_Paper_BaseColor.png",
+   "normal": "Assets/Art/Textures/Characters/T_Char_Paper_Normal.png",
+   "mask_map": "Assets/Art/Textures/Characters/T_Char_Paper_MaskMap.png",
+   "smoothness_override": null,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_HueGlass",
+   "family": "Metal",
+   "palette_hex": "#5C8A7A",
+   "tint_linear": [
+    0.1326,
+    0.3149,
+    0.2411
+   ],
+   "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+   "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+   "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+   "smoothness_override": 0.8,
+   "metallic_override": 0.0,
+   "emission_hex": "#C6FF3A",
+   "emission_ev100": 7.0,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_RustIron",
+   "family": "Metal",
+   "palette_hex": "#6A4A3A",
+   "tint_linear": [
+    0.1786,
+    0.0848,
+    0.0524
+   ],
+   "base_color": "Assets/Art/Textures/Characters/T_Char_Metal_BaseColor.png",
+   "normal": "Assets/Art/Textures/Characters/T_Char_Metal_Normal.png",
+   "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
+   "smoothness_override": 0.3,
+   "metallic_override": 0.0,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  }
+ ]
+}
