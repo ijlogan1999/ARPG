@@ -270,7 +270,7 @@ namespace DrownedStar.Core.Sanity
             }
             amount = Math.Min(amount, Math.Max(0, _c.Drains.HorrorSight.RateCap - used));
             if (amount <= 0) return 0;
-            double lost = -Change(-amount, "horror_sight");
+            double lost = Change(-amount, "horror_sight");
             _horror.Add((_time, lost));
             return lost;
         }

@@ -29,6 +29,7 @@ namespace DrownedStar.Core.Actors
         private double _stunLeft, _stunImmunity, _sinceStaggerHit, _staggerDecayRate;
         private double _deathTimer;
         private IAilmentSystem _ailments;
+        private double _lastDt;
 
         /// <summary>Creates a player of a class at a level from data (class bases, attributes, base mods).</summary>
         public static Character Create(GameDatabase db, StatRegistry registry, string classId, int level, IRandom rng = null, string entityId = "player")
@@ -244,12 +245,18 @@ namespace DrownedStar.Core.Actors
         }
 
         /// <inheritdoc/>
-        protected override double ExtraLifeRegenPerSecond() =>
-            !InCombat && C.PlayerBase.OutOfCombatDelay <= _sinceCombat ? Life.Max * C.PlayerBase.OutOfCombatLifeRegenPct / 100.0 : 0;
+        protected override double ExtraLifeRegenPerSecond() => Life.Max * C.PlayerBase.OutOfCombatLifeRegenPct / 100.0 * OutOfCombatFraction();
 
         /// <inheritdoc/>
-        protected override double ExtraWillRegenPerSecond() =>
-            !InCombat && C.PlayerBase.OutOfCombatDelay <= _sinceCombat ? Will.Max * C.PlayerBase.OutOfCombatWillRegenPct / 100.0 : 0;
+        protected override double ExtraWillRegenPerSecond() => Will.Max * C.PlayerBase.OutOfCombatWillRegenPct / 100.0 * OutOfCombatFraction();
+
+        /// <summary>Share of the current step spent out of combat (the 5 s delay can end mid-step).</summary>
+        private double OutOfCombatFraction()
+        {
+            if (EnemiesNearby || _lastDt <= 0) return 0;
+            double delay = Math.Max(C.PlayerBase.OutOfCombatDelay, C.CombatState.InCombatWindow);
+            return Math.Max(0, Math.Min(1, (_sinceCombat - delay) / _lastDt));
+        }
 
         // ================================================================== tick
 
@@ -259,6 +266,7 @@ namespace DrownedStar.Core.Actors
             if (deltaSeconds <= 0) return;
             if (_sanity.Max != Stats.Get("max_sanity")) _sanity.SetMax(Math.Max(0, Stats.Get("max_sanity")), preserveRatio: false);
             _sinceCombat += deltaSeconds;
+            _lastDt = deltaSeconds;
             if (!IsAlive) { _deathTimer -= deltaSeconds; base.Tick(deltaSeconds); return; }
 
             Dodge.Tick(deltaSeconds);

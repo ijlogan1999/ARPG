@@ -183,17 +183,18 @@ namespace DrownedStar.Core.Actors
                                + ExtraWillRegenPerSecond();
             if (willRegen > 0 && !Will.IsFull) Will.Add(willRegen * deltaSeconds);
 
-            if (Ward.Max > 0 && !Ward.IsFull && TimeSinceDamageTaken >= WardRechargeDelay)
+            double wardTime = Math.Min(deltaSeconds, TimeSinceDamageTaken - WardRechargeDelay);
+            if (Ward.Max > 0 && !Ward.IsFull && wardTime > 0)
             {
                 double rate = Ward.Max * C.PlayerBase.WardRechargePctPerSec / 100.0 * Math.Max(0, 1 + Stats.Get("ward_recharge_rate_pct") / 100.0);
-                Ward.Add(rate * deltaSeconds);
+                Ward.Add(rate * wardTime);
             }
 
             TickStagger(deltaSeconds);
             UpdateLifeConditions();
         }
 
-        /// <summary>Additional Life regen per second (e.g. the player's out-of-combat regen).</summary>
+        /// <summary>Additional Life regen per second, averaged over the current step (e.g. the player's out-of-combat regen).</summary>
         protected virtual double ExtraLifeRegenPerSecond() => 0;
 
         /// <summary>Additional Will regen per second.</summary>
