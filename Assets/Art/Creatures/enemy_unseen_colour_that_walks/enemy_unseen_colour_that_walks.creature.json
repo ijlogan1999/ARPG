@@ -1,0 +1,48 @@
+{
+  "enemy_id": "enemy_unseen_colour_that_walks",
+  "variants": [
+    {
+      "enemy_id": "enemy_unseen_colour_that_walks",
+      "name": "The Colour That Walks",
+      "file": "Assets/Art/Creatures/enemy_unseen_colour_that_walks/enemy_unseen_colour_that_walks.fbx",
+      "variant": "base",
+      "spec_size_m": 3.0,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 3.123,
+        "length_m": 1.313,
+        "width_m": 2.232
+      },
+      "measured_preview_pose": {
+        "height_m": 3.123,
+        "length_m": 1.313,
+        "width_m": 2.113
+      },
+      "tris": {
+        "LOD0": 8500,
+        "LOD1": 4250
+      },
+      "lod_meshes": [
+        "enemy_unseen_colour_that_walks_LOD0",
+        "enemy_unseen_colour_that_walks_LOD1"
+      ],
+      "rig": "custom",
+      "bones": 25,
+      "deform_bones": 24,
+      "sockets": [
+        "root"
+      ],
+      "materials": [
+        "M_Hue",
+        "M_Cr_HueVeil"
+      ],
+      "shape_keys": [],
+      "previews": [
+        "docs/art_previews/creatures/enemy_unseen_colour_that_walks_iso.png",
+        "docs/art_previews/creatures/enemy_unseen_colour_that_walks_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Custom rig: root, column (veil), spine_01..04, head, arms arm{A,B,C}_{l,r}_01..03 (six arms). Veil M_Cr_HueVeil must render transparent/additive after fog; figure is M_Hue. The 'light falls on the wrong things' effect, greyed-grass decal and Reduce-flashing behaviour are VFX/lighting."
+    }
+  ]
+}

@@ -1,0 +1,63 @@
+{
+  "enemy_id": "enemy_tidebound_dockhand",
+  "variants": [
+    {
+      "enemy_id": "enemy_tidebound_dockhand",
+      "name": "Tidebound Dockhand",
+      "file": "Assets/Art/Creatures/enemy_tidebound_dockhand/enemy_tidebound_dockhand.fbx",
+      "variant": "base",
+      "spec_size_m": 1.85,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 1.811,
+        "length_m": 1.283,
+        "width_m": 2.014
+      },
+      "measured_preview_pose": {
+        "height_m": 1.782,
+        "length_m": 1.191,
+        "width_m": 1.117
+      },
+      "tris": {
+        "LOD0": 13080,
+        "LOD1": 6540
+      },
+      "lod_meshes": [
+        "enemy_tidebound_dockhand_LOD0",
+        "enemy_tidebound_dockhand_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 76,
+      "deform_bones": 65,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_Barnacle",
+        "M_Cr_LeatherBlack",
+        "M_Cr_OilskinYellow",
+        "M_Cr_Iron",
+        "M_Cr_Wood",
+        "M_Hue",
+        "M_Cr_SkinDrownedPale",
+        "M_Cr_WoolNavy"
+      ],
+      "shape_keys": [],
+      "previews": [
+        "docs/art_previews/creatures/enemy_tidebound_dockhand_iso.png",
+        "docs/art_previews/creatures/enemy_tidebound_dockhand_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Head-back stoop is an animation pose (rest is T-pose). Water pouring from mouth/sleeves is VFX (socket: Head/Jaw, LeftHand/RightHand). Extra non-mapped deform bones gill_l/r_01..03 per ART 9.3. Hue: eyes + hand veins in M_Hue."
+    }
+  ]
+}

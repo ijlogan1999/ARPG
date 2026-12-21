@@ -1,0 +1,191 @@
+{
+  "enemy_id": "enemy_boss_tide_bishop",
+  "variants": [
+    {
+      "enemy_id": "enemy_boss_tide_bishop",
+      "name": "Father Josiah Crane, the Tide-Bishop",
+      "file": "Assets/Art/Creatures/enemy_boss_tide_bishop/enemy_boss_tide_bishop.fbx",
+      "variant": "base",
+      "spec_size_m": null,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 1.868,
+        "length_m": 2.135,
+        "width_m": 1.848
+      },
+      "measured_preview_pose": {
+        "height_m": 2.467,
+        "length_m": 0.886,
+        "width_m": 0.844
+      },
+      "tris": {
+        "LOD0": 18672,
+        "LOD1": 11202
+      },
+      "lod_meshes": [
+        "enemy_boss_tide_bishop_LOD0",
+        "enemy_boss_tide_bishop_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 72,
+      "deform_bones": 61,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_ClothVestment",
+        "M_Cr_CandleWax",
+        "M_Cr_Brass",
+        "M_Cr_SkinDrowned",
+        "M_Cr_ClothChasuble",
+        "M_Cr_Wood",
+        "M_Cr_Iron",
+        "M_Cr_EyeDark",
+        "M_Cr_Flame",
+        "M_Hue",
+        "M_Cr_Gold",
+        "M_Cr_LeatherBlack"
+      ],
+      "shape_keys": [
+        "jawOpen",
+        "jaw_unhinge"
+      ],
+      "previews": [
+        "docs/art_previews/creatures/enemy_boss_tide_bishop_iso.png",
+        "docs/art_previews/creatures/enemy_boss_tide_bishop_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "P1 The Sermon. Shared humanoid rig (+ censer_chain_01..02, the chain grows from his wrist). Only the mouth moves: drive jawOpen; jaw_unhinge = transition_1. Wet/dry wrongness: invert the SG_Wetness mask on M_Cr_ClothVestment/ClothChasuble (dry hem in water, wet shoulders). Candles (Flame, 1850 K) are human light. Crozier rigid to RightHand, upright when the forearm points forward."
+    },
+    {
+      "enemy_id": "enemy_boss_tide_bishop",
+      "name": "Father Josiah Crane, the Tide-Bishop",
+      "file": "Assets/Art/Creatures/enemy_boss_tide_bishop/enemy_boss_tide_bishop_p2.fbx",
+      "variant": "p2",
+      "spec_size_m": null,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 3.003,
+        "length_m": 1.533,
+        "width_m": 3.767
+      },
+      "measured_preview_pose": {
+        "height_m": 2.976,
+        "length_m": 1.976,
+        "width_m": 3.245
+      },
+      "tris": {
+        "LOD0": 25116,
+        "LOD1": 15068
+      },
+      "lod_meshes": [
+        "enemy_boss_tide_bishop_p2_LOD0",
+        "enemy_boss_tide_bishop_p2_LOD1"
+      ],
+      "rig": "humanoid+generic",
+      "bones": 90,
+      "deform_bones": 79,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_ClothVestment",
+        "M_Cr_CandleWax",
+        "M_Cr_Brass",
+        "M_Cr_SkinDrowned",
+        "M_Cr_ClothChasuble",
+        "M_Hue",
+        "M_Cr_Flame",
+        "M_Cr_FleshWrong",
+        "M_Cr_Gold",
+        "M_Cr_LeatherBlack"
+      ],
+      "shape_keys": [
+        "mouth_wide"
+      ],
+      "previews": [
+        "docs/art_previews/creatures/enemy_boss_tide_bishop_p2_iso.png",
+        "docs/art_previews/creatures/enemy_boss_tide_bishop_p2_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "P2 The Mouth Opens (3.2 m incl. mitre). Same humanoid bone names (Avatar maps; scaled) + four tendril{A..D}_r_01..05 chains from RightLowerArm (no right hand). Vestment strips + FleshWrong membranes; Hue in throat/eyes. Voice/mouth desync is audio/animation."
+    },
+    {
+      "enemy_id": "enemy_boss_tide_bishop",
+      "name": "Father Josiah Crane, the Tide-Bishop",
+      "file": "Assets/Art/Creatures/enemy_boss_tide_bishop/enemy_boss_tide_bishop_p3.fbx",
+      "variant": "p3",
+      "spec_size_m": null,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 4.104,
+        "length_m": 3.199,
+        "width_m": 3.199
+      },
+      "measured_preview_pose": {
+        "height_m": 4.104,
+        "length_m": 3.108,
+        "width_m": 3.199
+      },
+      "tris": {
+        "LOD0": 24204,
+        "LOD1": 14522
+      },
+      "lod_meshes": [
+        "enemy_boss_tide_bishop_p3_LOD0",
+        "enemy_boss_tide_bishop_p3_LOD1"
+      ],
+      "rig": "humanoid+generic",
+      "bones": 88,
+      "deform_bones": 77,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_ClothVestment",
+        "M_Cr_CandleWax",
+        "M_Cr_ClothChasuble",
+        "M_Hue",
+        "M_Cr_Flame",
+        "M_Cr_Chitin",
+        "M_Cr_Gold",
+        "M_Cr_SkinDrowned"
+      ],
+      "shape_keys": [],
+      "previews": [
+        "docs/art_previews/creatures/enemy_boss_tide_bishop_p3_iso.png",
+        "docs/art_previews/creatures/enemy_boss_tide_bishop_p3_side.png",
+        "docs/art_previews/creatures/enemy_boss_tide_bishop_p3_front.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "P3 Low Tide: upper body on the shared humanoid bones (legs buried in the mound, no leg mesh), glassroot{A..F}_01..03 chains rise behind him toward the fragment (~4 m). Roots = M_Cr_Chitin (iridescent 'Hue-glass') with M_Hue veins and shards. Starfall Gaze origin: Head/eyes. Reflection of a weeping man is a VFX/planar-reflection trick (no mesh)."
+    }
+  ]
+}

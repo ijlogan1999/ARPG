@@ -1,0 +1,52 @@
+{
+  "enemy_id": "enemy_blighted_heifer",
+  "variants": [
+    {
+      "enemy_id": "enemy_blighted_heifer",
+      "name": "Blighted Heifer",
+      "file": "Assets/Art/Creatures/enemy_blighted_heifer/enemy_blighted_heifer.fbx",
+      "variant": "base",
+      "spec_size_m": 1.5,
+      "spec_size_note": "1.5 m at shoulder, 2.6 m long",
+      "measured_rest": {
+        "height_m": 1.485,
+        "length_m": 2.823,
+        "width_m": 0.629
+      },
+      "measured_preview_pose": {
+        "height_m": 1.489,
+        "length_m": 2.998,
+        "width_m": 0.629
+      },
+      "tris": {
+        "LOD0": 11988,
+        "LOD1": 5994
+      },
+      "lod_meshes": [
+        "enemy_blighted_heifer_LOD0",
+        "enemy_blighted_heifer_LOD1"
+      ],
+      "rig": "custom_quadruped",
+      "bones": 30,
+      "deform_bones": 29,
+      "sockets": [
+        "root"
+      ],
+      "materials": [
+        "M_Cr_Brass",
+        "M_Cr_Leather",
+        "M_Cr_EyeDark",
+        "M_Cr_HideAsh",
+        "M_Cr_Teeth",
+        "M_Hue"
+      ],
+      "shape_keys": [],
+      "previews": [
+        "docs/art_previews/creatures/enemy_blighted_heifer_iso.png",
+        "docs/art_previews/creatures/enemy_blighted_heifer_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Custom quadruped rig: root, pelvis, spine_01..04, neck_01..02, head, jaw, tail_01..04, leg_{fl,fr,bl,br}_01..04. Hind hocks bend forward (wrong way) in the bind pose itself. Left-flank wound and throat glow = M_Hue; 2x14 human molars per jaw. Bell has no clapper (never rings). Charge/stun clips need no extra geometry."
+    }
+  ]
+}

@@ -1,0 +1,66 @@
+{
+  "enemy_id": "enemy_hue_scarecrow",
+  "variants": [
+    {
+      "enemy_id": "enemy_hue_scarecrow",
+      "name": "Hue-Touched Scarecrow",
+      "file": "Assets/Art/Creatures/enemy_hue_scarecrow/enemy_hue_scarecrow.fbx",
+      "variant": "base",
+      "spec_size_m": 2.3,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 2.329,
+        "length_m": 0.911,
+        "width_m": 2.436
+      },
+      "measured_preview_pose": {
+        "height_m": 2.329,
+        "length_m": 1.117,
+        "width_m": 1.484
+      },
+      "tris": {
+        "LOD0": 12540,
+        "LOD1": 6270
+      },
+      "lod_meshes": [
+        "enemy_hue_scarecrow_LOD0",
+        "enemy_hue_scarecrow_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 70,
+      "deform_bones": 59,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_Leather",
+        "M_Cr_Burlap",
+        "M_Cr_ClothCoatFarm",
+        "M_Cr_EyeDark",
+        "M_Hue",
+        "M_Cr_Teeth",
+        "M_Cr_Rope",
+        "M_Cr_Iron",
+        "M_Cr_Straw",
+        "M_Cr_AshCloth",
+        "M_Cr_Wood"
+      ],
+      "shape_keys": [],
+      "previews": [
+        "docs/art_previews/creatures/enemy_hue_scarecrow_iso.png",
+        "docs/art_previews/creatures/enemy_hue_scarecrow_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Stilt-scaled humanoid (legs x1.22, arms x1.14) so the shared clips retarget. Crossbar and back pole rigid to UpperChest, sickle to RightHand. Face is painted on M_Cr_EyeDark marks over burlap: in Unity use a face-decal texture array and swap index while off-camera (ART: different expression each time). Glowing stuffing = M_Hue tufts; fingers have one extra joint and human fingernails."
+    }
+  ]
+}

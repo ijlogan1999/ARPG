@@ -1,0 +1,68 @@
+{
+  "enemy_id": "enemy_congregation_gunman",
+  "variants": [
+    {
+      "enemy_id": "enemy_congregation_gunman",
+      "name": "Congregation Gunman",
+      "file": "Assets/Art/Creatures/enemy_congregation_gunman/enemy_congregation_gunman.fbx",
+      "variant": "base",
+      "spec_size_m": 1.8,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 1.809,
+        "length_m": 0.454,
+        "width_m": 2.242
+      },
+      "measured_preview_pose": {
+        "height_m": 1.813,
+        "length_m": 1.007,
+        "width_m": 1.018
+      },
+      "tris": {
+        "LOD0": 14180,
+        "LOD1": 7090
+      },
+      "lod_meshes": [
+        "enemy_congregation_gunman_LOD0",
+        "enemy_congregation_gunman_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 70,
+      "deform_bones": 59,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_OilskinBlack",
+        "M_Cr_IronDark",
+        "M_Cr_Wood",
+        "M_Cr_WoolBlack",
+        "M_Cr_Scales",
+        "M_Cr_EyeDark",
+        "M_Cr_Gold",
+        "M_Cr_LeatherBlack",
+        "M_Cr_SkinPallid",
+        "M_Cr_ClothStole",
+        "M_Cr_WoolCharcoal"
+      ],
+      "shape_keys": [
+        "mask_gills"
+      ],
+      "previews": [
+        "docs/art_previews/creatures/enemy_congregation_gunman_iso.png",
+        "docs/art_previews/creatures/enemy_congregation_gunman_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Thompson is baked into the mesh rigid to RightHand (muzzle ~0.58 m along hand -Y; use prop_r for muzzle-flash VFX offset). Mask is Scales material; slits shape key mask_gills flutters when idle. Bottle bomb (z04+) is a separate prop owned by Props."
+    }
+  ]
+}

@@ -1,0 +1,71 @@
+{
+  "enemy_id": "enemy_elite_wreck_captain",
+  "variants": [
+    {
+      "enemy_id": "enemy_elite_wreck_captain",
+      "name": "The Wreck-Captain (Skipper Amos Teague)",
+      "file": "Assets/Art/Creatures/enemy_elite_wreck_captain/enemy_elite_wreck_captain.fbx",
+      "variant": "base",
+      "spec_size_m": null,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 2.481,
+        "length_m": 3.258,
+        "width_m": 2.726
+      },
+      "measured_preview_pose": {
+        "height_m": 2.919,
+        "length_m": 2.444,
+        "width_m": 1.675
+      },
+      "tris": {
+        "LOD0": 22884,
+        "LOD1": 11442
+      },
+      "lod_meshes": [
+        "enemy_elite_wreck_captain_LOD0",
+        "enemy_elite_wreck_captain_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 71,
+      "deform_bones": 60,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_Iron",
+        "M_Cr_Hair",
+        "M_Cr_Rubber",
+        "M_Cr_WoolNavy",
+        "M_Cr_IronDark",
+        "M_Cr_OilskinGreen",
+        "M_Cr_Cork",
+        "M_Cr_Wood",
+        "M_Cr_SkinDrownedPale",
+        "M_Cr_EyeDark",
+        "M_Hue",
+        "M_Cr_Seaweed",
+        "M_Cr_SkinDrowned",
+        "M_Cr_WoolBrown"
+      ],
+      "shape_keys": [
+        "foghorn_open"
+      ],
+      "previews": [
+        "docs/art_previews/creatures/enemy_elite_wreck_captain_iso.png",
+        "docs/art_previews/creatures/enemy_elite_wreck_captain_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Elite on the shared humanoid rig at ~1.32x scale (+ non-mapped anchor_01 bone for the hanging kedge anchor; anchor_throw uses it). Crew faces sit inside the head volume and are revealed by the jaw: use shape key foghorn_open (and Jaw bone). Crate lid nailed to the back is rigid to the chest."
+    }
+  ]
+}

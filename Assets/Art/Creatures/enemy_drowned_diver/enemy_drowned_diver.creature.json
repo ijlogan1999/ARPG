@@ -1,0 +1,64 @@
+{
+  "enemy_id": "enemy_drowned_diver",
+  "variants": [
+    {
+      "enemy_id": "enemy_drowned_diver",
+      "name": "Drowned Diver",
+      "file": "Assets/Art/Creatures/enemy_drowned_diver/enemy_drowned_diver.fbx",
+      "variant": "base",
+      "spec_size_m": 2.1,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 1.985,
+        "length_m": 3.317,
+        "width_m": 2.089
+      },
+      "measured_preview_pose": {
+        "height_m": 1.98,
+        "length_m": 3.538,
+        "width_m": 0.959
+      },
+      "tris": {
+        "LOD0": 15054,
+        "LOD1": 7526
+      },
+      "lod_meshes": [
+        "enemy_drowned_diver_LOD0",
+        "enemy_drowned_diver_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 76,
+      "deform_bones": 65,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_Barnacle",
+        "M_Cr_Brass",
+        "M_Cr_SkinDrownedPale",
+        "M_Cr_Glass",
+        "M_Cr_Rubber",
+        "M_Hue",
+        "M_Cr_Iron",
+        "M_Cr_EyeDark",
+        "M_Cr_Canvas"
+      ],
+      "shape_keys": [],
+      "previews": [
+        "docs/art_previews/creatures/enemy_drowned_diver_iso.png",
+        "docs/art_previews/creatures/enemy_drowned_diver_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Humanoid rig + non-mapped hose_01..06 chain from UpperChest (the hose enters the back of the neck, not the helmet; Hue bands on it pulse via M_Hue). Helmet+corselet rigid to Head (porthole glass M_Cr_Glass dark water; one pale eye pressed to the glass). Wrench rigid to RightHand. Faceplate light (alert_faceplate_light) socket: Head."
+    }
+  ]
+}

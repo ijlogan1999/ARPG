@@ -1,0 +1,68 @@
+{
+  "enemy_id": "enemy_wall_rats",
+  "variants": [
+    {
+      "enemy_id": "enemy_wall_rats",
+      "name": "Wall-Rats",
+      "file": "Assets/Art/Creatures/enemy_wall_rats/enemy_wall_rats.fbx",
+      "variant": "base",
+      "spec_size_m": 0.3,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 0.114,
+        "length_m": 0.679,
+        "width_m": 0.097
+      },
+      "measured_preview_pose": {
+        "height_m": 0.114,
+        "length_m": 0.669,
+        "width_m": 0.101
+      },
+      "tris": {
+        "LOD0": 560,
+        "LOD1": 280
+      },
+      "lod_meshes": [
+        "enemy_wall_rats_LOD0",
+        "enemy_wall_rats_LOD1"
+      ],
+      "rig": "custom_quadruped",
+      "bones": 27,
+      "deform_bones": 26,
+      "sockets": [
+        "root"
+      ],
+      "materials": [
+        "M_Cr_FurRat",
+        "M_Cr_EyeDark",
+        "M_Cr_SkinPallid"
+      ],
+      "shape_keys": [],
+      "previews": [
+        "docs/art_previews/creatures/enemy_wall_rats_iso.png",
+        "docs/art_previews/creatures/enemy_wall_rats_side.png",
+        "docs/art_previews/creatures/enemy_wall_rats_iso_close.png",
+        "docs/art_previews/creatures/enemy_wall_rats_crack_spawner_iso.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Single swarm unit; GPU-instanced with a vertex animation texture (VAT) baked from this rig (root, pelvis, spine_01..02, neck_01, head, jaw, tail_01..12, leg_{fl,fr,bl,br}_01..02). Front paws are tiny human hands (pallid skin). Eyes M_Cr_EyeDark (no reflections). Rat-king knots / synchronized waves are VAT + instancing, not separate meshes.",
+      "props": [
+        {
+          "file": "Assets/Art/Creatures/enemy_wall_rats/enemy_wall_rats_crack_spawner.fbx",
+          "tris": 892,
+          "rig": "none (static prop)",
+          "sockets": [
+            "spawn_point (empty, rats emerge along -Y)"
+          ],
+          "materials": [
+            "M_Cr_EyeDark",
+            "M_Cr_BonePlaster",
+            "M_Cr_Wood",
+            "M_Cr_Hair"
+          ],
+          "notes": "Mount flush on a wall: local -Y = out of the wall, origin at floor level."
+        }
+      ]
+    }
+  ]
+}

@@ -1,0 +1,76 @@
+{
+  "enemy_id": "enemy_named_nell_greeley",
+  "variants": [
+    {
+      "enemy_id": "enemy_named_nell_greeley",
+      "name": "Nell Greeley, Who Sings to the Cradle",
+      "file": "Assets/Art/Creatures/enemy_named_nell_greeley/enemy_named_nell_greeley.fbx",
+      "variant": "base",
+      "spec_size_m": 1.7,
+      "spec_size_note": "",
+      "measured_rest": {
+        "height_m": 1.667,
+        "length_m": 0.496,
+        "width_m": 1.615
+      },
+      "measured_preview_pose": {
+        "height_m": 1.614,
+        "length_m": 0.887,
+        "width_m": 0.731
+      },
+      "tris": {
+        "LOD0": 11770,
+        "LOD1": 5884
+      },
+      "lod_meshes": [
+        "enemy_named_nell_greeley_LOD0",
+        "enemy_named_nell_greeley_LOD1"
+      ],
+      "rig": "humanoid",
+      "bones": 70,
+      "deform_bones": 59,
+      "sockets": [
+        "HeadTop_End",
+        "hip_socket_l",
+        "hip_socket_r",
+        "ik_foot_l",
+        "ik_foot_r",
+        "ik_hand_l",
+        "ik_hand_r",
+        "prop_l",
+        "prop_r",
+        "spine_socket_back"
+      ],
+      "materials": [
+        "M_Cr_ClothDress",
+        "M_Cr_EyeDark",
+        "M_Cr_Hair",
+        "M_Hue",
+        "M_Cr_Rope",
+        "M_Cr_ClothRotten",
+        "M_Cr_LeatherBlack",
+        "M_Cr_SkinDrownedPale",
+        "M_Cr_ClothSmock"
+      ],
+      "shape_keys": [
+        "hum_strain"
+      ],
+      "previews": [
+        "docs/art_previews/creatures/enemy_named_nell_greeley_iso.png",
+        "docs/art_previews/creatures/enemy_named_nell_greeley_side.png"
+      ],
+      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
+      "notes": "Female Hearer kit (sewn mouth, chest Hue) in a net-mender's smock + headscarf. The empty cradle is a separate prop FBX with bone cradle_rock so it keeps rocking after she stands (her wrongness).",
+      "props": [
+        {
+          "file": "Assets/Art/Creatures/enemy_named_nell_greeley/enemy_named_nell_greeley_cradle.fbx",
+          "tris": 396,
+          "rig": "custom (cradle_rock)",
+          "materials": [
+            "M_Cr_Wood"
+          ]
+        }
+      ]
+    }
+  ]
+}
