@@ -1,0 +1,7688 @@
+{
+ "schema": "drowned_star.env_kit_manifest.v1",
+ "generator": "tools/blender/env/build_all.py",
+ "units": "metres; Unity coordinates (x right, y up, z forward); front/outer face looks +Z",
+ "fbx": "Y up, -Z forward, unit scale applied, transforms baked; root empty + <id>_LOD0..n + socket_* empties",
+ "uv": "box-projected object space, 1 UV unit = 2.0 m (512 px/m with 1024 textures)",
+ "storey_height_m": 4.0,
+ "piece_count": 160,
+ "materials": {
+  "M_bark": {
+   "albedo_srgb": "#3E342C",
+   "roughness": 0.9,
+   "metallic": 0.0
+  },
+  "M_brass_tarnished": {
+   "albedo_srgb": "#9A7B45",
+   "roughness": 0.45,
+   "metallic": 1.0
+  },
+  "M_brick_red": {
+   "albedo_srgb": "#7A3E2C",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_brick_red_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_brick_red_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_brick_red_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_burlap": {
+   "albedo_srgb": "#8C7652",
+   "roughness": 0.95,
+   "metallic": 0.0
+  },
+  "M_car_paint_black": {
+   "albedo_srgb": "#1E1F21",
+   "roughness": 0.35,
+   "metallic": 0.0
+  },
+  "M_clapboard_painted_green": {
+   "albedo_srgb": "#3E5F57",
+   "roughness": 0.75,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_clapboard_painted_green_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_clapboard_painted_green_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_clapboard_painted_green_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_clapboard_weathered": {
+   "albedo_srgb": "#7E7A70",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_clapboard_weathered_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_clapboard_weathered_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_clapboard_weathered_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_coal": {
+   "albedo_srgb": "#1E1E1E",
+   "roughness": 0.7,
+   "metallic": 0.0
+  },
+  "M_cobble_wet": {
+   "albedo_srgb": "#4C4A46",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_cobble_wet_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_cobble_wet_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_cobble_wet_MaskMap.png",
+    "Height": "Assets/Art/Textures/Environment/T_cobble_wet_Height.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_copper_verdigris": {
+   "albedo_srgb": "#5C8A7A",
+   "roughness": 0.75,
+   "metallic": 0.0
+  },
+  "M_ember": {
+   "albedo_srgb": "#C8502A",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "emissive": true
+  },
+  "M_flagstone": {
+   "albedo_srgb": "#585650",
+   "roughness": 0.75,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_flagstone_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_flagstone_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_flagstone_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_foliage_ash": {
+   "albedo_srgb": "#5E604E",
+   "roughness": 0.85,
+   "metallic": 0.0
+  },
+  "M_glass_grimy": {
+   "albedo_srgb": "#C8D0C8",
+   "roughness": 0.25,
+   "metallic": 0.0,
+   "transparent_alpha": 0.35
+  },
+  "M_glass_stained": {
+   "albedo_srgb": "#4C3557",
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "transparent_alpha": 0.6
+  },
+  "M_grass_grey": {
+   "albedo_srgb": "#6A6A56",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_grass_grey_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_grass_grey_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_grass_grey_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_gravel_ballast": {
+   "albedo_srgb": "#585450",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_gravel_ballast_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_gravel_ballast_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_gravel_ballast_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_hay": {
+   "albedo_srgb": "#8C7848",
+   "roughness": 0.92,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_hay_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_hay_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_hay_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_hue_emissive": {
+   "albedo_srgb": "#C6FF3A",
+   "roughness": 0.4,
+   "metallic": 0.0,
+   "emissive": true
+  },
+  "M_iron_painted_black": {
+   "albedo_srgb": "#26272A",
+   "roughness": 0.55,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_iron_painted_black_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_iron_painted_black_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_iron_painted_black_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_iron_rusted": {
+   "albedo_srgb": "#8A4A2B",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_iron_rusted_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_iron_rusted_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_iron_rusted_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_lamp_glow": {
+   "albedo_srgb": "#E8A14A",
+   "roughness": 0.3,
+   "metallic": 0.0,
+   "emissive": true
+  },
+  "M_leather_worn": {
+   "albedo_srgb": "#3A2C20",
+   "roughness": 0.55,
+   "metallic": 0.0
+  },
+  "M_linen_cotton": {
+   "albedo_srgb": "#C9BFA8",
+   "roughness": 0.85,
+   "metallic": 0.0
+  },
+  "M_mud": {
+   "albedo_srgb": "#3A2C20",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_mud_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_mud_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_mud_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_net": {
+   "albedo_srgb": "#3B4A2A",
+   "roughness": 0.9,
+   "metallic": 0.0
+  },
+  "M_plaster_stained": {
+   "albedo_srgb": "#B49C7A",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_plaster_stained_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_plaster_stained_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_plaster_stained_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_pumpkin": {
+   "albedo_srgb": "#9A5A2A",
+   "roughness": 0.6,
+   "metallic": 0.0
+  },
+  "M_rock_wet": {
+   "albedo_srgb": "#45474A",
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_rock_wet_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_rock_wet_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_rock_wet_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_roof_shingle": {
+   "albedo_srgb": "#5A534B",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_roof_shingle_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_roof_shingle_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_roof_shingle_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_rope": {
+   "albedo_srgb": "#6E5640",
+   "roughness": 0.9,
+   "metallic": 0.0
+  },
+  "M_rubber": {
+   "albedo_srgb": "#1E1E1E",
+   "roughness": 0.8,
+   "metallic": 0.0
+  },
+  "M_salt_crust": {
+   "albedo_srgb": "#D8D2C4",
+   "roughness": 0.9,
+   "metallic": 0.0
+  },
+  "M_sand_wet": {
+   "albedo_srgb": "#857A64",
+   "roughness": 0.8,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_sand_wet_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_sand_wet_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_sand_wet_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_stone_granite": {
+   "albedo_srgb": "#6B6862",
+   "roughness": 0.85,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_stone_granite_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_stone_granite_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_stone_granite_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_trim_paint": {
+   "albedo_srgb": "#A8A294",
+   "roughness": 0.75,
+   "metallic": 0.0
+  },
+  "M_water_cistern": {
+   "albedo_srgb": "#1A2A2C",
+   "roughness": 0.05,
+   "metallic": 0.0,
+   "transparent_alpha": 0.8
+  },
+  "M_water_harbour": {
+   "albedo_srgb": "#1F3A3D",
+   "roughness": 0.05,
+   "metallic": 0.0,
+   "transparent_alpha": 0.8
+  },
+  "M_wax_candle": {
+   "albedo_srgb": "#D8CDB4",
+   "roughness": 0.6,
+   "metallic": 0.0
+  },
+  "M_wood_dark": {
+   "albedo_srgb": "#3A2C20",
+   "roughness": 0.6,
+   "metallic": 0.0
+  },
+  "M_wood_dock_wet": {
+   "albedo_srgb": "#4A3E32",
+   "roughness": 0.75,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_wood_dock_wet_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_wood_dock_wet_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_wood_dock_wet_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_wood_floor": {
+   "albedo_srgb": "#5B4632",
+   "roughness": 0.7,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_wood_floor_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_wood_floor_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_wood_floor_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_wool_coat": {
+   "albedo_srgb": "#3A3630",
+   "roughness": 0.92,
+   "metallic": 0.0
+  }
+ },
+ "pieces": [
+  {
+   "id": "EN_Church_Altar",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Altar.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    4.0,
+    2.0
+   ],
+   "height_m": 2.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -1.0
+   ],
+   "bounds_max": [
+    2.0,
+    2.0,
+    1.0
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Altar_LOD0",
+     "tris": 520
+    },
+    {
+     "name": "EN_Church_Altar_LOD1",
+     "tris": 208
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_linen_cotton",
+    "M_brass_tarnished",
+    "M_wax_candle"
+   ],
+   "sockets": [
+    {
+     "name": "socket_candle_-1_2",
+     "pos": [
+      1.2,
+      1.85,
+      -0.2
+     ]
+    },
+    {
+     "name": "socket_candle_-0_6",
+     "pos": [
+      0.6,
+      1.85,
+      -0.2
+     ]
+    },
+    {
+     "name": "socket_candle_+0_6",
+     "pos": [
+      -0.6,
+      1.85,
+      -0.2
+     ]
+    },
+    {
+     "name": "socket_candle_+1_2",
+     "pos": [
+      -1.2,
+      1.85,
+      -0.2
+     ]
+    }
+   ],
+   "tags": [],
+   "note": "4 x 2 m footprint incl. step; candle sockets on the mensa"
+  },
+  {
+   "id": "EN_Church_Arch_Gothic_4m",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Arch_Gothic_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    1.05
+   ],
+   "height_m": 8.5,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.926
+   ],
+   "bounds_max": [
+    2.0,
+    8.5,
+    0.126
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Arch_Gothic_4m_LOD0",
+     "tris": 588
+    },
+    {
+     "name": "EN_Church_Arch_Gothic_4m_LOD1",
+     "tris": 294
+    },
+    {
+     "name": "EN_Church_Arch_Gothic_4m_LOD2",
+     "tris": 36
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "nave arcade bay: half-piers at both ends (tile to form 0.8 m piers), pointed arch, wall to 8.5 m"
+  },
+  {
+   "id": "EN_Church_BellTower",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_BellTower.fbx",
+   "class": "building",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    5.6,
+    5.6
+   ],
+   "height_m": 21.3,
+   "bounds_min": [
+    -2.8,
+    0.0,
+    -2.8
+   ],
+   "bounds_max": [
+    2.8,
+    21.3,
+    2.8
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_BellTower_LOD0",
+     "tris": 1596
+    },
+    {
+     "name": "EN_Church_BellTower_LOD1",
+     "tris": 798
+    },
+    {
+     "name": "EN_Church_BellTower_LOD2",
+     "tris": 32
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_wood_dark",
+    "M_copper_verdigris",
+    "M_iron_painted_black",
+    "M_iron_rusted",
+    "M_wood_floor"
+   ],
+   "sockets": [
+    {
+     "name": "socket_bell",
+     "pos": [
+      -0.0,
+      11.4,
+      -0.0
+     ]
+    }
+   ],
+   "tags": [],
+   "note": "squat 5 x 5 m granite tower, 14 m to the eaves + copper pyramid spire; west door; bell inside"
+  },
+  {
+   "id": "EN_Church_Column_8m",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Column_8m.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.5,
+    1.5
+   ],
+   "height_m": 8.0,
+   "bounds_min": [
+    -0.75,
+    0.0,
+    -0.75
+   ],
+   "bounds_max": [
+    0.75,
+    8.0,
+    0.75
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Column_8m_LOD0",
+     "tris": 276
+    },
+    {
+     "name": "EN_Church_Column_8m_LOD1",
+     "tris": 110
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "1 m dia x 8 m"
+  },
+  {
+   "id": "EN_Church_Crypt_Corridor_4m",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Crypt_Corridor_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    5.0,
+    4.0
+   ],
+   "height_m": 4.25,
+   "bounds_min": [
+    -2.5,
+    -0.25,
+    -2.0
+   ],
+   "bounds_max": [
+    2.5,
+    4.0,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Crypt_Corridor_4m_LOD0",
+     "tris": 516
+    },
+    {
+     "name": "EN_Church_Crypt_Corridor_4m_LOD1",
+     "tris": 258
+    },
+    {
+     "name": "EN_Church_Crypt_Corridor_4m_LOD2",
+     "tris": 64
+    }
+   ],
+   "materials": [
+    "M_flagstone",
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "4 m wide barrel-vaulted corridor segment, crown 3.5 m; pivot at floor centre; runs along Unity Z"
+  },
+  {
+   "id": "EN_Church_Crypt_NicheWall_4m",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Crypt_NicheWall_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.8
+   ],
+   "height_m": 3.5,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.8
+   ],
+   "bounds_max": [
+    2.0,
+    3.5,
+    -0.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Crypt_NicheWall_4m_LOD0",
+     "tris": 324
+    },
+    {
+     "name": "EN_Church_Crypt_NicheWall_4m_LOD1",
+     "tris": 162
+    },
+    {
+     "name": "EN_Church_Crypt_NicheWall_4m_LOD2",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_plaster_stained",
+    "M_linen_cotton"
+   ],
+   "sockets": [
+    {
+     "name": "socket_crawler_anchor",
+     "pos": [
+      -0.0,
+      2.9,
+      0.05
+     ]
+    }
+   ],
+   "tags": [
+    "spawner_crawler_anchor"
+   ],
+   "note": "4 x 3.5 m loculi wall, 2 rows x 3 niches, some sealed; anchor socket for crawlers"
+  },
+  {
+   "id": "EN_Church_Crypt_Pillar",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Crypt_Pillar.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.24,
+    1.24
+   ],
+   "height_m": 3.5,
+   "bounds_min": [
+    -0.62,
+    0.0,
+    -0.62
+   ],
+   "bounds_max": [
+    0.62,
+    3.5,
+    0.62
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Crypt_Pillar_LOD0",
+     "tris": 80
+    },
+    {
+     "name": "EN_Church_Crypt_Pillar_LOD1",
+     "tris": 32
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "squat 0.8 m pillar, 3.5 m"
+  },
+  {
+   "id": "EN_Church_Crypt_Stair_4m",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Crypt_Stair_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.8,
+    4.02
+   ],
+   "height_m": 4.9,
+   "bounds_min": [
+    -2.4,
+    -4.0,
+    -4.02
+   ],
+   "bounds_max": [
+    2.4,
+    0.9,
+    -0.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Crypt_Stair_4m_LOD0",
+     "tris": 216
+    },
+    {
+     "name": "EN_Church_Crypt_Stair_4m_LOD1",
+     "tris": 108
+    },
+    {
+     "name": "EN_Church_Crypt_Stair_4m_LOD2",
+     "tris": 16
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "stone stair 4 m wide: 16 steps, 4 m run, descends 4 m toward Unity -Z (into the undercroft)"
+  },
+  {
+   "id": "EN_Church_Fence_Iron_4m",
+   "family": "Fence",
+   "file": "Assets/Art/Environment/Fence/EN_Church_Fence_Iron_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.12,
+    0.3
+   ],
+   "height_m": 2.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.15
+   ],
+   "bounds_max": [
+    2.12,
+    2.0,
+    0.15
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Fence_Iron_4m_LOD0",
+     "tris": 926
+    },
+    {
+     "name": "EN_Church_Fence_Iron_4m_LOD1",
+     "tris": 370
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_iron_painted_black"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "churchyard railing on a granite plinth, 1.6 m with spear tips"
+  },
+  {
+   "id": "EN_Church_Fence_Iron_Post",
+   "family": "Fence",
+   "file": "Assets/Art/Environment/Fence/EN_Church_Fence_Iron_Post.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.5,
+    0.4
+   ],
+   "height_m": 2.0,
+   "bounds_min": [
+    -0.25,
+    0.0,
+    -0.2
+   ],
+   "bounds_max": [
+    0.25,
+    2.0,
+    0.2
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Fence_Iron_Post_LOD0",
+     "tris": 70
+    },
+    {
+     "name": "EN_Church_Fence_Iron_Post_LOD1",
+     "tris": 28
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_iron_painted_black"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Church_Floor_Nave_4x4",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Floor_Nave_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.25,
+   "bounds_min": [
+    -2.0,
+    -0.25,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.002,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Floor_Nave_4x4_LOD0",
+     "tris": 140
+    },
+    {
+     "name": "EN_Church_Floor_Nave_4x4_LOD1",
+     "tris": 70
+    }
+   ],
+   "materials": [
+    "M_flagstone"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Church_Floor_Nave_Slumped_4x4",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Floor_Nave_Slumped_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.01,
+    4.01
+   ],
+   "height_m": 0.45,
+   "bounds_min": [
+    -2.002,
+    -0.45,
+    -2.001
+   ],
+   "bounds_max": [
+    2.005,
+    0.0,
+    2.009
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Floor_Nave_Slumped_4x4_LOD0",
+     "tris": 200
+    },
+    {
+     "name": "EN_Church_Floor_Nave_Slumped_4x4_LOD1",
+     "tris": 100
+    }
+   ],
+   "materials": [
+    "M_flagstone",
+    "M_water_harbour"
+   ],
+   "sockets": [],
+   "tags": [
+    "water_volume_0.2m"
+   ],
+   "note": "cracked, tilted slabs with standing water"
+  },
+  {
+   "id": "EN_Church_OrganPipes",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_OrganPipes.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.0,
+    1.0
+   ],
+   "height_m": 7.6,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -1.0
+   ],
+   "bounds_max": [
+    2.0,
+    7.6,
+    -0.0
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_OrganPipes_LOD0",
+     "tris": 612
+    },
+    {
+     "name": "EN_Church_OrganPipes_LOD1",
+     "tris": 244
+    }
+   ],
+   "materials": [
+    "M_wood_dark",
+    "M_brass_tarnished",
+    "M_coal"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "4 m wide organ pipe front, 6 m tall"
+  },
+  {
+   "id": "EN_Church_Pew_4m",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Pew_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    4.0,
+    0.68
+   ],
+   "height_m": 1.02,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.38
+   ],
+   "bounds_max": [
+    2.0,
+    1.02,
+    0.3
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Pew_4m_LOD0",
+     "tris": 96
+    },
+    {
+     "name": "EN_Church_Pew_4m_LOD1",
+     "tris": 38
+    }
+   ],
+   "materials": [
+    "M_wood_dark"
+   ],
+   "sockets": [],
+   "tags": [
+    "cover"
+   ]
+  },
+  {
+   "id": "EN_Church_Pew_Broken_4m",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Pew_Broken_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    4.14,
+    1.3
+   ],
+   "height_m": 1.31,
+   "bounds_min": [
+    -2.136,
+    -0.105,
+    -0.739
+   ],
+   "bounds_max": [
+    2.0,
+    1.21,
+    0.561
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Pew_Broken_4m_LOD0",
+     "tris": 192
+    },
+    {
+     "name": "EN_Church_Pew_Broken_4m_LOD1",
+     "tris": 76
+    }
+   ],
+   "materials": [
+    "M_wood_dark"
+   ],
+   "sockets": [],
+   "tags": [
+    "cover"
+   ],
+   "note": "split in two, one half tipped"
+  },
+  {
+   "id": "EN_Church_Pew_Overturned_4m",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Pew_Overturned_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    4.0,
+    1.04
+   ],
+   "height_m": 0.67,
+   "bounds_min": [
+    -2.0,
+    -0.054,
+    -1.327
+   ],
+   "bounds_max": [
+    2.0,
+    0.617,
+    -0.29
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Pew_Overturned_4m_LOD0",
+     "tris": 96
+    },
+    {
+     "name": "EN_Church_Pew_Overturned_4m_LOD1",
+     "tris": 38
+    }
+   ],
+   "materials": [
+    "M_wood_dark"
+   ],
+   "sockets": [],
+   "tags": [
+    "cover"
+   ]
+  },
+  {
+   "id": "EN_Church_Pulpit",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Pulpit.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.73,
+    1.88
+   ],
+   "height_m": 2.65,
+   "bounds_min": [
+    -0.95,
+    0.0,
+    -0.98
+   ],
+   "bounds_max": [
+    0.78,
+    2.646,
+    0.9
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Pulpit_LOD0",
+     "tris": 196
+    },
+    {
+     "name": "EN_Church_Pulpit_LOD1",
+     "tris": 78
+    }
+   ],
+   "materials": [
+    "M_wood_dark"
+   ],
+   "sockets": [
+    {
+     "name": "socket_sermon_book",
+     "pos": [
+      -0.0,
+      2.6,
+      0.35
+     ]
+    }
+   ],
+   "tags": [],
+   "note": "2 x 2 m, octagonal tub on a stem, stair"
+  },
+  {
+   "id": "EN_Church_Wall_Granite_Buttress",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Wall_Granite_Buttress.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    2.0
+   ],
+   "height_m": 6.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.8
+   ],
+   "bounds_max": [
+    2.0,
+    6.0,
+    1.2
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Wall_Granite_Buttress_LOD0",
+     "tris": 256
+    },
+    {
+     "name": "EN_Church_Wall_Granite_Buttress_LOD1",
+     "tris": 128
+    },
+    {
+     "name": "EN_Church_Wall_Granite_Buttress_LOD2",
+     "tris": 24
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "plain wall with a stepped buttress on the outer face"
+  },
+  {
+   "id": "EN_Church_Wall_Granite_Damaged",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Wall_Granite_Damaged.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.67,
+    2.71
+   ],
+   "height_m": 3.19,
+   "bounds_min": [
+    -2.08,
+    -0.181,
+    -0.829
+   ],
+   "bounds_max": [
+    2.589,
+    3.009,
+    1.878
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Wall_Granite_Damaged_LOD0",
+     "tris": 348
+    },
+    {
+     "name": "EN_Church_Wall_Granite_Damaged_LOD1",
+     "tris": 174
+    },
+    {
+     "name": "EN_Church_Wall_Granite_Damaged_LOD2",
+     "tris": 48
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "split / slumped top with rubble at the foot (outer side)"
+  },
+  {
+   "id": "EN_Church_Wall_Granite_Door",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Wall_Granite_Door.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.97
+   ],
+   "height_m": 6.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.8
+   ],
+   "bounds_max": [
+    2.0,
+    6.0,
+    0.166
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Wall_Granite_Door_LOD0",
+     "tris": 438
+    },
+    {
+     "name": "EN_Church_Wall_Granite_Door_LOD1",
+     "tris": 218
+    },
+    {
+     "name": "EN_Church_Wall_Granite_Door_LOD2",
+     "tris": 26
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_wood_dark",
+    "M_iron_painted_black"
+   ],
+   "sockets": [],
+   "tags": [
+    "door_2m_clear"
+   ],
+   "note": "pointed-arch west door, 2.2 m clear, oak leaves"
+  },
+  {
+   "id": "EN_Church_Wall_Granite_Lancet",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Wall_Granite_Lancet.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.93
+   ],
+   "height_m": 6.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.8
+   ],
+   "bounds_max": [
+    2.0,
+    6.0,
+    0.127
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Wall_Granite_Lancet_LOD0",
+     "tris": 364
+    },
+    {
+     "name": "EN_Church_Wall_Granite_Lancet_LOD1",
+     "tris": 182
+    },
+    {
+     "name": "EN_Church_Wall_Granite_Lancet_LOD2",
+     "tris": 22
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_glass_stained"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "lancet window 1.2 x ~3 m with stained glass (glass_stained) and tracery"
+  },
+  {
+   "id": "EN_Church_Wall_Granite_LancetHue",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Wall_Granite_LancetHue.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.93
+   ],
+   "height_m": 6.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.8
+   ],
+   "bounds_max": [
+    2.0,
+    6.0,
+    0.127
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Wall_Granite_LancetHue_LOD0",
+     "tris": 364
+    },
+    {
+     "name": "EN_Church_Wall_Granite_LancetHue_LOD1",
+     "tris": 182
+    },
+    {
+     "name": "EN_Church_Wall_Granite_LancetHue_LOD2",
+     "tris": 22
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_hue_emissive"
+   ],
+   "sockets": [],
+   "tags": [
+    "hue"
+   ],
+   "note": "the replaced window: glass uses the Hue emissive slot (SG_Hue)"
+  },
+  {
+   "id": "EN_Church_Wall_Granite_Plain",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/EN_Church_Wall_Granite_Plain.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.8
+   ],
+   "height_m": 6.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.8
+   ],
+   "bounds_max": [
+    2.0,
+    6.0,
+    -0.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Church_Wall_Granite_Plain_LOD0",
+     "tris": 216
+    },
+    {
+     "name": "EN_Church_Wall_Granite_Plain_LOD1",
+     "tris": 108
+    },
+    {
+     "name": "EN_Church_Wall_Granite_Plain_LOD2",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Cistern_Arena_Dais",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_Arena_Dais.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    12.8,
+    12.8
+   ],
+   "height_m": 1.2,
+   "bounds_min": [
+    -6.4,
+    0.0,
+    -6.4
+   ],
+   "bounds_max": [
+    6.4,
+    1.2,
+    6.4
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_Arena_Dais_LOD0",
+     "tris": 638
+    },
+    {
+     "name": "EN_Cistern_Arena_Dais_LOD1",
+     "tris": 254
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [
+    {
+     "name": "socket_star_fragment",
+     "pos": [
+      -0.0,
+      1.2,
+      -0.0
+     ]
+    },
+    {
+     "name": "socket_brazier_45",
+     "pos": [
+      -2.97,
+      1.2,
+      -2.97
+     ]
+    },
+    {
+     "name": "socket_brazier_135",
+     "pos": [
+      2.97,
+      1.2,
+      -2.97
+     ]
+    },
+    {
+     "name": "socket_brazier_225",
+     "pos": [
+      2.97,
+      1.2,
+      2.97
+     ]
+    },
+    {
+     "name": "socket_brazier_315",
+     "pos": [
+      -2.97,
+      1.2,
+      2.97
+     ]
+    }
+   ],
+   "tags": [
+    "boss_arena"
+   ],
+   "note": "pulpit-stone dais 10 m dia x 1.2 m with 4 stairs on the cardinal axes; centre socket for the fragment"
+  },
+  {
+   "id": "EN_Cistern_CaveFloor_4x4",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_CaveFloor_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.28,
+   "bounds_min": [
+    -2.0,
+    -0.25,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.028,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_CaveFloor_4x4_LOD0",
+     "tris": 212
+    },
+    {
+     "name": "EN_Cistern_CaveFloor_4x4_LOD1",
+     "tris": 106
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Cistern_CaveFloor_Flooded_4x4",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_CaveFloor_Flooded_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.65,
+   "bounds_min": [
+    -2.0,
+    -0.7,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    -0.05,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_CaveFloor_Flooded_4x4_LOD0",
+     "tris": 148
+    },
+    {
+     "name": "EN_Cistern_CaveFloor_Flooded_4x4_LOD1",
+     "tris": 74
+    }
+   ],
+   "materials": [
+    "M_rock_wet",
+    "M_water_cistern"
+   ],
+   "sockets": [],
+   "tags": [
+    "water_volume_0.3m"
+   ],
+   "note": "rock bed at -0.35 with cistern water surface at -0.05"
+  },
+  {
+   "id": "EN_Cistern_CaveFloor_LedgeEdge_4x4",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_CaveFloor_LedgeEdge_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 1.06,
+   "bounds_min": [
+    -2.0,
+    -1.026,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.036,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_CaveFloor_LedgeEdge_4x4_LOD0",
+     "tris": 192
+    },
+    {
+     "name": "EN_Cistern_CaveFloor_LedgeEdge_4x4_LOD1",
+     "tris": 95
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "walkable rock at z = 0 for the back 2.5 m, 1 m drop at the front (Unity +Z) edge"
+  },
+  {
+   "id": "EN_Cistern_CaveWall_CoralRibbed_4m",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_CaveWall_CoralRibbed_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    2.47
+   ],
+   "height_m": 6.6,
+   "bounds_min": [
+    -2.0,
+    -0.5,
+    -1.5
+   ],
+   "bounds_max": [
+    2.0,
+    6.097,
+    0.971
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_CaveWall_CoralRibbed_4m_LOD0",
+     "tris": 1114
+    },
+    {
+     "name": "EN_Cistern_CaveWall_CoralRibbed_4m_LOD1",
+     "tris": 556
+    },
+    {
+     "name": "EN_Cistern_CaveWall_CoralRibbed_4m_LOD2",
+     "tris": 56
+    }
+   ],
+   "materials": [
+    "M_rock_wet",
+    "M_bark"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "cistern variant: vertical coral ribs"
+  },
+  {
+   "id": "EN_Cistern_CaveWall_CornerInner",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_CaveWall_CornerInner.fbx",
+   "class": "module",
+   "grid_snap_m": 2,
+   "pivot": "the corner grid vertex where the two faces meet (y = 0)",
+   "footprint_m": [
+    3.5,
+    3.5
+   ],
+   "height_m": 6.5,
+   "bounds_min": [
+    -1.5,
+    -0.5,
+    -1.5
+   ],
+   "bounds_max": [
+    2.0,
+    6.003,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_CaveWall_CornerInner_LOD0",
+     "tris": 746
+    },
+    {
+     "name": "EN_Cistern_CaveWall_CornerInner_LOD1",
+     "tris": 372
+    },
+    {
+     "name": "EN_Cistern_CaveWall_CornerInner_LOD2",
+     "tris": 48
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "corner pieces run 2 m + 2 m from the pivot (grid vertex); join 4 m straights at their ends"
+  },
+  {
+   "id": "EN_Cistern_CaveWall_CornerOuter",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_CaveWall_CornerOuter.fbx",
+   "class": "module",
+   "grid_snap_m": 2,
+   "pivot": "the corner grid vertex where the two faces meet (y = 0)",
+   "footprint_m": [
+    2.57,
+    2.8
+   ],
+   "height_m": 6.61,
+   "bounds_min": [
+    -0.567,
+    -0.5,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    6.112,
+    0.8
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_CaveWall_CornerOuter_LOD0",
+     "tris": 746
+    },
+    {
+     "name": "EN_Cistern_CaveWall_CornerOuter_LOD1",
+     "tris": 372
+    },
+    {
+     "name": "EN_Cistern_CaveWall_CornerOuter_LOD2",
+     "tris": 84
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "corner pieces run 2 m + 2 m from the pivot (grid vertex); join 4 m straights at their ends"
+  },
+  {
+   "id": "EN_Cistern_CaveWall_Straight_2m",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_CaveWall_Straight_2m.fbx",
+   "class": "module",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    2.0,
+    2.15
+   ],
+   "height_m": 6.5,
+   "bounds_min": [
+    -1.0,
+    -0.5,
+    -1.5
+   ],
+   "bounds_max": [
+    1.0,
+    6.0,
+    0.649
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_CaveWall_Straight_2m_LOD0",
+     "tris": 396
+    },
+    {
+     "name": "EN_Cistern_CaveWall_Straight_2m_LOD1",
+     "tris": 198
+    },
+    {
+     "name": "EN_Cistern_CaveWall_Straight_2m_LOD2",
+     "tris": 36
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Cistern_CaveWall_Straight_4m",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_CaveWall_Straight_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    2.3
+   ],
+   "height_m": 6.62,
+   "bounds_min": [
+    -2.0,
+    -0.5,
+    -1.5
+   ],
+   "bounds_max": [
+    2.0,
+    6.116,
+    0.799
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_CaveWall_Straight_4m_LOD0",
+     "tris": 746
+    },
+    {
+     "name": "EN_Cistern_CaveWall_Straight_4m_LOD1",
+     "tris": 372
+    },
+    {
+     "name": "EN_Cistern_CaveWall_Straight_4m_LOD2",
+     "tris": 50
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Cistern_DrownedPew_Arc",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_DrownedPew_Arc.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    8.71,
+    1.79
+   ],
+   "height_m": 1.37,
+   "bounds_min": [
+    -4.366,
+    -0.487,
+    -1.442
+   ],
+   "bounds_max": [
+    4.342,
+    0.879,
+    0.351
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_DrownedPew_Arc_LOD0",
+     "tris": 288
+    },
+    {
+     "name": "EN_Cistern_DrownedPew_Arc_LOD1",
+     "tris": 114
+    }
+   ],
+   "materials": [
+    "M_wood_dark"
+   ],
+   "sockets": [],
+   "tags": [
+    "cover"
+   ],
+   "note": "arc of half-sunk pews (radius 8 m, 40 deg) ringing the dais"
+  },
+  {
+   "id": "EN_Cistern_Pillar_Rock_10m",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_Pillar_Rock_10m.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.46,
+    2.47
+   ],
+   "height_m": 10.0,
+   "bounds_min": [
+    -1.224,
+    0.0,
+    -1.231
+   ],
+   "bounds_max": [
+    1.241,
+    10.0,
+    1.239
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_Pillar_Rock_10m_LOD0",
+     "tris": 668
+    },
+    {
+     "name": "EN_Cistern_Pillar_Rock_10m_LOD1",
+     "tris": 266
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "arena stone pillar 2 m dia x 10 m, rough and slightly twisted"
+  },
+  {
+   "id": "EN_Cistern_SmugglersTunnel_Frame_4m",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_SmugglersTunnel_Frame_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.6,
+    3.6
+   ],
+   "height_m": 3.22,
+   "bounds_min": [
+    -2.5,
+    0.0,
+    -1.8
+   ],
+   "bounds_max": [
+    2.1,
+    3.22,
+    1.8
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_SmugglersTunnel_Frame_4m_LOD0",
+     "tris": 160
+    },
+    {
+     "name": "EN_Cistern_SmugglersTunnel_Frame_4m_LOD1",
+     "tris": 64
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_iron_rusted"
+   ],
+   "sockets": [
+    {
+     "name": "socket_lantern",
+     "pos": [
+      -1.85,
+      2.2,
+      0.25
+     ]
+    }
+   ],
+   "tags": [],
+   "note": "timber prop set for a 4 m wide x 3 m tunnel, lantern socket"
+  },
+  {
+   "id": "EN_Cistern_Stair_Rough_4m",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_Stair_Rough_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    5.85,
+    4.54
+   ],
+   "height_m": 2.47,
+   "bounds_min": [
+    -2.914,
+    -0.365,
+    -4.231
+   ],
+   "bounds_max": [
+    2.939,
+    2.107,
+    0.31
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_Stair_Rough_4m_LOD0",
+     "tris": 736
+    },
+    {
+     "name": "EN_Cistern_Stair_Rough_4m_LOD1",
+     "tris": 368
+    },
+    {
+     "name": "EN_Cistern_Stair_Rough_4m_LOD2",
+     "tris": 290
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "rock-cut stair 4 m wide, 4 m run, 2 m rise, climbing toward Unity -Z"
+  },
+  {
+   "id": "EN_Cistern_Stalagmite_Cluster",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_Stalagmite_Cluster.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.85,
+    1.34
+   ],
+   "height_m": 2.3,
+   "bounds_min": [
+    -0.962,
+    0.0,
+    -0.535
+   ],
+   "bounds_max": [
+    0.893,
+    2.303,
+    0.804
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_Stalagmite_Cluster_LOD0",
+     "tris": 120
+    },
+    {
+     "name": "EN_Cistern_Stalagmite_Cluster_LOD1",
+     "tris": 48
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Cistern_Water_8x8",
+   "family": "Cave",
+   "file": "Assets/Art/Environment/Cave/EN_Cistern_Water_8x8.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    8.0,
+    8.0
+   ],
+   "height_m": 0.0,
+   "bounds_min": [
+    -4.0,
+    0.0,
+    -4.0
+   ],
+   "bounds_max": [
+    4.0,
+    0.0,
+    4.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Cistern_Water_8x8_LOD0",
+     "tris": 32
+    },
+    {
+     "name": "EN_Cistern_Water_8x8_LOD1",
+     "tris": 16
+    }
+   ],
+   "materials": [
+    "M_water_cistern"
+   ],
+   "sockets": [],
+   "tags": [
+    "water_surface",
+    "hue_tint"
+   ],
+   "note": "cistern water plane; Hue tint/reflection driven by the water shader; 4-level controller moves it"
+  },
+  {
+   "id": "EN_Farm_Building_Barn",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Farm_Building_Barn.fbx",
+   "class": "building",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    12.6,
+    8.88
+   ],
+   "height_m": 8.13,
+   "bounds_min": [
+    -6.3,
+    -0.3,
+    -4.441
+   ],
+   "bounds_max": [
+    6.3,
+    7.828,
+    4.441
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Farm_Building_Barn_LOD0",
+     "tris": 1008
+    },
+    {
+     "name": "EN_Farm_Building_Barn_LOD1",
+     "tris": 504
+    },
+    {
+     "name": "EN_Farm_Building_Barn_LOD2",
+     "tris": 52
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_iron_rusted",
+    "M_roof_shingle",
+    "M_glass_grimy"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "12 x 8 m weathered barn with loading doors, hayloft gable window"
+  },
+  {
+   "id": "EN_Farm_Fence_Rail_4m",
+   "family": "Fence",
+   "file": "Assets/Art/Environment/Fence/EN_Farm_Fence_Rail_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.18,
+    0.25
+   ],
+   "height_m": 1.71,
+   "bounds_min": [
+    -2.05,
+    -0.3,
+    -0.127
+   ],
+   "bounds_max": [
+    2.127,
+    1.41,
+    0.127
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Farm_Fence_Rail_4m_LOD0",
+     "tris": 72
+    },
+    {
+     "name": "EN_Farm_Fence_Rail_4m_LOD1",
+     "tris": 28
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "charge_stop"
+   ],
+   "note": "weathered 3-rail fence, 1.2 m; collider tagged charge-stop for heifers"
+  },
+  {
+   "id": "EN_Farm_Fence_Rail_Broken_4m",
+   "family": "Fence",
+   "file": "Assets/Art/Environment/Fence/EN_Farm_Fence_Rail_Broken_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.19,
+    0.57
+   ],
+   "height_m": 1.71,
+   "bounds_min": [
+    -2.065,
+    -0.3,
+    -0.127
+   ],
+   "bounds_max": [
+    2.127,
+    1.41,
+    0.444
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Farm_Fence_Rail_Broken_4m_LOD0",
+     "tris": 88
+    },
+    {
+     "name": "EN_Farm_Fence_Rail_Broken_4m_LOD1",
+     "tris": 34
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "charge_stop_partial"
+   ]
+  },
+  {
+   "id": "EN_Farm_Fence_Rail_Post",
+   "family": "Fence",
+   "file": "Assets/Art/Environment/Fence/EN_Farm_Fence_Rail_Post.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.25,
+    0.25
+   ],
+   "height_m": 1.71,
+   "bounds_min": [
+    -0.127,
+    -0.3,
+    -0.127
+   ],
+   "bounds_max": [
+    0.127,
+    1.41,
+    0.127
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Farm_Fence_Rail_Post_LOD0",
+     "tris": 24
+    },
+    {
+     "name": "EN_Farm_Fence_Rail_Post_LOD1",
+     "tris": 8
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Farm_Wall_Drystone_4m",
+   "family": "Fence",
+   "file": "Assets/Art/Environment/Fence/EN_Farm_Wall_Drystone_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.02,
+    0.76
+   ],
+   "height_m": 1.21,
+   "bounds_min": [
+    -2.006,
+    -0.028,
+    -0.379
+   ],
+   "bounds_max": [
+    2.013,
+    1.185,
+    0.377
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Farm_Wall_Drystone_4m_LOD0",
+     "tris": 696
+    },
+    {
+     "name": "EN_Farm_Wall_Drystone_4m_LOD1",
+     "tris": 278
+    }
+   ],
+   "materials": [
+    "M_rock_wet",
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "1 m dry-stone field wall"
+  },
+  {
+   "id": "EN_Farm_Wall_Drystone_Corner",
+   "family": "Fence",
+   "file": "Assets/Art/Environment/Fence/EN_Farm_Wall_Drystone_Corner.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "the corner grid vertex where the two faces meet (y = 0)",
+   "footprint_m": [
+    2.38,
+    2.4
+   ],
+   "height_m": 1.22,
+   "bounds_min": [
+    -0.368,
+    -0.035,
+    -2.019
+   ],
+   "bounds_max": [
+    2.014,
+    1.184,
+    0.379
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Farm_Wall_Drystone_Corner_LOD0",
+     "tris": 744
+    },
+    {
+     "name": "EN_Farm_Wall_Drystone_Corner_LOD1",
+     "tris": 296
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "2 m + 2 m L from the pivot vertex"
+  },
+  {
+   "id": "EN_Farm_Wall_Drystone_Gap_4m",
+   "family": "Fence",
+   "file": "Assets/Art/Environment/Fence/EN_Farm_Wall_Drystone_Gap_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.03,
+    1.78
+   ],
+   "height_m": 1.26,
+   "bounds_min": [
+    -2.014,
+    -0.077,
+    -0.715
+   ],
+   "bounds_max": [
+    2.013,
+    1.181,
+    1.068
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Farm_Wall_Drystone_Gap_4m_LOD0",
+     "tris": 432
+    },
+    {
+     "name": "EN_Farm_Wall_Drystone_Gap_4m_LOD1",
+     "tris": 172
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "2 m gap with tumbled stones"
+  },
+  {
+   "id": "EN_Harbor_Building_Hotel_3Storey",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Building_Hotel_3Storey.fbx",
+   "class": "building",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    12.6,
+    15.74
+   ],
+   "height_m": 19.04,
+   "bounds_min": [
+    -6.3,
+    -0.3,
+    -6.441
+   ],
+   "bounds_max": [
+    6.3,
+    18.735,
+    9.3
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Building_Hotel_3Storey_LOD0",
+     "tris": 14660
+    },
+    {
+     "name": "EN_Harbor_Building_Hotel_3Storey_LOD1",
+     "tris": 7330
+    },
+    {
+     "name": "EN_Harbor_Building_Hotel_3Storey_LOD2",
+     "tris": 76
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy",
+    "M_clapboard_painted_green",
+    "M_wood_dock_wet",
+    "M_wood_dark",
+    "M_brass_tarnished",
+    "M_wood_floor",
+    "M_roof_shingle",
+    "M_brick_red"
+   ],
+   "sockets": [
+    {
+     "name": "socket_haven_lamp",
+     "pos": [
+      -0.0,
+      3.0,
+      8.3
+     ]
+    }
+   ],
+   "tags": [
+    "haven_candidate"
+   ],
+   "note": "12 x 12 m three-storey Victorian hotel shell with full-width porch (Lamplight Hotel stand-in)"
+  },
+  {
+   "id": "EN_Harbor_Building_House_1Storey",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Building_House_1Storey.fbx",
+   "class": "building",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    8.6,
+    8.88
+   ],
+   "height_m": 9.36,
+   "bounds_min": [
+    -4.3,
+    -0.3,
+    -4.441
+   ],
+   "bounds_max": [
+    4.3,
+    9.056,
+    4.441
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Building_House_1Storey_LOD0",
+     "tris": 3164
+    },
+    {
+     "name": "EN_Harbor_Building_House_1Storey_LOD1",
+     "tris": 1582
+    },
+    {
+     "name": "EN_Harbor_Building_House_1Storey_LOD2",
+     "tris": 56
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_wood_dock_wet",
+    "M_wood_dark",
+    "M_glass_grimy",
+    "M_brass_tarnished",
+    "M_clapboard_painted_green",
+    "M_roof_shingle",
+    "M_brick_red"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "8 x 8 m gable cottage, front door (Unity +Z side), chimney"
+  },
+  {
+   "id": "EN_Harbor_Building_House_2Storey",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Building_House_2Storey.fbx",
+   "class": "building",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    12.6,
+    8.88
+   ],
+   "height_m": 13.36,
+   "bounds_min": [
+    -6.3,
+    -0.3,
+    -4.441
+   ],
+   "bounds_max": [
+    6.3,
+    13.056,
+    4.441
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Building_House_2Storey_LOD0",
+     "tris": 7376
+    },
+    {
+     "name": "EN_Harbor_Building_House_2Storey_LOD1",
+     "tris": 3688
+    },
+    {
+     "name": "EN_Harbor_Building_House_2Storey_LOD2",
+     "tris": 56
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy",
+    "M_clapboard_painted_green",
+    "M_wood_dock_wet",
+    "M_wood_dark",
+    "M_brass_tarnished",
+    "M_wood_floor",
+    "M_roof_shingle",
+    "M_brick_red"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "12 x 8 m Federal-style clapboard house, 2 storeys, centre door"
+  },
+  {
+   "id": "EN_Harbor_Building_Shop_2Storey",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Building_Shop_2Storey.fbx",
+   "class": "building",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    8.6,
+    8.88
+   ],
+   "height_m": 13.36,
+   "bounds_min": [
+    -4.3,
+    -0.3,
+    -4.441
+   ],
+   "bounds_max": [
+    4.3,
+    13.056,
+    4.441
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Building_Shop_2Storey_LOD0",
+     "tris": 6256
+    },
+    {
+     "name": "EN_Harbor_Building_Shop_2Storey_LOD1",
+     "tris": 3128
+    },
+    {
+     "name": "EN_Harbor_Building_Shop_2Storey_LOD2",
+     "tris": 58
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_clapboard_painted_green",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy",
+    "M_wood_dock_wet",
+    "M_brass_tarnished",
+    "M_wood_dark",
+    "M_wood_floor",
+    "M_roof_shingle",
+    "M_brick_red"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "8 x 8 m green shopfront with flat over the shop"
+  },
+  {
+   "id": "EN_Harbor_Building_Warehouse_Brick",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Building_Warehouse_Brick.fbx",
+   "class": "building",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    16.6,
+    8.88
+   ],
+   "height_m": 8.33,
+   "bounds_min": [
+    -8.3,
+    -0.3,
+    -4.441
+   ],
+   "bounds_max": [
+    8.3,
+    8.028,
+    4.441
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Building_Warehouse_Brick_LOD0",
+     "tris": 4376
+    },
+    {
+     "name": "EN_Harbor_Building_Warehouse_Brick_LOD1",
+     "tris": 2188
+    },
+    {
+     "name": "EN_Harbor_Building_Warehouse_Brick_LOD2",
+     "tris": 52
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_brick_red",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy",
+    "M_iron_rusted"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "16 x 8 m single-storey brick cannery shed, loading door, corrugated gable roof"
+  },
+  {
+   "id": "EN_Harbor_Chimney_Brick",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Chimney_Brick.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.04,
+    0.84
+   ],
+   "height_m": 3.47,
+   "bounds_min": [
+    -0.52,
+    0.0,
+    -0.42
+   ],
+   "bounds_max": [
+    0.52,
+    3.47,
+    0.42
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Chimney_Brick_LOD0",
+     "tris": 80
+    },
+    {
+     "name": "EN_Harbor_Chimney_Brick_LOD1",
+     "tris": 32
+    }
+   ],
+   "materials": [
+    "M_brick_red",
+    "M_iron_rusted"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Fence_Picket_4m",
+   "family": "Fence",
+   "file": "Assets/Art/Environment/Fence/EN_Harbor_Fence_Picket_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.07,
+    0.14
+   ],
+   "height_m": 1.28,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.07
+   ],
+   "bounds_max": [
+    2.07,
+    1.28,
+    0.07
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Fence_Picket_4m_LOD0",
+     "tris": 464
+    },
+    {
+     "name": "EN_Harbor_Fence_Picket_4m_LOD1",
+     "tris": 184
+    }
+   ],
+   "materials": [
+    "M_trim_paint"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "1.1 m painted picket fence"
+  },
+  {
+   "id": "EN_Harbor_Floor_Wood_4x4",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Floor_Wood_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.15,
+   "bounds_min": [
+    -2.0,
+    -0.15,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.0,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Floor_Wood_4x4_LOD0",
+     "tris": 12
+    },
+    {
+     "name": "EN_Harbor_Floor_Wood_4x4_LOD1",
+     "tris": 6
+    }
+   ],
+   "materials": [
+    "M_wood_floor"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Floor_Wood_Rotten_4x4",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Floor_Wood_Rotten_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.43,
+   "bounds_min": [
+    -2.0,
+    -0.4,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.026,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Floor_Wood_Rotten_4x4_LOD0",
+     "tris": 156
+    },
+    {
+     "name": "EN_Harbor_Floor_Wood_Rotten_4x4_LOD1",
+     "tris": 78
+    }
+   ],
+   "materials": [
+    "M_wood_floor",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "hole_1.6m"
+   ],
+   "note": "rotten hole roughly 1.6 x 1.2 m off-centre"
+  },
+  {
+   "id": "EN_Harbor_Foundation_Granite_4m",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Foundation_Granite_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    3.99,
+    0.4
+   ],
+   "height_m": 0.9,
+   "bounds_min": [
+    -1.995,
+    -0.3,
+    -0.35
+   ],
+   "bounds_max": [
+    1.995,
+    0.6,
+    0.05
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Foundation_Granite_4m_LOD0",
+     "tris": 48
+    },
+    {
+     "name": "EN_Harbor_Foundation_Granite_4m_LOD1",
+     "tris": 24
+    },
+    {
+     "name": "EN_Harbor_Foundation_Granite_4m_LOD2",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "0.6 m granite plinth; place walls on top at y = 0.6"
+  },
+  {
+   "id": "EN_Harbor_NetRack_4m",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Harbor_NetRack_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.0,
+    0.27
+   ],
+   "height_m": 2.4,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.197
+   ],
+   "bounds_max": [
+    2.0,
+    2.4,
+    0.07
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_NetRack_4m_LOD0",
+     "tris": 652
+    },
+    {
+     "name": "EN_Harbor_NetRack_4m_LOD1",
+     "tris": 260
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_net"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "drying rack with sagging nets"
+  },
+  {
+   "id": "EN_Harbor_Pier_Deck_4x2",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Harbor_Pier_Deck_4x2.fbx",
+   "class": "tile",
+   "grid_snap_m": 2,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.01,
+    2.0
+   ],
+   "height_m": 4.5,
+   "bounds_min": [
+    -2.0,
+    -4.5,
+    -1.0
+   ],
+   "bounds_max": [
+    2.008,
+    0.0,
+    1.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Pier_Deck_4x2_LOD0",
+     "tris": 324
+    },
+    {
+     "name": "EN_Harbor_Pier_Deck_4x2_LOD1",
+     "tris": 162
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_net"
+   ],
+   "sockets": [],
+   "tags": [
+    "walkable"
+   ]
+  },
+  {
+   "id": "EN_Harbor_Pier_Deck_4x4",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Harbor_Pier_Deck_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.01,
+    4.0
+   ],
+   "height_m": 4.5,
+   "bounds_min": [
+    -2.009,
+    -4.5,
+    -2.0
+   ],
+   "bounds_max": [
+    2.005,
+    0.0,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Pier_Deck_4x4_LOD0",
+     "tris": 612
+    },
+    {
+     "name": "EN_Harbor_Pier_Deck_4x4_LOD1",
+     "tris": 306
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_net"
+   ],
+   "sockets": [],
+   "tags": [
+    "walkable"
+   ]
+  },
+  {
+   "id": "EN_Harbor_Pier_Deck_Broken_4x4",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Harbor_Pier_Deck_Broken_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.02,
+    4.0
+   ],
+   "height_m": 4.54,
+   "bounds_min": [
+    -2.009,
+    -4.507,
+    -2.003
+   ],
+   "bounds_max": [
+    2.01,
+    0.034,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Pier_Deck_Broken_4x4_LOD0",
+     "tris": 588
+    },
+    {
+     "name": "EN_Harbor_Pier_Deck_Broken_4x4_LOD1",
+     "tris": 294
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_net"
+   ],
+   "sockets": [],
+   "tags": [
+    "walkable_partial"
+   ],
+   "note": "missing planks; NavMesh should treat gaps as holes"
+  },
+  {
+   "id": "EN_Harbor_Pier_Rail_4m",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Harbor_Pier_Rail_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.01,
+    0.12
+   ],
+   "height_m": 1.05,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.06
+   ],
+   "bounds_max": [
+    2.01,
+    1.05,
+    0.06
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Pier_Rail_4m_LOD0",
+     "tris": 48
+    },
+    {
+     "name": "EN_Harbor_Pier_Rail_4m_LOD1",
+     "tris": 18
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Pier_Stairs_4m",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Harbor_Pier_Stairs_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.02,
+    4.21
+   ],
+   "height_m": 8.13,
+   "bounds_min": [
+    -2.01,
+    -3.0,
+    -4.107
+   ],
+   "bounds_max": [
+    2.01,
+    5.129,
+    0.107
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Pier_Stairs_4m_LOD0",
+     "tris": 612
+    },
+    {
+     "name": "EN_Harbor_Pier_Stairs_4m_LOD1",
+     "tris": 306
+    },
+    {
+     "name": "EN_Harbor_Pier_Stairs_4m_LOD2",
+     "tris": 64
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_net"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "4 m wide, 4 m run, 4 m rise; bottom at the pivot, climbs toward Unity -Z to deck level +4"
+  },
+  {
+   "id": "EN_Harbor_Porch_4m",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Porch_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    3.31
+   ],
+   "height_m": 4.24,
+   "bounds_min": [
+    -2.0,
+    -0.05,
+    -0.01
+   ],
+   "bounds_max": [
+    2.0,
+    4.187,
+    3.3
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Porch_4m_LOD0",
+     "tris": 344
+    },
+    {
+     "name": "EN_Harbor_Porch_4m_LOD1",
+     "tris": 172
+    },
+    {
+     "name": "EN_Harbor_Porch_4m_LOD2",
+     "tris": 36
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_stone_granite",
+    "M_trim_paint",
+    "M_roof_shingle"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "4 m porch bay against a wall: deck at 0.6 m, steps, posts, rail, shed roof to 3.4 m"
+  },
+  {
+   "id": "EN_Harbor_Roof_Corrugated_Slope_4x4",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Roof_Corrugated_Slope_4x4.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.0,
+    4.36
+   ],
+   "height_m": 3.84,
+   "bounds_min": [
+    -2.0,
+    -0.417,
+    -4.0
+   ],
+   "bounds_max": [
+    2.0,
+    3.425,
+    0.364
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Roof_Corrugated_Slope_4x4_LOD0",
+     "tris": 336
+    },
+    {
+     "name": "EN_Harbor_Roof_Corrugated_Slope_4x4_LOD1",
+     "tris": 168
+    },
+    {
+     "name": "EN_Harbor_Roof_Corrugated_Slope_4x4_LOD2",
+     "tris": 24
+    }
+   ],
+   "materials": [
+    "M_iron_rusted",
+    "M_trim_paint"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "rusted corrugated iron variant of the 40 deg slope"
+  },
+  {
+   "id": "EN_Harbor_Roof_Dormer",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Roof_Dormer.fbx",
+   "class": "module",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    1.78,
+    2.1
+   ],
+   "height_m": 2.31,
+   "bounds_min": [
+    -0.89,
+    0.0,
+    -1.85
+   ],
+   "bounds_max": [
+    0.89,
+    2.308,
+    0.25
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Roof_Dormer_LOD0",
+     "tris": 264
+    },
+    {
+     "name": "EN_Harbor_Roof_Dormer_LOD1",
+     "tris": 132
+    },
+    {
+     "name": "EN_Harbor_Roof_Dormer_LOD2",
+     "tris": 32
+    }
+   ],
+   "materials": [
+    "M_clapboard_weathered",
+    "M_trim_paint",
+    "M_glass_grimy",
+    "M_roof_shingle"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "gabled dormer to sit on a 40 deg slope; front looks Unity +Z"
+  },
+  {
+   "id": "EN_Harbor_Roof_GableEnd_8m",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Roof_GableEnd_8m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    8.77,
+    0.4
+   ],
+   "height_m": 3.8,
+   "bounds_min": [
+    -4.387,
+    -0.171,
+    -0.3
+   ],
+   "bounds_max": [
+    4.387,
+    3.628,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Roof_GableEnd_8m_LOD0",
+     "tris": 180
+    },
+    {
+     "name": "EN_Harbor_Roof_GableEnd_8m_LOD1",
+     "tris": 90
+    },
+    {
+     "name": "EN_Harbor_Roof_GableEnd_8m_LOD2",
+     "tris": 26
+    }
+   ],
+   "materials": [
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "clapboard gable triangle for an 8 m deep building; sits on the end wall top"
+  },
+  {
+   "id": "EN_Harbor_Roof_Ridge_4m",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Roof_Ridge_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.0,
+    0.4
+   ],
+   "height_m": 0.19,
+   "bounds_min": [
+    -2.0,
+    -0.016,
+    -0.198
+   ],
+   "bounds_max": [
+    2.0,
+    0.176,
+    0.198
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Roof_Ridge_4m_LOD0",
+     "tris": 24
+    },
+    {
+     "name": "EN_Harbor_Roof_Ridge_4m_LOD1",
+     "tris": 8
+    }
+   ],
+   "materials": [
+    "M_roof_shingle"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "ridge cap; pivot at the ridge line"
+  },
+  {
+   "id": "EN_Harbor_Roof_Shingle_Slope_4x4",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Roof_Shingle_Slope_4x4.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.0,
+    4.4
+   ],
+   "height_m": 3.89,
+   "bounds_min": [
+    -2.0,
+    -0.417,
+    -4.0
+   ],
+   "bounds_max": [
+    2.0,
+    3.471,
+    0.403
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Roof_Shingle_Slope_4x4_LOD0",
+     "tris": 24
+    },
+    {
+     "name": "EN_Harbor_Roof_Shingle_Slope_4x4_LOD1",
+     "tris": 12
+    },
+    {
+     "name": "EN_Harbor_Roof_Shingle_Slope_4x4_LOD2",
+     "tris": 16
+    }
+   ],
+   "materials": [
+    "M_roof_shingle",
+    "M_trim_paint"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "40 deg; pivot on the eave line; rises 3.36 m toward Unity -Z; 0.4 m eave overhang"
+  },
+  {
+   "id": "EN_Harbor_Seawall_CornerOuter",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Harbor_Seawall_CornerOuter.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "the corner grid vertex where the two faces meet (y = 0)",
+   "footprint_m": [
+    2.1,
+    2.1
+   ],
+   "height_m": 2.99,
+   "bounds_min": [
+    -0.1,
+    0.0,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    2.99,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Seawall_CornerOuter_LOD0",
+     "tris": 264
+    },
+    {
+     "name": "EN_Harbor_Seawall_CornerOuter_LOD1",
+     "tris": 132
+    },
+    {
+     "name": "EN_Harbor_Seawall_CornerOuter_LOD2",
+     "tris": 24
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_net"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "convex corner at the pivot vertex: one 2 m face looks Unity +Z (runs toward +X), the other looks Unity -X (runs toward -Z); quay mass in the +X/-Z quadrant"
+  },
+  {
+   "id": "EN_Harbor_Seawall_Steps_4m",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Harbor_Seawall_Steps_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    2.2
+   ],
+   "height_m": 3.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -1.2
+   ],
+   "bounds_max": [
+    2.0,
+    3.0,
+    1.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Seawall_Steps_4m_LOD0",
+     "tris": 372
+    },
+    {
+     "name": "EN_Harbor_Seawall_Steps_4m_LOD1",
+     "tris": 186
+    },
+    {
+     "name": "EN_Harbor_Seawall_Steps_4m_LOD2",
+     "tris": 26
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_net"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "seawall with 1 m wide steps descending along the face from +3 (x = +2) to 0 (x = -2)"
+  },
+  {
+   "id": "EN_Harbor_Seawall_Straight_4m",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Harbor_Seawall_Straight_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    1.3
+   ],
+   "height_m": 2.99,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -1.2
+   ],
+   "bounds_max": [
+    2.0,
+    2.99,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Seawall_Straight_4m_LOD0",
+     "tris": 228
+    },
+    {
+     "name": "EN_Harbor_Seawall_Straight_4m_LOD1",
+     "tris": 114
+    },
+    {
+     "name": "EN_Harbor_Seawall_Straight_4m_LOD2",
+     "tris": 24
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_net"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "granite seawall 4 x 1 x 3 m; quay top at +3 m; sea face looks Unity +Z"
+  },
+  {
+   "id": "EN_Harbor_Slipway_4x8",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Harbor_Slipway_4x8.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    4.6,
+    8.0
+   ],
+   "height_m": 3.6,
+   "bounds_min": [
+    -2.3,
+    -0.4,
+    -8.0
+   ],
+   "bounds_max": [
+    2.3,
+    3.2,
+    0.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Slipway_4x8_LOD0",
+     "tris": 88
+    },
+    {
+     "name": "EN_Harbor_Slipway_4x8_LOD1",
+     "tris": 44
+    },
+    {
+     "name": "EN_Harbor_Slipway_4x8_LOD2",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_flagstone",
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "stone ramp 4 m wide, 8 m long, from quay top (+3, back) to the water (0, front)"
+  },
+  {
+   "id": "EN_Harbor_Stair_Interior_4m",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Stair_Interior_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    2.0,
+    4.21
+   ],
+   "height_m": 5.12,
+   "bounds_min": [
+    -1.0,
+    0.0,
+    -4.107
+   ],
+   "bounds_max": [
+    1.0,
+    5.122,
+    0.107
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Stair_Interior_4m_LOD0",
+     "tris": 324
+    },
+    {
+     "name": "EN_Harbor_Stair_Interior_4m_LOD1",
+     "tris": 162
+    },
+    {
+     "name": "EN_Harbor_Stair_Interior_4m_LOD2",
+     "tris": 32
+    }
+   ],
+   "materials": [
+    "M_wood_floor",
+    "M_wood_dark"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "2 m wide, 4 m run, 4 m rise; climbs toward Unity -Z (into the piece)"
+  },
+  {
+   "id": "EN_Harbor_Trim_CornerBoard_4m",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Trim_CornerBoard_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "the corner grid vertex where the two faces meet (y = 0)",
+   "footprint_m": [
+    0.2,
+    0.2
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -0.04,
+    0.0,
+    -0.16
+   ],
+   "bounds_max": [
+    0.16,
+    4.0,
+    0.04
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Trim_CornerBoard_4m_LOD0",
+     "tris": 36
+    },
+    {
+     "name": "EN_Harbor_Trim_CornerBoard_4m_LOD1",
+     "tris": 14
+    }
+   ],
+   "materials": [
+    "M_trim_paint"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "L-shaped corner boards for the outer corner of two clapboard walls"
+  },
+  {
+   "id": "EN_Harbor_Wall_Brick_Damaged",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Brick_Damaged.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.93
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.63
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Brick_Damaged_LOD0",
+     "tris": 348
+    },
+    {
+     "name": "EN_Harbor_Wall_Brick_Damaged_LOD1",
+     "tris": 174
+    },
+    {
+     "name": "EN_Harbor_Wall_Brick_Damaged_LOD2",
+     "tris": 22
+    }
+   ],
+   "materials": [
+    "M_brick_red",
+    "M_plaster_stained",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_Brick_LoadingDoor",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Brick_LoadingDoor.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.44
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.14
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Brick_LoadingDoor_LOD0",
+     "tris": 168
+    },
+    {
+     "name": "EN_Harbor_Wall_Brick_LoadingDoor_LOD1",
+     "tris": 84
+    },
+    {
+     "name": "EN_Harbor_Wall_Brick_LoadingDoor_LOD2",
+     "tris": 26
+    }
+   ],
+   "materials": [
+    "M_brick_red",
+    "M_plaster_stained",
+    "M_iron_rusted"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_Brick_Plain",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Brick_Plain.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.3
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    -0.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Brick_Plain_LOD0",
+     "tris": 12
+    },
+    {
+     "name": "EN_Harbor_Wall_Brick_Plain_LOD1",
+     "tris": 6
+    },
+    {
+     "name": "EN_Harbor_Wall_Brick_Plain_LOD2",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_brick_red",
+    "M_plaster_stained"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_Brick_Window2",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Brick_Window2.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.4
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Brick_Window2_LOD0",
+     "tris": 524
+    },
+    {
+     "name": "EN_Harbor_Wall_Brick_Window2_LOD1",
+     "tris": 262
+    },
+    {
+     "name": "EN_Harbor_Wall_Brick_Window2_LOD2",
+     "tris": 20
+    }
+   ],
+   "materials": [
+    "M_brick_red",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_ClapboardGreen_Door",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_ClapboardGreen_Door.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.4
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Door_LOD0",
+     "tris": 316
+    },
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Door_LOD1",
+     "tris": 158
+    },
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Door_LOD2",
+     "tris": 20
+    }
+   ],
+   "materials": [
+    "M_clapboard_painted_green",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_wood_dock_wet",
+    "M_wood_dark",
+    "M_glass_grimy",
+    "M_brass_tarnished"
+   ],
+   "sockets": [],
+   "tags": [
+    "door_2m_clear"
+   ]
+  },
+  {
+   "id": "EN_Harbor_Wall_ClapboardGreen_Plain",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_ClapboardGreen_Plain.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.35
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.05
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Plain_LOD0",
+     "tris": 36
+    },
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Plain_LOD1",
+     "tris": 18
+    },
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Plain_LOD2",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_clapboard_painted_green",
+    "M_plaster_stained",
+    "M_trim_paint"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_ClapboardGreen_Shopfront",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_ClapboardGreen_Shopfront.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.54
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.24
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Shopfront_LOD0",
+     "tris": 444
+    },
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Shopfront_LOD1",
+     "tris": 222
+    },
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Shopfront_LOD2",
+     "tris": 26
+    }
+   ],
+   "materials": [
+    "M_clapboard_painted_green",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy",
+    "M_wood_dock_wet",
+    "M_brass_tarnished"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_ClapboardGreen_Window",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_ClapboardGreen_Window.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.4
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Window_LOD0",
+     "tris": 388
+    },
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Window_LOD1",
+     "tris": 194
+    },
+    {
+     "name": "EN_Harbor_Wall_ClapboardGreen_Window_LOD2",
+     "tris": 20
+    }
+   ],
+   "materials": [
+    "M_clapboard_painted_green",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_Clapboard_Damaged",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Clapboard_Damaged.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    1.22
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.924
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Damaged_LOD0",
+     "tris": 372
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Damaged_LOD1",
+     "tris": 186
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Damaged_LOD2",
+     "tris": 26
+    }
+   ],
+   "materials": [
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_Clapboard_Door",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Clapboard_Door.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.4
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Door_LOD0",
+     "tris": 316
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Door_LOD1",
+     "tris": 158
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Door_LOD2",
+     "tris": 20
+    }
+   ],
+   "materials": [
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_wood_dock_wet",
+    "M_wood_dark",
+    "M_glass_grimy",
+    "M_brass_tarnished"
+   ],
+   "sockets": [],
+   "tags": [
+    "door_2m_clear"
+   ]
+  },
+  {
+   "id": "EN_Harbor_Wall_Clapboard_Doorway",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Clapboard_Doorway.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.4
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Doorway_LOD0",
+     "tris": 108
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Doorway_LOD1",
+     "tris": 54
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Doorway_LOD2",
+     "tris": 20
+    }
+   ],
+   "materials": [
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "door_2m_clear"
+   ]
+  },
+  {
+   "id": "EN_Harbor_Wall_Clapboard_Plain",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Clapboard_Plain.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.35
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.05
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Plain_LOD0",
+     "tris": 36
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Plain_LOD1",
+     "tris": 18
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Plain_LOD2",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_Clapboard_Shopfront",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Clapboard_Shopfront.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.54
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.24
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Shopfront_LOD0",
+     "tris": 444
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Shopfront_LOD1",
+     "tris": 222
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Shopfront_LOD2",
+     "tris": 26
+    }
+   ],
+   "materials": [
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy",
+    "M_wood_dock_wet",
+    "M_clapboard_painted_green",
+    "M_brass_tarnished"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_Clapboard_Window",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Clapboard_Window.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.4
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Window_LOD0",
+     "tris": 388
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Window_LOD1",
+     "tris": 194
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Window_LOD2",
+     "tris": 20
+    }
+   ],
+   "materials": [
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy",
+    "M_clapboard_painted_green"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_Clapboard_Window2",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Clapboard_Window2.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.4
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Window2_LOD0",
+     "tris": 548
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Window2_LOD1",
+     "tris": 274
+    },
+    {
+     "name": "EN_Harbor_Wall_Clapboard_Window2_LOD2",
+     "tris": 20
+    }
+   ],
+   "materials": [
+    "M_clapboard_weathered",
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_glass_grimy"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_Plaster_CrawlerBreakable",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Plaster_CrawlerBreakable.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.33
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.025
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Plaster_CrawlerBreakable_LOD0",
+     "tris": 180
+    },
+    {
+     "name": "EN_Harbor_Wall_Plaster_CrawlerBreakable_LOD1",
+     "tris": 90
+    },
+    {
+     "name": "EN_Harbor_Wall_Plaster_CrawlerBreakable_LOD2",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_plaster_stained",
+    "M_wood_dark"
+   ],
+   "sockets": [
+    {
+     "name": "socket_crawler_anchor",
+     "pos": [
+      -0.2,
+      1.6,
+      0.05
+     ]
+    }
+   ],
+   "tags": [
+    "spawner_crawler_anchor"
+   ]
+  },
+  {
+   "id": "EN_Harbor_Wall_Plaster_Doorway",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Plaster_Doorway.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.4
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    0.1
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Plaster_Doorway_LOD0",
+     "tris": 84
+    },
+    {
+     "name": "EN_Harbor_Wall_Plaster_Doorway_LOD1",
+     "tris": 42
+    },
+    {
+     "name": "EN_Harbor_Wall_Plaster_Doorway_LOD2",
+     "tris": 24
+    }
+   ],
+   "materials": [
+    "M_plaster_stained",
+    "M_trim_paint",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "door_2m_clear"
+   ]
+  },
+  {
+   "id": "EN_Harbor_Wall_Plaster_Plain",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Plaster_Plain.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.3
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    -0.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Plaster_Plain_LOD0",
+     "tris": 12
+    },
+    {
+     "name": "EN_Harbor_Wall_Plaster_Plain_LOD1",
+     "tris": 6
+    },
+    {
+     "name": "EN_Harbor_Wall_Plaster_Plain_LOD2",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_plaster_stained"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Harbor_Wall_Plaster_RatCrack",
+   "family": "Town",
+   "file": "Assets/Art/Environment/Town/EN_Harbor_Wall_Plaster_RatCrack.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    0.3
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    2.0,
+    4.0,
+    -0.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Harbor_Wall_Plaster_RatCrack_LOD0",
+     "tris": 36
+    },
+    {
+     "name": "EN_Harbor_Wall_Plaster_RatCrack_LOD1",
+     "tris": 18
+    },
+    {
+     "name": "EN_Harbor_Wall_Plaster_RatCrack_LOD2",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_plaster_stained"
+   ],
+   "sockets": [
+    {
+     "name": "socket_rat_crack",
+     "pos": [
+      -0.78,
+      0.1,
+      0.05
+     ]
+    }
+   ],
+   "tags": [
+    "spawner_rat_crack"
+   ]
+  },
+  {
+   "id": "EN_Lighthouse_LampGallery",
+   "family": "Lighthouse",
+   "file": "Assets/Art/Environment/Lighthouse/EN_Lighthouse_LampGallery.fbx",
+   "class": "building",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    18.0,
+    18.0
+   ],
+   "height_m": 9.5,
+   "bounds_min": [
+    -9.0,
+    -1.2,
+    -9.0
+   ],
+   "bounds_max": [
+    9.0,
+    8.3,
+    9.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Lighthouse_LampGallery_LOD0",
+     "tris": 5990
+    },
+    {
+     "name": "EN_Lighthouse_LampGallery_LOD1",
+     "tris": 2995
+    },
+    {
+     "name": "EN_Lighthouse_LampGallery_LOD2",
+     "tris": 300
+    }
+   ],
+   "materials": [
+    "M_iron_painted_black",
+    "M_stone_granite",
+    "M_glass_grimy",
+    "M_copper_verdigris",
+    "M_brass_tarnished",
+    "M_hue_emissive"
+   ],
+   "sockets": [
+    {
+     "name": "socket_lens",
+     "pos": [
+      -0.0,
+      3.4,
+      -0.0
+     ]
+    },
+    {
+     "name": "socket_beam",
+     "pos": [
+      -0.0,
+      3.4,
+      -0.0
+     ]
+    }
+   ],
+   "tags": [
+    "light_lighthouse_2900K",
+    "hue"
+   ],
+   "note": "z02b top: 18 m gallery floor with rail, 4 iron pillars, 5 m glazed lamp room, copper dome, 4 m Fresnel lens (glass rings + Hue core); sockets for the beam and lens"
+  },
+  {
+   "id": "EN_Rail_Embankment_Slope_4m",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Rail_Embankment_Slope_4m.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 3.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    3.0,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Rail_Embankment_Slope_4m_LOD0",
+     "tris": 96
+    },
+    {
+     "name": "EN_Rail_Embankment_Slope_4m_LOD1",
+     "tris": 47
+    }
+   ],
+   "materials": [
+    "M_gravel_ballast"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "35 deg ballast slope rising from front (y=0) to back (+3 m)"
+  },
+  {
+   "id": "EN_Rail_PassengerCarriage",
+   "family": "Rail",
+   "file": "Assets/Art/Environment/Rail/EN_Rail_PassengerCarriage.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    3.1,
+    20.0
+   ],
+   "height_m": 4.14,
+   "bounds_min": [
+    -1.55,
+    0.27,
+    -10.0
+   ],
+   "bounds_max": [
+    1.55,
+    4.41,
+    10.0
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Rail_PassengerCarriage_LOD0",
+     "tris": 3908
+    },
+    {
+     "name": "EN_Rail_PassengerCarriage_LOD1",
+     "tris": 1562
+    }
+   ],
+   "materials": [
+    "M_iron_painted_black",
+    "M_iron_rusted",
+    "M_wood_dark",
+    "M_clapboard_painted_green",
+    "M_glass_grimy",
+    "M_trim_paint",
+    "M_wood_dock_wet",
+    "M_wood_floor",
+    "M_leather_worn",
+    "M_brass_tarnished"
+   ],
+   "sockets": [
+    {
+     "name": "socket_light_interior_m6",
+     "pos": [
+      -0.0,
+      4.05,
+      6.0
+     ]
+    },
+    {
+     "name": "socket_light_interior_p0",
+     "pos": [
+      -0.0,
+      4.05,
+      -0.0
+     ]
+    },
+    {
+     "name": "socket_light_interior_p6",
+     "pos": [
+      -0.0,
+      4.05,
+      -6.0
+     ]
+    },
+    {
+     "name": "socket_door_front",
+     "pos": [
+      -0.0,
+      1.35,
+      9.5
+     ]
+    },
+    {
+     "name": "socket_door_back",
+     "pos": [
+      -0.0,
+      1.35,
+      -9.5
+     ]
+    }
+   ],
+   "tags": [
+    "walkthrough_interior"
+   ],
+   "note": "20 x 3 x 4.3 m wooden clerestory coach; end doors 1.2 m (narrower than the 2 m NavMesh door rule - treat as a 1-wide passage); interior benches; sits on a track pivot"
+  },
+  {
+   "id": "EN_Rail_TelegraphPole",
+   "family": "Rail",
+   "file": "Assets/Art/Environment/Rail/EN_Rail_TelegraphPole.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.8,
+    0.28
+   ],
+   "height_m": 8.0,
+   "bounds_min": [
+    -0.9,
+    0.0,
+    -0.14
+   ],
+   "bounds_max": [
+    0.9,
+    8.0,
+    0.14
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Rail_TelegraphPole_LOD0",
+     "tris": 540
+    },
+    {
+     "name": "EN_Rail_TelegraphPole_LOD1",
+     "tris": 216
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_glass_grimy",
+    "M_iron_rusted"
+   ],
+   "sockets": [
+    {
+     "name": "socket_wire_0_1",
+     "pos": [
+      0.8,
+      7.65,
+      -0.0
+     ]
+    },
+    {
+     "name": "socket_wire_0_6",
+     "pos": [
+      0.4,
+      7.65,
+      -0.0
+     ]
+    },
+    {
+     "name": "socket_wire_0_14",
+     "pos": [
+      -0.4,
+      7.65,
+      -0.0
+     ]
+    },
+    {
+     "name": "socket_wire_0_18",
+     "pos": [
+      -0.8,
+      7.65,
+      -0.0
+     ]
+    },
+    {
+     "name": "socket_wire_1_1",
+     "pos": [
+      0.8,
+      7.05,
+      -0.0
+     ]
+    },
+    {
+     "name": "socket_wire_1_6",
+     "pos": [
+      0.4,
+      7.05,
+      -0.0
+     ]
+    },
+    {
+     "name": "socket_wire_1_14",
+     "pos": [
+      -0.4,
+      7.05,
+      -0.0
+     ]
+    },
+    {
+     "name": "socket_wire_1_18",
+     "pos": [
+      -0.8,
+      7.05,
+      -0.0
+     ]
+    }
+   ],
+   "tags": [],
+   "note": "8 m pole, two crossarms with glass insulators; wire sockets on the insulators"
+  },
+  {
+   "id": "EN_Rail_Track_BufferStop",
+   "family": "Rail",
+   "file": "Assets/Art/Environment/Rail/EN_Rail_Track_BufferStop.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    3.8,
+    5.45
+   ],
+   "height_m": 1.6,
+   "bounds_min": [
+    -1.9,
+    -0.3,
+    -3.45
+   ],
+   "bounds_max": [
+    1.9,
+    1.3,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Rail_Track_BufferStop_LOD0",
+     "tris": 940
+    },
+    {
+     "name": "EN_Rail_Track_BufferStop_LOD1",
+     "tris": 470
+    }
+   ],
+   "materials": [
+    "M_gravel_ballast",
+    "M_iron_rusted",
+    "M_wood_dock_wet",
+    "M_wood_dark"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "4 m track ending in a timber buffer stop at the Unity -Z end"
+  },
+  {
+   "id": "EN_Rail_Track_Curve_7p5deg_4m",
+   "family": "Rail",
+   "file": "Assets/Art/Environment/Rail/EN_Rail_Track_Curve_7p5deg_4m.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.04,
+    4.24
+   ],
+   "height_m": 0.6,
+   "bounds_min": [
+    -2.145,
+    -0.3,
+    -2.237
+   ],
+   "bounds_max": [
+    1.9,
+    0.3,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Rail_Track_Curve_7p5deg_4m_LOD0",
+     "tris": 632
+    },
+    {
+     "name": "EN_Rail_Track_Curve_7p5deg_4m_LOD1",
+     "tris": 316
+    }
+   ],
+   "materials": [
+    "M_gravel_ballast",
+    "M_iron_rusted",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "4 m of track turning 7.5 deg (R = 30.6 m) toward Unity -X; start tangent along Unity -Z"
+  },
+  {
+   "id": "EN_Rail_Track_Straight_4m",
+   "family": "Rail",
+   "file": "Assets/Art/Environment/Rail/EN_Rail_Track_Straight_4m.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    3.8,
+    4.0
+   ],
+   "height_m": 0.6,
+   "bounds_min": [
+    -1.9,
+    -0.3,
+    -2.0
+   ],
+   "bounds_max": [
+    1.9,
+    0.3,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Rail_Track_Straight_4m_LOD0",
+     "tris": 632
+    },
+    {
+     "name": "EN_Rail_Track_Straight_4m_LOD1",
+     "tris": 316
+    }
+   ],
+   "materials": [
+    "M_gravel_ballast",
+    "M_iron_rusted",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "1.435 m gauge; rail head top +0.30"
+  },
+  {
+   "id": "EN_Saltworks_Causeway_4x4",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Saltworks_Causeway_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.83,
+    4.0
+   ],
+   "height_m": 1.21,
+   "bounds_min": [
+    -2.417,
+    -1.2,
+    -2.0
+   ],
+   "bounds_max": [
+    2.414,
+    0.012,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Saltworks_Causeway_4x4_LOD0",
+     "tris": 992
+    },
+    {
+     "name": "EN_Saltworks_Causeway_4x4_LOD1",
+     "tris": 495
+    }
+   ],
+   "materials": [
+    "M_flagstone",
+    "M_rock_wet",
+    "M_net"
+   ],
+   "sockets": [],
+   "tags": [
+    "walkable",
+    "tidal_edge"
+   ],
+   "note": "raised wet-stone causeway; 3 m wide walkable top at z = 0, flanks drop 1 m"
+  },
+  {
+   "id": "EN_Saltworks_DerrickCrane",
+   "family": "Dock",
+   "file": "Assets/Art/Environment/Dock/EN_Saltworks_DerrickCrane.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    3.6,
+    7.38
+   ],
+   "height_m": 10.02,
+   "bounds_min": [
+    -1.8,
+    0.0,
+    -1.8
+   ],
+   "bounds_max": [
+    1.8,
+    10.019,
+    5.579
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Saltworks_DerrickCrane_LOD0",
+     "tris": 296
+    },
+    {
+     "name": "EN_Saltworks_DerrickCrane_LOD1",
+     "tris": 118
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_rope",
+    "M_iron_rusted"
+   ],
+   "sockets": [
+    {
+     "name": "socket_hook",
+     "pos": [
+      -0.0,
+      4.2,
+      5.5
+     ]
+    }
+   ],
+   "tags": [],
+   "note": "4 x 4 x 10 m wooden cargo derrick; boom swings over Unity +Z; hook socket"
+  },
+  {
+   "id": "EN_Terrain_Cliff_Cap_4m",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Cliff_Cap_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    1.44
+   ],
+   "height_m": 2.4,
+   "bounds_min": [
+    -2.0,
+    -0.3,
+    -1.2
+   ],
+   "bounds_max": [
+    2.0,
+    2.095,
+    0.236
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Cliff_Cap_4m_LOD0",
+     "tris": 356
+    },
+    {
+     "name": "EN_Terrain_Cliff_Cap_4m_LOD1",
+     "tris": 178
+    },
+    {
+     "name": "EN_Terrain_Cliff_Cap_4m_LOD2",
+     "tris": 28
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "low 2 m rock lip for cliff tops / ledges"
+  },
+  {
+   "id": "EN_Terrain_Cliff_CornerInner",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Cliff_CornerInner.fbx",
+   "class": "module",
+   "grid_snap_m": 2,
+   "pivot": "the corner grid vertex where the two faces meet (y = 0)",
+   "footprint_m": [
+    3.5,
+    3.5
+   ],
+   "height_m": 6.53,
+   "bounds_min": [
+    -1.5,
+    -0.5,
+    -1.5
+   ],
+   "bounds_max": [
+    2.0,
+    6.03,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Cliff_CornerInner_LOD0",
+     "tris": 746
+    },
+    {
+     "name": "EN_Terrain_Cliff_CornerInner_LOD1",
+     "tris": 372
+    },
+    {
+     "name": "EN_Terrain_Cliff_CornerInner_LOD2",
+     "tris": 50
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "rock_wet"
+   ],
+   "note": "corner pieces run 2 m + 2 m from the pivot (grid vertex); join 4 m straights at their ends"
+  },
+  {
+   "id": "EN_Terrain_Cliff_CornerOuter",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Cliff_CornerOuter.fbx",
+   "class": "module",
+   "grid_snap_m": 2,
+   "pivot": "the corner grid vertex where the two faces meet (y = 0)",
+   "footprint_m": [
+    2.29,
+    2.19
+   ],
+   "height_m": 6.54,
+   "bounds_min": [
+    -0.289,
+    -0.5,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    6.041,
+    0.194
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Cliff_CornerOuter_LOD0",
+     "tris": 746
+    },
+    {
+     "name": "EN_Terrain_Cliff_CornerOuter_LOD1",
+     "tris": 372
+    },
+    {
+     "name": "EN_Terrain_Cliff_CornerOuter_LOD2",
+     "tris": 74
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "rock_wet"
+   ],
+   "note": "corner pieces run 2 m + 2 m from the pivot (grid vertex); join 4 m straights at their ends"
+  },
+  {
+   "id": "EN_Terrain_Cliff_Straight_2m",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Cliff_Straight_2m.fbx",
+   "class": "module",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    2.0,
+    1.73
+   ],
+   "height_m": 6.59,
+   "bounds_min": [
+    -1.0,
+    -0.5,
+    -1.5
+   ],
+   "bounds_max": [
+    1.0,
+    6.09,
+    0.232
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Cliff_Straight_2m_LOD0",
+     "tris": 396
+    },
+    {
+     "name": "EN_Terrain_Cliff_Straight_2m_LOD1",
+     "tris": 198
+    },
+    {
+     "name": "EN_Terrain_Cliff_Straight_2m_LOD2",
+     "tris": 40
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "rock_wet"
+   ]
+  },
+  {
+   "id": "EN_Terrain_Cliff_Straight_4m",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Cliff_Straight_4m.fbx",
+   "class": "module",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    4.0,
+    1.87
+   ],
+   "height_m": 6.59,
+   "bounds_min": [
+    -2.0,
+    -0.5,
+    -1.5
+   ],
+   "bounds_max": [
+    2.0,
+    6.093,
+    0.367
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Cliff_Straight_4m_LOD0",
+     "tris": 746
+    },
+    {
+     "name": "EN_Terrain_Cliff_Straight_4m_LOD1",
+     "tris": 372
+    },
+    {
+     "name": "EN_Terrain_Cliff_Straight_4m_LOD2",
+     "tris": 32
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "rock_wet"
+   ]
+  },
+  {
+   "id": "EN_Terrain_Curb_Granite_4m",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Curb_Granite_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the piece's front edge; front looks Unity +Z",
+   "footprint_m": [
+    3.99,
+    0.3
+   ],
+   "height_m": 0.3,
+   "bounds_min": [
+    -1.996,
+    -0.15,
+    -0.3
+   ],
+   "bounds_max": [
+    1.996,
+    0.15,
+    -0.0
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Curb_Granite_4m_LOD0",
+     "tris": 48
+    },
+    {
+     "name": "EN_Terrain_Curb_Granite_4m_LOD1",
+     "tris": 18
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "granite kerb, top 0.15 m above street; front edge = street side"
+  },
+  {
+   "id": "EN_Terrain_DeepWater_Plane_16x16",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_DeepWater_Plane_16x16.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    16.0,
+    16.0
+   ],
+   "height_m": 0.0,
+   "bounds_min": [
+    -8.0,
+    0.0,
+    -8.0
+   ],
+   "bounds_max": [
+    8.0,
+    0.0,
+    8.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_DeepWater_Plane_16x16_LOD0",
+     "tris": 32
+    },
+    {
+     "name": "EN_Terrain_DeepWater_Plane_16x16_LOD1",
+     "tris": 16
+    }
+   ],
+   "materials": [
+    "M_water_harbour"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "open water surface; Unity: HDRP Water System or SG water on M_water_harbour"
+  },
+  {
+   "id": "EN_Terrain_Embankment_Grass_4m",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Embankment_Grass_4m.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 3.0,
+   "bounds_min": [
+    -2.0,
+    0.0,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    3.0,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Embankment_Grass_4m_LOD0",
+     "tris": 96
+    },
+    {
+     "name": "EN_Terrain_Embankment_Grass_4m_LOD1",
+     "tris": 48
+    }
+   ],
+   "materials": [
+    "M_grass_grey"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "35 deg grass slope rising from front to back (+3 m)"
+  },
+  {
+   "id": "EN_Terrain_Ground_Ballast_4x4",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Ground_Ballast_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.26,
+   "bounds_min": [
+    -2.0,
+    -0.25,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.009,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Ground_Ballast_4x4_LOD0",
+     "tris": 140
+    },
+    {
+     "name": "EN_Terrain_Ground_Ballast_4x4_LOD1",
+     "tris": 70
+    }
+   ],
+   "materials": [
+    "M_gravel_ballast"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Terrain_Ground_Cobble_4x4",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Ground_Cobble_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.26,
+   "bounds_min": [
+    -2.0,
+    -0.25,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.007,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Ground_Cobble_4x4_LOD0",
+     "tris": 140
+    },
+    {
+     "name": "EN_Terrain_Ground_Cobble_4x4_LOD1",
+     "tris": 70
+    }
+   ],
+   "materials": [
+    "M_cobble_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Terrain_Ground_Flagstone_4x4",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Ground_Flagstone_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.25,
+   "bounds_min": [
+    -2.0,
+    -0.25,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.003,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Ground_Flagstone_4x4_LOD0",
+     "tris": 140
+    },
+    {
+     "name": "EN_Terrain_Ground_Flagstone_4x4_LOD1",
+     "tris": 70
+    }
+   ],
+   "materials": [
+    "M_flagstone"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Terrain_Ground_Grass_4x4",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Ground_Grass_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.26,
+   "bounds_min": [
+    -2.0,
+    -0.25,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.013,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Ground_Grass_4x4_LOD0",
+     "tris": 140
+    },
+    {
+     "name": "EN_Terrain_Ground_Grass_4x4_LOD1",
+     "tris": 69
+    }
+   ],
+   "materials": [
+    "M_grass_grey"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Terrain_Ground_Mud_4x4",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Ground_Mud_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.28,
+   "bounds_min": [
+    -2.0,
+    -0.25,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.027,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Ground_Mud_4x4_LOD0",
+     "tris": 140
+    },
+    {
+     "name": "EN_Terrain_Ground_Mud_4x4_LOD1",
+     "tris": 70
+    }
+   ],
+   "materials": [
+    "M_mud"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Terrain_Ground_WetSand_4x4",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Ground_WetSand_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.26,
+   "bounds_min": [
+    -2.0,
+    -0.25,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.011,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Ground_WetSand_4x4_LOD0",
+     "tris": 140
+    },
+    {
+     "name": "EN_Terrain_Ground_WetSand_4x4_LOD1",
+     "tris": 70
+    }
+   ],
+   "materials": [
+    "M_sand_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Terrain_Rock_Large_8m",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Rock_Large_8m.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    7.99,
+    5.87
+   ],
+   "height_m": 4.16,
+   "bounds_min": [
+    -4.125,
+    -0.037,
+    -2.802
+   ],
+   "bounds_max": [
+    3.869,
+    4.121,
+    3.063
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Rock_Large_8m_LOD0",
+     "tris": 3280
+    },
+    {
+     "name": "EN_Terrain_Rock_Large_8m_LOD1",
+     "tris": 1312
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Terrain_Rock_Medium_4m",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Rock_Medium_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    3.76,
+    3.09
+   ],
+   "height_m": 1.8,
+   "bounds_min": [
+    -1.999,
+    -0.031,
+    -1.518
+   ],
+   "bounds_max": [
+    1.757,
+    1.767,
+    1.577
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Rock_Medium_4m_LOD0",
+     "tris": 2000
+    },
+    {
+     "name": "EN_Terrain_Rock_Medium_4m_LOD1",
+     "tris": 800
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Terrain_Rock_Sea_Barnacled_4m",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Rock_Sea_Barnacled_4m.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    3.23,
+    2.68
+   ],
+   "height_m": 1.55,
+   "bounds_min": [
+    -1.79,
+    -0.02,
+    -1.385
+   ],
+   "bounds_max": [
+    1.439,
+    1.532,
+    1.292
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Rock_Sea_Barnacled_4m_LOD0",
+     "tris": 2720
+    },
+    {
+     "name": "EN_Terrain_Rock_Sea_Barnacled_4m_LOD1",
+     "tris": 1088
+    }
+   ],
+   "materials": [
+    "M_rock_wet",
+    "M_net"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "sea rocks with kelp band"
+  },
+  {
+   "id": "EN_Terrain_Rock_Small_2m",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_Rock_Small_2m.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.88,
+    1.29
+   ],
+   "height_m": 0.84,
+   "bounds_min": [
+    -1.045,
+    -0.018,
+    -0.655
+   ],
+   "bounds_max": [
+    0.84,
+    0.823,
+    0.63
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_Rock_Small_2m_LOD0",
+     "tris": 480
+    },
+    {
+     "name": "EN_Terrain_Rock_Small_2m_LOD1",
+     "tris": 192
+    }
+   ],
+   "materials": [
+    "M_rock_wet"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "EN_Terrain_ShallowWater_4x4",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_ShallowWater_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.55,
+   "bounds_min": [
+    -2.0,
+    -0.6,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    -0.05,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_ShallowWater_4x4_LOD0",
+     "tris": 92
+    },
+    {
+     "name": "EN_Terrain_ShallowWater_4x4_LOD1",
+     "tris": 45
+    }
+   ],
+   "materials": [
+    "M_mud",
+    "M_water_harbour"
+   ],
+   "sockets": [],
+   "tags": [
+    "water_volume_0.3m"
+   ],
+   "note": "water surface at -0.05, bed at -0.35"
+  },
+  {
+   "id": "EN_Terrain_ShallowWater_Shore_4x4",
+   "family": "Terrain",
+   "file": "Assets/Art/Environment/Terrain/EN_Terrain_ShallowWater_Shore_4x4.fbx",
+   "class": "tile",
+   "grid_snap_m": 4,
+   "pivot": "centre of the tile's top surface (y = 0 is the walkable level)",
+   "footprint_m": [
+    4.0,
+    4.0
+   ],
+   "height_m": 0.38,
+   "bounds_min": [
+    -2.0,
+    -0.374,
+    -2.0
+   ],
+   "bounds_max": [
+    2.0,
+    0.01,
+    2.0
+   ],
+   "collider": "box (bounds)",
+   "lods": [
+    {
+     "name": "EN_Terrain_ShallowWater_Shore_4x4_LOD0",
+     "tris": 104
+    },
+    {
+     "name": "EN_Terrain_ShallowWater_Shore_4x4_LOD1",
+     "tris": 52
+    }
+   ],
+   "materials": [
+    "M_sand_wet",
+    "M_water_harbour"
+   ],
+   "sockets": [],
+   "tags": [
+    "water_volume_0.3m"
+   ],
+   "note": "land at +Y (back, Unity -Z) shelving into water at the front"
+  },
+  {
+   "id": "PR_AppleTree_A",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_AppleTree_A.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    3.7,
+    3.98
+   ],
+   "height_m": 4.37,
+   "bounds_min": [
+    -2.337,
+    -0.24,
+    -1.653
+   ],
+   "bounds_max": [
+    1.36,
+    4.129,
+    2.323
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_AppleTree_A_LOD0",
+     "tris": 2204
+    },
+    {
+     "name": "PR_AppleTree_A_LOD1",
+     "tris": 881
+    }
+   ],
+   "materials": [
+    "M_bark",
+    "M_foliage_ash",
+    "M_pumpkin"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "gnarled orchard apple tree, ash-grey foliage, ~5 m; 4 m footprint"
+  },
+  {
+   "id": "PR_AppleTree_B",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_AppleTree_B.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    4.06,
+    3.67
+   ],
+   "height_m": 4.25,
+   "bounds_min": [
+    -2.804,
+    -0.281,
+    -2.173
+   ],
+   "bounds_max": [
+    1.26,
+    3.97,
+    1.5
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_AppleTree_B_LOD0",
+     "tris": 2204
+    },
+    {
+     "name": "PR_AppleTree_B_LOD1",
+     "tris": 881
+    }
+   ],
+   "materials": [
+    "M_bark",
+    "M_foliage_ash",
+    "M_pumpkin"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "gnarled orchard apple tree, ash-grey foliage, ~5 m; 4 m footprint"
+  },
+  {
+   "id": "PR_AppleTree_C",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_AppleTree_C.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    4.06,
+    3.63
+   ],
+   "height_m": 4.25,
+   "bounds_min": [
+    -2.758,
+    -0.229,
+    -1.726
+   ],
+   "bounds_max": [
+    1.305,
+    4.02,
+    1.907
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_AppleTree_C_LOD0",
+     "tris": 2204
+    },
+    {
+     "name": "PR_AppleTree_C_LOD1",
+     "tris": 881
+    }
+   ],
+   "materials": [
+    "M_bark",
+    "M_foliage_ash",
+    "M_pumpkin"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "gnarled orchard apple tree, ash-grey foliage, ~5 m; 4 m footprint"
+  },
+  {
+   "id": "PR_AppleTree_HueOvergrown",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_AppleTree_HueOvergrown.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.37,
+    3.49
+   ],
+   "height_m": 3.77,
+   "bounds_min": [
+    -0.982,
+    -0.266,
+    -2.293
+   ],
+   "bounds_max": [
+    1.388,
+    3.502,
+    1.192
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_AppleTree_HueOvergrown_LOD0",
+     "tris": 2052
+    },
+    {
+     "name": "PR_AppleTree_HueOvergrown_LOD1",
+     "tris": 820
+    }
+   ],
+   "materials": [
+    "M_bark",
+    "M_hue_emissive"
+   ],
+   "sockets": [],
+   "tags": [
+    "hue"
+   ],
+   "note": "Colour-touched apple tree: bare, Hue veins up the trunk, glowing apples (SG_Hue slot)"
+  },
+  {
+   "id": "PR_Barrel",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Barrel.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.64,
+    0.64
+   ],
+   "height_m": 0.9,
+   "bounds_min": [
+    -0.322,
+    0.0,
+    -0.322
+   ],
+   "bounds_max": [
+    0.322,
+    0.9,
+    0.322
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Barrel_LOD0",
+     "tris": 856
+    },
+    {
+     "name": "PR_Barrel_LOD1",
+     "tris": 342
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_iron_rusted"
+   ],
+   "sockets": [],
+   "tags": [
+    "breakable"
+   ],
+   "note": "oak barrel 0.65 dia x 0.9 m"
+  },
+  {
+   "id": "PR_Barrel_Salt",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Barrel_Salt.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.64,
+    0.64
+   ],
+   "height_m": 0.94,
+   "bounds_min": [
+    -0.322,
+    0.0,
+    -0.322
+   ],
+   "bounds_max": [
+    0.322,
+    0.937,
+    0.322
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Barrel_Salt_LOD0",
+     "tris": 1060
+    },
+    {
+     "name": "PR_Barrel_Salt_LOD1",
+     "tris": 424
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_iron_rusted",
+    "M_salt_crust"
+   ],
+   "sockets": [],
+   "tags": [
+    "breakable",
+    "quest_prop"
+   ],
+   "note": "open salt barrel, heaped crust"
+  },
+  {
+   "id": "PR_Bollard",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Bollard.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.6,
+    0.6
+   ],
+   "height_m": 0.6,
+   "bounds_min": [
+    -0.3,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    0.3,
+    0.6,
+    0.3
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Bollard_LOD0",
+     "tris": 162
+    },
+    {
+     "name": "PR_Bollard_LOD1",
+     "tris": 64
+    }
+   ],
+   "materials": [
+    "M_iron_rusted"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "cast-iron mooring bollard 0.6 m"
+  },
+  {
+   "id": "PR_Brazier",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Brazier.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.91,
+    0.86
+   ],
+   "height_m": 1.06,
+   "bounds_min": [
+    -0.473,
+    -0.007,
+    -0.429
+   ],
+   "bounds_max": [
+    0.44,
+    1.056,
+    0.429
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Brazier_LOD0",
+     "tris": 468
+    },
+    {
+     "name": "PR_Brazier_LOD1",
+     "tris": 186
+    }
+   ],
+   "materials": [
+    "M_iron_rusted",
+    "M_coal",
+    "M_ember"
+   ],
+   "sockets": [
+    {
+     "name": "socket_fire",
+     "pos": [
+      -0.0,
+      1.05,
+      -0.0
+     ]
+    }
+   ],
+   "tags": [
+    "light_fire_1700K"
+   ],
+   "note": "iron tripod brazier 1.1 m; socket_fire at the coals"
+  },
+  {
+   "id": "PR_Chest_Strongbox",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Chest_Strongbox.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.92,
+    0.57
+   ],
+   "height_m": 0.68,
+   "bounds_min": [
+    -0.46,
+    0.0,
+    -0.28
+   ],
+   "bounds_max": [
+    0.46,
+    0.675,
+    0.29
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Chest_Strongbox_LOD0",
+     "tris": 228
+    },
+    {
+     "name": "PR_Chest_Strongbox_LOD1",
+     "tris": 91
+    }
+   ],
+   "materials": [
+    "M_wood_dark",
+    "M_iron_painted_black",
+    "M_brass_tarnished"
+   ],
+   "sockets": [
+    {
+     "name": "socket_lid_hinge",
+     "pos": [
+      -0.0,
+      0.4,
+      -0.27
+     ]
+    }
+   ],
+   "tags": [
+    "chest",
+    "interactable"
+   ],
+   "note": "iron-bound strongbox 0.9 x 0.55 x 0.6 m; lid hinge socket"
+  },
+  {
+   "id": "PR_Church_Bell",
+   "family": "Church",
+   "file": "Assets/Art/Environment/Church/PR_Church_Bell.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.5,
+    1.2
+   ],
+   "height_m": 1.45,
+   "bounds_min": [
+    -0.75,
+    0.0,
+    -0.6
+   ],
+   "bounds_max": [
+    0.75,
+    1.45,
+    0.6
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Church_Bell_LOD0",
+     "tris": 524
+    },
+    {
+     "name": "PR_Church_Bell_LOD1",
+     "tris": 208
+    }
+   ],
+   "materials": [
+    "M_copper_verdigris",
+    "M_iron_rusted",
+    "M_wood_dark"
+   ],
+   "sockets": [
+    {
+     "name": "socket_hang",
+     "pos": [
+      -0.0,
+      1.45,
+      -0.0
+     ]
+    }
+   ],
+   "tags": [],
+   "note": "1.2 m bronze bell with yoke, hang socket at top"
+  },
+  {
+   "id": "PR_Crate_1m",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Crate_1m.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.0,
+    1.03
+   ],
+   "height_m": 1.0,
+   "bounds_min": [
+    -0.5,
+    0.0,
+    -0.515
+   ],
+   "bounds_max": [
+    0.5,
+    1.0,
+    0.515
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Crate_1m_LOD0",
+     "tris": 180
+    },
+    {
+     "name": "PR_Crate_1m_LOD1",
+     "tris": 72
+    }
+   ],
+   "materials": [
+    "M_wood_floor",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "breakable",
+    "cover"
+   ]
+  },
+  {
+   "id": "PR_Crate_Small",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Crate_Small.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.6,
+    0.63
+   ],
+   "height_m": 0.6,
+   "bounds_min": [
+    -0.3,
+    0.0,
+    -0.315
+   ],
+   "bounds_max": [
+    0.3,
+    0.6,
+    0.315
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Crate_Small_LOD0",
+     "tris": 180
+    },
+    {
+     "name": "PR_Crate_Small_LOD1",
+     "tris": 72
+    }
+   ],
+   "materials": [
+    "M_wood_floor",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "breakable"
+   ],
+   "note": "0.6 m crate"
+  },
+  {
+   "id": "PR_Crate_Stack",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Crate_Stack.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.1,
+    1.91
+   ],
+   "height_m": 2.0,
+   "bounds_min": [
+    -1.054,
+    0.0,
+    -0.599
+   ],
+   "bounds_max": [
+    1.045,
+    2.0,
+    1.311
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Crate_Stack_LOD0",
+     "tris": 720
+    },
+    {
+     "name": "PR_Crate_Stack_LOD1",
+     "tris": 288
+    }
+   ],
+   "materials": [
+    "M_wood_floor",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [
+    "cover"
+   ],
+   "note": "three 1 m crates + one small, stacked"
+  },
+  {
+   "id": "PR_Drum_Kerosene",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Drum_Kerosene.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.6,
+    0.6
+   ],
+   "height_m": 0.9,
+   "bounds_min": [
+    -0.3,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    0.3,
+    0.895,
+    0.3
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Drum_Kerosene_LOD0",
+     "tris": 216
+    },
+    {
+     "name": "PR_Drum_Kerosene_LOD1",
+     "tris": 86
+    }
+   ],
+   "materials": [
+    "M_iron_rusted",
+    "M_brass_tarnished"
+   ],
+   "sockets": [],
+   "tags": [
+    "explodable"
+   ],
+   "note": "55-gal steel drum 0.58 x 0.88 m"
+  },
+  {
+   "id": "PR_FireHydrant",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_FireHydrant.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.4,
+    0.32
+   ],
+   "height_m": 0.8,
+   "bounds_min": [
+    -0.2,
+    0.0,
+    -0.16
+   ],
+   "bounds_max": [
+    0.2,
+    0.8,
+    0.16
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_FireHydrant_LOD0",
+     "tris": 246
+    },
+    {
+     "name": "PR_FireHydrant_LOD1",
+     "tris": 98
+    }
+   ],
+   "materials": [
+    "M_iron_painted_black",
+    "M_brass_tarnished"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "1920s cast-iron hydrant 0.8 m"
+  },
+  {
+   "id": "PR_FishBox",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_FishBox.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.8,
+    0.5
+   ],
+   "height_m": 0.25,
+   "bounds_min": [
+    -0.4,
+    0.0,
+    -0.25
+   ],
+   "bounds_max": [
+    0.4,
+    0.25,
+    0.25
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_FishBox_LOD0",
+     "tris": 140
+    },
+    {
+     "name": "PR_FishBox_LOD1",
+     "tris": 56
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_salt_crust"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "open fish box 0.8 x 0.5 x 0.25 m"
+  },
+  {
+   "id": "PR_GasLampPost",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_GasLampPost.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.83,
+    0.47
+   ],
+   "height_m": 3.82,
+   "bounds_min": [
+    -0.413,
+    0.0,
+    -0.233
+   ],
+   "bounds_max": [
+    0.413,
+    3.82,
+    0.233
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_GasLampPost_LOD0",
+     "tris": 602
+    },
+    {
+     "name": "PR_GasLampPost_LOD1",
+     "tris": 240
+    }
+   ],
+   "materials": [
+    "M_iron_painted_black",
+    "M_glass_grimy",
+    "M_lamp_glow"
+   ],
+   "sockets": [
+    {
+     "name": "socket_light",
+     "pos": [
+      -0.0,
+      3.22,
+      -0.0
+     ]
+    }
+   ],
+   "tags": [
+    "light_gas_2000K"
+   ],
+   "note": "3.7 m cast-iron gas lamp, square four-pane lantern, ladder bar; socket_light at the mantle"
+  },
+  {
+   "id": "PR_Gravestone_Cross",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Gravestone_Cross.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.7,
+    0.4
+   ],
+   "height_m": 1.4,
+   "bounds_min": [
+    -0.35,
+    0.0,
+    -0.2
+   ],
+   "bounds_max": [
+    0.35,
+    1.4,
+    0.2
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Gravestone_Cross_LOD0",
+     "tris": 132
+    },
+    {
+     "name": "PR_Gravestone_Cross_LOD1",
+     "tris": 52
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "granite Celtic-ish cross 1.4 m on a plinth"
+  },
+  {
+   "id": "PR_Gravestone_Leaning",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Gravestone_Leaning.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.87,
+    0.71
+   ],
+   "height_m": 0.7,
+   "bounds_min": [
+    -0.528,
+    -0.012,
+    -0.082
+   ],
+   "bounds_max": [
+    0.341,
+    0.691,
+    0.633
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Gravestone_Leaning_LOD0",
+     "tris": 32
+    },
+    {
+     "name": "PR_Gravestone_Leaning_LOD1",
+     "tris": 12
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "broken, leaning slab with a fallen top piece"
+  },
+  {
+   "id": "PR_Gravestone_Ledger",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Gravestone_Ledger.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.1,
+    1.1
+   ],
+   "height_m": 0.8,
+   "bounds_min": [
+    -1.05,
+    0.0,
+    -0.55
+   ],
+   "bounds_max": [
+    1.05,
+    0.8,
+    0.55
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Gravestone_Ledger_LOD0",
+     "tris": 136
+    },
+    {
+     "name": "PR_Gravestone_Ledger_LOD1",
+     "tris": 54
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "table tomb 2.0 x 1.0 x 0.8 m"
+  },
+  {
+   "id": "PR_Gravestone_Obelisk",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Gravestone_Obelisk.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.9,
+    0.9
+   ],
+   "height_m": 2.4,
+   "bounds_min": [
+    -0.45,
+    0.0,
+    -0.45
+   ],
+   "bounds_max": [
+    0.45,
+    2.4,
+    0.45
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Gravestone_Obelisk_LOD0",
+     "tris": 42
+    },
+    {
+     "name": "PR_Gravestone_Obelisk_LOD1",
+     "tris": 16
+    }
+   ],
+   "materials": [
+    "M_stone_granite"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "family obelisk 2.4 m"
+  },
+  {
+   "id": "PR_Gravestone_Rounded",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Gravestone_Rounded.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.93,
+    0.78
+   ],
+   "height_m": 1.09,
+   "bounds_min": [
+    -0.468,
+    -0.04,
+    -0.118
+   ],
+   "bounds_max": [
+    0.463,
+    1.05,
+    0.665
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Gravestone_Rounded_LOD0",
+     "tris": 120
+    },
+    {
+     "name": "PR_Gravestone_Rounded_LOD1",
+     "tris": 48
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_grass_grey"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "slate headstone 0.6 x 1.0 m, round top"
+  },
+  {
+   "id": "PR_HavenLamp_BarnLantern",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_HavenLamp_BarnLantern.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.21,
+    0.54
+   ],
+   "height_m": 0.6,
+   "bounds_min": [
+    -0.105,
+    1.6,
+    -0.04
+   ],
+   "bounds_max": [
+    0.105,
+    2.2,
+    0.495
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_HavenLamp_BarnLantern_LOD0",
+     "tris": 468
+    },
+    {
+     "name": "PR_HavenLamp_BarnLantern_LOD1",
+     "tris": 186
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_iron_rusted",
+    "M_glass_grimy",
+    "M_lamp_glow"
+   ],
+   "sockets": [
+    {
+     "name": "socket_light",
+     "pos": [
+      -0.0,
+      1.79,
+      0.4
+     ]
+    }
+   ],
+   "tags": [
+    "haven",
+    "light_kerosene_1900K"
+   ],
+   "note": "hurricane lantern on an iron hook bracket (barn haven); socket_light"
+  },
+  {
+   "id": "PR_HavenLamp_Post",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_HavenLamp_Post.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.8,
+    0.8
+   ],
+   "height_m": 3.52,
+   "bounds_min": [
+    -0.4,
+    0.0,
+    -0.4
+   ],
+   "bounds_max": [
+    0.4,
+    3.518,
+    0.4
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_HavenLamp_Post_LOD0",
+     "tris": 590
+    },
+    {
+     "name": "PR_HavenLamp_Post_LOD1",
+     "tris": 236
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_iron_painted_black",
+    "M_brass_tarnished",
+    "M_glass_grimy",
+    "M_lamp_glow"
+   ],
+   "sockets": [
+    {
+     "name": "socket_light",
+     "pos": [
+      -0.0,
+      2.77,
+      -0.0
+     ]
+    }
+   ],
+   "tags": [
+    "haven",
+    "light_haven_2200K"
+   ],
+   "note": "hero safe-haven lamp standard 3.2 m, big brass lantern; unlit/lit via material state; socket_light"
+  },
+  {
+   "id": "PR_HayBale",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_HayBale.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.0,
+    0.51
+   ],
+   "height_m": 0.41,
+   "bounds_min": [
+    -0.5,
+    -0.005,
+    -0.255
+   ],
+   "bounds_max": [
+    0.5,
+    0.405,
+    0.255
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_HayBale_LOD0",
+     "tris": 36
+    },
+    {
+     "name": "PR_HayBale_LOD1",
+     "tris": 14
+    }
+   ],
+   "materials": [
+    "M_hay",
+    "M_rope"
+   ],
+   "sockets": [],
+   "tags": [
+    "cover"
+   ],
+   "note": "tied square bale 1.0 x 0.5 x 0.4 m"
+  },
+  {
+   "id": "PR_Haystack",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Haystack.fbx",
+   "class": "prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    3.66,
+    3.78
+   ],
+   "height_m": 3.4,
+   "bounds_min": [
+    -1.816,
+    0.0,
+    -1.875
+   ],
+   "bounds_max": [
+    1.841,
+    3.4,
+    1.903
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Haystack_LOD0",
+     "tris": 376
+    },
+    {
+     "name": "PR_Haystack_LOD1",
+     "tris": 150
+    }
+   ],
+   "materials": [
+    "M_hay",
+    "M_wood_dock_wet"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "domed rick 3.6 m dia x 2.8 m with stack pole"
+  },
+  {
+   "id": "PR_HitchingPost",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_HitchingPost.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.29,
+    0.16
+   ],
+   "height_m": 1.19,
+   "bounds_min": [
+    -0.208,
+    0.0,
+    -0.08
+   ],
+   "bounds_max": [
+    0.08,
+    1.185,
+    0.08
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_HitchingPost_LOD0",
+     "tris": 168
+    },
+    {
+     "name": "PR_HitchingPost_LOD1",
+     "tris": 66
+    }
+   ],
+   "materials": [
+    "M_iron_painted_black",
+    "M_iron_rusted"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "cast-iron horse-head hitching post 1.1 m"
+  },
+  {
+   "id": "PR_Lantern_Kerosene",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Lantern_Kerosene.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.21,
+    0.19
+   ],
+   "height_m": 0.46,
+   "bounds_min": [
+    -0.105,
+    0.0,
+    -0.095
+   ],
+   "bounds_max": [
+    0.105,
+    0.455,
+    0.095
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Lantern_Kerosene_LOD0",
+     "tris": 428
+    },
+    {
+     "name": "PR_Lantern_Kerosene_LOD1",
+     "tris": 170
+    }
+   ],
+   "materials": [
+    "M_iron_rusted",
+    "M_glass_grimy",
+    "M_lamp_glow"
+   ],
+   "sockets": [
+    {
+     "name": "socket_light",
+     "pos": [
+      -0.0,
+      0.19,
+      -0.0
+     ]
+    }
+   ],
+   "tags": [
+    "light_kerosene_1900K"
+   ],
+   "note": "0.37 m hurricane lantern, ground/hand prop"
+  },
+  {
+   "id": "PR_LobsterPot",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_LobsterPot.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.93,
+    1.6
+   ],
+   "height_m": 0.51,
+   "bounds_min": [
+    -0.64,
+    -0.064,
+    -1.15
+   ],
+   "bounds_max": [
+    0.287,
+    0.442,
+    0.45
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_LobsterPot_LOD0",
+     "tris": 460
+    },
+    {
+     "name": "PR_LobsterPot_LOD1",
+     "tris": 184
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_net",
+    "M_rope",
+    "M_clapboard_painted_green"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "wooden lath lobster trap 0.9 x 0.55 x 0.45 m with buoy"
+  },
+  {
+   "id": "PR_ModelT",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_ModelT.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.86,
+    3.84
+   ],
+   "height_m": 2.03,
+   "bounds_min": [
+    -0.93,
+    -0.005,
+    -1.772
+   ],
+   "bounds_max": [
+    0.93,
+    2.03,
+    2.073
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_ModelT_LOD0",
+     "tris": 3980
+    },
+    {
+     "name": "PR_ModelT_LOD1",
+     "tris": 1592
+    }
+   ],
+   "materials": [
+    "M_rubber",
+    "M_wood_dark",
+    "M_brass_tarnished",
+    "M_iron_painted_black",
+    "M_car_paint_black",
+    "M_coal",
+    "M_glass_grimy",
+    "M_leather_worn"
+   ],
+   "sockets": [
+    {
+     "name": "socket_headlamp_l",
+     "pos": [
+      0.42,
+      1.15,
+      1.97
+     ]
+    },
+    {
+     "name": "socket_headlamp_r",
+     "pos": [
+      -0.42,
+      1.15,
+      1.97
+     ]
+    }
+   ],
+   "tags": [
+    "cover"
+   ],
+   "note": "1920s Ford Model T touring, top up; ~3.4 x 1.7 x 2.0 m; bonnet toward Unity +Z"
+  },
+  {
+   "id": "PR_NetPile",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_NetPile.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.66,
+    1.33
+   ],
+   "height_m": 0.33,
+   "bounds_min": [
+    -0.83,
+    0.085,
+    -0.667
+   ],
+   "bounds_max": [
+    0.832,
+    0.412,
+    0.663
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_NetPile_LOD0",
+     "tris": 644
+    },
+    {
+     "name": "PR_NetPile_LOD1",
+     "tris": 256
+    }
+   ],
+   "materials": [
+    "M_net",
+    "M_wood_floor"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "heap of fishing net with cork floats"
+  },
+  {
+   "id": "PR_Pumpkin",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Pumpkin.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.6,
+    0.54
+   ],
+   "height_m": 0.46,
+   "bounds_min": [
+    -0.3,
+    0.0,
+    -0.271
+   ],
+   "bounds_max": [
+    0.3,
+    0.458,
+    0.271
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Pumpkin_LOD0",
+     "tris": 300
+    },
+    {
+     "name": "PR_Pumpkin_LOD1",
+     "tris": 120
+    }
+   ],
+   "materials": [
+    "M_pumpkin",
+    "M_bark"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "single field pumpkin 0.45 m"
+  },
+  {
+   "id": "PR_Pumpkin_Patch",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Pumpkin_Patch.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.65,
+    1.7
+   ],
+   "height_m": 0.53,
+   "bounds_min": [
+    -0.658,
+    0.0,
+    -0.716
+   ],
+   "bounds_max": [
+    0.995,
+    0.534,
+    0.987
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Pumpkin_Patch_LOD0",
+     "tris": 1844
+    },
+    {
+     "name": "PR_Pumpkin_Patch_LOD1",
+     "tris": 736
+    }
+   ],
+   "materials": [
+    "M_pumpkin",
+    "M_bark",
+    "M_foliage_ash"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "cluster of 6 pumpkins with vines on a 2 m patch"
+  },
+  {
+   "id": "PR_RopeCoil",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_RopeCoil.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.77,
+    0.76
+   ],
+   "height_m": 0.23,
+   "bounds_min": [
+    -0.38,
+    0.006,
+    -0.363
+   ],
+   "bounds_max": [
+    0.39,
+    0.24,
+    0.395
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_RopeCoil_LOD0",
+     "tris": 796
+    },
+    {
+     "name": "PR_RopeCoil_LOD1",
+     "tris": 318
+    }
+   ],
+   "materials": [
+    "M_rope"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "coiled hawser 0.8 m"
+  },
+  {
+   "id": "PR_Rowboat",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Rowboat.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.6,
+    4.02
+   ],
+   "height_m": 0.8,
+   "bounds_min": [
+    -0.798,
+    0.0,
+    -2.0
+   ],
+   "bounds_max": [
+    0.798,
+    0.798,
+    2.02
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Rowboat_LOD0",
+     "tris": 720
+    },
+    {
+     "name": "PR_Rowboat_LOD1",
+     "tris": 288
+    }
+   ],
+   "materials": [
+    "M_clapboard_painted_green",
+    "M_wood_dock_wet",
+    "M_wood_floor"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "4 m lapstrake dory/rowboat with thwarts and oars; bow toward Unity -Z"
+  },
+  {
+   "id": "PR_Scarecrow_Frame",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_Scarecrow_Frame.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.76,
+    0.6
+   ],
+   "height_m": 2.47,
+   "bounds_min": [
+    -0.879,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    0.879,
+    2.474,
+    0.298
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Scarecrow_Frame_LOD0",
+     "tris": 344
+    },
+    {
+     "name": "PR_Scarecrow_Frame_LOD1",
+     "tris": 136
+    }
+   ],
+   "materials": [
+    "M_wood_dock_wet",
+    "M_burlap",
+    "M_wool_coat",
+    "M_hay"
+   ],
+   "sockets": [
+    {
+     "name": "socket_spawn",
+     "pos": [
+      -0.0,
+      0.0,
+      0.6
+     ]
+    }
+   ],
+   "tags": [
+    "spawner_scarecrow"
+   ],
+   "note": "post and crossbar with sack head, coat and hat; socket_spawn at the base"
+  },
+  {
+   "id": "PR_StarFragment",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_StarFragment.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 4,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    7.89,
+    7.81
+   ],
+   "height_m": 6.73,
+   "bounds_min": [
+    -3.93,
+    -0.17,
+    -3.805
+   ],
+   "bounds_max": [
+    3.964,
+    6.563,
+    4.006
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_StarFragment_LOD0",
+     "tris": 4648
+    },
+    {
+     "name": "PR_StarFragment_LOD1",
+     "tris": 1858
+    }
+   ],
+   "materials": [
+    "M_rock_wet",
+    "M_hue_emissive",
+    "M_stone_granite",
+    "M_iron_rusted"
+   ],
+   "sockets": [
+    {
+     "name": "socket_hue_light",
+     "pos": [
+      -0.0,
+      3.0,
+      -0.0
+     ]
+    }
+   ],
+   "tags": [
+    "hue",
+    "boss_arena",
+    "light_hue"
+   ],
+   "note": "the Drowned Star fragment, ~6 m: Hue crystal shards, chains to anchors, Hue-glass roots; M_hue_emissive is the SG_Hue slot (EV 13)"
+  },
+  {
+   "id": "PR_VotiveRack_Haven",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_VotiveRack_Haven.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.24,
+    0.4
+   ],
+   "height_m": 1.29,
+   "bounds_min": [
+    -0.62,
+    0.0,
+    -0.2
+   ],
+   "bounds_max": [
+    0.62,
+    1.287,
+    0.2
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_VotiveRack_Haven_LOD0",
+     "tris": 1044
+    },
+    {
+     "name": "PR_VotiveRack_Haven_LOD1",
+     "tris": 416
+    }
+   ],
+   "materials": [
+    "M_iron_painted_black",
+    "M_wax_candle",
+    "M_lamp_glow"
+   ],
+   "sockets": [
+    {
+     "name": "socket_light",
+     "pos": [
+      -0.0,
+      1.1,
+      -0.0
+     ]
+    }
+   ],
+   "tags": [
+    "haven",
+    "light_candle_1850K"
+   ],
+   "note": "iron votive rack, 3 tiers x 8 candles (St. Brendan haven); socket_light"
+  },
+  {
+   "id": "PR_WaypointObelisk",
+   "family": "Props",
+   "file": "Assets/Art/Environment/Props/PR_WaypointObelisk.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.0,
+    2.0
+   ],
+   "height_m": 4.0,
+   "bounds_min": [
+    -1.0,
+    0.0,
+    -1.0
+   ],
+   "bounds_max": [
+    1.0,
+    4.0,
+    1.0
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_WaypointObelisk_LOD0",
+     "tris": 730
+    },
+    {
+     "name": "PR_WaypointObelisk_LOD1",
+     "tris": 292
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_brass_tarnished",
+    "M_lamp_glow"
+   ],
+   "sockets": [
+    {
+     "name": "socket_glow",
+     "pos": [
+      -0.0,
+      2.1,
+      0.6
+     ]
+    }
+   ],
+   "tags": [
+    "waypoint",
+    "interactable"
+   ],
+   "note": "2 x 2 x 4 m granite obelisk with a brass star chart; star studs use lamp_glow for the active state"
+  }
+ ]
+}
