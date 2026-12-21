@@ -234,6 +234,7 @@ namespace DrownedStar.Core.Skills
 
             if (Marginalia != null && inst.Tags.Satisfies(SkillTags.Spell))
             {
+                SyncClassState();
                 if (Marginalia.TryConsumeEcho(out double echoPct, out double delay))
                 {
                     SkillActivation echo = Build(slot, inst, origin, a.Target, null, echoPct / 100.0);
@@ -243,6 +244,12 @@ namespace DrownedStar.Core.Skills
                 Marginalia.OnSpellCast();
             }
             return a;
+        }
+
+        /// <summary>Pushes the current sanity state into state-dependent class mechanics (Marginalia cap).</summary>
+        public void SyncClassState()
+        {
+            if (Marginalia != null && Marginalia.State != SanityState) Marginalia.SetSanityState(SanityState);
         }
 
         /// <inheritdoc/>
@@ -265,6 +272,7 @@ namespace DrownedStar.Core.Skills
             if (Marginalia != null)
             {
                 o.Signature = "marginalia";
+                SyncClassState();
                 o.Annotate = Marginalia.TryAnnotate(CurrentSanity, out double cost);
                 o.Success = o.Annotate == AnnotateResult.Ok;
                 if (o.Success && cost > 0) { PaySanity(cost); o.SanitySpent = cost; }
@@ -295,9 +303,10 @@ namespace DrownedStar.Core.Skills
             if (dt < 0) dt = 0;
             for (int i = 0; i < RitePanel.SlotCount; i++)
             {
-                if (_cooldowns[i] > 0) _cooldowns[i] = Math.Max(0, _cooldowns[i] - dt);
+                if (_cooldowns[i] > 0) { _cooldowns[i] -= dt; if (_cooldowns[i] < 1e-9) _cooldowns[i] = 0; }
                 if (_comboTimer[i] > 0) { _comboTimer[i] -= dt; if (_comboTimer[i] <= 0) { _comboTimer[i] = 0; _comboNext[i] = 1; } }
             }
+            SyncClassState();
             Marginalia?.Tick(dt);
             Fervour?.Tick(dt);
             Chambers?.Tick(dt);
