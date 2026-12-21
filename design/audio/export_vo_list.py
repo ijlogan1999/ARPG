@@ -106,8 +106,8 @@ def collect(input_dir, problems):
         if not scenes:
             problems.append(f"{rel}: no scenes with a 'lines' array found")
         for scene in scenes:
-            scene_id = scene.get("scene_id") or os.path.splitext(os.path.basename(path))[0]
-            if not scene.get("scene_id"):
+            scene_id = scene.get("scene_id") or scene.get("id") or os.path.splitext(os.path.basename(path))[0]
+            if not (scene.get("scene_id") or scene.get("id")):
                 problems.append(f"{rel}: scene without scene_id (using '{scene_id}')")
             order = 0
             for line in scene.get("lines") or []:
