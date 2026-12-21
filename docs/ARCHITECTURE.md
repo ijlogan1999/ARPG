@@ -46,7 +46,7 @@ Owner: Tech Lead. Read this before writing code. Contracts here are binding (mas
 | `DrownedStar.Core.Skills` — `Core/Skills/` | `RitePanel` (Rite level from `rite_level_add`), `RiteRules`, `SkillResolver`, `SkillRuntime`, `SkillHitBuilder`, `StatusTracker`, `WeaponProfile` | done | Skills Programmer |
 | `DrownedStar.Core.Quests` — `Core/Quests/` | `QuestSystem` (objective bindings read from quests.json `type`/`target`/`count`), `ObjectiveBindings` (data → binding builder), quest events | done | Progression Programmer |
 | `DrownedStar.Core.Dialogue` / `World` — `Core/Dialogue/`, `Core/World/` | `DialogueRunner` (sequences vs bark pools), `QuestDialogueContext`, `WorldState` (zones, waypoints, havens, structured exit unlocks, checkpoints, saves) | done | Progression Programmer |
-| `DrownedStar.Core.AI` — `Core/AI/` (create) | Engine-free enemy decision logic: aggro, pack rules, attack choice, boss phases, hallucination/Unseen spawning rules | todo | AI Programmer |
+| `DrownedStar.Core.AI` — `Core/AI/` | Engine-free enemy decision logic: aggro, pack rules, attack choice, boss phases, hallucination/Unseen spawning rules. Entry point `AiDirector` (+ `IAiWorld` implemented by Game/AI); `AiCombatHarness` for headless fights (D160–D163) | done (wave 2) | AI Programmer |
 
 No `TODO(swarm)` stubs remain in Core (`grep -rn "TODO(swarm)" Assets/Scripts` is empty); new stubs must carry one naming the owner, the MECHANICS sections and the tests that apply.
 
