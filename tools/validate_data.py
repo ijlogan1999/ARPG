@@ -408,6 +408,100 @@ def check_rites(D, ctx):
                 ctx.err("glyphs.json " + g["id"], "op %s is not a skill-local or character stat" % m["op"])
 
 
+
+TELEGRAPH_NEEDS = {"cone": ("radius_m", "angle_deg"), "circle": ("radius_m",), "line": ("length_m", "width_m"),
+                   "ring": ("radius_m", "thickness_m"), "band": ("length_m", "thickness_m"),
+                   "safe_ring": ("radius_m", "inner_radius_m", "thickness_m"), "tell": (), "none": ()}
+USE_NEEDS_VALUES = {"hp_threshold", "interval", "life_below_pct", "after_attacks", "swarm", "support_buff", "support_ward", "lights_nearby"}
+MIN_DECAL_WINDUP_S = 0.35
+# encounter_params keys each scripted encounter reads (Core/AI/Behaviours/EncounterBehaviours.cs fails loudly without them).
+ENCOUNTER_PARAM_KEYS = {
+    "wreck_captain": ("beam_length_m", "beam_width_m", "beam_deg_per_s", "beam_reverse_every_s", "beam_shutter_s", "beam_tick_s",
+                      "beam_hit_mult", "beam_sanity_per_tick", "beam_self_life_pct", "beam_self_stagger_s"),
+    "orchard_father": ("patch_every_s", "patch_radius_m", "patch_max", "patch_sanity_per_s", "patch_slow_pct", "drum_radius_m",
+                       "drum_self_life_pct", "drum_respawn_s", "arena_radius_m"),
+    "lantern_deacon": ("lights_out_s", "lights_out_heal_pct_per_s", "lights_out_light_radius_m", "lights_out_sanity_per_s",
+                       "brazier_count", "brazier_radius_m", "salt_line_m", "salt_block_s", "salt_add_slow_pct", "flame_trail_s",
+                       "hue_flame_eldritch_pct"),
+    "tide_bishop": ("soft_enrage_s", "soft_enrage_phase", "soft_enrage_phase_s", "soft_attack_speed_pct", "soft_water_level",
+                    "soft_water_rise_s", "soft_tide_interval_s", "hard_enrage_s", "hard_sanity_per_s", "escape_s", "escape_water_mps",
+                    "escape_damage_pct_per_s", "p1_rise_attack", "p1_rise_by_hp_pct", "p1_rise_by_s", "drain_s",
+                    "star_notices_damage_taken_pct", "brazier_radius_m", "brazier_sanity_per_s", "dais_radius_m"),
+}
+
+
+def check_enemy_ai(ctx, e, enemies, phases):
+    """Core/AI data (DATA_SCHEMA.md enemies ai/telegraphs/use/add_waves): structured telegraphs on every damaging
+    attack with the fields their shape needs, wind-up floors, trigger values, follow-up and wave references."""
+    loc = "enemies.json " + e["id"]
+    own = {a["id"]: a for a in e["attacks"]}
+    for a in e["attacks"]:
+        tel = a.get("telegraphs")
+        dm = a["damage_mult"] if isinstance(a["damage_mult"], list) else [a["damage_mult"]]
+        damaging = a.get("damage_type") is not None and any(x > 0 for x in dm)
+        if not tel:
+            ctx.err(loc, "attack %s has no structured telegraphs (Core/AI needs them)" % a["id"])
+            continue
+        wind = a["windup_s"] if isinstance(a["windup_s"], list) else [a["windup_s"]]
+        if len(wind) > 1 and len(tel) != len(wind):
+            ctx.err(loc, "attack %s has %d wind-ups but %d telegraphs (one per step)" % (a["id"], len(wind), len(tel)))
+        use = a.get("use", {"trigger": "default"})
+        for i, t in enumerate(tel):
+            for k in TELEGRAPH_NEEDS[t["shape"]]:
+                if k not in t:
+                    ctx.err(loc, "attack %s telegraph %d (%s) needs %s" % (a["id"], i, t["shape"], k))
+            w = wind[min(i, len(wind) - 1)]
+            if t["shape"] not in ("tell", "none") and use["trigger"] != "continuous" and w < MIN_DECAL_WINDUP_S - 1e-9:
+                ctx.err(loc, "attack %s decal wind-up %.2f s is below the %.2f s floor (ENEMIES.md telegraph rules)" % (a["id"], w, MIN_DECAL_WINDUP_S))
+        if damaging and all(t["shape"] == "none" for t in tel):
+            ctx.err(loc, "damaging attack %s has no telegraph (shape none)" % a["id"])
+        if use["trigger"] in USE_NEEDS_VALUES and not use.get("values"):
+            ctx.err(loc, "attack %s use.trigger %s needs values" % (a["id"], use["trigger"]))
+        fu = a.get("follow_up")
+        if fu and fu["attack"] not in own:
+            ctx.err(loc, "attack %s follow_up %s is not an attack of this enemy" % (a["id"], fu["attack"]))
+        if (a.get("hits", 1) > 1 or len(dm) > len(wind)) and "hit_interval_s" not in a:
+            ctx.err(loc, "multi-hit attack %s needs hit_interval_s" % a["id"])
+    ai = e.get("ai", {})
+    if ai.get("archetype") in ("wreck_captain", "orchard_father", "lantern_deacon", "tide_bishop"):
+        if not e.get("phases"):
+            ctx.err(loc, "encounter archetype %s needs phases" % ai["archetype"])
+        if "encounter_params" not in e:
+            ctx.err(loc, "encounter archetype %s needs encounter_params" % ai["archetype"])
+    if "orbit_m" in ai and ai["orbit_m"][0] > ai["orbit_m"][1]:
+        ctx.err(loc, "ai.orbit_m min above max")
+    water = set()
+    arena = e.get("arena")
+    if isinstance(arena, dict):
+        water = {w["id"] for w in arena.get("water_levels", [])}
+    for p in e.get("phases", []):
+        if "water_level" in p and p["water_level"] not in water:
+            ctx.err(loc, "phase %s water_level %s not in arena.water_levels" % (p["id"], p["water_level"]))
+    for i, w in enumerate(e.get("add_waves", [])):
+        if w["enemy"] not in enemies:
+            ctx.err(loc, "add_waves[%d] enemy %s unknown" % (i, w["enemy"]))
+        if "via_attack" in w and w["via_attack"] not in own:
+            ctx.err(loc, "add_waves[%d] via_attack %s is not an attack of this enemy" % (i, w["via_attack"]))
+        for k in ("phase", "despawn_at_phase"):
+            if k in w and w[k] not in phases:
+                ctx.err(loc, "add_waves[%d] %s %s undefined" % (i, k, w[k]))
+        if ("phase" in w) != ("every_s" in w):
+            ctx.err(loc, "add_waves[%d] needs phase and every_s together" % i)
+        if "phase" not in w and "at_hp_pct" not in w:
+            ctx.err(loc, "add_waves[%d] needs at_hp_pct or phase" % i)
+        we = enemies.get(w["enemy"])
+        if we is not None and w.get("attacks"):
+            src = we if we["attacks"] or "based_on" not in we else enemies.get(we["based_on"], we)
+            wave_attacks = {a["id"] for a in src["attacks"]}
+            for aid in w["attacks"]:
+                if aid not in wave_attacks:
+                    ctx.err(loc, "add_waves[%d] attack %s is not an attack of %s" % (i, aid, w["enemy"]))
+    need = ENCOUNTER_PARAM_KEYS.get(ai.get("archetype"), ())
+    params = e.get("encounter_params", {})
+    for k in need:
+        if k not in params:
+            ctx.err(loc, "encounter_params.%s is required by archetype %s" % (k, ai["archetype"]))
+
 def check_zones(D, ctx):
     templates = by_id(D["zones.json"]["pack_templates"])
     for z in D["zones.json"]["zones"]:
@@ -480,6 +574,7 @@ def check_zones(D, ctx):
                 ctx.err("enemies.json " + e["id"], "attack %s phase %s undefined" % (a["id"], a["phase"]))
         if e.get("tier") != "unique_named" and not aids:
             ctx.err("enemies.json " + e["id"], "no attacks")
+        check_enemy_ai(ctx, e, enemies, phases)
     for t in D["loot_tables.json"]["tables"]:
         if t["kind"] == "encounter":
             e = enemies.get(t.get("source_enemy"))

@@ -117,12 +117,32 @@
         },
         "additions_proposed": {
           "type": "string"
+        },
+        "spawner_radius_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "U marker activation radius (Core/AI UnseenSpawner)."
+        },
+        "max_alive_per_zone": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Unseen alive at once per zone."
+        },
+        "max_alive_by_zone": {
+          "type": "object",
+          "x-free": true,
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "description": "Per-zone overrides of max_alive_per_zone (zone id -> count)."
         }
       },
       "required": [
         "source",
         "this_file",
-        "additions_proposed"
+        "additions_proposed",
+        "spawner_radius_m",
+        "max_alive_per_zone"
       ],
       "additionalProperties": false
     },
@@ -364,6 +384,237 @@
                 },
                 "phase": {
                   "type": "string"
+                },
+                "telegraphs": {
+                  "type": "array",
+                  "items": {
+                    "type": "object",
+                    "description": "Structured telegraph decal for the AI layer (TelegraphRequest). One entry per wind-up step (combo attacks list one per hit).",
+                    "properties": {
+                      "shape": {
+                        "type": "string",
+                        "enum": [
+                          "cone",
+                          "circle",
+                          "line",
+                          "ring",
+                          "band",
+                          "safe_ring",
+                          "tell",
+                          "none"
+                        ],
+                        "description": "Decal shape; tell = body/animation tell only (no ground decal); none = no telegraph (non-damaging utility)."
+                      },
+                      "anchor": {
+                        "type": "string",
+                        "enum": [
+                          "self",
+                          "target",
+                          "landing",
+                          "behind_target",
+                          "wall",
+                          "corner",
+                          "corpse",
+                          "arena",
+                          "ally",
+                          "ahead"
+                        ],
+                        "description": "Where the decal is drawn: self (from the monster, facing the target), target (the player's position at wind-up start), behind_target, wall/corner (from the anchor it emerges from), corpse, arena (arena-relative, placed by the encounter), ally, ahead (in a line ahead of the monster)."
+                      },
+                      "radius_m": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Circle/ring/cone radius (cone and ring: reach)."
+                      },
+                      "angle_deg": {
+                        "type": "number",
+                        "minimum": 0,
+                        "maximum": 360,
+                        "description": "Cone arc."
+                      },
+                      "length_m": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Line/band length."
+                      },
+                      "width_m": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Line width."
+                      },
+                      "thickness_m": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Ring/band thickness; safe_ring: width of the safe annulus beyond inner_radius_m."
+                      },
+                      "inner_radius_m": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "safe_ring: inner edge of the safe annulus."
+                      },
+                      "count": {
+                        "type": "integer",
+                        "minimum": 1,
+                        "description": "Number of decals (default 1)."
+                      },
+                      "interval_s": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Delay between successive decals of this entry (each has its own full fill)."
+                      },
+                      "spacing_m": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Distance between parallel lines or between decals placed ahead."
+                      },
+                      "travel_s": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Time the effect travels after the fill (projectile flight, ring expansion, band crossing, sweep)."
+                      },
+                      "sweep_deg": {
+                        "type": "number",
+                        "minimum": 0,
+                        "description": "Rotation of a line/cone over travel_s (or the active burst)."
+                      },
+                      "closing": {
+                        "type": "boolean",
+                        "description": "Ring closes from radius_m inwards instead of expanding."
+                      },
+                      "grab": {
+                        "type": "boolean",
+                        "description": "Grab: double outline."
+                      },
+                      "unblockable": {
+                        "type": "boolean",
+                        "description": "White pulsing rim: cover does not block it; leave or roll through."
+                      }
+                    },
+                    "required": [
+                      "shape",
+                      "anchor"
+                    ],
+                    "additionalProperties": false
+                  },
+                  "minItems": 1,
+                  "description": "Structured telegraphs read by Core/AI (the free-text telegraph stays for designers)."
+                },
+                "min_range_m": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "AI only starts the attack at or beyond this distance (default 0)."
+                },
+                "weight": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "AI selection weight among ready attacks (default 1)."
+                },
+                "hit_interval_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Seconds between the hits of a multi-hit attack (hits or a damage_mult list without separate wind-ups)."
+                },
+                "sanity_loss_on_hit": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Extra flat Sanity lost when the hit lands (AttackRequest.SanityLossOnHit)."
+                },
+                "use": {
+                  "type": "object",
+                  "description": "When the AI may use the attack (default: whenever ready and in range).",
+                  "properties": {
+                    "trigger": {
+                      "type": "string",
+                      "enum": [
+                        "default",
+                        "opener",
+                        "on_death",
+                        "hp_threshold",
+                        "interval",
+                        "life_below_pct",
+                        "after_attacks",
+                        "swarm",
+                        "target_disabled",
+                        "support_buff",
+                        "support_ward",
+                        "lights_nearby",
+                        "continuous",
+                        "teleport",
+                        "charge"
+                      ]
+                    },
+                    "values": {
+                      "type": "array",
+                      "items": {
+                        "type": "number"
+                      },
+                      "description": "Trigger parameters: hp_threshold = life % marks; interval = seconds; life_below_pct = %; after_attacks = count; swarm = members touching; support_buff = engaged allies; support_ward = ally life %; lights_nearby = radius m."
+                    },
+                    "once": {
+                      "type": "boolean",
+                      "description": "Fires at most once per value."
+                    },
+                    "min_zone": {
+                      "type": "string",
+                      "x-ref": "zone",
+                      "description": "Only from this zone on (monster_mods.json zone_order)."
+                    },
+                    "rare_anywhere": {
+                      "type": "boolean",
+                      "description": "Rare and better monsters ignore min_zone."
+                    }
+                  },
+                  "required": [
+                    "trigger"
+                  ],
+                  "additionalProperties": false
+                },
+                "follow_up": {
+                  "type": "object",
+                  "description": "Attack chained immediately after this one lands (e.g. a hook into a sweep).",
+                  "properties": {
+                    "attack": {
+                      "type": "string",
+                      "x-ref": "attack"
+                    },
+                    "windup_s": {
+                      "type": "number",
+                      "minimum": 0
+                    }
+                  },
+                  "required": [
+                    "attack",
+                    "windup_s"
+                  ],
+                  "additionalProperties": false
+                },
+                "leaves_hazard": {
+                  "type": "object",
+                  "description": "Ground hazard left where the attack lands (AiEvent Hazard).",
+                  "properties": {
+                    "id": {
+                      "type": "string",
+                      "description": "Hazard id for the view/level (brine_puddle, burning_ground, ...)."
+                    },
+                    "radius_m": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "duration_s": {
+                      "type": "number",
+                      "minimum": 0
+                    },
+                    "movement_speed_pct": {
+                      "type": "number",
+                      "description": "Slow applied to the player inside (negative)."
+                    }
+                  },
+                  "required": [
+                    "id",
+                    "radius_m",
+                    "duration_s"
+                  ],
+                  "additionalProperties": false
                 }
               },
               "required": [
@@ -568,6 +819,28 @@
                 },
                 "notes": {
                   "type": "string"
+                },
+                "attack_speed_pct": {
+                  "type": "number",
+                  "description": "Attack speed bonus during the phase."
+                },
+                "ambient_sanity_per_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Ambient Sanity drain during the phase."
+                },
+                "water_level": {
+                  "type": "string",
+                  "description": "Arena water level id (arena.water_levels) during the phase."
+                },
+                "rooted": {
+                  "type": "boolean",
+                  "description": "The monster does not move during the phase."
+                },
+                "transition_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Invulnerable transition at the start of the phase (when no separate transition entry exists)."
                 }
               },
               "required": [
@@ -681,6 +954,418 @@
           },
           "poise_note": {
             "type": "string"
+          },
+          "ai": {
+            "type": "object",
+            "description": "Core/AI tuning (archetype and behaviour numbers from ENEMIES.md).",
+            "properties": {
+              "archetype": {
+                "type": "string",
+                "enum": [
+                  "brute",
+                  "flanker",
+                  "kiter",
+                  "swarm",
+                  "ambusher",
+                  "gunner",
+                  "caster",
+                  "disguised",
+                  "charger",
+                  "horde",
+                  "moth",
+                  "heavy",
+                  "stalker",
+                  "angle_hunter",
+                  "drifter",
+                  "wreck_captain",
+                  "orchard_father",
+                  "lantern_deacon",
+                  "tide_bishop"
+                ],
+                "description": "Core/AI behaviour class."
+              },
+              "start_state": {
+                "type": "string",
+                "enum": [
+                  "idle",
+                  "dormant",
+                  "hidden",
+                  "disguised",
+                  "guard",
+                  "kneel_passive"
+                ],
+                "description": "Initial state (default idle)."
+              },
+              "orbit_m": {
+                "type": "array",
+                "items": {
+                  "type": "number"
+                },
+                "minItems": 2,
+                "maxItems": 2,
+                "description": "Flanker orbit band [min, max] m."
+              },
+              "wake_radius_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Dormant/hidden/disguised: player distance that wakes it."
+              },
+              "wake_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Seconds to rise/awaken."
+              },
+              "alert_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Alert (head-snap/shout) duration before engaging."
+              },
+              "call_radius_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Alerts packmates within this radius."
+              },
+              "flee_below_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Flees below this life %."
+              },
+              "return_above_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Returns above this life % (flanker)."
+              },
+              "flee_search_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Search radius for water/exit when fleeing."
+              },
+              "flee_return_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Seconds fleeing before returning."
+              },
+              "regen_pct_per_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Life %/s regenerated while fleeing in water."
+              },
+              "behind_arc_deg": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Flanker: arc behind the player it prefers."
+              },
+              "kite_within_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Kiter: backpedal when the player is closer."
+              },
+              "kite_backpedals": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Kiter: backpedals before spraying."
+              },
+              "backpedal_mps": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Kiter backpedal speed."
+              },
+              "reposition_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Side-step distance after a ranged attack."
+              },
+              "emit_count": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Swarm spawner: members per emission."
+              },
+              "emit_interval_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Swarm spawner: seconds between emissions."
+              },
+              "scatter_dead_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Swarm scatters when this % of the stream is dead."
+              },
+              "scatter_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Seconds scattered."
+              },
+              "retreat_after_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Ambusher: seconds of combat before retreating."
+              },
+              "retreat_below_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Ambusher: retreats below this life %."
+              },
+              "retreats_max": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Ambusher: max retreats."
+              },
+              "retreat_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Seconds to sink into the wall (interruptible)."
+              },
+              "reemerge_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Seconds hidden before re-emerging."
+              },
+              "reemerge_radius_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Re-emerges at an anchor within this radius."
+              },
+              "cover_search_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Gunner: cover search radius."
+              },
+              "reposition_every_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Gunner: reposition interval."
+              },
+              "melee_within_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Gunner: melee when the player is closer."
+              },
+              "reload_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Gunner: exposed reload after a burst."
+              },
+              "blink_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Caster: blink distance."
+              },
+              "blink_cooldown_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Caster: blink cooldown."
+              },
+              "blink_trigger_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Caster: blinks when the player is closer."
+              },
+              "provoke_radius_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "kneel_passive: aggro when a packmate is hit within this radius."
+              },
+              "kill_sanity_loss": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Sanity the player loses for killing it while passive."
+              },
+              "awaken_sanity_loss": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Sanity lost the first time it awakens."
+              },
+              "stun_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Charger: self-stun on collision."
+              },
+              "stun_damage_taken_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Damage taken while stunned."
+              },
+              "herd_delay_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Charger: second herd member charges this much later."
+              },
+              "death_burst_delay_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Horde: seconds from death to the on-death burst."
+              },
+              "lure_radius_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Moth: player within this of a light lures it."
+              },
+              "lure_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Moth: seconds lured."
+              },
+              "lure_damage_taken_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Moth: damage taken while lured."
+              },
+              "split_at_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Moth: splits at this life %."
+              },
+              "stagger_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Stagger duration override (AI hold)."
+              },
+              "enrage_below_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Enrages below this life %."
+              },
+              "enrage_attack_speed_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Attack speed while enraged."
+              },
+              "attacks_before_recede": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Angle hunter: attacks before receding."
+              },
+              "drain_heal_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Drifter: life % healed per light drained."
+              },
+              "projectile_count": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Projectiles per cast (fan)."
+              },
+              "projectile_fan_deg": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Fan arc for projectile_count."
+              },
+              "buff_attack_speed_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Caster support_buff: allies' attack speed."
+              },
+              "buff_regen_pct_per_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Caster support_buff: allies' life regen %/s."
+              },
+              "buff_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Caster support_buff duration."
+              },
+              "ward_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Caster support_ward: ward as % of the ally's max life."
+              },
+              "ward_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Caster support_ward duration."
+              },
+              "spawner_radius_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Unseen: spawner activation radius (U markers)."
+              }
+            },
+            "required": [
+              "archetype"
+            ],
+            "additionalProperties": false
+          },
+          "add_waves": {
+            "type": "array",
+            "description": "Scripted adds for named/elite/boss encounters (Core/AI EncounterController).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "at_hp_pct": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Spawns when the encounter's life falls to this % (100 = at the start)."
+                },
+                "phase": {
+                  "type": "string",
+                  "description": "Spawns repeatedly during this phase (with every_s)."
+                },
+                "every_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Repeat interval during phase."
+                },
+                "via_attack": {
+                  "type": "string",
+                  "x-ref": "attack",
+                  "description": "Spawned when this attack completes instead of instantly."
+                },
+                "enemy": {
+                  "type": "string",
+                  "x-ref": "enemy"
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1
+                },
+                "max_alive": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "Cap on this wave's members alive."
+                },
+                "phantom": {
+                  "type": "boolean",
+                  "description": "Hallucinations (sanity-only damage) regardless of Sanity."
+                },
+                "kneel": {
+                  "type": "boolean",
+                  "description": "Spawn in kneel_passive state."
+                },
+                "release_every_s": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "Kneeling members stand one by one at this interval (all at once if one is attacked)."
+                },
+                "despawn_at_phase": {
+                  "type": "string",
+                  "description": "Members die when this phase starts."
+                },
+                "tag": {
+                  "type": "string",
+                  "description": "Placement hint for the level (niche, ledge, reflection)."
+                },
+                "attacks": {
+                  "type": "array",
+                  "items": {
+                    "type": "string",
+                    "x-ref": "attack"
+                  },
+                  "description": "Phantom echoes of an encounter monster use only these attacks (e.g. phantom Cranes cast Grasp of the Deep)."
+                }
+              },
+              "required": [
+                "enemy",
+                "count"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "encounter_params": {
+            "type": "object",
+            "x-free": true,
+            "additionalProperties": true,
+            "description": "Named numbers for an elite/boss encounter script (keys per encounter in DATA_SCHEMA.md); read by Core/AI and missing keys fail loudly."
           }
         },
         "required": [
@@ -702,7 +1387,8 @@
           "attacks",
           "visual",
           "animations",
-          "sfx"
+          "sfx",
+          "ai"
         ],
         "additionalProperties": false
       },
