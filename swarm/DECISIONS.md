@@ -58,3 +58,12 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 
 ## Data normalisation (from design/DATA_NOTES.md, DN01–DN30)
 - D100 See design/DATA_NOTES.md for 30 data-level decisions (unique name mapping, loot-table ownership, tonic slots = 2, Tab = map, etc.). Assets/Data/*.json is the source of truth; tools/data_build/ is the one-time builder kept for reference only.
+
+## Core architecture
+- D110 Data model classes are generated from Assets/Data/_schemas by tools/codegen/gen_data_models.py; the C# loader enforces shape, enums, ids and references; validate_data.py stays the full check.
+- D111 Core uses double for all numbers; RNG is PCG32 with a forked stream per system.
+- D112 Sanity threshold bonuses are conditional modifiers switched by sanity_is_<state> conditions.
+- D113 Override modifiers: highest priority wins, tie → smaller value (MECHANICS 1.1), not "last wins".
+- D114 Enemy physical resistance maps to physical_damage_reduction_pct. Enemy armour and ailment-threshold multipliers default to 1 until the data gains those fields.
+- D115 Player base Life comes from classes.json (per class), not constants.player_base.
+- D116 Windows build output goes to Builds/Windows/ (not Build/, which collides with build/ on Windows).

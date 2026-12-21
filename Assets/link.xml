@@ -1,0 +1,7 @@
+<!--
+  IL2CPP managed-code stripping: keep the engine-free core whole. Newtonsoft.Json builds the data and save
+  models through reflection, so stripped constructors/properties would fail only in player builds.
+-->
+<linker>
+  <assembly fullname="DrownedStar.Core" preserve="all"/>
+</linker>
