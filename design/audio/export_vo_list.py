@@ -3,7 +3,7 @@
 export_vo_list.py — Project Drowned Star
 Builds the voice-over recording list (CSV) from the dialogue script files.
 
-Input:  design/dialogue/*.json (recursive). Each file may be
+Input:  Assets/Data/dialogue/*.json (recursive). Each file may be
           - one scene:          {"scene_id": "...", "lines": [ {...}, ... ]}
           - a list of scenes:   [ {"scene_id": ..., "lines": [...]}, ... ]
           - a wrapper:          {"scenes": [ ...scenes... ]}
@@ -21,7 +21,7 @@ VO file convention (design/audio/AUDIO.md §8): VO/<speaker>/<line_id>.ogg
 
 Usage:
   python3 design/audio/export_vo_list.py
-  python3 design/audio/export_vo_list.py -i design/dialogue -o design/audio/vo_recording_list.csv
+  python3 design/audio/export_vo_list.py -i Assets/Data/dialogue -o design/audio/vo_recording_list.csv
   python3 design/audio/export_vo_list.py --vo-root Assets/Audio/VO   # fill 'recorded'
   python3 design/audio/export_vo_list.py --by-speaker out_dir/       # one CSV per speaker too
   python3 design/audio/export_vo_list.py --strict                    # exit 1 on problems
@@ -174,7 +174,7 @@ def write_csv(path, rows, extra_cols):
 
 def main(argv=None):
     ap = argparse.ArgumentParser(description="Export the VO recording list from dialogue JSON.")
-    ap.add_argument("-i", "--input", default=DEFAULT_IN, help="dialogue folder (default design/dialogue)")
+    ap.add_argument("-i", "--input", default=DEFAULT_IN, help="dialogue folder (default Assets/Data/dialogue)")
     ap.add_argument("-o", "--output", default=DEFAULT_OUT, help="CSV path (default design/audio/vo_recording_list.csv)")
     ap.add_argument("--vo-root", help="folder holding recorded VO/<speaker>/<line_id>.ogg; fills 'recorded'")
     ap.add_argument("--by-speaker", metavar="DIR", help="also write one CSV per speaker into DIR")

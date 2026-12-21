@@ -84,3 +84,13 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D132 MECHANICS 5.6 updated to D27 (Unseen fade 5 s out of combat, never mid-fight); MECHANICS 8 defers Tonic numbers to tonics.json.
 - D133 `affix_all_attributes` grants str, dex and int (same roll); validator checks same_roll tiers share one range.
 - D134 Ownership: Constellation allocation, Quests, Dialogue and World belong to the Progression Programmer (docs/ARCHITECTURE.md).
+
+## GDD rulings (design/GDD.md §5)
+- D140 (GDD-R2) A Rite/action whose sanity cost >= current sanity can't be used; skills never cause Breakdown on their own. constants.json text aligned.
+- D141 (GDD-R1) Left-click on an interactable (NPC, item, door, chest) interacts; otherwise it fires Rite slot 1.
+- D142 (GDD-R3) Boss phase names shown to players: The Sermon / The Mouth Opens / Low Tide.
+- D143 (GDD-R4) Boss TTK 150–240 s is damage time; 180–270 s is clock time including transitions.
+- D144 (GDD-R5) Assets/Data/dialogue is authoritative; design/dialogue is the original draft. VO export reads Assets/Data/dialogue.
+- D145 (GDD-R6) Tom Greeley stands on the hotel front steps.
+- D146 (GDD-R7) Hub lighting: dusk that darkens after each main quest (LEVELS), not permanent night.
+- D147 (GDD-R8) No +1 max tonic charge from quest_m03 in the slice.

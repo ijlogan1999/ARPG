@@ -397,7 +397,7 @@
         "once_per_pickup": true
       },
       "skill_cost": {
-        "desc": "skill.sanity_cost * (1+sanity_cost_pct/100); NOT reduced by sanity_resistance; cannot be paid into Breakdown: if cost >= current sanity the skill is still usable and sets sanity to 0 -> Breakdown"
+        "desc": "skill.sanity_cost * (1+sanity_cost_pct/100); NOT reduced by sanity_resistance; a skill whose cost >= current sanity cannot be used, so skills never trigger Breakdown on their own (D140)"
       },
       "dread_per_stack_per_sec": 1.0,
       "hallucination_hit": {
