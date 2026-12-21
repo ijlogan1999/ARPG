@@ -184,7 +184,7 @@ def vest(ctx, mat, offset=0.016, hem=None, h=0.004, tris=1800, v_depth=0.12, nam
 
 
 def coat(ctx, mat, offset=0.024, hem_z=0.32, flare=0.10, open_front=0.05, sleeves=True, collar=0.0,
-         lapels=True, h=0.0045, tris=8000, name="Coat", shoulder_pad=0.0, slit_from=None, cape=0.0,
+         lapels=False, h=0.0045, tris=8000, name="Coat", shoulder_pad=0.0, slit_from=None, cape=0.0,
          collar_mat=None, back_vent=True, reveal=None, v_bottom=None):
     s = ctx.s
     crotch = ctx.z("hip_joint") - 0.02 * s
@@ -263,7 +263,7 @@ def coat(ctx, mat, offset=0.024, hem_z=0.32, flare=0.10, open_front=0.05, sleeve
             lp.add(RoundCone(a, b, 0.026 * s, 0.006 * s, squash=((0, 1, 0), 0.18)), 0.006)
         lp.sub(Offset(ctx.body, offset * s - 0.004), 0.0)
         parts.append((lp, collar_mat or mat, 0.0025))
-    return Garment(name, parts, tris=tris, weights=("skirt", z_top - 0.03 * s, hem_z, 0.55), covers=offset * s + 0.025,
+    return Garment(name, parts, tris=tris, weights=("skirt", z_top - 0.03 * s, hem_z, 0.42), covers=offset * s + 0.025,
                    layer=5, smooth=2, symmetric=not reveal)
 
 
@@ -313,7 +313,7 @@ def belt(ctx, mat, z=None, width=0.045, offset=0.03, h=0.003, tris=900, buckle_m
     return Garment(name, parts, tris=tris, covers=0.0, layer=7)
 
 
-def hair(ctx, mat, style="short", h=0.003, tris=1800, color_name="Hair"):
+def hair(ctx, mat, style="short", h=0.003, tris=1800, color_name="Hair", max_z=None):
     H, hs = ctx.H, ctx.hs
     m = Model("hair")
     head_only = Model("head")
@@ -344,6 +344,8 @@ def hair(ctx, mat, style="short", h=0.003, tris=1800, color_name="Hair"):
         m.inter(cut(H(0, -0.09, 0.138), (0, -0.5, -0.87)))
         m.inter(ctx.above(H(0, 0, 0.025)[2]))
         m.sub(Ellipsoid(H(0, -0.075, 0.055), np.array([0.066, 0.06, 0.07]) * hs), 0.01)
+    if max_z is not None:  # under a hat: keep only what shows below the brim
+        m.inter(ctx.below(H(0, 0, max_z)[2]))
     return Garment(color_name, [(m, mat, h)], tris=tris, weights=("rigid", "Head"), covers=0.012, layer=8)
 
 

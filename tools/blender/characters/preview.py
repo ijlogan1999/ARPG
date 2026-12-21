@@ -136,8 +136,11 @@ def render_turnaround(objects, out_path, height=1.8, panel=(300, 520), samples=2
     H = max(hi.z, height)
     tgt = Vector((center.x, center.y, H * 0.5))
     W = max(hi.x - lo.x, hi.y - lo.y)
-    ortho = max(H * 1.08, W * 1.08 * panel[1] / panel[0])
-    _world((0.16, 0.17, 0.18), 0.5 if not silhouette else 0.0)
+    if panel[0] > panel[1]:
+        ortho = max(W * 1.08, H * 1.12 * panel[0] / panel[1])
+    else:
+        ortho = max(H * 1.08, W * 1.08 * panel[1] / panel[0])
+    _world((0.16, 0.17, 0.18), 0.5) if not silhouette else _world((1.0, 1.0, 1.0), 1.0)
     aux = _lights(center, H)
     views = [
         ("front", _camera("PV_front", tgt + Vector((0, -6, 0)), tgt, ortho=ortho)),
@@ -162,7 +165,9 @@ def render_turnaround(objects, out_path, height=1.8, panel=(300, 520), samples=2
         views = views[:3] + views[4:]
     _setup_render(panel[0], panel[1], samples, transparent=False)
     if silhouette:
-        aux[-1].hide_render = True
+        for a in aux:
+            a.hide_render = True
+        bpy.context.scene.view_settings.view_transform = "Standard"
     tmp = tempfile.mkdtemp()
     panels = []
     for name, cam in views:

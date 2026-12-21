@@ -213,6 +213,74 @@ def walk_strip(spec, samples):
     preview.save_png(np.concatenate(panels, axis=1), os.path.join(PREV_DIR, f"walk_{spec['id']}.png"))
 
 
+def lineup(ids, samples, mat_specs=None):
+    """Re-import the exported FBX files (export round-trip check), pose them and
+    render a colour line-up plus the 64-px black-silhouette readability test."""
+    bl.reset_scene()
+    materials._cache.clear()
+    arms = []
+    x = 0.0
+    for cid in ids:
+        spec = next(s for s in characters.BASES + characters.SPECS if s["id"] == cid)
+        path = os.path.join(REPO, f"Assets/Art/Characters/{spec.get('folder', cid)}/{cid}.fbx")
+        before = set(bpy.context.scene.objects)
+        bpy.ops.import_scene.fbx(filepath=path, primary_bone_axis="Y", secondary_bone_axis="X", automatic_bone_orientation=False)
+        new = [o for o in bpy.context.scene.objects if o not in before]
+        arm = next(o for o in new if o.type == "ARMATURE")
+        for o in new:
+            if o.name.endswith("_LOD1") or ".LOD1" in o.name:
+                o.hide_render = True
+        root = arm
+        while root.parent:
+            root = root.parent
+        root.location.x += x
+        x += 0.95
+        arms.append((cid, arm, new))
+    bpy.context.view_layer.update()
+    for img in bpy.data.images:
+        if img.filepath and not os.path.exists(bpy.path.abspath(img.filepath)):
+            cand = os.path.join(TEX_DIR, os.path.basename(img.filepath))
+            if os.path.exists(cand):
+                img.filepath = cand
+                img.reload()
+    # imported materials lose the tint (FBX carries the texture only): rebuild from the manifest specs
+    for o in bpy.context.scene.objects:
+        if o.type != "MESH":
+            continue
+        for slot in o.material_slots:
+            if slot.material is None:
+                continue
+            nm = slot.material.name.split(".")[0].replace("_imported", "")
+            sp = (mat_specs or {}).get(nm)
+            if sp:
+                if nm in bpy.data.materials and "BaseColorTex" not in (bpy.data.materials[nm].node_tree.nodes if bpy.data.materials[nm].node_tree else []):
+                    bpy.data.materials[nm].name = nm + "_imported"
+                slot.material = materials.make(nm, sp["family"], sp["palette_hex"], smoothness=sp.get("smoothness_override"),
+                                               metallic=sp.get("metallic_override"), emission_hex=sp.get("emission_hex"),
+                                               emission_strength=6.0 if sp.get("emission_hex") else 0.0)
+    for cid, arm, new in arms:
+        try:
+            rig.pose_relaxed(arm)
+        except Exception as e:  # pragma: no cover
+            charbuild.log("pose failed", cid, e)
+    shown = [o for _, _, new in arms for o in new if o.type == "MESH" and not o.hide_render]
+    materials.preview_mode(True)
+    preview.render_turnaround(shown, os.path.join(PREV_DIR, "lineup.png"), height=1.85, panel=(1600, 420),
+                              samples=samples, views_only=("iso3q",))
+    # silhouette: black on white, characters ~64 px tall
+    sc = bpy.context.scene
+    black = bpy.data.materials.new("SIL")
+    black.use_nodes = True
+    bsdf = black.node_tree.nodes["Principled BSDF"]
+    bsdf.inputs["Base Color"].default_value = (0, 0, 0, 1)
+    bsdf.inputs["Roughness"].default_value = 1.0
+    bpy.context.view_layer.material_override = black
+    w = int(x / 1.9 * 64 * 1.15)
+    preview.render_turnaround(shown, os.path.join(PREV_DIR, "silhouettes_64px.png"), height=1.85, panel=(w, 80),
+                              samples=4, views_only=("front", "iso3q"), silhouette=True)
+    bpy.context.view_layer.material_override = None
+
+
 def main():
     opts = parse_args()
     t0 = time.time()
@@ -257,6 +325,9 @@ def main():
             for cid in ("humanoid_base", "occult_scholar", "gunfighter"):
                 spec = next(s for s in characters.BASES + characters.SPECS if s["id"] == cid)
                 walk_strip(spec, opts["samples"])
+    if opts["preview"] and (not opts["only"] or "lineup" in opts["only"]):
+        specs = {m["name"]: m for c in manifest["characters"] + manifest["bases"] for m in c["materials"]}
+        lineup([s["id"] for s in characters.SPECS] + ["humanoid_base"], opts["samples"], specs)
     for c in manifest["characters"] + manifest["bases"]:
         c["preview"] = f"docs/art_previews/characters/{c['id']}.png"
     order = [s["id"] for s in characters.SPECS]

@@ -96,7 +96,7 @@ def occult_scholar(ctx, cid):
         G.shirt(ctx, shirt, offset=0.007, tris=2200, neck_lift=0.025, front_drop=0.0),
         G.vest(ctx, vest, offset=0.014, tris=1500, v_depth=0.09),
         G.boots(ctx, boots, top=ctx.z("knee") - 0.06 * s, tris=1800, heel=0.025),
-        G.coat(ctx, coat, offset=0.026, hem_z=0.20 * s, flare=0.07, open_front=0.045, collar=0.075, lapels=True,
+        G.coat(ctx, coat, offset=0.026, hem_z=0.20 * s, flare=0.07, open_front=0.045, collar=0.075, lapels=False,
                tris=9000, slit_from=ctx.z("hips") + 0.02),
         G.belt(ctx, belt, z=ctx.z("hips") + 0.05 * s, offset=0.038, buckle_mat=brass, tris=800),
         G.scarf(ctx, scarf, tail_side=1, tail_len=0.55, tris=1600),
@@ -186,7 +186,7 @@ def gunfighter(ctx, cid):
         G.shirt(ctx, shirt, offset=0.007, tris=2000, neck_lift=0.02, front_drop=0.01),
         G.vest(ctx, vest, offset=0.014, tris=1500, v_depth=0.10),
         G.boots(ctx, boots, top=ctx.z("knee") - 0.10 * s, tris=1800, heel=0.03),
-        G.coat(ctx, coat, offset=0.028, hem_z=0.30 * s, flare=0.16, open_front=0.085, collar=0.05, lapels=True,
+        G.coat(ctx, coat, offset=0.028, hem_z=0.30 * s, flare=0.16, open_front=0.085, collar=0.05, lapels=False,
                tris=9000, cape=0.17, shoulder_pad=0.012, slit_from=hz + 0.10, reveal="R"),
         G.belt(ctx, belt, z=hz + 0.03 * s, offset=0.034, buckle_mat=brass, tris=700),
         holster(ctx, cid, "R", hz - 0.13 * s, bone="RightUpperLeg", name="HolsterLow"),
@@ -194,7 +194,7 @@ def gunfighter(ctx, cid):
         G.strap(ctx, sling, from_shoulder="R", offset=0.045, tris=700, name="Sling"),
         back_gun(ctx, cid, weapons.tommy_gun, angle=38.0),
         G.hat_brimmed(ctx, hat, brim=0.178, crown_h=0.118, crown_r=0.086, band_mat=band, tilt=6.0, tris=1800),
-        G.hair(ctx, hair, "short", tris=900),
+        G.hair(ctx, hair, "short", tris=700, max_z=0.11),
         cigarette(ctx, cid),
     ]
 
@@ -249,7 +249,7 @@ def zealot(ctx, cid):
         G.belt(ctx, belt, z=ctx.z("hips") + 0.04 * s, offset=0.034, tris=600),
         relic,
         G.cap_knit(ctx, cap, tris=1400),
-        G.hair(ctx, hair, "crop", tris=700),
+        G.hair(ctx, hair, "crop", tris=500, max_z=0.12),
     ]
 
 
@@ -275,7 +275,7 @@ def delphine_rook(ctx, cid):
         G.shirt(ctx, blouse, offset=0.007, tris=1800, neck_lift=0.04, front_drop=0.0, name="Blouse"),
         G.skirt(ctx, dress, hem_z=0.17 * s, flare=0.07, tris=2600, name="Dress"),
         G.coat(ctx, cardi, offset=0.020, hem_z=hz - 0.17 * s, flare=0.03, open_front=0.03, collar=0.0, lapels=False,
-               tris=4200, name="Cardigan", back_vent=False, v_bottom=ctx.z("chest") + 0.02 * s),
+               tris=4200, name="Cardigan", back_vent=False, v_bottom=ctx.z("upper_chest") - 0.03 * s),
         G.belt(ctx, belt, z=hz + 0.03 * s, offset=0.03, tris=500),
         G.boots(ctx, shoes, top=ctx.z("ankle") + 0.07 * s, tris=1000, heel=0.035, name="Shoes"),
         G.hair(ctx, hair, "bun", tris=1500),
@@ -306,7 +306,7 @@ def ozias_pell(ctx, cid):
         G.apron(ctx, apr, hem_z=ctx.z("knee") - 0.06 * s, bib=False, tris=1000),
         G.boots(ctx, shoes, top=ctx.z("ankle") + 0.09 * s, tris=1000, heel=0.02),
         G.flat_cap(ctx, cap, tris=1200),
-        G.hair(ctx, hair, "short", tris=800),
+        G.hair(ctx, hair, "short", tris=600, max_z=0.12),
         moustache(ctx, hair),
         G.Garment("Armbands", [(sleeves, garter, 0.002)], tris=300, weights=("transfer",), smooth=0),
     ]
@@ -331,7 +331,7 @@ def ruth_ingersoll(ctx, cid):
         G.belt(ctx, belt, z=hz + 0.10 * s, offset=0.05, tris=600),
         G.boots(ctx, shoes, top=ctx.z("ankle") + 0.05 * s, tris=900, heel=0.04, name="Shoes"),
         G.cloche(ctx, hat, band_mat=band, tris=1400),
-        G.hair(ctx, hair, "bob", tris=1200),
+        G.hair(ctx, hair, "bob", tris=1000, max_z=0.115),
         G.strap(ctx, case, from_shoulder="L", offset=0.04, tris=500, name="Strap"),
         satchel(ctx, cid, case, side="R"),
     ]
@@ -365,11 +365,11 @@ def adelaide_voss(ctx, cid):
         G.shirt(ctx, blouse, offset=0.007, tris=1600, neck_lift=0.03, front_drop=0.0, name="Blouse"),
         G.skirt(ctx, skirt_m, hem_z=0.26 * s, flare=0.08, tris=2400),
         G.boots(ctx, boots, top=ctx.z("knee") - 0.08 * s, tris=1600, heel=0.025),
-        G.coat(ctx, jacket, offset=0.022, hem_z=hz - 0.16 * s, flare=0.02, open_front=0.03, collar=0.03, lapels=True,
+        G.coat(ctx, jacket, offset=0.022, hem_z=hz - 0.16 * s, flare=0.02, open_front=0.03, collar=0.03, lapels=False,
                tris=5000, name="Jacket", back_vent=False),
         G.belt(ctx, belt, z=hz + 0.03 * s, offset=0.034, buckle_mat=brass, tris=600),
         G.hat_brimmed(ctx, hat, brim=0.16, crown_h=0.095, crown_r=0.084, band_mat=band, pinch=False, brim_down=0.035, tris=1500),
-        G.hair(ctx, hair, "bun_low", tris=1300),
+        G.hair(ctx, hair, "bun_low", tris=1100, max_z=0.115),
         spectacles(ctx, brass),
         G.strap(ctx, bag, from_shoulder="R", offset=0.038, tris=500, name="Strap"),
         satchel(ctx, cid, bag, side="L"),
@@ -390,11 +390,11 @@ def dutch_calloway(ctx, cid):
         G.trousers(ctx, suit, offset=0.012, tris=2000),
         G.shirt(ctx, shirt, offset=0.007, tris=1600, neck_lift=0.025, front_drop=0.01),
         tie(ctx, tie_m),
-        G.coat(ctx, suit, offset=0.022, hem_z=hz - 0.18 * s, flare=0.0, open_front=0.03, collar=0.025, lapels=True,
+        G.coat(ctx, suit, offset=0.022, hem_z=hz - 0.18 * s, flare=0.0, open_front=0.03, collar=0.025, lapels=False,
                tris=5500, name="Jacket", back_vent=True, shoulder_pad=0.008),
         G.boots(ctx, shoes, top=ctx.z("ankle") + 0.04 * s, tris=900, heel=0.02, name="Shoes"),
         G.hat_brimmed(ctx, hat, brim=0.155, crown_h=0.11, crown_r=0.084, band_mat=band, tilt=-3.0, tris=1500),
-        G.hair(ctx, hair, "short", tris=900),
+        G.hair(ctx, hair, "short", tris=600, max_z=0.115),
     ]
 
 
@@ -412,7 +412,7 @@ def townsfolk_male(ctx, cid):
                tris=3500, name="Slicker", back_vent=False),
         G.boots(ctx, boots, top=ctx.z("knee") - 0.04 * s, tris=1000, offset=0.016),
         G.souwester(ctx, slick, tris=900),
-        G.hair(ctx, hair, "short", tris=500),
+        G.hair(ctx, hair, "short", tris=400, max_z=0.10),
     ]
 
 
