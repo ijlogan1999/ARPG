@@ -26,11 +26,17 @@ namespace DrownedStar.Core.Items
         /// <summary>Affix id (affixes.json / tonics.json affixes), or null for implicits.</summary>
         [JsonProperty("affix")] public string AffixId { get; set; }
 
-        /// <summary>Tier number (1 = best). 0 for implicits and unique mods.</summary>
+        /// <summary>
+        /// Tier number (1 = best). 0 for implicits and unique mods; on an affix (non-null <see cref="AffixId"/>)
+        /// 0 means the "T0" tier reached only through a Shard of the Hue ascension.
+        /// </summary>
         [JsonProperty("tier")] public int Tier { get; set; }
 
         /// <summary>Rolled values, one per stat of the tier (or of the implicit/unique mod list).</summary>
         [JsonProperty("values")] public List<double> Values { get; set; } = new List<double>();
+
+        /// <summary>Deep copy.</summary>
+        public AffixRoll Clone() => new AffixRoll { AffixId = AffixId, Tier = Tier, Values = new List<double>(Values) };
     }
 
     /// <summary>
@@ -61,8 +67,28 @@ namespace DrownedStar.Core.Items
         /// <summary>False while unidentified (rares and uniques drop unidentified, D51).</summary>
         [JsonProperty("identified")] public bool Identified { get; set; } = true;
 
-        /// <summary>Rolled implicit values (base implicits, or the unique's fixed mod rolls).</summary>
+        /// <summary>
+        /// Rolled base implicits, one <see cref="AffixRoll"/> per base implicit in item_bases.json order
+        /// (<see cref="AffixRoll.AffixId"/> null, tier 0, one value). Tonic and reagent items have none.
+        /// </summary>
         [JsonProperty("implicits")] public List<AffixRoll> Implicits { get; set; } = new List<AffixRoll>();
+
+        /// <summary>
+        /// Unique items only: the rolled fixed mods, one value per <c>uniques.json mods[]</c> entry in order
+        /// (<see cref="AffixRoll.AffixId"/> = the unique id). Null for other items.
+        /// </summary>
+        [JsonProperty("unique_mods", NullValueHandling = NullValueHandling.Ignore)] public AffixRoll UniqueMods { get; set; }
+
+        /// <summary>
+        /// True once a Shard of the Hue has touched the item: every reagent except the Loupe refuses it (ITEMS §7).
+        /// </summary>
+        [JsonProperty("hue_touched", DefaultValueHandling = DefaultValueHandling.Ignore)] public bool HueTouched { get; set; }
+
+        /// <summary>
+        /// Hue implicit granted by a Shard of the Hue, or null. <see cref="AffixRoll.Tier"/> holds the index into
+        /// <c>reagents.json reag_hue_shard.hue_implicits</c>; one value. When set it replaces the base implicits.
+        /// </summary>
+        [JsonProperty("hue_implicit", NullValueHandling = NullValueHandling.Ignore)] public AffixRoll HueImplicit { get; set; }
 
         /// <summary>Rolled prefixes and suffixes.</summary>
         [JsonProperty("affixes")] public List<AffixRoll> Affixes { get; set; } = new List<AffixRoll>();
@@ -75,6 +101,33 @@ namespace DrownedStar.Core.Items
 
         /// <summary>Tonic charges currently held (tonics only).</summary>
         [JsonProperty("charges", NullValueHandling = NullValueHandling.Ignore)] public int? Charges { get; set; }
+
+        /// <summary>True when <see cref="Rarity"/> equals the given rarity id.</summary>
+        public bool IsRarity(string rarityId) => Rarity == rarityId;
+
+        /// <summary>Deep copy with a new instance id (stack splits, tests).</summary>
+        public ItemInstance Clone(string newInstanceId)
+        {
+            var c = new ItemInstance
+            {
+                InstanceId = newInstanceId,
+                Kind = Kind,
+                DefinitionId = DefinitionId,
+                UniqueId = UniqueId,
+                Rarity = Rarity,
+                ItemLevel = ItemLevel,
+                Identified = Identified,
+                RareName = RareName,
+                StackCount = StackCount,
+                Charges = Charges,
+                HueTouched = HueTouched,
+                UniqueMods = UniqueMods?.Clone(),
+                HueImplicit = HueImplicit?.Clone(),
+            };
+            foreach (AffixRoll r in Implicits) c.Implicits.Add(r.Clone());
+            foreach (AffixRoll r in Affixes) c.Affixes.Add(r.Clone());
+            return c;
+        }
     }
 
     /// <summary>An item at a grid position (inventory or stash tab). (0,0) is the top-left cell.</summary>
