@@ -94,3 +94,4 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D145 (GDD-R6) Tom Greeley stands on the hotel front steps.
 - D146 (GDD-R7) Hub lighting: dusk that darkens after each main quest (LEVELS), not permanent night.
 - D147 (GDD-R8) No +1 max tonic charge from quest_m03 in the slice.
+- D150 3D assets are generated in the cloud with Blender 5.3.1 as a Python module (bpy from PyPI); Ian's Blender 5 on the PC can open and re-run the same scripts. Asset scripts live in tools/blender/ and are the source of truth; exported FBX go to Assets/Art/.
