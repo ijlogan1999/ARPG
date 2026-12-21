@@ -2,16 +2,20 @@
 
 | # | Task | Owner | State | Notes |
 |---|---|---|---|---|
-| 0 | Phase 0: repo, toolchain check | Lead | done | Cloud: no Unity/Blender → see ENVIRONMENT.md, HUMAN_TODO.md |
-| 1 | Lore & Narrative | agent | done | design/lore, design/dialogue (288 lines) |
-| 2 | Core Mechanics | agent | done | design/mechanics |
-| 3 | Classes & Constellation | agent | done | design/classes (133 nodes) |
-| 4 | Skills | agent | done | design/skills (27 Rites, 10 Glyphs) |
-| 5 | Items & Loot | agent | done | design/items (82 bases, 12 uniques) |
-| 6–7 | Enemies & Levels | agent | done | design/enemies, design/levels |
-| 8–10 | Art, UI, Audio direction | agent | done | design/art, design/ui, design/audio |
-| R1 | GDD reconciliation | Lead | in progress | design/GDD.md |
-| R2 | DATA_SCHEMA + Assets/Data JSON + validator | Data agent | todo | |
-| 11a | Engine-free Core library + tests (cloud) | Tech Lead | todo | Core/, netstandard2.1 |
-| 11b | Unity project, HDRP, packages, importers | Tech Lead | blocked | needs Ian's PC (HUMAN_TODO §1) |
-| A | Milestone A grey-box | — | blocked | after 11b |
+| 0 | Phase 0 | Lead | done | ENVIRONMENT.md, HUMAN_TODO.md |
+| 1–10 | Design wave | agents | done | design/* |
+| R | GDD, DATA_SCHEMA, Assets/Data, validator | Lead + Data agent | done | 0 errors |
+| 11a | Core foundation | Tech Lead | done | Assets/Scripts/Core |
+| 12 | Gameplay core (damage, ailments, sanity, actors) | agent | done | |
+| 13 | Skills core (Rites, Glyphs, class mechanics) | agent | done | |
+| 14 | Items core (gen, inventory, crafting, loot, vendor) | agent | done | |
+| 15 | AI core (20 enemies, elites, boss) | agent | done | Unity must implement IAiWorld |
+| P | Progression core (tree, quests, dialogue, world, Act I bot) | agent | done | |
+| 18 | Character art (rig, 3 heroes, NPCs, weapons) | agent | done (placeholder-plus quality) | Assets/Art/Characters |
+| 18b | Creature art (20 enemies, boss phases) | agent | done | Assets/Art/Creatures |
+| 19 | Environment kit (160 pieces, 18 textures) | agent | done | Assets/Art/Environment |
+| G | Push art to GitHub | Lead | blocked | lfs.github.com blocked from cloud; push from Ian's PC (bundle in project files ARPG/transfer) |
+| 11b | Unity project, HDRP, packages, importers | Tech Lead | blocked | needs Ian's PC path |
+| 20 | Animator | — | todo | after rig import check in Unity |
+| 16,17,21,22 | UI, Level Builder, VFX, Audio | — | todo | need Unity |
+| 23–26 | QA, Balance, Perf, Release | — | todo | Balance can start in cloud |
