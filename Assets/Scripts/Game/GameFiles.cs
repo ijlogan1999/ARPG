@@ -53,7 +53,7 @@ namespace DrownedStar.Game
             QualitySettings.vSyncCount = g.VSync ? 1 : 0;
             Application.targetFrameRate = g.FpsCap > 0 ? g.FpsCap : -1;
             AudioListener.volume = FolderOverride != null ? 0 : (float)_settings.Audio.Master; // tests make no noise
-            if (Application.isEditor) return; // the editor's window is not ours to resize
+            if (Application.isEditor || FolderOverride != null) return; // the window of the editor or of a test is not ours to resize
             FullScreenMode mode = g.Fullscreen == "windowed" ? FullScreenMode.Windowed : g.Fullscreen == "fullscreen" ? FullScreenMode.ExclusiveFullScreen : FullScreenMode.FullScreenWindow;
             int w = g.Width > 0 ? g.Width : Screen.currentResolution.width, h = g.Height > 0 ? g.Height : Screen.currentResolution.height;
             if (Screen.width != w || Screen.height != h || Screen.fullScreenMode != mode) Screen.SetResolution(w, h, mode);
