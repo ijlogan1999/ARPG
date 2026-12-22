@@ -96,6 +96,12 @@ namespace DrownedStar.Core.Items
         /// <summary>Generated name for rares ("Grave Lantern"); null otherwise.</summary>
         [JsonProperty("name", NullValueHandling = NullValueHandling.Ignore)] public string RareName { get; set; }
 
+        /// <summary>Name given by a quest reward ("Ada's Lucky Horseshoe Nail"); null otherwise.</summary>
+        [JsonProperty("given_name", NullValueHandling = NullValueHandling.Ignore)] public string GivenName { get; set; }
+
+        /// <summary>Fixed mods of a quest reward on top of its rolls; null otherwise.</summary>
+        [JsonProperty("given_mods", NullValueHandling = NullValueHandling.Ignore)] public List<Data.StatMod> GivenMods { get; set; }
+
         /// <summary>Stack size (reagents) — 1 for everything else.</summary>
         [JsonProperty("stack")] public int StackCount { get; set; } = 1;
 
@@ -118,6 +124,8 @@ namespace DrownedStar.Core.Items
                 ItemLevel = ItemLevel,
                 Identified = Identified,
                 RareName = RareName,
+                GivenName = GivenName,
+                GivenMods = GivenMods == null ? null : new List<Data.StatMod>(GivenMods),
                 StackCount = StackCount,
                 Charges = Charges,
                 HueTouched = HueTouched,

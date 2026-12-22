@@ -49,6 +49,7 @@ namespace DrownedStar.Core.Session
             save.Character.Name = CharacterName;
             save.Character.TotalXp = Progression.TotalXp;
             foreach (ISaveable s in new ISaveable[] { Player, Items, Skills.Panel, Constellation, Quests, World }) s.WriteTo(save);
+            foreach (PendingRewardSave p in _pendingRewards) save.Character.PendingRewards.Add(p.Clone());
             return save;
         }
 
@@ -67,6 +68,7 @@ namespace DrownedStar.Core.Session
                 Player.SetLevel(Progression.Level);
                 Quests.ReadFrom(save);
                 World.ReadFrom(save);
+                RestoreRewards(save);
                 Skills.Panel.ReadFrom(save);
                 Skills.Panel.CharacterLevel = Progression.Level;
                 Items.ReadFrom(save);

@@ -203,6 +203,7 @@ namespace DrownedStar.Game
             if (_input.Pressed("interact") && !PickUpNearest() && near != null) Use(near);
             if (!Session.Player.IsAlive && ui.Find<DeathScreen>() == null) { ui.CloseAll(); ui.Open(new DeathScreen()); }
             if (_afterTalk != null && !Session.Dialogue.IsActive) AfterTalk();
+            if (Session.PendingRewards.Count > 0 && ui.OpenCount == 0) ui.Open(new RewardScreen());
             if ((_autosaveIn -= dt) <= 0) SaveNow();
             ui.Tick();
         }

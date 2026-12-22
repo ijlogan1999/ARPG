@@ -139,4 +139,46 @@ namespace DrownedStar.Game.UI
             b.RegisterCallback<PointerLeaveEvent>(_ => Owner.HideTooltip());
         }
     }
+
+    /// <summary>One of several quest rewards. It stays until something is chosen.</summary>
+    public sealed class RewardScreen : UiScreen
+    {
+        public override bool Pauses => true;
+        public override bool Dismissable => false;
+
+        protected override void Build(VisualElement root)
+        {
+            Core.Save.PendingRewardSave reward = Session.PendingRewards[0];
+            var panel = new DecoPanel("Choose a reward", 900);
+            root.Add(panel);
+            Ui.Label(panel, Session.Db.Quests.Get(reward.QuestId).Name, "ds-amber");
+            VisualElement row = Ui.Box(panel, "ds-spread", "ds-gap");
+            row.style.flexWrap = Wrap.Wrap;
+            foreach (ItemInstance option in reward.Options)
+            {
+                VisualElement card = Ui.Box(row);
+                card.style.alignItems = Align.Center;
+                card.style.width = 260;
+                VisualElement tile = Ui.Box(card);
+                tile.style.width = tile.style.height = 104;
+                VisualElement picture = GridView.Tile(Owner, option);
+                picture.style.width = picture.style.height = 104;
+                tile.Add(picture);
+                tile.pickingMode = PickingMode.Position;
+                tile.RegisterCallback<PointerEnterEvent>(_ => Owner.ShowItem(tile, option));
+                tile.RegisterCallback<PointerLeaveEvent>(_ => Owner.HideTooltip());
+                Label name = Ui.Label(card, Session.Catalog.DisplayName(option), "ds-gap");
+                name.style.color = Ui.RarityColor(option);
+                name.style.whiteSpace = WhiteSpace.Normal;
+                name.style.unityTextAlign = UnityEngine.TextAnchor.MiddleCenter;
+                Ui.Button(card, "Take", () => Take(option)).name = "take-" + option.InstanceId;
+            }
+        }
+
+        private void Take(ItemInstance option)
+        {
+            if (!Session.ChooseReward(option.InstanceId)) return;
+            if (Session.PendingRewards.Count > 0) Rebuild(); else Close();
+        }
+    }
 }

@@ -76,6 +76,7 @@ namespace DrownedStar.Core.Session
             _subscriptions.Add(Bus.Subscribe<OnBreakdownStarted>(_ => Backlash()));
             _subscriptions.Add(Bus.Subscribe<OnEntityKilled>(OnKilled));
             _subscriptions.Add(Bus.Subscribe<OnLevelUp>(OnLevelledUp));
+            _subscriptions.Add(Bus.Subscribe<Quests.OnQuestRewarded>(e => OnRewarded(e.Grant)));
             _subscriptions.Add(Bus.Subscribe<OnDollarsDropped>(e => Items.Wallet.Add(e.Amount)));
         }
 

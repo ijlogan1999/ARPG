@@ -53,8 +53,26 @@ namespace DrownedStar.Tests
             yield return Frames(3);
             Assert.Greater(_game.GroundLoot.Count, before);
             Assert.IsTrue(_game.Session.World.IsOpened(chest.Id));
-            Assert.IsFalse(_game.Travel("z00_marrow_harbor"), "the town is not built yet");
-            Assert.AreEqual("z01_rail_cut", _game.Session.World.CurrentZone);
+
+            // Down the road into town: the character, the bag and the quest come along.
+            int bag = _game.Session.Items.Inventory.Items.Count;
+            _game.Use(_game.Zone.Interactables.Single(i => i.Kind == InteractKind.Exit));
+            yield return Frames(30);
+            _game = Object.FindFirstObjectByType<GameBootstrap>();
+            Assert.AreEqual("z00_marrow_harbor", _game.Session.World.CurrentZone);
+            Assert.AreEqual(bag, _game.Session.Items.Inventory.Items.Count);
+            Interactable rook = _game.Zone.Interactables.Single(i => i.Id == "npc_delphine_rook");
+            _game.PlayerBody.Warp(rook.transform.position + Vector3.back * 2);
+            yield return Frames(20);
+            _game.Use(rook);
+            for (int i = 0; i < 80 && _game.Session.Quests.GetState(Quest) != QuestState.Complete; i++)
+            {
+                if (_game.Session.Dialogue.IsActive && _game.Session.Dialogue.Choices.Count > 0) _game.Session.Dialogue.Choose(0);
+                else if (_game.Session.Dialogue.IsActive) _game.Session.Dialogue.Advance();
+                yield return Frames(2);
+            }
+            Assert.AreEqual(QuestState.Complete, _game.Session.Quests.GetState(Quest));
+            Assert.Greater(_game.Session.Items.Inventory.Items.Count, bag, "Mrs. Rook hands over a weapon");
         }
 
         [UnityTest, Timeout(600000)]

@@ -13,6 +13,8 @@ namespace DrownedStar.Editor.Levels
     {
         /// <summary>Open ground, the patches in it, and what roads and rail beds are made of.</summary>
         public string Ground = "M_mud", Patch = "M_grass_grey", Road = "M_gravel_ballast";
+        /// <summary>Map symbols that are paved.</summary>
+        public string RoadSymbols = "=R:<>W";
         /// <summary>Steep sides.</summary>
         public string Cliff = "M_rock_wet";
         /// <summary>Water surface.</summary>
@@ -40,10 +42,13 @@ namespace DrownedStar.Editor.Levels
         private readonly int _nx, _nz;
         private readonly float[,] _height;
         private readonly Material _ground;
+        private readonly System.Func<int, int, bool> _isWall;
+        private const char Wall = '\u25A0'; // a building: flat ground under it
 
         /// <summary>Prepares the land of one submap; meshes are saved into <paramref name="folder"/>.</summary>
-        public ZoneTerrain(ZoneMap map, GroundLook look, string folder)
+        public ZoneTerrain(ZoneMap map, GroundLook look, string folder, System.Func<int, int, bool> isWall)
         {
+            _isWall = isWall;
             _map = map;
             _look = look;
             _folder = folder;
@@ -64,7 +69,8 @@ namespace DrownedStar.Editor.Levels
         private char Symbol(float x, float z)
         {
             int c = Mathf.FloorToInt(x / _map.CellSize), r = _map.Height - 1 - Mathf.FloorToInt(z / _map.CellSize);
-            return _map[c, r];
+            char s = _map[c, r];
+            return s == '#' && _isWall(c, r) ? Wall : s;
         }
 
         private static bool Land(char c) => c == '#' || c == ' ';
@@ -152,7 +158,7 @@ namespace DrownedStar.Editor.Levels
                 for (int b = -1; b <= 1; b++)
                 {
                     char c = Symbol(x + a * 1.1f + fine * 2.5f, z + b * 1.1f + fine * 2.5f);
-                    if ("=R:<>W".IndexOf(c) >= 0) road += 1 / 9f;
+                    if (_look.RoadSymbols.IndexOf(c) >= 0) road += 1 / 9f;
                     if (Land(c)) land += 1 / 9f;
                 }
             float slope = 1 - Normal(i, j).y;

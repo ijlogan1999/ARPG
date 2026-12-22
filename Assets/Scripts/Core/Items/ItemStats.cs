@@ -199,6 +199,8 @@ namespace DrownedStar.Core.Items
                         SkillTagIds.ParseAll(b.Implicits[i].TagsRequired));
             }
             if (!item.Identified) yield break;
+            if (item.GivenMods != null)
+                foreach (StatMod m in item.GivenMods) yield return (m.Stat, m.Kind, m.Value, SkillTags.None);
             foreach (AffixRoll r in item.Affixes)
             {
                 AffixDef a = _catalog.Db.Affixes.Get(r.AffixId);
@@ -248,6 +250,9 @@ namespace DrownedStar.Core.Items
             }
             else AddRolledModLines(lines, ItemModOrigin.Implicit, b.Implicits, Flatten(item.Implicits));
             if (!item.Identified) return lines;
+            if (item.GivenMods != null)
+                foreach (StatMod m in item.GivenMods)
+                    lines.Add(new ItemModLine { Origin = ItemModOrigin.Implicit, Text = (m.Value < 0 ? "" : "+") + m.Value.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture) + " " + _catalog.Db.Stats.Get(m.Stat).Name });
             foreach (AffixRoll r in item.Affixes)
             {
                 AffixDef a = _catalog.Db.Affixes.Get(r.AffixId);

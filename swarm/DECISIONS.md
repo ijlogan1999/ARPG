@@ -138,3 +138,7 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D214 Land in front of the player (as the camera sees it) stays low, and tall set pieces are not drawn while they cover the player.
 - D215 People without a model of their own (Marsh, Greeley, Lowe, both Coffins, Ada) borrow a townsfolk body. The gibbet is a telegraph pole for now.
 - D216 A new character starts in z01 with the opening letter; the grey-box scene stays for tests.
+- D217 Quest rewards: items roll at the player's level and come identified; a full bag drops them at the player's feet. "Pick one" rewards wait in the save until chosen and offer different kinds of item. Permanent bonuses are not saved, they follow from the finished quests.
+- D218 Buildings have no roofs. A wall between the camera and a place to walk is cut at waist height, all others are 4 m (LEVELS 7).
+- D219 z00 light: moon 22 lux instead of 0.6 and lamps about seven times stronger than first set from the recipe, exposure fixed at 3.5 instead of automatic. The recipe's values left the town black.
+- D220 Furniture (counters, tables, shelves, rugs) is made of boxes with kit materials; the kit has none.

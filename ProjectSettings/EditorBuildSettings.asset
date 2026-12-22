@@ -14,5 +14,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Zones/z01_rail_cut.unity
     guid: e7dcde1009e5b9b478c4d684683abfc7
+  - enabled: 1
+    path: Assets/Scenes/Zones/z00_marrow_harbor.unity
+    guid: ea3acfc98f99d5e42aade16420e27a84
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

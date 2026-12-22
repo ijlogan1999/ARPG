@@ -100,6 +100,25 @@ namespace DrownedStar.Core.Save
 
         /// <summary>The 2 tonic slots (null = empty).</summary>
         [JsonProperty("tonics")] public List<ItemInstance> Tonics { get; set; } = new List<ItemInstance>();
+
+        /// <summary>Quest rewards still to be chosen.</summary>
+        [JsonProperty("pending_rewards")] public List<PendingRewardSave> PendingRewards { get; set; } = new List<PendingRewardSave>();
+    }
+
+    /// <summary>A quest reward the player has not chosen yet.</summary>
+    public sealed class PendingRewardSave
+    {
+        /// <summary>Quest that gave it.</summary>
+        [JsonProperty("quest")] public string QuestId { get; set; }
+
+        /// <summary>How many options may still be taken.</summary>
+        [JsonProperty("pick")] public int Pick { get; set; } = 1;
+
+        /// <summary>The items on offer.</summary>
+        [JsonProperty("options")] public List<ItemInstance> Options { get; set; } = new List<ItemInstance>();
+
+        /// <summary>A copy with its own list.</summary>
+        public PendingRewardSave Clone() => new PendingRewardSave { QuestId = QuestId, Pick = Pick, Options = new List<ItemInstance>(Options) };
     }
 
     /// <summary>One Rite panel slot.</summary>

@@ -156,6 +156,7 @@ namespace DrownedStar.Core.Items
             }
             ItemBaseDef b = GetBase(item);
             if (!item.Identified) return "Unexamined " + b.Name;
+            if (!string.IsNullOrEmpty(item.GivenName)) return item.GivenName;
             if (item.Rarity == RarityIds.Unique && item.UniqueId != null) return Db.Uniques.Get(item.UniqueId).Name;
             if (item.Rarity == RarityIds.Rare && !string.IsNullOrEmpty(item.RareName)) return item.RareName;
             if (item.Rarity == RarityIds.Magic) return MagicName(item, b.Name, false);

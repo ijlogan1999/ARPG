@@ -59,11 +59,13 @@ namespace DrownedStar.Editor.Levels
             var level = new GameObject("Level").transform;
             for (int i = 0; i < zone.Submaps.Count; i++)
             {
+                int submap = i;
                 var map = new ZoneMap(db, zone, i);
-                var terrain = new ZoneTerrain(map, look.Ground, folder);
+                var terrain = new ZoneTerrain(map, look.Ground, folder, (c, r) => ZoneWalls.IsWall(look, map, submap, c, r));
                 terrain.Build(level);
                 Blockers(level, map);
-                Props(level, map, look, terrain);
+                ZoneWalls.Build(look, map, i, new SetDresser(level), level);
+                Props(level, map, look, terrain, (c, r) => ZoneWalls.IsWall(look, map, submap, c, r));
                 Markers(level, map);
             }
             look.SetPieces?.Invoke(new SetDresser(level));
@@ -128,7 +130,7 @@ namespace DrownedStar.Editor.Levels
 
         // ------------------------------------------------------------------ props
 
-        private static void Props(Transform level, ZoneMap map, ZoneLook look, ZoneTerrain terrain)
+        private static void Props(Transform level, ZoneMap map, ZoneLook look, ZoneTerrain terrain, System.Func<int, int, bool> isWall)
         {
             var dresser = new SetDresser(level);
             var rng = new System.Random(map.Id.Aggregate(17, (h, ch) => h * 31 + ch));
@@ -145,7 +147,7 @@ namespace DrownedStar.Editor.Levels
                         case '=': dresser.Put("Rail/EN_Rail_Track_Straight_4m", x, -0.12f, z, 90, 1, false); break;
                         case '#':
                             // Loose rocks along the foot of the cliffs.
-                            if (look.Rocks.Length > 0 && NextToWalkable(map, c, r) && rng.NextDouble() < 0.35)
+                            if (look.Rocks.Length > 0 && !isWall(c, r) && NextToWalkable(map, c, r) && rng.NextDouble() < 0.35)
                                 dresser.Put(Pick(look.Rocks), x + Jitter(rng), terrain.HeightAt(x, z) - 0.4f, z + Jitter(rng), yaw, 0.6f + (float)rng.NextDouble() * 0.5f, false);
                             break;
                     }
@@ -268,6 +270,52 @@ namespace DrownedStar.Editor.Levels
             GameObject go = Put(piece, x, y, z, yaw, 1, collide);
             go.AddComponent<Occluder>();
             return go;
+        }
+
+        /// <summary>A plain box standing on the floor: furniture the kit does not have.</summary>
+        public GameObject Box(string material, float x, float z, float width, float height, float depth, float yaw = 0, float y = 0.03f, bool collide = true)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = "Box";
+            go.transform.SetParent(_root);
+            go.transform.SetPositionAndRotation(new Vector3(x, y + height / 2, z), Quaternion.Euler(0, yaw, 0));
+            go.transform.localScale = new Vector3(width, height, depth);
+            go.GetComponent<Renderer>().sharedMaterial = ZoneTerrain.Triplanar(material);
+            if (!collide) Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.isStatic = true;
+            return go;
+        }
+
+        /// <summary>A counter with an overhanging top.</summary>
+        public void Counter(float x, float z, float length, float yaw = 0)
+        {
+            Box("M_wood_dark", x, z, length, 0.95f, 0.7f, yaw);
+            Box("M_wood_floor", x, z, length + 0.15f, 0.07f, 0.85f, yaw, 0.98f, false);
+        }
+
+        /// <summary>A table with two benches and a lamp on it.</summary>
+        public void Table(float x, float z, float yaw = 0)
+        {
+            Box("M_wood_dark", x, z, 1.7f, 0.78f, 0.9f, yaw);
+            Box("M_linen_cotton", x, z, 1.3f, 0.02f, 0.95f, yaw, 0.81f, false);
+            Vector3 side = Quaternion.Euler(0, yaw, 0) * Vector3.forward * 0.95f;
+            Box("M_wood_floor", x + side.x, z + side.z, 1.5f, 0.45f, 0.35f, yaw);
+            Box("M_wood_floor", x - side.x, z - side.z, 1.5f, 0.45f, 0.35f, yaw);
+            Put("Props/PR_Lantern_Kerosene", x, 0.84f, z, yaw + 30, 0.8f, false);
+        }
+
+        /// <summary>Shelves full of goods, back to the wall.</summary>
+        public void Shelf(float x, float z, float length, float yaw = 0)
+        {
+            Box("M_wood_dark", x, z, length, 1.7f, 0.45f, yaw);
+            Vector3 along = Quaternion.Euler(0, yaw, 0) * Vector3.right;
+            string[] goods = { "M_burlap", "M_brass_tarnished", "M_leather_worn", "M_linen_cotton" };
+            int n = Mathf.FloorToInt(length / 0.6f);
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 p = along * ((i + 0.5f) * length / n - length / 2);
+                Box(goods[(i * 3 + n) % goods.Length], x + p.x, z + p.z, 0.36f, 0.22f + i % 3 * 0.09f, 0.3f, yaw + i * 9, 1.73f, false);
+            }
         }
 
         /// <summary>A lamp of the ART_DIRECTION light table.</summary>
