@@ -605,6 +605,12 @@
                   "type": "number",
                   "minimum": 0,
                   "description": "The pack walks about within this distance of its place until it sees the player."
+                },
+                "exhibit_yaw_deg": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360,
+                  "description": "Stands as a museum exhibit, turned to this angle (0 = north, clockwise), until the player is close or hits it."
                 }
               },
               "required": [
@@ -685,6 +691,17 @@
                 },
                 "pos_m": {
                   "$ref": "common.schema.json#/definitions/vec2"
+                },
+                "exhibit_yaw_deg": {
+                  "type": "number",
+                  "minimum": 0,
+                  "maximum": 360,
+                  "description": "Stands as a museum exhibit, turned to this angle (0 = north, clockwise), until the player is close or hits it."
+                },
+                "dead_flag": {
+                  "type": "string",
+                  "x-ref": "flag",
+                  "description": "World flag set when it dies; it never comes back after that."
                 }
               },
               "required": [

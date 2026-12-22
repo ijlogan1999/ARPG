@@ -191,6 +191,130 @@ namespace DrownedStar.Tests
         }
     }
 
+    /// <summary>The skeletons of the ruin: still until somebody is close; the great one and the gates of its room.</summary>
+    public sealed class MuseumSkeletonTests : PlaySceneTest
+    {
+        protected override string SceneName => ZoneRuntime.ScenePath(GameSession.RuinZone);
+        protected override GameLaunch Start => new GameLaunch { ClassId = "zealot", Name = "Test", FixedSeed = true };
+        private GameSession S => _game.Session;
+
+        private void Warp(float x, float z)
+        {
+            Assert.IsTrue(NavMesh.SamplePosition(new Vector3(x, 0, z), out NavMeshHit hit, 1.5f, NavMesh.AllAreas), x + " " + z);
+            _game.PlayerBody.Warp(hit.position);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator AnExhibitGivesNothingAwayAndThenWakes()
+        {
+            yield return SkipTalk();
+            AiAgent a = S.Director.Agents.First(x => x.Profile.Enemy.Id == "enemy_lath_crawler" && x.Home.Z < 200 && x.Home.X < 40);
+            foreach (AiAgent other in S.Director.Agents.ToList()) if (other != a) other.Despawn("test");
+            var view = _game.Enemies[a];
+            var bones = view.GetComponentsInChildren<SkinnedMeshRenderer>().First().bones;
+            float x0 = (float)a.Home.X, z0 = (float)a.Home.Z;
+            Warp(x0 + 2, z0 - 4.6f);
+            yield return Frames(60);
+            Vector3[] was = bones.Select(b => b.position).ToArray();
+            yield return Frames(60);
+            for (int i = 0; i < was.Length; i++) Assert.Less(Vector3.Distance(was[i], bones[i].position), 0.002f, bones[i].name + " moves");
+            Assert.IsTrue(a.IsDisguised);
+            yield return Capture("museum_exhibit_before");
+            Warp(x0 + 1, z0 - 2.4f);
+            yield return Frames(30);
+            Assert.IsFalse(a.IsDisguised);
+            yield return Capture("museum_exhibit_waking");
+            S.Player.Life.Fill();
+            yield return Frames(50);
+            Assert.IsTrue(a.Engaged);
+            yield return Capture("museum_exhibit_awake");
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator TheGatesShutForTheFightAndOpenAfterADeathAndAfterAWin()
+        {
+            yield return SkipTalk();
+            S.World.ReachLocation("z00a_upper");
+            AiAgent Great() => S.Director.Agents.Single(a => a.Behaviour is GreatSkeletonBehaviour && !a.IsDespawned && a.Monster.IsAlive);
+            foreach (AiAgent other in S.Director.Agents.ToList()) if (other != Great()) other.Despawn("test");
+            ArenaPoint gateIn = _game.Zone.Parts("gate_in").Single(), gateOut = _game.Zone.Parts("gate_out").Single();
+            Warp(38, 451);
+            yield return Frames(60);
+            Assert.IsNull(S.Boss);
+            Assert.IsFalse(gateIn.gameObject.activeSelf || gateOut.gameObject.activeSelf);
+            Warp(31, 450);
+            yield return Frames(60);
+            Assert.IsNull(S.Boss);
+            yield return Capture("museum_great_before");
+            Warp(27.4f, 449);
+            yield return Frames(45);
+            Assert.IsNotNull(S.Boss);
+            Assert.IsTrue(gateIn.gameObject.activeSelf && gateOut.gameObject.activeSelf);
+            yield return Capture("museum_great_waking");
+            int shot = 0;
+            string last = null;
+            for (int i = 0; i < 1500 && shot < 4; i++)
+            {
+                S.Player.Life.Fill();
+                if (i == 700) S.Boss.Monster.Life.Set(S.Boss.Monster.Life.Max * 0.45);
+                string doing = S.Boss?.CurrentAttack?.Id;
+                if (doing != null && doing != last && S.Boss.IsAttacking) { yield return Frames(40); yield return Capture("museum_great_" + doing.Replace("atk_unclassified_", "") + shot++); }
+                last = doing;
+                yield return null;
+            }
+            // Nobody walks out of it.
+            Warp(38, 452);
+            for (int i = 0; i < 90; i++) { S.Player.Life.Fill(); Send(Vector3.right, false); yield return null; }
+            Send(Vector3.zero, false);
+            Assert.Less(_game.PlayerBody.transform.position.x, 42, "the gate holds");
+
+            Assert.IsFalse(NavMesh.Raycast(new Vector3(30, 0, 452), new Vector3(38, 0, 452), out NavMeshHit _, NavMesh.AllAreas));
+            Assert.IsTrue(NavMesh.Raycast(new Vector3(38, 0, 452), new Vector3(46, 0, 452), out NavMeshHit _, NavMesh.AllAreas), "nor does it");
+
+            // Dead: the gates open, it stands on its stand again, and the way back is short.
+            S.Player.ApplyDamage(new DrownedStar.Core.Combat.DamageResult { LifeLost = 100000 });
+            yield return Frames(20);
+            Assert.IsFalse(S.Player.IsAlive);
+            Assert.IsFalse(gateIn.gameObject.activeSelf || gateOut.gameObject.activeSelf);
+            for (int i = 0; i < 1200 && !S.Player.IsAlive; i++) { if (i > 60) _game.Respawn(); yield return null; }
+            yield return Frames(60);
+            Assert.Greater(_game.PlayerBody.transform.position.z, 380, "back upstairs, not at the front door");
+            Assert.IsTrue(Great().IsDisguised);
+            Assert.IsTrue(Great().Monster.Life.IsFull);
+            Assert.IsNull(S.Boss);
+
+            // Won.
+            Warp(27.4f, 449);
+            yield return Frames(200);
+            Assert.IsTrue(gateOut.gameObject.activeSelf);
+            AiAgent boss = Great();
+            int blows = 0, refused = 0;
+            _game.Actions.Committed += _ => blows++;
+            _game.Actions.Refused += why => { refused++; Debug.Log("[Test] refused " + why); };
+            for (int i = 0; i < 2400 && boss.Monster.IsAlive; i++)
+            {
+                S.Player.Life.Fill();
+                if (boss.Monster.Life.Current > 1) boss.Monster.Life.Set(1);
+                Vector3 to = Flat(boss.Monster.Position.ToVector() - _game.PlayerBody.transform.position);
+                Send(to.magnitude > 1.5f ? to.normalized : Vector3.zero, true, boss.Monster.Position.ToVector() + Vector3.up);
+                yield return null;
+            }
+            Send(Vector3.zero, false);
+            Assert.IsFalse(boss.Monster.IsAlive, "bare fists finish it; blows " + blows + " refused " + refused + " screens " + _game.Screens.OpenCount + ", life " + boss.Monster.Life.Current + ", " + boss.State + "/" + boss.BehaviourState + " at " + boss.Position + ", player at " + _game.PlayerBody.transform.position + " alive " + S.Player.IsAlive + " invulnerable " + boss.Monster.Invulnerable + " mouse " + _mouse.position.ReadValue());
+            yield return Frames(30);
+            Assert.IsFalse(gateIn.gameObject.activeSelf || gateOut.gameObject.activeSelf);
+            Assert.IsTrue(S.Quests.HasFlag("flag_specimen_broken"));
+            yield return Capture("museum_great_dead");
+
+            // A game saved now has it dead.
+            _game.SaveNow();
+            _game.Play(new GameLaunch { ClassId = "zealot", Name = "Test", FixedSeed = true, Save = S.Save() });
+            yield return Frames(20);
+            _game = Object.FindFirstObjectByType<GameBootstrap>();
+            Assert.IsFalse(S.Director.Agents.Any(a => a.Behaviour is GreatSkeletonBehaviour));
+        }
+    }
+
     /// <summary>The ruined museum.</summary>
     public sealed class MuseumRuinTests : ZoneSceneTests
     {

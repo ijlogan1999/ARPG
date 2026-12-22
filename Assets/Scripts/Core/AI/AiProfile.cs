@@ -47,6 +47,8 @@ namespace DrownedStar.Core.AI
         LanternDeacon,
         /// <summary>Tide-Bishop encounter.</summary>
         TideBishop,
+        /// <summary>The museum's great skeleton.</summary>
+        GreatSkeleton,
     }
 
     /// <summary>One telegraph spec of an attack (<c>attacks[].telegraphs[]</c>).</summary>
@@ -423,6 +425,7 @@ namespace DrownedStar.Core.AI
                 case "orchard_father": return AiArchetype.OrchardFather;
                 case "lantern_deacon": return AiArchetype.LanternDeacon;
                 case "tide_bishop": return AiArchetype.TideBishop;
+                case "great_skeleton": return AiArchetype.GreatSkeleton;
                 default: throw new InvalidOperationException("enemies.json " + id + ": unknown ai.archetype '" + s + "'");
             }
         }

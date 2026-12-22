@@ -216,3 +216,14 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D289 Hints for the first keys show one at a time and only in the opening quest: walk, attack, dodge, tonic, ooze, first Rite, menus. Each goes away when the player has done it.
 - D290 The ruin has 14 small groups, 22 groups of crates, 3 chests and 2 papers; the longest stretch with nothing near the main route is 5.8 s (tools/pacing). The last steps to the stone are quiet on purpose.
 - D291 Visitors of the whole museum stand and look; they cannot be talked to.
+## Skeletons that come to life (22 December 2026)
+
+- D292 **Ian's idea, their words:** "Maybe that last enemy that's an elite, instead of being an elite, it's in a room by itself, and it's like a bigger skeleton come to life. Because I really like the centipede skeleton things. I think it'd be cooler if they looked like exhibits until you got really close to them, and then they started attacking you." The "centipede skeleton things" are taken to be the Lath-Crawlers.
+- D293 **Chosen by the coordinator or by me, not by Ian:** waking at 3 m, or when hit from afar; six skeletons that never move among the five that do; the gates; a name and life bar; the same skeletons standing dead in the restored museum; crawlers in other areas still burst from the walls.
+- D294 An exhibit shows no life bar, coloured edge, map mark or idle sound, and aim help ignores it. The one tell is bone dust under the living ones.
+- D295 The elite of the last room (`z00a_e01`, `rk_museum_guard`) is gone. The Unclassified has its own model, eight clips, twelve sounds and a music layer on dry wood, all made by scripts.
+- D296 Blows reach the great skeleton along its whole length (`BodyHalfLength`). Every other monster is still measured from its middle.
+- D297 No display cases stand in its room: in the first bot run a Gunfighter stood behind one for ten minutes and neither side could hit the other. The gates also bar the skeleton's own way, so it cannot lunge out.
+- D298 Numbers after the bot runs: life 1.0, then 1.3, now 1.5, damage 0.8 to 1.0, sweep every 2.5 s instead of 3.5 and 1.0 s of warning instead of 1.2. Last run, weapon only, three fights per class: 9 of 9 won in 41 to 69 s. As the end of nine full runs through the ruin: 9 of 9 won in 53 to 80 s, 27 to 58 % of the player's life lost.
+- D299 The whole ruin takes the bot 3.4 to 4.1 min (2.3 to 3.2 before). The longest quiet stretch on the main route is now 6.7 s, on the way into the great skeleton's room, on purpose.
+- D300 After reaching the upper floor, a player who dies in the ruin starts again upstairs instead of at the front door.

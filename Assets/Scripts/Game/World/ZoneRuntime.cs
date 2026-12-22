@@ -107,6 +107,8 @@ namespace DrownedStar.Game.World
                 spots[who].Add(p);
             }
             foreach (KeyValuePair<string, List<ArenaPoint>> s in spots) boss.Encounter.Waves.Spots[s.Key] = Places(s.Value);
+            if (boss is GreatSkeletonBehaviour bones)
+                foreach (ArenaPoint p in _arena) if (p.Kind == "gate_out") bones.WayOut = p.transform.position.ToCore();
             if (boss is TideBishopBehaviour bishop)
             {
                 bishop.EngageRadius = 0; // he speaks first (GameSession.TalkBeforeFight)
@@ -401,7 +403,8 @@ namespace DrownedStar.Game.World
                 Position3 at = ZoneMap.Place(Zone, p.Submap, p.PosM);
                 (p.Small == true ? small : keep).Add(at);
                 List<Position3> roam = p.RoamM > 0 ? new ZoneMap(_session.Db, Zone, Zone.Submaps.FindIndex(s => s.Id == p.Submap)).RoamSpots(at, p.RoamM.Value) : null;
-                Spawn(d.Packs.PlanFixed(Zone, p, d.Rng), at, roam);
+                if (p.ExhibitYawDeg != null) d.SpawnPack(d.Packs.PlanFixed(Zone, p, d.Rng), at, null, p.ExhibitYawDeg);
+                else Spawn(d.Packs.PlanFixed(Zone, p, d.Rng), at, roam);
             }
             foreach (ZoneElitePack p in Zone.ElitePacks)
             {
@@ -412,7 +415,7 @@ namespace DrownedStar.Game.World
             foreach (var w in Zone.Waypoints) keep.Add(ZoneMap.Place(Zone, w.Submap, w.PosM));
             foreach (ZoneHaven h in Zone.Havens) keep.Add(ZoneMap.Place(Zone, h.Submap, h.PosM));
             foreach (ZoneEntrance e in Zone.Entrances) keep.Add(ZoneMap.Place(Zone, e.Submap, e.PosM));
-            foreach (ZoneBoss b in Zone.Bosses) keep.Add(_session.SpawnBoss(b).Position);
+            foreach (ZoneBoss b in Zone.Bosses) if (!_session.IsBossGone(b)) keep.Add(_session.SpawnBoss(b).Position);
             foreach (ArenaPoint p in _arena) if (p.Kind != "escape") keep.Add(p.transform.position.ToCore()); // nobody else in a boss's arena
             if (Zone.RandomPacks.Count == 0 || Zone.RandomPacks.Pool.Count == 0) return;
             // Shared out over the submaps by their size.

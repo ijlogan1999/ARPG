@@ -36,7 +36,7 @@ Binding canon: `design/CANON.md`. Lore names (factions, the Orchard-Father, the 
 
 ## 2. Roster
 
-12 regular types, 1 named quest unique, 3 Unseen, 3 elites/mini-bosses, 1 Act boss.
+12 regular types, 1 named quest unique, 3 Unseen, 4 elites/mini-bosses, 1 Act boss.
 
 | Id | Name | Tier | Role | Zones | Life × | Dmg × | Poise × |
 |---|---|---|---|---|---|---|---|
@@ -56,6 +56,7 @@ Binding canon: `design/CANON.md`. Lore names (factions, the Orchard-Father, the 
 | `enemy_unseen_usher` | The Pale Usher | unseen | Stalker that teleports behind the player; the first Unseen most players meet | z02, z02b, z04 | 1.6 | 1.3 | 1.0 |
 | `enemy_unseen_angle_whelp` | Angle-Whelp | unseen | Fast hunter that emerges from sharp corners (an offspring of the Angle-Walker) | z03, z04, z05 | 1.4 | 1.6 | 0.8 |
 | `enemy_unseen_colour_that_walks` | The Colour That Walks | unseen | Rare, dangerous Unseen; a walking piece of the Hue | z03, z05 | 3.0 | 1.8 | 2.0 |
+| `enemy_elite_unclassified` | The Unclassified | elite | Great skeleton of the ruined museum; an exhibit until somebody is close | z00a | 1.5 | 1.0 | 1.0 |
 | `enemy_elite_wreck_captain` | The Wreck-Captain (Skipper Amos Teague) | elite | Optional elite of Grey Rock Light; beam-dodging duel | z02b | 1.4 | 0.9 | 1.0 |
 | `enemy_mini_orchard_father` | Jonas Thessaly, the Orchard-Father | mini_boss | Mini-boss of the Hollow Fields; ring and row patterns, arena hazard management | z03 | 2.2 | 0.9 | 1.2 |
 | `enemy_elite_lantern_deacon` | Deacon Absalom Hurd, the Lantern-Deacon | elite | Elite of the St | z04 | 1.6 | 0.95 | 1.0 |
@@ -65,6 +66,7 @@ Roster by zone (regulars):
 
 | Zone | Regulars | Unseen | Elite / boss |
 |---|---|---|---|
+| `z00a_museum_ruin` | husk, lath-crawler (as exhibits), others in small groups | — | The Unclassified |
 | `z01_rail_cut` | dockhand, wall rats, spitter | — | (first rare dockhand) |
 | `z02_saltworks` | dockhand, gutter, spitter, wall rats, lath-crawler, gunman, hearer | Usher | (Nell, named) |
 | `z02b_lighthouse` | gutter, spitter, diver, dockhand | Usher | Wreck-Captain (optional) |
@@ -664,9 +666,22 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 
 | Id | Zone | Level | Mandatory | Signature mechanic |
 |---|---|---|---|---|
+| `enemy_elite_unclassified` | z00a ruined museum | 2 | yes (quest_m00) | Looks like an exhibit; made for a player with one plain weapon and no magic |
 | `enemy_elite_wreck_captain` | z02b Grey Rock Light | 7 | optional (quest_s01) | A rotating lamp beam that hurts both of you: hide behind pillars and lure him into it |
 | `enemy_mini_orchard_father` | z03 Hollow Fields | 9 | yes (quest_m03) | Root rows and Colour Bloom rings; explode kerosene drums to burn away Sanity-draining grey patches |
 | `enemy_elite_lantern_deacon` | z04 St. Brendan (undercroft) | 12 | yes (quest_m04) | Lights Out darkness phases with chanting healers; salt barrels make lines he can't cross |
+
+### The Unclassified — `enemy_elite_unclassified`
+
+A mounted skeleton, 7.6 m long, eight legs, a long skull with human teeth. It wakes when the player is within 6 m, walks up to the research room's door, or hits it. For 1.8 s it tears itself loose and nothing hurts it; its name and life bar show and the gates fall. Blows count anywhere along its body.
+
+| Attack | Mark | Wind-up | Answer |
+|---|---|---|---|
+| Headlong | line 8 × 2.4 m | 1.1 s | step out of the line |
+| Tail and Ribs | circle 4.2 m around it | 1.0 s | leave the circle or roll out |
+| Rain of Bones (below half life) | four circles 1.7 m on the player, 0.5 s apart | 1.0 s | keep walking |
+
+Below half life it is also 15 % faster. It drops one rare for certain, never Rites or Glyphs. If the player dies, it is back on its stand with full life and the player starts again upstairs. Once dead it stays dead (`flag_specimen_broken`).
 
 ### The Wreck-Captain (Skipper Amos Teague) — `enemy_elite_wreck_captain`
 

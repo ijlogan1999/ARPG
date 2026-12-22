@@ -253,7 +253,7 @@ namespace DrownedStar.Core.Session
             a.Remaining = 0;
             ResolvedBehaviour b = a.Spawn.Behaviour;
             var hit = new List<AiAgent>();
-            foreach (AiAgent t in Targets()) if (a.Contains(t.Position, BodyRadius(t))) hit.Add(t);
+            foreach (AiAgent t in Targets()) if (a.Contains(t.BodyPoint(a.Position), BodyRadius(t))) hit.Add(t);
             if (a.Spawn.Type == BehaviourType.MeleeArc && b.Def.MaxTargets is double max && max > 0 && hit.Count > max)
             {
                 hit.Sort((x, y) => AiMath.Dist(a.Position, x.Position).CompareTo(AiMath.Dist(a.Position, y.Position)));
@@ -323,7 +323,7 @@ namespace DrownedStar.Core.Session
             if (z.Remaining <= 1e-9) z.Done = true;
         }
 
-        private static bool Inside(RiteZone z, AiAgent t) => AiMath.Dist(z.Position, t.Position) <= z.Radius + BodyRadius(t);
+        private static bool Inside(RiteZone z, AiAgent t) => AiMath.Dist(z.Position, t.BodyPoint(z.Position)) <= z.Radius + BodyRadius(t);
 
         // Overlapping zones of one Rite do not stack: the strongest (then the oldest) counts.
         private RiteZone Strongest(string riteId, AiAgent t)
@@ -359,7 +359,7 @@ namespace DrownedStar.Core.Session
             if (t.ArmLeft > 0) { t.ArmLeft -= dt; return; }
             if ((t.Remaining -= dt) <= 0) { t.Done = true; return; }
             foreach (AiAgent a in Targets())
-                if (AiMath.Dist(t.Position, a.Position) <= t.TriggerRadius + BodyRadius(a)) { Detonate(t); return; }
+                if (AiMath.Dist(t.Position, a.BodyPoint(t.Position)) <= t.TriggerRadius + BodyRadius(a)) { Detonate(t); return; }
         }
 
         private void Detonate(RiteTrap t)
@@ -433,6 +433,7 @@ namespace DrownedStar.Core.Session
             double bestDistance = radius;
             foreach (AiAgent a in Targets())
             {
+                if (a.IsDisguised) continue; // no help with aiming at what pretends to be a thing
                 double d = AiMath.Dist(from, a.Position);
                 if (d <= bestDistance && filter(a)) { best = a; bestDistance = d; }
             }
@@ -485,7 +486,7 @@ namespace DrownedStar.Core.Session
             double stop = _session.Db.Constants.Movement.SkillTimeline.LungeStopM;
             foreach (AiAgent a in _session.Director.Agents)
             {
-                if (!a.Monster.IsAlive) continue;
+                if (!a.Monster.IsAlive || a.IsDisguised) continue;
                 double dx = a.Position.X - player.X, dz = a.Position.Z - player.Z;
                 double ahead = dx * forward.X + dz * forward.Z, aside = Math.Abs(dx * forward.Z - dz * forward.X);
                 if (ahead > 0 && aside < stop) lunge = Math.Min(lunge, Math.Max(0, ahead - stop));

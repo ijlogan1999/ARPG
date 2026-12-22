@@ -109,7 +109,9 @@ XP table used (Mechanics `xp_to_next`):
 
 ### 4.0 Miskatonic Museum — `z00a_museum_ruin` and `z00m_museum`
 
-Two zones with one floor plan, 34 × 24 cells and an upper floor of 31 × 19. The maps are in `zones.json`. Front door in the south; great hall with the broken grand stair; antiquities and burial room in the west; corridor and natural history in the north and east; service stair up; landing, long gallery, reading room, keeper's room and, at the far end, the research room with the stone. In the ruin rubble closes the short way between the great hall and the service stair, so the player walks the whole ring. In the restored museum it is open.
+Two zones with one floor plan, 34 × 24 cells and an upper floor of 31 × 19. The maps are in `zones.json`. Front door in the south; great hall with the broken grand stair; antiquities and burial room in the west; corridor and natural history in the north and east; service stair up; landing, long gallery, reading room, the room of the great skeleton (32 × 28 m) and, at the far end, the research room with the stone. In the ruin rubble closes the short way between the great hall and the service stair, so the player walks the whole ring. In the restored museum it is open.
+
+**Skeletons.** Eleven small skeletons stand on round stands in both states of the house. In the ruin five of them are Lath-Crawlers (`exhibit_yaw_deg` in `zones.json`) and six are only bones. Bone dust lies under the living ones: the one thing that tells them apart. The great skeleton stands alone in the last room. Folding gates shut off its two doorways during the fight. No case stands in that room, because a player could stand behind one and be safe.
 
 ### 4.1 Gallows Cut — `z01_rail_cut`
 

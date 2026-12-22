@@ -685,6 +685,18 @@ def music(rng, part="drone", bpm=96, bars=8, root="D", mood=0):
             for q in range(4):
                 out.add((b * 4 + q + 0.5) * beat, click(rng, 1900, 0.03, 0.2), 0.06, 0.5)
         out.wet(rng, 1.2, 0.2, 2000)
+    elif part == "bones":  # a dance on dry wood: the great skeleton of the museum
+        tune = (0, 2, 4, 2, 5, 4, 2, None, 0, 2, 3, 2, 4, 3, 1, None) if mood % 2 == 0 else (4, None, 2, None, 5, 4, 3, 2)
+        for b in range(bars):
+            for i in range(8):
+                s = tune[(b * 8 + i) % len(tune)]
+                if s is None:
+                    continue
+                f = low * 4 * scale[s] * (2 if b % 4 == 3 and i % 2 else 1)
+                x = mix([(0, sine(f, 0.16) * env(0.16, 0.001, 0.07)), (0, 0.5 * sine(f * 3.93, 0.09) * env(0.09, 0.001, 0.03)), (0, 0.35 * click(rng, 2600, 0.03, 0.3))])
+                out.add((b * 4 + i * 0.5 + rng.uniform(-0.01, 0.01)) * beat, norm(x), 0.3 * (1 if i % 4 == 0 else 0.7), 0.3 * (-1) ** i)
+            out.add((b * 4 + 3.75) * beat, skitter(rng, 0.25, 40, 1700), 0.12, -0.5)
+        out.wet(rng, 1.6, 0.3)
     elif part == "strings":
         pattern = (0, 0, 1, 0, 0, 3, 2, 1) if mood % 2 == 0 else (0, 2, 0, 1, 0, 3, 0, 4)
         for b in range(bars):

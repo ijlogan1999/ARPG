@@ -578,6 +578,10 @@ namespace DrownedStar.Core.Data
         /// <summary>The pack walks about within this distance of its place until it sees the player. Optional.</summary>
         [JsonProperty("roam_m", Required = Required.DisallowNull)]
         public double? RoamM { get; set; }
+
+        /// <summary>Stands as a museum exhibit, turned to this angle (0 = north, clockwise), until the player is close or hits it. Optional.</summary>
+        [JsonProperty("exhibit_yaw_deg", Required = Required.DisallowNull)]
+        public double? ExhibitYawDeg { get; set; }
     }
 
     /// <summary>Model for <c>zones.json zones[].elite_packs[]</c>.</summary>
@@ -630,6 +634,14 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>pos_m</c>.</summary>
         [JsonProperty("pos_m", Required = Required.Always)]
         public Vec2 PosM { get; set; }
+
+        /// <summary>Stands as a museum exhibit, turned to this angle (0 = north, clockwise), until the player is close or hits it. Optional.</summary>
+        [JsonProperty("exhibit_yaw_deg", Required = Required.DisallowNull)]
+        public double? ExhibitYawDeg { get; set; }
+
+        /// <summary>World flag set when it dies; it never comes back after that. References a <c>flag</c> id. Optional.</summary>
+        [JsonProperty("dead_flag", Required = Required.DisallowNull)]
+        public string DeadFlag { get; set; }
     }
 
     /// <summary>Model for <c>zones.json zones[].chests[]</c>.</summary>

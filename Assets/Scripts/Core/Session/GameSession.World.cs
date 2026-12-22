@@ -31,6 +31,9 @@ namespace DrownedStar.Core.Session
         public Position3 CheckpointPosition()
         {
             ZoneDef zone = Db.Zones.Get(World.CurrentZone);
+            // The ruined museum has no waypoint: who has been upstairs starts again at the head of the service stair.
+            if (zone.Id == RuinZone && Quests.IsObjectiveComplete(UpstairsObjective))
+                foreach (ZoneStair s in zone.Stairs) if (s.Dir == "down") return ZoneMap.Place(zone, s.Submap, s.PosM);
             Save.CheckpointSave c = World.Checkpoint;
             if (c != null && c.ZoneId == zone.Id)
             {

@@ -338,6 +338,56 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: 2a853f39ae781c94e9df3f508d388813, type: 3}
     speed: 3.5
     loop: 1
+  - set: enemy_elite_unclassified
+    name: attack
+    clip: {fileID: -623603649343465320, guid: b7287b730907d1445a854f852271cf9e, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_elite_unclassified
+    name: awaken
+    clip: {fileID: -623603649343465320, guid: efbbef998238faa44a371d9c26176b8b, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_elite_unclassified
+    name: cast
+    clip: {fileID: -623603649343465320, guid: 76d274fedadd907408a23313e895ad8d, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_elite_unclassified
+    name: death
+    clip: {fileID: -623603649343465320, guid: f8f64e9525d1b4f4abdc0bbbb201b031, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_elite_unclassified
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 5da6d2ce1d6995f47a9cd392369aa8b4, type: 3}
+    speed: 0
+    loop: 1
+  - set: enemy_elite_unclassified
+    name: move
+    clip: {fileID: -623603649343465320, guid: a3f6a27b604b0ed46bdfa0069aa1304c, type: 3}
+    speed: 3.2
+    loop: 1
+  - set: enemy_elite_unclassified
+    name: run
+    clip: {fileID: -623603649343465320, guid: a3f6a27b604b0ed46bdfa0069aa1304c, type: 3}
+    speed: 3.2
+    loop: 1
+  - set: enemy_elite_unclassified
+    name: stagger
+    clip: {fileID: -623603649343465320, guid: 2bd156052fc7ddb47a80d24c0571c575, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_elite_unclassified
+    name: sweep
+    clip: {fileID: -623603649343465320, guid: 73e1bf91ce1810d4e95a134978e7341f, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_elite_unclassified
+    name: walk
+    clip: {fileID: -623603649343465320, guid: a3f6a27b604b0ed46bdfa0069aa1304c, type: 3}
+    speed: 3.2
+    loop: 1
   - set: enemy_hue_moth_swarm
     name: attack
     clip: {fileID: -623603649343465320, guid: 492427b90a2e0cc4a988e120732b39d3, type: 3}
@@ -381,6 +431,11 @@ MonoBehaviour:
   - set: enemy_lath_crawler
     name: attack
     clip: {fileID: -623603649343465320, guid: a715d98004e1d51489993cd6a943907e, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_lath_crawler
+    name: awaken
+    clip: {fileID: -623603649343465320, guid: ba2b29af0cddcb1499dc7eee70059fe1, type: 3}
     speed: 0
     loop: 0
   - set: enemy_lath_crawler

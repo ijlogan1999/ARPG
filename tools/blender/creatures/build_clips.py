@@ -200,6 +200,194 @@ class Crawler:
             add(p, l + "_03", y=sx * 40 * q)
         return p
 
+    def mount(self, k, t=0.0):
+        """The pose of a skeleton on its stand (k = 1): reared up, forelimbs spread, as a wired exhibit."""
+        p = {}
+        for b in self.SPINE[2:]:
+            add(p, b, x=-19 * k)
+        add(p, "spine_01", x=4 * k, up=0.06 * k)
+        for i, (l, sx, _) in enumerate(self.LIMBS):
+            if i < 2:
+                add(p, l + "_01", y=-sx * 26 * k, z=-sx * 24 * k)
+                add(p, l + "_02", y=-sx * 18 * k)
+                add(p, l + "_03", y=-sx * 34 * k)
+            elif i < 4:
+                add(p, l + "_01", y=sx * 12 * k, z=sx * 8 * k)
+        add(p, "face", z=12 * k)
+        return p
+
+    def awaken(self, t):
+        """Frame 0 is the exhibit. It rattles, folds up small, and drops onto its limbs."""
+        k = 1 - ease((t - 0.45) / 0.45)
+        rattle = ease(t / 0.12) * (1 - ease((t - 0.5) / 0.2))
+        p = self.mount(k)
+        for i, b in enumerate(self.SPINE):
+            add(p, b, z=5 * rattle * math.sin(t * 95 + i * 2.1), y=4 * rattle * math.sin(t * 80 + i * 1.3))
+        for i, (l, sx, _) in enumerate(self.LIMBS):
+            add(p, l + "_01", y=-sx * 9 * rattle * math.sin(t * 88 + i * 1.7) - sx * 20 * math.sin(math.pi * ease((t - 0.45) / 0.5)))
+            add(p, l + "_03", y=-sx * 12 * rattle * math.sin(t * 101 + i))
+        add(p, "jaw", x=30 * ease((t - 0.3) / 0.2) * (1 - ease((t - 0.85) / 0.15)))
+        return p
+
+
+# ---------------------------------------------------------------- the museum's great skeleton
+class Unclassified:
+    speed, period, h = 3.2, 0.9, 1.3
+    LIMBS = [(a + "_" + s, sx, ph) for a, off in (("limbA", 0.0), ("limbB", 0.3), ("limbC", 0.6), ("limbD", 0.85)) for s, sx, ph in (("l", 1, off), ("r", -1, off + 0.5))]
+    SPINE = [f"spine_{i:02d}" for i in range(1, 8)]
+    TAIL = [f"tail_{i:02d}" for i in range(1, 5)]
+
+    def sway(self, p, t, k=1.0):
+        for i, b in enumerate(self.TAIL):
+            add(p, b, z=6 * k * math.sin(TAU * t - i * 0.8), x=2 * k * math.sin(TAU * t * 2 - i))
+
+    def idle(self, t):
+        p = {}
+        for i, (l, sx, _) in enumerate(self.LIMBS):
+            add(p, l + "_01", y=-sx * 2 * sin(t + i * 0.13))
+        add(p, "spine_04", up=0.03 * sin(t))
+        add(p, "neck_01", x=4 * sin(t), z=5 * cos(t))
+        add(p, "skull", z=6 * cos(t + 0.1), y=4 * sin(t))
+        add(p, "jaw", x=8 + 6 * sin(3 * t))
+        self.sway(p, t)
+        return p
+
+    def move(self, t):
+        p = {}
+        for l, sx, ph in self.LIMBS:
+            u = (t + ph) % 1
+            lift = max(0.0, math.sin(TAU * (u - 0.5))) if u > 0.5 else 0.0
+            add(p, l + "_01", z=-sx * 18 * cos(u), y=-sx * 17 * lift)
+            add(p, l + "_03", y=-sx * 20 * lift)
+        for i, b in enumerate(self.SPINE):
+            add(p, b, z=3.5 * math.sin(TAU * t - i * 0.8))
+        add(p, "neck_01", x=6, z=-4 * math.sin(TAU * t - 5))
+        add(p, "jaw", x=10)
+        self.sway(p, t, 1.6)
+        return p
+
+    def attack(self, t):
+        """The lunge: gathers itself backwards and throws its whole length forward, jaws first."""
+        w, s = strike(t)
+        p = {}
+        add(p, "spine_01", fwd=-0.75 * w + 0.7 * s, up=-0.12 * w)
+        for b in self.SPINE[4:]:
+            add(p, b, x=-13 * w + 3 * s)
+        add(p, "neck_01", x=20 * w - 4 * s)
+        add(p, "neck_02", x=18 * w - 12 * s)
+        add(p, "jaw", x=34 * w + 10 * s)
+        for l, sx, _ in self.LIMBS:
+            front = l[4] in "AB"
+            add(p, l + "_01", z=-sx * (30 if front else 16) * s + sx * 20 * w, y=-sx * (26 if front else 4) * w)
+            add(p, l + "_03", y=-sx * (24 if front else 0) * w)
+        for b in self.TAIL:
+            add(p, b, x=-12 * w + 4 * s)
+        return p
+
+    def sweep(self, t):
+        """The tail comes round: the body coils one way, then whips back the other."""
+        w, s = strike(t, hold=0.72)
+        p = {}
+        for b in self.SPINE:
+            add(p, b, z=-7 * w + 9 * s)
+        for i, b in enumerate(self.TAIL):
+            add(p, b, z=-24 * w + 34 * s, x=-6 * w)
+        add(p, "neck_01", z=16 * w - 18 * s)
+        add(p, "skull", z=16 * w - 18 * s)
+        add(p, "jaw", x=18 * (w + s))
+        for l, sx, _ in self.LIMBS:
+            add(p, l + "_01", y=-sx * 7 * w, z=-6 * w + 9 * s)
+        return p
+
+    def cast(self, t):
+        """It rears, shakes loose what is not fastened, and stamps."""
+        w, s = strike(t, top=0.34, hit=0.5, hold=0.62)
+        p = {}
+        shake = w * math.sin(t * 90)
+        for i, b in enumerate(self.SPINE[2:]):
+            add(p, b, x=-13 * w + 2 * s, z=3 * shake * math.sin(i * 1.9 + 1))
+        add(p, "neck_01", x=22 * w)
+        add(p, "neck_02", x=18 * w - 10 * s)
+        add(p, "jaw", x=36 * w + 12 * s)
+        add(p, "spine_01", up=-0.1 * w - 0.08 * s)
+        for l, sx, _ in self.LIMBS:
+            if l[4] in "AB":
+                add(p, l + "_01", y=-sx * 38 * w + sx * 6 * s, z=-sx * 14 * w)
+                add(p, l + "_02", y=-sx * 14 * w)
+                add(p, l + "_03", y=-sx * 26 * w)
+            else:
+                add(p, l + "_01", y=sx * 8 * w)
+        self.sway(p, t * 2, 1 + w)
+        return p
+
+    def stagger(self, t):
+        k = ease(t / 0.15, "o") * (1 - ease((t - 0.6) / 0.4))
+        p = {}
+        add(p, "spine_01", fwd=-0.3 * k, up=-0.26 * k)
+        for b in self.SPINE[3:]:
+            add(p, b, z=6 * k * sin(2 * t), x=4 * k)
+        for l, sx, _ in self.LIMBS:
+            add(p, l + "_01", y=-sx * 13 * k)
+            add(p, l + "_03", y=sx * 10 * k)
+        add(p, "skull", y=24 * k, z=16 * k * sin(2 * t))
+        add(p, "jaw", x=26 * k)
+        return p
+
+    def death(self, t):
+        """The wire gives way: legs splay, the cage drops, the skull rolls to one side."""
+        k, q = ease(t / 0.55, "i"), ease((t - 0.3) / 0.5)
+        p = {}
+        add(p, "spine_01", up=-0.62 * k, x=5 * k)
+        for i, b in enumerate(self.SPINE):
+            add(p, b, z=(9 if i % 2 else -8) * k, y=(5 if i % 2 else -4) * k)
+        for i, (l, sx, _) in enumerate(self.LIMBS):
+            add(p, l + "_01", y=-sx * (24 + 5 * (i % 3)) * k + sx * 52 * q, z=(16 if i % 2 else -14) * q)
+            add(p, l + "_02", y=sx * 28 * q)
+            add(p, l + "_03", y=-sx * 40 * q)
+        for i, b in enumerate(self.TAIL):
+            add(p, b, x=(7 if i < 2 else -3) * k, z=12 * k)
+        add(p, "neck_01", x=16 * k)
+        add(p, "neck_02", x=10 * k)
+        add(p, "skull", y=55 * q, z=22 * q)
+        add(p, "jaw", x=34 * q)
+        return p
+
+    def mount(self, k):
+        """On its stand: the front third raised, neck arched, forelegs lifted like a rearing horse, tail in a curve."""
+        p = {}
+        for b in self.SPINE[3:]:
+            add(p, b, x=-12 * k)
+        add(p, "neck_01", x=16 * k)
+        add(p, "neck_02", x=22 * k)
+        add(p, "skull", x=10 * k, z=14 * k)
+        for l, sx, _ in self.LIMBS:
+            if l[4] == "A":
+                add(p, l + "_01", y=-sx * 22 * k, z=-sx * 26 * k)
+                add(p, l + "_03", y=-sx * 38 * k)
+            elif l[4] == "B":
+                add(p, l + "_01", y=sx * 10 * k, z=-sx * 10 * k)
+                add(p, l + "_02", y=sx * 14 * k)
+        for i, b in enumerate(self.TAIL):
+            add(p, b, x=-9 * k, z=10 * k)
+        return p
+
+    def awaken(self, t):
+        """Frame 0 is the exhibit. The head turns first; then all of it shakes, tears free and comes down on its feet."""
+        k = 1 - ease((t - 0.62) / 0.22, "i")
+        look = ease(t / 0.18) * (1 - ease((t - 0.7) / 0.2))
+        rattle = ease((t - 0.18) / 0.15) * (1 - ease((t - 0.72) / 0.15))
+        land = math.sin(math.pi * max(0.0, min(1.0, (t - 0.8) / 0.2)))
+        p = self.mount(k)
+        add(p, "skull", z=-30 * look, y=14 * look)
+        add(p, "jaw", x=34 * ease((t - 0.4) / 0.2) * (1 - ease((t - 0.9) / 0.1)))
+        for i, b in enumerate(self.SPINE + self.TAIL):
+            add(p, b, z=2.6 * rattle * math.sin(t * 120 + i * 2.1), y=2.6 * rattle * math.sin(t * 97 + i * 1.3))
+        for i, (l, sx, _) in enumerate(self.LIMBS):
+            add(p, l + "_01", y=-sx * 5 * rattle * math.sin(t * 110 + i * 1.7) - sx * 8 * land)
+            add(p, l + "_03", y=sx * 8 * land)
+        add(p, "spine_01", up=-0.16 * land)
+        return p
+
 
 # ---------------------------------------------------------------- the Colour: a veil with six arms
 class Colour:
@@ -308,10 +496,12 @@ CREATURES = {
     "enemy_blighted_heifer": lambda b: Quad(b, 1.3, 3.5, 0.66, 24),
     "enemy_unseen_angle_whelp": lambda b: Quad(b, 0.95, 7.0, 0.42, 36, stiff=True),
     "enemy_lath_crawler": lambda b: Crawler(),
+    "enemy_elite_unclassified": lambda b: Unclassified(),
     "enemy_unseen_colour_that_walks": lambda b: Colour(),
     "enemy_hue_moth_swarm": lambda b: Moths(),
 }
 CLIPS = ("idle", "move", "attack", "cast", "stagger", "death")
+EXTRA = {"enemy_lath_crawler": ("awaken",), "enemy_elite_unclassified": ("sweep", "awaken")}  # frame 0 of awaken = the pose on a museum stand
 
 
 class Rig:
@@ -359,7 +549,7 @@ def load(cid):
 
 
 def length_of(maker, clip):
-    return maker.period if clip == "move" else 2.4 if clip == "idle" else 1.0
+    return maker.period if clip == "move" else 2.4 if clip == "idle" else 1.6 if clip == "awaken" else 1.0
 
 
 def sheet(folder, cid):
@@ -382,10 +572,10 @@ def sheet(folder, cid):
     sc.camera = preview._camera("C", tgt + Vector((-4.6, -3.2, 3.0)) * max(1, size), tgt, ortho=size * 1.7)
     rows = []
     tmp = os.path.join(folder, "cell.png")
-    for c in CLIPS:
+    for c in CLIPS + EXTRA.get(cid, ()):
         row = []
         for k in range(6):
-            t = k / 6 if c in ("idle", "move") else (0.18, 0.36, 0.5, 0.6, 0.8, 1.0)[k]
+            t = k / 6 if c in ("idle", "move") else k / 5 if c == "awaken" else (0.18, 0.36, 0.5, 0.6, 0.8, 1.0)[k]
             rig.key(getattr(maker, c)(t), 1, {})
             bpy.context.view_layer.update()
             sc.render.filepath = tmp
@@ -398,7 +588,7 @@ def sheet(folder, cid):
 
 def export(cid):
     out = []
-    for clip in CLIPS:
+    for clip in CLIPS + EXTRA.get(cid, ()):
         arm, maker = load(cid)
         for o in [o for o in bpy.context.scene.objects if o.type == "MESH"]:
             bpy.data.objects.remove(o, do_unlink=True)

@@ -427,6 +427,7 @@ ENCOUNTER_PARAM_KEYS = {
                     "soft_water_rise_s", "soft_tide_interval_s", "hard_enrage_s", "hard_sanity_per_s", "escape_s", "escape_water_mps",
                     "escape_damage_pct_per_s", "p1_rise_attack", "p1_rise_by_hp_pct", "p1_rise_by_s", "drain_s",
                     "star_notices_damage_taken_pct", "brazier_radius_m", "brazier_sanity_per_s", "dais_radius_m"),
+    "great_skeleton": ("wake_radius_m", "way_out_radius_m", "lunge_mps", "reach_m"),
 }
 
 
@@ -463,7 +464,7 @@ def check_enemy_ai(ctx, e, enemies, phases):
         if (a.get("hits", 1) > 1 or len(dm) > len(wind)) and "hit_interval_s" not in a:
             ctx.err(loc, "multi-hit attack %s needs hit_interval_s" % a["id"])
     ai = e.get("ai", {})
-    if ai.get("archetype") in ("wreck_captain", "orchard_father", "lantern_deacon", "tide_bishop"):
+    if ai.get("archetype") in ENCOUNTER_PARAM_KEYS:
         if not e.get("phases"):
             ctx.err(loc, "encounter archetype %s needs phases" % ai["archetype"])
         if "encounter_params" not in e:

@@ -382,6 +382,7 @@ namespace DrownedStar.Core.AI
         /// <inheritdoc/>
         protected override void TickDormant(AiAgent a, double dt)
         {
+            if (a.IsExhibit) { TickExhibit(a); return; }
             M m = Mem<M>(a);
             if (m.Hidden)
             {
@@ -408,9 +409,26 @@ namespace DrownedStar.Core.AI
         /// <inheritdoc/>
         public override void OnPackAlert(AiAgent a)
         {
+            if (a.IsExhibit && a.State == AiState.Dormant) { if (a.IsDisguised) BeginWake(a); return; }
             M m = Mem<M>(a);
             if (a.State == AiState.Hidden && !m.Hidden) { a.Engage(); Burst(a, m); return; }
             base.OnPackAlert(a);
+        }
+
+        // In the museum it stands among real skeletons. Only somebody very close, or a hit, brings it down from its stand.
+        private void TickExhibit(AiAgent a)
+        {
+            if (!a.IsDisguised) { if (a.AwakenProgress >= 1) Wake(a); }
+            else if (a.World.PlayerAlive && a.DistToPlayer <= AiProfile.Or(a.Profile.Ai.ExhibitRadiusM, 3) && a.World.HasLineOfSight(a.Position, a.World.PlayerPosition)) BeginWake(a);
+        }
+
+        /// <inheritdoc/>
+        protected override void BeginWake(AiAgent a)
+        {
+            if (!a.IsExhibit) { base.BeginWake(a); return; }
+            a.AwakenSeconds = AiProfile.Or(a.Profile.Ai.ExhibitWakeS, 1);
+            a.SetState(AiState.Dormant, "awaken");
+            a.Emit(new AiEvent { Kind = AiEventKind.Cue, Id = "awaken" });
         }
 
         private static void Burst(AiAgent a, M m)
@@ -441,7 +459,7 @@ namespace DrownedStar.Core.AI
                 }
                 return;
             }
-            int max = (int)AiProfile.Or(a.Profile.Ai.RetreatsMax, 0);
+            int max = a.IsExhibit ? 0 : (int)AiProfile.Or(a.Profile.Ai.RetreatsMax, 0); // it came from a stand, not out of a wall
             bool timeUp = a.Director.Time - m.EmergedAt >= AiProfile.Or(a.Profile.Ai.RetreatAfterS, double.MaxValue);
             bool low = a.LifeFraction * 100 < AiProfile.Or(a.Profile.Ai.RetreatBelowPct, 0);
             if (m.Retreats < max && (timeUp || low))

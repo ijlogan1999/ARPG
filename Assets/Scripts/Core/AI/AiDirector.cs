@@ -131,7 +131,11 @@ namespace DrownedStar.Core.AI
         /// leash; kneeling packs start in <c>kneel_passive</c>. With <paramref name="roam"/> it walks between those places
         /// until it sees the player.
         /// </summary>
-        public AiPack SpawnPack(PackPlan plan, Position3 center, IReadOnlyList<Position3> roam = null)
+        /// <param name="plan">Who.</param>
+        /// <param name="center">Where.</param>
+        /// <param name="roam">Places the pack walks between, or null.</param>
+        /// <param name="exhibitYaw">They stand as museum exhibits, turned to this angle, until the player is close.</param>
+        public AiPack SpawnPack(PackPlan plan, Position3 center, IReadOnlyList<Position3> roam = null, double? exhibitYaw = null)
         {
             if (plan == null) throw new ArgumentNullException(nameof(plan));
             var pack = new AiPack(this, "pack_" + (_packs.Count + 1), plan);
@@ -145,7 +149,7 @@ namespace DrownedStar.Core.AI
                 double r = i == 0 ? 0 : 1.5 + 0.3 * (i % 3);
                 Position3 pos = AiMath.Offset(center, AiMath.Rotate(new Position3(0, 0, 1), ang), r);
                 if (Ground != null) pos = Ground(center, pos);
-                var opt = new AiSpawnOptions { Mods = mp.Mods, StartState = plan.Kneeling ? "kneel_passive" : roam != null ? "idle" : null };
+                var opt = new AiSpawnOptions { Mods = mp.Mods, StartState = exhibitYaw != null ? "disguised" : plan.Kneeling ? "kneel_passive" : roam != null ? "idle" : null, ExhibitYaw = exhibitYaw };
                 string id = "ai_" + (++_nextId);
                 Monster m = Monster.Create(Db, _registry, mp.Enemy, plan.Level, mp.Rarity, id, Rng);
                 foreach (MonsterModDef mod in mp.Mods) m.ApplyMonsterMod(mod);
@@ -233,7 +237,7 @@ namespace DrownedStar.Core.AI
                     if (!boss.Encounter.Started) continue;
                     boss.Encounter.Waves.DespawnAll("reset");
                     a.Despawn("reset");
-                    Spawn(a.Profile.Enemy.Id, a.Monster.Level, a.Monster.Rarity, a.Home);
+                    Spawn(a.Profile.Enemy.Id, a.Monster.Level, a.Monster.Rarity, a.Home, a.Options);
                     continue;
                 }
                 if (!a.Engaged) continue;

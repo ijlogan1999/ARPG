@@ -29,6 +29,8 @@ namespace DrownedStar.Core.AI
         public bool NoSplit;
         /// <summary>Phantom lifetime override in seconds (0 = constants hallucination lifetime).</summary>
         public double PhantomLifetime;
+        /// <summary>It stands as an exhibit, turned to this angle (degrees, 0 = +Z), until somebody comes close. Null for all others.</summary>
+        public double? ExhibitYaw;
     }
 
     /// <summary>
@@ -203,6 +205,24 @@ namespace DrownedStar.Core.AI
         public Position3 AttackTarget => _targetPoint;
         /// <summary>Attack direction of the attack in progress.</summary>
         public Position3 AttackDirection => _attackDir;
+        /// <summary>A skeleton of the museum that began as an exhibit.</summary>
+        public bool IsExhibit => Options.ExhibitYaw.HasValue;
+
+        /// <summary>Where its body points (reported by the engine; matters for long bodies only).</summary>
+        public Position3 Facing { get; set; } = new Position3(0, 0, 1);
+
+        /// <summary>The point of the body's middle line nearest to <paramref name="from"/>: its position, unless it is long.</summary>
+        public Position3 BodyPoint(Position3 from)
+        {
+            double half = Behaviour.BodyHalfLength(this);
+            return half <= 0 ? Position : AiMath.NearestOnSegment(from, AiMath.Offset(Position, Facing, -half), AiMath.Offset(Position, Facing, half));
+        }
+        /// <summary>Still pretending to be a thing: nothing on the screen or in the player's aim may give it away.</summary>
+        public bool IsDisguised => State == AiState.Dormant && BehaviourState == "disguised";
+        /// <summary>Seconds an exhibit takes from the first twitch to its first step (set by its behaviour).</summary>
+        public double AwakenSeconds { get; set; }
+        /// <summary>How far an exhibit has come to life: 0 on its stand, 1 on its feet, -1 when it is not (or no longer) one.</summary>
+        public double AwakenProgress => !IsExhibit ? -1 : IsDisguised ? 0 : BehaviourState != "awaken" ? -1 : AwakenSeconds <= 0 ? 1 : Math.Min(1, TimeInState / AwakenSeconds);
         /// <summary>Removed from play.</summary>
         public bool IsDespawned => State == AiState.Despawned;
         /// <summary>Seconds since the encounter phase began (interval triggers).</summary>
@@ -252,7 +272,7 @@ namespace DrownedStar.Core.AI
         /// <summary>Knockback or pull: moves the body by this vector over <see cref="PushSeconds"/>. Bosses are immune.</summary>
         public void AddPush(Position3 displacement)
         {
-            if (Monster.Rarity == MonsterRarity.Boss || Monster.Invulnerable) return;
+            if (Monster.Rarity == MonsterRarity.Boss || Monster.Invulnerable || AwakenProgress >= 0) return;
             _push = new Position3(_push.X + displacement.X, 0, _push.Z + displacement.Z);
             _pushLeft = PushSeconds;
         }
@@ -364,6 +384,7 @@ namespace DrownedStar.Core.AI
             Intent.Behaviour = BehaviourState;
             Intent.Visible = Visible && State != AiState.Despawned && State != AiState.Hidden;
             Intent.Invulnerable = Monster.Invulnerable;
+            if (AwakenProgress >= 0) Intent.LockFacing = true;
             if (IsHeld) { Intent.HasMoveTarget = false; Intent.Locomotion = Locomotion.None; }
             if (!Intent.LockFacing && State != AiState.Dead && State != AiState.Hidden && World.PlayerAlive && _attack == null)
                 Intent.FacePoint = World.PlayerPosition;

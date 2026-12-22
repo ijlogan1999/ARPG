@@ -2,22 +2,24 @@
 
 ## What is there
 - **A playable Act I**, from the front door of the Miskatonic Museum to the escape from the Star-Cistern: 9 areas, 10 quests,
-  4 bosses, a home base and a town with shops and a shared stash, saving, menus, a map and a goal arrow.
+  5 bosses, a home base and a town with shops and a shared stash, saving, menus, a map and a goal arrow.
 - **An opening from Ian's idea**: a ruined museum, a weapon from a dying watchman, and a glowing stone that turns the building
-  back to normal and gives the first magic.
+  back to normal and gives the first magic. Some of its skeletons are alive, and a great one guards the stone.
 - **Three classes** that play differently: Occult Scholar (Sanity and Marginalia), Gunfighter (six rounds and reloading) and Zealot
   (fists and Fervour), with 27 Rites, 10 Glyphs and a passive tree.
-- **20 kinds of enemies** with magic, rare and unique versions, rat nests that can be closed, and ground hazards.
+- **21 kinds of enemies** with magic, rare and unique versions, rat nests that can be closed, and ground hazards.
 - **Items**: random magic and rare items, 12 uniques, crafting, shops.
 - **A Windows version** that checks itself with a tour through every area.
 - **Rules apart from Unity**: all numbers are JSON files in `Assets/Data`, checked by a validator.
 
 ## How it was checked
 - Automated tests of the rules and of the game in Unity.
-- A bot that plays with real key and mouse input. It won 35 of 36 boss fights (3 rounds with each class, magic gear):
+- A bot that plays with real key and mouse input. It won 44 of 45 boss fights (3 rounds with each class; magic gear, except in the
+  museum):
 
 | Boss | Level | Won | Scholar | Gunfighter | Zealot |
 |---|---|---|---|---|---|
+| The Unclassified (weapon only) | 2 | 9 of 9 | 63-69 s | 64-68 s | 41-42 s |
 | Wreck-Captain | 7 | 9 of 9 | 36-39 s | 31-37 s | 17-24 s |
 | Orchard-Father | 9 | 9 of 9 | 113-137 s | 87-102 s | 43-50 s |
 | Lantern-Deacon | 11 | 9 of 9 | 151-159 s | 105-119 s | 70-104 s |

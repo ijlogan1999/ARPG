@@ -111,7 +111,7 @@ namespace DrownedStar.Core.Session
             }
             a.FacePoint = enemy.Position;
             double reach = m.MeleeRangeM + BodyRadius(enemy);
-            if (AiMath.Dist(a.Position, enemy.Position) > reach)
+            if (AiMath.Dist(a.Position, enemy.BodyPoint(a.Position)) > reach)
             {
                 a.MoveTarget = enemy.Position;
                 a.MoveSpeed = m.MoveSpeedMps * Math.Max(0.1, 1 + a.Stats.Get("movement_speed_pct") / 100.0);
@@ -132,7 +132,7 @@ namespace DrownedStar.Core.Session
             hit.MoreMultiplier *= op.Param("damage_pct_of_hit", 100) / 100.0;
             hit.Tags |= SkillTags.Area;
             foreach (AiAgent t in Targets())
-                if (AiMath.Dist(t.Position, a.Position) <= op.Param("radius_m", 2) + BodyRadius(t)) _session.HitMonster(hit, a.Activation.Slot, t, a);
+                if (AiMath.Dist(t.BodyPoint(a.Position), a.Position) <= op.Param("radius_m", 2) + BodyRadius(t)) _session.HitMonster(hit, a.Activation.Slot, t, a);
         }
 
         // Enemies turn on a servitor that is close to them and closer than the player. Bosses ignore servitors.

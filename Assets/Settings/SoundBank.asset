@@ -990,6 +990,62 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 1e804903dc63e7847b5c63e748654a79, type: 3}
     - {fileID: 8300000, guid: 8d91fe4a9788d04478de61f59295cf2f, type: 3}
     - {fileID: 8300000, guid: dc78f12407fbf15488330429bd712ad2, type: 3}
+  - id: sfx_exhibit_wake
+    clips:
+    - {fileID: 8300000, guid: c6f9f7cb5fa96c847bfc88b4163e1456, type: 3}
+    - {fileID: 8300000, guid: a824a366be97a4b47ac02c3b6a858d4c, type: 3}
+    - {fileID: 8300000, guid: 24899afcbd7a3824d93eb684743247f9, type: 3}
+  - id: sfx_unclassified_creak
+    clips:
+    - {fileID: 8300000, guid: fd4d4a0b99cd6324cab92f43e21da96b, type: 3}
+    - {fileID: 8300000, guid: 4452b2871a26b5747a016f608d715dba, type: 3}
+    - {fileID: 8300000, guid: fd1f10174068e1e409dfa05e0e4fc472, type: 3}
+  - id: sfx_unclassified_tear
+    clips:
+    - {fileID: 8300000, guid: 0306e742cb6903746b05cf1906d32079, type: 3}
+  - id: sfx_unclassified_step
+    clips:
+    - {fileID: 8300000, guid: 9d229e911f999094dbcdea8a1dbca8bd, type: 3}
+    - {fileID: 8300000, guid: 1514ab6f40fb9d04299eef0a6d260427, type: 3}
+    - {fileID: 8300000, guid: 550a7c03c3c67b64e87773a1d1b9f0bc, type: 3}
+    - {fileID: 8300000, guid: 3667b8d953a1e484399021e4ca48496c, type: 3}
+  - id: sfx_unclassified_coil
+    clips:
+    - {fileID: 8300000, guid: af97e78bb7da2c84c84eee3f1ffa45a3, type: 3}
+    - {fileID: 8300000, guid: 228ef8cf4c1d72d4993afe838ca401b1, type: 3}
+  - id: sfx_unclassified_crash
+    clips:
+    - {fileID: 8300000, guid: d3360ddef05bf34499faf770611ba6e5, type: 3}
+    - {fileID: 8300000, guid: eefe7bba9c1852c42bf63caeac340cfe, type: 3}
+    - {fileID: 8300000, guid: 0f7830fa4bf104f4ebf75bdbeb99cb7a, type: 3}
+  - id: sfx_unclassified_swing
+    clips:
+    - {fileID: 8300000, guid: b38543e22cb243f49ad06a401d7edb78, type: 3}
+    - {fileID: 8300000, guid: 5dbfb9a035540d948b5e6a9180b44b48, type: 3}
+  - id: sfx_unclassified_sweep
+    clips:
+    - {fileID: 8300000, guid: 2a68fd1436ab151429038fe47bd4d1e9, type: 3}
+    - {fileID: 8300000, guid: 05e8f9dd30ab60b4da8e7545941a6e18, type: 3}
+    - {fileID: 8300000, guid: 1618da87df8e26a4791501a642bb94b7, type: 3}
+  - id: sfx_unclassified_shake
+    clips:
+    - {fileID: 8300000, guid: 7957b437ac30a6649820d6e8bc12fc74, type: 3}
+    - {fileID: 8300000, guid: 4eace717581748949870f48ab8437539, type: 3}
+  - id: sfx_unclassified_bones
+    clips:
+    - {fileID: 8300000, guid: b44a98a5d08c01341ae959ad96f0253b, type: 3}
+    - {fileID: 8300000, guid: 2b8dfa50c5de5a648837569efe4a5a9a, type: 3}
+    - {fileID: 8300000, guid: 3c5e231b6c4348a41864bbc4ad75c278, type: 3}
+    - {fileID: 8300000, guid: cc2414e79aa29d4448d21d6427eb7197, type: 3}
+  - id: sfx_unclassified_hit
+    clips:
+    - {fileID: 8300000, guid: 5ee368e4abd39d74da85be36c2c93247, type: 3}
+    - {fileID: 8300000, guid: 07b61abcae21ee54bb18ce9b65cd0574, type: 3}
+    - {fileID: 8300000, guid: 2e92ce34fd2300f43890c81ce1a918bd, type: 3}
+    - {fileID: 8300000, guid: 3f277647b3f2f6445a878f8b743f4c36, type: 3}
+  - id: sfx_unclassified_death
+    clips:
+    - {fileID: 8300000, guid: dd0ee94dd7479cc42860a25cd55b79eb, type: 3}
   - id: sfx_gunman_alert_shout
     clips:
     - {fileID: 8300000, guid: c71d7e371f8878d4ebbcfa2baf71b123, type: 3}
@@ -1805,6 +1861,15 @@ MonoBehaviour:
   - id: mus_boss_l3
     clips:
     - {fileID: 8300000, guid: cf3502f2c549b8d418d90aa5332cd52c, type: 3}
+  - id: mus_boss_bones_l1
+    clips:
+    - {fileID: 8300000, guid: 13558dc6e70eacf4ca410822143b7ace, type: 3}
+  - id: mus_boss_bones_l2
+    clips:
+    - {fileID: 8300000, guid: 21071c72c8fd276459f114066e648812, type: 3}
+  - id: mus_boss_bones_l3
+    clips:
+    - {fileID: 8300000, guid: 812f49120c48a404495b23ebd29ad930, type: 3}
   - id: mus_boss_crane_organ
     clips:
     - {fileID: 8300000, guid: bdd69f4aae00d064087940b4fa5b0b7b, type: 3}

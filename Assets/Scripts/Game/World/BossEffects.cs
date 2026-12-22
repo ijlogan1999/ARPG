@@ -21,6 +21,7 @@ namespace DrownedStar.Game.World
         private readonly Light _own;
         private readonly SubmapLight _sun;
         private CisternEffects _cistern;
+        private MuseumGates _gates;
 
         /// <summary>Creates the hidden effects.</summary>
         public BossEffects(Transform parent, EffectSet set, GameSession session, Particles particles)
@@ -92,6 +93,7 @@ namespace DrownedStar.Game.World
             {
                 Lights(zone, boss);
                 (_cistern ??= new CisternEffects(_session, zone)).Tick();
+                (_gates ??= new MuseumGates(_session, zone)).Tick();
                 var jonas = boss?.Behaviour as OrchardFatherBehaviour;
                 for (int i = 0; i < zone.Drums.Count; i++)
                 {

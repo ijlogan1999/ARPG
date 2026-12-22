@@ -1006,7 +1006,8 @@
                   "wreck_captain",
                   "orchard_father",
                   "lantern_deacon",
-                  "tide_bishop"
+                  "tide_bishop",
+                  "great_skeleton"
                 ],
                 "description": "Core/AI behaviour class."
               },
@@ -1305,6 +1306,16 @@
                 "type": "number",
                 "minimum": 0,
                 "description": "Unseen: spawner activation radius (U markers)."
+              },
+              "exhibit_radius_m": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Museum exhibit (zones fixed_packs exhibit_yaw_deg): player distance that brings it to life."
+              },
+              "exhibit_wake_s": {
+                "type": "number",
+                "minimum": 0,
+                "description": "Museum exhibit: seconds from the first rattle to its first step."
               }
             },
             "required": [

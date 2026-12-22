@@ -89,7 +89,9 @@ namespace DrownedStar.Game.UI
             TickLabels(cam);
             if (big != null)
                 foreach (AiAgent a in _ui.Session.Director.Agents) if (a.Monster == big) return a;
-            return null;
+            // The great skeleton is announced when it wakes, not when it is first hit.
+            AiAgent awake = _ui.Session.Boss;
+            return awake?.Behaviour is GreatSkeletonBehaviour && _ui.Session.Player.IsAlive ? awake : null;
         }
 
         private void TickNumbers(Camera cam, float dt)

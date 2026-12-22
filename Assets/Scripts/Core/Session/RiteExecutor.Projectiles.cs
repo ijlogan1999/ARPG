@@ -82,7 +82,7 @@ namespace DrownedStar.Core.Session
             var list = new List<AiAgent>();
             Position3 from = p.Position;
             foreach (AiAgent t in Targets())
-                if (AiMath.DistToSegment(t.Position, from, to) <= radius + BodyRadius(t)) list.Add(t);
+                if (AiMath.DistToSegment(t.BodyPoint(from), from, to) <= radius + BodyRadius(t) || AiMath.DistToSegment(t.BodyPoint(to), from, to) <= radius + BodyRadius(t)) list.Add(t);
             if (list.Count > 1) list.Sort((x, y) => AiMath.Dist(from, x.Position).CompareTo(AiMath.Dist(from, y.Position)));
             return list;
         }
@@ -124,7 +124,7 @@ namespace DrownedStar.Core.Session
             if (hit != null) _session.HitBreakables(p.Position, p.Position, Math.Max(0, hit.ImpactRadiusM));
             if (hit != null && hit.ImpactRadiusM > 0)
                 foreach (AiAgent t in Targets())
-                    if (t != direct && AiMath.Dist(t.Position, p.Position) <= hit.ImpactRadiusM + BodyRadius(t)) Contact(p.Activation, p.Spawn, t, p.Position, p.More);
+                    if (t != direct && AiMath.Dist(t.BodyPoint(p.Position), p.Position) <= hit.ImpactRadiusM + BodyRadius(t)) Contact(p.Activation, p.Spawn, t, p.Position, p.More);
             Follow(p.Activation, p.Spawn.Behaviour.Id, SpawnTrigger.OnLand, p.Position, p.Direction, p.More);
         }
     }

@@ -45,7 +45,7 @@ namespace DrownedStar.Core.Session
             };
             foreach (AiAgent a in Targets())
             {
-                if (AiMath.Dist(a.Position, _session.Player.Position) > t.RadiusM + BodyRadius(a)) continue;
+                if (AiMath.Dist(a.BodyPoint(_session.Player.Position), _session.Player.Position) > t.RadiusM + BodyRadius(a)) continue;
                 if (_session.HitMonster(hit, -1, a).Ignored || !a.Monster.IsAlive) continue;
                 if (a.Monster.Rarity <= MonsterRarity.Magic) a.ForceStagger(t.StunS);
                 else a.Monster.AddPoiseDamage(t.HeavyPoiseDamage);

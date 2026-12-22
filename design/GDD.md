@@ -62,7 +62,7 @@ If an area doc and a data file disagree on a number, the data file is right and 
 | 0:30 | `z00a` Miskatonic Museum, front door | Arkham, after closing time. The door shuts and the building is suddenly very old: peeling paint, broken stairs, black ooze. | Tone, moving |
 | 1:00 | Entrance hall | **Amos Tilley**, the night watchman, dies on the floor and leaves his weapon: a plain one that suits the class. | Talking, picking up |
 | 1:30 | Great hall, galleries | Small groups, fought with the weapon's basic attack and the dodge only. Ooze slows and eats at whoever stands in it. | Aim, attack, dodge, ground hazards |
-| 5:00 | Research room, upper floor | One tougher monster guards a glowing stone. | First strong enemy |
+| 5:00 | Research room, upper floor | A great mounted skeleton, alone in the room before it, comes to life; behind it lies a glowing stone. | First boss |
 | 6:00 | The stone | Touching it turns the museum whole around the player. The first Rite, the class action, Will, Sanity and the Constellation open. | Rites |
 | 6:30 | `z00m` the museum, home base | The people are back. Miss Wainwright, the curator, hands over Whitcombe's letter; Penhallow trades; the evening train waits. | Shop, stash, waypoint |
 
@@ -86,7 +86,7 @@ Levels are LEVELS §3 pacing results (full route). "Unlocks" are gates opened by
 
 | # | Zone | Mlvl | Min | Story beats (quest) | Encounters | Unlocks / rewards | Player level in → out |
 |---|---|---|---|---|---|---|---|
-| 0 | **Miskatonic Museum** `z00a_museum_ruin` → `z00m_museum` | 1 | 6 | m00 *After Hours*: Tilley, the stone, Miss Wainwright and the letter | Small groups, weapon only; one tougher guardian | First weapon, all magic, home base | 1 → 2.4 |
+| 0 | **Miskatonic Museum** `z00a_museum_ruin` → `z00m_museum` | 1 | 6 | m00 *After Hours*: Tilley, the stone, Miss Wainwright and the letter | Small groups, weapon only; skeletons that look like exhibits until you are close; the great skeleton (boss) | First weapon, all magic, home base | 1 → 2.4 |
 | 1 | **Gallows Cut** `z01_rail_cut` | 1–2 | 7 | m01: Hollis Marsh, the gibbet | Dockhands, rats, spitters; first rare | Waypoint, road to town | 1 → 3.3 |
 | 2 | **Marrow Harbor** (hub) | — | 6 | Quest givers in and around the hotel | none | Stash (m01); gates open on m01 (z02), m02 (z03), m03 (z04) | — |
 | 3 | **The Saltworks Wharf** `z02_saltworks` | 3–6 | 16 | m02 *Salt and Silence*: relight the Harbourmaster's lamp, cold-house surgery, **Whitcombe's Casebook**; side s02 (Nell) | Tidebound and Congregation packs, wall ambushes; first Unseen | 1 of 3 rares; level-4 or level-5 Rite (DN26); s01, s02 | 3.3 → 6.6 |

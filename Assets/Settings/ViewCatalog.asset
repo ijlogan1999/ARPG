@@ -52,6 +52,8 @@ MonoBehaviour:
     prefab: {fileID: 1823806990228799218, guid: 98a49d98cae66ab42ad2fe9759e67019, type: 3}
   - id: enemy_unseen_colour_that_walks
     prefab: {fileID: 6583634897991928452, guid: a31409d650b6dbd4f8db639dbb6a95bd, type: 3}
+  - id: enemy_elite_unclassified
+    prefab: {fileID: 431849139902984471, guid: a8fa5a0352cdaba46b87c643b547e030, type: 3}
   - id: enemy_elite_wreck_captain
     prefab: {fileID: 155066927667984134, guid: 8a57edd3bbc4436468a48e16783018c8, type: 3}
   - id: enemy_mini_orchard_father

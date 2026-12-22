@@ -1,5 +1,8 @@
 using System.Collections.Generic;
+using DrownedStar.Core.Data;
+using DrownedStar.Core.Entities;
 using DrownedStar.Core.World;
+using DrownedStar.Game.World;
 using UnityEngine;
 
 namespace DrownedStar.Editor.Levels
@@ -40,7 +43,7 @@ namespace DrownedStar.Editor.Levels
                 },
                 CoverCell = (s, map, c, r) => Exhibit(s, map, c, r, end),
                 FloorCell = ruined ? Decay : (System.Action<SetDresser, ZoneMap, int, int, System.Random>)null,
-                SetPieces = s => { Furniture(s, end); Exhibits(s, end); if (ruined) { Curtains(s); RuinLights(s); } else { HouseLights(s); Visitors(s); } },
+                SetPieces = s => { Furniture(s, end); Exhibits(s, end); Skeletons(s, end); if (ruined) { Curtains(s); RuinLights(s); } else { HouseLights(s); Visitors(s); } },
             };
             foreach (Building b in look.Buildings) b.Siblings = look.Buildings;
             return look;
@@ -95,7 +98,7 @@ namespace DrownedStar.Editor.Levels
             foreach ((float x, float z, float w, float d) in new[]
             {
                 (22f, 34f, 7f, 16f), (24f, 56f, 9f, 6f), (70f, 70f, 34f, 2.4f), (112f, 45f, 16f, 4f), (112f, 26f, 8f, 10f),
-                (102f, Up + 28f, 7f, 14f), (78f, Up + 48f, 52f, 2.8f), (66f, Up + 32f, 18f, 4f), (22f, Up + 48f, 8f, 14f), (22f, Up + 14f, 9f, 9f),
+                (102f, Up + 28f, 7f, 14f), (78f, Up + 48f, 52f, 2.8f), (66f, Up + 32f, 18f, 4f), (22f, Up + 50f, 14f, 8f), (22f, Up + 14f, 9f, 9f),
             }) Rug(s, x, z, w, d, ruined);
             if (ruined)
             {
@@ -171,9 +174,88 @@ namespace DrownedStar.Editor.Levels
             Put("Vitrine", 24, 33.6f, 0); Put("Beast", 24, 26.4f, 0); Put("Bust", 10.5f, 38.6f, 225); Put("Bust", 32.6f, 30.6f, 225); Put("Vitrine", 10.4f, 26, 90); Put("Plant", 34, 24, 0);
             Put("Armour", 17.4f, 66, 200); Put("Armour", 30.6f, 66, 200);
             Put("Beast", 102, 49, 20); Put("Vitrine", 118, 46.6f, 90); Put("Vitrine", 104.6f, 66, 90); Put("Vitrine", 112, 30.4f, 0); Put("Armour", 107, 24, 200);
-            foreach (float x in new[] { 59f, 74f, 90f }) Put("Vitrine", x, 54, 0, true);
-            Put("Bust", 82, 50.2f, 200, true); Put("Bust", 47, 54, 270, true); Put("Vitrine", 104, 31, 0, true); Put("Vitrine", 24, 56, 0, true); Put("Telescope", 30, 47, 40, true);
+            foreach (float x in new[] { 59f, 74f }) Put("Vitrine", x, 54, 0, true);
+            Put("Bust", 82, 50.2f, 200, true); Put("Bust", 47, 54, 270, true); Put("Vitrine", 104, 31, 0, true);
             if (end == "") s.Put("Museum/PR_Museum_Artifact_Quiet", 22, 0.03f, Up + 14, 180);
+        }
+
+        /// <summary>The skeletons of the museum that are only that: (x, z, facing).</summary>
+        public static readonly (float x, float z, float yaw)[] RealSkeletons =
+        {
+            (35, 36, 200), (56, 66, 170), (122, 68, 220), (96.5f, Up + 31, 150), (66, Up + 54, 190), (65, Up + 20, 160),
+        };
+
+        private const string Crawler = "enemy_lath_crawler", Unclassified = "enemy_elite_unclassified";
+        private const float StandTop = 0.16f;
+
+        // Skeletons on stands, the same in both states of the house. In the ruin some of the stands are left to the monsters
+        // (zones.json, exhibit_yaw_deg); there only the bone dust under them is put here. The restored ones are all dead.
+        private static void Skeletons(SetDresser s, string end)
+        {
+            bool ruined = end != "";
+            var crawler = new Vector3(0.9f, 1.4f, 1.5f);
+            void Stand(float x, float z, float yaw)
+            {
+                s.Put("Museum/PR_Museum_Dais" + end, x, 0.03f, z, yaw, 1, false);
+                s.Step(x, z, 1.6f, StandTop);
+                s.Lamp(x + 0.4f, 2.8f, z - 1, ruined ? 2700 : 2900, ruined ? 3800 : 1300, 5, 0, false); // the same light on the dead and on the others
+            }
+            foreach ((float x, float z, float yaw) in RealSkeletons)
+            {
+                Stand(x, z, yaw);
+                s.Mounted(Crawler, x, StandTop, z, yaw, crawler);
+            }
+            ZoneDef ruin = GameDatabase.LoadFromDirectory(Application.dataPath + "/Data").Zones.Get("z00a_museum_ruin");
+            foreach (ZoneFixedPack p in ruin.FixedPacks)
+            {
+                if (p.ExhibitYawDeg == null) continue;
+                Position3 at = ZoneMap.Place(ruin, p.Submap, p.PosM);
+                float x = (float)at.X, z = (float)at.Z, yaw = (float)p.ExhibitYawDeg;
+                Stand(x, z, yaw);
+                if (ruined) s.Put("Museum/PR_Museum_BoneDust", x, StandTop + 0.03f, z, x * 7, 0.7f, false);
+                else s.Mounted(Crawler, x, StandTop, z, yaw, crawler);
+            }
+
+            // The centrepiece, alone in the room before the research room.
+            Position3 b = ZoneMap.Place(ruin, ruin.Bosses[0].Submap, ruin.Bosses[0].PosM);
+            float bx = (float)b.X, bz = (float)b.Z;
+            s.Put("Museum/PR_Museum_GreatDais" + end, bx, 0.03f, bz, 180, 1, false);
+            s.Platform(bx, bz, 8.4f, 3.6f, 0.18f);
+            if (!ruined)
+            {
+                s.Mounted(Unclassified, bx, 0.18f, bz, (float)ruin.Bosses[0].ExhibitYawDeg, new Vector3(1.4f, 1.8f, 5.5f));
+                foreach (float x in new[] { -3f, -1f, 1f, 3f }) foreach (float z in new[] { -3f, 3f }) s.Put("Museum/PR_Museum_Rope", bx + x, 0.03f, bz + z, 0);
+            }
+            else
+            {
+                s.Put("Museum/PR_Museum_BoneDust", bx + 1.5f, 0.21f, bz, 0, 0.9f, false);
+                Gate(s, "gate_in", 42, Up + 52, 90);
+                Gate(s, "gate_out", 24, Up + 34, 0);
+            }
+            void Put(string piece, float x, float z, float yaw) => s.Put("Museum/PR_Museum_" + piece + end, x, 0.03f, Up + z, yaw);
+            // Nothing to hide behind: no case stands in this room.
+            foreach (float x in new[] { 15f, 29f }) Put("Bust", x, 62.8f, 180);
+            Put("Armour", 9.4f, 57, 90); Put("Armour", 9.4f, 43, 90); Put("Bust", 9.4f, 50, 90); Put("Plant", 9.6f, 37.6f, 30); Put("Plant", 38.4f, 37.8f, 80);
+            Put("Armour", 39, 46, 270);
+            // Light on it alone.
+            s.Lamp(bx + 1, 3.6f, bz - 1.5f, ruined ? 2600 : 2900, ruined ? 7000 : 6500, 12, ruined ? 0.08f : 0, true);
+        }
+
+        private static void Gate(SetDresser s, string kind, float x, float z, float yaw)
+        {
+            ArenaPoint gate = s.Arena(kind, x, z);
+            GameObject iron = s.Put("Museum/EN_Museum_Gate", x, 0, z, yaw);
+            foreach (Transform t in iron.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = false; // it falls
+            iron.transform.SetParent(gate.transform, true);
+            gate.gameObject.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true;
+            // A shut gate stops the skeleton as well.
+            var bar = iron.AddComponent<UnityEngine.AI.NavMeshObstacle>();
+            bar.shape = UnityEngine.AI.NavMeshObstacleShape.Box;
+            bar.center = new Vector3(0, 1, 0);
+            bar.size = new Vector3(8.4f, 4, 0.6f);
+            bar.carving = true;
+            bar.carveOnlyStationary = false;
+            bar.enabled = false; // until it falls
         }
 
         // Where it comes through the walls: (x, z, faces west instead of south).

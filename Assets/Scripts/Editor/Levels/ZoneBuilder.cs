@@ -397,6 +397,38 @@ namespace DrownedStar.Editor.Levels
             Object.DestroyImmediate(go.GetComponent<Renderer>());
         }
 
+        /// <summary>A low platform that bodies walk up onto; its look is a kit piece.</summary>
+        public void Platform(float x, float z, float width, float depth, float height)
+        {
+            var box = new GameObject("Platform").AddComponent<BoxCollider>();
+            box.transform.SetParent(_root);
+            box.transform.position = new Vector3(x, height / 2, z);
+            box.size = new Vector3(width, height, depth);
+            box.gameObject.isStatic = true;
+        }
+
+        /// <summary>
+        /// A creature that will never move, in the pose it has on its museum stand (first frame of its clip "awaken"): the
+        /// very same body as the living one, so that nobody can tell them apart. Its middle stops feet.
+        /// </summary>
+        public GameObject Mounted(string creature, float x, float y, float z, float yaw, Vector3 solid)
+        {
+            var views = AssetDatabase.LoadAssetAtPath<ViewCatalog>(GreyboxBuilder.CatalogPath);
+            if (!views.Clips.TryFind(new[] { creature }, "awaken", out Game.Animation.ClipLibrary.Entry clip)) throw new FileNotFoundException("no clip awaken for " + creature);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(views.EnemyPrefab(creature), _root);
+            PrefabUtility.UnpackPrefabInstance(go, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            go.name = "Mounted " + creature;
+            clip.clip.SampleAnimation(go, 0);
+            foreach (Animator a in go.GetComponentsInChildren<Animator>()) Object.DestroyImmediate(a);
+            foreach (Collider c in go.GetComponentsInChildren<Collider>()) Object.DestroyImmediate(c);
+            go.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(0, yaw, 0));
+            var box = new GameObject("Solid").AddComponent<BoxCollider>();
+            box.transform.SetParent(go.transform, false);
+            box.size = solid;
+            box.center = new Vector3(0, solid.y / 2, 0);
+            return go;
+        }
+
         /// <summary>A sheet of water of a boss's arena, moved by the fight.</summary>
         public void Water(string kind, float x, float z, float width, float depth)
         {

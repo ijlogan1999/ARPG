@@ -5,7 +5,7 @@
  "fbx": "Y up, -Z forward, unit scale applied, transforms baked; root empty + <id>_LOD0..n + socket_* empties",
  "uv": "box-projected object space, 1 UV unit = 2.0 m (512 px/m with 1024 textures)",
  "storey_height_m": 4.0,
- "piece_count": 219,
+ "piece_count": 225,
  "materials": {
   "M_bark": {
    "albedo_srgb": "#3E342C",
@@ -4882,6 +4882,46 @@
    "tags": []
   },
   {
+   "id": "EN_Museum_Gate",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/EN_Museum_Gate.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    8.14,
+    0.14
+   ],
+   "height_m": 3.04,
+   "bounds_min": [
+    -4.07,
+    0.0,
+    -0.07
+   ],
+   "bounds_max": [
+    4.07,
+    3.04,
+    0.07
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "EN_Museum_Gate_LOD0",
+     "tris": 2300
+    },
+    {
+     "name": "EN_Museum_Gate_LOD1",
+     "tris": 920
+    }
+   ],
+   "materials": [
+    "M_iron_painted_black"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "A folding iron gate, 8 m wide and 2.7 m high; it stands in a passage while the great skeleton lives."
+  },
+  {
    "id": "EN_Museum_GrandStair",
    "family": "Museum",
    "file": "Assets/Art/Environment/Museum/EN_Museum_GrandStair.fbx",
@@ -8470,6 +8510,46 @@
    "tags": []
   },
   {
+   "id": "PR_Museum_BoneDust",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_BoneDust.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.52,
+    1.8
+   ],
+   "height_m": 0.05,
+   "bounds_min": [
+    -0.912,
+    -0.025,
+    -0.932
+   ],
+   "bounds_max": [
+    0.612,
+    0.025,
+    0.867
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_BoneDust_LOD0",
+     "tris": 712
+    },
+    {
+     "name": "PR_Museum_BoneDust_LOD1",
+     "tris": 284
+    }
+   ],
+   "materials": [
+    "M_bone"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "Lies under some exhibits. Whoever looks closely knows which."
+  },
+  {
    "id": "PR_Museum_Bookcase",
    "family": "Museum",
    "file": "Assets/Art/Environment/Museum/PR_Museum_Bookcase.fbx",
@@ -8992,6 +9072,92 @@
    "tags": []
   },
   {
+   "id": "PR_Museum_Dais",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Dais.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    3.29,
+    3.57
+   ],
+   "height_m": 0.8,
+   "bounds_min": [
+    -1.645,
+    0.0,
+    -1.645
+   ],
+   "bounds_max": [
+    1.645,
+    0.802,
+    1.921
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Dais_LOD0",
+     "tris": 588
+    },
+    {
+     "name": "PR_Museum_Dais_LOD1",
+     "tris": 234
+    }
+   ],
+   "materials": [
+    "M_mahogany",
+    "M_burlap",
+    "M_gilt",
+    "M_iron_painted_black",
+    "M_brass_tarnished",
+    "M_paper_aged"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Dais_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Dais_Ruin.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    3.6,
+    3.68
+   ],
+   "height_m": 0.85,
+   "bounds_min": [
+    -1.62,
+    -0.02,
+    -1.784
+   ],
+   "bounds_max": [
+    1.984,
+    0.828,
+    1.9
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Dais_Ruin_LOD0",
+     "tris": 398
+    },
+    {
+     "name": "PR_Museum_Dais_Ruin_LOD1",
+     "tris": 158
+    }
+   ],
+   "materials": [
+    "M_museum_marble_ruined",
+    "M_iron_painted_black",
+    "M_iron_rusted",
+    "M_paper_aged"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
    "id": "PR_Museum_Debris",
    "family": "Museum",
    "file": "Assets/Art/Environment/Museum/PR_Museum_Debris.fbx",
@@ -9168,6 +9334,92 @@
     "M_mahogany",
     "M_copper_verdigris",
     "M_gilt"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_GreatDais",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_GreatDais.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    8.4,
+    4.09
+   ],
+   "height_m": 1.2,
+   "bounds_min": [
+    -4.2,
+    0.0,
+    -1.81
+   ],
+   "bounds_max": [
+    4.2,
+    1.2,
+    2.276
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_GreatDais_LOD0",
+     "tris": 508
+    },
+    {
+     "name": "PR_Museum_GreatDais_LOD1",
+     "tris": 202
+    }
+   ],
+   "materials": [
+    "M_mahogany",
+    "M_burlap",
+    "M_gilt",
+    "M_iron_painted_black",
+    "M_brass_tarnished",
+    "M_paper_aged"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_GreatDais_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_GreatDais_Ruin.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    8.4,
+    4.79
+   ],
+   "height_m": 1.22,
+   "bounds_min": [
+    -4.2,
+    -0.02,
+    -2.424
+   ],
+   "bounds_max": [
+    4.2,
+    1.2,
+    2.37
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_GreatDais_Ruin_LOD0",
+     "tris": 664
+    },
+    {
+     "name": "PR_Museum_GreatDais_Ruin_LOD1",
+     "tris": 264
+    }
+   ],
+   "materials": [
+    "M_museum_marble_ruined",
+    "M_iron_rusted",
+    "M_iron_painted_black",
+    "M_paper_aged"
    ],
    "sockets": [],
    "tags": []

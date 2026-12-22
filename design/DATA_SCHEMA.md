@@ -1245,6 +1245,8 @@ Final monster stats = progression.monster_scaling[level] x progression.monster_r
 | `enemies[].poise_note` | string | no |  |  |
 | `enemies[].ai` | object | yes |  | Core/AI tuning (archetype and behaviour numbers from ENEMIES.md). |
 | `enemies[].ai.archetype` | string | yes | enum (19 values, see schema) | Core/AI behaviour class. |
+| `enemies[].ai.exhibit_radius_m` | number | no | >= 0 | Museum exhibit (zones fixed_packs exhibit_yaw_deg): player distance that brings it to life. |
+| `enemies[].ai.exhibit_wake_s` | number | no | >= 0 | Museum exhibit: seconds from the first rattle to its first step. |
 | `enemies[].ai.start_state` | string | no | one of: `idle`, `dormant`, `hidden`, `disguised`, `guard`, `kneel_passive` | Initial state (default idle). |
 | `enemies[].ai.orbit_m` | array of number | no | min 2 items; max 2 items | Flanker orbit band [min, max] m. |
 | `enemies[].ai.wake_radius_m` | number | no | >= 0 | Dormant/hidden/disguised: player distance that wakes it. |
@@ -1463,6 +1465,9 @@ Positions: `pos_m` = [x, z] metres from the submap's south-west corner (x east, 
 | `zones[].submaps[].note` | string | yes |  |  |
 | `zones[].submaps[].layout_ascii` | array of string | yes | min 1 items |  |
 | `zones[].fixed_packs` | array of object | yes |  |  |
+| `zones[].fixed_packs[].exhibit_yaw_deg` | number | no | 0 to 360 | Stands as a museum exhibit, turned to this angle (0 = north, clockwise), until the player is close or hits it. |
+| `zones[].bosses[].exhibit_yaw_deg` | number | no | 0 to 360 | The same for a boss. |
+| `zones[].bosses[].dead_flag` | string (flag) | no |  | World flag set when it dies; it never comes back after that. |
 | `zones[].fixed_packs[].id` | string | yes | pattern `^[a-z0-9_]+$`; **id** (pack) | Unique pack id. |
 | `zones[].fixed_packs[].small` | boolean | no |  | A few monsters between the big packs. |
 | `zones[].fixed_packs[].roam_m` | number | no | >= 0 | The pack walks about within this distance until it sees the player. |

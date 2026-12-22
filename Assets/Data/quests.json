@@ -16,6 +16,10 @@
       "quest": "quest_m00_after_hours"
     },
     {
+      "id": "flag_specimen_broken",
+      "quest": "quest_m00_after_hours"
+    },
+    {
       "id": "flag_awakened",
       "quest": "quest_m00_after_hours"
     },
@@ -316,6 +320,7 @@
       "flags_set": [
         "flag_watchman_spoke",
         "flag_armed",
+        "flag_specimen_broken",
         "flag_awakened",
         "quest_m00_complete"
       ],

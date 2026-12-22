@@ -139,6 +139,23 @@
     ],
     "phases": [
       {
+        "enemy": "enemy_elite_unclassified",
+        "phase": 1,
+        "layers": [
+          "mus_boss_bones_l1",
+          "mus_boss_bones_l2"
+        ]
+      },
+      {
+        "enemy": "enemy_elite_unclassified",
+        "phase": 2,
+        "layers": [
+          "mus_boss_bones_l1",
+          "mus_boss_bones_l2",
+          "mus_boss_bones_l3"
+        ]
+      },
+      {
         "enemy": "enemy_boss_tide_bishop",
         "phase": 1,
         "layers": [
@@ -567,6 +584,31 @@
           "attack": "atk_crawler_pin",
           "windup": "sfx_crawler_skitter",
           "impact": "sfx_crawler_pin"
+        }
+      ]
+    },
+    {
+      "enemy": "enemy_elite_unclassified",
+      "idle": "sfx_unclassified_creak",
+      "alert": "sfx_unclassified_tear",
+      "hurt": "sfx_unclassified_hit",
+      "death": "sfx_unclassified_death",
+      "step": "sfx_unclassified_step",
+      "attacks": [
+        {
+          "attack": "atk_unclassified_lunge",
+          "windup": "sfx_unclassified_coil",
+          "impact": "sfx_unclassified_crash"
+        },
+        {
+          "attack": "atk_unclassified_sweep",
+          "windup": "sfx_unclassified_swing",
+          "impact": "sfx_unclassified_sweep"
+        },
+        {
+          "attack": "atk_unclassified_bones",
+          "windup": "sfx_unclassified_shake",
+          "impact": "sfx_unclassified_bones"
         }
       ]
     },
@@ -6157,6 +6199,386 @@
       ]
     },
     {
+      "id": "sfx_exhibit_wake",
+      "group": "tells",
+      "volume_db": -7,
+      "variants": 3,
+      "pitch_pct": 5,
+      "range_m": 26,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "skitter",
+          "dur": 0.9,
+          "rate": 30,
+          "f": 1500
+        },
+        {
+          "r": "debris",
+          "dur": 0.7,
+          "count": 14,
+          "lo": 500,
+          "hi": 3200,
+          "db": -3,
+          "at": 0.35
+        },
+        {
+          "r": "creak",
+          "dur": 0.7,
+          "f": 300,
+          "db": -6
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_creak",
+      "group": "enemies",
+      "volume_db": -13,
+      "variants": 3,
+      "pitch_pct": 5,
+      "range_m": 34,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "creak",
+          "dur": 1.2,
+          "f": 140
+        },
+        {
+          "r": "debris",
+          "dur": 0.4,
+          "count": 4,
+          "lo": 500,
+          "hi": 3200,
+          "db": -10,
+          "at": 0.5
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_tear",
+      "group": "tells",
+      "volume_db": -3,
+      "variants": 1,
+      "pitch_pct": 5,
+      "range_m": 60,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "creak",
+          "dur": 1.0,
+          "f": 120
+        },
+        {
+          "r": "skitter",
+          "dur": 1.2,
+          "rate": 36,
+          "f": 1500,
+          "db": -3,
+          "at": 0.2
+        },
+        {
+          "r": "chain",
+          "dur": 0.8,
+          "db": -6,
+          "at": 0.5
+        },
+        {
+          "r": "debris",
+          "dur": 0.9,
+          "count": 26,
+          "lo": 500,
+          "hi": 3200,
+          "db": -1,
+          "at": 1.0
+        },
+        {
+          "r": "impact",
+          "weight": 1.0,
+          "at": 1.35
+        },
+        {
+          "r": "creature",
+          "f": 62,
+          "dur": 1.5,
+          "vowel": "a",
+          "vowel2": "o",
+          "rough": 1,
+          "breath": 0.8,
+          "wet": 0.1,
+          "db": -2,
+          "at": 1.3
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_step",
+      "group": "enemies",
+      "volume_db": -17,
+      "variants": 4,
+      "pitch_pct": 5,
+      "range_m": 34,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "impact",
+          "weight": 0.45,
+          "dur": 0.2
+        },
+        {
+          "r": "debris",
+          "dur": 0.15,
+          "count": 3,
+          "lo": 500,
+          "hi": 3200,
+          "db": -6
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_coil",
+      "group": "tells",
+      "volume_db": -7,
+      "variants": 2,
+      "pitch_pct": 5,
+      "range_m": 34,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "skitter",
+          "dur": 0.9,
+          "rate": 24,
+          "f": 1500
+        },
+        {
+          "r": "creak",
+          "dur": 0.9,
+          "f": 170,
+          "db": -3
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_crash",
+      "group": "enemies",
+      "volume_db": -6,
+      "variants": 3,
+      "pitch_pct": 5,
+      "range_m": 34,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "whoosh",
+          "dur": 0.25,
+          "low": 200,
+          "high": 1200,
+          "db": -4
+        },
+        {
+          "r": "impact",
+          "weight": 1.0,
+          "at": 0.06
+        },
+        {
+          "r": "debris",
+          "dur": 0.6,
+          "count": 18,
+          "lo": 500,
+          "hi": 3200,
+          "db": -4,
+          "at": 0.08
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_swing",
+      "group": "tells",
+      "volume_db": -8,
+      "variants": 2,
+      "pitch_pct": 5,
+      "range_m": 34,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "creak",
+          "dur": 1.0,
+          "f": 220
+        },
+        {
+          "r": "whoosh",
+          "dur": 0.8,
+          "low": 150,
+          "high": 700,
+          "db": -6,
+          "at": 0.2
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_sweep",
+      "group": "enemies",
+      "volume_db": -7,
+      "variants": 3,
+      "pitch_pct": 5,
+      "range_m": 34,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "whoosh",
+          "dur": 0.45,
+          "low": 250,
+          "high": 2200
+        },
+        {
+          "r": "debris",
+          "dur": 0.5,
+          "count": 14,
+          "lo": 500,
+          "hi": 3200,
+          "db": -5,
+          "at": 0.1
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_shake",
+      "group": "tells",
+      "volume_db": -6,
+      "variants": 2,
+      "pitch_pct": 5,
+      "range_m": 34,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "skitter",
+          "dur": 1.0,
+          "rate": 46,
+          "f": 1500
+        },
+        {
+          "r": "debris",
+          "dur": 0.9,
+          "count": 16,
+          "lo": 500,
+          "hi": 3200,
+          "db": -4
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_bones",
+      "group": "enemies",
+      "volume_db": -9,
+      "variants": 4,
+      "pitch_pct": 5,
+      "range_m": 34,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "impact",
+          "weight": 0.5,
+          "dur": 0.25
+        },
+        {
+          "r": "debris",
+          "dur": 0.45,
+          "count": 12,
+          "lo": 500,
+          "hi": 3200,
+          "db": -2
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_hit",
+      "group": "enemies",
+      "volume_db": -12,
+      "variants": 4,
+      "pitch_pct": 5,
+      "range_m": 34,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "debris",
+          "dur": 0.2,
+          "count": 6,
+          "lo": 500,
+          "hi": 3200
+        },
+        {
+          "r": "impact",
+          "weight": 0.3,
+          "dur": 0.15,
+          "db": -4
+        }
+      ]
+    },
+    {
+      "id": "sfx_unclassified_death",
+      "group": "enemies",
+      "volume_db": -4,
+      "variants": 1,
+      "pitch_pct": 5,
+      "range_m": 60,
+      "cooldown_s": 0.06,
+      "max_voices": 3,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "creature",
+          "f": 70,
+          "dur": 1.4,
+          "vowel": "a",
+          "vowel2": "u",
+          "rough": 1,
+          "breath": 0.9,
+          "bend": 0.4
+        },
+        {
+          "r": "debris",
+          "dur": 1.8,
+          "count": 60,
+          "lo": 500,
+          "hi": 3200,
+          "at": 0.4
+        },
+        {
+          "r": "chain",
+          "dur": 0.9,
+          "db": -8,
+          "at": 0.7
+        },
+        {
+          "r": "impact",
+          "weight": 1.0,
+          "at": 1.0,
+          "db": -3
+        }
+      ]
+    },
+    {
       "id": "sfx_gunman_alert_shout",
       "group": "enemies",
       "volume_db": -11,
@@ -10592,6 +11014,66 @@
           "part": "stabs",
           "mood": 1,
           "root": "D#"
+        }
+      ]
+    },
+    {
+      "id": "mus_boss_bones_l1",
+      "group": "music",
+      "volume_db": -11,
+      "variants": 1,
+      "pitch_pct": 0,
+      "max_voices": 1,
+      "loop": true,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "music",
+          "bars": 8,
+          "bpm": 116,
+          "part": "bones",
+          "mood": 0,
+          "root": "D"
+        }
+      ]
+    },
+    {
+      "id": "mus_boss_bones_l2",
+      "group": "music",
+      "volume_db": -10,
+      "variants": 1,
+      "pitch_pct": 0,
+      "max_voices": 1,
+      "loop": true,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "music",
+          "bars": 8,
+          "bpm": 116,
+          "part": "drums",
+          "mood": 2,
+          "root": "D"
+        }
+      ]
+    },
+    {
+      "id": "mus_boss_bones_l3",
+      "group": "music",
+      "volume_db": -12,
+      "variants": 1,
+      "pitch_pct": 0,
+      "max_voices": 1,
+      "loop": true,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "music",
+          "bars": 8,
+          "bpm": 116,
+          "part": "strings",
+          "mood": 1,
+          "root": "D"
         }
       ]
     },

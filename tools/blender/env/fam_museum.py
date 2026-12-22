@@ -976,3 +976,86 @@ def ooze_flow(mb):
     for _ in range(8):  # spatter
         a, d = r.uniform(0, 6.28), r.uniform(1.0, 1.7)
         mb.sphere((math.cos(a) * d, math.sin(a) * d, 0), r.uniform(0.03, 0.08), "ooze_black", seg=8, rings=5, scale=(1, 1, 0.3))
+
+
+def label_stand(mb, x, y, ruined, turn=0.0):
+    """The sloping brass label in front of an exhibit, 0.75 m high."""
+    brass = "iron_rusted" if ruined else "brass_tarnished"
+    with mb.at(T(x, y, 0) @ rot(0, 9 if ruined else 0, turn)):
+        mb.lathe([(0.13, 0), (0.12, 0.03), (0.03, 0.05), (0.022, 0.66)], "iron_painted_black", seg=10)
+        with mb.at(T(0, 0, 0.7) @ rot(38, 0, 0)):
+            mb.box((0, 0, 0), (0.46, 0.3, 0.025), brass)
+            mb.box((0, 0, 0.014), (0.4, 0.24, 0.006), "paper_aged")
+            for i in range(4):
+                mb.box((-0.02 * (i % 2), 0.075 - i * 0.05, 0.018), (0.32 - 0.05 * (i % 3), 0.014, 0.003), "iron_painted_black")
+
+
+def dais(mb, ruined):
+    """A low round stand that can be walked up onto (0.16 m), with its label. The skeleton on it is the creature itself."""
+    r = mb.rng
+    mb.lathe([(1.62, 0), (1.62, 0.1), (1.56, 0.16), (0.0, 0.16)], "museum_marble_ruined" if ruined else "mahogany", seg=28)
+    if not ruined:
+        mb.lathe([(1.4, 0.16), (1.4, 0.168), (0.0, 0.168)], "burlap", seg=28)
+        mb.lathe([(1.635, 0.03), (1.645, 0.05), (1.635, 0.07)], "gilt", seg=28)
+    else:
+        for _ in range(7):
+            a, d = r.uniform(0, 6.28), r.uniform(1.65, 2.1)
+            mb.box((math.cos(a) * d, math.sin(a) * d, 0.03), (r.uniform(0.08, 0.2), r.uniform(0.06, 0.14), 0.05), "museum_marble_ruined", m=rot(0, 0, r.uniform(0, 180)))
+    label_stand(mb, 0.95, -1.75, ruined, 12)
+
+
+pair("PR_Museum_Dais", dais)
+
+
+def great_dais(mb, ruined):
+    """The stand of the centrepiece, 8.4 x 3.6 m, long side along X. Its iron props stay when the skeleton does not."""
+    r = mb.rng
+    top = "museum_marble_ruined" if ruined else "mahogany"
+    mb.boxmm((-4.2, -1.8, 0), (4.2, 1.8, 0.1), top)
+    mb.boxmm((-4.05, -1.65, 0.1), (4.05, 1.65, 0.18), top)
+    if not ruined:
+        mb.boxmm((-3.9, -1.5, 0.18), (3.9, 1.5, 0.186), "burlap")
+        for y in (-1.81, 1.81):
+            mb.boxmm((-4.2, min(y, y * 0.995), 0.03), (4.2, max(y, y * 0.995), 0.07), "gilt")
+    for x, h in ((-1.3, 1.16), (0.5, 1.2)):
+        mb.lathe([(0.16, 0.18), (0.14, 0.22), (0.035, 0.25), (0.03, h)], "iron_painted_black" if not ruined else "iron_rusted", seg=10, base=(x, 0, 0))
+    for x in (-1.1, 1.1):
+        label_stand(mb, x, -2.15, ruined, 0)
+    if ruined:
+        for _ in range(16):
+            x, y = r.uniform(-4.4, 4.4), r.choice((-1, 1)) * r.uniform(1.9, 2.4)
+            mb.box((x, y, 0.04), (r.uniform(0.08, 0.25), r.uniform(0.06, 0.18), 0.07), "museum_marble_ruined", m=rot(0, 0, r.uniform(0, 180)))
+
+
+pair("PR_Museum_GreatDais", great_dais, cls="large_prop")
+
+
+@piece("PR_Museum_BoneDust", FAM, note="Lies under some exhibits. Whoever looks closely knows which.")
+def bone_dust(mb):
+    r = mb.rng
+    for _ in range(5):
+        a, d = r.uniform(0, 6.28), r.uniform(0.0, 0.55)
+        mb.sphere((math.cos(a) * d, math.sin(a) * d, 0), r.uniform(0.12, 0.28), "bone", seg=10, rings=5, scale=(1, 1, 0.1))
+    for _ in range(26):
+        a, d = r.uniform(0, 6.28), r.uniform(0.1, 0.95)
+        mb.box((math.cos(a) * d, math.sin(a) * d, 0.012), (r.uniform(0.015, 0.06), r.uniform(0.01, 0.03), 0.018), "bone", m=rot(0, 0, r.uniform(0, 180)))
+
+
+@piece("EN_Museum_Gate", FAM, cls="large_prop", note="A folding iron gate, 8 m wide and 2.7 m high; it stands in a passage while the great skeleton lives.")
+def gate(mb):
+    iron = "iron_painted_black"
+    for z in (0.12, 1.35, 2.62):
+        mb.boxmm((-4.0, -0.04, z - 0.04), (4.0, 0.04, z + 0.04), iron)
+    n = 32
+    for i in range(n + 1):
+        x = -4.0 + 8.0 * i / n
+        mb.cyl_between((x, 0, 0), (x, 0, 2.72 if i % 2 else 2.84), 0.022, iron, seg=6)
+        if i % 2 == 0:
+            mb.lathe([(0.035, 2.84), (0.045, 2.88), (0.002, 3.04)], iron, seg=6, base=(x, 0, 0))
+    for i in range(0, n, 2):
+        x = -4.0 + 8.0 * i / n
+        for z0, z1 in ((0.12, 1.35), (1.35, 2.62)):
+            mb.cyl_between((x, 0.03, z0), (x + 0.5, 0.03, z1), 0.012, iron, seg=5)
+            mb.cyl_between((x + 0.5, -0.03, z0), (x, -0.03, z1), 0.012, iron, seg=5)
+    for x in (-4.0, 0.0, 4.0):
+        mb.boxmm((x - 0.07, -0.07, 0), (x + 0.07, 0.07, 2.95), iron)

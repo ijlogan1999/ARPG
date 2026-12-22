@@ -17,7 +17,7 @@ namespace DrownedStar.Tests
         {
             GameDatabase db = Load();
             Assert.AreEqual(3, db.Classes.Count());
-            Assert.AreEqual(20, db.Enemies.Count());
+            Assert.AreEqual(21, db.Enemies.Count());
             Assert.AreEqual("Torn Page", db.Rites.Get("rite_torn_page").Name);
             Assert.IsTrue(db.Zones.Contains("z01_rail_cut"));
         }

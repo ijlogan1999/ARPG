@@ -835,7 +835,7 @@ namespace DrownedStar.Core.Data
     /// <summary>Model for <c>enemies.json enemies[].ai</c>. Core/AI tuning (archetype and behaviour numbers from ENEMIES.md).</summary>
     public sealed partial class EnemyAi
     {
-        /// <summary>Core/AI behaviour class. One of: <c>brute</c>, <c>flanker</c>, <c>kiter</c>, <c>swarm</c>, <c>ambusher</c>, <c>gunner</c>, <c>caster</c>, <c>disguised</c>, <c>charger</c>, <c>horde</c>, <c>moth</c>, <c>heavy</c>, <c>stalker</c>, <c>angle_hunter</c>, <c>drifter</c>, <c>wreck_captain</c>, <c>orchard_father</c>, <c>lantern_deacon</c>, <c>tide_bishop</c>.</summary>
+        /// <summary>Core/AI behaviour class. One of: <c>brute</c>, <c>flanker</c>, <c>kiter</c>, <c>swarm</c>, <c>ambusher</c>, <c>gunner</c>, <c>caster</c>, <c>disguised</c>, <c>charger</c>, <c>horde</c>, <c>moth</c>, <c>heavy</c>, <c>stalker</c>, <c>angle_hunter</c>, <c>drifter</c>, <c>wreck_captain</c>, <c>orchard_father</c>, <c>lantern_deacon</c>, <c>tide_bishop</c>, <c>great_skeleton</c>.</summary>
         [JsonProperty("archetype", Required = Required.Always)]
         public string Archetype { get; set; }
 
@@ -1066,6 +1066,14 @@ namespace DrownedStar.Core.Data
         /// <summary>Unseen: spawner activation radius (U markers). Optional.</summary>
         [JsonProperty("spawner_radius_m", Required = Required.DisallowNull)]
         public double? SpawnerRadiusM { get; set; }
+
+        /// <summary>Museum exhibit (zones fixed_packs exhibit_yaw_deg): player distance that brings it to life. Optional.</summary>
+        [JsonProperty("exhibit_radius_m", Required = Required.DisallowNull)]
+        public double? ExhibitRadiusM { get; set; }
+
+        /// <summary>Museum exhibit: seconds from the first rattle to its first step. Optional.</summary>
+        [JsonProperty("exhibit_wake_s", Required = Required.DisallowNull)]
+        public double? ExhibitWakeS { get; set; }
     }
 
     /// <summary>Model for <c>enemies.json enemies[].add_waves[]</c>.</summary>

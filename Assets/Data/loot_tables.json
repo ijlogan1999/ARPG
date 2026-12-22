@@ -500,6 +500,28 @@
       "notes": "Guaranteed unique on first kill (quest_m04 reward), 40% after; 1 random Glyph guaranteed."
     },
     {
+      "id": "lt_enc_unclassified",
+      "kind": "encounter",
+      "source_enemy": "enemy_elite_unclassified",
+      "monster_rarity": "unique",
+      "item_pulls": 2,
+      "item_chance_pct": 100,
+      "guaranteed": [
+        {
+          "min_rarity": "rare",
+          "count": 1
+        }
+      ],
+      "rarity_bonus_pct": 300,
+      "quantity_bonus_pct": 0,
+      "gold_chance_pct": 100,
+      "gold_mult": 5,
+      "reagent_chance_pct": 50,
+      "reagent_pulls": 1,
+      "tonic_chance_pct": 100,
+      "notes": "The great skeleton of the ruined museum: one rare for certain, to face Gallows Cut with."
+    },
+    {
       "id": "lt_enc_wreck_captain",
       "kind": "encounter",
       "source_enemy": "enemy_elite_wreck_captain",

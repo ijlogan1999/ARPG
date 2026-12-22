@@ -20,6 +20,9 @@ namespace DrownedStar.Core.Session
         /// <summary>Flags of the opening: the watchman gave up his weapon, the player holds one, the artifact was touched.</summary>
         public const string WatchmanFlag = "flag_watchman_spoke", ArmedFlag = "flag_armed", AwakenedFlag = "flag_awakened";
 
+        /// <summary>Objective that is done when the upper floor of the ruin is reached.</summary>
+        public const string UpstairsObjective = "obj_m00_upstairs";
+
         /// <summary>
         /// False from <see cref="BeginUnarmed"/> until the artifact: no Rites, class action, Sanity loss, passive points,
         /// and no Rites or Glyphs in the loot.

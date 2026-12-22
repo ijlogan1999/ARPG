@@ -312,6 +312,7 @@ namespace DrownedStar.Game.Audio
                 if (e.Kind == AiEventKind.Alerted && e.Agent != null && _enemySounds.TryGetValue(e.Agent.Profile.Enemy.Id, out EnemySoundsDef s)) Player.Play(s.Alert, e.Agent.Position.ToUnity());
                 else if (e.Kind == AiEventKind.Spawned && e.Target != null && e.Target.Profile.Enemy.Tier == "unseen") Player.Play("sfx_sanity_unseen_appear", e.Target.Position.ToUnity());
                 else if (e.Kind == AiEventKind.SanityLoss) Player.Play("sfx_sanity_drain_tick");
+                else if (e.Kind == AiEventKind.Cue && e.Id == "awaken" && e.Agent != null) Player.Play("sfx_exhibit_wake", e.Agent.Position.ToUnity());
             foreach (AiAgent a in _session.Director.Agents)
             {
                 if (!a.Monster.IsAlive || a.IsDespawned) { _tracked.Remove(a); continue; }
@@ -338,7 +339,7 @@ namespace DrownedStar.Game.Audio
                 }
                 if ((t.IdleIn -= dt) > 0) continue;
                 t.IdleIn = Player.Random(6, 16);
-                if (far < IdleRange && a.Visible) Player.Play(t.Sounds.Idle, a.Position.ToUnity());
+                if (far < IdleRange && a.Visible && !a.IsDisguised) Player.Play(t.Sounds.Idle, a.Position.ToUnity());
             }
             Threat.Tick(hunters, dt);
         }

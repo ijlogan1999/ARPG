@@ -19,6 +19,7 @@ namespace DrownedStar.Game.AI
         private Renderer[] _renderers;
         private float _deadFor, _frozenFor;
         private bool _visible = true;
+        private Material _rim;
 
         /// <summary>The Core agent shown by this view.</summary>
         public AiAgent Agent { get; private set; }
@@ -34,14 +35,15 @@ namespace DrownedStar.Game.AI
             string id = agent.Profile.Enemy.Id, set = agent.Profile.Enemy.AnimSet;
             Vector3 position = agent.Position.ToUnity();
             if (NavMesh.SamplePosition(position, out NavMeshHit hit, 4, NavMesh.AllAreas)) position = hit.position;
-            GameObject go = Instantiate(views.EnemyPrefab(id), position, Quaternion.identity, parent);
+            GameObject go = Instantiate(views.EnemyPrefab(id), position, Quaternion.Euler(0, (float)(agent.Options.ExhibitYaw ?? 0), 0), parent);
             go.name = agent.Id + " " + agent.Profile.Enemy.Id;
             Layers.Set(go, Layers.Actors);
             var view = go.AddComponent<EnemyView>();
             view.Agent = agent;
             view._animator = new ActorAnimator(go.GetComponent<Animator>(), views.Clips, set == "own" ? new[] { id } : set == "drowned" ? new[] { ClipLibrary.Drowned, ClipLibrary.Shared } : new[] { ClipLibrary.Shared });
             view._deathClip = set == "own" ? "death" : Random.value < 0.5f ? "death_back" : "death_front";
-            RarityLook.Apply(go, agent.Monster.Rarity, views.Effects.Rim);
+            view._rim = views.Effects.Rim;
+            if (!agent.IsDisguised) view.Dress();
             view._renderers = go.GetComponentsInChildren<Renderer>();
             view._nav = go.AddComponent<NavMeshAgent>();
             view._nav.radius = (float)RiteExecutor.BodyRadius(agent);
@@ -52,10 +54,20 @@ namespace DrownedStar.Game.AI
             return view;
         }
 
+        // The light around the edge would give an exhibit away, so it comes on when it wakes.
+        private void Dress()
+        {
+            if (!(Agent.Behaviour is GreatSkeletonBehaviour)) RarityLook.Apply(gameObject, Agent.Monster.Rarity, _rim); // bone stays bone; nobody overlooks it
+            _renderers = GetComponentsInChildren<Renderer>();
+            _rim = null;
+        }
+
         /// <summary>Engine position to Core, before the AI ticks.</summary>
         public void SyncToCore()
         {
-            if (Agent.Monster.IsAlive) Agent.Monster.SetPosition(transform.position.ToCore());
+            if (!Agent.Monster.IsAlive) return;
+            Agent.Monster.SetPosition(transform.position.ToCore());
+            Agent.Facing = transform.forward.ToCore();
         }
 
         /// <summary>Core intent to the engine, after the AI ticked.</summary>
@@ -66,6 +78,7 @@ namespace DrownedStar.Game.AI
             Vector3 push = Agent.TakePush(dt).ToUnity();
             if (push.sqrMagnitude > 0 && _nav.enabled && _nav.isOnNavMesh) _nav.Move(push);
             if (!Agent.Monster.IsAlive) { Die(dt); Animate(Vector3.zero, dt); return; }
+            if (_rim != null && !Agent.IsDisguised) Dress();
             Show(intent.Visible);
             bool move = intent.HasMoveTarget && intent.MoveSpeed > 0 && _nav.isOnNavMesh;
             if (move)
@@ -96,6 +109,8 @@ namespace DrownedStar.Game.AI
 
         private ActionPose Pose(float dt)
         {
+            float woken = (float)Agent.AwakenProgress;
+            if (woken >= 0 && Agent.Monster.IsAlive) return new ActionPose { Clip = "awaken", Key = 1, Progress = woken };
             AiState s = Agent.State;
             string state = !Agent.Monster.IsAlive ? _deathClip : s == AiState.Stagger || s == AiState.Stunned ? "stagger" : s == AiState.Alert ? "alert" : null;
             if (state != _state) { _state = state; _stateTime = 0; _stateKey--; }

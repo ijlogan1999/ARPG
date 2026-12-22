@@ -33,8 +33,8 @@ namespace DrownedStar.Tests
             yield return SkipTalk();
             if (_zone == "z05_cistern") { Begin("quest_m05_the_tide_bishop"); yield return Reload(); yield return SkipTalk(); }
             var session = _game.Session;
-            Outfit(session);
-            Spend(session);
+            if (session.HasMagic) { Outfit(session); Spend(session); }
+            else yield return TakeFirstWeapon(session);
             session.Player.SyncPools();
             session.Player.Life.Fill();
             foreach (AiAgent a in session.Director.Agents.ToList()) if (!(a.Behaviour is EncounterBehaviour)) a.Despawn("test");
@@ -44,6 +44,12 @@ namespace DrownedStar.Tests
                 _game.PlayerBody.Warp(up.transform.position);
                 yield return Frames(5);
                 _game.Use(up);
+            }
+            else if (!session.HasMagic)
+            {
+                _game.Use(_game.Zone.Interactables.First(i => i.Kind == InteractKind.Stairs));
+                yield return Frames(30);
+                _game.PlayerBody.Warp(new Vector3(27.5f, 0, 450));
             }
             else _game.PlayerBody.Warp(_zone == "z03_hollow_fields" ? new Vector3(262, 0, 36) : _zone == "z04_st_brine" ? new Vector3(203, 0, 436) : new Vector3(198, 0, 35));
             for (int i = 0; i < 900 && session.Boss == null; i++) { if (_game.Screens.OpenCount > 0) yield return SkipTalk(); yield return null; }

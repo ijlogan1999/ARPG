@@ -65,6 +65,14 @@ namespace DrownedStar.Core.AI
             return Math.Sqrt(cx * cx + cz * cz);
         }
 
+        /// <summary>The point of segment a–b nearest to p (ground plane).</summary>
+        public static Position3 NearestOnSegment(Position3 p, Position3 a, Position3 b)
+        {
+            double abx = b.X - a.X, abz = b.Z - a.Z, len2 = abx * abx + abz * abz;
+            double t = len2 < 1e-12 ? 0 : Math.Max(0, Math.Min(1, ((p.X - a.X) * abx + (p.Z - a.Z) * abz) / len2));
+            return new Position3((float)(a.X + abx * t), a.Y, (float)(a.Z + abz * t));
+        }
+
         /// <summary>True when segments p1–p2 and q1–q2 intersect (ground plane).</summary>
         public static bool SegmentsIntersect(Position3 p1, Position3 p2, Position3 q1, Position3 q2)
         {

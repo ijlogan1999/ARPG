@@ -90,7 +90,7 @@ namespace DrownedStar.Tests
             var path = new NavMeshPath();
             var goals = new List<(string name, Vector3 at, float far)>();
             Vector3 from = _game.PlayerBody.transform.position;
-            foreach (AiPack pack in session.Director.Agents.Where(a => a.Pack != null && a != session.Boss).Select(a => a.Pack).Distinct())
+            foreach (AiPack pack in session.Director.Agents.Where(a => a.Pack != null && !(a.Behaviour is EncounterBehaviour)).Select(a => a.Pack).Distinct())
             {
                 AiAgent first = pack.Members[0];
                 var at = new Vector3((float)first.Home.X, 0, (float)first.Home.Z);
@@ -98,6 +98,9 @@ namespace DrownedStar.Tests
                 goals.Add((string.Join("+", pack.Members.GroupBy(m => m.Profile.Enemy.Id.Replace("enemy_", "")).Select(g => g.Count() + " " + g.Key)), hit.position, Length(path)));
             }
             goals.Sort((a, b) => a.far.CompareTo(b.far));
+            // The great skeleton comes last, before the stone.
+            AiAgent great = session.Director.Agents.FirstOrDefault(a => a.Behaviour is GreatSkeletonBehaviour && a.Monster.IsAlive);
+            if (great != null && great.Home.Z > 200 == floor > 0) goals.Add(("great skeleton", new Vector3((float)great.Home.X, 0, (float)great.Home.Z), 0));
             foreach ((string name, Vector3 at, float _) in goals)
             {
                 _taken = _biggest = _dealt = 0; _hits = _kills = _drunk = _rolls = 0; _worst = ""; _by.Clear();
@@ -106,7 +109,7 @@ namespace DrownedStar.Tests
                 Spend(session);
                 float start = Time.time, fought = 0;
                 bool died = false;
-                while (Time.time - start < Patience)
+                while (Time.time - start < (name == "great skeleton" ? 4 * Patience : Patience))
                 {
                     if (!session.Player.IsAlive)
                     {
@@ -120,10 +123,10 @@ namespace DrownedStar.Tests
                     }
                     Transform body = _game.PlayerBody.transform;
                     low = System.Math.Min(low, session.Player.Life.Current / session.Player.Life.Max);
-                    var near = _game.Enemies.Where(e => e.Key.Monster.IsAlive && e.Key.State != AiState.Hidden && Flat(e.Value.transform.position - body.position).magnitude < FightRange)
+                    var near = _game.Enemies.Where(e => e.Key.Monster.IsAlive && e.Key.State != AiState.Hidden && !e.Key.IsDisguised && Flat(e.Value.transform.position - body.position).magnitude < FightRange)
                         .Where(e => e.Key.Engaged || Flat(e.Value.transform.position - at).magnitude < 12) // others are met later
                         .OrderBy(e => Flat(e.Value.transform.position - body.position).magnitude + Tough(e.Key)).ToList();
-                    if (near.Count == 0 && Flat(at - body.position).magnitude < 3) break;
+                    if (near.Count == 0 && Flat(at - body.position).magnitude < 2) break;
                     if (near.Count > 0) fought += Time.deltaTime;
                     foreach (TelegraphRequest t in session.Director.Telegraphs)
                         if (t.Area.Shape != TelegraphShape.SafeRing) _marks.Add((t.Area, Time.time + 0.3f, Time.time + (float)(t.Delay + t.Duration)));
@@ -143,7 +146,7 @@ namespace DrownedStar.Tests
                     yield return null;
                 }
                 string by = string.Join(" ", _by.OrderByDescending(b => b.Value).Take(3).Select(b => b.Key.Replace("atk_", "") + "=" + (b.Value / life * 100).ToString("0")));
-                string line = string.Join(",", _zone, _class, round, level, name, died ? "DIED" : Time.time - start >= Patience ? "SLOW" : "ok", fought.ToString("0.0"), _kills, _hits,
+                string line = string.Join(",", _zone, _class, round, level, name, died ? "DIED" : Time.time - start >= (name == "great skeleton" ? 4 * Patience : Patience) ? "SLOW" : "ok", fought.ToString("0.0"), _kills, _hits,
                     (_taken / life * 100).ToString("0"), (low * 100).ToString("0"), (_biggest / life * 100).ToString("0"), _worst, _drunk, _rolls, by, (_dealt / System.Math.Max(1, fought)).ToString("0") + " dps");
                 File.AppendAllText("Logs/bot.csv", line + "\n");
             }

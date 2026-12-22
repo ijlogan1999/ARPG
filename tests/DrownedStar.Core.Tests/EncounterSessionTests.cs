@@ -50,7 +50,7 @@ namespace DrownedStar.Core.Tests
                     Run(g.s, 0.5);
                     Assert.Null(g.s.Boss);
                     Assert.Equal(0, g.s.BossSanityDrain());
-                    Stand(g, AiMath.Offset(boss.Position, new Position3(0, 0, -1), 10));
+                    Stand(g, AiMath.Offset(boss.Position, new Position3(0, 0, -1), 5));
                     Run(g.s, 0.5);
                     Assert.Same(boss, g.s.Boss);
                 }

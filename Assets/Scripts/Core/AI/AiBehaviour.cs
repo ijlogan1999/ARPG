@@ -36,6 +36,9 @@ namespace DrownedStar.Core.AI
         /// <summary>True while a dead agent must keep ticking (post-kill escape timer).</summary>
         public virtual bool KeepsTicking(AiAgent agent) => false;
 
+        /// <summary>For a body much longer than wide: metres from its middle to either end, along <see cref="AiAgent.Facing"/>; blows reach all of it.</summary>
+        public virtual double BodyHalfLength(AiAgent agent) => 0;
+
         /// <summary>Called every tick while dead (post-kill timers).</summary>
         public virtual void TickDead(AiAgent agent, double dt) { }
 
@@ -152,6 +155,7 @@ namespace DrownedStar.Core.AI
                 case AiArchetype.OrchardFather: return phantom ? new EchoBehaviour() : (AiBehaviour)new OrchardFatherBehaviour();
                 case AiArchetype.LanternDeacon: return phantom ? new EchoBehaviour() : (AiBehaviour)new LanternDeaconBehaviour();
                 case AiArchetype.TideBishop: return phantom ? new EchoBehaviour() : (AiBehaviour)new TideBishopBehaviour();
+                case AiArchetype.GreatSkeleton: return phantom ? new EchoBehaviour() : (AiBehaviour)new GreatSkeletonBehaviour();
                 default:
                     int i = (int)profile.Archetype;
                     if (i < 0 || i >= Shared.Length) throw new InvalidOperationException("no behaviour for archetype " + profile.Archetype);

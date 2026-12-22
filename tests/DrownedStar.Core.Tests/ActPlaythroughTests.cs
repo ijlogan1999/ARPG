@@ -41,6 +41,7 @@ namespace DrownedStar.Core.Tests
             bot.Talk("npc_amos_tilley");
             bot.Quests.SetFlag("flag_armed");                // GameSession does it when the weapon is picked up
             bot.ClearZone("z00a_museum_ruin");
+            bot.KillBoss("enemy_elite_unclassified");
             bot.Reach("z00a_upper");
             bot.ReadAllLore("z00a_museum_ruin");
             bot.Quests.SetFlag("flag_awakened");             // the artifact

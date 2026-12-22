@@ -87,7 +87,18 @@ namespace DrownedStar.Core.Session
             if (boss == null) throw new ArgumentNullException(nameof(boss));
             EnemyDef e = Db.Enemies.Get(boss.Enemy);
             Position3 at = ZoneMap.Place(Db.Zones.Get(World.CurrentZone), boss.Submap, boss.PosM);
-            return Director.Spawn(e.Id, BossLevel(e), GameIds.ParseMonsterRarity(e.FixedRarity), at);
+            AiSpawnOptions options = boss.ExhibitYawDeg == null ? null : new AiSpawnOptions { StartState = "disguised", ExhibitYaw = boss.ExhibitYawDeg };
+            return Director.Spawn(e.Id, BossLevel(e), GameIds.ParseMonsterRarity(e.FixedRarity), at, options);
+        }
+
+        /// <summary>True when this boss was killed for good (its <c>dead_flag</c> is set).</summary>
+        public bool IsBossGone(ZoneBoss boss) => boss.DeadFlag != null && Quests.HasFlag(boss.DeadFlag);
+
+        private void RememberBoss(string enemyId)
+        {
+            if (World.CurrentZone == null) return;
+            foreach (ZoneBoss b in Db.Zones.Get(World.CurrentZone).Bosses)
+                if (b.Enemy == enemyId && b.DeadFlag != null) Quests.SetFlag(b.DeadFlag);
         }
 
         private int BossLevel(EnemyDef e) => e.MonsterLevel ?? throw new InvalidOperationException("enemies.json " + e.Id + " has no monster_level");
@@ -175,6 +186,7 @@ namespace DrownedStar.Core.Session
             }));
             _subscriptions.Add(Bus.Subscribe<OnEntityKilled>(e =>
             {
+                if (!e.IsHallucination) RememberBoss(e.EnemyId);
                 string kind = e.IsHallucination ? null : BossKind(e.EnemyId);
                 if (kind != null) Say(kind + "_death", e.EnemyId);
             }));
