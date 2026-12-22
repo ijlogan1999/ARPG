@@ -2109,6 +2109,19 @@
       "description": "Increased eldritch damage taken (negative = reduced)."
     },
     {
+      "id": "lightning_damage_taken_pct",
+      "name": "Lightning Damage Taken",
+      "group": "defence",
+      "scope": "character",
+      "kind": "additive",
+      "default": 0,
+      "min": -90,
+      "max": null,
+      "integer": false,
+      "format": "{0}% increased Lightning Damage taken",
+      "description": "Increased lightning damage taken (negative = reduced)."
+    },
+    {
       "id": "physical_damage_taken_pct",
       "name": "Physical Damage Taken",
       "group": "defence",

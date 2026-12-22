@@ -50,8 +50,11 @@ namespace DrownedStar.Core.Actors
         /// <summary>Roll distance in metres for the current roll.</summary>
         public double Distance { get; private set; }
 
+        /// <summary>True where a dodge moves but does not protect (deep water).</summary>
+        public bool Unprotected { get; set; }
+
         /// <summary>True inside the i-frame window: hits are ignored (DoTs still tick).</summary>
-        public bool InIFrames => IsRolling && _elapsed >= _cfg.IframeStart * _scale - 1e-9 && _elapsed < _cfg.IframeEnd * _scale - 1e-9;
+        public bool InIFrames => !Unprotected && IsRolling && _elapsed >= _cfg.IframeStart * _scale - 1e-9 && _elapsed < _cfg.IframeEnd * _scale - 1e-9;
 
         /// <summary>True when a skill may cancel the roll (from 0.35 s, scaled).</summary>
         public bool CanCancelIntoSkill => IsRolling && _elapsed >= _cfg.CancelIntoSkillFrom * _scale - 1e-9;

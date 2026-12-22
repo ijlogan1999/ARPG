@@ -13,7 +13,7 @@ namespace DrownedStar.Core.Tests
         public void LoadsRealDataWithExpectedCounts()
         {
             GameDatabase db = TestData.Db;
-            Assert.Equal(240, db.Stats.Count);
+            Assert.Equal(241, db.Stats.Count);
             Assert.Equal(3, db.Classes.Count);
             Assert.Equal(133, db.Nodes.Count);
             Assert.Equal(27, db.Rites.Count);

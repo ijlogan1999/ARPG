@@ -45,6 +45,8 @@ namespace DrownedStar.Game.World
         public IEnumerable<Vector3> Niches { get { foreach (ArenaPoint p in _arena) if (p.Kind == "add:niche") yield return p.transform.position; } }
         /// <summary>Lamps that a boss can put out.</summary>
         public List<ArenaPoint> ArenaLamps { get; } = new List<ArenaPoint>();
+        /// <summary>Parts of the arena of one kind.</summary>
+        public IEnumerable<ArenaPoint> Parts(string kind) { foreach (ArenaPoint p in _arena) if (p.Kind == kind) yield return p; }
         /// <summary>Exits and stairs.</summary>
         public List<Interactable> Ways { get; } = new List<Interactable>();
         /// <summary>People and things to use.</summary>
@@ -67,6 +69,8 @@ namespace DrownedStar.Game.World
                 else if (p.Kind == "brazier") Braziers.Add(p);
                 else if (p.Kind == "lamp") ArenaLamps.Add(p);
             }
+            // West to east is not the order things are found in; braziers count from the east.
+            Braziers.Sort((a, b) => b.transform.position.x.CompareTo(a.transform.position.x));
             _light = Object.FindFirstObjectByType<SubmapLight>();
             session.Director.AgentSpawned += PrepareArena;
             Things();
@@ -88,6 +92,11 @@ namespace DrownedStar.Game.World
                 spots[who].Add(p);
             }
             foreach (KeyValuePair<string, List<ArenaPoint>> s in spots) boss.Encounter.Waves.Spots[s.Key] = Places(s.Value);
+            if (boss is TideBishopBehaviour bishop)
+            {
+                bishop.EngageRadius = 0; // he speaks first (GameSession.TalkBeforeFight)
+                if (Braziers.Count == 2) bishop.SetBraziers(Braziers[0].transform.position.ToCore(), Braziers[1].transform.position.ToCore());
+            }
             if (!(boss is LanternDeaconBehaviour deacon) || Braziers.Count == 0) return;
             deacon.SetBraziers(Places(Braziers));
             foreach (ArenaPoint p in SaltBarrels) p.gameObject.SetActive(true);
@@ -144,7 +153,7 @@ namespace DrownedStar.Game.World
                     ObjectiveBinding b = _session.Quests.BindingOf(o);
                     string target = b.Targets.Count > 0 ? b.Targets[0] : null;
                     if (_session.Quests.IsObjectiveComplete(o) || meeting != null) continue;
-                    if (b.Kind == ObjectiveKind.Talk) Add(InteractKind.Npc, target, at, 200);
+                    if (b.Kind == ObjectiveKind.Talk) Add(InteractKind.Npc, target, at, 200).Label = _views.NpcPrefab(target) == null ? "Listen to the phonograph" : null; // a voice without a body
                     else if (b.Kind == ObjectiveKind.PickUp) Lay(target, at + Vector3.right);
                     else if (b.Kind == ObjectiveKind.ReadLore) Paper(Add(InteractKind.Lore, target, at + Vector3.right, 40));
                 }
@@ -268,6 +277,7 @@ namespace DrownedStar.Game.World
             foreach (ZoneHaven h in Zone.Havens) keep.Add(ZoneMap.Place(Zone, h.Submap, h.PosM));
             foreach (ZoneEntrance e in Zone.Entrances) keep.Add(ZoneMap.Place(Zone, e.Submap, e.PosM));
             foreach (ZoneBoss b in Zone.Bosses) keep.Add(_session.SpawnBoss(b).Position);
+            foreach (ArenaPoint p in _arena) if (p.Kind != "escape") keep.Add(p.transform.position.ToCore()); // nobody else in a boss's arena
             if (Zone.RandomPacks.Count == 0 || Zone.RandomPacks.Pool.Count == 0) return;
             // Shared out over the submaps by their size.
             int cells = 0, left = Zone.RandomPacks.Count;

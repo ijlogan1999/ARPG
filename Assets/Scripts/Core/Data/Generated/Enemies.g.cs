@@ -798,6 +798,26 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>effect</c>.</summary>
         [JsonProperty("effect", Required = Required.Always)]
         public string Effect { get; set; }
+
+        /// <summary>Change of the player's movement speed while standing in it. Optional.</summary>
+        [JsonProperty("speed_pct", Required = Required.DisallowNull)]
+        public double? SpeedPct { get; set; }
+
+        /// <summary>More lightning damage taken by whoever stands in it. Optional.</summary>
+        [JsonProperty("lightning_taken_pct", Required = Required.DisallowNull)]
+        public double? LightningTakenPct { get; set; }
+
+        /// <summary>Slides a player who stands still towards the north. Optional.</summary>
+        [JsonProperty("drift_mps", Required = Required.DisallowNull)]
+        public double? DriftMps { get; set; }
+
+        /// <summary>Share of maximum life lost per second while standing in it. Optional.</summary>
+        [JsonProperty("life_loss_pct_per_s", Required = Required.DisallowNull)]
+        public double? LifeLossPctPerS { get; set; }
+
+        /// <summary>A dodge gives no invulnerability while standing in it. Optional.</summary>
+        [JsonProperty("no_iframes", Required = Required.DisallowNull)]
+        public bool? NoIframes { get; set; }
     }
 
     /// <summary>Model for <c>enemies.json enemies[].enrage</c>.</summary>

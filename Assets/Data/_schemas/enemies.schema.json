@@ -884,6 +884,26 @@
                     },
                     "effect": {
                       "type": "string"
+                    },
+                    "speed_pct": {
+                      "type": "number",
+                      "description": "Change of the player's movement speed while standing in it."
+                    },
+                    "lightning_taken_pct": {
+                      "type": "number",
+                      "description": "More lightning damage taken by whoever stands in it."
+                    },
+                    "drift_mps": {
+                      "type": "number",
+                      "description": "Slides a player who stands still towards the north."
+                    },
+                    "life_loss_pct_per_s": {
+                      "type": "number",
+                      "description": "Share of maximum life lost per second while standing in it."
+                    },
+                    "no_iframes": {
+                      "type": "boolean",
+                      "description": "A dodge gives no invulnerability while standing in it."
                     }
                   },
                   "required": [

@@ -162,3 +162,8 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D238 Every exit and stair has a lantern with a light and shows its name within 24 m, with the reason when it is closed ("Closed until you finish ..."). The same words appear when it is tried.
 - D239 Minimap (210 px, top right, = and - zoom) and area map (Tab or M, wheel zooms) are drawn from the zone grid, turned like the camera. Ground is revealed within 20 m and saved; the town is known from the start. Enemies are not shown (UI_SPEC 4.10).
 - D240 Professor Voss had no place in zones.json, so the farm quest could not be finished. She stands in the Merrimack camp in the barn, as LEVELS.md says.
+- D241 Star-Cistern: the effects of the water levels are numbers in enemies.json (`speed_pct`, `lightning_taken_pct`, `drift_mps`, `life_loss_pct_per_s`, `no_iframes`) and work once the water has reached the level, off the dais, inside `arena_radius_m`. New stat `lightning_damage_taken_pct`.
+- D242 The dais is drawn 0.28 m high instead of 1.2 m so bodies can walk onto it, and the water is drawn at 0.4 of its depth so it stays below the top. The rules use the real depths.
+- D243 The Tide-Bishop speaks when the player comes within `talk_radius_m`; the fight starts after it. After a death he fights at once. The door shuts once the player is inside and opens when either of them dies.
+- D244 The sea after the kill spreads from the dais at 3 m/s for the 20 s of the data and then stops: the stair is about 230 m of walking away, so 20 s cannot be a limit for the whole way. It never kills. The last scene plays at the stair, and the character then stands in Marrow Harbor.
+- D245 Random packs stay 20 m away from every part of a boss's arena.

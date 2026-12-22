@@ -1352,7 +1352,7 @@ The AI layer reads enemies.json directly; these fields exist for it.
   - `wreck_captain`: beam_length_m, beam_width_m, beam_deg_per_s [p1, p2], beam_reverse_every_s, beam_shutter_s, beam_tick_s, beam_hit_mult, beam_sanity_per_tick, beam_self_life_pct, beam_self_stagger_s.
   - `orchard_father`: patch_every_s, patch_radius_m, patch_max, patch_sanity_per_s, patch_slow_pct, drum_radius_m, drum_self_life_pct, drum_respawn_s, arena_radius_m.
   - `lantern_deacon`: lights_out_s, lights_out_heal_pct_per_s, lights_out_light_radius_m, lights_out_sanity_per_s, brazier_count, brazier_radius_m, brazier_relight_s, salt_line_m, salt_block_s, salt_add_slow_pct, flame_trail_s [p1, p2, p3], hue_flame_eldritch_pct.
-  - `tide_bishop`: soft_enrage_s, soft_enrage_phase, soft_enrage_phase_s, soft_attack_speed_pct, soft_water_level, soft_water_rise_s, soft_tide_interval_s, hard_enrage_s, hard_sanity_per_s, escape_s, escape_water_mps, escape_damage_pct_per_s, p1_rise_attack, p1_rise_by_hp_pct, p1_rise_by_s, drain_s, star_notices_damage_taken_pct, brazier_radius_m, brazier_sanity_per_s, dais_radius_m.
+  - `tide_bishop`: soft_enrage_s, soft_enrage_phase, soft_enrage_phase_s, soft_attack_speed_pct, soft_water_level, soft_water_rise_s, soft_tide_interval_s, hard_enrage_s, hard_sanity_per_s, escape_s, escape_water_mps, escape_damage_pct_per_s, p1_rise_attack, p1_rise_by_hp_pct, p1_rise_by_s, drain_s, star_notices_damage_taken_pct, brazier_radius_m, brazier_sanity_per_s, dais_radius_m, arena_radius_m, talk_radius_m.
 - **`unseen_rules`** gains `spawner_radius_m`, `max_alive_per_zone` and `max_alive_by_zone`, which are read by `UnseenSpawner`.
 
 ### `zones.json` — Zones (Act I)

@@ -61,6 +61,7 @@ namespace DrownedStar.Core.Session
                 Goal? g = OfNpc(q.Giver);
                 if (g != null) return Way(g.Value, null, "Speak to " + _s.Db.Npcs.Get(q.Giver).Name + ".");
             }
+            if (_s.EndingDue) return Way(new Goal(_s.Db.Zones.Get(GameSession.EndingZone), _s.EndingPlace), null, "Get out before the sea does: back up the cistern stair.");
             return null;
         }
 

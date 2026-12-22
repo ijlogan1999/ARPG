@@ -29,5 +29,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Zones/z04_st_brine.unity
     guid: e77768956e42ca14c84a7f2b6fda2c1f
+  - enabled: 1
+    path: Assets/Scenes/Zones/z05_cistern.unity
+    guid: d3652bc3323c7dd4e863cd6863318b9e
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

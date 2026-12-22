@@ -528,6 +528,16 @@ namespace DrownedStar.Core.AI
         /// <summary>True once the escape timer ran out.</summary>
         public bool EscapeFinished { get; private set; }
 
+        /// <summary>How far the water has come back from the dais since he died, in metres (0 when it does not).</summary>
+        public double EscapeWaterRadius => EscapeLeft > 0 ? (_escapeS - EscapeLeft) * EscapeWaterMps : 0;
+
+        /// <summary>The stone that stays dry, and the whole cavern, as radii around the arena centre.</summary>
+        public double DaisRadius => _daisRadius;
+        /// <summary>Radius of the cavern the water levels work in.</summary>
+        public double ArenaRadius { get; private set; }
+        /// <summary>How close the player comes before he speaks.</summary>
+        public double TalkRadius { get; private set; }
+
         /// <summary>Escape water speed (m/s) and damage (% life/s, cannot kill) for the level.</summary>
         public double EscapeWaterMps { get; private set; }
 
@@ -567,6 +577,8 @@ namespace DrownedStar.Core.AI
             _brazierSanity = p.Param("brazier_sanity_per_s");
             BrazierLightSeconds = p.Param("brazier_relight_s");
             _daisRadius = p.Param("dais_radius_m");
+            ArenaRadius = p.Param("arena_radius_m");
+            TalkRadius = p.Param("talk_radius_m");
             _braziers[0].Position = AiMath.Offset(a.Home, new Position3(1, 0, 0), 24);
             _braziers[1].Position = AiMath.Offset(a.Home, new Position3(-1, 0, 0), 24);
             Encounter.TransitionStarted += OnTransition;

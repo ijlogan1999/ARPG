@@ -15,6 +15,8 @@ namespace DrownedStar.Game.Skills
     /// </summary>
     public sealed class RiteEffects
     {
+        /// <summary>Lifts every mark on the ground, where water or a step covers it.</summary>
+        public float Surface { get; set; }
         private const float GroundOffset = 0.03f, ImpactFlash = 0.15f, BulletSpeed = 40;
         private static readonly int UnlitColor = Shader.PropertyToID("_UnlitColor");
         /// <summary>Bone white: areas of the player's own Rites.</summary>
@@ -112,7 +114,7 @@ namespace DrownedStar.Game.Skills
                 GameObject go = Flat("Hazard " + h.Id, mesh, HazardColor(h.Id));
                 Vector3 along = h.Direction.ToUnity(), at = h.Position.ToUnity();
                 if (strip) go.transform.rotation = Quaternion.LookRotation(along);
-                go.transform.position = (strip ? at - along * (float)h.HalfLength : at) + Vector3.up * GroundOffset * 0.7f;
+                go.transform.position = (strip ? at - along * (float)h.HalfLength : at) + Vector3.up * (Surface + GroundOffset * 0.7f);
                 _hazards[h] = new ObjectView { Object = go, Mesh = mesh };
             }
             _gone.Clear();
@@ -212,7 +214,7 @@ namespace DrownedStar.Game.Skills
         private void AddDecal(string name, Mesh mesh, Vector3 position, Quaternion rotation, Color color, float delay, float strikesAfter, bool grows)
         {
             GameObject go = Flat(name, mesh, Fade(color, grows ? 0.25f : 0.45f));
-            go.transform.SetPositionAndRotation(new Vector3(position.x, position.y + GroundOffset, position.z), rotation);
+            go.transform.SetPositionAndRotation(new Vector3(position.x, Surface > 0 ? Surface + GroundOffset : position.y + GroundOffset, position.z), rotation);
             var decal = new Decal { Object = go, Mesh = mesh, Delay = delay, Grow = strikesAfter, Life = strikesAfter + ImpactFlash };
             if (grows)
             {

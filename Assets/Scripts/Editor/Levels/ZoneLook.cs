@@ -21,6 +21,8 @@ namespace DrownedStar.Editor.Levels
         public float GreyRadius, GreyBlend = 40;
         public float Exposure = 9, SunLux = 2000, SunKelvin = 4100, SunElevation = 30, SunAzimuth = 255;
         public Color SunFilter = Color.white;
+        /// <summary>True for a zone under the ground: the player carries a light everywhere.</summary>
+        public bool Cave;
         public Color SkyTop, SkyMiddle, SkyBottom, FogColor;
         public float SkyExposure = 9, FogDistance = 70, FogHeight = 12;
         /// <summary>Ground of the submaps below the first, or null when there are none.</summary>
@@ -39,6 +41,7 @@ namespace DrownedStar.Editor.Levels
                 case "z02b_lighthouse": return Lighthouse();
                 case "z03_hollow_fields": return HollowFields();
                 case "z04_st_brine": return Church();
+                case "z05_cistern": return Cistern();
                 default: return null;
             }
         }
@@ -568,6 +571,86 @@ namespace DrownedStar.Editor.Levels
                 s.Put("Church/EN_Church_Pew_Broken_4m", 208, 0, U + 55, 10); s.Put("Church/EN_Church_Pew_4m", 228, 0, U + 54.6f, 0);
             },
         };
+
+        // Wet coral-ribbed rock under the church. What little light there is comes from the fragment, and grows towards it.
+        private static ZoneLook Cistern() => new ZoneLook
+        {
+            Ground = new GroundLook { Ground = "M_rock_wet", Patch = "M_mud", Road = "M_cobble_wet", Cliff = "M_rock_wet", CliffHeight = 7, RoadSymbols = ":<>W+", Water = "M_water_cistern" },
+            Rocks = new[] { "Cave/EN_Cistern_Stalagmite_Cluster", "Terrain/EN_Terrain_Rock_Small_2m" },
+            Cave = true,
+            Exposure = 3.3f, SunLux = 34, SunKelvin = 8000, SunFilter = Hex("9A96D8"), SunElevation = 55, SunAzimuth = 215,
+            SkyTop = new Color(0.12f, 0.10f, 0.20f), SkyMiddle = new Color(0.15f, 0.13f, 0.24f), SkyBottom = new Color(0.06f, 0.05f, 0.10f), SkyExposure = 6.4f,
+            FogDistance = 60, FogHeight = 9, FogColor = Hex("5A5676"),
+            CoverCell = (s, map, c, r) => s.PutTall("Cave/EN_Cistern_Pillar_Rock_10m", (float)map.Center(c, r).X, -0.2f, (float)map.Center(c, r).Z, c * 40, true),
+            SetPieces = s =>
+            {
+                // The stair and the smugglers' tunnel.
+                s.Put("Cave/EN_Cistern_Stair_Rough_4m", 26, 0, 86, 180, 1, false);
+                foreach ((float x, float z, float yaw) in new[] { (46f, 78f, 90f), (62f, 74f, 90f), (30f, 34f, 0f) }) s.PutTall("Cave/EN_Cistern_SmugglersTunnel_Frame_4m", x, 0, z, yaw);
+                foreach ((float x, float z) in new[] { (32f, 79f), (52f, 77f), (36f, 57f), (26f, 30f) })
+                {
+                    s.Put("Props/PR_Lantern_Kerosene", x, 0, z, x * 9);
+                    s.Lamp(x, 1.7f, z, 1900, 6500, 13, 0.15f);
+                }
+                s.Clutter(18, 42, 30, 50, 2, "PR_Crate_1m", "PR_Barrel");
+                s.Clutter(22, 22, 40, 28, 2, "PR_Crate_1m", "PR_Barrel_Salt", "PR_Crate_Small");
+                // Kneeling Hearers hold candles.
+                foreach ((float x, float z) in new[] { (94f, 74f), (118f, 66f) })
+                {
+                    s.Put("Props/PR_VotiveRack_Haven", x + 2.6f, 0, z + 2.2f, 200);
+                    s.Lamp(x, 1.5f, z, 1900, 7000, 13, 0.15f);
+                }
+                foreach ((float x, float z) in new[] { (84f, 55f), (124f, 50f), (146f, 38f), (60f, 26f), (112f, 12f), (156f, 12f), (206f, 10f) })
+                    s.PutTall("Cave/EN_Cistern_Pillar_Rock_10m", x, -0.4f, z, x * 3, true);
+                // The phonograph on its ledge.
+                s.Box("M_wood_dark", 71, 21, 0.9f, 0.75f, 0.7f, 20);
+                s.Box("M_leather_worn", 71, 21, 0.5f, 0.28f, 0.42f, 20, 0.78f, false);
+                s.Box("M_brass_tarnished", 71.1f, 21.1f, 0.12f, 0.5f, 0.12f, 20, 1.02f, false);
+                s.Box("M_brass_tarnished", 71.1f, 20.95f, 0.5f, 0.42f, 0.34f, 20, 1.45f, false);
+                s.Lamp(70, 1.7f, 22, 2000, 4600, 11, 0.1f);
+                // The light of the fragment seeps through the rock, stronger the closer one comes.
+                foreach ((float x, float z, float lumen) in new[] { (76f, 62f, 1200f), (100f, 46f, 1900f), (128f, 58f, 2600f), (92f, 24f, 1800f), (124f, 22f, 2800f), (150f, 46f, 3600f), (160f, 24f, 4200f), (184f, 14f, 5200f), (198f, 22f, 6500f) })
+                    s.Hue(x, 3, z, lumen * 6, 24);
+
+                // The Tide-Bishop's cavern.
+                s.Arena("centre", 198, 50);
+                GameObject dais = s.Put("Cave/EN_Cistern_Arena_Dais", 198, 0, 50, 0, 1, false);
+                dais.transform.localScale = new Vector3(0.8f, DaisHeight / 1.2f, 0.8f);
+                s.Step(198, 50, 5, DaisHeight);
+                s.Brazier(222, 50); // east, then west
+                s.Brazier(178.5f, 50);
+                foreach (float angle in new[] { 20f, 65f, 110f, 160f, 205f, 250f, 295f, 335f })
+                {
+                    // Drowned pews in a ring, with ways through.
+                    Vector3 at = Quaternion.Euler(0, angle, 0) * Vector3.forward * 13.5f;
+                    s.Put("Church/" + (angle % 2 == 0 ? "EN_Church_Pew_4m" : "EN_Church_Pew_Broken_4m"), 200 + at.x, -0.25f, 51 + at.z, angle, 0.9f);
+                }
+                foreach ((float x, float z) in new[] { (186f, 69f), (214f, 69f) }) s.Arena("add:ledge", x, z);
+                foreach ((float x, float z) in new[] { (190f, 35f), (200f, 34f), (210f, 35f) }) s.Arena("add:enemy_tidebound_dockhand", x, z);
+                foreach ((float x, float z) in new[] { (213f, 46f), (216f, 51f), (213f, 56f), (184f, 45f), (182f, 55f), (187f, 60f) }) s.Arena("add:enemy_hearer", x, z);
+                foreach ((float x, float z) in new[] { (184f, 40f), (218f, 60f) }) s.Arena("add:enemy_gill_gutter", x, z);
+                // The fragment over the north end, chained to the rock.
+                ArenaPoint star = s.Arena("fragment", 200, 72);
+                s.PutTall("Props/PR_StarFragment", 200, 3.2f, 75, 30).transform.SetParent(star.transform, true);
+                foreach ((float x, float y, float z, float lumen, float range) in new[] { (200f, 9f, 67f, 190000f, 55f), (186f, 5f, 54f, 46000f, 28f), (214f, 5f, 46f, 46000f, 28f) })
+                    s.Hue(x, y, z, lumen, range).transform.SetParent(star.transform, true);
+                // The water of the fight, the sea that comes back afterwards, the door, and the lamps that show the way out.
+                s.Water("water", 202, 52, 57, 45);
+                s.Water("flood", 198, 50, 1, 1);
+                ArenaPoint door = s.Arena("door", 198, 30);
+                s.Put("Church/EN_Church_Wall_Granite_Door", 198, 0, 30, 180, 1, true).transform.SetParent(door.transform, true);
+                door.gameObject.AddComponent<Unity.AI.Navigation.NavMeshModifier>().ignoreFromBuild = true; // open until the fight
+                foreach ((float x, float z) in new[] { (198f, 26f), (186f, 20f), (170f, 24f), (154f, 28f), (138f, 32f), (122f, 40f), (106f, 48f), (90f, 56f), (76f, 64f), (64f, 72f), (48f, 74f) })
+                {
+                    Transform lamp = s.Arena("escape", x, z).transform;
+                    s.Put("Props/PR_Lantern_Kerosene", x, 0, z, x * 7, 1.4f, false).transform.SetParent(lamp, true);
+                    s.Lamp(x, 1.8f, z, 2000, 9000, 14, 0.1f).transform.SetParent(lamp, true);
+                }
+            },
+        };
+
+        /// <summary>Height of the pulpit stone: low enough to walk onto.</summary>
+        public const float DaisHeight = 0.28f;
 
         // The last red light of dusk over a stalled train. The recipe (EV 9, sun at 4 degrees) leaves the whole cutting in
         // black shadow, so the sun stands higher and the exposure is opened up here.

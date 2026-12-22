@@ -230,6 +230,119 @@ namespace DrownedStar.Tests
         }
     }
 
+    /// <summary>The Star-Cistern.</summary>
+    public sealed class CisternTests : ZoneSceneTests
+    {
+        protected override string Zone => "z05_cistern";
+        protected override (string, float, float)[] Spots => new[]
+        {
+            ("stair", 30f, 80f), ("tunnel", 66f, 74f), ("hearers", 92f, 72f), ("gallery", 116f, 64f), ("cave", 34f, 54f), ("strongbox", 30f, 28f), ("phonograph", 68f, 22f),
+            ("caverns", 120f, 44f), ("south", 150f, 14f), ("door", 196f, 24f), ("arena", 198f, 40f),
+        };
+
+        private TideBishopBehaviour Bishop => _game.Session.TideBishop;
+
+        private IEnumerator Alive(int frames)
+        {
+            for (int i = 0; i < frames; i++) { _game.Session.Player.Life.Fill(); _game.Session.Player.SanitySystem.Restore(100); yield return null; }
+        }
+
+        private IEnumerator Enter()
+        {
+            foreach (AiAgent a in _game.Session.Director.Agents.ToList()) if (!(a.Behaviour is EncounterBehaviour)) a.Despawn("test");
+            _game.PlayerBody.Warp(new Vector3(198, 0, 35));
+            yield return Alive(5);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator TheBishopSpeaksThenFightsInRisingWaterAndTheStairEndsTheAct()
+        {
+            yield return SkipTalk();
+            Begin("quest_m05_the_tide_bishop");
+            yield return Reload();
+            yield return Enter();
+            Assert.IsNotNull(_game.Screens.Find<DialogueScreen>(), "he does not speak");
+            Assert.IsNull(_game.Session.Boss);
+            yield return Capture("z05_prefight");
+            yield return SkipTalk();
+            yield return Alive(30);
+            AiAgent boss = _game.Session.Boss;
+            Assert.IsNotNull(boss, "the fight did not start");
+            Assert.IsTrue(_game.Zone.Parts("door").Single().gameObject.activeSelf, "the door is open");
+            _game.PlayerBody.Warp(new Vector3(198, 0, 42));
+            yield return Alive(60);
+            yield return Capture("z05_fight");
+
+            // Knee-deep.
+            boss.Monster.ApplyDamage(new DrownedStar.Core.Combat.DamageResult { LifeLost = boss.Monster.Life.Max * 0.26 });
+            for (int i = 0; i < 3000 && _game.Session.WaterDepth < 0.59; i++) yield return Alive(1);
+            Assert.AreEqual(0.6, _game.Session.WaterDepth, 0.02);
+            yield return Capture("z05_knee_deep");
+            Assert.IsTrue(_game.Session.InArenaWater);
+            // Onto the dais: dry, and higher.
+            _game.PlayerBody.Warp(new Vector3(198, 0.4f, 47.5f));
+            yield return Alive(20);
+            Assert.IsFalse(_game.Session.InArenaWater);
+            Assert.Greater(_game.PlayerBody.transform.position.y, 0.2f, "the dais does not carry the player");
+            yield return Capture("z05_dais");
+            foreach (AiAgent a in _game.Session.Director.Agents.ToList())
+                if (a.Options.Tag == null && a != boss) Assert.Less(Vector3.Distance(new Vector3((float)a.Position.X, 0, (float)a.Position.Z), new Vector3(202, 0, 52)), 30, a.Profile.Enemy.Id + " outside the arena");
+
+            // A brazier can be lit (they burn from the start only when he lights them).
+            Interactable use = _game.Zone.Interactables.First(i => i.Kind == InteractKind.Brazier && i.Id == "0");
+            _game.PlayerBody.Warp(use.transform.position + Vector3.left * 1.8f);
+            yield return Alive(5);
+            Assert.IsFalse(use.Idle, "it burns already");
+            for (int i = 0; i < 4000 && !Bishop.Braziers[0].Lit; i++) { if (i % 800 == 0) _game.Use(use); yield return Alive(1); }
+            Assert.IsTrue(Bishop.Braziers[0].Lit, "the brazier did not light");
+            Assert.Less(Vector3.Distance(use.transform.position, new Vector3(Bishop.Braziers[0].Position.X, 0, Bishop.Braziers[0].Position.Z)), 0.1f);
+            yield return Capture("z05_brazier");
+
+            // The kill, by a Rite's own way of killing.
+            for (int i = 0; i < 6000 && _game.Session.Boss != null; i++)
+            {
+                if (!boss.Monster.Invulnerable && boss.Monster.Life.Current > 5) boss.Monster.Life.Set(5);
+                if (!boss.Monster.Invulnerable) _game.Session.Combat.Ailments.Apply(_game.Session.Player, boss.Monster, DrownedStar.Core.Entities.AilmentType.Burn, 500, 4);
+                yield return Alive(1);
+            }
+            Assert.IsFalse(boss.Monster.IsAlive, "he does not die");
+            yield return Alive(10);
+            Assert.IsTrue(_game.Session.EndingDue);
+            Assert.IsFalse(_game.Zone.Parts("door").Single().gameObject.activeSelf, "the door stays shut");
+            Assert.IsTrue(_game.Zone.Parts("escape").All(p => p.gameObject.activeSelf), "no lamps");
+            _game.PlayerBody.Warp(new Vector3(198, 0, 24));
+            yield return Frames(300);
+            yield return Capture("z05_escape");
+            Assert.IsTrue(_game.Session.Player.IsAlive);
+            for (int i = 0; i < 20 && _game.Screens.OpenCount > 0; i++) { _game.Screens.CloseAll(); while (_game.Session.PendingRewards.Count > 0) _game.Session.ChooseReward(_game.Session.PendingRewards[0].Options[0].InstanceId); yield return null; }
+            _game.PlayerBody.Warp(new Vector3(30, 0, 80));
+            yield return Frames(10);
+            Assert.IsNotNull(_game.Screens.Find<DialogueScreen>(), "no last scene");
+            yield return Capture("z05_ending");
+            yield return SkipTalk();
+            yield return Frames(20);
+            _game = Object.FindFirstObjectByType<GameBootstrap>();
+            Assert.AreEqual("z00_marrow_harbor", _game.Session.World.CurrentZone);
+            Assert.IsTrue(_game.Session.Quests.HasFlag("flag_act1_complete"));
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator ThePhonographSpeaks()
+        {
+            yield return SkipTalk();
+            Begin("quest_m05_the_tide_bishop");
+            yield return Reload();
+            foreach (AiAgent a in _game.Session.Director.Agents.ToList()) if (!(a.Behaviour is EncounterBehaviour)) a.Despawn("test");
+            Interactable voice = Thing(InteractKind.Npc, "npc_edmund_whitcombe");
+            _game.PlayerBody.Warp(voice.transform.position + Vector3.left * 2);
+            yield return Frames(20);
+            Assert.AreEqual("Listen to the phonograph", voice.Prompt(_game.Session.Db));
+            _game.Use(voice);
+            yield return SkipTalk();
+            Assert.IsTrue(_game.Session.Quests.IsObjectiveComplete("obj_m05_cylinder"));
+        }
+    }
+
     public sealed class HollowFieldsTests : ZoneSceneTests
     {
         protected override string Zone => "z03_hollow_fields";

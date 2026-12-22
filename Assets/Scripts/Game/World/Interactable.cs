@@ -49,7 +49,7 @@ namespace DrownedStar.Game.World
         {
             switch (kind)
             {
-                case InteractKind.Npc: return "Talk to " + db.Npcs.Get(id).Name;
+                case InteractKind.Npc: return Label ?? "Talk to " + db.Npcs.Get(id).Name;
                 case InteractKind.Meeting: return "Speak to " + (db.Npcs.Contains(id) ? db.Npcs.Get(id).Name : db.Enemies.Get(id).Name);
                 case InteractKind.Stairs: return Label;
                 case InteractKind.Stash: return "Open the stash";

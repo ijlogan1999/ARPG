@@ -16,6 +16,7 @@ namespace DrownedStar.Game.World
         private readonly Volume _dark;
         private readonly Light _own;
         private readonly SubmapLight _sun;
+        private CisternEffects _cistern;
 
         /// <summary>Creates the hidden effects.</summary>
         public BossEffects(Transform parent, Material material, GameSession session)
@@ -55,6 +56,9 @@ namespace DrownedStar.Game.World
             _sun = Object.FindFirstObjectByType<SubmapLight>();
         }
 
+        /// <summary>Height above the ground at which marks on it are seen.</summary>
+        public float Surface => _cistern?.Surface ?? 0;
+
         // Braziers burn unless the fight put them out. Lights Out leaves the player a small circle of sight.
         private void Lights(ZoneRuntime zone, AiAgent boss)
         {
@@ -83,6 +87,7 @@ namespace DrownedStar.Game.World
             if (zone != null)
             {
                 Lights(zone, boss);
+                (_cistern ??= new CisternEffects(_session, zone)).Tick();
                 var jonas = boss?.Behaviour as OrchardFatherBehaviour;
                 for (int i = 0; i < zone.Drums.Count; i++)
                 {

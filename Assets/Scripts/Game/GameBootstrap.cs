@@ -54,6 +54,8 @@ namespace DrownedStar.Game
         private readonly List<Interactable> _interactables = new List<Interactable>();
         private string _saveId, _afterTalk;
         private Interactable _meeting;
+        private const string HomeZone = "z00_marrow_harbor";
+        private bool _ending, _fleeing;
         private Interactable _lighting;
         private float _lightLeft;
         private float _autosaveIn = AutosaveSeconds;
@@ -197,6 +199,7 @@ namespace DrownedStar.Game
             if (ui.Find<DialogueScreen>() != null) command = new PlayerCommand { Aim = command.Aim, RiteSlot = -1, Tonic = -1 };
             ClickToInteract(ref command, dt);
             Vector3 velocity = Actions.Tick(command, dt);
+            if (velocity.sqrMagnitude < 0.01f) velocity += Session.WaterDrift.ToUnity();
             _playerView.Move(velocity, dt);
             if (!ui.PointerOverUi) CameraRig.Zoom(GameInput.Wheel());
             CameraRig.Tick(command.Aim, dt);
@@ -213,6 +216,7 @@ namespace DrownedStar.Game
             Zone?.Tick(_playerView.transform.position);
             Session.TickSystems(dt);
             SyncEnemyViews(dt);
+            _effects.Surface = _bossEffects.Surface;
             _effects.Tick(dt);
             _classEffects.Tick(dt);
             _bossEffects.Tick(Zone);
@@ -226,6 +230,8 @@ namespace DrownedStar.Game
             if (!Session.Player.IsAlive && ui.Find<DeathScreen>() == null) { ui.CloseAll(); ui.Open(new DeathScreen()); }
             if (_afterTalk != null && !Session.Dialogue.IsActive) AfterTalk();
             if (_meeting != null && !Session.Dialogue.IsActive) AfterMeeting();
+            if (_ending && !Session.Dialogue.IsActive) { AfterEnding(); return; }
+            if (!testLevel && ui.OpenCount == 0) TellStory();
             if (Session.PendingRewards.Count > 0 && ui.OpenCount == 0) ui.Open(new RewardScreen());
             if ((_autosaveIn -= dt) <= 0) SaveNow();
             ui.Tick();
@@ -396,6 +402,25 @@ namespace DrownedStar.Game
                     else AfterTalk(true);
                     break;
             }
+        }
+
+        // What the last boss says before he fights, and the end of the act at the stair.
+        private void TellStory()
+        {
+            bool fleeing = Session.EndingDue;
+            if (fleeing && !_fleeing) ui.Say("The sea is coming back. Follow the lamps to the stair.");
+            _fleeing = fleeing;
+            _ending = Session.TryEnding();
+            if (_ending || Session.TalkBeforeFight()) ui.Open(new DialogueScreen(true));
+        }
+
+        // The act is over; the story goes on in town.
+        private void AfterEnding()
+        {
+            _ending = false;
+            if (!HasScene(HomeZone)) return;
+            Session.World.PlaceIn(HomeZone);
+            LoadZone();
         }
 
         // Takes a moment of standing still; moving, dodging or a Rite breaks it off.

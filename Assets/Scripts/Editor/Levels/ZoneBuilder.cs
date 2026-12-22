@@ -272,7 +272,7 @@ namespace DrownedStar.Editor.Levels
             sun.colorTemperature = look.SunKelvin;
             sun.color = look.SunFilter;
             sun.shadows = LightShadows.Soft;
-            sun.gameObject.AddComponent<SubmapLight>().Configure(1, look.BelowSun);
+            sun.gameObject.AddComponent<SubmapLight>().Configure(look.Cave ? 0.5f : 1, look.BelowSun);
             // The azimuth says where the light comes from.
             sun.transform.rotation = Quaternion.Euler(look.SunElevation, look.SunAzimuth - 180, 0);
         }
@@ -358,6 +358,37 @@ namespace DrownedStar.Editor.Levels
             p.transform.position = new Vector3(x, 0, z);
             p.Kind = kind;
             return p;
+        }
+
+        /// <summary>A round step that bodies walk up onto; its look is a kit piece.</summary>
+        public void Step(float x, float z, float radius, float height)
+        {
+            GameObject go = Cylinder("Step", x, height / 2, z, radius * 2, height, radius * 2);
+            go.AddComponent<MeshCollider>().sharedMesh = go.GetComponent<MeshFilter>().sharedMesh;
+            Object.DestroyImmediate(go.GetComponent<Renderer>());
+        }
+
+        /// <summary>A sheet of water of a boss's arena, moved by the fight.</summary>
+        public void Water(string kind, float x, float z, float width, float depth)
+        {
+            GameObject go = Cylinder("Sheet", x, 0, z, width, 0.01f, depth);
+            go.isStatic = false;
+            go.transform.SetParent(Arena(kind, x, z).transform, true);
+            var r = go.GetComponent<Renderer>();
+            r.sharedMaterial = AssetDatabase.LoadAssetAtPath<Material>("Assets/Settings/Zones/Materials/MT_water_cistern.mat");
+            r.shadowCastingMode = ShadowCastingMode.Off;
+        }
+
+        private GameObject Cylinder(string name, float x, float y, float z, float width, float height, float depth)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cylinder); // two metres high
+            Object.DestroyImmediate(go.GetComponent<Collider>());
+            go.name = name;
+            go.transform.SetParent(_root);
+            go.transform.position = new Vector3(x, y, z);
+            go.transform.localScale = new Vector3(width, height / 2, depth);
+            go.isStatic = true;
+            return go;
         }
 
         /// <summary>A brazier of a boss's arena, with its fire.</summary>

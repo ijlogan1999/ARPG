@@ -4276,19 +4276,25 @@
             "id": "w1",
             "depth_m": 0.6,
             "name": "Knee",
-            "effect": "outside the dais: -15% move speed; lightning damage taken +15% (player and adds) while standing in water"
+            "effect": "outside the dais: -15% move speed; lightning damage taken +15% (player and adds) while standing in water",
+            "speed_pct": -15,
+            "lightning_taken_pct": 15
           },
           {
             "id": "w2",
             "depth_m": 0.0,
             "name": "Drained",
-            "effect": "floor exposed and tilted 4 deg toward the north (fragment): player drifts 0.5 m/s north when not moving; stranded fish and bodies; dry"
+            "effect": "floor exposed and tilted 4 deg toward the north (fragment): player drifts 0.5 m/s north when not moving; stranded fish and bodies; dry",
+            "drift_mps": 0.5
           },
           {
             "id": "w3",
             "depth_m": 1.4,
             "name": "Flood",
-            "effect": "outside the dais: -40% move speed, 3% max life/s drowning damage (physical), cannot dodge-roll (swim-kick instead, no i-frames)"
+            "effect": "outside the dais: -40% move speed, 3% max life/s drowning damage (physical), cannot dodge-roll (swim-kick instead, no i-frames)",
+            "speed_pct": -40,
+            "life_loss_pct_per_s": 3,
+            "no_iframes": true
           }
         ],
         "braziers": "2 braziers (east, west). Interact 1.5 s to light. Lit brazier: 6 m circle of lamp light: Sanity +2/s inside and no ambient Sanity drain inside. Extinguished by Tidal Surge or Return of the Tide. Relightable at any time."
@@ -4484,7 +4490,9 @@
         "brazier_radius_m": 6,
         "brazier_sanity_per_s": 2,
         "brazier_relight_s": 1.5,
-        "dais_radius_m": 5
+        "dais_radius_m": 5,
+        "arena_radius_m": 28,
+        "talk_radius_m": 17
       },
       "anim_set": "human"
     }
