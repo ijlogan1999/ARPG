@@ -96,7 +96,7 @@ namespace DrownedStar.Core.Combat
             try
             {
                 // 1. Base.
-                DamageByType d = isAttack ? spec.BaseDamage.Scaled(eff) : spec.BaseDamage;
+                DamageByType d = isAttack && !spec.BasePrepared ? spec.BaseDamage.Scaled(eff) : spec.BaseDamage;
 
                 // 2. Conversion (forward only, single pass in conversion order, capped at 100 % per source type).
                 for (int i = 0; i < 25; i++)
@@ -105,7 +105,7 @@ namespace DrownedStar.Core.Combat
                     _conv[i] = (id != null ? s.Get(id, tags) : 0) + (spec.ConversionPct != null ? spec.ConversionPct[i] : 0);
                 }
                 IReadOnlyList<DamageType> order = GameIds.ConversionOrder;
-                for (int i = 0; i < order.Count - 1; i++)
+                for (int i = 0; i < order.Count - 1 && !spec.BasePrepared; i++)
                 {
                     int from = (int)order[i];
                     double amount = d[order[i]];
@@ -256,7 +256,7 @@ namespace DrownedStar.Core.Combat
             }
 
             // 4–6. Armour, resistances, damage-taken.
-            Mitigate(hit.Damage, hit.RawPhysical, attacker, tags, ts, staggered, false, out r.Dealt, out r.Damage);
+            Mitigate(hit.Damage, hit.RawPhysical, attacker, tags, ts, staggered, false, OwnerAttackTakenPct(hit, ts), out r.Dealt, out r.Damage);
 
             double staggerMult;
             if (isPlayer) staggerMult = (tags & SkillTags.Heavy) != 0 ? 1.5 : 1.0;
@@ -287,7 +287,7 @@ namespace DrownedStar.Core.Combat
             bool isPlayer = defender != null ? defender.IsPlayer : target.Team == Team.Player;
             var raw = DamageByType.Of(type, amount);
             r.HitDamage = raw;
-            Mitigate(raw, 0, source?.SourceStats, SkillTags.Dot, target.Stats, defender != null && defender.IsStaggered, true, out r.Dealt, out r.Damage);
+            Mitigate(raw, 0, source?.SourceStats, SkillTags.Dot, target.Stats, defender != null && defender.IsStaggered, true, 0, out r.Dealt, out r.Damage);
             FinishDamage(ref r, target, isPlayer);
             return r;
         }
@@ -309,7 +309,7 @@ namespace DrownedStar.Core.Combat
         }
 
         private void Mitigate(DamageByType d, double rawPhysical, StatCollection attacker, SkillTags tags, StatCollection ts,
-            bool staggered, bool dot, out DamageByType dealt, out DamageByType taken)
+            bool staggered, bool dot, double extraTakenPct, out DamageByType dealt, out DamageByType taken)
         {
             dealt = default;
             double pdr = ts.Get("physical_damage_reduction_pct") / 100.0;
@@ -341,7 +341,7 @@ namespace DrownedStar.Core.Combat
             }
 
             // Damage-taken modifiers (shock is a flat damage_taken_pct modifier; sanity penalty and Breakdown are more).
-            double m = (1.0 + ts.Get("damage_taken_pct") / 100.0) * ts.GetMoreMultiplier("damage_taken_pct");
+            double m = (1.0 + (ts.Get("damage_taken_pct") + extraTakenPct) / 100.0) * ts.GetMoreMultiplier("damage_taken_pct");
             if (staggered) m *= 1.0 + _c.Damage.StaggeredDamageTakenMorePct / 100.0;
             if (m < 0) m = 0;
             taken = default;
@@ -353,6 +353,11 @@ namespace DrownedStar.Core.Combat
                 taken[Types[t]] = v * m * typeM;
             }
         }
+
+        // Dead Man's Mark: the marked target takes more from the marking player's attacks (statuses only come from the player).
+        private static double OwnerAttackTakenPct(in Hit hit, StatCollection ts) =>
+            (hit.Tags & SkillTags.Attack) != 0 && hit.Source?.Owner is ICombatActor owner && owner.IsPlayer
+            && ts.Registry.Contains("damage_taken_from_owner_attacks_pct") ? ts.Get("damage_taken_from_owner_attacks_pct") : 0;
 
         private void FinishDamage(ref DamageResult r, IDamageable target, bool isPlayer)
         {

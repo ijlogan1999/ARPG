@@ -35,6 +35,11 @@ namespace DrownedStar.Core.Combat
         /// (e.g. "more damage against chilled targets") and <c>damage_vs_unseen_pct</c> apply.
         /// </summary>
         public IDamageable Target;
+        /// <summary>
+        /// True when <see cref="BaseDamage"/> already went through steps 1 and 2 (weapon effectiveness and conversion,
+        /// done by <c>SkillHitBuilder</c>): the pipeline then uses effectiveness only for added damage and does not convert.
+        /// </summary>
+        public bool BasePrepared;
         /// <summary>Forces the crit roll result (null = roll normally).</summary>
         public bool? ForceCrit;
 

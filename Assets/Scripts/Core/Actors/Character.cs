@@ -22,8 +22,12 @@ namespace DrownedStar.Core.Actors
         /// <summary>Seconds the <c>recently_dodged</c> / <c>recently_killed</c> conditions last.</summary>
         public const double RecentlyWindow = 4.0;
 
+        /// <summary>Seconds over which <c>damage_taken_recouped_as_life_pct</c> returns Life (stats.json).</summary>
+        public const double RecoupSeconds = 3.0;
+
         private readonly Resource _sanity;
         private readonly List<(double perSec, double left)> _leech = new List<(double, double)>();
+        private readonly List<(double perSec, double left)> _recoup = new List<(double, double)>();
         private double _sinceCombat = double.MaxValue / 4;
         private double _sinceDodge = double.MaxValue / 4, _sinceKill = double.MaxValue / 4;
         private double _stunLeft, _stunImmunity, _sinceStaggerHit, _staggerDecayRate;
@@ -165,6 +169,8 @@ namespace DrownedStar.Core.Actors
             if (!IsAlive) return;
             if (result.TotalTaken > 0 || result.SanityLost > 0) _sinceCombat = 0;
             base.ApplyDamage(result);
+            double recoup = Stats.Get("damage_taken_recouped_as_life_pct");
+            if (recoup > 0 && result.LifeLost > 0 && IsAlive) _recoup.Add((result.LifeLost * recoup / 100.0 / RecoupSeconds, RecoupSeconds));
             if (result.SanityLost > 0)
             {
                 if (SanitySystem != null) SanitySystem.Lose(result.SanityLost, result.IsDot ? "eldritch_dot" : "eldritch_damage", false);
@@ -208,7 +214,7 @@ namespace DrownedStar.Core.Actors
         /// <inheritdoc/>
         protected override void AddStagger(double amount)
         {
-            if (_stunImmunity > 0 || _stunLeft > 0) return;
+            if (_stunImmunity > 0 || _stunLeft > 0 || Stats.IsSet("stagger_immune")) return;
             StaggerBuildup += amount;
             _sinceStaggerHit = 0;
             _staggerDecayRate = 0;
@@ -277,6 +283,7 @@ namespace DrownedStar.Core.Actors
             if (_sinceKill >= RecentlyWindow) Conditions.Set(ConditionIds.RecentlyKilled, false);
 
             TickLeech(deltaSeconds);
+            HealLife(TimedRate(_recoup, deltaSeconds) * deltaSeconds);
             Tonics.Tick(deltaSeconds);
             base.Tick(deltaSeconds);
         }
@@ -284,18 +291,24 @@ namespace DrownedStar.Core.Actors
         private void TickLeech(double dt)
         {
             if (_leech.Count == 0) return;
-            double rate = 0;
-            for (int i = _leech.Count - 1; i >= 0; i--)
-            {
-                var (perSec, left) = _leech[i];
-                double active = Math.Min(dt, left);
-                rate += perSec * active / dt;
-                left -= dt;
-                if (left <= 1e-9) _leech.RemoveAt(i);
-                else _leech[i] = (perSec, left);
-            }
+            double rate = TimedRate(_leech, dt);
             double cap = Life.Max * C.PlayerBase.LeechRateCapPctPerSec / 100.0;
             HealLife(Math.Min(rate, cap) * dt);
+        }
+
+        // Average healing per second of timed heals over this step; expired ones are removed.
+        private static double TimedRate(List<(double perSec, double left)> heals, double dt)
+        {
+            double rate = 0;
+            for (int i = heals.Count - 1; i >= 0; i--)
+            {
+                var (perSec, left) = heals[i];
+                rate += perSec * Math.Min(dt, left) / dt;
+                left -= dt;
+                if (left <= 1e-9) heals.RemoveAt(i);
+                else heals[i] = (perSec, left);
+            }
+            return rate;
         }
 
         // ================================================================== death and respawn (MECHANICS 9, D23)
@@ -306,6 +319,7 @@ namespace DrownedStar.Core.Actors
             _deathTimer = DeathRules.DeathScreenDelay(Db);
             Dodge.Reset();
             _leech.Clear();
+            _recoup.Clear();
             _stunLeft = 0;
             Conditions.Set(ActorConditionIds.Stunned, false);
         }

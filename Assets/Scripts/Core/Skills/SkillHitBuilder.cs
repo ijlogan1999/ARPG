@@ -93,10 +93,10 @@ namespace DrownedStar.Core.Skills
     /// </summary>
     /// <remarks>
     /// Contract with the pipeline (Gameplay): <c>baseDamage</c> passed to <c>BuildHit</c> is the final step-1/2 base
-    /// (for attacks: weapon roll × effectiveness + the Rite's added damage, already converted), and
-    /// <c>damageEffectiveness</c> is passed only for step 3 (gear added damage). Because conversion is done here,
-    /// including the character's <c>physical_to_eldritch_pct</c> (Hymn from Below) with the single 100 % cap, the
-    /// pipeline must not convert Rite hits again (set <see cref="IncludeCharacterConversion"/> to false if it does).
+    /// (for attacks: weapon roll × effectiveness + the Rite's added damage, already converted), marked with
+    /// <see cref="HitSpec.BasePrepared"/> so the pipeline neither scales nor converts it again;
+    /// <c>damageEffectiveness</c> then only scales step 3 (gear added damage). Conversion here includes the
+    /// character's <c>physical_to_eldritch_pct</c> (Hymn from Below) with the single 100 % cap.
     /// Skill-local "more" multipliers are applied to the pipeline's output (equivalent to step 5, before crit is
     /// irrelevant because both multiply). Crit policy: <see cref="CritPolicy.Always"/> passes a base crit of
     /// +1000 % and <see cref="CritPolicy.Never"/> −1000 %, relying on the 0–100 clamp of MECHANICS 2.2 step 6.
@@ -112,14 +112,19 @@ namespace DrownedStar.Core.Skills
         public bool IncludeCharacterConversion { get; set; } = true;
 
         /// <summary>Rolls the template and builds a hit through the pipeline.</summary>
-        public Hit Build(HitTemplate t, IDamageSource source, IDamagePipeline pipeline, IRandom rng)
+        /// <remarks><paramref name="target"/> lets <c>target_*</c> conditions and damage against Unseen apply; may be null.</remarks>
+        public Hit Build(HitTemplate t, IDamageSource source, IDamagePipeline pipeline, IRandom rng, IDamageable target = null)
         {
             if (t == null) throw new ArgumentNullException(nameof(t));
             if (pipeline == null) throw new ArgumentNullException(nameof(pipeline));
             DamageByType baseDamage = RollBase(t, source?.SourceStats, rng);
             double baseCrit = t.Crit == CritPolicy.Always ? ForceCritBase : t.Crit == CritPolicy.Never ? ForbidCritBase : t.BaseCritChancePct;
             double eff = t.Kind == PayloadKind.Attack ? t.DamageEffectiveness : 1.0;
-            Hit hit = pipeline.BuildHit(source, baseDamage, eff, t.Tags, baseCrit);
+            HitSpec spec = HitSpec.Create(baseDamage, t.Tags, baseCrit, eff);
+            spec.BasePrepared = true;
+            spec.Target = target;
+            if (t.StaggerPct > 0) spec.StaggerMultiplier = t.StaggerPct / 100.0;
+            Hit hit = pipeline.BuildHit(source, spec);
             if (t.MoreMultiplier != 1.0)
             {
                 hit.Damage = hit.Damage.Scaled(t.MoreMultiplier);
