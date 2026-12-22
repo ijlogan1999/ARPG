@@ -14,13 +14,14 @@ namespace DrownedStar.Core.Session
         {
             Db.LootTables.Get(lootTable);
             if (!World.MarkOpened(containerId)) return null;
-            var context = new LootContext
-            {
-                AreaLevel = areaLevel, MonsterRarity = MonsterRarity.Normal, PlayerClassId = Player.ClassId,
-                SanityState = Player.SanitySystem.State, FirstKill = true, OwnedRiteIds = OwnedRites(),
-            };
-            return Loot.Drop(lootTable, context, _lootRng, Bus, position, containerId);
+            return Loot.Drop(lootTable, ContainerContext(areaLevel), _lootRng, Bus, position, containerId);
         }
+
+        private LootContext ContainerContext(int areaLevel) => new LootContext
+        {
+            AreaLevel = areaLevel, MonsterRarity = MonsterRarity.Normal, PlayerClassId = Player.ClassId,
+            SanityState = Player.SanitySystem.State, FirstKill = true, OwnedRiteIds = OwnedRites(),
+        };
 
         /// <summary>Picks up a quest item from the level. False when the inventory has no room.</summary>
         public bool TakeQuestItem(string questItemId) =>

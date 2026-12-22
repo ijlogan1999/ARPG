@@ -1424,6 +1424,8 @@ Positions: `pos_m` = [x, z] metres from the submap's south-west corner (x east, 
 | `zones[].random_packs` | object | yes |  |  |
 | `zones[].random_packs.count` | integer | yes | >= 0 |  |
 | `zones[].random_packs.pool` | array of string | yes | items **ref** -> pack_template |  |
+| `zones[].kill_xp_pct` | number | yes | >= 0 | Share of the normal XP that a kill gives here (bosses always 100). |
+| `zones[].breakables[]` | object | yes | `id`, `count`, `loot_table` (**ref**), `submap`, `cell`, `pos_m` | Crates and barrels that any hit breaks. |
 | `zones[].waypoints` | array of object | yes |  |  |
 | `zones[].waypoints[].id` | string | yes | pattern `^wp_[a-z0-9_]+$`; **id** (waypoint) | Unique waypoint id. |
 | `zones[].waypoints[].desc` | string | yes |  |  |
@@ -1462,6 +1464,8 @@ Positions: `pos_m` = [x, z] metres from the submap's south-west corner (x east, 
 | `zones[].submaps[].layout_ascii` | array of string | yes | min 1 items |  |
 | `zones[].fixed_packs` | array of object | yes |  |  |
 | `zones[].fixed_packs[].id` | string | yes | pattern `^[a-z0-9_]+$`; **id** (pack) | Unique pack id. |
+| `zones[].fixed_packs[].small` | boolean | no |  | A few monsters between the big packs. |
+| `zones[].fixed_packs[].roam_m` | number | no | >= 0 | The pack walks about within this distance until it sees the player. |
 | `zones[].fixed_packs[].template` | string | yes | **ref** -> pack_template |  |
 | `zones[].fixed_packs[].monster_level` | integer | yes | >= 1; <= 100 |  |
 | `zones[].fixed_packs[].magic_chance_pct` | number | yes | >= 0; <= 100 |  |

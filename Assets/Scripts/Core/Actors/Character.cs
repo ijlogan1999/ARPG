@@ -139,8 +139,11 @@ namespace DrownedStar.Core.Actors
         /// <summary>Dead and the death screen delay has passed.</summary>
         public bool CanRespawn => !IsAlive && _deathTimer <= 0;
 
-        /// <summary>Base movement speed in m/s: <c>class move_speed_mps × (1 + movement_speed_pct/100) × (1 + action_speed_pct/100)</c>.</summary>
-        public double MoveSpeed => _baseMoveSpeed * Math.Max(0, 1 + Stats.Get("movement_speed_pct") / 100.0) * Math.Max(0, 1 + Stats.Get("action_speed_pct") / 100.0);
+        /// <summary>Extra speed while travelling: in town, or when no fight is on. Set by the session.</summary>
+        public double TravelSpeedPct { get; set; }
+
+        /// <summary>Base movement speed in m/s: <c>class move_speed_mps × (1 + movement_speed_pct/100) × (1 + action_speed_pct/100)</c>, plus the travel speed.</summary>
+        public double MoveSpeed => _baseMoveSpeed * (1 + TravelSpeedPct / 100.0) * Math.Max(0, 1 + Stats.Get("movement_speed_pct") / 100.0) * Math.Max(0, 1 + Stats.Get("action_speed_pct") / 100.0);
 
         // ================================================================== actions
 

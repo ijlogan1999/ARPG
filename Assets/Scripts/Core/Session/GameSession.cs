@@ -244,11 +244,12 @@ namespace DrownedStar.Core.Session
         public void TickSystems(double dt)
         {
             bool engaged = false;
+            double near = Db.Constants.CombatState.EnemyRadiusM;
             foreach (AiAgent a in Director.Agents)
             {
                 if (!a.Monster.IsAlive) continue;
                 a.Monster.Tick(dt);
-                engaged |= a.Engaged;
+                engaged |= a.Engaged && AiMath.Dist(a.Position, Player.Position) <= near;
             }
             Combat.Tick(dt);
             Statuses.Tick(dt);
@@ -260,6 +261,8 @@ namespace DrownedStar.Core.Session
             PlayTimeSeconds += dt;
             Skills.Panel.SwapLocked = Player.InCombat && !World.IsInTown && !Player.SanitySystem.Environment.InSafeHaven; // SKILLS 2
             Player.Tick(dt);
+            ConstantsMovementTravel travel = Db.Constants.Movement.Travel;
+            Player.TravelSpeedPct = World.IsInTown ? travel.TownSpeedPct : Player.InCombat ? 0 : travel.OutOfCombatSpeedPct;
         }
 
         /// <summary>Releases event subscriptions.</summary>
@@ -313,7 +316,7 @@ namespace DrownedStar.Core.Session
             if (e.IsHallucination) return;
             Skills.Fervour?.OnKill();
             Kills++;
-            Progression.AddXp(_xpRules.KillXp(Player.Level, monster.Level, e.Rarity, monster.Enemy.XpMult, 0, e.IsUnseen));
+            Progression.AddXp(_xpRules.KillXp(Player.Level, monster.Level, e.Rarity, monster.Enemy.XpMult * (World.CurrentZone == null ? 1 : XpRules.ZoneShare(Db.Zones.Get(World.CurrentZone), e.Rarity)), 0, e.IsUnseen));
             var context = new LootContext
             {
                 AreaLevel = monster.Level, MonsterRarity = e.Rarity, IsUnseen = e.IsUnseen, PlayerClassId = Player.ClassId,

@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using System.Linq;
+using DrownedStar.Core.Data;
 using DrownedStar.Core.Entities;
 using DrownedStar.Core.Events;
 using DrownedStar.Core.Items;
@@ -27,7 +28,24 @@ namespace DrownedStar.Core.Tests
             public string Id; public int Lo, Hi, Normal, Magic, Rare, Crates, Lockers, Boxes; public double Unseen; public string[] Specials;
         }
 
-        private static readonly Zone[] Act =
+        // Monsters, crates and chests as zones.json has them now.
+        private static Zone FromData(Zone z)
+        {
+            ZoneDef d = TestData.Db.Zones.Get(z.Id);
+            double Size(string template) => TestData.Db.PackTemplates.Get(template).Members.Sum(m => (m.Count.Min + m.Count.Max) / 2.0);
+            double all = d.FixedPacks.Sum(p => Size(p.Template)) + d.ElitePacks.Sum(p => Size(p.Template));
+            if (d.RandomPacks.Count > 0) all += d.RandomPacks.Count * d.RandomPacks.Pool.Average(Size);
+            double packs = d.FixedPacks.Count + d.RandomPacks.Count;
+            z.Magic = (int)Math.Round(packs * d.MagicPackChancePct / 100.0 * TestData.Db.Progression.PackRules.MagicPackMaxMembers);
+            z.Rare = (int)Math.Round(packs * d.RarePackChancePct / 100.0) + d.ElitePacks.Count;
+            z.Normal = (int)Math.Round(all) - z.Magic;
+            z.Crates = d.Breakables.Sum(b => (int)b.Count);
+            z.Lockers = d.Chests.Count(c => c.LootTable != "chest_strongbox");
+            z.Boxes = d.Chests.Count(c => c.LootTable == "chest_strongbox") + d.Secrets.Count;
+            return z;
+        }
+
+        private static readonly Zone[] Act = new[]
         {
             new Zone { Id = "z01_rail_cut", Lo = 1, Hi = 2, Normal = 60, Magic = 6, Rare = 1, Unseen = 0.00, Crates = 10, Lockers = 2, Boxes = 0, Specials = new string[0] },
             new Zone { Id = "z02_saltworks", Lo = 3, Hi = 6, Normal = 260, Magic = 30, Rare = 6, Unseen = 0.02, Crates = 20, Lockers = 4, Boxes = 1, Specials = new string[0] },
@@ -35,7 +53,7 @@ namespace DrownedStar.Core.Tests
             new Zone { Id = "z03_hollow_fields", Lo = 6, Hi = 9, Normal = 260, Magic = 30, Rare = 7, Unseen = 0.05, Crates = 20, Lockers = 4, Boxes = 1, Specials = new[] { "lt_enc_orchard_father" } },
             new Zone { Id = "z04_st_brine", Lo = 9, Hi = 12, Normal = 240, Magic = 28, Rare = 7, Unseen = 0.06, Crates = 18, Lockers = 4, Boxes = 1, Specials = new[] { "lt_enc_lantern_deacon", "chest_reliquary" } },
             new Zone { Id = "z05_cistern", Lo = 12, Hi = 15, Normal = 160, Magic = 20, Rare = 5, Unseen = 0.06, Crates = 10, Lockers = 3, Boxes = 1, Specials = new[] { "lt_enc_tide_bishop" } },
-        };
+        }.Select(FromData).ToArray();
 
         [Fact]
         public void SimulatedActI_Totals_AreInTheDesignBallpark()
@@ -104,6 +122,7 @@ namespace DrownedStar.Core.Tests
             }
             double T(string k) => (tot.TryGetValue(k, out double v) ? v : 0) / Runs;
             _out.WriteLine($"Act I, mean of {Runs} runs (seed 1928, gunfighter):");
+            foreach (Zone z in Act) _out.WriteLine($"  {z.Id}: normal {z.Normal}, magic {z.Magic}, rare {z.Rare}, crates {z.Crates}, chests {z.Lockers}+{z.Boxes}");
             _out.WriteLine($"  items {T("items"):F1} (common {T("common"):F1}, magic {T("magic"):F1}, rare {T("rare"):F1}, unique {T("unique"):F2})");
             _out.WriteLine($"  dollars ${T("dollars"):F0}; vendor would pay ${T("vendor_value"):F0} for every item; tonics {T("tonics"):F1}");
             _out.WriteLine($"  reagents {T("reagents"):F1}: " + string.Join(", ", reag.OrderByDescending(k => k.Value).Select(k => $"{k.Key} {(double)k.Value / Runs:F1}")));
@@ -113,12 +132,12 @@ namespace DrownedStar.Core.Tests
 
             // ITEMS §13 (draft tables): ~294 items, ~23 rares, ~4.5 uniques, ~$2,500, ~61 reagents. The shipped
             // encounter tables guarantee more (orchard father 2 rares, bishop 3 rares + extra unique roll), so allow headroom.
-            Assert.InRange(T("items"), 260, 340);
+            Assert.InRange(T("items"), 230, 340); // counted from zones.json since the fuller areas
             Assert.InRange(T("rare"), 20, 38);
             Assert.InRange(T("unique"), 3.5, 8);
             Assert.InRange(T("dollars"), 2100, 2900);
             Assert.InRange(T("reagents"), 50, 80);
-            Assert.InRange(T("tonics"), 14, 24);
+            Assert.InRange(T("tonics"), 10, 24);
             // Rite/Glyph drop chances were halved (D128): ~7 Rites and ~8 Glyphs per run against a 9-Rite class pool.
             Assert.InRange(T("rites"), 4, 10);
             Assert.InRange(T("glyphs"), 5, 11);

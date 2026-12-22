@@ -582,6 +582,7 @@ namespace DrownedStar.Core.Data
             if (o == null) return;
             Walk(o.Dodge, p + ".dodge", w);
             Walk(o.SkillTimeline, p + ".skill_timeline", w);
+            Walk(o.Travel, p + ".travel", w);
         }
 
         internal static void Walk(ConstantsMovementDodge o, string p, DataWalker w)
@@ -604,6 +605,11 @@ namespace DrownedStar.Core.Data
         }
 
         internal static void Walk(ConstantsMovementSkillTimeline o, string p, DataWalker w)
+        {
+            if (o == null) return;
+        }
+
+        internal static void Walk(ConstantsMovementTravel o, string p, DataWalker w)
         {
             if (o == null) return;
         }
@@ -1981,6 +1987,7 @@ namespace DrownedStar.Core.Data
             if (o.HubNpcs != null) for (int i = 0; i < o.HubNpcs.Count; i++) { Walk(o.HubNpcs[i], p + ".hub_npcs" + "[" + i + "]", w); }
             Walk(o.Stash, p + ".stash", w);
             Walk(o.Services, p + ".services", w);
+            if (o.Breakables != null) for (int i = 0; i < o.Breakables.Count; i++) { Walk(o.Breakables[i], p + ".breakables" + "[" + i + "]", w); }
         }
 
         internal static void Walk(ZoneRandomPacks o, string p, DataWalker w)
@@ -2120,6 +2127,14 @@ namespace DrownedStar.Core.Data
         internal static void Walk(ZoneServices o, string p, DataWalker w)
         {
             if (o == null) return;
+        }
+
+        internal static void Walk(ZoneBreakable o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.DefineId("breakable", o.Id, p + ".id");
+            w.Ref("loot_table", o.LootTable, p + ".loot_table");
+            w.Ref("submap", o.Submap, p + ".submap");
         }
     }
 }

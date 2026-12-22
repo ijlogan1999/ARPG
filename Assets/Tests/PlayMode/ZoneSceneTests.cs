@@ -67,6 +67,61 @@ namespace DrownedStar.Tests
             }
         }
 
+        [UnityTest, Timeout(600000)]
+        public IEnumerator CratesBreakAndTravelIsQuicker()
+        {
+            yield return SkipTalk();
+            foreach (AiAgent a in _game.Session.Director.Agents.ToList()) a.Despawn("test");
+            var player = _game.Session.Player;
+            yield return Frames(400); // the last hit is more than five seconds ago
+            Assert.AreEqual(_game.Session.Db.Constants.Movement.Travel.OutOfCombatSpeedPct, player.TravelSpeedPct);
+            int crates = _game.Session.Crates.Count;
+            Assert.AreEqual(_game.Zone.Zone.Breakables.Sum(b => (int)b.Count), crates);
+            Transform first = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).First(t => t.name == "Crate " + _game.Zone.Zone.Breakables[0].Id + " 0");
+            var at = _game.Session.Crates[0].Position;
+            Assert.Less(Vector3.Distance(first.position, new Vector3(at.X, first.position.y, at.Z)), 0.1f);
+            Assert.IsNotNull(first.GetComponentInChildren<Renderer>(), "a crate has no model");
+            NavMesh.SamplePosition(first.position, out NavMeshHit beside, 4, NavMesh.AllAreas);
+            _game.PlayerBody.Warp(beside.position);
+            yield return Frames(60);
+            yield return Capture(Zone.Substring(0, Zone.IndexOf('_')) + "_crates");
+            _game.Session.HitBreakables(at, at, 0);
+            yield return Frames(3);
+            Assert.Less(_game.Session.Crates.Count, crates);
+            Assert.IsTrue(first == null, "the broken crate still stands");
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator FrameTimeInTheBusiestFight()
+        {
+            yield return SkipTalk();
+            var agents = _game.Session.Director.Agents.Where(a => a.Monster.IsAlive && a != _game.Session.Boss).ToList();
+            AiAgent middle = agents.OrderByDescending(a => agents.Count(b => AiMath.Dist(a.Position, b.Position) < 22)).First();
+            var near = agents.Where(b => AiMath.Dist(middle.Position, b.Position) < 22).ToList();
+            Assert.IsTrue(NavMesh.SamplePosition(new Vector3((float)middle.Position.X, 0, (float)middle.Position.Z), out NavMeshHit hit, 4, NavMesh.AllAreas));
+            _game.PlayerBody.Warp(hit.position);
+            Time.captureDeltaTime = 0;
+            QualitySettings.vSyncCount = 0;
+            Application.targetFrameRate = -1;
+            _camera.targetTexture = _screen;
+            // Two seconds for them to come, then measure while the player keeps shooting; nobody dies of it.
+            float start = Time.realtimeSinceStartup, from = 0, worst = 0;
+            int frames = 0;
+            while (Time.realtimeSinceStartup - start < 6)
+            {
+                _game.Session.Player.Life.Fill();
+                foreach (AiAgent a in near) if (a.Monster.IsAlive) a.Monster.Life.Fill();
+                Send(Vector3.zero, true, _game.PlayerBody.transform.position + Vector3.right * 4);
+                if (from == 0 && Time.realtimeSinceStartup - start > 2) from = Time.realtimeSinceStartup;
+                if (from > 0) { frames++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); }
+                yield return null;
+            }
+            float ms = (Time.realtimeSinceStartup - from) / frames * 1000;
+            _camera.targetTexture = null;
+            Debug.Log("[Zone] " + Zone + " fight near=" + near.Count + " engaged=" + near.Count(a => a.Engaged) + " frame ms=" + ms.ToString("0.0") + " worst=" + (worst * 1000).ToString("0.0") + " gpu=" + SystemInfo.graphicsDeviceName);
+            Assert.Less(ms, 16.7f, "under 60 frames per second");
+        }
+
         // Starts a quest, after finishing what it requires.
         protected void Begin(string quest)
         {
@@ -96,6 +151,13 @@ namespace DrownedStar.Tests
         }
 
         protected Interactable Thing(InteractKind kind, string id = null) => _game.Zone.Interactables.First(i => i != null && i.Kind == kind && (id == null || i.Id == id));
+    }
+
+    /// <summary>Gallows Cut with its small packs and crates.</summary>
+    public sealed class GallowsCutFillTests : ZoneSceneTests
+    {
+        protected override string Zone => "z01_rail_cut";
+        protected override (string, float, float)[] Spots => new[] { ("ridge", 110f, 66f), ("east", 214f, 42f) };
     }
 
     /// <summary>The Saltworks Wharf.</summary>

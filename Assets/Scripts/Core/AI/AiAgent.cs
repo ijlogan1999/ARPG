@@ -1087,12 +1087,12 @@ namespace DrownedStar.Core.AI
             if (CanPerceivePlayer()) { Engage(); return; }
             if (State == AiState.Patrol)
             {
-                if (AiMath.Dist(Position, _actionMoveTarget) < 0.5 || TimeInState > 6) SetState(AiState.Idle, "idle");
+                if (AiMath.Dist(Position, _actionMoveTarget) < 0.5 || TimeInState > (Pack?.Roam != null ? 12 : 6)) SetState(AiState.Idle, "idle");
                 else Move(_actionMoveTarget, Profile.WalkSpeed, Locomotion.Walk);
                 return;
             }
             if (State != AiState.Idle) SetState(AiState.Idle, "idle");
-            if (TimeInState > 3 && Rng.ChancePct(dt * 20))
+            if (TimeInState > (Pack?.Roam != null ? 1 : 3) && Rng.ChancePct(dt * (Pack?.Roam != null ? 60 : 20)))
             {
                 _actionMoveTarget = AiMath.Offset(Home, AiMath.Rotate(new Position3(0, 0, 1), Rng.Range(0, 360)), Rng.Range(1, 4));
                 SetState(AiState.Patrol, "wander");

@@ -64,6 +64,9 @@ namespace DrownedStar.Core.Progression
             return Math.Max(lp.MinMult, Math.Pow(inner, lp.ExponentOuter));
         }
 
+        /// <summary>Share of a kill's XP that a zone gives; bosses always give all of it.</summary>
+        public static double ZoneShare(ZoneDef zone, MonsterRarity rarity) => rarity == MonsterRarity.Unique ? 1 : zone.KillXpPct / 100.0;
+
         /// <summary>
         /// XP for one kill: <c>monster_xp(M) × rarity.xp_mult × enemy.xp_mult × penalty(P, M) × (1 + xp_gain_pct/100)
         /// × 1.25 if Unseen</c>, rounded, minimum 1. Hallucinations give 0 — do not call this for them.

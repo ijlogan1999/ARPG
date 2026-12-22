@@ -1326,6 +1326,10 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>skill_timeline</c>.</summary>
         [JsonProperty("skill_timeline", Required = Required.Always)]
         public ConstantsMovementSkillTimeline SkillTimeline { get; set; }
+
+        /// <summary>JSON key <c>travel</c>.</summary>
+        [JsonProperty("travel", Required = Required.Always)]
+        public ConstantsMovementTravel Travel { get; set; }
     }
 
     /// <summary>Model for <c>constants.json movement.dodge</c>.</summary>
@@ -1474,6 +1478,18 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>lunge_stop_m</c>.</summary>
         [JsonProperty("lunge_stop_m", Required = Required.Always)]
         public double LungeStopM { get; set; }
+    }
+
+    /// <summary>Model for <c>constants.json movement.travel</c>.</summary>
+    public sealed partial class ConstantsMovementTravel
+    {
+        /// <summary>JSON key <c>out_of_combat_speed_pct</c>.</summary>
+        [JsonProperty("out_of_combat_speed_pct", Required = Required.Always)]
+        public double OutOfCombatSpeedPct { get; set; }
+
+        /// <summary>JSON key <c>town_speed_pct</c>.</summary>
+        [JsonProperty("town_speed_pct", Required = Required.Always)]
+        public double TownSpeedPct { get; set; }
     }
 
     /// <summary>Model for <c>constants.json feedback</c>.</summary>
@@ -1898,6 +1914,10 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>definition</c>.</summary>
         [JsonProperty("definition", Required = Required.Always)]
         public string Definition { get; set; }
+
+        /// <summary>JSON key <c>enemy_radius_m</c>.</summary>
+        [JsonProperty("enemy_radius_m", Required = Required.Always)]
+        public double EnemyRadiusM { get; set; }
     }
 
     /// <summary>Model for <c>constants.json ttk_targets</c>.</summary>
@@ -2034,6 +2054,10 @@ namespace DrownedStar.Core.Data
         /// <summary>How near a Rite must come to break a thing of the level.</summary>
         [JsonProperty("breakable_radius_m", Required = Required.Always)]
         public double BreakableRadiusM { get; set; }
+
+        /// <summary>JSON key <c>crate_radius_m</c>.</summary>
+        [JsonProperty("crate_radius_m", Required = Required.Always)]
+        public double CrateRadiusM { get; set; }
     }
 
     /// <summary>Model for <c>constants.json death</c>.</summary>

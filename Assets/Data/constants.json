@@ -611,6 +611,10 @@
       "move_window_ratio": 0.4,
       "move_window_min_s": 0.12,
       "lunge_stop_m": 1.1
+    },
+    "travel": {
+      "out_of_combat_speed_pct": 25,
+      "town_speed_pct": 45
     }
   },
   "feedback": {
@@ -721,7 +725,8 @@
   },
   "combat_state": {
     "in_combat_window": 5.0,
-    "definition": "took or dealt hit damage within the window, or any aggroed enemy within 20 m"
+    "definition": "took or dealt hit damage within the window, or any aggroed enemy within 20 m",
+    "enemy_radius_m": 20
   },
   "ttk_targets": {
     "normal": [
@@ -779,7 +784,8 @@
     "tick_s": 0.25,
     "burning_pct_of_hit_per_s": 25,
     "burning_linger_s": 0.5,
-    "breakable_radius_m": 2.4
+    "breakable_radius_m": 2.4,
+    "crate_radius_m": 0.7
   },
   "death": {
     "respawn_at": "last checkpoint touched in current zone (zone entry, waypoint, safe haven, boss arena door)",

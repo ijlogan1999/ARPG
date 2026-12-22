@@ -73,6 +73,7 @@ namespace DrownedStar.Game.World
             Braziers.Sort((a, b) => b.transform.position.x.CompareTo(a.transform.position.x));
             _light = Object.FindFirstObjectByType<SubmapLight>();
             session.Director.AgentSpawned += PrepareArena;
+            session.Director.Ground = OnFoot;
             Things();
             Packs();
         }
@@ -103,6 +104,10 @@ namespace DrownedStar.Game.World
             _session.PlaceSaltBarrels(deacon, Places(SaltBarrels), i => SaltBarrels[i].gameObject.SetActive(false));
         }
 
+        // Straight from the middle of a pack to a member's place, or as far as nothing stands in the way: nobody starts inside a tree.
+        private static Position3 OnFoot(Position3 middle, Position3 to) =>
+            NavMesh.SamplePosition(middle.ToUnity(), out NavMeshHit from, 3, NavMesh.AllAreas) && NavMesh.Raycast(from.position, to.ToUnity(), out NavMeshHit wall, NavMesh.AllAreas) ? wall.position.ToCore() : to;
+
         private static Position3[] Places(List<ArenaPoint> points) => points.ConvertAll(p => p.transform.position.ToCore()).ToArray();
 
         /// <summary>A free spot next to a point that something may stand on.</summary>
@@ -129,6 +134,9 @@ namespace DrownedStar.Game.World
             }
             foreach (ZoneChest c in Zone.Chests) Container(c.Id, c.LootTable, At(c.Submap, c.PosM));
             foreach (ZoneSecret s in Zone.Secrets) Container(s.Id, s.LootTable, At(s.Submap, s.PosM));
+            _session.ClearCrates();
+            foreach (ZoneBreakable b in Zone.Breakables)
+                for (int i = 0; i < b.Count; i++) Crate(b, i);
             foreach (ZoneLore l in Zone.Lore) if (l.LoreId != null) Paper(Add(InteractKind.Lore, l.LoreId, At(l.Submap, l.PosM), 25));
             foreach (ZoneExit e in Zone.Exits) Add(InteractKind.Exit, e.To, At(e.Submap, e.PosM), 0, 4).Label = e.Label;
             foreach (ZoneEntrance e in Zone.Entrances)
@@ -183,6 +191,18 @@ namespace DrownedStar.Game.World
             Solid("set_chest", i);
         }
 
+        // Crates of one group stand close together, each turned and sized a little differently, the same way every time.
+        private void Crate(ZoneBreakable group, int index)
+        {
+            var random = new System.Random(unchecked(group.Cell.Col * 397 ^ group.Cell.Row * 31 ^ index));
+            Vector3 at = At(group.Submap, group.PosM) + Quaternion.Euler(0, 120 * index + random.Next(50), 0) * Vector3.forward * 0.85f;
+            var holder = new GameObject("Crate " + group.Id + " " + index).transform;
+            holder.SetParent(_root);
+            holder.SetPositionAndRotation(at, Quaternion.Euler(0, random.Next(360), 0));
+            Solid(random.Next(3) == 0 ? "set_barrel" : "set_crate", holder);
+            _session.PlaceCrate(at.ToCore(), group.LootTable, _session.AreaLevelAt(at.ToCore()), () => { if (holder != null) Object.Destroy(holder.gameObject); });
+        }
+
         private Interactable Add(InteractKind kind, string id, Vector3 at, float yaw, float range = 2.6f)
         {
             var i = new GameObject(kind + " " + id).AddComponent<Interactable>();
@@ -195,7 +215,7 @@ namespace DrownedStar.Game.World
         }
 
         // A model that stands in the way of bodies.
-        private void Solid(string model, Interactable of)
+        private void Solid(string model, Component of)
         {
             GameObject prefab = _views.PropPrefab(model);
             if (prefab == null) return;
@@ -260,12 +280,13 @@ namespace DrownedStar.Game.World
         private void Packs()
         {
             AiDirector d = _session.Director;
-            var keep = new List<Position3>();
+            List<Position3> keep = new List<Position3>(), small = new List<Position3>();
             foreach (ZoneFixedPack p in Zone.FixedPacks)
             {
                 Position3 at = ZoneMap.Place(Zone, p.Submap, p.PosM);
-                keep.Add(at);
-                d.SpawnPack(d.Packs.PlanFixed(Zone, p, d.Rng), at);
+                (p.Small == true ? small : keep).Add(at);
+                List<Position3> roam = p.RoamM > 0 ? new ZoneMap(_session.Db, Zone, Zone.Submaps.FindIndex(s => s.Id == p.Submap)).RoamSpots(at, p.RoamM.Value) : null;
+                d.SpawnPack(d.Packs.PlanFixed(Zone, p, d.Rng), at, roam);
             }
             foreach (ZoneElitePack p in Zone.ElitePacks)
             {
@@ -287,7 +308,7 @@ namespace DrownedStar.Game.World
                 var map = new ZoneMap(_session.Db, Zone, i);
                 int count = i == Zone.Submaps.Count - 1 ? left : Mathf.RoundToInt((float)Zone.RandomPacks.Count * map.Width * map.Height / cells);
                 left -= count;
-                foreach (Position3 at in map.RandomPackSpots(count, keep, d.Rng))
+                foreach (Position3 at in map.RandomPackSpots(count, keep, d.Rng, small))
                 {
                     string template = Zone.RandomPacks.Pool[d.Rng.NextInt(0, Zone.RandomPacks.Pool.Count)];
                     d.SpawnPack(d.Packs.Plan(template, Zone.Id, _session.AreaLevelAt(at), Zone.MagicPackChancePct, Zone.RarePackChancePct, d.Rng), at);

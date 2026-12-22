@@ -613,6 +613,146 @@
         }
       ],
       "text": "1 RARE lath_crawler + 2 lath_crawler + 10 wall_rats"
+    },
+    {
+      "id": "pk_few_dockhands",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_tidebound_dockhand",
+          "count": [
+            2,
+            2
+          ]
+        }
+      ],
+      "text": "2 tidebound_dockhand"
+    },
+    {
+      "id": "pk_lone_spitter",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_brine_spitter",
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "enemy": "enemy_tidebound_dockhand",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "1 brine_spitter + 1 tidebound_dockhand"
+    },
+    {
+      "id": "pk_few_gutters",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_gill_gutter",
+          "count": [
+            2,
+            3
+          ]
+        }
+      ],
+      "text": "2-3 gill_gutter"
+    },
+    {
+      "id": "pk_gunman_patrol",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_congregation_gunman",
+          "count": [
+            1,
+            1
+          ]
+        },
+        {
+          "enemy": "enemy_hearer",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "1 congregation_gunman + 1 hearer"
+    },
+    {
+      "id": "pk_lone_crawlers",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_lath_crawler",
+          "count": [
+            1,
+            2
+          ]
+        }
+      ],
+      "text": "1-2 lath_crawler"
+    },
+    {
+      "id": "pk_few_husks",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_grey_husk",
+          "count": [
+            3,
+            4
+          ]
+        }
+      ],
+      "text": "3-4 grey_husk"
+    },
+    {
+      "id": "pk_lone_scarecrow",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_hue_scarecrow",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "1 hue_scarecrow"
+    },
+    {
+      "id": "pk_stray_heifer",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_blighted_heifer",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "1 blighted_heifer"
+    },
+    {
+      "id": "pk_lone_moths",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_hue_moth_swarm",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "1 hue_moth_swarm"
     }
   ],
   "pacing": {
@@ -931,6 +1071,208 @@
           "magic_chance_pct": 0,
           "rare_chance_pct": 0,
           "note": ""
+        },
+        {
+          "id": "z01_f01",
+          "template": "pk_few_dockhands",
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z01_rail_cut",
+          "cell": [
+            46,
+            15
+          ],
+          "pos_m": [
+            186.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z01_f04",
+          "template": "pk_lone_spitter",
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z01_rail_cut",
+          "cell": [
+            53,
+            13
+          ],
+          "pos_m": [
+            214.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z01_f06",
+          "template": "pk_few_dockhands",
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z01_rail_cut",
+          "cell": [
+            36,
+            4
+          ],
+          "pos_m": [
+            146.0,
+            62.0
+          ]
+        },
+        {
+          "id": "z01_f07",
+          "template": "pk_few_dockhands",
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z01_rail_cut",
+          "cell": [
+            36,
+            8
+          ],
+          "pos_m": [
+            146.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z01_f10",
+          "template": "pk_lone_spitter",
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z01_rail_cut",
+          "cell": [
+            20,
+            8
+          ],
+          "pos_m": [
+            82.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z01_f11",
+          "template": "pk_few_dockhands",
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z01_rail_cut",
+          "cell": [
+            57,
+            13
+          ],
+          "pos_m": [
+            230.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z01_f12",
+          "template": "pk_few_dockhands",
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z01_rail_cut",
+          "cell": [
+            21,
+            12
+          ],
+          "pos_m": [
+            86.0,
+            30.0
+          ]
+        },
+        {
+          "id": "z01_f14",
+          "template": "pk_lone_spitter",
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z01_rail_cut",
+          "cell": [
+            25,
+            14
+          ],
+          "pos_m": [
+            102.0,
+            22.0
+          ]
+        },
+        {
+          "id": "z01_f15",
+          "template": "pk_few_dockhands",
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z01_rail_cut",
+          "cell": [
+            29,
+            14
+          ],
+          "pos_m": [
+            118.0,
+            22.0
+          ]
+        },
+        {
+          "id": "z01_f17",
+          "template": "pk_few_dockhands",
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z01_rail_cut",
+          "cell": [
+            28,
+            7
+          ],
+          "pos_m": [
+            114.0,
+            50.0
+          ]
+        },
+        {
+          "id": "z01_f23",
+          "template": "pk_lone_spitter",
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z01_rail_cut",
+          "cell": [
+            30,
+            11
+          ],
+          "pos_m": [
+            122.0,
+            34.0
+          ]
         }
       ],
       "elite_packs": [
@@ -1074,7 +1416,178 @@
         }
       ],
       "unseen_points": [],
-      "stairs": []
+      "stairs": [],
+      "breakables": [
+        {
+          "id": "z01_f02_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            27,
+            5
+          ],
+          "pos_m": [
+            110.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z01_f03_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            48,
+            15
+          ],
+          "pos_m": [
+            194.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z01_f05_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            30,
+            4
+          ],
+          "pos_m": [
+            122.0,
+            62.0
+          ]
+        },
+        {
+          "id": "z01_f08_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            8,
+            8
+          ],
+          "pos_m": [
+            34.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z01_f09_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            41,
+            11
+          ],
+          "pos_m": [
+            166.0,
+            34.0
+          ]
+        },
+        {
+          "id": "z01_f13_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            22,
+            13
+          ],
+          "pos_m": [
+            90.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z01_f16_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            25,
+            12
+          ],
+          "pos_m": [
+            102.0,
+            30.0
+          ]
+        },
+        {
+          "id": "z01_f18_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            27,
+            14
+          ],
+          "pos_m": [
+            110.0,
+            22.0
+          ]
+        },
+        {
+          "id": "z01_f19_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            23,
+            14
+          ],
+          "pos_m": [
+            94.0,
+            22.0
+          ]
+        },
+        {
+          "id": "z01_f20_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            30,
+            12
+          ],
+          "pos_m": [
+            122.0,
+            30.0
+          ]
+        },
+        {
+          "id": "z01_f21_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            31,
+            14
+          ],
+          "pos_m": [
+            126.0,
+            22.0
+          ]
+        },
+        {
+          "id": "z01_f22_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z01_rail_cut",
+          "cell": [
+            32,
+            12
+          ],
+          "pos_m": [
+            130.0,
+            30.0
+          ]
+        }
+      ],
+      "kill_xp_pct": 60
     },
     {
       "id": "z00_marrow_harbor",
@@ -1393,7 +1906,9 @@
         "waypoint": "wp_marrow_harbor: obelisk in the town square (W)",
         "haven": "The Lamplight Hotel interior and porch (H marks the lamp): full Sanity restore, Tonic refill, respawn point",
         "train_station": "West edge (R = the station's idle train on the siding; ticket office has lore L); not usable in the slice (Act II hook: the line is cut)"
-      }
+      },
+      "breakables": [],
+      "kill_xp_pct": 100
     },
     {
       "id": "z02_saltworks",
@@ -1727,6 +2242,99 @@
           "magic_chance_pct": 8,
           "rare_chance_pct": 3,
           "note": ""
+        },
+        {
+          "id": "z02_f01",
+          "template": "pk_few_gutters",
+          "monster_level": 5,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z02_saltworks",
+          "cell": [
+            44,
+            8
+          ],
+          "pos_m": [
+            178.0,
+            74.0
+          ]
+        },
+        {
+          "id": "z02_f04",
+          "template": "pk_few_dockhands",
+          "monster_level": 5,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z02_saltworks",
+          "cell": [
+            58,
+            12
+          ],
+          "pos_m": [
+            234.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z02_f10",
+          "template": "pk_gunman_patrol",
+          "monster_level": 5,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z02_saltworks",
+          "cell": [
+            47,
+            13
+          ],
+          "pos_m": [
+            190.0,
+            54.0
+          ]
+        },
+        {
+          "id": "z02_f12",
+          "template": "pk_lone_crawlers",
+          "monster_level": 5,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z02_saltworks",
+          "cell": [
+            53,
+            17
+          ],
+          "pos_m": [
+            214.0,
+            38.0
+          ]
+        },
+        {
+          "id": "z02_f13",
+          "template": "pk_few_gutters",
+          "monster_level": 5,
+          "magic_chance_pct": 8,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z02_saltworks",
+          "cell": [
+            56,
+            20
+          ],
+          "pos_m": [
+            226.0,
+            26.0
+          ]
         }
       ],
       "elite_packs": [
@@ -1803,6 +2411,20 @@
           "pos_m": [
             262.0,
             46.0
+          ]
+        },
+        {
+          "id": "z02_chest_f09",
+          "loot_table": "chest_footlocker",
+          "desc": "left on a side way",
+          "submap": "z02_saltworks",
+          "cell": [
+            12,
+            14
+          ],
+          "pos_m": [
+            50.0,
+            50.0
           ]
         }
       ],
@@ -1944,7 +2566,150 @@
           ]
         }
       ],
-      "stairs": []
+      "stairs": [],
+      "breakables": [
+        {
+          "id": "z02_f02_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z02_saltworks",
+          "cell": [
+            55,
+            11
+          ],
+          "pos_m": [
+            222.0,
+            62.0
+          ]
+        },
+        {
+          "id": "z02_f03_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z02_saltworks",
+          "cell": [
+            27,
+            6
+          ],
+          "pos_m": [
+            110.0,
+            82.0
+          ]
+        },
+        {
+          "id": "z02_f05_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z02_saltworks",
+          "cell": [
+            18,
+            3
+          ],
+          "pos_m": [
+            74.0,
+            94.0
+          ]
+        },
+        {
+          "id": "z02_f06_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z02_saltworks",
+          "cell": [
+            21,
+            5
+          ],
+          "pos_m": [
+            86.0,
+            86.0
+          ]
+        },
+        {
+          "id": "z02_f07_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z02_saltworks",
+          "cell": [
+            45,
+            7
+          ],
+          "pos_m": [
+            182.0,
+            78.0
+          ]
+        },
+        {
+          "id": "z02_f08_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z02_saltworks",
+          "cell": [
+            28,
+            9
+          ],
+          "pos_m": [
+            114.0,
+            70.0
+          ]
+        },
+        {
+          "id": "z02_f11_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z02_saltworks",
+          "cell": [
+            46,
+            15
+          ],
+          "pos_m": [
+            186.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z02_f14_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z02_saltworks",
+          "cell": [
+            41,
+            18
+          ],
+          "pos_m": [
+            166.0,
+            34.0
+          ]
+        },
+        {
+          "id": "z02_f15_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z02_saltworks",
+          "cell": [
+            42,
+            5
+          ],
+          "pos_m": [
+            170.0,
+            86.0
+          ]
+        },
+        {
+          "id": "z02_f16_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z02_saltworks",
+          "cell": [
+            33,
+            3
+          ],
+          "pos_m": [
+            134.0,
+            94.0
+          ]
+        }
+      ],
+      "kill_xp_pct": 92
     },
     {
       "id": "z02b_lighthouse",
@@ -2287,7 +3052,52 @@
             58.0
           ]
         }
-      ]
+      ],
+      "breakables": [
+        {
+          "id": "z02b_f01_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            21,
+            15
+          ],
+          "pos_m": [
+            86.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z02b_f02_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            17,
+            13
+          ],
+          "pos_m": [
+            70.0,
+            34.0
+          ]
+        },
+        {
+          "id": "z02b_f03_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z02b_lighthouse",
+          "cell": [
+            25,
+            18
+          ],
+          "pos_m": [
+            102.0,
+            14.0
+          ]
+        }
+      ],
+      "kill_xp_pct": 100
     },
     {
       "id": "z03_hollow_fields",
@@ -2638,6 +3448,266 @@
           "magic_chance_pct": 12,
           "rare_chance_pct": 5,
           "note": ""
+        },
+        {
+          "id": "z03_f01",
+          "template": "pk_few_husks",
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            12,
+            12
+          ],
+          "pos_m": [
+            50.0,
+            66.0
+          ]
+        },
+        {
+          "id": "z03_f03",
+          "template": "pk_lone_scarecrow",
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            19,
+            16
+          ],
+          "pos_m": [
+            78.0,
+            50.0
+          ]
+        },
+        {
+          "id": "z03_f04",
+          "template": "pk_stray_heifer",
+          "monster_level": 8,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            51,
+            10
+          ],
+          "pos_m": [
+            206.0,
+            74.0
+          ]
+        },
+        {
+          "id": "z03_f09",
+          "template": "pk_few_husks",
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            33,
+            16
+          ],
+          "pos_m": [
+            134.0,
+            50.0
+          ]
+        },
+        {
+          "id": "z03_f10",
+          "template": "pk_lone_moths",
+          "monster_level": 8,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            34,
+            20
+          ],
+          "pos_m": [
+            138.0,
+            34.0
+          ]
+        },
+        {
+          "id": "z03_f12",
+          "template": "pk_few_husks",
+          "monster_level": 8,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            35,
+            24
+          ],
+          "pos_m": [
+            142.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z03_f17",
+          "template": "pk_lone_scarecrow",
+          "monster_level": 8,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            37,
+            22
+          ],
+          "pos_m": [
+            150.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z03_f18",
+          "template": "pk_stray_heifer",
+          "monster_level": 8,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            32,
+            25
+          ],
+          "pos_m": [
+            130.0,
+            14.0
+          ]
+        },
+        {
+          "id": "z03_f19",
+          "template": "pk_few_husks",
+          "monster_level": 8,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            50,
+            7
+          ],
+          "pos_m": [
+            202.0,
+            86.0
+          ]
+        },
+        {
+          "id": "z03_f20",
+          "template": "pk_lone_moths",
+          "monster_level": 9,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            54,
+            10
+          ],
+          "pos_m": [
+            218.0,
+            74.0
+          ]
+        },
+        {
+          "id": "z03_f21",
+          "template": "pk_few_husks",
+          "monster_level": 8,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            37,
+            19
+          ],
+          "pos_m": [
+            150.0,
+            38.0
+          ]
+        },
+        {
+          "id": "z03_f25",
+          "template": "pk_lone_scarecrow",
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            8,
+            13
+          ],
+          "pos_m": [
+            34.0,
+            62.0
+          ]
+        },
+        {
+          "id": "z03_f26",
+          "template": "pk_stray_heifer",
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            38,
+            6
+          ],
+          "pos_m": [
+            154.0,
+            90.0
+          ]
+        },
+        {
+          "id": "z03_f28",
+          "template": "pk_few_husks",
+          "monster_level": 7,
+          "magic_chance_pct": 12,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z03_hollow_fields",
+          "cell": [
+            12,
+            16
+          ],
+          "pos_m": [
+            50.0,
+            50.0
+          ]
         }
       ],
       "elite_packs": [
@@ -2914,7 +3984,206 @@
             66.0
           ]
         }
-      ]
+      ],
+      "breakables": [
+        {
+          "id": "z03_f02_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            43,
+            14
+          ],
+          "pos_m": [
+            174.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z03_f05_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            51,
+            6
+          ],
+          "pos_m": [
+            206.0,
+            90.0
+          ]
+        },
+        {
+          "id": "z03_f06_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            50,
+            9
+          ],
+          "pos_m": [
+            202.0,
+            78.0
+          ]
+        },
+        {
+          "id": "z03_f07_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            56,
+            6
+          ],
+          "pos_m": [
+            226.0,
+            90.0
+          ]
+        },
+        {
+          "id": "z03_f08_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            25,
+            12
+          ],
+          "pos_m": [
+            102.0,
+            66.0
+          ]
+        },
+        {
+          "id": "z03_f11_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            35,
+            23
+          ],
+          "pos_m": [
+            142.0,
+            22.0
+          ]
+        },
+        {
+          "id": "z03_f13_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            36,
+            22
+          ],
+          "pos_m": [
+            146.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z03_f14_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            37,
+            23
+          ],
+          "pos_m": [
+            150.0,
+            22.0
+          ]
+        },
+        {
+          "id": "z03_f15_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            38,
+            22
+          ],
+          "pos_m": [
+            154.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z03_f16_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            38,
+            20
+          ],
+          "pos_m": [
+            154.0,
+            34.0
+          ]
+        },
+        {
+          "id": "z03_f22_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            5,
+            12
+          ],
+          "pos_m": [
+            22.0,
+            66.0
+          ]
+        },
+        {
+          "id": "z03_f23_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            14,
+            13
+          ],
+          "pos_m": [
+            58.0,
+            62.0
+          ]
+        },
+        {
+          "id": "z03_f24_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            44,
+            12
+          ],
+          "pos_m": [
+            178.0,
+            66.0
+          ]
+        },
+        {
+          "id": "z03_f27_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            27,
+            2
+          ],
+          "pos_m": [
+            110.0,
+            106.0
+          ]
+        }
+      ],
+      "kill_xp_pct": 88
     },
     {
       "id": "z04_st_brine",
@@ -3291,6 +4560,250 @@
           "magic_chance_pct": 15,
           "rare_chance_pct": 6,
           "note": ""
+        },
+        {
+          "id": "z04_f01",
+          "template": "pk_gunman_patrol",
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z04_st_brine",
+          "cell": [
+            26,
+            19
+          ],
+          "pos_m": [
+            106.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z04_f03",
+          "template": "pk_few_husks",
+          "monster_level": 11,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z04u_undercroft",
+          "cell": [
+            25,
+            4
+          ],
+          "pos_m": [
+            102.0,
+            50.0
+          ]
+        },
+        {
+          "id": "z04_f04",
+          "template": "pk_lone_crawlers",
+          "monster_level": 11,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z04u_undercroft",
+          "cell": [
+            42,
+            10
+          ],
+          "pos_m": [
+            170.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z04_f06",
+          "template": "pk_few_gutters",
+          "monster_level": 9,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z04_st_brine",
+          "cell": [
+            23,
+            6
+          ],
+          "pos_m": [
+            94.0,
+            70.0
+          ]
+        },
+        {
+          "id": "z04_f07",
+          "template": "pk_gunman_patrol",
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z04_st_brine",
+          "cell": [
+            49,
+            17
+          ],
+          "pos_m": [
+            198.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z04_f09",
+          "template": "pk_few_husks",
+          "monster_level": 11,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z04u_undercroft",
+          "cell": [
+            44,
+            6
+          ],
+          "pos_m": [
+            178.0,
+            42.0
+          ]
+        },
+        {
+          "id": "z04_f10",
+          "template": "pk_lone_crawlers",
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z04_st_brine",
+          "cell": [
+            32,
+            19
+          ],
+          "pos_m": [
+            130.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z04_f15",
+          "template": "pk_few_gutters",
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z04_st_brine",
+          "cell": [
+            43,
+            18
+          ],
+          "pos_m": [
+            174.0,
+            22.0
+          ]
+        },
+        {
+          "id": "z04_f16",
+          "template": "pk_gunman_patrol",
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z04_st_brine",
+          "cell": [
+            34,
+            6
+          ],
+          "pos_m": [
+            138.0,
+            70.0
+          ]
+        },
+        {
+          "id": "z04_f22",
+          "template": "pk_few_husks",
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z04_st_brine",
+          "cell": [
+            46,
+            6
+          ],
+          "pos_m": [
+            186.0,
+            70.0
+          ]
+        },
+        {
+          "id": "z04_f23",
+          "template": "pk_lone_crawlers",
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z04_st_brine",
+          "cell": [
+            43,
+            6
+          ],
+          "pos_m": [
+            174.0,
+            70.0
+          ]
+        },
+        {
+          "id": "z04_f24",
+          "template": "pk_few_gutters",
+          "monster_level": 10,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z04_st_brine",
+          "cell": [
+            35,
+            10
+          ],
+          "pos_m": [
+            142.0,
+            54.0
+          ]
+        },
+        {
+          "id": "z04_f25",
+          "template": "pk_gunman_patrol",
+          "monster_level": 11,
+          "magic_chance_pct": 15,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z04u_undercroft",
+          "cell": [
+            23,
+            9
+          ],
+          "pos_m": [
+            94.0,
+            30.0
+          ]
         }
       ],
       "elite_packs": [
@@ -3652,7 +5165,192 @@
             62.0
           ]
         }
-      ]
+      ],
+      "breakables": [
+        {
+          "id": "z04_f02_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z04u_undercroft",
+          "cell": [
+            45,
+            3
+          ],
+          "pos_m": [
+            182.0,
+            54.0
+          ]
+        },
+        {
+          "id": "z04_f05_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z04_st_brine",
+          "cell": [
+            30,
+            19
+          ],
+          "pos_m": [
+            122.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z04_f08_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z04u_undercroft",
+          "cell": [
+            35,
+            3
+          ],
+          "pos_m": [
+            142.0,
+            54.0
+          ]
+        },
+        {
+          "id": "z04_f11_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z04_st_brine",
+          "cell": [
+            17,
+            2
+          ],
+          "pos_m": [
+            70.0,
+            86.0
+          ]
+        },
+        {
+          "id": "z04_f12_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z04_st_brine",
+          "cell": [
+            25,
+            7
+          ],
+          "pos_m": [
+            102.0,
+            66.0
+          ]
+        },
+        {
+          "id": "z04_f13_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z04u_undercroft",
+          "cell": [
+            26,
+            2
+          ],
+          "pos_m": [
+            106.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z04_f14_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z04_st_brine",
+          "cell": [
+            33,
+            21
+          ],
+          "pos_m": [
+            134.0,
+            10.0
+          ]
+        },
+        {
+          "id": "z04_f17_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z04_st_brine",
+          "cell": [
+            36,
+            6
+          ],
+          "pos_m": [
+            146.0,
+            70.0
+          ]
+        },
+        {
+          "id": "z04_f18_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z04_st_brine",
+          "cell": [
+            47,
+            7
+          ],
+          "pos_m": [
+            190.0,
+            66.0
+          ]
+        },
+        {
+          "id": "z04_f19_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z04_st_brine",
+          "cell": [
+            46,
+            9
+          ],
+          "pos_m": [
+            186.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z04_f20_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z04_st_brine",
+          "cell": [
+            46,
+            5
+          ],
+          "pos_m": [
+            186.0,
+            74.0
+          ]
+        },
+        {
+          "id": "z04_f21_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z04_st_brine",
+          "cell": [
+            44,
+            7
+          ],
+          "pos_m": [
+            178.0,
+            66.0
+          ]
+        },
+        {
+          "id": "z04_f26_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z04u_undercroft",
+          "cell": [
+            25,
+            11
+          ],
+          "pos_m": [
+            102.0,
+            22.0
+          ]
+        }
+      ],
+      "kill_xp_pct": 76
     },
     {
       "id": "z05_cistern",
@@ -3866,6 +5564,24 @@
           "magic_chance_pct": 18,
           "rare_chance_pct": 7,
           "note": ""
+        },
+        {
+          "id": "z05_f01",
+          "template": "pk_few_dockhands",
+          "monster_level": 13,
+          "magic_chance_pct": 18,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z05_cistern",
+          "cell": [
+            16,
+            4
+          ],
+          "pos_m": [
+            66.0,
+            70.0
+          ]
         }
       ],
       "elite_packs": [
@@ -3927,6 +5643,20 @@
           "pos_m": [
             30.0,
             26.0
+          ]
+        },
+        {
+          "id": "z05_chest_f03",
+          "loot_table": "chest_footlocker",
+          "desc": "left on a side way",
+          "submap": "z05_cistern",
+          "cell": [
+            29,
+            17
+          ],
+          "pos_m": [
+            118.0,
+            18.0
           ]
         }
       ],
@@ -4010,7 +5740,66 @@
           ]
         }
       ],
-      "stairs": []
+      "stairs": [],
+      "breakables": [
+        {
+          "id": "z05_f02_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z05_cistern",
+          "cell": [
+            33,
+            12
+          ],
+          "pos_m": [
+            134.0,
+            38.0
+          ]
+        },
+        {
+          "id": "z05_f04_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z05_cistern",
+          "cell": [
+            18,
+            10
+          ],
+          "pos_m": [
+            74.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z05_f05_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z05_cistern",
+          "cell": [
+            12,
+            8
+          ],
+          "pos_m": [
+            50.0,
+            54.0
+          ]
+        },
+        {
+          "id": "z05_f06_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z05_cistern",
+          "cell": [
+            20,
+            20
+          ],
+          "pos_m": [
+            82.0,
+            6.0
+          ]
+        }
+      ],
+      "kill_xp_pct": 97
     }
   ]
 }

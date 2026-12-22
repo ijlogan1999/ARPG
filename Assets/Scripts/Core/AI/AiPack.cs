@@ -15,7 +15,7 @@ namespace DrownedStar.Core.AI
         private readonly List<AiAgent> _members = new List<AiAgent>();
         private readonly HashSet<AiAgent> _kindredApplied = new HashSet<AiAgent>();
         private readonly List<AiAgent> _hiddenSwarm = new List<AiAgent>();
-        private double _releaseTimer;
+        private double _releaseTimer, _roamLeft;
         private bool _scattered;
         private int _swarmTotal;
 
@@ -36,6 +36,8 @@ namespace DrownedStar.Core.AI
         public IReadOnlyList<AiAgent> Members => _members;
         /// <summary>Rare leader, or null.</summary>
         public AiAgent Leader { get; private set; }
+        /// <summary>Places the pack walks between until it sees the player, or null when it stays.</summary>
+        public IReadOnlyList<Position3> Roam { get; internal set; }
         /// <summary>True once any member aggroed.</summary>
         public bool Aggroed { get; private set; }
         /// <summary>Escort leash around the leader (metres).</summary>
@@ -114,6 +116,7 @@ namespace DrownedStar.Core.AI
         internal void Tick(double dt)
         {
             TickEscort();
+            TickRoam(dt);
             TickKindred();
             if (_swarmTotal > 0) TickSwarm(dt);
         }
@@ -124,6 +127,15 @@ namespace DrownedStar.Core.AI
             foreach (AiAgent m in _members)
                 if (m != Leader && m.Monster.IsAlive && EscortLeash > 0 && AiMath.Dist(m.Home, Leader.Position) > 0.5)
                     m.Home = Leader.Position;
+        }
+
+        // The whole pack gets a new home now and then and strolls there (IdleOrPatrol).
+        private void TickRoam(double dt)
+        {
+            if (Roam == null || Roam.Count == 0 || Aggroed || (_roamLeft -= dt) > 0) return;
+            _roamLeft = Director.Rng.Range(9, 14);
+            Position3 to = Roam[Director.Rng.NextInt(0, Roam.Count)];
+            foreach (AiAgent m in _members) m.Home = to;
         }
 
         private void TickKindred()

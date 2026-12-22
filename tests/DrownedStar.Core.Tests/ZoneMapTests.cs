@@ -22,6 +22,7 @@ namespace DrownedStar.Core.Tests
             foreach (var m in z.FixedPacks) yield return (m.Id, m.Submap, m.Cell, m.PosM);
             foreach (var m in z.ElitePacks) yield return (m.Id, m.Submap, m.Cell, m.PosM);
             foreach (var m in z.Chests) yield return (m.Id, m.Submap, m.Cell, m.PosM);
+            foreach (var m in z.Breakables) yield return (m.Id, m.Submap, m.Cell, m.PosM);
             foreach (var m in z.Lore) yield return (m.Id, m.Submap, m.Cell, m.PosM);
             foreach (var m in z.QuestMarkers) yield return (m.Id, m.Submap, m.Cell, m.PosM);
         }
@@ -72,10 +73,10 @@ namespace DrownedStar.Core.Tests
             foreach (ZoneDef z in Db.Zones.Where(z => z.RandomPacks.Count > 0))
             {
                 var keep = new List<Position3>();
-                foreach (var p in z.FixedPacks) keep.Add(ZoneMap.Place(z, p.Submap, p.PosM));
+                foreach (var p in z.FixedPacks.Where(p => p.Small != true)) keep.Add(ZoneMap.Place(z, p.Submap, p.PosM));
                 foreach (var w in z.Waypoints) keep.Add(ZoneMap.Place(z, w.Submap, w.PosM));
                 var map = new ZoneMap(Db, z);
-                List<Position3> spots = map.RandomPackSpots(z.RandomPacks.Count, keep, new Pcg32(7));
+                List<Position3> spots = map.RandomPackSpots(z.RandomPacks.Count, keep, new Pcg32(7), z.FixedPacks.Where(p => p.Small == true).Select(p => ZoneMap.Place(z, p.Submap, p.PosM)).ToList());
                 Assert.NotEmpty(spots);
                 foreach (Position3 s in spots)
                 {

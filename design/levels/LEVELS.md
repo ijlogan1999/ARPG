@@ -31,6 +31,7 @@ Canon: `design/CANON.md`. Story beats per zone follow `design/lore/ACT1_STORY.md
 - Walkable space is shown at its real width: a corridor of one `.` is 4 m wide. Minimum player path width is 4 m; combat spaces are at least 12 × 12 m.
 - `zones.json` numbers markers by **x (west to east), then y**. Pack ids (`z02_p05`, `z02_e01`), lore slots (`lore_z02_01`) and chest ids follow that order, so they are stable as long as the maps don't move.
 - Fixed packs (P/E) are hand-placed set pieces. **Random packs** are added on top at build time (count and pool per zone) so each run differs. This mirrors PoE: authored layout, randomised population.
+- **Small packs, crates and footlockers** (ids with `_f` in zones.json, not in the tables below) fill the stretches between them, so that about 6 s at most pass on the main route without something to do (`tools/pacing`, DECISIONS D246 to D248).
 - **Monster level** for each fixed pack is interpolated from the zone's range by walking distance from the entrance to the zone's end (boss or exit). z05 trash caps at 14; the boss is 15.
 
 **Legend**

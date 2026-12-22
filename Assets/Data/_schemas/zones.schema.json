@@ -584,6 +584,15 @@
                 },
                 "pos_m": {
                   "$ref": "common.schema.json#/definitions/vec2"
+                },
+                "small": {
+                  "type": "boolean",
+                  "description": "A few monsters between the big packs; random packs may stand closer to it."
+                },
+                "roam_m": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "The pack walks about within this distance of its place until it sees the player."
                 }
               },
               "required": [
@@ -1008,6 +1017,54 @@
               "train_station"
             ],
             "additionalProperties": false
+          },
+          "breakables": {
+            "type": "array",
+            "description": "Crates and barrels that any hit breaks open.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string",
+                  "x-id": "breakable",
+                  "pattern": "^[a-z0-9_]+$",
+                  "description": "Unique breakable id."
+                },
+                "count": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "description": "How many stand together."
+                },
+                "loot_table": {
+                  "type": "string",
+                  "x-ref": "loot_table"
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "count",
+                "loot_table",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "kill_xp_pct": {
+            "type": "number",
+            "minimum": 0,
+            "description": "Share of the normal XP that a kill gives here (bosses always give all of it)."
           }
         },
         "required": [
@@ -1042,7 +1099,9 @@
           "lore",
           "quest_markers",
           "unseen_points",
-          "stairs"
+          "stairs",
+          "breakables",
+          "kill_xp_pct"
         ],
         "additionalProperties": false
       },

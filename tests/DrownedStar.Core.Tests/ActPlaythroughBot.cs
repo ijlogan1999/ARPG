@@ -133,11 +133,16 @@ namespace DrownedStar.Core.Tests
 
         // ------------------------------------------------------------------ combat simulation
 
+        /// <summary>Level with its fraction when each area was cleared.</summary>
+        public readonly System.Collections.Generic.List<string> LevelLog = new System.Collections.Generic.List<string>();
+
+        private ZoneDef _zone;
+
         public void Kill(string enemyId, int monsterLevel, MonsterRarity rarity)
         {
             EnemyDef e = Db.Enemies.Get(enemyId);
             Bus.Publish(new OnEntityKilled(null, null, rarity, enemyId));
-            Prog.AddXp(Xp.KillXp(Prog.Level, monsterLevel, rarity, e.XpMult));
+            Prog.AddXp(Xp.KillXp(Prog.Level, monsterLevel, rarity, e.XpMult * (_zone == null ? 1 : XpRules.ZoneShare(_zone, rarity))));
             Kills++;
         }
 
@@ -165,6 +170,7 @@ namespace DrownedStar.Core.Tests
         public void ClearZone(string zoneId)
         {
             ZoneDef z = Db.Zones.Get(zoneId);
+            _zone = z;
             foreach (var p in z.FixedPacks) { KillPack(Db.PackTemplates.Get(p.Template), p.MonsterLevel, p.MagicChancePct, p.RareChancePct); SpendPoints(); }
             foreach (var p in z.ElitePacks) { KillPack(Db.PackTemplates.Get(p.Template), p.MonsterLevel, 0, 0); SpendPoints(); }
             int mid = (int)Math.Round((z.LevelRange.Min + z.LevelRange.Max) / 2.0, MidpointRounding.AwayFromZero);
@@ -174,6 +180,7 @@ namespace DrownedStar.Core.Tests
                 KillPack(Db.PackTemplates.Get(tid), mid, z.MagicPackChancePct, z.RarePackChancePct);
                 SpendPoints();
             }
+            LevelLog.Add(zoneId.Substring(0, zoneId.IndexOf('_')) + " " + (Prog.Level + (Prog.TotalXp - Xp.TotalXpForLevel(Prog.Level)) / (double)Xp.XpToNext(Prog.Level)).ToString("F2"));
         }
 
         public void KillBoss(string enemyId)

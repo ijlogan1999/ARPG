@@ -123,15 +123,20 @@ namespace DrownedStar.Core.AI
             return agent;
         }
 
+        /// <summary>How far one gets on foot from a pack's middle towards a point; set by the level. Null: all the way.</summary>
+        public Func<Position3, Position3, Position3> Ground { get; set; }
+
         /// <summary>
-        /// Spawns a rolled pack around <paramref name="center"/> (members on a small ring; the level may move them
-        /// afterwards). Rare escorts get the escort leash; kneeling packs start in <c>kneel_passive</c>.
+        /// Spawns a rolled pack around <paramref name="center"/> (members on a small ring). Rare escorts get the escort
+        /// leash; kneeling packs start in <c>kneel_passive</c>. With <paramref name="roam"/> it walks between those places
+        /// until it sees the player.
         /// </summary>
-        public AiPack SpawnPack(PackPlan plan, Position3 center)
+        public AiPack SpawnPack(PackPlan plan, Position3 center, IReadOnlyList<Position3> roam = null)
         {
             if (plan == null) throw new ArgumentNullException(nameof(plan));
             var pack = new AiPack(this, "pack_" + (_packs.Count + 1), plan);
             _packs.Add(pack);
+            pack.Roam = roam;
             if (plan.PackRarity == MonsterRarity.Rare) pack.EscortLeash = Db.Progression.PackRules.RareEscortLeashM;
             for (int i = 0; i < plan.Members.Count; i++)
             {
@@ -139,7 +144,8 @@ namespace DrownedStar.Core.AI
                 double ang = 360.0 * i / Math.Max(1, plan.Members.Count);
                 double r = i == 0 ? 0 : 1.5 + 0.3 * (i % 3);
                 Position3 pos = AiMath.Offset(center, AiMath.Rotate(new Position3(0, 0, 1), ang), r);
-                var opt = new AiSpawnOptions { Mods = mp.Mods, StartState = plan.Kneeling ? "kneel_passive" : null };
+                if (Ground != null) pos = Ground(center, pos);
+                var opt = new AiSpawnOptions { Mods = mp.Mods, StartState = plan.Kneeling ? "kneel_passive" : roam != null ? "idle" : null };
                 string id = "ai_" + (++_nextId);
                 Monster m = Monster.Create(Db, _registry, mp.Enemy, plan.Level, mp.Rarity, id, Rng);
                 foreach (MonsterModDef mod in mp.Mods) m.ApplyMonsterMod(mod);

@@ -463,6 +463,7 @@ An average player who ignores sanity should arrive at each mid-zone safe haven a
 | Acceleration / deceleration | per class, table below |
 | Facing | Always faces the cursor (ground-plane raycast). Turn rate 1440°/s. |
 | Backpedal | If the movement direction is > 120° from facing, speed × 0.9 |
+| Travel | +25 % speed while no fight is on, +45 % in town (`movement.travel`); normal speed as soon as an enemy within 20 m is after the player or a hit lands, and for 5 s after the last hit |
 | Skills | **Root** by default from windup to the start of the move window. Rites tagged `channel` allow movement at 50 % speed. |
 | Skill timeline | `windup → commit (hit frame; Will and sanity cost paid here) → recovery` |
 | Cancels | Dodge can cancel windup (no cost paid) or recovery. Another skill can cancel recovery after **50 %** of it has elapsed. |

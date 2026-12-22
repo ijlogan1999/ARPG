@@ -1525,6 +1525,22 @@
             "lunge_stop_m"
           ],
           "additionalProperties": false
+        },
+        "travel": {
+          "type": "object",
+          "properties": {
+            "out_of_combat_speed_pct": {
+              "type": "number"
+            },
+            "town_speed_pct": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "out_of_combat_speed_pct",
+            "town_speed_pct"
+          ],
+          "additionalProperties": false
         }
       },
       "required": [
@@ -1540,7 +1556,8 @@
         "input_buffer",
         "recovery_cancel_ratio",
         "dodge",
-        "skill_timeline"
+        "skill_timeline",
+        "travel"
       ],
       "additionalProperties": false
     },
@@ -1988,11 +2005,15 @@
         },
         "definition": {
           "type": "string"
+        },
+        "enemy_radius_m": {
+          "type": "number"
         }
       },
       "required": [
         "in_combat_window",
-        "definition"
+        "definition",
+        "enemy_radius_m"
       ],
       "additionalProperties": false
     },
@@ -2169,13 +2190,17 @@
           "type": "number",
           "minimum": 0,
           "description": "How near a Rite must come to break a thing of the level."
+        },
+        "crate_radius_m": {
+          "type": "number"
         }
       },
       "required": [
         "tick_s",
         "burning_pct_of_hit_per_s",
         "burning_linger_s",
-        "breakable_radius_m"
+        "breakable_radius_m",
+        "crate_radius_m"
       ],
       "additionalProperties": false
     },

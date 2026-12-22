@@ -181,6 +181,8 @@ namespace DrownedStar.Core.Tests
             bot.ReadAllLore("z05_cistern");
             bot.Trigger("boss_prefight", "boss_tide_bishop");
             int levelBeforeBoss = bot.Prog.Level;
+            double exact = levelBeforeBoss + (bot.Prog.TotalXp - bot.Xp.TotalXpForLevel(levelBeforeBoss)) / (double)bot.Xp.XpToNext(levelBeforeBoss);
+            bot.LevelLog.Add("boss " + exact.ToString("F2"));
             bot.KillBoss("enemy_boss_tide_bishop");
             bot.Trigger("boss_death", "boss_tide_bishop");
             bot.AssertState(M05, QuestState.Complete);
@@ -188,7 +190,7 @@ namespace DrownedStar.Core.Tests
             Assert.True(bot.Quests.HasFlag("flag_act1_complete"));
             bot.TravelTo("wp_marrow_harbor");
 
-            output?.WriteLine(classId + ": level before boss " + levelBeforeBoss + ", after " + bot.Prog.Level + ", kills " + bot.Kills +
+            output?.WriteLine(classId + ": levels at the end of each area " + string.Join(", ", bot.LevelLog) + "; level before boss " + levelBeforeBoss + ", after " + bot.Prog.Level + ", kills " + bot.Kills +
                               ", xp " + bot.Prog.TotalXp + ", $" + bot.Dollars + ", lore sanity " + bot.SanityCharged +
                               ", points " + bot.Tree.PointsTotal + ", keystones " + string.Join(",", bot.Tree.AllocatedKeystones));
             Assert.InRange(levelBeforeBoss, 13, 15);

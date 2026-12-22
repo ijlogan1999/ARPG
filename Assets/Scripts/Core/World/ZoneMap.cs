@@ -13,6 +13,8 @@ namespace DrownedStar.Core.World
         public const float SubmapSpacing = 400;
         /// <summary>Least distance of a random pack from fixed packs, havens, waypoints and entrances (LEVELS 4).</summary>
         public const double RandomPackClearance = 20;
+        /// <summary>Least distance of a random pack from a small fixed pack.</summary>
+        public const double SmallPackClearance = 12;
 
         private readonly IReadOnlyList<string> _rows;
 
@@ -81,18 +83,36 @@ namespace DrownedStar.Core.World
         /// Cells for the zone's random packs, all different: walkable, with walkable neighbours, and far
         /// from every point in <paramref name="keepClear"/>. Returns fewer when the map has no room.
         /// </summary>
-        public List<Position3> RandomPackSpots(int count, IReadOnlyList<Position3> keepClear, IRandom rng)
+        public List<Position3> RandomPackSpots(int count, IReadOnlyList<Position3> keepClear, IRandom rng, IReadOnlyList<Position3> small = null)
         {
             var free = new List<Position3>();
             for (int r = 0; r < Height; r++)
                 for (int c = 0; c < Width; c++)
-                    if (HasRoom(c, r) && Far(Center(c, r), keepClear, RandomPackClearance)) free.Add(Center(c, r));
+                    if (HasRoom(c, r) && Far(Center(c, r), keepClear, RandomPackClearance) && (small == null || Far(Center(c, r), small, SmallPackClearance))) free.Add(Center(c, r));
             var spots = new List<Position3>();
             while (spots.Count < count && free.Count > 0)
             {
                 Position3 pick = free[rng.NextInt(0, free.Count)];
                 spots.Add(pick);
                 free.RemoveAll(p => Distance(p, pick) < RandomPackClearance / 2);
+            }
+            return spots;
+        }
+
+        /// <summary>Cells with room around them that can be walked to from <paramref name="center"/> without going further away than <paramref name="reach"/>.</summary>
+        public List<Position3> RoamSpots(Position3 center, double reach)
+        {
+            var spots = new List<Position3>();
+            var seen = new HashSet<(int, int)>();
+            var open = new Queue<(int c, int r)>();
+            open.Enqueue(CellAt(center));
+            seen.Add(CellAt(center));
+            while (open.Count > 0)
+            {
+                (int c, int r) = open.Dequeue();
+                if (!IsWalkable(c, r) || Distance(Center(c, r), center) > reach) continue;
+                if (HasRoom(c, r)) spots.Add(Center(c, r));
+                foreach ((int dc, int dr) in new[] { (1, 0), (-1, 0), (0, 1), (0, -1) }) if (seen.Add((c + dc, r + dr))) open.Enqueue((c + dc, r + dr));
             }
             return spots;
         }

@@ -62,6 +62,7 @@ namespace DrownedStar.Core.Session
         private const string HazardSource = "ground_hazard";
         private readonly List<GroundHazard> _hazards = new List<GroundHazard>();
         private readonly List<Breakable> _breakables = new List<Breakable>();
+        private readonly List<Breakable> _crates = new List<Breakable>();
         private double _hazardTick, _hazardSlow;
 
         /// <summary>What lies on the ground now.</summary>
@@ -105,15 +106,38 @@ namespace DrownedStar.Core.Session
             }
         }
 
+        /// <summary>Crates of the zone that are still whole.</summary>
+        public IReadOnlyList<Breakable> Crates => _crates;
+
+        /// <summary>Puts a crate or barrel in the level. Any hit of the player breaks it and drops what is in it.</summary>
+        public void PlaceCrate(Position3 at, string lootTable, int areaLevel, Action broken)
+        {
+            Db.LootTables.Get(lootTable);
+            Breakable crate = null;
+            crate = new Breakable(at, Db.Constants.Hazards.CrateRadiusM, () =>
+            {
+                if (!_crates.Remove(crate)) return false;
+                broken?.Invoke();
+                Loot.Drop(lootTable, ContainerContext(areaLevel), _lootRng, Bus, at, "crate");
+                return true;
+            });
+            _crates.Add(crate);
+        }
+
+        /// <summary>Forgets the crates of the zone that was left.</summary>
+        public void ClearCrates() => _crates.Clear();
+
         /// <summary>A Rite of the player passed along a line: breaks what lies within <paramref name="radius"/> of it.</summary>
         public void HitBreakables(Position3 from, Position3 to, double radius)
         {
             foreach (Breakable b in _breakables) if (AiMath.DistToSegment(b.Position, from, to) <= radius + b.Radius) b.Hit();
+            for (int i = _crates.Count - 1; i >= 0; i--) if (AiMath.DistToSegment(_crates[i].Position, from, to) <= radius + _crates[i].Radius) _crates[i].Hit();
         }
 
         internal void HitBreakables(Func<Position3, double, bool> area)
         {
             foreach (Breakable b in _breakables) if (area(b.Position, b.Radius)) b.Hit();
+            for (int i = _crates.Count - 1; i >= 0; i--) if (area(_crates[i].Position, _crates[i].Radius)) _crates[i].Hit();
         }
 
         private void ClearHazards()

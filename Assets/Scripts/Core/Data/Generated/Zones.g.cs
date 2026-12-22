@@ -346,6 +346,14 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>services</c>. Optional.</summary>
         [JsonProperty("services", Required = Required.DisallowNull)]
         public ZoneServices Services { get; set; }
+
+        /// <summary>Crates and barrels that any hit breaks open.</summary>
+        [JsonProperty("breakables", Required = Required.Always)]
+        public List<ZoneBreakable> Breakables { get; set; }
+
+        /// <summary>Share of the normal XP that a kill gives here (bosses always give all of it).</summary>
+        [JsonProperty("kill_xp_pct", Required = Required.Always)]
+        public double KillXpPct { get; set; }
     }
 
     /// <summary>Model for <c>zones.json zones[].random_packs</c>.</summary>
@@ -546,6 +554,14 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>pos_m</c>.</summary>
         [JsonProperty("pos_m", Required = Required.Always)]
         public Vec2 PosM { get; set; }
+
+        /// <summary>A few monsters between the big packs; random packs may stand closer to it. Optional.</summary>
+        [JsonProperty("small", Required = Required.DisallowNull)]
+        public bool? Small { get; set; }
+
+        /// <summary>The pack walks about within this distance of its place until it sees the player. Optional.</summary>
+        [JsonProperty("roam_m", Required = Required.DisallowNull)]
+        public double? RoamM { get; set; }
     }
 
     /// <summary>Model for <c>zones.json zones[].elite_packs[]</c>.</summary>
@@ -830,5 +846,33 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>train_station</c>.</summary>
         [JsonProperty("train_station", Required = Required.Always)]
         public string TrainStation { get; set; }
+    }
+
+    /// <summary>Model for <c>zones.json zones[].breakables[]</c>.</summary>
+    public sealed partial class ZoneBreakable
+    {
+        /// <summary>Unique breakable id. Defines a <c>breakable</c> id.</summary>
+        [JsonProperty("id", Required = Required.Always)]
+        public string Id { get; set; }
+
+        /// <summary>How many stand together.</summary>
+        [JsonProperty("count", Required = Required.Always)]
+        public int Count { get; set; }
+
+        /// <summary>JSON key <c>loot_table</c>. References a <c>loot_table</c> id.</summary>
+        [JsonProperty("loot_table", Required = Required.Always)]
+        public string LootTable { get; set; }
+
+        /// <summary>JSON key <c>submap</c>. References a <c>submap</c> id.</summary>
+        [JsonProperty("submap", Required = Required.Always)]
+        public string Submap { get; set; }
+
+        /// <summary>JSON key <c>cell</c>.</summary>
+        [JsonProperty("cell", Required = Required.Always)]
+        public Cell Cell { get; set; }
+
+        /// <summary>JSON key <c>pos_m</c>.</summary>
+        [JsonProperty("pos_m", Required = Required.Always)]
+        public Vec2 PosM { get; set; }
     }
 }
