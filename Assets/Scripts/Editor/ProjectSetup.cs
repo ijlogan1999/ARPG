@@ -1,4 +1,5 @@
 using System.IO;
+using System.Reflection;
 using UnityEditor;
 using UnityEditor.Build;
 using UnityEngine;
@@ -25,6 +26,7 @@ namespace DrownedStar.Editor
             VersionControlSettings.mode = "Visible Meta Files";
             UseInputSystemPackage();
             AssignPipeline();
+            FixHdrpConfiguration();
             AssetDatabase.SaveAssets();
             Debug.Log("[ProjectSetup] done; pipeline = " + GraphicsSettings.defaultRenderPipeline);
         }
@@ -38,6 +40,36 @@ namespace DrownedStar.Editor
             if (handler == null) throw new System.InvalidOperationException("ProjectSettings has no activeInputHandler");
             handler.intValue = 1;
             so.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        // The checks of HDRP's own setup window (Window > Rendering > HDRP Wizard) that apply without ray tracing or VR.
+        // The window has no public API, so its private "IsXCorrect" / "FixX" pairs are called by name.
+        private static readonly string[] HdrpChecks =
+        {
+            "HdrpAssetGraphicsUsed", "HdrpGlobalSettingsUsed", "DefaultVolumeProfile", "DiffusionProfile", "ColorSpace",
+            "Lightmap", "Shadow", "Shadowmask", "MigratableAssets", "HdrpAssetQualityUsed", "SRPBatcher",
+        };
+
+        /// <summary>Batch entry point: runs HDRP's configuration checks, fixes what fails and throws if a check still fails.</summary>
+        [MenuItem("Drowned Star/Setup/Fix HDRP Configuration")]
+        public static void FixHdrpConfiguration()
+        {
+            const BindingFlags any = BindingFlags.Instance | BindingFlags.Static | BindingFlags.Public | BindingFlags.NonPublic;
+            System.Type type = System.Type.GetType("UnityEditor.Rendering.HighDefinition.HDWizard, Unity.RenderPipelines.HighDefinition.Editor", true);
+            ScriptableObject wizard = ScriptableObject.CreateInstance(type);
+            try
+            {
+                foreach (string name in HdrpChecks)
+                {
+                    MethodInfo check = type.GetMethod("Is" + name + "Correct", any) ?? throw new System.MissingMethodException(type.Name, name);
+                    if ((bool)check.Invoke(wizard, null)) { Debug.Log("[ProjectSetup] HDRP check " + name + ": ok"); continue; }
+                    MethodInfo fix = type.GetMethod("Fix" + name, any) ?? throw new System.MissingMethodException(type.Name, "Fix" + name);
+                    fix.Invoke(wizard, new object[] { false });
+                    if (!(bool)check.Invoke(wizard, null)) throw new System.InvalidOperationException("HDRP check " + name + " still fails after its fix");
+                    Debug.Log("[ProjectSetup] HDRP check " + name + ": fixed");
+                }
+            }
+            finally { Object.DestroyImmediate(wizard); }
         }
 
         private static void AssignPipeline()

@@ -1502,11 +1502,22 @@
             },
             "cost_paid_at": {
               "type": "string"
+            },
+            "move_window_ratio": {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            "move_window_min_s": {
+              "type": "number",
+              "minimum": 0
             }
           },
           "required": [
             "phases",
-            "cost_paid_at"
+            "cost_paid_at",
+            "move_window_ratio",
+            "move_window_min_s"
           ],
           "additionalProperties": false
         }

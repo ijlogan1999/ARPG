@@ -17,6 +17,7 @@
 | G | Push art to GitHub | Lead | done on `claude/project-thread-uonrbv` | 490 LFS objects; `main` not pushed yet (needs Ian) |
 | 11b | Unity project, HDRP, packages, importers | Tech Lead | done | 215 materials, 207 models, 0 import problems; EditMode 2/2 |
 | A | Milestone A grey-box playable | Tech Lead | done | `Assets/Scenes/Greybox.unity`; PlayMode loop test 1/1; gaps in D186 |
+| A2 | Playtest fix: move window between shots; HDRP lightmap encoding | Tech Lead | done | PlayMode 9/9, Core 596/596; D187, D188 |
 | 20 | Animator | — | todo | rigs import; only idle and walk clips exist |
 | 16,17,21,22 | UI, Level Builder, VFX, Audio | — | todo | unblocked |
 | 23–26 | QA, Balance, Perf, Release | — | todo | Balance can start in cloud |

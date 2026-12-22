@@ -1458,6 +1458,14 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>cost_paid_at</c>.</summary>
         [JsonProperty("cost_paid_at", Required = Required.Always)]
         public string CostPaidAt { get; set; }
+
+        /// <summary>JSON key <c>move_window_ratio</c>.</summary>
+        [JsonProperty("move_window_ratio", Required = Required.Always)]
+        public double MoveWindowRatio { get; set; }
+
+        /// <summary>JSON key <c>move_window_min_s</c>.</summary>
+        [JsonProperty("move_window_min_s", Required = Required.Always)]
+        public double MoveWindowMinS { get; set; }
     }
 
     /// <summary>Model for <c>constants.json feedback</c>.</summary>

@@ -24,7 +24,7 @@ namespace DrownedStar.Game.Player
 
     /// <summary>
     /// The player's action timeline (constants.movement): wind-up, commit (Core pays the cost and builds the hit), then
-    /// recovery; a dodge cancels a wind-up for free. Also turns commands into a velocity. All numbers come from data.
+    /// recovery, whose last part (the move window) leaves the feet free; a dodge cancels a wind-up for free. Also turns commands into a velocity. All numbers come from data.
     /// </summary>
     public sealed class PlayerActions
     {
@@ -32,7 +32,7 @@ namespace DrownedStar.Game.Player
         private readonly SkillExecutor _executor;
         private readonly ConstantsMovement _cfg;
         private int _windupSlot = -1, _bufferedSlot = -1;
-        private double _windupLeft, _recoveryLeft, _bufferLeft;
+        private double _windupLeft, _recoveryLeft, _bufferLeft, _moveWindow;
         private Vector3 _dodgeDirection, _velocity;
 
         /// <summary>Creates the timeline.</summary>
@@ -75,7 +75,7 @@ namespace DrownedStar.Game.Player
                 return _velocity;
             }
             Vector3 wanted = Vector3.zero;
-            bool rooted = _cfg.SkillRootDefault && (_windupSlot >= 0 || _recoveryLeft > 0);
+            bool rooted = _cfg.SkillRootDefault && (_windupSlot >= 0 || _recoveryLeft > _moveWindow);
             if (player.CanAct && !rooted)
             {
                 double speed = player.MoveSpeed;
@@ -117,6 +117,7 @@ namespace DrownedStar.Game.Player
             SkillActivation a = _session.Skills.TryActivate(slot, aim.ToCore());
             if (a.Result != SkillUseResult.Ok) { Refused?.Invoke(a.Result); return; }
             _recoveryLeft = a.UseTimeS * _cfg.RecoveryCancelRatio;
+            _moveWindow = SkillTimeline.MoveWindow(_cfg, a.UseTimeS);
             _executor.Execute(a);
             Committed?.Invoke(a);
         }

@@ -607,7 +607,9 @@
         "commit",
         "recovery"
       ],
-      "cost_paid_at": "commit"
+      "cost_paid_at": "commit",
+      "move_window_ratio": 0.4,
+      "move_window_min_s": 0.12
     }
   },
   "feedback": {

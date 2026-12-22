@@ -463,9 +463,10 @@ An average player who ignores sanity should arrive at each mid-zone safe haven a
 | Acceleration / deceleration | 0.10 s to full speed, 0.08 s to stop |
 | Facing | Always faces the cursor (ground-plane raycast). Turn rate 1440°/s. |
 | Backpedal | If the movement direction is > 120° from facing, speed × 0.9 |
-| Skills | **Root** by default from windup to the end of recovery. Rites tagged `channel` allow movement at 50 % speed. |
+| Skills | **Root** by default from windup to the start of the move window. Rites tagged `channel` allow movement at 50 % speed. |
 | Skill timeline | `windup → commit (hit frame; Will and sanity cost paid here) → recovery` |
-| Cancels | Dodge can cancel windup (no cost paid) or recovery. Movement or another skill can cancel recovery after **50 %** of it has elapsed. |
+| Cancels | Dodge can cancel windup (no cost paid) or recovery. Another skill can cancel recovery after **50 %** of it has elapsed. |
+| Move window | The last **40 %** of the use time (at least 0.12 s, never more than the recovery) leaves the feet free: holding move and a Rite gives shoot, step, shoot, step. It scales with attack and cast speed and does **not** change the rate of fire: a held Rite repeats only when its full use time is over, and moving never cancels the queued repeat. Example: Torn Page, 0.65 s, gives 0.26 s. (`movement.skill_timeline.move_window_ratio`, `move_window_min_s`) |
 | Input buffer | 0.2 s (the last input wins) |
 | Attack time | `base_time / ((1 + attack_speed_pct/100) × Π more × (1 + action_speed_pct/100))`. Cast time uses the same formula with cast speed. |
 | Cooldowns | `base / (1 + cooldown_recovery_pct/100)` |

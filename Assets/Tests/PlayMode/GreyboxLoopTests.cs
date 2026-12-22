@@ -164,6 +164,19 @@ namespace DrownedStar.Tests
             Assert.AreSame(weapon, equipment.Get(EquipmentSlot.MainHand), "clicking it in the grid equips it");
         }
 
+        /// <summary>Real W + D keys and left button held together: steps between shots (D187).</summary>
+        [UnityTest, Timeout(600000)]
+        public IEnumerator HoldMoveAndFire_StepsBetweenShots()
+        {
+            Transform body = _game.PlayerBody.transform;
+            var shots = new List<Vector3>();
+            _game.Actions.Committed += a => shots.Add(body.position);
+            for (int i = 0; i < 180; i++) { Send(Vector3.right, true, body.position + Vector3.right * 5); yield return null; }
+            Send(Vector3.zero, false);
+            Assert.GreaterOrEqual(shots.Count, 4, "keeps firing while move is held");
+            for (int i = 1; i < shots.Count; i++) Assert.Greater(Flat(shots[i] - shots[i - 1]).magnitude, 0.5f, "step " + i);
+        }
+
         // A real mouse click on the panel button with this text.
         private IEnumerator Click(string text)
         {
