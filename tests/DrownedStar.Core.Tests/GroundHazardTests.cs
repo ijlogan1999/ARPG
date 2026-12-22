@@ -165,5 +165,35 @@ namespace DrownedStar.Core.Tests
             g.s.Quests.SetFlag("flag_has_sexton_key");
             Assert.True(g.s.IsStairOpen(stairs.First(x => x.Dir == "down")));
         }
+    
+        [Fact]
+        public void AClosedRatCrackKeepsTheRestInsideAndGivesXpOnce()
+        {
+            var g = New();
+            PackPlan plan = g.s.Director.Packs.Plan("pk_rat_crack", "z03_hollow_fields", 9, 0, 0, new Core.Rng.Pcg32(1, 1));
+            var at = new Position3(0, 0, 10);
+            AiPack pack = g.s.Director.SpawnPack(plan, at);
+            int hits = 0, closed = 0;
+            g.s.PlaceRatCrack(pack, at, done => { hits++; if (done) closed++; });
+            Run(g.s, 0.3);
+            Assert.True(pack.InCrack < plan.Members.Count, "some came out");
+            int inside = pack.InCrack;
+            Assert.True(inside > 0);
+            long xp = g.s.Progression.TotalXp;
+            for (int i = 0; i < 5; i++) g.s.HitBreakables(at, at, 0.2); // one shot touches it for several frames
+            Assert.Equal(1, hits);
+            g.s.HitBreakables(new Position3(0, 0, 0), new Position3(0, 0, 5), 0.2); // passes in front of it
+            for (int i = 0; i < 4; i++) { Run(g.s, 0.25); g.s.HitBreakables(at, at, 0.2); }
+            Assert.Equal(1, closed);
+            Assert.Equal((int)TestData.Db.Constants.Hazards.RatCrackHits, hits);
+            Assert.True(pack.SpawnerDestroyed);
+            Assert.Equal(0, pack.InCrack);
+            Assert.Empty(g.s.Cracks);
+            Assert.True(g.s.Progression.TotalXp > xp);
+            int alive = pack.AliveCount;
+            Assert.InRange(alive, 1, plan.Members.Count - 1);
+            Run(g.s, 5);
+            Assert.True(pack.AliveCount <= alive, "nobody comes out of a closed crack");
+        }
     }
 }

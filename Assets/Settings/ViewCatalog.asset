@@ -87,6 +87,8 @@ MonoBehaviour:
     prefab: {fileID: 8194798446089515747, guid: 17823495ef6499c4da1fa316962eea42, type: 3}
   - id: set_barrel
     prefab: {fileID: 7062366117445903636, guid: 7563d8b6db425424c931af0ca2e59f86, type: 3}
+  - id: set_rat_crack
+    prefab: {fileID: 6427579513682848873, guid: b096664252e3973489c4c216f17c022a, type: 3}
   npcs:
   - id: npc_hollis_marsh
     prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}

@@ -571,7 +571,7 @@ Cinemachine mapping:
 | Slots | 2 (keys `1`, `2`) |
 | Minimum gap between uses of the same Tonic | 0.5 s |
 | Recovery instances | Concurrent. A new use adds a new instance. |
-| Charges on kill | normal 1, magic 2, rare 4, unique 8, boss phase change 10, Unseen 2, hallucination 0. All × (1 + tonic_charges_gained_pct/100), applied to **both** Tonics. |
+| Charges on kill | normal 1, magic 2, rare 4, unique 8, boss phase change 20, Unseen 2, hallucination 0. All × (1 + tonic_charges_gained_pct/100), applied to **both** Tonics. |
 | Refill | Full at safe havens and on respawn |
 | Default Life Tonic | max 30 charges, 10 per use (3 uses). Recovers **35 % max Life over 1.5 s** and +3 sanity instantly. Reference values only: **`Assets/Data/tonics.json` is authoritative** for every Tonic base (charges, recovery, duration; e.g. the small/medium/large Restoratives recover 30/35/40 %). |
 | Default Sanity Tonic ("Laudanum") | max 40 charges, 20 per use (2 uses). Restores **20 sanity over 3 s** and 20 % max Will. |

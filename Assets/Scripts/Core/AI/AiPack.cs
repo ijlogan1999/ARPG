@@ -79,8 +79,18 @@ namespace DrownedStar.Core.AI
             }
         }
 
-        /// <summary>Destroys the Gnawed Crack: the stream stops.</summary>
-        public void DestroySpawner() => SpawnerDestroyed = true;
+        /// <summary>Swarm members that are still inside the crack.</summary>
+        public int InCrack => _hiddenSwarm.Count;
+
+        /// <summary>Destroys the Gnawed Crack: the stream stops, and those still inside never come out.</summary>
+        public void DestroySpawner()
+        {
+            if (SpawnerDestroyed) return;
+            SpawnerDestroyed = true;
+            _swarmTotal -= _hiddenSwarm.Count;
+            foreach (AiAgent a in _hiddenSwarm) a.Despawn("crack_destroyed");
+            _hiddenSwarm.Clear();
+        }
 
         internal void OnMemberEngaged(AiAgent caller, double callRadius)
         {

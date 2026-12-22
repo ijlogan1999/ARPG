@@ -316,7 +316,7 @@ namespace DrownedStar.Core.Session
             if (e.IsHallucination) return;
             Skills.Fervour?.OnKill();
             Kills++;
-            Progression.AddXp(_xpRules.KillXp(Player.Level, monster.Level, e.Rarity, monster.Enemy.XpMult * (World.CurrentZone == null ? 1 : XpRules.ZoneShare(Db.Zones.Get(World.CurrentZone), e.Rarity)), 0, e.IsUnseen));
+            Progression.AddXp(KillXp(monster, e.Rarity, e.IsUnseen));
             var context = new LootContext
             {
                 AreaLevel = monster.Level, MonsterRarity = e.Rarity, IsUnseen = e.IsUnseen, PlayerClassId = Player.ClassId,
@@ -325,6 +325,9 @@ namespace DrownedStar.Core.Session
             };
             Loot.Drop(Loot.TableForEnemy(monster.Enemy.Id, e.Rarity), context, _lootRng, Bus, monster.Position, monster.Enemy.Id);
         }
+
+        private long KillXp(Monster monster, MonsterRarity rarity, bool unseen) => _xpRules.KillXp(Player.Level, monster.Level, rarity,
+            monster.Enemy.XpMult * (World.CurrentZone == null ? 1 : XpRules.ZoneShare(Db.Zones.Get(World.CurrentZone), rarity)), 0, unseen);
 
         private void OnLevelledUp(OnLevelUp e)
         {

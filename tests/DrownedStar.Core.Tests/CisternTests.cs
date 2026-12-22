@@ -57,6 +57,21 @@ namespace DrownedStar.Core.Tests
         }
 
         [Fact]
+        public void EachNewPhaseOfABossRefillsTonics()
+        {
+            (GameSession s, SimpleAiWorld w, TideBishopBehaviour b) = Arena();
+            Stand(s, w, South(b, 4));
+            b.EngageRadius = 40;
+            Run(s, 1);
+            Assert.True(b.Encounter.Started);
+            foreach (var t in s.Player.Tonics.Slots) t.Charges = 0;
+            b.Agent.Monster.Life.Set(b.Agent.Monster.Life.Max * 0.6);
+            Run(s, 8);
+            Assert.Equal(1, b.Encounter.PhaseIndex);
+            Assert.Equal(TestData.Db.Constants.Tonics.BossPhaseChangeCharges, s.Player.Tonics.Slots[0].Charges);
+        }
+
+        [Fact]
         public void HeSpeaksBeforeTheFirstFightAndNotBeforeTheSecond()
         {
             var (s, w, b) = Arena();

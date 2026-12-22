@@ -5,7 +5,7 @@ namespace DrownedStar.Game.Vfx
     /// <summary>The materials all effects are drawn with (editor builder).</summary>
     public sealed class EffectSet : ScriptableObject
     {
-        [SerializeField] private Material cover, add, hue, ground, hueSolid, paper;
+        [SerializeField] private Material cover, add, hue, ground, hueSolid, paper, rim;
 
         /// <summary>Covers what is behind it: smoke, dust, drops.</summary>
         public Material Cover => cover;
@@ -20,8 +20,11 @@ namespace DrownedStar.Game.Vfx
         /// <summary>Lit matt material for small solid things; tinted per object.</summary>
         public Material Paper => paper;
 
+        /// <summary>Light around the edge of magic, rare and unique monsters.</summary>
+        public Material Rim => rim;
+
         /// <summary>Fills the set.</summary>
-        public void Set(Material coverMaterial, Material addMaterial, Material hueMaterial, Material groundMaterial, Material hueSolidMaterial, Material paperMaterial)
+        public void Set(Material coverMaterial, Material addMaterial, Material hueMaterial, Material groundMaterial, Material hueSolidMaterial, Material paperMaterial, Material rimMaterial)
         {
             cover = coverMaterial;
             add = addMaterial;
@@ -29,6 +32,7 @@ namespace DrownedStar.Game.Vfx
             ground = groundMaterial;
             hueSolid = hueSolidMaterial;
             paper = paperMaterial;
+            rim = rimMaterial;
         }
     }
 }

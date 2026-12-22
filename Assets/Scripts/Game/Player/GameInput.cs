@@ -11,17 +11,25 @@ namespace DrownedStar.Game.Player
     public sealed class GameInput : IDisposable
     {
         private readonly Dictionary<string, InputAction> _actions = new Dictionary<string, InputAction>();
+        private readonly Dictionary<string, InputAction> _chords = new Dictionary<string, InputAction>();
         private readonly Dictionary<string, string> _names = new Dictionary<string, string>();
         private readonly InputActionMap _map = new InputActionMap("gameplay");
         private readonly string[] _riteActions = new string[Core.Skills.RitePanel.SlotCount];
         private InputActionRebindingExtensions.RebindingOperation _rebind;
 
-        /// <summary>Creates and enables one button action per plain binding (modifier chords are skipped for now).</summary>
+        /// <summary>Creates and enables one button action per binding. Two keys held together (Ctrl+H) work, but cannot be changed.</summary>
         public GameInput(KeybindsFile keybinds, SettingsSave settings)
         {
             foreach (KeybindActionDef def in keybinds.Actions)
             {
-                if (def.Primary.Contains("+<")) continue;
+                int plus = def.Primary.IndexOf("+<", StringComparison.Ordinal);
+                if (plus > 0)
+                {
+                    InputAction both = _map.AddAction(def.Id, InputActionType.Button);
+                    both.AddCompositeBinding("ButtonWithOneModifier").With("Modifier", def.Primary.Substring(0, plus)).With("Button", def.Primary.Substring(plus + 1));
+                    _chords[def.Id] = both;
+                    continue;
+                }
                 InputAction action = _map.AddAction(def.Id, InputActionType.Button, def.Primary);
                 action.AddBinding(def.Secondary ?? "");
                 _actions[def.Id] = action;
@@ -47,7 +55,7 @@ namespace DrownedStar.Game.Player
         public bool Has(string id) => _actions.ContainsKey(id);
 
         /// <summary>True on the frame the action is pressed.</summary>
-        public bool Pressed(string id) => _actions[id].WasPressedThisFrame();
+        public bool Pressed(string id) => (_chords.TryGetValue(id, out InputAction both) ? both : _actions[id]).WasPressedThisFrame();
 
         /// <summary>True while the action is held.</summary>
         public bool Held(string id) => _actions[id].IsPressed();
@@ -55,6 +63,7 @@ namespace DrownedStar.Game.Player
         /// <summary>Short name of the key of an action.</summary>
         public string KeyName(string id)
         {
+            if (_chords.TryGetValue(id, out InputAction both)) return Readable(both.bindings[1].effectivePath) + " + " + Readable(both.bindings[2].effectivePath);
             string path = _actions[id].bindings[0].effectivePath;
             switch (path)
             {
@@ -63,9 +72,11 @@ namespace DrownedStar.Game.Player
                 case "<Mouse>/rightButton": return "RMB";
                 case "<Mouse>/middleButton": return "MMB";
                 case "<Keyboard>/escape": return "Esc";
-                default: return InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+                default: return Readable(path);
             }
         }
+
+        private static string Readable(string path) => InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
 
         // ------------------------------------------------------------------ rebinding
 

@@ -1,17 +1,19 @@
 # Human TODO (Ian)
 
-Things only you can do. Everything else keeps moving without them.
+Things only you can do. Everything else keeps moving without them. Unity, Blender and the project folder are already set up.
 
-## 1. Install the toolchain on your Windows PC (needed for every Unity/Blender step)
-1. Install **Unity Hub** from https://unity.com/download and sign in (a free Personal licence is fine).
-2. In Unity Hub → Installs → Install Editor → pick **Unity 6.3 LTS** (6000.3.x). Tick these modules:
-   - **Windows Build Support (IL2CPP)**
-   - **Microsoft Visual Studio Community** (if you don't already have VS 2022 with the "Game development with Unity" workload; IL2CPP needs the C++ tools)
-3. Install **Blender 4.5 LTS** from https://www.blender.org/download/ (default path is fine).
-4. Install **Git for Windows** from https://git-scm.com/download/win (includes Git LFS). Then in a terminal run `git lfs install`.
-5. Clone the repo somewhere *outside* OneDrive (OneDrive sync fights Unity's Library folder), for example:
-   `git clone https://github.com/ijlogan1999/arpg C:\Dev\arpg`
-6. Tell me the folder path in the thread. I'll ask for Remote Control on that folder and take it from there (Unity batch mode, Blender headless, builds).
+## Waiting for your answer
+1. **Fonts.** May the planned fonts be downloaded from the official Google Fonts repository into the project folder? Their licence
+   (OFL) is free. Until then the text uses Unity's default font.
+2. **Old copies.** May the `_transfer` folder (280 MB of leftover copies) be deleted? It is not in git and nothing uses it.
+3. **main.** May the newest work go to the `main` branch? Each push so far was approved one at a time.
 
-## 2. Optional: better animations later
-Not needed yet. If self-made animations look poor, I'll add exact Mixamo download steps here.
+## Worth a try when you have time
+1. **Play the Windows version from start to end.** Only tests and a playing bot have done parts of it. What feels too hard, too
+   easy, empty or unclear is the most useful thing to hear.
+2. **Listen.** Nobody has heard the sounds yet. Which ones are annoying, too loud or missing?
+3. **Look at the arms and faces up close.** All models and animations are made by scripts and stand in for final work.
+
+## Later, only if you want it
+- Better animations or recorded voices would need outside material. You would get the exact source, licence and size first.
+- Another PC: the game was only measured on yours. A try on a weaker one would show what the lower settings need.

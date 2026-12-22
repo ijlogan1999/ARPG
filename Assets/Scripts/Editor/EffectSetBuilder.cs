@@ -16,13 +16,13 @@ namespace DrownedStar.Editor
         {
             Texture2D atlas = Import(Art + "/T_EffectAtlas.png", true);
             Material cover = Particle("M_Fx_Cover", atlas, 0, 10), add = Particle("M_Fx_Add", atlas, 0, 1), hue = Particle("M_Fx_Hue", atlas, 1, 1);
-            Material ground = Make("M_Fx_Ground", "DrownedStar/Ground"), solid = Make("M_Fx_HueSolid", "DrownedStar/Hue Solid"), paper = Make("M_Fx_Paper", "HDRP/Lit");
+            Material ground = Make("M_Fx_Ground", "DrownedStar/Ground"), solid = Make("M_Fx_HueSolid", "DrownedStar/Hue Solid"), paper = Make("M_Fx_Paper", "HDRP/Lit"), rim = Make("M_Fx_Rim", "DrownedStar/Rim");
             paper.SetFloat("_Smoothness", 0.25f);
             HDMaterial.ValidateMaterial(paper);
             string path = Folder + "/EffectSet.asset";
             var set = AssetDatabase.LoadAssetAtPath<EffectSet>(path);
             if (set == null) AssetDatabase.CreateAsset(set = ScriptableObject.CreateInstance<EffectSet>(), path);
-            set.Set(cover, add, hue, ground, solid, paper);
+            set.Set(cover, add, hue, ground, solid, paper, rim);
             EditorUtility.SetDirty(set);
             return set;
         }

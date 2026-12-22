@@ -12,7 +12,7 @@ on your own PC and is not part of the repository (see "Make the Windows version"
 
 ## Controls
 
-All of these can be changed in Settings.
+All of these can be changed in Settings, except Ctrl + H.
 
 | Key | What it does |
 |---|---|
@@ -32,10 +32,17 @@ All of these can be changed in Settings.
 | J | Journal |
 | Tab or M | Map |
 | + and - | Minimap zoom |
+| L | Combat log |
+| F12 | Save a screenshot |
+| Ctrl + H | Hide or show the display |
 | Esc | Pause, back |
 
 The game saves by itself. Characters and settings are in
-`%USERPROFILE%\AppData\LocalLow\Drowned Star\Project Drowned Star\Saves`.
+`%USERPROFILE%\AppData\LocalLow\Drowned Star\Project Drowned Star\Saves`,
+screenshots in the `Screenshots` folder beside it.
+
+**Tips:** shoot or punch a rat nest twice to close it; the rats still inside stay there. A coloured edge marks a dangerous
+monster: blue is magic, gold is rare, green is unique.
 
 ## Known problems
 

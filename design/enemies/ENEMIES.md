@@ -58,8 +58,8 @@ Binding canon: `design/CANON.md`. Lore names (factions, the Orchard-Father, the 
 | `enemy_unseen_colour_that_walks` | The Colour That Walks | unseen | Rare, dangerous Unseen; a walking piece of the Hue | z03, z05 | 3.0 | 1.8 | 2.0 |
 | `enemy_elite_wreck_captain` | The Wreck-Captain (Skipper Amos Teague) | elite | Optional elite of Grey Rock Light; beam-dodging duel | z02b | 1.4 | 0.9 | 1.0 |
 | `enemy_mini_orchard_father` | Jonas Thessaly, the Orchard-Father | mini_boss | Mini-boss of the Hollow Fields; ring and row patterns, arena hazard management | z03 | 2.2 | 0.9 | 1.2 |
-| `enemy_elite_lantern_deacon` | Deacon Absalom Hurd, the Lantern-Deacon | elite | Elite of the St | z04 | 2.0 | 0.95 | 1.0 |
-| `enemy_boss_tide_bishop` | Father Josiah Crane, the Tide-Bishop | boss | Act I boss; three phases driven by the tide | z05 | 1.0 | 0.9 | 1.0 |
+| `enemy_elite_lantern_deacon` | Deacon Absalom Hurd, the Lantern-Deacon | elite | Elite of the St | z04 | 1.6 | 0.95 | 1.0 |
+| `enemy_boss_tide_bishop` | Father Josiah Crane, the Tide-Bishop | boss | Act I boss; three phases driven by the tide | z05 | 0.35 | 0.45 | 1.0 |
 
 Roster by zone (regulars):
 
@@ -782,7 +782,7 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 
 | Attack | Range m | Wind-up s | Telegraph | Colour | Damage | ×hit | Ailment | Counterplay / notes |
 |---|---|---|---|---|---|---|---|---|
-| **Lantern Swing** `atk_deacon_lantern_swing` | 4 | 0.8 | cone 140 deg 4 m | fire | fire | 1.1 | burn | Back off out of the arc. |
+| **Lantern Swing** `atk_deacon_lantern_swing` | 4 | 0.8 | cone 140 deg 4 m | fire | fire | 0.8 | burn | Back off out of the arc. |
 | **Cannery Hook** `atk_deacon_cannery_hook` | 14 | 1.1 | line 14 m x 1.5 m, chain glint | physical | physical | 0.9 | bleed | Pulls the player to 2 m, followed by Lantern Swing (0.6 s wind-up). Sidestep the line; if hooked, roll immediately on landing. |
 | **Flame Spill** `atk_deacon_flame_spill` | 12 | 1.0 | line 12 m x 2 m | fire | fire | 1.0 | burn | Leaves burning ground for 5 s (P3: 10 s). Don't fight in the trails; pull him to clean floor. |
 | **Censer Slam** `atk_deacon_censer_slam` | 3 | 1.3 | circle 3 m at his feet, then 3 more circles 2 m in a line ahead, 0.3 s apart | fire | fire | 1.4 | burn | Move sideways, not backwards. |
@@ -850,13 +850,13 @@ Oval flooded cavern 52 m x 40 m (map z05 'B' room). Centre: the pulpit-stone, a 
 - **Form:** A man in soaked vestments with a boathook crozier, preaching from the pulpit-stone. Warm, sorrowful voice. Fights mostly from the dais.
 - **Water:** starts w0 ankle; the tide rises on his gestures: each Baptism raises it a step, reaching w1 knee by 75% HP or 60 s into the fight, whichever comes first
 - **Sanity pressure:** ambient -0.2/s; Sermon of the Deep -6 on hit
-- **Adds:** At 85%: 'Call to Mass': 6 Hearers rise from the water at the pew ring (3 east, 3 west) and kneel; they stand and fight one by one every 4 s, or all at once if the player attacks one. At 75%: 3 Tidebound Dockhands from the south edge.
+- **Adds:** At 85%: 'Call to Mass': 3 Hearers rise from the water at the pew ring and kneel; they stand and fight one by one every 8 s, or all at once if the player attacks one. At 75%: 2 Tidebound Dockhands from the south edge.
 
 | Attack | Range m | Wind-up s | Telegraph | Colour | Damage | ×hit | Ailment | Counterplay / notes |
 |---|---|---|---|---|---|---|---|---|
 | **Crozier Sweep** `atk_crane_crozier_sweep` | 5 | 0.9 | cone 150 deg 5 m | physical | physical | 1.0 | none | Knockback 2 m. Roll back or through to his back. |
 | **Fisher of Men** `atk_crane_boathook_cast` | 16 | 1.1 | line 16 m x 1.5 m, double outline (grab) | physical | physical | 0.8 | bleed | Hooks and drags the player to 3 m, then an immediate Crozier Sweep (0.7 s wind-up). Sidestep the narrow line; if caught, roll the moment you land. |
-| **Benediction of Salt** `atk_crane_salt_benediction` | 20 | 1.4 | 3 circles 3 m: on the player now, +1.0 s, +2.0 s (each with its own 1.4 s fill) | cold | cold | 1.1 | chill | Chill 100%. A fan of falling Hue-salt. Keep moving; don't stop inside a circle. |
+| **Benediction of Salt** `atk_crane_salt_benediction` | 20 | 1.4 | 3 circles 3 m: on the player now, +1.0 s, +2.0 s (each with its own 1.4 s fill) | cold | cold | 0.9 | chill | Chill 100%. A fan of falling Hue-salt. Keep moving; don't stop inside a circle. |
 | **Baptism** `atk_crane_baptism_wave` | 12 | 1.6 | cone 60 deg 12 m, wave crest visual, white pulsing rim | cold | cold | 1.3 | chill | Knockdown 0.8 s. Leave the cone or roll through the crest. |
 | **Sermon of the Deep** `atk_crane_sermon_of_the_deep` | 40 | 0.5; channel 3.0 s | Hue column over Crane; ring of glyphs at the arena edge; channel bar over his head | eldritch | eldritch | 0.4 | dread | Arena-wide at channel end: -6 Sanity and dread, unless inside a lit brazier circle (immune). Interrupted if he is staggered during the channel (his stagger bar is shown; heavy skills fill it fast). Light a brazier and stand in it, or stagger him. |
 
@@ -875,7 +875,7 @@ Crane invulnerable. The fragment lowers on its chains, its light floods the cave
 |---|---|---|---|---|---|---|---|---|
 | **Brine Lash** `atk_crane_brine_lash` | 6 | 0.8 / 0.5 / 0.9 | cone 120 deg 6 m, cone 120 deg 6 m, then cone 180 deg 7 m | physical | physical | 0.9 / 0.9 / 1.6 | chill | 50% physical / 50% cold. Third hit is the big one. Roll out after the second lash; the third reaches 7 m. |
 | **Tidal Surge** `atk_crane_tidal_surge` | 52 | 2.0 | a full-width band 4 m thick across the arena from the north or south edge, moving at 8 m/s; water draws back and roars during wind-up; white pulsing rim | cold | cold | 1.5 | chill | Knockback 4 m. Extinguishes both braziers. Each pillar casts a 3 m-wide safe 'shadow lane' behind it (shown as a dry stripe). Stand in a pillar's shadow lane, or roll through the crest with i-frames (crest takes 0.5 s to pass). |
-| **Grasp of the Deep** `atk_crane_grasp_of_the_deep` | 25 | 1.0 | 4 circles 2 m that chase the player, 0.4 s apart | physical | physical | 1.0 | none | Root 1.0 s on hit (tendrils from below). Run in a straight line, then cut sideways. |
+| **Grasp of the Deep** `atk_crane_grasp_of_the_deep` | 25 | 1.0 | 4 circles 2 m that chase the player, 0.4 s apart | physical | physical | 0.7 | none | Root 1.0 s on hit (tendrils from below). Run in a straight line, then cut sideways. |
 | **Drowning Hymn** `atk_crane_drowning_hymn` | 24 | 0.5; channel 3.0 s | danger everywhere except a safe ring 3-8 m from Crane (the safe ring is shown clear and outlined in white; the rest fills with Hue) | eldritch | eldritch | 2.0 | dread | -10 Sanity on hit. Used every 30 s. Get close (3-8 m) but not under him; ranged players must commit. |
 | **The Word Made Water** `atk_crane_word_volley` | 20 | 0.8 | 5 Hue orbs in a 60 deg fan, slow (8 m/s) | eldritch | eldritch | 0.7 | dread | Move between the orbs. |
 

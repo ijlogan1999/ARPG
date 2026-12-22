@@ -2193,6 +2193,26 @@
         },
         "crate_radius_m": {
           "type": "number"
+        },
+        "rat_crack_hits": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Hits of the player that close a Gnawed Crack."
+        },
+        "rat_crack_hit_gap_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Hits on a crack within this time count as one."
+        },
+        "rat_crack_radius_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How near a Rite must come to hit a crack."
+        },
+        "rat_crack_xp_rats": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Closing a crack is worth the XP of this many rats."
         }
       },
       "required": [
@@ -2200,7 +2220,11 @@
         "burning_pct_of_hit_per_s",
         "burning_linger_s",
         "breakable_radius_m",
-        "crate_radius_m"
+        "crate_radius_m",
+        "rat_crack_hits",
+        "rat_crack_hit_gap_s",
+        "rat_crack_radius_m",
+        "rat_crack_xp_rats"
       ],
       "additionalProperties": false
     },

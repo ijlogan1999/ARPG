@@ -25,7 +25,7 @@ namespace DrownedStar.Tests
     /// zone:level[:seeds].
     /// </summary>
     [TestFixture("occult_scholar"), TestFixture("gunfighter"), TestFixture("zealot")]
-    public sealed class BotRunTests : PlaySceneTest
+    public sealed partial class BotRunTests : PlaySceneTest
     {
         private const float FightRange = 13, Patience = 90;
         private readonly string _class, _zone;
@@ -107,6 +107,8 @@ namespace DrownedStar.Tests
                     if (near.Count > 0) fought += Time.deltaTime;
                     foreach (TelegraphRequest t in session.Director.Telegraphs)
                         if (t.Area.Shape != TelegraphShape.SafeRing) _marks.Add((t.Area, Time.time + 0.3f, Time.time + (float)(t.Delay + t.Duration)));
+                    // Bolts in flight: a step to the side is enough.
+                    foreach (AttackRequest r in session.Director.Attacks) if (r.ImpactDelay > 0.25) _marks.Add((r.Area, Time.time + 0.2f, Time.time + (float)r.ImpactDelay));
                     _marks.RemoveAll(m => m.until < Time.time);
                     if (Flat(body.position - _was).magnitude > 1) { _was = body.position; _still = Time.time; }
                     else if (near.Count == 0 && Time.time - _still > 4)
@@ -171,7 +173,7 @@ namespace DrownedStar.Tests
         // A person who has to walk up to them leaves the armoured one for last.
         private float Tough(AiAgent agent) => _class == "zealot" && agent.Profile.Enemy.LifeMult > 1.5 ? 7 : 0;
 
-        private float _drinkAt, _rollAt, _skillAt;
+        private float _drinkAt, _rollAt, _skillAt, _leapAt;
         private int _skill, _stuck;
         private float _still;
         private Vector3 _was;
@@ -182,7 +184,7 @@ namespace DrownedStar.Tests
         {
             foreach ((AttackShape a, float seen, float until) in _marks)
             {
-                if (Time.time < seen) continue;
+                if (Time.time < seen || a.Shape == TelegraphShape.Ring || (a.Radius > 9 && a.Shape != TelegraphShape.Cone)) continue; // too wide to run from
                 var from = new Vector3((float)a.Origin.X, 0, (float)a.Origin.Z);
                 Vector3 to = Flat(me) - from, along = Flat(new Vector3((float)a.Direction.X, 0, (float)a.Direction.Z)).normalized;
                 Vector3 side = Vector3.Cross(Vector3.up, along);
@@ -204,7 +206,7 @@ namespace DrownedStar.Tests
         {
             var keys = new List<Key>();
             Vector3 move = Vector3.zero, aim = body.position + body.forward * 4;
-            bool fire = false;
+            bool fire = false, hurl = false;
             float reach = _class == "zealot" ? 1.7f : 9;
             if (near.Count > 0)
             {
@@ -222,6 +224,9 @@ namespace DrownedStar.Tests
                         if (!NavMesh.Raycast(body.position, body.position + Quaternion.Euler(0, turn + 30, 0) * move * 2.5f, out NavMeshHit _, NavMesh.AllAreas)) { move = Quaternion.Euler(0, turn + 30, 0) * move; break; }
                 }
                 else if (_class != "zealot" && open) move = Vector3.Cross(Vector3.up, to).normalized * (Mathf.Repeat(Time.time, 3) < 1.5f ? 1 : -1); // never stands still
+                // The Zealot leaps to what is out of reach and throws the relic on the way.
+                hurl = _class == "zealot" && open && to.magnitude > 3.5f && to.magnitude < 9;
+                if (hurl && to.magnitude < 8 && Time.time > _leapAt) { keys.Add(Key.E); if (Time.time > _leapAt + 0.3f) _leapAt = Time.time + 1.5f; }
                 Vector3 way = WayOut(body.position);
                 if (way != Vector3.zero)
                 {
@@ -238,6 +243,9 @@ namespace DrownedStar.Tests
                 }
             }
             else move = Way(body.position, goal, path);
+            if (_go.HasValue) move = Flat(_go.Value - body.position).magnitude < 0.6f ? Vector3.zero : Way(body.position, _go.Value, path);
+            if (_hold) { move = Vector3.zero; keys.Clear(); fire = hurl = false; }
+            else if (_rollNow && Time.time > _rollAt - 1.5f) { keys.Add(Key.Space); _rollAt = Time.time + 2.5f; _rolls++; }
             if (session.Player.Life.Current < session.Player.Life.Max * 0.5 && Time.time > _drinkAt) { keys.Add(Key.Digit1); _drinkAt = Time.time + 3; _drunk++; }
             if (session.Player.Will.Current < session.Player.Will.Max * 0.2 && Time.time > _drinkAt) { keys.Add(Key.Digit2); _drinkAt = Time.time + 3; }
 
@@ -248,7 +256,7 @@ namespace DrownedStar.Tests
             if (local.x < -0.38f) keys.Add(Key.A);
             InputSystem.QueueStateEvent(_keyboard, new KeyboardState(keys.ToArray()));
             var mouse = new MouseState { position = _camera.WorldToScreenPoint(aim) };
-            InputSystem.QueueStateEvent(_mouse, fire ? mouse.WithButton(MouseButton.Left) : mouse);
+            InputSystem.QueueStateEvent(_mouse, fire ? mouse.WithButton(MouseButton.Left) : hurl ? mouse.WithButton(MouseButton.Right) : mouse);
         }
 
         private static Vector3 Way(Vector3 from, Vector3 to, NavMeshPath path)

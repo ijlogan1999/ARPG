@@ -213,10 +213,11 @@ namespace DrownedStar.Game.UI
             string group = null;
             foreach (KeybindActionDef a in Owner.Host.Db.KeybindsData.Actions)
             {
-                if (!a.Rebindable || !Owner.Input.Has(a.Id)) continue;
+                if (!a.Rebindable) continue;
                 if (a.Group != group) { group = a.Group; Ui.Label(_page, Core.Items.ItemDescriber.Capital(group), "ds-heading"); }
                 string id = a.Id;
                 VisualElement row = Row(a.Name);
+                if (!Owner.Input.Has(id)) { Ui.Label(row, Owner.Input.KeyName(id), "ds-faint").name = "key-" + id; continue; } // two keys together stay as they are
                 Button b = Ui.Button(row, _waiting == id ? "Press a key (Esc: cancel)" : Owner.Input.KeyName(id), () => Listen(id));
                 b.name = "key-" + id;
                 b.style.minWidth = 160;

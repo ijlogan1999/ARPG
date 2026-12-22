@@ -2058,6 +2058,22 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>crate_radius_m</c>.</summary>
         [JsonProperty("crate_radius_m", Required = Required.Always)]
         public double CrateRadiusM { get; set; }
+
+        /// <summary>Hits of the player that close a Gnawed Crack.</summary>
+        [JsonProperty("rat_crack_hits", Required = Required.Always)]
+        public int RatCrackHits { get; set; }
+
+        /// <summary>Hits on a crack within this time count as one.</summary>
+        [JsonProperty("rat_crack_hit_gap_s", Required = Required.Always)]
+        public double RatCrackHitGapS { get; set; }
+
+        /// <summary>How near a Rite must come to hit a crack.</summary>
+        [JsonProperty("rat_crack_radius_m", Required = Required.Always)]
+        public double RatCrackRadiusM { get; set; }
+
+        /// <summary>Closing a crack is worth the XP of this many rats.</summary>
+        [JsonProperty("rat_crack_xp_rats", Required = Required.Always)]
+        public int RatCrackXpRats { get; set; }
     }
 
     /// <summary>Model for <c>constants.json death</c>.</summary>

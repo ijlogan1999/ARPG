@@ -41,6 +41,7 @@ namespace DrownedStar.Game.AI
             view.Agent = agent;
             view._animator = new ActorAnimator(go.GetComponent<Animator>(), views.Clips, set == "own" ? new[] { id } : set == "drowned" ? new[] { ClipLibrary.Drowned, ClipLibrary.Shared } : new[] { ClipLibrary.Shared });
             view._deathClip = set == "own" ? "death" : Random.value < 0.5f ? "death_back" : "death_front";
+            RarityLook.Apply(go, agent.Monster.Rarity, views.Effects.Rim);
             view._renderers = go.GetComponentsInChildren<Renderer>();
             view._nav = go.AddComponent<NavMeshAgent>();
             view._nav.radius = (float)RiteExecutor.BodyRadius(agent);

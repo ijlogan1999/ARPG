@@ -18,3 +18,4 @@ MonoBehaviour:
   ground: {fileID: 2100000, guid: ff68903f4c6802f409695783b50c13ea, type: 2}
   hueSolid: {fileID: 2100000, guid: cdf901bb5a8c4d3439a9ece79efcfc21, type: 2}
   paper: {fileID: 2100000, guid: 684bbaf7beb51c64491283979c8ed85e, type: 2}
+  rim: {fileID: 2100000, guid: bd45015a98fe6d54981d6a49c93f881b, type: 2}

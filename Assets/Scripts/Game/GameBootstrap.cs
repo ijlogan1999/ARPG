@@ -198,7 +198,10 @@ namespace DrownedStar.Game
             if (testLevel) Session.Quests.SetFlag("flag_hub_unlocked");
             if (testLevel) _levelUp = Session.Bus.Subscribe<OnLevelUp>(_ => Session.SlotAvailableRites(true));
 
-            _audio = new GameAudio(Session, views.Sounds, settings.Audio, Actions, _playerView.transform, mainCamera, transform);
+            _audio = new GameAudio(Session, views.Sounds, settings.Audio, Actions, _playerView.transform, mainCamera, transform) { Loot = _loot };
+            if (Zone != null) Zone.Broke += OnBroke;
+            if (_byWaystone) _audio.Travelled();
+            _byWaystone = false;
 
             foreach (PackSpawnPoint point in FindObjectsByType<PackSpawnPoint>(FindObjectsSortMode.InstanceID)) Spawn(point);
         }
@@ -474,6 +477,18 @@ namespace DrownedStar.Game
             if (!handedOver) _interactables.Add(Zone.Lay(meeting.ItemId, at));
         }
 
+        private static bool _byWaystone;
+
+        private void OnBroke(Breakage what, Vector3 at)
+        {
+            _audio.Broke(what, at);
+            bool crate = what == Breakage.Crate;
+            Color of = crate ? new Color(0.42f, 0.3f, 0.18f) : new Color(0.6f, 0.56f, 0.48f);
+            _particles.Burst(Stuff.Dust, at + Vector3.up * 0.3f, what == Breakage.CrackHit ? 5 : 12, radius: 0.4f);
+            _particles.Burst(Stuff.Shards, at + Vector3.up * 0.4f, what == Breakage.CrackHit ? 5 : 14, radius: 0.3f, tint: of);
+            if (what == Breakage.CrackClosed) ui.Say("The rat nest is closed");
+        }
+
         private void Jump(Vector3 to)
         {
             _playerView.Warp(to);
@@ -486,8 +501,8 @@ namespace DrownedStar.Game
             if (!HasScene(zone.Id)) return false;
             bool here = zone.Id == Session.World.CurrentZone;
             if (!Session.World.TryTravelToWaypoint(waypoint)) return false;
-            if (here) Jump(Arrival());
-            else LoadZone();
+            if (here) { Jump(Arrival()); _audio.Travelled(); }
+            else { _byWaystone = true; LoadZone(); }
             return true;
         }
 

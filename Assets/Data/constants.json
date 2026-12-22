@@ -773,7 +773,7 @@
     },
     "unseen_kill_charges": 2,
     "hallucination_kill_charges": 0,
-    "boss_phase_change_charges": 10,
+    "boss_phase_change_charges": 20,
     "keybind_actions": [
       "tonic_1",
       "tonic_2"
@@ -785,7 +785,11 @@
     "burning_pct_of_hit_per_s": 25,
     "burning_linger_s": 0.5,
     "breakable_radius_m": 2.4,
-    "crate_radius_m": 0.7
+    "crate_radius_m": 0.7,
+    "rat_crack_hits": 2,
+    "rat_crack_hit_gap_s": 0.2,
+    "rat_crack_radius_m": 1.0,
+    "rat_crack_xp_rats": 2
   },
   "death": {
     "respawn_at": "last checkpoint touched in current zone (zone entry, waypoint, safe haven, boss arena door)",

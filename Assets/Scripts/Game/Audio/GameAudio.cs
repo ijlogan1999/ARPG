@@ -51,9 +51,11 @@ namespace DrownedStar.Game.Audio
         private readonly SoundPlayer.Voice _bed, _bedBelow, _whispers, _tinnitus, _drone;
         private readonly string[] _haven;
         private SoundPlayer.Voice _channel;
-        private float _oneShotIn = 6, _burstIn = 5, _beatIn, _lowLifeIn, _walked;
+        private float _scratchIn = 1, _oneShotIn = 6, _burstIn = 5, _beatIn, _lowLifeIn, _walked;
         private bool _wasAlive = true, _wasReloading, _wasHaven, _fightWon, _lastHitEldritch;
         private Vector3 _lastAt;
+        private int _rounds;
+        private readonly List<Transform> _silent = new List<Transform>();
 
         /// <summary>Starts listening to a session.</summary>
         public GameAudio(GameSession session, SoundBank bank, Core.Save.AudioSettings settings, PlayerActions actions, Transform body, Camera camera, Transform parent)
@@ -148,6 +150,16 @@ namespace DrownedStar.Game.Audio
                 default: Player.Play("sfx_player_interact"); break;
             }
         }
+
+        /// <summary>The player arrived with a waystone.</summary>
+        public void Travelled() => Player.Play("sfx_waypoint_travel");
+
+        /// <summary>A thing of the level was hit (ZoneRuntime.Broke).</summary>
+        public void Broke(Breakage what, Vector3 at) =>
+            Player.Play(what == Breakage.Crate ? "sfx_crate_break" : what == Breakage.CrackHit ? "sfx_rats_crack_scratch_loop" : "sfx_rats_crack_destroyed", at);
+
+        /// <summary>What lies on the ground; unique things hum.</summary>
+        public IReadOnlyList<Items.LootView> Loot { get; set; }
 
         private void OnCommitted(SkillActivation a)
         {
@@ -279,6 +291,10 @@ namespace DrownedStar.Game.Audio
             bool now = _session.Skills.Chambers != null && _session.Skills.Chambers.IsReloading;
             if (now && !_wasReloading) Player.Play("sfx_reload", _body.position);
             _wasReloading = now;
+            // Rounds that come back during a roll: the Gunfighter's reload on the move.
+            int rounds = _session.Skills.Chambers?.Rounds ?? 0;
+            if (rounds > _rounds && _session.Player.Dodge.IsRolling) Player.Play("sfx_reload_perfect", _body.position);
+            _rounds = rounds;
         }
 
         private void Monsters(float dt)
@@ -370,16 +386,29 @@ namespace DrownedStar.Game.Audio
             }
             if (InHaven && !_wasHaven && !_hub) Player.Play("sfx_safehaven_enter");
             _wasHaven = InHaven;
+            foreach (Transform t in _emitters.Keys) if (t == null) _silent.Add(t); // picked up or used
+            foreach (Transform t in _silent) { if (_emitters[t] != null) Player.Stop(_emitters[t]); _emitters.Remove(t); }
+            _silent.Clear();
+            if (Loot != null) foreach (Items.LootView l in Loot) if (l != null && !l.Taken && l.Item.UniqueId != null) Hum(l.transform, "sfx_loot_beam_unique");
             if (zone == null) return;
             foreach (Interactable i in zone.Interactables)
             {
                 if (i == null) continue;
-                string id = i.Kind == InteractKind.Haven && _session.World.IsHavenLit(i.Id) ? "sfx_env_lamp" : i.Kind == InteractKind.Brazier && i.Idle ? "sfx_env_flames" : null;
-                bool near = id != null && (i.transform.position - _body.position).sqrMagnitude < EmitterRange * EmitterRange;
-                bool on = _emitters.TryGetValue(i.transform, out SoundPlayer.Voice v) && v != null;
-                if (near && !on) _emitters[i.transform] = Player.Play(id, follow: i.transform);
-                else if (!near && on) { Player.Stop(v); _emitters.Remove(i.transform); }
+                Hum(i.transform, i.Kind == InteractKind.Haven && _session.World.IsHavenLit(i.Id) ? "sfx_env_lamp" : i.Kind == InteractKind.Brazier && i.Idle ? "sfx_env_flames" : null);
             }
+            if ((_scratchIn -= dt) > 0) return;
+            _scratchIn = Player.Random(1.5, 4);
+            foreach ((Transform at, AiPack pack) in zone.Cracks)
+                if (pack.InCrack > 0 && (at.position - _body.position).sqrMagnitude < EmitterRange * EmitterRange) Player.Play("sfx_rats_crack_scratch_loop", at.position);
+        }
+
+        // Starts or stops the loop of a thing by its distance.
+        private void Hum(Transform of, string id)
+        {
+            bool near = id != null && (of.position - _body.position).sqrMagnitude < EmitterRange * EmitterRange;
+            bool on = _emitters.TryGetValue(of, out SoundPlayer.Voice v) && v != null;
+            if (near && !on) _emitters[of] = Player.Play(id, follow: of);
+            else if (!near && on) { Player.Stop(v); _emitters.Remove(of); }
         }
 
         private void PlayMusic(float dt)

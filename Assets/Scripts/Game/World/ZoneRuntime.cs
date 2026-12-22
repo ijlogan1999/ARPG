@@ -12,12 +12,24 @@ using UnityEngine.AI;
 
 namespace DrownedStar.Game.World
 {
+    /// <summary>What happened to a thing of the level that the player can break.</summary>
+    public enum Breakage
+    {
+        /// <summary>A crate or barrel broke.</summary>
+        Crate,
+        /// <summary>A rat crack was hit and still stands.</summary>
+        CrackHit,
+        /// <summary>A rat crack fell in.</summary>
+        CrackClosed,
+    }
+
     /// <summary>
     /// Fills a zone scene from zones.json: packs, bosses, chests, lore, people, waypoints, havens and exits. Reports to Core
     /// where the player is. Holds positions and models only; what happens is decided in Core.
     /// </summary>
     public sealed class ZoneRuntime
     {
+        private const float CrackReach = 8;
         private const float ReachRadius = 7, HavenRadius = 9;
         private readonly GameSession _session;
         private readonly ViewCatalog _views;
@@ -202,7 +214,47 @@ namespace DrownedStar.Game.World
             holder.SetParent(_root);
             holder.SetPositionAndRotation(at, Quaternion.Euler(0, random.Next(360), 0));
             Solid(random.Next(3) == 0 ? "set_barrel" : "set_crate", holder);
-            _session.PlaceCrate(at.ToCore(), group.LootTable, _session.AreaLevelAt(at.ToCore()), () => { if (holder != null) Object.Destroy(holder.gameObject); });
+            _session.PlaceCrate(at.ToCore(), group.LootTable, _session.AreaLevelAt(at.ToCore()), () =>
+            {
+                if (holder == null) return;
+                Object.Destroy(holder.gameObject);
+                Broke?.Invoke(Breakage.Crate, at);
+            });
+        }
+
+        /// <summary>Something of the level was hit or broken.</summary>
+        public event System.Action<Breakage, Vector3> Broke;
+
+        /// <summary>Rat cracks that are still open.</summary>
+        public List<(Transform at, AiPack pack)> Cracks { get; } = new List<(Transform, AiPack)>();
+
+        // Rats come out of a hole in the nearest wall; the pack starts in front of it.
+        private AiPack Spawn(PackPlan plan, Position3 at, List<Position3> roam = null)
+        {
+            bool rats = plan.Members.Exists(m => m.Enemy.Spawner != null);
+            if (!rats) return _session.Director.SpawnPack(plan, at, roam);
+            Vector3 middle = at.ToUnity(), into = Vector3.back;
+            if (NavMesh.SamplePosition(middle, out NavMeshHit ground, 3, NavMesh.AllAreas) && NavMesh.FindClosestEdge(ground.position, out NavMeshHit edge, NavMesh.AllAreas) && edge.distance < CrackReach)
+            {
+                into = new Vector3(edge.normal.x, 0, edge.normal.z).normalized;
+                if (into == Vector3.zero) into = Vector3.back;
+                middle = edge.position;
+            }
+            AiPack pack = _session.Director.SpawnPack(plan, (middle + into * 0.8f).ToCore(), roam);
+            Transform hole = new GameObject("Rat crack").transform;
+            hole.SetParent(_root);
+            hole.SetPositionAndRotation(middle, Quaternion.LookRotation(into));
+            GameObject prefab = _views.PropPrefab("set_rat_crack");
+            if (prefab != null) foreach (Collider c in Object.Instantiate(prefab, hole.position, hole.rotation, hole).GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            Cracks.Add((hole, pack));
+            _session.PlaceRatCrack(pack, middle.ToCore(), closed =>
+            {
+                Broke?.Invoke(closed ? Breakage.CrackClosed : Breakage.CrackHit, middle);
+                if (!closed) return;
+                Cracks.RemoveAll(c => c.at == hole);
+                Object.Destroy(hole.gameObject);
+            });
+            return pack;
         }
 
         private Interactable Add(InteractKind kind, string id, Vector3 at, float yaw, float range = 2.6f)
@@ -288,13 +340,13 @@ namespace DrownedStar.Game.World
                 Position3 at = ZoneMap.Place(Zone, p.Submap, p.PosM);
                 (p.Small == true ? small : keep).Add(at);
                 List<Position3> roam = p.RoamM > 0 ? new ZoneMap(_session.Db, Zone, Zone.Submaps.FindIndex(s => s.Id == p.Submap)).RoamSpots(at, p.RoamM.Value) : null;
-                d.SpawnPack(d.Packs.PlanFixed(Zone, p, d.Rng), at, roam);
+                Spawn(d.Packs.PlanFixed(Zone, p, d.Rng), at, roam);
             }
             foreach (ZoneElitePack p in Zone.ElitePacks)
             {
                 Position3 at = ZoneMap.Place(Zone, p.Submap, p.PosM);
                 keep.Add(at);
-                d.SpawnPack(d.Packs.PlanElite(Zone, p, d.Rng), at);
+                Spawn(d.Packs.PlanElite(Zone, p, d.Rng), at);
             }
             foreach (var w in Zone.Waypoints) keep.Add(ZoneMap.Place(Zone, w.Submap, w.PosM));
             foreach (ZoneHaven h in Zone.Havens) keep.Add(ZoneMap.Place(Zone, h.Submap, h.PosM));
@@ -313,7 +365,7 @@ namespace DrownedStar.Game.World
                 foreach (Position3 at in map.RandomPackSpots(count, keep, d.Rng, small))
                 {
                     string template = Zone.RandomPacks.Pool[d.Rng.NextInt(0, Zone.RandomPacks.Pool.Count)];
-                    d.SpawnPack(d.Packs.Plan(template, Zone.Id, _session.AreaLevelAt(at), Zone.MagicPackChancePct, Zone.RarePackChancePct, d.Rng), at);
+                    Spawn(d.Packs.Plan(template, Zone.Id, _session.AreaLevelAt(at), Zone.MagicPackChancePct, Zone.RarePackChancePct, d.Rng), at);
                 }
             }
         }

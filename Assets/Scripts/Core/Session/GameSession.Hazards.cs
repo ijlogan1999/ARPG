@@ -1,7 +1,9 @@
 using System;
 using System.Collections.Generic;
 using DrownedStar.Core.AI;
+using DrownedStar.Core.Actors;
 using DrownedStar.Core.Combat;
+using DrownedStar.Core.Data;
 using DrownedStar.Core.Entities;
 using DrownedStar.Core.Stats;
 
@@ -63,6 +65,8 @@ namespace DrownedStar.Core.Session
         private readonly List<GroundHazard> _hazards = new List<GroundHazard>();
         private readonly List<Breakable> _breakables = new List<Breakable>();
         private readonly List<Breakable> _crates = new List<Breakable>();
+        private readonly List<Breakable> _cracks = new List<Breakable>();
+        private double _breakClock;
         private double _hazardTick, _hazardSlow;
 
         /// <summary>What lies on the ground now.</summary>
@@ -124,20 +128,55 @@ namespace DrownedStar.Core.Session
             _crates.Add(crate);
         }
 
-        /// <summary>Forgets the crates of the zone that was left.</summary>
-        public void ClearCrates() => _crates.Clear();
+        /// <summary>Forgets the crates and rat cracks of the zone that was left.</summary>
+        public void ClearCrates()
+        {
+            _crates.Clear();
+            _cracks.Clear();
+        }
+
+        /// <summary>Rat cracks of the zone that are still open.</summary>
+        public IReadOnlyList<Breakable> Cracks => _cracks;
+
+        /// <summary>
+        /// Puts the Gnawed Crack of a rat pack in the level. Some hits of the player close it; one Rite counts once per moment.
+        /// Closing it keeps the rats still inside and gives XP. <paramref name="hit"/> gets true when it closed.
+        /// </summary>
+        public void PlaceRatCrack(AiPack pack, Position3 at, Action<bool> hit)
+        {
+            if (pack == null) throw new ArgumentNullException(nameof(pack));
+            ConstantsHazards rules = Db.Constants.Hazards;
+            int left = (int)rules.RatCrackHits;
+            double nextAt = 0;
+            Breakable crack = null;
+            crack = new Breakable(at, rules.RatCrackRadiusM, () =>
+            {
+                if (left <= 0 || _breakClock < nextAt) return false;
+                nextAt = _breakClock + rules.RatCrackHitGapS;
+                if (--left > 0) { hit?.Invoke(false); return true; }
+                _cracks.Remove(crack);
+                Monster rat = pack.Members[pack.Members.Count - 1].Monster;
+                pack.DestroySpawner();
+                Progression.AddXp((long)rules.RatCrackXpRats * KillXp(rat, MonsterRarity.Normal, false));
+                hit?.Invoke(true);
+                return true;
+            });
+            _cracks.Add(crack);
+        }
 
         /// <summary>A Rite of the player passed along a line: breaks what lies within <paramref name="radius"/> of it.</summary>
         public void HitBreakables(Position3 from, Position3 to, double radius)
         {
             foreach (Breakable b in _breakables) if (AiMath.DistToSegment(b.Position, from, to) <= radius + b.Radius) b.Hit();
             for (int i = _crates.Count - 1; i >= 0; i--) if (AiMath.DistToSegment(_crates[i].Position, from, to) <= radius + _crates[i].Radius) _crates[i].Hit();
+            for (int i = _cracks.Count - 1; i >= 0; i--) if (AiMath.DistToSegment(_cracks[i].Position, from, to) <= radius + _cracks[i].Radius) _cracks[i].Hit();
         }
 
         internal void HitBreakables(Func<Position3, double, bool> area)
         {
             foreach (Breakable b in _breakables) if (area(b.Position, b.Radius)) b.Hit();
             for (int i = _crates.Count - 1; i >= 0; i--) if (area(_crates[i].Position, _crates[i].Radius)) _crates[i].Hit();
+            for (int i = _cracks.Count - 1; i >= 0; i--) if (area(_cracks[i].Position, _cracks[i].Radius)) _cracks[i].Hit();
         }
 
         private void ClearHazards()
@@ -166,6 +205,7 @@ namespace DrownedStar.Core.Session
         // Hazards hurt on a clock of their own; the invulnerable part of a dodge does not help (constants.movement.dodge).
         private void TickHazards(double dt)
         {
+            _breakClock += dt;
             foreach (AiEvent e in Director.Events)
             {
                 if (e.Kind == AiEventKind.Hazard) AddHazard(e);

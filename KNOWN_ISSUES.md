@@ -4,14 +4,15 @@
 - All art, animation and sound is made with code or simple Blender scripts and stands in for final work. There are no recorded voices.
 - No person has listened to the sounds yet. Volumes and some sounds may be wrong.
 - The planned fonts are not in; the text uses Unity's default font.
-- Rat nests keep sending rats and cannot be destroyed yet.
-- Rare and unique monsters look like normal ones apart from their name and effects.
-- Some sounds are missing: the beam of unique items, breaking crates, travelling by waystone, a perfect reload.
-- Three keys in Settings do nothing yet: combat log (L), screenshot (F12) and hide the display (Ctrl+H).
+- Rare and unique monsters only differ by a coloured edge and their size. They have no models of their own.
+- Ctrl+H cannot be changed in Settings.
 
 ## Balance
-- The Zealot in the Star-Cistern is the hardest combination. A test bot died about twice per run there, about once with the others.
-- Bosses are only checked for working, not for how hard they are.
+- On the way through the Star-Cistern a test bot died about twice per run with the Zealot and once with the others. This was
+  measured before the bot learned to step aside from bolts and before Hearers became weaker, so it is probably better now.
+- The test bot won 35 of 36 boss fights. The last boss was made much easier so that every class can win. He may now be too easy
+  for a person, and the Zealot beats him about a minute faster than the others.
+- The Lantern-Deacon takes 70 to 160 seconds. The plan was 45 to 75.
 - The numbers come from a bot, which plays worse than a person in some ways and better in others.
 
 ## Technical

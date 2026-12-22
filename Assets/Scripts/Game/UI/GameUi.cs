@@ -179,8 +179,11 @@ namespace DrownedStar.Game.UI
 
         private void ReadKeys()
         {
+            if (Input.Pressed("screenshot")) TakePicture();
             if (Input.Pressed("pause")) { Back(); return; }
             if (Session == null) return;
+            if (Input.Pressed("toggle_hud")) _hudLayer.Show(!_hudLayer.IsShown());
+            if (Input.Pressed("combat_log")) Hud.Log.Show(!Hud.Log.IsShown());
             foreach (UiScreen s in _open) if (!s.Dismissable) return; // a conversation or the death screen comes first
             if (Input.Pressed("inventory")) Toggle(() => new InventoryScreen());
             if (Input.Pressed("character")) Toggle(() => new CharacterScreen());
@@ -188,6 +191,19 @@ namespace DrownedStar.Game.UI
             if (Input.Pressed("constellation")) Toggle(() => new ConstellationScreen());
             if (Input.Pressed("map_overlay") && Hud.Wayfinder.HasMap) Toggle(() => new AreaMapScreen());
             if (Input.Pressed("journal")) Toggle(() => new JournalScreen());
+        }
+
+        /// <summary>File of the last picture taken.</summary>
+        public string LastPicture { get; private set; }
+
+        // The engine writes the picture at the end of the frame, so the message about it comes later and is not in it.
+        private void TakePicture()
+        {
+            string folder = (GameFiles.FolderOverride ?? Application.persistentDataPath) + "/Screenshots";
+            System.IO.Directory.CreateDirectory(folder);
+            LastPicture = folder + "/" + DateTime.Now.ToString("yyyy-MM-dd HH-mm-ss-fff") + ".png";
+            ScreenCapture.CaptureScreenshot(LastPicture);
+            _top.schedule.Execute(() => Say("Picture saved in the Screenshots folder of the game")).StartingIn(300);
         }
 
         /// <summary>Mouse position in panel units.</summary>

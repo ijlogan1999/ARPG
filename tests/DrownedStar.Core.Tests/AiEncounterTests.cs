@@ -52,10 +52,10 @@ namespace DrownedStar.Core.Tests
 
             DamageTo(boss, 84);
             k.Run(0.5);
-            Assert.Equal(6, enc.Waves.SpawnedCount); // Call to Mass: 6 kneeling Hearers
+            Assert.Equal(3, enc.Waves.SpawnedCount); // Call to Mass: 3 kneeling Hearers
             DamageTo(boss, 74);
             k.Run(0.5);
-            Assert.Equal(9, enc.Waves.SpawnedCount); // + 3 Tidebound
+            Assert.Equal(5, enc.Waves.SpawnedCount); // + 2 Tidebound
             Assert.Equal("w1", enc.Water); // the tide reaches the knee by 75%
 
             // 65%: The Fragment Descends (invulnerable 5 s); life is held at the threshold.
@@ -73,7 +73,7 @@ namespace DrownedStar.Core.Tests
 
             DamageTo(boss, 54);
             k.Run(0.5);
-            Assert.Equal(16, enc.Waves.SpawnedCount); // 2 spitters + 2 gutters + 3 phantom hearers
+            Assert.Equal(12, enc.Waves.SpawnedCount); // 2 spitters + 2 gutters + 3 phantom hearers
             DamageTo(boss, 20);
             k.Step();
             Assert.Equal("t2", enc.CurrentId);
@@ -320,6 +320,30 @@ namespace DrownedStar.Core.Tests
             k.Run(4.1);
             Assert.False(l.IsSaltBlocked(d.Position, k.World.PlayerPosition));
             k.Audit.AssertClean();
+        }
+    
+        [Fact]
+        public void HymnsNeitherHealNorWardABossAndDoNotAddUp()
+        {
+            var k = new AiTestKit();
+            AiAgent boss = k.Spawn("enemy_boss_tide_bishop", 0, 10);
+            AiAgent hurt = k.Spawn("enemy_tidebound_dockhand", 2, 12);
+            for (int i = 0; i < 6; i++) k.Spawn("enemy_hearer", i - 3, 14);
+            k.World.PlayerPosition = new Position3(0, 0, 0);
+            boss.Monster.Life.Set(boss.Monster.Life.Max * 0.8);
+            hurt.Monster.Life.Set(hurt.Monster.Life.Max * 0.5);
+            double before = boss.Monster.Life.Current, speed = 0, regen = 0;
+            for (int i = 0; i < 40; i++)
+            {
+                k.Run(0.5);
+                speed = System.Math.Max(speed, hurt.Monster.Stats.Get("attack_speed_pct"));
+                regen = System.Math.Max(regen, hurt.Monster.Stats.Get("life_regen_pct"));
+                Assert.Equal(0, boss.Monster.Stats.Get("life_regen_pct"));
+                Assert.Equal(0, boss.Monster.Ward.Max);
+            }
+            Assert.True(boss.Monster.Life.Current <= before);
+            Assert.Equal(25, speed);
+            Assert.Equal(1, regen);
         }
     }
 }

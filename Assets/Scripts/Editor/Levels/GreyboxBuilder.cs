@@ -105,6 +105,7 @@ namespace DrownedStar.Editor.Levels
                 ("set_haven", "Props/PR_HavenLamp_Post"), ("set_lantern", "Props/PR_Lantern_Kerosene"),
                 ("set_crate", "Props/PR_Crate_Small"), ("set_barrel", "Props/PR_Barrel") })
                 props.Add(new ViewCatalog.Entry { id = id, prefab = Entry(model, "Environment").prefab });
+            props.Add(new ViewCatalog.Entry { id = "set_rat_crack", prefab = Entry("enemy_wall_rats_crack_spawner", "Creatures").prefab });
 
             var catalog = ScriptableObject.CreateInstance<ViewCatalog>();
             var library = AssetDatabase.LoadAssetAtPath<ClipLibrary>(ArtPipeline.ClipLibraryPath);

@@ -115,6 +115,9 @@ namespace DrownedStar.Game.UI
             _bossName.style.fontSize = 24;
             _bossNote = Ui.Label(_boss, "", "ds-small", "ds-backed");
 
+            Log = Pin(new CombatLog(_s), left: 24, bottom: 215);
+            _fixed.Add(Log);
+
             VisualElement subtitles = Pin(Ui.Box(_fixed), left: 0, right: 0, bottom: 190);
             subtitles.style.alignItems = Align.Center;
             _subtitle = Ui.Label(subtitles, "", "ds-centre-text");
@@ -156,6 +159,8 @@ namespace DrownedStar.Game.UI
 
         /// <summary>Bars, labels and numbers over the world.</summary>
         public WorldOverlay Overlay { get; }
+        /// <summary>What was hit and by whom, in words; hidden until its key is pressed.</summary>
+        public CombatLog Log { get; }
         /// <summary>Goal arrow, exit signs and minimap.</summary>
         public Wayfinder Wayfinder { get; }
         /// <summary>Text of the interaction in reach, or null.</summary>
@@ -414,6 +419,7 @@ namespace DrownedStar.Game.UI
         public void Dispose()
         {
             _s.Spoken -= OnSpoken;
+            Log.Dispose();
             foreach (IDisposable d in _subscriptions) d.Dispose();
         }
     }

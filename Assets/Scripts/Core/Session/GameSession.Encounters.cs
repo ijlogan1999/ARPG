@@ -231,7 +231,11 @@ namespace DrownedStar.Core.Session
             _bossBarkIn = BossBarkEveryS;
             int phase = ((EncounterBehaviour)e.Agent.Behaviour).Encounter.PhaseIndex;
             if (phase == 0) { if (_introduced.Add(id) && kind != "boss") Say(kind + "_intro", id); }
-            else if (kind == "boss") Say("boss_phase_" + (phase + 1) + "_start", id);
+            else
+            {
+                Player.Tonics.OnBossPhaseChange();
+                if (kind == "boss") Say("boss_phase_" + (phase + 1) + "_start", id);
+            }
         }
     }
 }

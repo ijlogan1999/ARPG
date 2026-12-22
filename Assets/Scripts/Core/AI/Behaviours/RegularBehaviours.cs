@@ -641,7 +641,7 @@ namespace DrownedStar.Core.AI
                     a.Director.FindAllies(a, atk.Range, m.Allies, true);
                     foreach (AiAgent ally in m.Allies)
                     {
-                        if (ally.LifeFraction * 100 >= atk.TriggerValues[0] || ally.Monster.Ward.Current > 0) continue;
+                        if (ally.Behaviour is EncounterBehaviour || ally.LifeFraction * 100 >= atk.TriggerValues[0] || ally.Monster.Ward.Current > 0) continue;
                         m.WardTarget = ally;
                         a.StartAttack(atk, ally.Position);
                         return;
@@ -678,9 +678,10 @@ namespace DrownedStar.Core.AI
                 m.Allies.Add(a);
                 foreach (AiAgent ally in m.Allies)
                 {
-                    string src = "ai:hymn:" + a.Id;
+                    const string src = "ai:hymn"; // several hymns do not add up
                     ally.AddTimedModifier(new StatModifier("attack_speed_pct", ModifierKind.Flat, ai.BuffAttackSpeed, src), ai.BuffS);
-                    ally.AddTimedModifier(new StatModifier("life_regen_pct", ModifierKind.Flat, ai.BuffRegen, src + ":regen"), ai.BuffS);
+                    // A share of a boss's life is more than a player can deal, so hymns do not heal bosses.
+                    if (!(ally.Behaviour is EncounterBehaviour)) ally.AddTimedModifier(new StatModifier("life_regen_pct", ModifierKind.Flat, ai.BuffRegen, src + ":regen"), ai.BuffS);
                     a.Emit(new AiEvent { Kind = AiEventKind.Buff, Target = ally, Id = attack.Id, Duration = ai.BuffS });
                 }
             }
