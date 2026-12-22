@@ -6,6 +6,8 @@
       "id": "occult_scholar",
       "name": "Occult Scholar",
       "long_name": "Occult Scholar",
+      "backstory": "A lecturer in antiquities who was sent a rubbing of marks no one could read. On the night the Star fell you woke, and could. Your books now fill with notes in your own hand that you do not remember writing.",
+      "playstyle": "Ranged spells, curses and small servitors. Weak in a fight at arm's length. Gains the most from a troubled mind.",
       "primary_attribute": "int",
       "start_node": "node_s_start",
       "starting_attributes": {
@@ -158,6 +160,8 @@
       "id": "gunfighter",
       "name": "Gunfighter",
       "long_name": "Gunfighter",
+      "backstory": "A soldier, then a strike-breaker you would rather not talk about, then a private eye. In the Gallows Cut you fired once, and the round left the barrel the wrong colour. The Star answers intent.",
+      "playstyle": "Quick shots on the move, traps and a cylinder to count. Six rounds, then you must buy time to reload.",
       "primary_attribute": "dex",
       "start_node": "node_g_start",
       "starting_attributes": {
@@ -366,6 +370,8 @@
       "id": "zealot",
       "name": "Zealot",
       "long_name": "Brawler / Zealot",
+      "backstory": "You hauled nets at twelve, served at the altar at fifteen, and broke your vows at nineteen to box for money. The sea remembers you. Something calm and enormous presses up from below and fills your hands.",
+      "playstyle": "Fists and relics at close range. Takes a beating, and the beating feeds you. The hardest mind to break.",
       "primary_attribute": "str",
       "start_node": "node_z_start",
       "starting_attributes": {

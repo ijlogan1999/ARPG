@@ -20,5 +20,6 @@
 | A2 | Playtest fix: move window between shots; HDRP lightmap encoding | Tech Lead | done | PlayMode 9/9, Core 596/596; D187, D188 |
 | B1 | Combat complete for all 3 classes | Tech Lead | done | 27 Rites, tonics, class action, zoom, look-ahead, click-to-loot, hit stop, shake, telegraphs; Core 690/690, PlayMode 15/15; visuals are placeholders |
 | 20 | Animator | Tech Lead | done | 73 humanoid and 36 creature clips made in Blender; every class with its own idle, run, dodge and hit; Playables instead of controllers (D198); PlayMode tests check strike timing and enemy clips |
-| 16,17,21,22 | UI, Level Builder, VFX, Audio | — | todo | unblocked |
+| 16 | UI | Tech Lead | done | HUD, inventory, stash, shop, Rites, Constellation, character, journal, papers, dialogue, menu, creation, load, settings, pause, death, save files; map screens come with the zones (D204–D210) |
+| 17,21,22 | Level Builder, VFX, Audio | — | todo | unblocked |
 | 23–26 | QA, Balance, Perf, Release | — | todo | Balance can start in cloud |

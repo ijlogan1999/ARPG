@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/MainMenu.unity
+    guid: 4e39b2dd6d012b9469beabaa94d4d14a
+  - enabled: 1
     path: Assets/Scenes/Greybox.unity
     guid: 4e9eb5d85c22ec445939fa7afde974ed
   m_configObjects: {}

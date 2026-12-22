@@ -18,6 +18,7 @@ namespace DrownedStar.Game
         [SerializeField] private List<Entry> classes = new List<Entry>();
         [SerializeField] private List<Entry> enemies = new List<Entry>();
         [SerializeField] private List<Entry> props = new List<Entry>();
+        [SerializeField] private List<Entry> npcs = new List<Entry>();
         [SerializeField] private ClipLibrary clips;
         [SerializeField] private Material effectMaterial;
 
@@ -35,10 +36,18 @@ namespace DrownedStar.Game
             return null;
         }
 
+        /// <summary>Body of an NPC, or null when there is none yet.</summary>
+        public GameObject NpcPrefab(string id)
+        {
+            foreach (Entry e in npcs) if (e.id == id) return e.prefab;
+            return null;
+        }
+
         /// <summary>Fills the catalog (editor builder).</summary>
-        public void Set(List<Entry> classEntries, List<Entry> enemyEntries, List<Entry> propEntries, ClipLibrary library, Material effects)
+        public void Set(List<Entry> classEntries, List<Entry> enemyEntries, List<Entry> propEntries, List<Entry> npcEntries, ClipLibrary library, Material effects)
         {
             props = propEntries;
+            npcs = npcEntries;
             clips = library;
             classes = classEntries;
             enemies = enemyEntries;

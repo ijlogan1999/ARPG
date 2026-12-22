@@ -5,6 +5,7 @@ using DrownedStar.Core.Data;
 using DrownedStar.Core.Entities;
 using DrownedStar.Core.Sanity;
 using DrownedStar.Core.Skills;
+using DrownedStar.Game;
 using DrownedStar.Game.AI;
 using DrownedStar.Game.Items;
 using NUnit.Framework;
@@ -23,7 +24,7 @@ namespace DrownedStar.Tests
     {
         private readonly string _classId;
         public ClassCombatTests(string classId) { _classId = classId; }
-        protected override (string, int)? Start => (_classId, 14);
+        protected override GameLaunch Start => new GameLaunch { ClassId = _classId, Level = 14, Name = "Test" };
 
         [UnityTest, Timeout(600000)]
         public IEnumerator EveryRite_WorksWithItsKey()
@@ -39,6 +40,7 @@ namespace DrownedStar.Tests
             foreach (string id in _game.Session.Db.Classes.Get(_classId).RitePool)
             {
                 yield return Meet(body);
+                panel.SwapLocked = false; // the player cannot do this in a fight, the test must
                 panel.RemoveRite(2);
                 if (panel.SlotOf(id) >= 0) panel.RemoveRite(panel.SlotOf(id));
                 Assert.AreEqual(RitePanelResult.Ok, panel.SetRite(2, id), id);

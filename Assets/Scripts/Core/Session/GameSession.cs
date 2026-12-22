@@ -115,11 +115,15 @@ namespace DrownedStar.Core.Session
         public int Kills { get; private set; }
 
         /// <summary>Slots every Rite of the class that the level allows, in the class's default slots.</summary>
-        public void SlotAvailableRites()
+        /// <param name="carryRest">Also puts the ones that find no slot into the inventory.</param>
+        public void SlotAvailableRites(bool carryRest = false)
         {
             foreach (string id in Db.Classes.Get(Player.ClassId).RitePool)
-                if (Skills.Panel.SlotOf(id) < 0 && Db.Rites.Get(id).UnlockLevel <= Player.Level)
-                    Skills.Panel.AutoPlace(Loot.Generator.CreateRite(id, _lootRng));
+            {
+                if (Skills.Panel.SlotOf(id) >= 0 || Db.Rites.Get(id).UnlockLevel > Player.Level || Items.Inventory.CountOf(id) > 0) continue;
+                ItemInstance rite = Loot.Generator.CreateRite(id, _lootRng);
+                if (Skills.Panel.AutoPlace(rite) < 0 && carryRest) Items.TryPickUp(rite);
+            }
         }
 
         /// <summary>Resolves one skill hit on a monster through the damage pipeline.</summary>
@@ -246,6 +250,7 @@ namespace DrownedStar.Core.Session
             Player.SanitySystem.Tick(dt);
             Player.EnemiesNearby = engaged;
             PlayTimeSeconds += dt;
+            Skills.Panel.SwapLocked = Player.InCombat && !World.IsInTown && !Player.SanitySystem.Environment.InSafeHaven; // SKILLS 2
             Player.Tick(dt);
         }
 

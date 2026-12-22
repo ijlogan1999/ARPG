@@ -43,7 +43,7 @@ namespace DrownedStar.Editor.Levels
             Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             // After NewScene, which unloads assets nothing references yet.
             ViewCatalog views = BuildCatalog(db);
-            PanelSettings panel = BuildPanel();
+            BuildPanel();
             Lighting();
             Transform level = Level();
             NavMeshSurface surface = level.gameObject.AddComponent<NavMeshSurface>();
@@ -59,24 +59,26 @@ namespace DrownedStar.Editor.Levels
             Pack("pk_gutter_gang", new Vector3(8, 0, 16));
 
             (Camera camera, CinemachineCamera follow) = Cameras(start.position, db.Constants.Camera);
-            var hud = new GameObject("HUD").AddComponent<UIDocument>();
-            hud.panelSettings = panel;
-            var hudView = hud.gameObject.AddComponent<HudView>();
-
-            // Feeds mouse and keyboard to UI Toolkit; it uses the Input System's default UI actions.
-            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            // People and things of a haven, so that every screen can be tried here.
+            Use(InteractKind.Npc, "npc_ozias_pell", new Vector3(-20, 0, -12), 120);
+            Use(InteractKind.Lore, "lore_casebook_excerpt", new Vector3(-12, 0, -20), 0);
+            Use(InteractKind.Stash, "", new Vector3(-20, 0, -17), 90);
+            GameUi screens = Screens();
 
             var game = new GameObject("Game").AddComponent<GameBootstrap>();
             var so = new SerializedObject(game);
             so.FindProperty("views").objectReferenceValue = views;
-            so.FindProperty("hud").objectReferenceValue = hudView;
+            so.FindProperty("ui").objectReferenceValue = screens;
+            so.FindProperty("testLevel").boolValue = true;
             so.FindProperty("mainCamera").objectReferenceValue = camera;
             so.FindProperty("followCamera").objectReferenceValue = follow;
             so.FindProperty("playerStart").objectReferenceValue = start;
             so.ApplyModifiedPropertiesWithoutUndo();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            MenuBuilder.Build(CatalogPath);
+            // The menu comes first: a build starts there.
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MenuBuilder.ScenePath, true), new EditorBuildSettingsScene(ScenePath, true) };
             AssetDatabase.SaveAssets();
             Debug.Log("[Greybox] built " + ScenePath);
         }
@@ -102,8 +104,15 @@ namespace DrownedStar.Editor.Levels
             var catalog = ScriptableObject.CreateInstance<ViewCatalog>();
             var library = AssetDatabase.LoadAssetAtPath<ClipLibrary>(ArtPipeline.ClipLibraryPath);
             if (library == null) throw new FileNotFoundException("no clip library; run ArtPipeline.BuildAll first", ArtPipeline.ClipLibraryPath);
-            catalog.Set(classes, enemies, props, library, effect);
-            return Save(catalog, "Assets/Settings/ViewCatalog.asset");
+            // Named people without a model of their own yet have no body in the catalog.
+            var npcs = new List<ViewCatalog.Entry>();
+            foreach (NpcDef n in db.NpcsData.Npcs)
+            {
+                var body = AssetDatabase.LoadAssetAtPath<GameObject>(ArtPipeline.PrefabFolder + "/Characters/" + n.Id + ".prefab");
+                if (body != null) npcs.Add(new ViewCatalog.Entry { id = n.Id, prefab = body });
+            }
+            catalog.Set(classes, enemies, props, npcs, library, effect);
+            return Save(catalog, CatalogPath);
         }
 
         private static ViewCatalog.Entry Entry(string id, string group)
@@ -114,7 +123,29 @@ namespace DrownedStar.Editor.Levels
             return new ViewCatalog.Entry { id = id, prefab = prefab };
         }
 
-        private static PanelSettings BuildPanel()
+        /// <summary>Adds the UI and the event system that feeds mouse and keyboard to it.</summary>
+        internal static GameUi Screens()
+        {
+            var document = new GameObject("UI").AddComponent<UIDocument>();
+            document.panelSettings = AssetDatabase.LoadAssetAtPath<PanelSettings>(PanelPath);
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+            return document.gameObject.AddComponent<GameUi>();
+        }
+
+        private static void Use(InteractKind kind, string id, Vector3 at, float yaw)
+        {
+            var i = new GameObject(kind + " " + id).AddComponent<Interactable>();
+            i.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            i.Configure(kind, id);
+            if (kind == InteractKind.Npc) return;
+            Vector3 size = kind == InteractKind.Stash ? new Vector3(1.4f, 0.8f, 0.8f) : new Vector3(0.4f, 0.05f, 0.3f);
+            Box(i.transform, "Body", at + Vector3.up * size.y / 2, size, Lit(kind == InteractKind.Stash ? "M_GreyboxChest" : "M_GreyboxPaper", kind == InteractKind.Stash ? new Color(0.35f, 0.2f, 0.1f) : new Color(0.8f, 0.75f, 0.6f)));
+        }
+
+        private const string CatalogPath = "Assets/Settings/ViewCatalog.asset";
+        private const string PanelPath = "Assets/UI/HudPanel.asset";
+
+        private static void BuildPanel()
         {
             const string theme = "Assets/UI/DrownedStar.tss";
             if (!File.Exists(theme))
@@ -126,7 +157,7 @@ namespace DrownedStar.Editor.Levels
             panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(theme);
             panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
             panel.referenceResolution = new Vector2Int(1920, 1080);
-            return Save(panel, "Assets/UI/HudPanel.asset");
+            Save(panel, PanelPath);
         }
 
         // Overwrites in place, so references and guids survive a rebuild.
@@ -202,7 +233,7 @@ namespace DrownedStar.Editor.Levels
             return root;
         }
 
-        private static Material Lit(string name, Color color)
+        internal static Material Lit(string name, Color color)
         {
             var m = new Material(Shader.Find("HDRP/Lit"));
             m.SetColor("_BaseColor", color);
@@ -211,7 +242,7 @@ namespace DrownedStar.Editor.Levels
             return Save(m, Folder + "/" + name + ".mat");
         }
 
-        private static void Box(Transform parent, string name, Vector3 center, Vector3 size, Material material)
+        internal static void Box(Transform parent, string name, Vector3 center, Vector3 size, Material material)
         {
             GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
             go.name = name;

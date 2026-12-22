@@ -14,6 +14,11 @@ namespace DrownedStar.Game.Items
 
         public ItemInstance Item { get; private set; }
         public string Label { get; private set; }
+        /// <summary>Seconds since it fell.</summary>
+        public float Age => Time.time - _born;
+        /// <summary>True once it was picked up.</summary>
+        public bool Taken { get; set; }
+        private float _born;
 
         /// <summary>Drops the marker near a point; <paramref name="index"/> spreads several drops apart.</summary>
         public static LootView Create(ItemInstance item, string label, Vector3 position, int index, Material material, Transform parent)
@@ -28,25 +33,13 @@ namespace DrownedStar.Game.Items
             var r = go.GetComponent<Renderer>();
             r.sharedMaterial = material;
             var block = new MaterialPropertyBlock();
-            block.SetColor("_UnlitColor", RarityColor(item));
+            block.SetColor("_UnlitColor", UI.Ui.RarityColor(item));
             r.SetPropertyBlock(block);
             var view = go.AddComponent<LootView>();
             view.Item = item;
             view.Label = label;
+            view._born = Time.time;
             return view;
-        }
-
-        /// <summary>Display colour of an item (UI_SPEC 2.2 rarity order; other kinds share one tint).</summary>
-        public static Color RarityColor(ItemInstance item)
-        {
-            if (item.Kind != ItemKind.Equipment) return new Color32(0xC9, 0xA9, 0x7A, 255);
-            switch (item.Rarity)
-            {
-                case RarityIds.Magic: return new Color32(0x6E, 0x9C, 0xFF, 255);
-                case RarityIds.Rare: return new Color32(0xF2, 0xD5, 0x4A, 255);
-                case RarityIds.Unique: return new Color32(0x9B, 0xE3, 0x5A, 255);
-                default: return new Color32(0xD8, 0xD4, 0xCC, 255);
-            }
         }
     }
 }

@@ -1,0 +1,86 @@
+/* UI_SPEC 2: Art Deco meets occult. Frames, orbs and icons are drawn in code (Components). */
+:root {
+    --ui-bg: #0E1A1C;
+    --ui-bg-raised: #16262A;
+    --ui-bg-hover: #1F3A3D;
+    --ui-line: #9A7B45;
+    --ui-line-bright: #D9B26A;
+    --ui-line-dim: #4E4230;
+    --ui-text: #D8CDB4;
+    --ui-text-dim: #8E8574;
+    --ui-title: #E9DDBE;
+    --ui-good: #8FBF8A;
+    --ui-bad: #D0644A;
+    --ui-hue: #C6FF3A;
+    --ui-safe: #E8A14A;
+}
+
+.ds-root { color: var(--ui-text); font-size: 18px; }
+.ds-root Label { padding: 0; margin: 0; color: var(--ui-text); white-space: normal; }
+.ds-layer { position: absolute; left: 0; right: 0; top: 0; bottom: 0; }
+.ds-dim { background-color: rgba(6, 11, 13, 0.72); }
+.ds-row { flex-direction: row; align-items: center; }
+.ds-spread { flex-direction: row; justify-content: space-between; align-items: center; }
+.ds-wrap { flex-direction: row; flex-wrap: wrap; }
+.ds-grow { flex-grow: 1; flex-shrink: 1; flex-basis: 0; }
+.ds-gap { margin-top: 12px; }
+
+.ds-panel { background-color: rgba(14, 26, 28, 0.96); padding: 26px 28px 22px 28px; }
+.ds-left { position: absolute; left: 24px; top: 24px; }
+.ds-right { position: absolute; right: 24px; top: 24px; }
+.ds-centre { align-items: center; justify-content: center; }
+
+.ds-root .ds-title { font-size: 34px; color: var(--ui-title); -unity-text-align: middle-center; letter-spacing: 6px; margin-bottom: 4px; }
+.ds-root .ds-heading { font-size: 22px; color: var(--ui-line-bright); letter-spacing: 1px; margin-top: 10px; margin-bottom: 4px; }
+.ds-root .ds-small { font-size: 15px; }
+.ds-root .ds-faint { color: var(--ui-text-dim); }
+.ds-root .ds-good { color: var(--ui-good); }
+.ds-root .ds-bad { color: var(--ui-bad); }
+.ds-root .ds-hue { color: var(--ui-hue); }
+.ds-root .ds-amber { color: var(--ui-safe); }
+.ds-root .ds-flavor { color: var(--ui-text-dim); -unity-font-style: italic; }
+.ds-root .ds-right-text { -unity-text-align: middle-right; }
+.ds-root .ds-centre-text { -unity-text-align: middle-center; }
+
+.ds-rule { height: 1px; background-color: var(--ui-line-dim); margin-top: 8px; margin-bottom: 8px; }
+
+.ds-root .ds-button {
+    color: var(--ui-text); background-color: var(--ui-bg-raised); font-size: 18px;
+    border-width: 1px; border-color: var(--ui-line-dim); border-radius: 0;
+    padding: 6px 16px; margin: 3px 6px 3px 0; transition: border-color 80ms, background-color 80ms;
+}
+.ds-root .ds-button:hover:enabled { border-color: var(--ui-line-bright); background-color: var(--ui-bg-hover); color: var(--ui-title); }
+.ds-root .ds-button:active:enabled { background-color: #2B4B4E; }
+.ds-root .ds-button:focus { border-color: var(--ui-line-bright); }
+.ds-root .ds-button:disabled { opacity: 0.4; }
+.ds-root .ds-button.ds-on { border-color: var(--ui-line-bright); color: var(--ui-title); background-color: var(--ui-bg-hover); }
+.ds-root .ds-menu-button { font-size: 24px; min-width: 340px; padding: 10px 24px; margin: 5px 0; -unity-text-align: middle-center; }
+.ds-root .ds-list-button { -unity-text-align: middle-left; margin-right: 0; white-space: normal; }
+
+.ds-root .ds-field { margin: 3px 0; }
+.ds-root .ds-field > .unity-base-field__input,
+.ds-root .ds-field .unity-base-text-field__input {
+    background-color: #0A1315; border-color: var(--ui-line-dim); border-radius: 0; color: var(--ui-text); font-size: 18px;
+}
+.ds-root .unity-scroll-view { flex-grow: 0; }
+.ds-root .unity-scroller--vertical { width: 10px; border-width: 0; background-color: rgba(0, 0, 0, 0.3); }
+.ds-root .unity-scroller--vertical > .unity-repeat-button { display: none; }
+.ds-root .unity-scroller--vertical > .unity-slider { margin: 0; }
+.ds-root .unity-scroller--vertical .unity-base-slider__tracker { background-color: rgba(0, 0, 0, 0); border-width: 0; }
+.ds-root .unity-scroller--vertical .unity-base-slider__dragger { background-color: var(--ui-line-dim); border-width: 0; border-radius: 0; width: 8px; left: 1px; }
+
+.ds-tooltip { position: absolute; max-width: 430px; min-width: 260px; padding: 16px 18px; background-color: rgba(10, 18, 20, 0.97); }
+.ds-root .ds-tooltip-name { font-size: 22px; -unity-text-align: middle-center; }
+
+.ds-cell-item { position: absolute; border-width: 1px; background-color: rgba(31, 46, 49, 0.9); }
+.ds-cell-item:hover { background-color: var(--ui-bg-hover); }
+.ds-root .ds-stack { position: absolute; right: 3px; bottom: 1px; font-size: 14px; }
+.ds-slot { background-color: #0A1315; border-width: 1px; border-color: var(--ui-line-dim); align-items: center; justify-content: center; }
+.ds-slot:hover { border-color: var(--ui-line); }
+.ds-root .ds-slot-name { font-size: 14px; color: #6E6757; -unity-text-align: middle-center; }
+
+.ds-prompt { position: absolute; bottom: 250px; left: 0; right: 0; align-items: center; }
+.ds-chip { background-color: rgba(10, 18, 20, 0.88); border-width: 1px; border-color: var(--ui-line-dim); padding: 5px 12px; }
+.ds-world-label { position: absolute; background-color: rgba(8, 14, 16, 0.82); border-width: 1px; padding: 2px 8px; font-size: 16px; }
+.ds-world-label:hover { background-color: var(--ui-bg-hover); }
+.ds-root .ds-number { position: absolute; -unity-text-align: middle-center; -unity-text-outline-width: 0.6px; -unity-text-outline-color: #06090A; }

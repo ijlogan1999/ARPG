@@ -76,6 +76,24 @@
       },
       "minItems": 1,
       "uniqueItems": true
+    },
+    "hero_first": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
+    },
+    "hero_last": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "minLength": 1
+      },
+      "minItems": 1,
+      "uniqueItems": true
     }
   },
   "required": [
@@ -86,7 +104,9 @@
     "magic_item_rule",
     "rare_monster_rule",
     "rare_monster_prefix",
-    "rare_monster_suffix"
+    "rare_monster_suffix",
+    "hero_first",
+    "hero_last"
   ],
   "additionalProperties": false
 }

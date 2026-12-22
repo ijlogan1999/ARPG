@@ -39,6 +39,14 @@ namespace DrownedStar.Core.Data
         [JsonProperty("long_name", Required = Required.Always)]
         public string LongName { get; set; }
 
+        /// <summary>JSON key <c>backstory</c>.</summary>
+        [JsonProperty("backstory", Required = Required.Always)]
+        public string Backstory { get; set; }
+
+        /// <summary>JSON key <c>playstyle</c>.</summary>
+        [JsonProperty("playstyle", Required = Required.Always)]
+        public string Playstyle { get; set; }
+
         /// <summary>JSON key <c>primary_attribute</c>. One of: <c>str</c>, <c>dex</c>, <c>int</c>.</summary>
         [JsonProperty("primary_attribute", Required = Required.Always)]
         public string PrimaryAttribute { get; set; }

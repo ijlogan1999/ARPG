@@ -5,6 +5,7 @@ using DrownedStar.Core.ClassMechanics;
 using DrownedStar.Core.Data;
 using DrownedStar.Core.Events;
 using DrownedStar.Core.Items;
+using DrownedStar.Core.Save;
 using DrownedStar.Core.Session;
 using DrownedStar.Core.Skills;
 using DrownedStar.Game.AI;
@@ -24,10 +25,10 @@ namespace DrownedStar.Game
     /// The composition root of a play scene (ARCHITECTURE 4, rule 3): loads the data, creates the session, spawns the
     /// scene's packs and ticks everything in one fixed order. It holds no game rules.
     /// </summary>
-    public sealed class GameBootstrap : MonoBehaviour
+    public sealed class GameBootstrap : MonoBehaviour, IUiHost
     {
         [SerializeField] private ViewCatalog views;
-        [SerializeField] private HudView hud;
+        [SerializeField] private GameUi ui;
         [SerializeField] private Camera mainCamera;
         [SerializeField] private CinemachineCamera followCamera;
         [SerializeField] private Transform playerStart;
@@ -36,11 +37,12 @@ namespace DrownedStar.Game
         [SerializeField] private string zoneId = "z01_rail_cut";
         [SerializeField] private int seed = 1928;
         [SerializeField] private LayerMask worldMask = 1;
+        [SerializeField] private bool testLevel;
 
         private readonly Dictionary<AiAgent, EnemyView> _enemies = new Dictionary<AiAgent, EnemyView>();
         private readonly List<AiAgent> _gone = new List<AiAgent>();
         private readonly List<LootView> _loot = new List<LootView>();
-        private System.IDisposable _itemDropped;
+        private System.IDisposable _itemDropped, _levelUp;
         private GameInput _input;
         private RiteEffects _effects;
         private ClassEffects _classEffects;
@@ -48,9 +50,13 @@ namespace DrownedStar.Game
         private LootView _walkTo;
         private float _walkLeft;
         private bool _clickSpent;
+        private readonly List<Interactable> _interactables = new List<Interactable>();
+        private string _saveId, _afterTalk;
+        private float _autosaveIn = AutosaveSeconds;
+        private const float AutosaveSeconds = 120;
 
-        /// <summary>Class and level of the next start of a play scene (null = what the scene says).</summary>
-        public static (string classId, int level)? Next;
+        /// <summary>Who enters the next play scene (null = what the scene says).</summary>
+        public static GameLaunch Next;
 
         /// <summary>The running session.</summary>
         public GameSession Session { get; private set; }
@@ -66,8 +72,12 @@ namespace DrownedStar.Game
         public CameraRig CameraRig { get; private set; }
         /// <summary>Hit stop and shake.</summary>
         public HitFeedback Feedback { get; private set; }
-        /// <summary>The HUD.</summary>
-        public HudView Hud => hud;
+        /// <summary>The UI.</summary>
+        public GameUi Screens => ui;
+        public GameDatabase Db => Session.Db;
+        public SaveStore Saves => GameFiles.Store;
+        public Camera WorldCamera => mainCamera;
+        public bool IsTestLevel => testLevel;
 
         private void Start()
         {
@@ -79,16 +89,25 @@ namespace DrownedStar.Game
                 enabled = false;
                 return;
             }
-            if (Next.HasValue) (classId, startLevel) = Next.Value;
+            GameLaunch launch = Next ?? new GameLaunch { ClassId = classId, Level = startLevel, Name = "Test" };
+            Next = null;
+            _saveId = launch.SaveId;
             var world = new NavMeshAiWorld(worldMask);
-            Session = new GameSession(db, classId, startLevel, (ulong)seed, world, new UnitySkillWorld(worldMask));
-            Session.SlotAvailableRites();
+            Session = new GameSession(db, launch.ClassId, launch.Save != null ? 1 : launch.Level, (ulong)seed, world, new UnitySkillWorld(worldMask));
+            if (launch.Save != null) Session.Load(launch.Save);
+            else
+            {
+                Session.CharacterName = launch.Name;
+                Session.SlotAvailableRites(testLevel);
+                if (testLevel) Session.Items.Wallet.Add(200); // something to try the shop with
+            }
             Session.Player.SetPosition(playerStart.position.ToCore());
             Session.Director.ZoneId = zoneId;
 
             Actions = new PlayerActions(Session);
             world.Bind(Session.Player, () => Actions.Facing);
-            _input = new GameInput(db.KeybindsData);
+            SettingsSave settings = GameFiles.Settings(db);
+            _input = new GameInput(db.KeybindsData, settings);
 
             _playerView = PlayerView.Create(views, playerStart.position, Session, Actions);
             _effects = new RiteEffects(transform, views.EffectMaterial, Session);
@@ -99,11 +118,17 @@ namespace DrownedStar.Game
             Session.EnemyAttacks.Impact += a => Feedback.OnImpact(a);
             Session.Rites.PlayerTeleported += p => _playerView.Warp(p.ToUnity());
             Actions.Refused += OnRefused;
-            Actions.ClassActionUsed += o => { if (!o.Success) hud.Say(o.Signature == "marginalia" ? AnnotateMessage(o.Annotate) : "Not ready"); };
-            Actions.TonicUsed += (slot, result) => { if (result != TonicUseResult.Ok) hud.Say("Tonic: " + result); };
+            Actions.ClassActionUsed += o => { if (!o.Success) ui.Say(o.Signature == "marginalia" ? AnnotateMessage(o.Annotate) : "Not ready"); };
+            Actions.TonicUsed += (slot, result) => { if (result != TonicUseResult.Ok) ui.Say("Tonic: " + GameUi.Spaced(result.ToString())); };
             _itemDropped = Session.Bus.Subscribe<OnItemDropped>(OnItemDropped);
-            hud.Bind(Session);
-            hud.StartOver += Restart;
+            ui.Bind(this, Session, settings, _input);
+            ui.Hud.Overlay.Loot = _loot;
+            ui.SettingsChanged += ApplyFeel;
+            ApplyFeel();
+            GameFiles.ApplySettings();
+            foreach (Interactable i in FindObjectsByType<Interactable>(FindObjectsSortMode.InstanceID)) { i.Dress(views); _interactables.Add(i); }
+            if (testLevel) Session.Quests.SetFlag("flag_hub_unlocked");
+            if (testLevel) _levelUp = Session.Bus.Subscribe<OnLevelUp>(_ => Session.SlotAvailableRites(true));
 
             foreach (PackSpawnPoint point in FindObjectsByType<PackSpawnPoint>(FindObjectsSortMode.InstanceID)) Spawn(point);
         }
@@ -112,14 +137,15 @@ namespace DrownedStar.Game
         {
             if (Session == null) return;
             float dt = Time.deltaTime;
-            if (dt <= 0) return;
+            if (dt <= 0 || ui.Paused) { ui.Tick(); return; }
 
             // Fixed order (ARCHITECTURE 3.6): input, skills, AI, combat and ailments, sanity, progression, UI.
-            PlayerCommand command = _input.Read(mainCamera, _playerView.transform.position, hud.PointerOverPanel);
+            PlayerCommand command = _input.Read(mainCamera, _playerView.transform.position, ui.PointerOverUi);
+            if (ui.Find<DialogueScreen>() != null) command = new PlayerCommand { Aim = command.Aim, RiteSlot = -1, Tonic = -1 };
             ClickToInteract(ref command, dt);
             Vector3 velocity = Actions.Tick(command, dt);
             _playerView.Move(velocity, dt);
-            if (!hud.PointerOverPanel) CameraRig.Zoom(GameInput.Wheel());
+            if (!ui.PointerOverUi) CameraRig.Zoom(GameInput.Wheel());
             CameraRig.Tick(command.Aim, dt);
 
             foreach (KeyValuePair<AiAgent, EnemyView> e in _enemies) e.Value.SyncToCore();
@@ -136,15 +162,20 @@ namespace DrownedStar.Game
             _classEffects.Tick(dt);
             Feedback.Tick(dt);
 
-            if (_input.Pressed("interact")) PickUpNearest();
-            if (_input.Pressed("inventory")) hud.ToggleInventory();
-            if (Session.Player.CanRespawn) Respawn();
-            hud.Refresh();
+            Interactable near = Nearest();
+            ui.Hud.Prompt = near == null || ui.OpenCount > 0 ? null : "[" + _input.KeyName("interact") + "] " + near.Prompt(Session.Db);
+            ui.Hud.Overlay.ShowAllLabels = _input.Held("show_labels");
+            if (_input.Pressed("interact") && !PickUpNearest() && near != null) Use(near);
+            if (!Session.Player.IsAlive && ui.Find<DeathScreen>() == null) { ui.CloseAll(); ui.Open(new DeathScreen()); }
+            if (_afterTalk != null && !Session.Dialogue.IsActive) AfterTalk();
+            if ((_autosaveIn -= dt) <= 0) SaveNow();
+            ui.Tick();
         }
 
         private void OnDestroy()
         {
             _itemDropped?.Dispose();
+            _levelUp?.Dispose();
             Feedback?.Dispose();
             _input?.Dispose();
             Session?.Dispose();
@@ -198,17 +229,18 @@ namespace DrownedStar.Game
         private bool PickUp(LootView best)
         {
             ItemInstance item = best.Item;
-            if (!Session.Items.TryPickUp(item, Session.Bus, Session.Player)) { hud.Say("Inventory full"); return false; }
+            if (!Session.Items.TryPickUp(item, Session.Bus, Session.Player)) { ui.Say("The inventory is full"); return false; }
+            best.Taken = true;
             _loot.Remove(best);
             Destroy(best.gameObject);
-            hud.Say("Picked up " + Session.Catalog.DisplayName(item));
             return true;
         }
 
         // D141: a left click on an interactable walks to it and uses it instead of firing slot 1. Moving by hand cancels.
         private void ClickToInteract(ref PlayerCommand command, float dt)
         {
-            if (_input.Pressed("rite_slot_1") && !hud.PointerOverPanel)
+            if (ui.Held != null && _input.Pressed("rite_slot_1") && !ui.PointerOverWindow) { ui.DropHeld(); _clickSpent = true; }
+            if (_input.Pressed("rite_slot_1") && !ui.PointerOverUi)
             {
                 _walkTo = UnderCursor(command.Aim);
                 _walkLeft = 3;
@@ -245,25 +277,101 @@ namespace DrownedStar.Game
         {
             switch (result)
             {
-                case SkillUseResult.NotEnoughWill: hud.Say("Not enough Will"); break;
-                case SkillUseResult.NotEnoughSanity: hud.Say("Not enough Sanity"); break;
-                case SkillUseResult.Reloading: hud.Say("Reloading"); break;
-                case SkillUseResult.WeaponRequirement: hud.Say("Wrong weapon for this Rite"); break;
+                case SkillUseResult.NotEnoughWill: ui.Say("Not enough Will"); ui.Hud.FlashWill(); break;
+                case SkillUseResult.NotEnoughSanity: ui.Say("Not enough Sanity"); break;
+                case SkillUseResult.Reloading: ui.Say("Reloading"); break;
+                case SkillUseResult.WeaponRequirement: ui.Say("Wrong weapon for this Rite"); break;
             }
         }
 
-        private static void Restart(string nextClass, int level)
+        // ------------------------------------------------------------------ people and things
+
+        private Interactable Nearest()
         {
-            Next = (nextClass, level);
+            Interactable best = null;
+            float bestDistance = float.MaxValue;
+            foreach (Interactable i in _interactables)
+            {
+                float d = Vector3.Distance(i.transform.position, _playerView.transform.position);
+                if (d <= i.Range && d < bestDistance) { best = i; bestDistance = d; }
+            }
+            return best;
+        }
+
+        /// <summary>Uses a person or thing in reach.</summary>
+        public void Use(Interactable target)
+        {
+            switch (target.Kind)
+            {
+                case InteractKind.Stash: ui.Open(new StashScreen()); break;
+                case InteractKind.Lore: ui.Open(new LoreScreen(Session.Db.LorePickups.Get(target.Id))); break;
+                case InteractKind.Npc:
+                    _afterTalk = target.Id;
+                    if (Session.Dialogue.TryTalkTo(target.Id)) ui.Open(new DialogueScreen(testLevel || Session.World.IsInTown));
+                    else AfterTalk();
+                    break;
+            }
+        }
+
+        // The shopkeeper opens the shop when the talking is done.
+        private void AfterTalk()
+        {
+            string npc = _afterTalk;
+            _afterTalk = null;
+            if (npc != Session.Shop.Vendor.Npc) return;
+            ui.Open(new VendorScreen());
+            // One of the shopkeeper's lines, without holding up the trade.
+            if (!Session.Dialogue.TryPlayTrigger("shop_open", npc)) return;
+            ui.Say(Session.Dialogue.Text);
+            Session.Dialogue.Cancel();
+        }
+
+        public void DropItem(ItemInstance item) => Session.Bus.Publish(new OnItemDropped(item, Session.Player.Position, "player"));
+
+        // ------------------------------------------------------------------ saving and leaving
+
+        /// <summary>Writes the character to disk when it has a file.</summary>
+        public void SaveNow()
+        {
+            _autosaveIn = AutosaveSeconds;
+            if (_saveId == null || !Session.Player.IsAlive) return;
+            ui.PutBack();
+            Saves.Write(_saveId, Session.Save());
+        }
+
+        public void SaveAndQuit(bool toDesktop)
+        {
+            _saveId = _saveId ?? SaveStore.NewId();
+            if (!Session.Player.IsAlive) Session.Respawn(true);
+            SaveNow();
+            ui.CloseAll();
+            if (toDesktop) MenuBootstrap.Quit();
+            else SceneManager.LoadScene(MenuBootstrap.SceneName);
+        }
+
+        public void Play(GameLaunch launch)
+        {
+            ui.CloseAll();
+            Next = launch;
             SceneManager.LoadScene(SceneManager.GetActiveScene().name);
         }
 
-        private void Respawn()
+        public void ApplySettings() => GameFiles.ApplySettings();
+
+        private void ApplyFeel()
+        {
+            AccessibilitySettings a = ui.Settings.Accessibility;
+            CameraRig.ShakeIntensity = (float)a.ScreenShakeIntensity;
+            Session.Player.SanitySystem.ReduceFlashing = a.ReduceFlashing;
+        }
+
+        /// <summary>Wakes the dead player at the start.</summary>
+        public void Respawn()
         {
             if (!Session.Respawn()) return;
             _playerView.Warp(playerStart.position);
             foreach (AiAgent a in Session.Director.Agents) a.Disengage();
-            hud.Say("You wake where you began.");
+            ui.Say("You wake where you began.");
         }
     }
 }

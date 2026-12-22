@@ -28,6 +28,14 @@
           "long_name": {
             "type": "string"
           },
+          "backstory": {
+            "type": "string",
+            "minLength": 1
+          },
+          "playstyle": {
+            "type": "string",
+            "minLength": 1
+          },
           "primary_attribute": {
             "type": "string",
             "enum": [
@@ -614,6 +622,8 @@
           "id",
           "name",
           "long_name",
+          "backstory",
+          "playstyle",
           "primary_attribute",
           "start_node",
           "starting_attributes",

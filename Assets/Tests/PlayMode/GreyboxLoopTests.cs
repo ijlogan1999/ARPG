@@ -7,6 +7,7 @@ using DrownedStar.Core.Items;
 using DrownedStar.Game;
 using DrownedStar.Game.AI;
 using DrownedStar.Game.Items;
+using DrownedStar.Game.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -76,6 +77,7 @@ namespace DrownedStar.Tests
                 bool alive = _game.Session.Player.IsAlive;
                 if (wasAlive && !alive) deaths++;
                 wasAlive = alive;
+                if (!alive && _game.Session.Player.CanRespawn) _game.Respawn();
                 Fight(body);
                 yield return null;
             }
@@ -105,15 +107,14 @@ namespace DrownedStar.Tests
             yield return null;
             Send(Vector3.zero, false);
             yield return Frames(3);
-            Assert.IsTrue(_game.Hud.InventoryOpen, "I opens the inventory");
+            Assert.IsTrue(_game.Screens.Find<InventoryScreen>() != null, "I opens the inventory");
             Equipment equipment = _game.Session.Items.Equipment;
             ItemInstance weapon = equipment.Get(EquipmentSlot.MainHand);
             Assert.IsNotNull(weapon, "the class starts with a weapon");
-            string weaponName = _game.Session.Catalog.DisplayName(weapon);
             yield return Capture("inventory");
-            yield return Click("MainHand: " + weaponName);
+            yield return Click(Root.Q("slot-MainHand"), MouseButton.Right);
             Assert.IsNull(equipment.Get(EquipmentSlot.MainHand), "clicking the equipped weapon takes it off");
-            yield return Click(weaponName);
+            yield return Click(Root.Q("item-" + weapon.InstanceId), MouseButton.Right);
             Assert.AreSame(weapon, equipment.Get(EquipmentSlot.MainHand), "clicking it in the grid equips it");
         }
 

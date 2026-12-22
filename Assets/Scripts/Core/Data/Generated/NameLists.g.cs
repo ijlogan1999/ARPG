@@ -42,6 +42,14 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>rare_monster_suffix</c>.</summary>
         [JsonProperty("rare_monster_suffix", Required = Required.Always)]
         public List<string> RareMonsterSuffix { get; set; }
+
+        /// <summary>JSON key <c>hero_first</c>.</summary>
+        [JsonProperty("hero_first", Required = Required.Always)]
+        public List<string> HeroFirst { get; set; }
+
+        /// <summary>JSON key <c>hero_last</c>.</summary>
+        [JsonProperty("hero_last", Required = Required.Always)]
+        public List<string> HeroLast { get; set; }
     }
 
     /// <summary>Model for <c>name_lists.json rare_item_second[]</c>.</summary>

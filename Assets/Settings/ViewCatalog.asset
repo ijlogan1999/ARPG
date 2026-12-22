@@ -75,5 +75,16 @@ MonoBehaviour:
     prefab: {fileID: 8165454646989637508, guid: 328b2bba6b0cf7b42beca1184321670d, type: 3}
   - id: reliquary
     prefab: {fileID: 8165454646989637508, guid: 328b2bba6b0cf7b42beca1184321670d, type: 3}
+  npcs:
+  - id: npc_delphine_rook
+    prefab: {fileID: 8971261199419174831, guid: c7acab9f51f1ccf45993305cca1e9cba, type: 3}
+  - id: npc_ozias_pell
+    prefab: {fileID: 1795261612409344479, guid: 8f6bb62e53728554c8798093d9405912, type: 3}
+  - id: npc_ruth_ingersoll
+    prefab: {fileID: 7553563560660399019, guid: 38b813841be46944885466ba1af7e884, type: 3}
+  - id: npc_adelaide_voss
+    prefab: {fileID: 7805847989750494479, guid: 7bc4c3c861f178f49a585978e52c2b65, type: 3}
+  - id: npc_dutch_calloway
+    prefab: {fileID: 2179279777979199366, guid: aa4ac1d2608ac334e85aa8555ab08a7d, type: 3}
   clips: {fileID: 11400000, guid: 67bf22358e6ad6a4cb05a13a413c56ca, type: 2}
   effectMaterial: {fileID: 2100000, guid: eb0f75d5268c1a44691fa91560e05f95, type: 2}

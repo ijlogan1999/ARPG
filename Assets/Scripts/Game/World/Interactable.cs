@@ -1,0 +1,56 @@
+using DrownedStar.Core.Data;
+using DrownedStar.Game.Animation;
+using UnityEngine;
+
+namespace DrownedStar.Game.World
+{
+    /// <summary>What happens when the player uses it.</summary>
+    public enum InteractKind { Npc, Stash, Lore }
+
+    /// <summary>Something in a scene that the interact key or a click uses.</summary>
+    public sealed class Interactable : MonoBehaviour
+    {
+        [SerializeField] private InteractKind kind;
+        [SerializeField] private string id;
+        [SerializeField] private float range = 2.6f;
+        private ActorAnimator _animator;
+
+        /// <summary>What it is.</summary>
+        public InteractKind Kind => kind;
+        /// <summary>Data id (NPC or lore).</summary>
+        public string Id => id;
+        /// <summary>Reach in metres.</summary>
+        public float Range => range;
+
+        /// <summary>Configures it (level builders).</summary>
+        public void Configure(InteractKind newKind, string newId)
+        {
+            kind = newKind;
+            id = newId;
+        }
+
+        /// <summary>Gives an NPC its body.</summary>
+        public void Dress(ViewCatalog views)
+        {
+            if (kind != InteractKind.Npc) return;
+            GameObject prefab = views.NpcPrefab(id);
+            if (prefab == null) return;
+            GameObject body = Instantiate(prefab, transform.position, transform.rotation, transform);
+            _animator = new ActorAnimator(body.GetComponent<Animator>(), views.Clips, ClipLibrary.Shared);
+        }
+
+        /// <summary>The line shown when it is in reach.</summary>
+        public string Prompt(GameDatabase db)
+        {
+            switch (kind)
+            {
+                case InteractKind.Npc: return "Talk to " + db.Npcs.Get(id).Name;
+                case InteractKind.Stash: return "Open the stash";
+                default: return "Read: " + db.LorePickups.Get(id).Title;
+            }
+        }
+
+        private void Update() => _animator?.Tick(Vector3.zero, default, Time.deltaTime, false);
+        private void OnDestroy() => _animator?.Dispose();
+    }
+}

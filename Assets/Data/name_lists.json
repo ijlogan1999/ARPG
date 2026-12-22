@@ -199,5 +199,41 @@
     "Hymn",
     "Fathom",
     "Shroud"
+  ],
+  "hero_first": [
+    "Eleanor",
+    "Silas",
+    "Harriet",
+    "Ambrose",
+    "Cordelia",
+    "Walter",
+    "Josephine",
+    "Enoch",
+    "Mabel",
+    "Thaddeus",
+    "Winifred",
+    "Elias",
+    "Constance",
+    "Rufus",
+    "Agnes",
+    "Barnaby"
+  ],
+  "hero_last": [
+    "Pryce",
+    "Gould",
+    "Whateley",
+    "Marlowe",
+    "Thorne",
+    "Ashcroft",
+    "Pickman",
+    "Danforth",
+    "Hale",
+    "Crowley",
+    "Lockwood",
+    "Peabody",
+    "Sexton",
+    "Vance",
+    "Winthrop",
+    "Doyle"
   ]
 }

@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using DrownedStar.Core.AI;
 using DrownedStar.Core.Entities;
 using DrownedStar.Core.Skills;
+using DrownedStar.Game;
 using DrownedStar.Game.AI;
 using DrownedStar.Game.Animation;
 using NUnit.Framework;
@@ -24,7 +25,7 @@ namespace DrownedStar.Tests
         private Animator _animator;
 
         public ClassAnimationTests(string classId) { _classId = classId; }
-        protected override (string, int)? Start => (_classId, 14);
+        protected override GameLaunch Start => new GameLaunch { ClassId = _classId, Level = 14, Name = "Test" };
 
         [UnityTest, Timeout(600000)]
         public IEnumerator BodyFollowsTheRules()

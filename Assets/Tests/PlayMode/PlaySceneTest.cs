@@ -4,6 +4,7 @@ using System.IO;
 using DrownedStar.Core.AI;
 using DrownedStar.Game;
 using DrownedStar.Game.AI;
+using DrownedStar.Game.UI;
 using NUnit.Framework;
 using UnityEngine;
 using UnityEngine.InputSystem;
@@ -29,11 +30,14 @@ namespace DrownedStar.Tests
         protected InputSettings.EditorInputBehaviorInPlayMode _editorInput;
 
         /// <summary>Class and level to start with, or null for the scene's own.</summary>
-        protected virtual (string, int)? Start => null;
+        protected virtual GameLaunch Start => null;
 
         [UnitySetUp]
         public IEnumerator SetUp()
         {
+            string saves = Path.GetFullPath("Logs/test_saves"); // never the player's own, and empty for every test
+            if (Directory.Exists(saves)) Directory.Delete(saves, true);
+            GameFiles.UseFolder(saves);
             GameBootstrap.Next = Start;
             Time.captureDeltaTime = Step;
             InputSettings settings = InputSystem.settings;
@@ -49,10 +53,8 @@ namespace DrownedStar.Tests
             yield return SceneManager.LoadSceneAsync("Greybox");
             yield return null;
             _game = Object.FindFirstObjectByType<GameBootstrap>();
-            _camera = Camera.main;
             _screen = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            var document = _game.Hud.GetComponent<UIDocument>();
-            _panel = document.panelSettings;
+            Use(_game.Screens);
             _panel.clearColor = false;
             yield return Frames(5);
         }
@@ -61,6 +63,7 @@ namespace DrownedStar.Tests
         public void TearDown()
         {
             GameBootstrap.Next = null;
+            GameFiles.UseFolder(null);
             Time.captureDeltaTime = 0;
             Time.timeScale = 1;
             if (_panel != null) _panel.targetTexture = null;
@@ -71,18 +74,34 @@ namespace DrownedStar.Tests
             InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
         }
 
-        // A real mouse click on the panel button with this text.
+        private GameUi _ui;
+        protected VisualElement Root => _ui.GetComponent<UIDocument>().rootVisualElement;
+
+        // Points clicks and pictures at the UI and camera of the scene that is loaded now.
+        protected void Use(GameUi ui)
+        {
+            _ui = ui;
+            _camera = Camera.main;
+            _panel = ui.GetComponent<UIDocument>().panelSettings;
+        }
+
+        // A real mouse click on the button with this text.
         protected IEnumerator Click(string text)
         {
-            VisualElement root = _game.Hud.GetComponent<UIDocument>().rootVisualElement;
-            Button button = root.Query<Button>().Where(b => b.text == text).First();
+            Button button = Root.Query<Button>().Where(b => b.text == text).First();
             Assert.IsNotNull(button, "no button '" + text + "'");
-            Rect panel = root.panel.visualTree.worldBound;
-            Vector2 at = button.worldBound.center;
+            return Click(button);
+        }
+
+        // A real mouse click on the middle of an element.
+        protected IEnumerator Click(VisualElement target, MouseButton with = MouseButton.Left)
+        {
+            Rect panel = Root.panel.visualTree.worldBound;
+            Vector2 at = target.worldBound.center;
             var position = new Vector2(at.x / panel.width * Screen.width, (1 - at.y / panel.height) * Screen.height);
             InputSystem.QueueStateEvent(_mouse, new MouseState { position = position });
             yield return Frames(2);
-            InputSystem.QueueStateEvent(_mouse, new MouseState { position = position }.WithButton(MouseButton.Left));
+            InputSystem.QueueStateEvent(_mouse, new MouseState { position = position }.WithButton(with));
             yield return Frames(2);
             InputSystem.QueueStateEvent(_mouse, new MouseState { position = position });
             yield return Frames(3);
@@ -115,12 +134,20 @@ namespace DrownedStar.Tests
             return best;
         }
 
-        protected IEnumerator Capture(string name)
+        protected IEnumerator Capture(string name, string hover = null)
         {
             // Not WaitForEndOfFrame: it never fires in batch mode.
             _camera.targetTexture = _screen;
             _panel.targetTexture = _screen;
             yield return Frames(3);
+            if (hover != null)
+            {
+                // The panel has the picture's size now, so the mouse must move to where the element is.
+                Vector2 at = Root.Q(hover).worldBound.center;
+                Rect panel = Root.panel.visualTree.worldBound;
+                InputSystem.QueueStateEvent(_mouse, new MouseState { position = new Vector2(at.x / panel.width * _screen.width, Screen.height - at.y / panel.height * _screen.height) });
+                yield return Frames(6);
+            }
             Directory.CreateDirectory("Logs/previews");
             RenderTexture.active = _screen;
             var tex = new Texture2D(_screen.width, _screen.height, TextureFormat.RGB24, false);
