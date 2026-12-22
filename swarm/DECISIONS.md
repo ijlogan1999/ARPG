@@ -123,3 +123,5 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D199 Enemies: `anim_set` (human, drowned, own) and `anim` per attack in `enemies.json`; the validator checks that every named clip exists.
 - D200 Class widget in the HUD: ink pips, cylinder (Inscribed rounds in the Hue, arc while reloading), ring of ten candles with the Testify mark at 60. Pages circling the Scholar grow as Sanity falls; flames circle the Zealot per 20 Fervour. Shapes are placeholders until the VFX step.
 - D201 No hand model yet for: bottle, dynamite, flask, handbell, spectral anchor. The Rite plays with an empty hand or the equipped weapon.
+- D202 `GameSession` owns quests, world state, dialogue, the passive tree, the shop and `Save()`/`Load()`. `SaveStore` keeps one file per character, one stash shared by all characters and the settings; the version before stays as `.bak` and is used when the newest file cannot be read.
+- D203 The shop rolls its stock when the character's level changed since the last visit. Vendor items are identified. Buyback holds the last 12 sales at the price paid and is not saved.

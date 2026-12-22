@@ -20,7 +20,7 @@ namespace DrownedStar.Core.Session
     /// Owns every Core system of one play session and connects them (kills give XP and loot, equipment changes the
     /// weapon profile, level-ups reach the stat sheet). A plain class: MonoBehaviours only read it and forward facts.
     /// </summary>
-    public sealed class GameSession : IDisposable
+    public sealed partial class GameSession : IDisposable
     {
         private readonly List<IDisposable> _subscriptions = new List<IDisposable>();
         private readonly XpRules _xpRules;
@@ -72,6 +72,7 @@ namespace DrownedStar.Core.Session
                 : throw new ArgumentNullException(nameof(skillWorld))));
             EnemyAttacks = new EnemyAttackScheduler(this);
             if (Skills.Fervour != null) Player.SanitySystem.Shield = loss => Skills.Fervour.AbsorbSanityLoss(loss);
+            CreateLongTermSystems();
             _subscriptions.Add(Bus.Subscribe<OnBreakdownStarted>(_ => Backlash()));
             _subscriptions.Add(Bus.Subscribe<OnEntityKilled>(OnKilled));
             _subscriptions.Add(Bus.Subscribe<OnLevelUp>(OnLevelledUp));
@@ -244,12 +245,15 @@ namespace DrownedStar.Core.Session
             Statuses.Tick(dt);
             Player.SanitySystem.Tick(dt);
             Player.EnemiesNearby = engaged;
+            PlayTimeSeconds += dt;
             Player.Tick(dt);
         }
 
         /// <summary>Releases event subscriptions.</summary>
         public void Dispose()
         {
+            Quests.Dispose();
+            World.Dispose();
             foreach (IDisposable s in _subscriptions) s.Dispose();
             _subscriptions.Clear();
         }
