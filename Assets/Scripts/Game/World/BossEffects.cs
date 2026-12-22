@@ -1,6 +1,7 @@
 using DrownedStar.Core.AI;
 using DrownedStar.Core.Session;
 using DrownedStar.Game.Util;
+using DrownedStar.Game.Vfx;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
@@ -12,27 +13,30 @@ namespace DrownedStar.Game.World
     {
         private readonly GameSession _session;
         private const float DarkFade = 2.5f, DarkSun = 0.15f, OwnRange = 15; // share per second, share of the moon left, metres
-        private readonly GameObject _beam;
+        private readonly GroundMark _beam;
+        private readonly Light _lamp;
+        private readonly Particles _particles;
+        private float _motes;
         private readonly Volume _dark;
         private readonly Light _own;
         private readonly SubmapLight _sun;
         private CisternEffects _cistern;
 
         /// <summary>Creates the hidden effects.</summary>
-        public BossEffects(Transform parent, Material material, GameSession session)
+        public BossEffects(Transform parent, EffectSet set, GameSession session, Particles particles)
         {
             _session = session;
-            _beam = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            Object.Destroy(_beam.GetComponent<Collider>());
-            _beam.name = "Lamp beam";
-            _beam.transform.SetParent(parent);
-            var r = _beam.GetComponent<Renderer>();
-            r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            r.material = material;
-            var color = new Color(0.62f, 0.35f, 1, 0.45f);
-            r.material.SetColor("_UnlitColor", color);
-            r.material.SetColor("_BaseColor", color);
-            _beam.SetActive(false);
+            _particles = particles;
+            _beam = GroundMark.Strip("Lamp beam", 1, 1, Color.white, GroundLook.Eldritch, set.Ground, parent);
+            _beam.Fill = 1;
+            _beam.Object.SetActive(false);
+            _lamp = new GameObject("Lamp beam light").AddComponent<Light>();
+            _lamp.transform.SetParent(parent);
+            _lamp.type = LightType.Spot;
+            _lamp.gameObject.AddComponent<HDAdditionalLightData>();
+            _lamp.color = new Color32(0x7B, 0x3C, 0xFF, 255);
+            _lamp.intensity = 9000;
+            _lamp.enabled = false;
 
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             Vignette vignette = profile.Add<Vignette>(false);
@@ -97,12 +101,21 @@ namespace DrownedStar.Game.World
             }
             var captain = boss?.Behaviour as WreckCaptainBehaviour;
             bool on = captain != null && captain.BeamActive;
-            if (_beam.activeSelf != on) _beam.SetActive(on);
+            if (_beam.Object.activeSelf != on) _beam.Object.SetActive(on);
+            _lamp.enabled = on;
             if (!on) return;
             AttackShape area = captain.BeamArea(boss);
             Vector3 along = area.Direction.ToUnity();
-            _beam.transform.SetPositionAndRotation(area.Origin.ToUnity() + along * (float)area.Length / 2 + Vector3.up * 0.12f, Quaternion.LookRotation(along));
-            _beam.transform.localScale = new Vector3((float)area.Width, 0.05f, (float)area.Length);
+            float width = (float)area.Width, length = (float)area.Length;
+            Vector3 from = area.Origin.ToUnity();
+            _beam.Resize(width, length);
+            _beam.Object.transform.SetPositionAndRotation(from + Vector3.up * 0.05f, Quaternion.LookRotation(along));
+            _lamp.transform.SetPositionAndRotation(from + Vector3.up * 2.6f, Quaternion.LookRotation(along + Vector3.down * 0.13f));
+            _lamp.range = length * 1.3f;
+            _lamp.spotAngle = Mathf.Clamp(Mathf.Atan2(width, length * 0.5f) * Mathf.Rad2Deg * 2, 10, 60);
+            if ((_motes -= Time.deltaTime) > 0) return;
+            _motes = 0.05f;
+            _particles.Burst(Stuff.HueMotes, from + along * Random.Range(0, length), 1, radius: width * 0.4f, speed: 0.5f);
         }
     }
 }

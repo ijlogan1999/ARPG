@@ -26,7 +26,7 @@ namespace DrownedStar.Game.Animation
     public sealed class ActorAnimator : IDisposable
     {
         private const int Idle = 0, Walk = 1, Run = 2, Back = 3, Left = 4, Right = 5, Gaits = 6;
-        private const float BlendIn = 0.07f, BlendOut = 0.16f, FlinchSeconds = 0.35f, MaxFlinch = 0.75f, CatchUp = 4, GaitBlend = 0.16f;
+        private const float BlendIn = 0.07f, BlendOut = 0.16f, FlinchSeconds = 0.35f, MaxFlinch = 0.75f, CatchUp = 4, GaitBlend = 0.2f;
         private static readonly string[] GaitNames = { "idle", "walk", "run", "run_back", "strafe_l", "strafe_r" };
 
         // One clip on the full-body layer and again on the upper-body layer, so the legs can be released smoothly.

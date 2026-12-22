@@ -20,11 +20,11 @@ namespace DrownedStar.Game
         [SerializeField] private List<Entry> props = new List<Entry>();
         [SerializeField] private List<Entry> npcs = new List<Entry>();
         [SerializeField] private ClipLibrary clips;
-        [SerializeField] private Material effectMaterial;
         [SerializeField] private Audio.SoundBank sounds;
+        [SerializeField] private Vfx.EffectSet effects;
 
-        /// <summary>Unlit transparent material for grey-box decals and projectiles.</summary>
-        public Material EffectMaterial => effectMaterial;
+        /// <summary>Materials of particles, marks and beams.</summary>
+        public Vfx.EffectSet Effects { get => effects; set => effects = value; }
         /// <summary>Clips of every sound event.</summary>
         public Audio.SoundBank Sounds { get => sounds; set => sounds = value; }
         /// <summary>Animation clips.</summary>
@@ -47,14 +47,13 @@ namespace DrownedStar.Game
         }
 
         /// <summary>Fills the catalog (editor builder).</summary>
-        public void Set(List<Entry> classEntries, List<Entry> enemyEntries, List<Entry> propEntries, List<Entry> npcEntries, ClipLibrary library, Material effects)
+        public void Set(List<Entry> classEntries, List<Entry> enemyEntries, List<Entry> propEntries, List<Entry> npcEntries, ClipLibrary library)
         {
             props = propEntries;
             npcs = npcEntries;
             clips = library;
             classes = classEntries;
             enemies = enemyEntries;
-            effectMaterial = effects;
         }
 
         private static GameObject Find(List<Entry> list, string id)

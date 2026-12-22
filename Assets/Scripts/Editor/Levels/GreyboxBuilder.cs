@@ -106,11 +106,6 @@ namespace DrownedStar.Editor.Levels
                 ("set_crate", "Props/PR_Crate_Small"), ("set_barrel", "Props/PR_Barrel") })
                 props.Add(new ViewCatalog.Entry { id = id, prefab = Entry(model, "Environment").prefab });
 
-            var effect = new Material(Shader.Find("HDRP/Unlit"));
-            HDMaterial.SetSurfaceType(effect, true);
-            HDMaterial.ValidateMaterial(effect);
-            effect = Save(effect, Folder + "/M_GreyboxEffect.mat");
-
             var catalog = ScriptableObject.CreateInstance<ViewCatalog>();
             var library = AssetDatabase.LoadAssetAtPath<ClipLibrary>(ArtPipeline.ClipLibraryPath);
             if (library == null) throw new FileNotFoundException("no clip library; run ArtPipeline.BuildAll first", ArtPipeline.ClipLibraryPath);
@@ -126,7 +121,8 @@ namespace DrownedStar.Editor.Levels
                 var body = AssetDatabase.LoadAssetAtPath<GameObject>(ArtPipeline.PrefabFolder + "/Characters/" + (borrowed.TryGetValue(n.Id, out string other) ? other : n.Id) + ".prefab");
                 if (body != null) npcs.Add(new ViewCatalog.Entry { id = n.Id, prefab = body });
             }
-            catalog.Set(classes, enemies, props, npcs, library, effect);
+            catalog.Set(classes, enemies, props, npcs, library);
+            catalog.Effects = EffectSetBuilder.Create();
             catalog.Sounds = Save(SoundBankBuilder.Create(db), "Assets/Settings/SoundBank.asset");
             return Save(catalog, CatalogPath);
         }

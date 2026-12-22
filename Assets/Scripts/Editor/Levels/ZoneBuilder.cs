@@ -7,6 +7,7 @@ using DrownedStar.Core.World;
 using DrownedStar.Editor.Art;
 using DrownedStar.Game;
 using DrownedStar.Game.UI;
+using DrownedStar.Game.Vfx;
 using DrownedStar.Game.World;
 using Unity.AI.Navigation;
 using Unity.Cinemachine;
@@ -67,7 +68,9 @@ namespace DrownedStar.Editor.Levels
                 ZoneWalls.Build(look, map, i, new SetDresser(level), level);
                 Props(level, map, look, terrain, (c, r) => ZoneWalls.IsWall(look, map, submap, c, r));
                 Markers(level, map);
+                Puddles(level, map, i > 0 ? look.PuddlesBelow : look.Puddles);
             }
+            if (look.Rain > 0) new GameObject("Rain").AddComponent<Rain>().Configure(EffectSetBuilder.Create().Add, look.Rain);
             look.SetPieces?.Invoke(new SetDresser(level));
 
             NavMeshSurface surface = level.gameObject.AddComponent<NavMeshSurface>();
@@ -151,6 +154,31 @@ namespace DrownedStar.Editor.Levels
                                 dresser.Put(Pick(look.Rocks), x + Jitter(rng), terrain.HeightAt(x, z) - 0.4f, z + Jitter(rng), yaw, 0.6f + (float)rng.NextDouble() * 0.5f, false);
                             break;
                     }
+                }
+        }
+
+        // Standing water: only a decal, feet and shots do not know of it.
+        private static void Puddles(Transform level, ZoneMap map, float share)
+        {
+            if (share <= 0) return;
+            var root = new GameObject("Puddles " + map.Id).transform;
+            root.SetParent(level);
+            var rng = new System.Random(map.Id.Aggregate(91, (h, ch) => h * 31 + ch));
+            Material[] kinds = { EffectSetBuilder.Puddle(0), EffectSetBuilder.Puddle(1), EffectSetBuilder.Puddle(2) };
+            for (int r = 0; r < map.Height; r++)
+                for (int c = 0; c < map.Width; c++)
+                {
+                    if (!map.IsWalkable(c, r) || map[c, r] == ',' || rng.NextDouble() >= share) continue;
+                    Position3 p = map.Center(c, r);
+                    float size = 1.6f + (float)rng.NextDouble() * 2.6f;
+                    var d = new GameObject("Puddle").AddComponent<DecalProjector>();
+                    d.transform.SetParent(root);
+                    d.transform.SetPositionAndRotation(new Vector3((float)p.X + Jitter(rng), 0.2f, (float)p.Z + Jitter(rng)), Quaternion.Euler(90, rng.Next(360), 0));
+                    d.size = new Vector3(size, size * (0.6f + (float)rng.NextDouble() * 0.4f), 0.8f);
+                    d.pivot = Vector3.zero;
+                    d.material = kinds[rng.Next(3)];
+                    d.drawDistance = 60;
+                    d.fadeScale = 0.8f;
                 }
         }
 

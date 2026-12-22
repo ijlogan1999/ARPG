@@ -15,6 +15,7 @@ using DrownedStar.Game.Player;
 using DrownedStar.Game.Skills;
 using DrownedStar.Game.UI;
 using DrownedStar.Game.Util;
+using DrownedStar.Game.Vfx;
 using DrownedStar.Game.World;
 using Unity.Cinemachine;
 using UnityEngine;
@@ -47,6 +48,8 @@ namespace DrownedStar.Game
         private GameInput _input;
         private RiteEffects _effects;
         private ClassEffects _classEffects;
+        private Particles _particles;
+        private SanityVision _vision;
         private BossEffects _bossEffects;
         private PlayerView _playerView;
         private LootView _walkTo;
@@ -97,6 +100,10 @@ namespace DrownedStar.Game
         public CameraRig CameraRig { get; private set; }
         /// <summary>Hit stop and shake.</summary>
         public HitFeedback Feedback { get; private set; }
+        /// <summary>Everything that flies about.</summary>
+        public Particles Particles => _particles;
+        /// <summary>What a failing mind does to the picture.</summary>
+        public SanityVision Vision => _vision;
         /// <summary>Everything that is heard.</summary>
         public GameAudio Audio => _audio;
         /// <summary>The UI.</summary>
@@ -161,9 +168,11 @@ namespace DrownedStar.Game
             _input = new GameInput(db.KeybindsData, settings);
 
             _playerView = PlayerView.Create(views, start, Session, Actions);
-            _effects = new RiteEffects(transform, views.EffectMaterial, Session);
-            _bossEffects = new BossEffects(transform, views.EffectMaterial, Session);
-            _classEffects = new ClassEffects(transform, views.EffectMaterial, Session, _playerView);
+            _particles = new Particles(views.Effects, transform);
+            _effects = new RiteEffects(transform, views, Session, _particles);
+            _bossEffects = new BossEffects(transform, views.Effects, Session, _particles);
+            _classEffects = new ClassEffects(transform, views.Effects, Session, _playerView, _particles);
+            _vision = new SanityVision(Session.Player.SanitySystem, transform);
             Actions.Committed += a => { _classEffects.OnUse(a); Feedback.OnUse(a); };
             CameraRig = CameraRig.Create(followCamera, _playerView.transform, db.Constants.Camera);
             Feedback = new HitFeedback(Session, CameraRig, _playerView, _enemies);
@@ -226,6 +235,7 @@ namespace DrownedStar.Game
             _effects.Tick(dt);
             _classEffects.Tick(dt);
             _bossEffects.Tick(Zone);
+            _vision.Tick(dt);
             Feedback.Tick(dt);
             _audio.Tick(dt, false, Zone);
 
@@ -250,6 +260,8 @@ namespace DrownedStar.Game
             _levelUp?.Dispose();
             Feedback?.Dispose();
             _audio?.Dispose();
+            _effects?.Dispose();
+            _vision?.Dispose();
             _input?.Dispose();
             Session?.Dispose();
         }
@@ -284,7 +296,7 @@ namespace DrownedStar.Game
         }
 
         private void OnItemDropped(OnItemDropped e) =>
-            _loot.Add(LootView.Create(e.Item, Session.Catalog.DisplayName(e.Item), e.Position.ToUnity(), _loot.Count, views.EffectMaterial, transform));
+            _loot.Add(LootView.Create(e.Item, ItemClass(e.Item), Session.Catalog.DisplayName(e.Item), e.Position.ToUnity(), _loot.Count, views, _effects.Beams.Light, transform));
 
         /// <summary>Picks up the nearest item in reach; false when nothing is close or the inventory is full.</summary>
         public bool PickUpNearest()
@@ -555,11 +567,16 @@ namespace DrownedStar.Game
 
         public void ApplySettings() => GameFiles.ApplySettings();
 
+        private string ItemClass(ItemInstance item) => item.Kind == ItemKind.Equipment ? Session.Catalog.GetBase(item).ItemClass : null;
+
         private void ApplyFeel()
         {
             AccessibilitySettings a = ui.Settings.Accessibility;
             CameraRig.ShakeIntensity = (float)a.ScreenShakeIntensity;
             Session.Player.SanitySystem.ReduceFlashing = a.ReduceFlashing;
+            Session.Player.SanitySystem.DistortionIntensity = a.DistortionIntensity;
+            _particles.Gentle = a.ReduceFlashing;
+            Shader.SetGlobalFloat("_HueJitter", a.DistortionIntensity < 0.25 ? 0 : 1);
         }
 
         /// <summary>Wakes the dead player at the start.</summary>

@@ -18,6 +18,8 @@ namespace DrownedStar.Editor.Levels
         public Action<SetDresser, ZoneMap, int, int> CoverCell;
         /// <summary>Where the world loses its colour: middle, radius, and how far the change reaches out.</summary>
         public Vector2 GreyAt;
+        /// <summary>Puddles per open cell above and below ground, and drops of rain per second.</summary>
+        public float Puddles, PuddlesBelow, Rain;
         public float GreyRadius, GreyBlend = 40;
         public float Exposure = 9, SunLux = 2000, SunKelvin = 4100, SunElevation = 30, SunAzimuth = 255;
         public Color SunFilter = Color.white;
@@ -56,6 +58,7 @@ namespace DrownedStar.Editor.Levels
         // stronger, because the recipe's values left the town black.
         private static ZoneLook MarrowHarbor() => new ZoneLook
         {
+            Puddles = 0.12f,
             Ground = new GroundLook { Ground = "M_mud", Patch = "M_grass_grey", Road = "M_cobble_wet", Cliff = "M_rock_wet", CliffHeight = 2, RoadSymbols = ":<>W+" },
             Cover = new[] { "Props/PR_Crate_Stack", "Props/PR_Barrel_Salt" },
             Exposure = 3.5f, SunLux = 22, SunKelvin = 4100, SunFilter = Hex("9DB4D6"), SunElevation = 42, SunAzimuth = 205,
@@ -184,6 +187,7 @@ namespace DrownedStar.Editor.Levels
         // Wet dusk over a cannery that keeps running by itself. Brighter than the recipe for the same reason as the town.
         private static ZoneLook Saltworks() => new ZoneLook
         {
+            Puddles = 0.17f,
             Ground = new GroundLook { Ground = "M_mud", Patch = "M_gravel_ballast", Road = "M_cobble_wet", Cliff = "M_rock_wet", CliffHeight = 4, RoadSymbols = ":<>WH" },
             Cover = new[] { "Props/PR_Crate_Stack", "Props/PR_Barrel_Salt" },
             Trees = new[] { "Rail/EN_Rail_TelegraphPole" },
@@ -303,6 +307,7 @@ namespace DrownedStar.Editor.Levels
         // A storm at sea and a lamp that shines in the wrong colour.
         private static ZoneLook Lighthouse() => new ZoneLook
         {
+            Puddles = 0.17f, Rain = 700,
             Ground = new GroundLook { Ground = "M_rock_wet", Patch = "M_grass_grey", Road = "M_gravel_ballast", Cliff = "M_rock_wet", CliffHeight = 2, RoadSymbols = "<W^v" },
             Cover = new[] { "Props/PR_Barrel" },
             Exposure = 3.3f, SunLux = 15, SunKelvin = 6500, SunFilter = Hex("A8B6C8"), SunElevation = 48, SunAzimuth = 210,
@@ -458,6 +463,7 @@ namespace DrownedStar.Editor.Levels
         // A church in a storm, split down the middle, and the crypt the sea found under it.
         private static ZoneLook Church() => new ZoneLook
         {
+            Puddles = 0.05f, PuddlesBelow = 0.15f,
             Ground = new GroundLook { Ground = "M_grass_grey", Patch = "M_mud", Road = "M_cobble_wet", Cliff = "M_rock_wet", CliffHeight = 3, RoadSymbols = ":<>Wv" },
             Below = new GroundLook { Ground = "M_flagstone", Patch = "M_rock_wet", Road = "M_cobble_wet", Cliff = "M_rock_wet", CliffHeight = 3, RoadSymbols = ":<>W^", Water = "M_water_cistern" },
             Exposure = 3.4f, SunLux = 20, SunKelvin = 6500, SunFilter = Hex("A6B4CC"), SunElevation = 46, SunAzimuth = 210,
@@ -575,6 +581,7 @@ namespace DrownedStar.Editor.Levels
         // Wet coral-ribbed rock under the church. What little light there is comes from the fragment, and grows towards it.
         private static ZoneLook Cistern() => new ZoneLook
         {
+            Puddles = 0.13f,
             Ground = new GroundLook { Ground = "M_rock_wet", Patch = "M_mud", Road = "M_cobble_wet", Cliff = "M_rock_wet", CliffHeight = 7, RoadSymbols = ":<>W+", Water = "M_water_cistern" },
             Rocks = new[] { "Cave/EN_Cistern_Stalagmite_Cluster", "Terrain/EN_Terrain_Rock_Small_2m" },
             Cave = true,
@@ -656,6 +663,7 @@ namespace DrownedStar.Editor.Levels
         // black shadow, so the sun stands higher and the exposure is opened up here.
         private static ZoneLook RailCut() => new ZoneLook
         {
+            Puddles = 0.06f,
             Exposure = 7.1f, SunLux = 2200, SunKelvin = 3000, SunElevation = 24, SunAzimuth = 255,
             SkyTop = new Color(0.20f, 0.24f, 0.36f), SkyMiddle = new Color(0.42f, 0.34f, 0.36f), SkyBottom = new Color(0.10f, 0.09f, 0.11f), SkyExposure = 9f,
             FogDistance = 70, FogHeight = 12, FogColor = Hex("8E8494"),

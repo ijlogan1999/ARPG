@@ -1,0 +1,20 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: f7f17829b0c4e334892f470786d4529a, type: 3}
+  m_Name: EffectSet
+  m_EditorClassIdentifier: DrownedStar.Game::DrownedStar.Game.Vfx.EffectSet
+  cover: {fileID: 2100000, guid: 3d24897067e5bbc49b39d3b4d629aae5, type: 2}
+  add: {fileID: 2100000, guid: 1479d0a20dbdcfa479cbe67cf108c5a4, type: 2}
+  hue: {fileID: 2100000, guid: f9204e9850727974987648be1c53da45, type: 2}
+  ground: {fileID: 2100000, guid: ff68903f4c6802f409695783b50c13ea, type: 2}
+  hueSolid: {fileID: 2100000, guid: cdf901bb5a8c4d3439a9ece79efcfc21, type: 2}
+  paper: {fileID: 2100000, guid: 684bbaf7beb51c64491283979c8ed85e, type: 2}
