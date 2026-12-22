@@ -1,0 +1,105 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1001 &1368868579959198423
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: -8679921383154817045, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -8679921383154817045, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: -4023144970547462811, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0.009704352
+      objectReference: {fileID: 0}
+    - target: {fileID: -4023144970547462811, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.027277494
+      objectReference: {fileID: 0}
+    - target: {fileID: 919132149155446097, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_Name
+      value: npc_dutch_calloway
+      objectReference: {fileID: 0}
+    - target: {fileID: 4690798687031456009, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: -0.009704357
+      objectReference: {fileID: 0}
+    - target: {fileID: 4690798687031456009, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0.027277488
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents:
+    - targetCorrespondingSourceObject: {fileID: 919132149155446097, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+      insertIndex: -1
+      addedObject: {fileID: 7222949888179806162}
+  m_SourcePrefab: {fileID: 100100000, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+--- !u!1 &2179279777979199366 stripped
+GameObject:
+  m_CorrespondingSourceObject: {fileID: 919132149155446097, guid: ac6f67b4bfca6274fb55d532a9c337cc, type: 3}
+  m_PrefabInstance: {fileID: 1368868579959198423}
+  m_PrefabAsset: {fileID: 0}
+--- !u!95 &7222949888179806162
+Animator:
+  serializedVersion: 7
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 2179279777979199366}
+  m_Enabled: 1
+  m_Avatar: {fileID: 9000000, guid: e2a894bd607e62e4c84287a426959ea7, type: 3}
+  m_Controller: {fileID: 9100000, guid: 657ae50d901075d40a987ab7883aeec4, type: 2}
+  m_CullingMode: 0
+  m_UpdateMode: 0
+  m_ApplyRootMotion: 0
+  m_LinearVelocityBlending: 0
+  m_StabilizeFeet: 0
+  m_AnimatePhysics: 0
+  m_WarningMessage: 
+  m_HasTransformHierarchy: 1
+  m_AllowConstantClipSamplingOptimization: 1
+  m_KeepAnimatorStateOnDisable: 0
+  m_WriteDefaultValuesOnDisable: 0
