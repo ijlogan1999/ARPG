@@ -60,6 +60,7 @@ namespace DrownedStar.Game
                 yield return Look(zone);
                 var game = FindFirstObjectByType<GameBootstrap>();
                 if (game == null || game.Session == null) { _errors++; Write("Error: no session in " + zone); continue; }
+                if (!game.Session.HasMagic) continue; // there is no Sanity before the artifact
                 // Once more with a failing mind: that picture has a shader of its own.
                 game.Session.Player.SanitySystem.Lose(85, "tour", false);
                 int drawn = Vfx.SanityDistortion.Drawn;

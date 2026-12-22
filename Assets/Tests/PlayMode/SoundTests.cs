@@ -23,7 +23,7 @@ namespace DrownedStar.Tests
             GameAudio audio = _game.Audio;
             Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length);
             Assert.AreEqual(0, AudioListener.volume, "tests must be silent");
-            Assert.Greater(Times(_game.Session.Db.SoundsData.Zones.Single(z => z.Zone == _game.Session.World.CurrentZone).Bed), 0);
+            Assert.Greater(Times(_game.Session.Db.SoundsData.Zones[0].Bed), 0, "a level without a zone sounds like the first one");
             AiAgent prey = _game.Session.Director.Agents.First(a => a.Profile.Enemy.Id == "enemy_tidebound_dockhand");
             float loudest = 0, most = 0;
             for (int i = 0; i < 60 * 40; i++)
@@ -42,7 +42,7 @@ namespace DrownedStar.Tests
                 most = Mathf.Max(most, audio.Player.Active);
             }
             Debug.Log("[Sound] most voices " + most + "; " + string.Join(", ", audio.Player.Played.OrderByDescending(p => p.Value).Select(p => p.Key + " " + p.Value)));
-            Assert.Greater(Times("sfx_player_footstep_dirt"), 5);
+            Assert.Greater(Times(_game.Session.Db.SoundsData.Zones[0].Step), 5);
             Assert.Greater(_game.Session.Db.SoundsData.Rites.Sum(r => Times(r.Cast)), 5, "shots");
             Assert.Greater(Times("sfx_dockhand_alert_call"), 0);
             Assert.Greater(Times("sfx_dockhand_death_splash"), 0);

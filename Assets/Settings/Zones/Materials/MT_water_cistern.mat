@@ -247,8 +247,8 @@ Material:
     - _ZTestTransparent: 4
     - _ZWrite: 0
     m_Colors:
-    - _BaseColor: {r: 0.10196022, g: 0.16470534, b: 0.17254847, a: 0.72}
-    - _Color: {r: 0.10196019, g: 0.1647053, b: 0.17254844, a: 0.72}
+    - _BaseColor: {r: 0.10196016, g: 0.16470528, b: 0.17254841, a: 0.72}
+    - _Color: {r: 0.10196013, g: 0.16470525, b: 0.17254838, a: 0.72}
     - _DiffusionProfileAsset: {r: 0, g: 0, b: 0, a: 0}
     - _DoubleSidedConstants: {r: 1, g: 1, b: -1, a: 0}
     - _EmissionColor: {r: 1, g: 1, b: 1, a: 1}

@@ -207,6 +207,17 @@ namespace DrownedStar.Tests
     public sealed class MuseumHomeTests : ZoneSceneTests
     {
         protected override string Zone => GameSession.MuseumZone;
+
+        [UnityTest, Timeout(300000)]
+        public IEnumerator SomeoneWhoLoadsHereStandsOnTheFloor()
+        {
+            yield return SkipTalk();
+            yield return Frames(30);
+            Vector3 at = _game.PlayerBody.transform.position;
+            Assert.Less(at.y, 0.3f, "not on the case of the stone");
+            Assert.Greater(Vector3.Distance(at, new Vector3(22, at.y, 414)), 1.5f);
+        }
+
         protected override (string, float, float)[] Spots => new[]
         {
             ("door", 66f, 12f), ("hall", 68f, 28f), ("shop", 80f, 30f), ("antiquities", 22f, 34f), ("burial", 24f, 66f), ("corridor", 72f, 70f), ("whale", 108f, 50f), ("service", 112f, 26f),

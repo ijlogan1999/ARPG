@@ -9,6 +9,8 @@ Things only you can do. Everything else keeps moving without them. Unity, Blende
 3. **main.** May the newest work go to the `main` branch? Each push so far was approved one at a time.
 
 ## Worth a try when you have time
+0. **Play the new opening.** Make a new character and go from the museum door to the train. Is the ruin creepy enough, does the
+   change at the stone feel big enough, and should it be longer or harder?
 1. **Play the Windows version from start to end.** Only tests and a playing bot have done parts of it. What feels too hard, too
    easy, empty or unclear is the most useful thing to hear.
 2. **Listen.** Nobody has heard the sounds yet. Which ones are annoying, too loud or missing?

@@ -5,9 +5,12 @@
 - No person has listened to the sounds yet. Volumes and some sounds may be wrong.
 - The planned fonts are not in; the text uses Unity's default font.
 - Rare and unique monsters only differ by a coloured edge and their size. They have no models of their own.
+- The visitors in the restored museum only stand and look. There are two different bodies for all of them.
 - Ctrl+H cannot be changed in Settings.
 
 ## Balance
+- The ruined museum may be too easy or too short for a person: a bot with only the first weapon never died in 9 rounds and needed
+  2.3 to 3.2 minutes without looking around. The plan was 5 to 7 minutes for a person.
 - On the way through the Star-Cistern a test bot died about twice per run with the Zealot and once with the others. This was
   measured before the bot learned to step aside from bolts and before Hearers became weaker, so it is probably better now.
 - The test bot won 35 of 36 boss fights. The last boss was made much easier so that every class can win. He may now be too easy
