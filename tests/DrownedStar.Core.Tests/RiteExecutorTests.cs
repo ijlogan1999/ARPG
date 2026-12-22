@@ -82,7 +82,7 @@ namespace DrownedStar.Core.Tests
         }
 
         public static IEnumerable<object[]> AllRites() =>
-            from r in TestData.Db.RitesData.Rites from s in new[] { SanityState.Lucid, SanityState.Fractured, SanityState.Mad } select new object[] { r.Id, s };
+            from r in TestData.Db.RitesData.Rites where r.BasicAttack == null from s in new[] { SanityState.Lucid, SanityState.Fractured, SanityState.Mad } select new object[] { r.Id, s };
 
         [Theory]
         [MemberData(nameof(AllRites))]

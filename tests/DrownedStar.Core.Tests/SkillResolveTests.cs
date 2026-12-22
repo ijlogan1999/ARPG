@@ -150,7 +150,7 @@ namespace DrownedStar.Core.Tests
         public void LevelTable_FollowsCompoundingGrowthFormula()
         {
             // SKILLS 4: min/max(L) = round(base x (1 + growth)^(L-1)), minimum 1.
-            foreach (RiteDef r in Db.RitesData.Rites)
+            foreach (RiteDef r in Db.RitesData.Rites.Where(x => x.BasicAttack == null))
                 foreach (RitePayload p in r.Payloads)
                 {
                     if (!string.IsNullOrEmpty(p.ScaleOf)) continue;
@@ -172,7 +172,7 @@ namespace DrownedStar.Core.Tests
 
         public static IEnumerable<object[]> AllRitesAllLevels()
         {
-            foreach (RiteDef r in TestData.Db.RitesData.Rites)
+            foreach (RiteDef r in TestData.Db.RitesData.Rites.Where(x => x.BasicAttack == null))
                 foreach (int level in new[] { 1, 10, 20 })
                     yield return new object[] { r.Id, level };
         }
@@ -210,7 +210,7 @@ namespace DrownedStar.Core.Tests
         [Fact]
         public void EveryDataOp_IsHandledOrAStat()
         {
-            foreach (RiteDef r in Db.RitesData.Rites)
+            foreach (RiteDef r in Db.RitesData.Rites.Where(x => x.BasicAttack == null))
                 foreach (RiteInsight t in r.Insight)
                     foreach (RiteInsightMod m in t.Mods)
                         Assert.True(Db.Stats.Contains(m.Op) || SkillResolver.KnownBespokeOps.Contains(m.Op), r.Id + " op " + m.Op);

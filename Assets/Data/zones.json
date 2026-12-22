@@ -768,6 +768,69 @@
         }
       ],
       "text": "1 hue_moth_swarm"
+    },
+    {
+      "id": "pk_two_husks",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_grey_husk",
+          "count": [
+            2,
+            2
+          ]
+        }
+      ],
+      "text": "2 grey_husk"
+    },
+    {
+      "id": "pk_lone_crawler",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_lath_crawler",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "1 lath_crawler"
+    },
+    {
+      "id": "pk_husks_crawler",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_grey_husk",
+          "count": [
+            2,
+            2
+          ]
+        },
+        {
+          "enemy": "enemy_lath_crawler",
+          "count": [
+            1,
+            1
+          ]
+        }
+      ],
+      "text": "2 grey_husk + 1 lath_crawler"
+    },
+    {
+      "id": "rk_museum_guard",
+      "rare_leader": "enemy_lath_crawler",
+      "members": [
+        {
+          "enemy": "enemy_grey_husk",
+          "count": [
+            2,
+            2
+          ]
+        }
+      ],
+      "text": "1 RARE lath_crawler + 2 grey_husk"
     }
   ],
   "pacing": {
@@ -875,6 +938,8 @@
       }
     ],
     "est_minutes": {
+      "z00a_museum_ruin": 6,
+      "z00m_museum": 3,
       "z01_rail_cut": 7,
       "z00_marrow_harbor": 6,
       "z02_saltworks": 16,
@@ -883,10 +948,1091 @@
       "z04_st_brine": 17,
       "z05_cistern": 14
     },
-    "est_minutes_total_with_optional": 85,
-    "est_minutes_total_without_optional": 76
+    "est_minutes_total_with_optional": 94,
+    "est_minutes_total_without_optional": 85
   },
   "zones": [
+    {
+      "id": "z00a_museum_ruin",
+      "name": "The Miskatonic Museum",
+      "type": "combat",
+      "level_range": [
+        1,
+        2
+      ],
+      "optional": false,
+      "entry_title": "The Miskatonic Museum",
+      "entry_subtitle": "Arkham, Massachusetts. Ten minutes after closing",
+      "entry_text": "The door shuts behind you, and the building is a hundred years older on this side of it. The paint hangs in strips. Something black has come up through the floor and is still coming.",
+      "purpose": "Opening and first tutorial: walk, aim, one plain weapon, dodge, Tonics, ooze on the floor. No magic of any kind until the artifact.",
+      "critical_path": "Front door (<) -> the watchman dies and drops a weapon -> great hall, its stair fallen in -> antiquities gallery -> burial room -> corridor behind the hall -> natural history -> service stair (^) -> landing -> long gallery -> the Keeper (E) -> research room, the artifact (Q).",
+      "lighting": "Night through broken skylights, cold and green-grey. A few gas brackets still burn. The artifact lights its room in the wrong colour.",
+      "ambience": "Dripping, plaster falling, slow steps on the floor above.",
+      "est_minutes": 6,
+      "magic_pack_chance_pct": 0,
+      "rare_pack_chance_pct": 0,
+      "enemy_pool": [
+        "enemy_grey_husk",
+        "enemy_lath_crawler"
+      ],
+      "unseen": [],
+      "random_packs": {
+        "count": 0,
+        "pool": []
+      },
+      "waypoints": [],
+      "havens": [],
+      "exits": [],
+      "entrances": [
+        {
+          "from": null,
+          "label": "Front door",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            16,
+            21
+          ],
+          "pos_m": [
+            66.0,
+            10.0
+          ]
+        }
+      ],
+      "submaps": [
+        {
+          "id": "z00a_museum_ruin",
+          "cell_m": 4,
+          "width_cells": 34,
+          "height_cells": 24,
+          "size_m": [
+            136,
+            96
+          ],
+          "note": "Ground floor",
+          "layout_ascii": [
+            "                                  ",
+            "                                  ",
+            "                       ########## ",
+            " ##########            #........# ",
+            " #......L.##############........# ",
+            " #........##...........#..o..o..# ",
+            " #.o....o.......P...............# ",
+            " #...P.................#...P....# ",
+            " #.o....o.##############........# ",
+            " #........#            #...oo...# ",
+            " ####..#################........# ",
+            " ####..#####....oo....##.....P..# ",
+            " #........##..o.oo.o..##........# ",
+            " #..o..o..##..........#####..#### ",
+            " #....P...............#####..#### ",
+            " #..............P.....##........# ",
+            " #..o..o..##..o....o..oo........# ",
+            " #........##..........oo...P....# ",
+            " #.C......##..........##........# ",
+            " ###############..######......^.# ",
+            "              #..Q.#   #........# ",
+            "              #.<..#   ########## ",
+            "              #....#              ",
+            "              ######              "
+          ]
+        },
+        {
+          "id": "z00a_upper",
+          "cell_m": 4,
+          "width_cells": 31,
+          "height_cells": 19,
+          "size_m": [
+            124,
+            76
+          ],
+          "note": "Upper floor",
+          "layout_ascii": [
+            "                               ",
+            "                               ",
+            " ##########                    ",
+            " #........#################### ",
+            " #........#...o...o...o......# ",
+            " #..o..o.....P...............# ",
+            " #..................P........# ",
+            " #...E....#..................# ",
+            " #..o..o..#######.#######..### ",
+            " #........# #####.#####......# ",
+            " ####..#### #...P....##..P...# ",
+            " ####..###  #........##......# ",
+            " #.......#  #.o.o.o..##......# ",
+            " #.o...o.#  #........##....v.# ",
+            " #.......#  #.L....C.##......# ",
+            " #...Q...#  ################## ",
+            " #.......#                     ",
+            " #.......#                     ",
+            " #########                     "
+          ]
+        }
+      ],
+      "fixed_packs": [
+        {
+          "id": "z00a_p01",
+          "template": "pk_two_husks",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            16,
+            15
+          ],
+          "pos_m": [
+            66.0,
+            34.0
+          ],
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "The first two: slow, and alone in the great hall."
+        },
+        {
+          "id": "z00a_p02",
+          "template": "pk_few_husks",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            6,
+            14
+          ],
+          "pos_m": [
+            26.0,
+            38.0
+          ],
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Among the cases of the antiquities gallery."
+        },
+        {
+          "id": "z00a_p03",
+          "template": "pk_lone_crawler",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            5,
+            7
+          ],
+          "pos_m": [
+            22.0,
+            66.0
+          ],
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Comes out of the wall of the burial room."
+        },
+        {
+          "id": "z00a_p04",
+          "template": "pk_two_husks",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            16,
+            6
+          ],
+          "pos_m": [
+            66.0,
+            70.0
+          ],
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "In the corridor behind the hall.",
+          "small": true
+        },
+        {
+          "id": "z00a_p05",
+          "template": "pk_few_husks",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            27,
+            7
+          ],
+          "pos_m": [
+            110.0,
+            66.0
+          ],
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Under the whale."
+        },
+        {
+          "id": "z00a_p06",
+          "template": "pk_lone_crawler",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            29,
+            11
+          ],
+          "pos_m": [
+            118.0,
+            50.0
+          ],
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Behind the last case of the natural history gallery.",
+          "small": true
+        },
+        {
+          "id": "z00a_p07",
+          "template": "pk_few_husks",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            27,
+            17
+          ],
+          "pos_m": [
+            110.0,
+            26.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "At the foot of the service stair."
+        },
+        {
+          "id": "z00a_p08",
+          "template": "pk_two_husks",
+          "submap": "z00a_upper",
+          "cell": [
+            25,
+            10
+          ],
+          "pos_m": [
+            102.0,
+            34.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "On the landing.",
+          "small": true
+        },
+        {
+          "id": "z00a_p09",
+          "template": "pk_husks_crawler",
+          "submap": "z00a_upper",
+          "cell": [
+            20,
+            6
+          ],
+          "pos_m": [
+            82.0,
+            50.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "The long gallery."
+        },
+        {
+          "id": "z00a_p10",
+          "template": "pk_two_husks",
+          "submap": "z00a_upper",
+          "cell": [
+            16,
+            10
+          ],
+          "pos_m": [
+            66.0,
+            34.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Two readers who never went home.",
+          "small": true
+        },
+        {
+          "id": "z00a_p11",
+          "template": "pk_few_husks",
+          "submap": "z00a_upper",
+          "cell": [
+            13,
+            5
+          ],
+          "pos_m": [
+            54.0,
+            54.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "The end of the long gallery."
+        }
+      ],
+      "elite_packs": [
+        {
+          "id": "z00a_e01",
+          "template": "rk_museum_guard",
+          "submap": "z00a_upper",
+          "cell": [
+            5,
+            7
+          ],
+          "pos_m": [
+            22.0,
+            46.0
+          ],
+          "monster_level": 2,
+          "note": "The Keeper of Keys: the one tough thing before the research room."
+        }
+      ],
+      "bosses": [],
+      "chests": [
+        {
+          "id": "z00a_chest_01",
+          "loot_table": "chest_footlocker",
+          "desc": "a crate of the antiquities gallery that was never unpacked",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            3,
+            18
+          ],
+          "pos_m": [
+            14.0,
+            22.0
+          ]
+        },
+        {
+          "id": "z00a_chest_02",
+          "loot_table": "chest_footlocker",
+          "desc": "the reading room strongbox",
+          "submap": "z00a_upper",
+          "cell": [
+            19,
+            14
+          ],
+          "pos_m": [
+            78.0,
+            18.0
+          ]
+        }
+      ],
+      "secrets": [],
+      "lore": [
+        {
+          "id": "lore_z00a_01",
+          "lore_id": "lore_accession_ledger",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            8,
+            4
+          ],
+          "pos_m": [
+            34.0,
+            78.0
+          ]
+        },
+        {
+          "id": "lore_z00a_02",
+          "lore_id": "lore_night_round",
+          "submap": "z00a_upper",
+          "cell": [
+            14,
+            14
+          ],
+          "pos_m": [
+            58.0,
+            18.0
+          ]
+        }
+      ],
+      "quest_markers": [
+        {
+          "id": "z00a_q01",
+          "objectives": [
+            "obj_m00_watchman",
+            "obj_m00_weapon"
+          ],
+          "desc": "The watchman on the floor by the front desk",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            17,
+            20
+          ],
+          "pos_m": [
+            70.0,
+            14.0
+          ]
+        },
+        {
+          "id": "z00a_q02",
+          "objectives": [
+            "obj_m00_artifact"
+          ],
+          "desc": "The artifact under its broken glass",
+          "submap": "z00a_upper",
+          "cell": [
+            5,
+            15
+          ],
+          "pos_m": [
+            22.0,
+            14.0
+          ]
+        }
+      ],
+      "unseen_points": [],
+      "stairs": [
+        {
+          "dir": "up",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            30,
+            19
+          ],
+          "pos_m": [
+            122.0,
+            18.0
+          ]
+        },
+        {
+          "dir": "down",
+          "submap": "z00a_upper",
+          "cell": [
+            27,
+            13
+          ],
+          "pos_m": [
+            110.0,
+            22.0
+          ]
+        }
+      ],
+      "breakables": [
+        {
+          "id": "z00a_f01_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            13,
+            18
+          ],
+          "pos_m": [
+            54.0,
+            22.0
+          ]
+        },
+        {
+          "id": "z00a_f02_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            20,
+            12
+          ],
+          "pos_m": [
+            82.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z00a_f03_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            9,
+            17
+          ],
+          "pos_m": [
+            38.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z00a_f04_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            2,
+            9
+          ],
+          "pos_m": [
+            10.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z00a_f05_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            13,
+            7
+          ],
+          "pos_m": [
+            54.0,
+            66.0
+          ]
+        },
+        {
+          "id": "z00a_f06_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            21,
+            5
+          ],
+          "pos_m": [
+            86.0,
+            74.0
+          ]
+        },
+        {
+          "id": "z00a_f07_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            31,
+            3
+          ],
+          "pos_m": [
+            126.0,
+            82.0
+          ]
+        },
+        {
+          "id": "z00a_f08_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            25,
+            12
+          ],
+          "pos_m": [
+            102.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z00a_f09_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            31,
+            16
+          ],
+          "pos_m": [
+            126.0,
+            30.0
+          ]
+        },
+        {
+          "id": "z00a_f10_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_upper",
+          "cell": [
+            28,
+            14
+          ],
+          "pos_m": [
+            114.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z00a_f11_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_upper",
+          "cell": [
+            27,
+            4
+          ],
+          "pos_m": [
+            110.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z00a_f12_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_upper",
+          "cell": [
+            11,
+            7
+          ],
+          "pos_m": [
+            46.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z00a_f13_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_upper",
+          "cell": [
+            9,
+            3
+          ],
+          "pos_m": [
+            38.0,
+            62.0
+          ]
+        }
+      ],
+      "kill_xp_pct": 60,
+      "ooze_pools": [
+        {
+          "id": "z00a_ooze_01",
+          "radius_m": 2.6,
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            14,
+            14
+          ],
+          "pos_m": [
+            58.0,
+            38.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_02",
+          "radius_m": 2.2,
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            20,
+            14
+          ],
+          "pos_m": [
+            82.0,
+            38.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_03",
+          "radius_m": 1.6,
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            10,
+            15
+          ],
+          "pos_m": [
+            42.0,
+            34.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_04",
+          "radius_m": 2.4,
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            3,
+            15
+          ],
+          "pos_m": [
+            14.0,
+            34.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_05",
+          "radius_m": 2.2,
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            6,
+            9
+          ],
+          "pos_m": [
+            26.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_06",
+          "radius_m": 2.4,
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            19,
+            6
+          ],
+          "pos_m": [
+            78.0,
+            70.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_07",
+          "radius_m": 2.4,
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            25,
+            8
+          ],
+          "pos_m": [
+            102.0,
+            62.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_08",
+          "radius_m": 2.2,
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            30,
+            8
+          ],
+          "pos_m": [
+            122.0,
+            62.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_09",
+          "radius_m": 2.6,
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            26,
+            19
+          ],
+          "pos_m": [
+            106.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_10",
+          "radius_m": 2.2,
+          "submap": "z00a_upper",
+          "cell": [
+            23,
+            6
+          ],
+          "pos_m": [
+            94.0,
+            50.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_11",
+          "radius_m": 2.2,
+          "submap": "z00a_upper",
+          "cell": [
+            16,
+            6
+          ],
+          "pos_m": [
+            66.0,
+            50.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_12",
+          "radius_m": 2.0,
+          "submap": "z00a_upper",
+          "cell": [
+            8,
+            7
+          ],
+          "pos_m": [
+            34.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z00a_ooze_13",
+          "radius_m": 1.8,
+          "submap": "z00a_upper",
+          "cell": [
+            3,
+            16
+          ],
+          "pos_m": [
+            14.0,
+            10.0
+          ]
+        }
+      ]
+    },
+    {
+      "id": "z00m_museum",
+      "name": "The Miskatonic Museum",
+      "type": "hub",
+      "level_range": [
+        0,
+        0
+      ],
+      "optional": false,
+      "entry_title": "The Miskatonic Museum",
+      "entry_subtitle": "Arkham, Massachusetts. Open until five",
+      "entry_text": "Warm lamps, waxed floors, and a school party being hushed somewhere out of sight. No one here remembers the last ten minutes. No one here had them.",
+      "purpose": "Home base: waystone, stash, shop, crafting, haven and the museum people, all in and around the great hall. The train to Marrow Harbor leaves from here.",
+      "critical_path": "Research room (the artifact) -> long gallery -> service stair -> through the open passage into the great hall -> the curator -> front door (>) and the train.",
+      "lighting": "Evening: warm lamps, clean walls, deep blue skylights.",
+      "ambience": "A tall clock, quiet voices, a trolley with one bad wheel.",
+      "est_minutes": 3,
+      "magic_pack_chance_pct": 0,
+      "rare_pack_chance_pct": 0,
+      "enemy_pool": [],
+      "unseen": [],
+      "random_packs": {
+        "count": 0,
+        "pool": []
+      },
+      "waypoints": [
+        {
+          "id": "wp_museum",
+          "desc": "wp_museum",
+          "submap": "z00m_museum",
+          "cell": [
+            17,
+            15
+          ],
+          "pos_m": [
+            70.0,
+            34.0
+          ]
+        }
+      ],
+      "havens": [
+        {
+          "id": "haven_museum",
+          "submap": "z00m_museum",
+          "cell": [
+            15,
+            17
+          ],
+          "pos_m": [
+            62.0,
+            26.0
+          ]
+        }
+      ],
+      "exits": [
+        {
+          "to": "z01_rail_cut",
+          "label": "The evening train to Marrow Harbor",
+          "unlock": {
+            "flag": "flag_has_letter"
+          },
+          "submap": "z00m_museum",
+          "cell": [
+            16,
+            21
+          ],
+          "pos_m": [
+            66.0,
+            10.0
+          ]
+        }
+      ],
+      "entrances": [
+        {
+          "from": "z00a_museum_ruin",
+          "label": "Research room",
+          "one_way": true,
+          "submap": "z00m_upper",
+          "cell": [
+            5,
+            15
+          ],
+          "pos_m": [
+            22.0,
+            14.0
+          ]
+        }
+      ],
+      "submaps": [
+        {
+          "id": "z00m_museum",
+          "cell_m": 4,
+          "width_cells": 34,
+          "height_cells": 24,
+          "size_m": [
+            136,
+            96
+          ],
+          "note": "Ground floor",
+          "layout_ascii": [
+            "                                  ",
+            "                                  ",
+            "                       ########## ",
+            " ##########            #........# ",
+            " #........##############........# ",
+            " #........##...........#..o..o..# ",
+            " #.o....o.......................# ",
+            " #.....................#........# ",
+            " #.o....o.##############........# ",
+            " #........#            #...oo...# ",
+            " ####..#################........# ",
+            " ####..#####....oo....##........# ",
+            " #........##.5o.oo.o..##........# ",
+            " #..o..o..##..........#####..#### ",
+            " #...........3....1...#####..#### ",
+            " #...............W....##........# ",
+            " #..o..o..##..o....o............# ",
+            " #........##...H....2...........# ",
+            " #........##..........##........# ",
+            " ###############..######......^.# ",
+            "              #..4.#   #........# ",
+            "              #.>..#   ########## ",
+            "              #....#              ",
+            "              ######              "
+          ]
+        },
+        {
+          "id": "z00m_upper",
+          "cell_m": 4,
+          "width_cells": 31,
+          "height_cells": 19,
+          "size_m": [
+            124,
+            76
+          ],
+          "note": "Upper floor",
+          "layout_ascii": [
+            "                               ",
+            "                               ",
+            " ##########                    ",
+            " #........#################### ",
+            " #........#...o...o...o......# ",
+            " #..o..o.....................# ",
+            " #...........................# ",
+            " #........#..................# ",
+            " #..o..o..#######.#######..### ",
+            " #........# #####.#####......# ",
+            " ####..#### #........##......# ",
+            " ####..###  #........##......# ",
+            " #.......#  #.o.o.o..##......# ",
+            " #.o...o.#  #........##....v.# ",
+            " #.......#  #........##......# ",
+            " #...<...#  ################## ",
+            " #.......#                     ",
+            " #.......#                     ",
+            " #########                     "
+          ]
+        }
+      ],
+      "fixed_packs": [],
+      "elite_packs": [],
+      "bosses": [],
+      "chests": [],
+      "secrets": [],
+      "lore": [],
+      "quest_markers": [],
+      "unseen_points": [],
+      "stairs": [
+        {
+          "dir": "up",
+          "submap": "z00m_museum",
+          "cell": [
+            30,
+            19
+          ],
+          "pos_m": [
+            122.0,
+            18.0
+          ]
+        },
+        {
+          "dir": "down",
+          "submap": "z00m_upper",
+          "cell": [
+            27,
+            13
+          ],
+          "pos_m": [
+            110.0,
+            22.0
+          ]
+        }
+      ],
+      "hub_npcs": [
+        {
+          "npc": "npc_constance_wainwright",
+          "role": "Curator; ends the opening and hands over the letter (quest_m01)",
+          "place": "Great hall, under the clock",
+          "marker": "1",
+          "submap": "z00m_museum",
+          "cell": [
+            18,
+            14
+          ],
+          "pos_m": [
+            74.0,
+            38.0
+          ]
+        },
+        {
+          "npc": "npc_silas_penhallow",
+          "role": "Museum shop: buys, sells and identifies, from the same shelves as Pell",
+          "place": "Museum shop counter",
+          "marker": "2",
+          "submap": "z00m_museum",
+          "cell": [
+            20,
+            17
+          ],
+          "pos_m": [
+            82.0,
+            26.0
+          ]
+        },
+        {
+          "npc": "npc_winifred_oakes",
+          "role": "Archivist; explains reagents and what the artifact is",
+          "place": "Archive desk",
+          "marker": "3",
+          "submap": "z00m_museum",
+          "cell": [
+            13,
+            14
+          ],
+          "pos_m": [
+            54.0,
+            38.0
+          ]
+        },
+        {
+          "npc": "npc_amos_tilley",
+          "role": "Night watchman, alive again and none the wiser",
+          "place": "Front desk",
+          "marker": "4",
+          "submap": "z00m_museum",
+          "cell": [
+            17,
+            20
+          ],
+          "pos_m": [
+            70.0,
+            14.0
+          ]
+        }
+      ],
+      "stash": {
+        "marker": "5",
+        "submap": "z00m_museum",
+        "cell": [
+          13,
+          12
+        ],
+        "pos_m": [
+          54.0,
+          46.0
+        ]
+      },
+      "services": {
+        "waypoint": "wp_museum: obelisk in the great hall (W)",
+        "haven": "The lamp in the great hall (H): full Sanity restore, Tonic refill, respawn point",
+        "train_station": "The front door leads to the evening train (one way: the line is cut behind it)"
+      },
+      "breakables": [],
+      "kill_xp_pct": 100
+    },
     {
       "id": "z01_rail_cut",
       "name": "Gallows Cut",
@@ -953,8 +2099,9 @@
       ],
       "entrances": [
         {
-          "from": null,
+          "from": "z00m_museum",
           "label": "First carriage of the stalled train",
+          "one_way": true,
           "submap": "z01_rail_cut",
           "cell": [
             4,

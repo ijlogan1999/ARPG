@@ -7,7 +7,7 @@
       "id": "lore_whitcombes_letter",
       "title": "Letter, on surgery letterhead",
       "zone": "z01_rail_cut",
-      "spot": "(given in the intro; also in the inventory journal from the start)",
+      "spot": "(given by the curator of the museum; in the inventory journal from then on)",
       "sanity_cost": 0,
       "text": "Marrow Harbor, Tues. 16th Oct. 1928\n\nMy friend,\n\nI have no right to ask, and I am asking. Come to Marrow Harbor as soon as this reaches you. The train will be allowed through. Take a room at the Lamplight Hotel; Mrs. Rook will know your name.\n\nSomething came down into the sea in August, and the town is answering it. I have tried medicine and I have tried reason. I need someone the thing has already noticed.\n\nDo not drink the water. Do not look long at anything that is the wrong colour.\n\nI will meet you if I can.\n\n— E. Whitcombe, M.D.",
       "placement": "given_in_intro",
@@ -210,6 +210,28 @@
       "text": "Hymn 1 (Morning Below)\n<i>Down where the lamps go out, / down where the sun forgets, / the Morning keeps a room for us / and calls us by our names...</i>\n(The second verse is written in a script that isn't writing. You read it anyway. You will remember the tune for days.)",
       "placement": "slot",
       "slot": "lore_z05_01",
+      "quest_item": null
+    },
+    {
+      "id": "lore_accession_ledger",
+      "title": "Accession ledger, last page",
+      "zone": "z00a_museum_ruin",
+      "spot": "burial room, on the floor",
+      "sanity_cost": 0,
+      "text": "<i>1928.114.</i> Stone or metal, unworked, 4 lb. on Monday, 6 lb. on Thursday. Dredged off Marrow Harbor, August. Gift of a fisherman who would not wait for the receipt.\n<i>Remarks:</i> Glass case cracked twice. Case replaced twice. <i>Remarks (second hand):</i> It is not the case.",
+      "placement": "slot",
+      "slot": "lore_z00a_01",
+      "quest_item": null
+    },
+    {
+      "id": "lore_night_round",
+      "title": "Watchman's round book",
+      "zone": "z00a_museum_ruin",
+      "spot": "reading room",
+      "sanity_cost": 0,
+      "text": "11.00 All quiet.\n12.00 All quiet.\n1.00 Light on in Research. Put it out.\n2.00 Light on in Research. Put it out.\n3.00 There is no lamp in Research.\n— A. Tilley",
+      "placement": "slot",
+      "slot": "lore_z00a_02",
       "quest_item": null
     }
   ]

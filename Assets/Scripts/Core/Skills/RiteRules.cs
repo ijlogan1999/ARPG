@@ -31,7 +31,7 @@ namespace DrownedStar.Core.Skills
         /// <summary>Checks whether a Rite can be socketed by a character of <paramref name="classId"/> at <paramref name="characterLevel"/>.</summary>
         public static RitePanelResult CanSocket(RiteDef rite, string classId, int characterLevel)
         {
-            if (rite == null) return RitePanelResult.UnknownItem;
+            if (rite == null || rite.BasicAttack != null) return RitePanelResult.UnknownItem;
             if (!string.Equals(rite.ClassId, classId, StringComparison.Ordinal)) return RitePanelResult.WrongClass;
             if (characterLevel < rite.UnlockLevel) return RitePanelResult.LevelTooLow;
             return RitePanelResult.Ok;

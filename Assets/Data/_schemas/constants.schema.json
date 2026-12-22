@@ -2213,6 +2213,16 @@
           "type": "integer",
           "minimum": 0,
           "description": "Closing a crack is worth the XP of this many rats."
+        },
+        "ooze_slow_pct": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Slow of black ooze on the player."
+        },
+        "ooze_life_pct_per_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Life that black ooze takes per second, percent of the maximum. It never kills."
         }
       },
       "required": [
@@ -2224,7 +2234,9 @@
         "rat_crack_hits",
         "rat_crack_hit_gap_s",
         "rat_crack_radius_m",
-        "rat_crack_xp_rats"
+        "rat_crack_xp_rats",
+        "ooze_slow_pct",
+        "ooze_life_pct_per_s"
       ],
       "additionalProperties": false
     },

@@ -1310,6 +1310,15 @@
             "minItems": 20,
             "maxItems": 20,
             "description": "One row per Rite level 1..20."
+          },
+          "basic_attack": {
+            "type": "string",
+            "enum": [
+              "firearm",
+              "blade",
+              "fist"
+            ],
+            "description": "Set on the plain weapon attacks: used in the first slot while it holds no Rite. Never dropped, sold or slotted."
           }
         },
         "required": [

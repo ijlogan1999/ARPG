@@ -7,6 +7,51 @@
   ],
   "npcs": [
     {
+      "id": "npc_amos_tilley",
+      "name": "Amos Tilley",
+      "title": "Night watchman of the Miskatonic Museum",
+      "zones": [
+        "z00a_museum_ruin",
+        "z00m_museum"
+      ],
+      "role": "dies in the ruined museum and hands on the first weapon; alive and unaware in the restored one",
+      "enemy": null,
+      "voice": "an old New Englander, unhurried, a little deaf. **Direction:** in the ruin he is not frightened, only annoyed that he will not finish his round. Restored, he is exactly as cheerful as a man with no idea."
+    },
+    {
+      "id": "npc_constance_wainwright",
+      "name": "Dr. Constance Wainwright",
+      "title": "Curator of the Miskatonic Museum",
+      "zones": [
+        "z00m_museum"
+      ],
+      "role": "explains the artifact as far as anyone can, hands over the letter (quest_m01)",
+      "enemy": null,
+      "voice": "a precise contralto, used to being the only woman in the room and long past minding. **Direction:** she believes the player at once, and that should be the frightening part."
+    },
+    {
+      "id": "npc_silas_penhallow",
+      "name": "Silas Penhallow",
+      "title": "Keeper of the museum shop",
+      "zones": [
+        "z00m_museum"
+      ],
+      "role": "vendor who buys, sells and identifies; shares his shelves with Ozias Pell",
+      "enemy": null,
+      "voice": "a soft, dry tenor with impeccable manners. **Direction:** he prices everything he looks at, people included."
+    },
+    {
+      "id": "npc_winifred_oakes",
+      "name": "Winifred Oakes",
+      "title": "Archivist",
+      "zones": [
+        "z00m_museum"
+      ],
+      "role": "explains reagents, waystones and the artifact",
+      "enemy": null,
+      "voice": "quick, young, slightly breathless. **Direction:** she is having the best week of her life and knows she should not be."
+    },
+    {
       "id": "npc_hollis_marsh",
       "name": "Hollis Marsh",
       "title": "Stationmaster (the dying contact)",

@@ -318,7 +318,7 @@ def check_classes_items(D, ctx):
             r = rites.get(rid)
             if r and r["class_id"] != c["id"]:
                 ctx.err(loc, "rite_pool has %s of class %s" % (rid, r["class_id"]))
-        own = sorted(r["id"] for r in rites.values() if r["class_id"] == c["id"])
+        own = sorted(r["id"] for r in rites.values() if r["class_id"] == c["id"] and not r.get("basic_attack"))
         if sorted(c["rite_pool"]) != own:
             ctx.err(loc, "rite_pool does not list exactly the class's Rites")
         sr = rites.get(c["starting_rite"])

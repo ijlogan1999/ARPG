@@ -75,7 +75,10 @@
         "button": "Examine All",
         "unique_sanity_cost": 3
       },
-      "contraband_flag": "flag_lamp_clean"
+      "contraband_flag": "flag_lamp_clean",
+      "also_at": [
+        "npc_silas_penhallow"
+      ]
     }
   ]
 }

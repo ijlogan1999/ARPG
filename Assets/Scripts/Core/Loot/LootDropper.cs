@@ -175,13 +175,13 @@ namespace DrownedStar.Core.Loot
             var acq = Db.RitesData.Acquisition;
             double unseenMult = ctx.IsUnseen ? acq.RiteDropChancePct.UnseenEnemyBonusMult : 1;
             double riteChance = RiteChanceFor(t) * unseenMult;
-            if (!string.IsNullOrEmpty(ctx.PlayerClassId) && rng.ChancePct(riteChance))
+            if (!ctx.NoMagic && !string.IsNullOrEmpty(ctx.PlayerClassId) && rng.ChancePct(riteChance))
             {
                 string rite = RollRite(ctx.PlayerClassId, Math.Max(1, ctx.AreaLevel), ctx.OwnedRiteIds, rng);
                 if (rite != null) res.Items.Add(_gen.CreateRite(rite, rng));
             }
-            int glyphs = t.GuaranteedGlyphs ?? 0;
-            if (glyphs == 0 && rng.ChancePct(GlyphChanceFor(t) * (ctx.IsUnseen ? acq.GlyphDropChancePct.UnseenEnemyBonusMult : 1))) glyphs = 1;
+            int glyphs = ctx.NoMagic ? 0 : t.GuaranteedGlyphs ?? 0;
+            if (glyphs == 0 && !ctx.NoMagic && rng.ChancePct(GlyphChanceFor(t) * (ctx.IsUnseen ? acq.GlyphDropChancePct.UnseenEnemyBonusMult : 1))) glyphs = 1;
             for (int i = 0; i < glyphs; i++)
             {
                 string g = RollGlyph(Math.Max(1, ctx.AreaLevel), rng);

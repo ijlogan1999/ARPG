@@ -8,6 +8,26 @@
   ],
   "flags": [
     {
+      "id": "flag_watchman_spoke",
+      "quest": "quest_m00_after_hours"
+    },
+    {
+      "id": "flag_armed",
+      "quest": "quest_m00_after_hours"
+    },
+    {
+      "id": "flag_awakened",
+      "quest": "quest_m00_after_hours"
+    },
+    {
+      "id": "quest_m00_complete",
+      "quest": "quest_m00_after_hours"
+    },
+    {
+      "id": "flag_has_letter",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
       "id": "flag_marsh_dead",
       "quest": "quest_m01_dead_mans_letter"
     },
@@ -210,17 +230,108 @@
   ],
   "quests": [
     {
-      "id": "quest_m01_dead_mans_letter",
-      "name": "A Dead Man's Letter",
+      "id": "quest_m00_after_hours",
+      "name": "After Hours",
       "type": "main",
-      "giver": "npc_hollis_marsh",
+      "giver": null,
       "zones": [
-        "z01_rail_cut",
-        "z00_marrow_harbor"
+        "z00a_museum_ruin",
+        "z00m_museum"
       ],
       "requires_complete": [],
       "requires_active": [],
       "objectives": [
+        {
+          "id": "obj_m00_watchman",
+          "text": "Go to the man on the floor.",
+          "optional": false,
+          "type": "talk",
+          "target": "npc_amos_tilley",
+          "count": 1,
+          "zone": "z00a_museum_ruin",
+          "flags_on_complete": [
+            "flag_watchman_spoke"
+          ]
+        },
+        {
+          "id": "obj_m00_weapon",
+          "text": "Take what the watchman dropped.",
+          "optional": false,
+          "type": "flag",
+          "target": "flag_armed",
+          "count": 1,
+          "zone": "z00a_museum_ruin"
+        },
+        {
+          "id": "obj_m00_upstairs",
+          "text": "Find a way upstairs. The great stair has fallen in.",
+          "optional": false,
+          "type": "reach",
+          "target": "z00a_upper",
+          "count": 1,
+          "zone": "z00a_museum_ruin"
+        },
+        {
+          "id": "obj_m00_artifact",
+          "text": "Find what is glowing in the research room, and touch it.",
+          "optional": false,
+          "type": "flag",
+          "target": "flag_awakened",
+          "count": 1,
+          "zone": "z00a_museum_ruin"
+        },
+        {
+          "id": "obj_m00_curator",
+          "text": "Speak to the curator in the great hall.",
+          "optional": false,
+          "type": "talk",
+          "target": "npc_constance_wainwright",
+          "count": 1,
+          "zone": "z00m_museum"
+        }
+      ],
+      "rewards": {
+        "xp_pct_of_level": 0,
+        "passive_points": 0,
+        "items": [],
+        "tonic_charges": 0,
+        "unlocks": [
+          "wp_museum",
+          "stash"
+        ]
+      },
+      "flags_set": [
+        "flag_watchman_spoke",
+        "flag_armed",
+        "flag_awakened",
+        "quest_m00_complete"
+      ],
+      "choice_flags": []
+    },
+    {
+      "id": "quest_m01_dead_mans_letter",
+      "name": "A Dead Man's Letter",
+      "type": "main",
+      "giver": "npc_constance_wainwright",
+      "zones": [
+        "z00m_museum",
+        "z01_rail_cut",
+        "z00_marrow_harbor"
+      ],
+      "requires_complete": [
+        "quest_m00_after_hours"
+      ],
+      "requires_active": [],
+      "objectives": [
+        {
+          "id": "obj_m01_take_train",
+          "text": "Take the evening train to Marrow Harbor.",
+          "optional": false,
+          "type": "reach",
+          "target": "z01_rail_cut",
+          "count": 1,
+          "zone": "z01_rail_cut"
+        },
         {
           "id": "obj_m01_survive_train",
           "text": "Escape the stalled train.",
@@ -281,6 +392,7 @@
         ]
       },
       "flags_set": [
+        "flag_has_letter",
         "flag_marsh_dead",
         "flag_has_surgery_key",
         "flag_hub_unlocked",

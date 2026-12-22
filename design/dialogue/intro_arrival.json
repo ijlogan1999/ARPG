@@ -1,106 +1,25 @@
 {
-  "scene_id": "intro_arrival",
+  "id": "intro_arrival",
   "lines": [
     {
-      "id": "line_intro_001",
-      "speaker": "narrator",
-      "text": "Essex County, Massachusetts. October, 1928.",
-      "emotion": "neutral",
-      "direction": "Over black. Radio-serial gravity, played straight.",
-      "conditions": {
-        "quest": "quest_m01_dead_mans_letter",
-        "state": "not_started"
-      },
-      "choices": []
-    },
-    {
-      "id": "line_intro_002",
-      "speaker": "npc_edmund_whitcombe",
-      "text": "My friend. I have no right to ask, and I am asking.",
-      "emotion": "urgent",
-      "direction": "Letter read aloud. Intimate, low, a man writing by lamplight.",
-      "conditions": {
-        "quest": "quest_m01_dead_mans_letter",
-        "state": "not_started"
-      },
-      "choices": []
-    },
-    {
-      "id": "line_intro_003",
-      "speaker": "npc_edmund_whitcombe",
-      "text": "Something came down into the sea in August, and the town is answering it.",
-      "emotion": "urgent",
-      "direction": "Faster. Trying not to sound afraid.",
-      "conditions": {
-        "quest": "quest_m01_dead_mans_letter",
-        "state": "not_started"
-      },
-      "choices": []
-    },
-    {
-      "id": "line_intro_004",
-      "speaker": "npc_edmund_whitcombe",
-      "text": "I need someone the thing has already noticed.",
-      "emotion": "afraid",
-      "direction": "Quieter. A confession.",
-      "conditions": {
-        "quest": "quest_m01_dead_mans_letter",
-        "state": "not_started"
-      },
-      "choices": []
-    },
-    {
-      "id": "line_intro_005",
-      "speaker": "npc_edmund_whitcombe",
-      "text": "Do not drink the water. Do not look long at anything that is the wrong colour.",
-      "emotion": "urgent",
-      "direction": "Each instruction its own breath.",
-      "conditions": {
-        "quest": "quest_m01_dead_mans_letter",
-        "state": "not_started"
-      },
-      "choices": []
-    },
-    {
-      "id": "line_intro_006",
-      "speaker": "npc_edmund_whitcombe",
-      "text": "I will meet you if I can.",
-      "emotion": "tender",
-      "direction": "A small, tired warmth.",
-      "conditions": {
-        "quest": "quest_m01_dead_mans_letter",
-        "state": "not_started"
-      },
-      "choices": []
-    },
-    {
-      "id": "line_intro_007",
-      "speaker": "narrator",
-      "text": "The letter is dated the sixteenth. Dr. Edmund Whitcombe was buried on the thirteenth.",
-      "emotion": "neutral",
-      "direction": "Beat. The letter's date and postmark appear on screen.",
-      "conditions": {
-        "quest": "quest_m01_dead_mans_letter",
-        "state": "not_started"
-      },
-      "choices": []
-    },
-    {
-      "id": "line_intro_008",
+      "id": "line_intro_arrival_001",
       "speaker": "narrator",
       "text": "At Gallows Cut, two miles short of Marrow Harbor, the train enters a fog of no colour you have a name for. The engine stops.",
       "emotion": "grim",
       "direction": "Train ambience swells; brakes shriek underneath.",
       "conditions": {
         "quest": "quest_m01_dead_mans_letter",
-        "state": "not_started"
+        "state": "active",
+        "zone": "z01_rail_cut"
       },
-      "choices": []
+      "choices": [],
+      "end": false,
+      "sets_flags": []
     },
     {
-      "id": "line_intro_009",
+      "id": "line_intro_arrival_002",
       "speaker": "player",
-      "text": "That colour. I've dreamed that colour.",
+      "text": "It is the museum again. The same rot, only here nobody has put it back.",
       "emotion": "uneasy",
       "direction": "Under breath, to self. Scholar.",
       "conditions": {
@@ -108,24 +27,12 @@
         "state": "active",
         "class": "occult_scholar"
       },
-      "choices": []
-    },
-    {
-      "id": "line_intro_010",
-      "speaker": "player",
-      "text": "The words — they're coming out of me. They burn on the way out.",
-      "emotion": "awed",
-      "direction": "Hands shaking, words spilling out like heat. Scholar.",
-      "conditions": {
-        "quest": "quest_m01_dead_mans_letter",
-        "state": "active",
-        "class": "occult_scholar"
-      },
       "choices": [],
-      "end": true
+      "end": true,
+      "sets_flags": []
     },
     {
-      "id": "line_intro_011",
+      "id": "line_intro_arrival_003",
       "speaker": "player",
       "text": "Conductor's gone. Crew's gone. Nobody screamed. That's the part I don't like.",
       "emotion": "tense",
@@ -135,24 +42,12 @@
         "state": "active",
         "class": "gunfighter"
       },
-      "choices": []
-    },
-    {
-      "id": "line_intro_012",
-      "speaker": "player",
-      "text": "That round came out the wrong colour. Fine. Long as it kills.",
-      "emotion": "shaken",
-      "direction": "Looking at the smoking pistol. Gunfighter.",
-      "conditions": {
-        "quest": "quest_m01_dead_mans_letter",
-        "state": "active",
-        "class": "gunfighter"
-      },
       "choices": [],
-      "end": true
+      "end": true,
+      "sets_flags": []
     },
     {
-      "id": "line_intro_013",
+      "id": "line_intro_arrival_004",
       "speaker": "player",
       "text": "Gallows Cut. Two miles from home, and I can smell the harbour.",
       "emotion": "grim",
@@ -162,21 +57,9 @@
         "state": "active",
         "class": "zealot"
       },
-      "choices": []
-    },
-    {
-      "id": "line_intro_014",
-      "speaker": "player",
-      "text": "Something's pushing up under my feet. Big. Patient. All right, then. Push.",
-      "emotion": "awed",
-      "direction": "Fists clenching; a pressure like deep water. Zealot.",
-      "conditions": {
-        "quest": "quest_m01_dead_mans_letter",
-        "state": "active",
-        "class": "zealot"
-      },
       "choices": [],
-      "end": true
+      "end": true,
+      "sets_flags": []
     }
   ]
 }

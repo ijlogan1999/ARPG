@@ -28,6 +28,7 @@ namespace DrownedStar.Core.Skills
         private int _characterLevel = 1;
         private StatCollection _ownerStats;
         private int _uidCounter;
+        private RiteDef _basic;
 
         /// <summary>Creates an empty panel for a class.</summary>
         public RitePanel(GameDatabase db, string classId)
@@ -78,8 +79,23 @@ namespace DrownedStar.Core.Skills
 
         // ------------------------------------------------------------------ queries
 
-        /// <summary>Rite definition in a slot, or null.</summary>
-        public RiteDef RiteAt(int slot) => ValidSlot(slot) && _rites[slot] != null ? _db.Rites.Get(_rites[slot].DefinitionId) : null;
+        /// <summary>What a slot uses, or null: its Rite, or the <see cref="BasicAttack"/> while the first slot is empty.</summary>
+        public RiteDef RiteAt(int slot) => !ValidSlot(slot) ? null : _rites[slot] != null ? _db.Rites.Get(_rites[slot].DefinitionId) : slot == 0 ? _basic : null;
+
+        /// <summary>The plain attack of the weapon in hand (<see cref="BasicAttackFor"/>), used while the first slot holds no Rite; or null.</summary>
+        public RiteDef BasicAttack
+        {
+            get => _basic;
+            set { if (value != _basic) { _basic = value; Version++; } }
+        }
+
+        /// <summary>The plain attack that goes with a weapon; null is bare hands.</summary>
+        public static RiteDef BasicAttackFor(GameDatabase db, WeaponProfile weapon)
+        {
+            string kind = weapon == null ? "fist" : weapon.IsFirearm ? "firearm" : weapon.IsMelee && !weapon.HasTag("unarmed") && weapon.ItemClass != "brass_knuckles" ? "blade" : "fist";
+            foreach (RiteDef r in db.Rites) if (r.BasicAttack == kind) return r;
+            throw new KeyNotFoundException("rites.json has no basic_attack '" + kind + "'.");
+        }
 
         /// <summary>Rite item in a slot, or null.</summary>
         public ItemInstance RiteItemAt(int slot) => ValidSlot(slot) ? _rites[slot] : null;
@@ -180,7 +196,7 @@ namespace DrownedStar.Core.Skills
             if (SwapLocked) return RitePanelResult.Locked;
             if (!ValidSocket(slot, socket)) return RitePanelResult.InvalidSlot;
             if (!_db.Glyphs.TryGet(glyphId, out GlyphDef glyph)) return RitePanelResult.UnknownItem;
-            RiteDef rite = RiteAt(slot);
+            RiteDef rite = _rites[slot] == null ? null : RiteAt(slot);
             if (rite == null) return RitePanelResult.NoRite;
             if (!RiteRules.GlyphFits(glyph, rite)) return RitePanelResult.GlyphIncompatible;
             for (int s = 0; s < SocketCount; s++)

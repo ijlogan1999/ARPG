@@ -30,6 +30,7 @@ namespace DrownedStar.Core.Tests
 
             public void Force(string quest)
             {
+                if (quest == "quest_m01_dead_mans_letter" && !Q.CanStart(quest)) Force("quest_m00_after_hours");
                 if (Q.GetState(quest) == QuestState.NotStarted) Assert.True(Q.TryStart(quest));
                 foreach (var o in Db.Quests.Get(quest).Objectives) Q.CompleteObjective(o.Id);
                 if (Q.GetState(quest) == QuestState.Ready) Q.TryTurnIn(quest);
@@ -37,23 +38,30 @@ namespace DrownedStar.Core.Tests
         }
 
         [Fact]
-        public void NewGameStartsInGallowsCutAndTheHubOpensOnTheRoad()
+        public void NewGameStartsInTheMuseumAndTheHubOpensOnTheRoad()
         {
             var r = new Rig();
             var entered = new List<OnZoneEntered>();
             r.Bus.Subscribe<OnZoneEntered>(entered.Add);
             Assert.Null(r.W.CurrentZone);
             r.W.StartNewGame();
-            Assert.Equal("z01_rail_cut", r.W.CurrentZone);
+            Assert.Equal("z00a_museum_ruin", r.W.CurrentZone);
+            Assert.Empty(r.W.OpenExits());
+            r.W.PlaceIn("z00m_museum");
+            Assert.False(r.W.IsExitOpen("z00m_museum", "z00a_museum_ruin"), "the ruin is gone");
+            Assert.False(r.W.TryEnterZone("z01_rail_cut"), "no train without the letter");
+            r.Q.SetFlag("flag_has_letter");
+            Assert.True(r.W.TryEnterZone("z01_rail_cut"));
+            Assert.False(r.W.IsExitOpen("z01_rail_cut", "z00m_museum"), "the train does not go back");
             Assert.Throws<InvalidOperationException>(() => r.W.StartNewGame());
             Assert.False(r.W.IsInTown);
             Assert.Equal(new[] { "z00_marrow_harbor" }, r.W.OpenExits());
             Assert.True(r.W.TryEnterZone("z00_marrow_harbor"));
             Assert.True(r.W.IsInTown);
             Assert.True(r.W.IsHavenLit("haven_lamplight_hotel"));
-            Assert.Equal(2, entered.Count);
-            Assert.True(entered[1].FirstVisit);
-            Assert.Equal("z01_rail_cut", entered[1].FromZoneId);
+            Assert.Equal(4, entered.Count);
+            Assert.True(entered[3].FirstVisit);
+            Assert.Equal("z01_rail_cut", entered[3].FromZoneId);
             Assert.Equal("zone_entry", r.W.Checkpoint.Kind);
         }
 
@@ -62,7 +70,7 @@ namespace DrownedStar.Core.Tests
         {
             var r = new Rig();
             r.W.StartNewGame();
-            r.W.TryEnterZone("z00_marrow_harbor");
+            r.W.PlaceIn("z00_marrow_harbor");
             Assert.False(r.W.TryEnterZone("z02_saltworks"));
             Assert.False(r.W.TryEnterZone("z05_cistern"), "no exit from the hub");
             r.Force("quest_m01_dead_mans_letter");
@@ -93,6 +101,7 @@ namespace DrownedStar.Core.Tests
         {
             var r = new Rig();
             r.W.StartNewGame();
+            r.W.PlaceIn("z01_rail_cut");
             Assert.False(r.W.TryTravelToWaypoint("wp_gallows_cut"));
             Assert.True(r.W.DiscoverWaypoint("wp_gallows_cut"));
             Assert.False(r.W.DiscoverWaypoint("wp_gallows_cut"));
@@ -167,7 +176,7 @@ namespace DrownedStar.Core.Tests
             Assert.NotNull(r.W);
             var targets = Db.Zones.SelectMany(z => z.Exits.Select(e => e.To)).ToHashSet();
             foreach (ZoneDef z in Db.Zones)
-                if (z.Id != r.W.StartZone) Assert.Contains(z.Id, targets);
+                if (z.Id != r.W.StartZone && z.Id != "z00m_museum") Assert.Contains(z.Id, targets);
         }
 
         [Fact]
@@ -175,6 +184,7 @@ namespace DrownedStar.Core.Tests
         {
             var r = new Rig();
             r.W.StartNewGame();
+            r.W.PlaceIn("z01_rail_cut");
             r.W.DiscoverWaypoint("wp_gallows_cut");
             r.W.TryEnterZone("z00_marrow_harbor");
             r.Force("quest_m01_dead_mans_letter");

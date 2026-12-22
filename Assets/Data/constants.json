@@ -789,7 +789,9 @@
     "rat_crack_hits": 2,
     "rat_crack_hit_gap_s": 0.2,
     "rat_crack_radius_m": 1.0,
-    "rat_crack_xp_rats": 2
+    "rat_crack_xp_rats": 2,
+    "ooze_slow_pct": 35,
+    "ooze_life_pct_per_s": 3
   },
   "death": {
     "respawn_at": "last checkpoint touched in current zone (zone entry, waypoint, safe haven, boss arena door)",

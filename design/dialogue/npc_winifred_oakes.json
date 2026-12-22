@@ -1,0 +1,58 @@
+{
+  "id": "npc_winifred_oakes",
+  "lines": [
+    {
+      "id": "line_oakes_001",
+      "speaker": "npc_winifred_oakes",
+      "text": "You're the one! Winifred Oakes, archives. Did it hurt? Sorry. Did it, though?",
+      "emotion": "curious",
+      "direction": "Whispering, badly.",
+      "conditions": {
+        "flag": "flag_awakened",
+        "first_meeting": true
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_oakes_002",
+      "speaker": "npc_winifred_oakes",
+      "text": "Reagents, then, before you ask. Salts, inks, washes. Use one on a thing you carry and it remembers being something else. Usually something better.",
+      "emotion": "curious",
+      "direction": "A pet subject.",
+      "conditions": {
+        "flag": "flag_awakened"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_oakes_003",
+      "speaker": "npc_winifred_oakes",
+      "text": "And the obelisk in the hall: touch it here, touch one there, and there stops being any distance between. We thought it was Assyrian. It isn't anything.",
+      "emotion": "awed",
+      "direction": "Slower at the end.",
+      "conditions": {
+        "flag": "flag_awakened"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_oakes_004",
+      "speaker": "npc_winifred_oakes",
+      "text": "Still yourself? Good. I keep a list. Salts and washes for the things you carry, the obelisk for the distance.",
+      "emotion": "warm",
+      "direction": "Whispering a little better.",
+      "conditions": {
+        "flag": "flag_awakened"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

@@ -20,7 +20,7 @@ namespace DrownedStar.Core.Session
         private LootContext ContainerContext(int areaLevel) => new LootContext
         {
             AreaLevel = areaLevel, MonsterRarity = MonsterRarity.Normal, PlayerClassId = Player.ClassId,
-            SanityState = Player.SanitySystem.State, FirstKill = true, OwnedRiteIds = OwnedRites(),
+            SanityState = Player.SanitySystem.State, FirstKill = true, OwnedRiteIds = OwnedRites(), NoMagic = !HasMagic,
         };
 
         /// <summary>Picks up a quest item from the level. False when the inventory has no room.</summary>

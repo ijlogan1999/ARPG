@@ -59,7 +59,7 @@ namespace DrownedStar.Core.Tests
             Assert.Equal(2, v.GlyphOffers.Count);
             // D42: every class Rite the level allows.
             var rites = v.RiteOffers("zealot", 6);
-            Assert.Equal(TestData.Db.Rites.Count(r => r.ClassId == "zealot" && r.UnlockLevel <= 6), rites.Count);
+            Assert.Equal(TestData.Db.Rites.Count(r => r.BasicAttack == null && r.ClassId == "zealot" && r.UnlockLevel <= 6), rites.Count);
             Assert.All(rites, o => Assert.Equal("zealot", TestData.Db.Rites.Get(o.DefinitionId).ClassId));
         }
 

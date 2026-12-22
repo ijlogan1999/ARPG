@@ -678,6 +678,7 @@
       "faction": "under_hunger",
       "role": "Ambusher from the walls. Bursts out of plaster with a knockback, then fights and retreats into walls.",
       "zones": [
+        "z00a_museum_ruin",
         "z02_saltworks",
         "z04_st_brine",
         "z05_cistern"
@@ -1627,6 +1628,7 @@
       "faction": "hue",
       "role": "Weak horde fodder that bursts into Dread ash on death; rewards ranged kills and spacing.",
       "zones": [
+        "z00a_museum_ruin",
         "z03_hollow_fields",
         "z04_st_brine"
       ],

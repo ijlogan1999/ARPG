@@ -175,6 +175,14 @@ namespace DrownedStar.Core.Data
     /// <summary>Model for <c>zones.json pacing.est_minutes</c>.</summary>
     public sealed partial class ZonesPacingEstMinutes
     {
+        /// <summary>JSON key <c>z00a_museum_ruin</c>.</summary>
+        [JsonProperty("z00a_museum_ruin", Required = Required.Always)]
+        public double Z00aMuseumRuin { get; set; }
+
+        /// <summary>JSON key <c>z00m_museum</c>.</summary>
+        [JsonProperty("z00m_museum", Required = Required.Always)]
+        public double Z00mMuseum { get; set; }
+
         /// <summary>JSON key <c>z01_rail_cut</c>.</summary>
         [JsonProperty("z01_rail_cut", Required = Required.Always)]
         public double Z01RailCut { get; set; }
@@ -354,6 +362,10 @@ namespace DrownedStar.Core.Data
         /// <summary>Share of the normal XP that a kill gives here (bosses always give all of it).</summary>
         [JsonProperty("kill_xp_pct", Required = Required.Always)]
         public double KillXpPct { get; set; }
+
+        /// <summary>Black ooze on the floor: slows and hurts (constants.hazards). Optional.</summary>
+        [JsonProperty("ooze_pools", Required = Required.DisallowNull)]
+        public List<ZoneOozePool> OozePools { get; set; } = new List<ZoneOozePool>();
     }
 
     /// <summary>Model for <c>zones.json zones[].random_packs</c>.</summary>
@@ -482,6 +494,10 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>pos_m</c>.</summary>
         [JsonProperty("pos_m", Required = Required.Always)]
         public Vec2 PosM { get; set; }
+
+        /// <summary>True when nobody can go back this way. Optional.</summary>
+        [JsonProperty("one_way", Required = Required.DisallowNull)]
+        public bool? OneWay { get; set; }
     }
 
     /// <summary>Model for <c>zones.json zones[].submaps[]</c>.</summary>
@@ -862,6 +878,30 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>loot_table</c>. References a <c>loot_table</c> id.</summary>
         [JsonProperty("loot_table", Required = Required.Always)]
         public string LootTable { get; set; }
+
+        /// <summary>JSON key <c>submap</c>. References a <c>submap</c> id.</summary>
+        [JsonProperty("submap", Required = Required.Always)]
+        public string Submap { get; set; }
+
+        /// <summary>JSON key <c>cell</c>.</summary>
+        [JsonProperty("cell", Required = Required.Always)]
+        public Cell Cell { get; set; }
+
+        /// <summary>JSON key <c>pos_m</c>.</summary>
+        [JsonProperty("pos_m", Required = Required.Always)]
+        public Vec2 PosM { get; set; }
+    }
+
+    /// <summary>Model for <c>zones.json zones[].ooze_pools[]</c>.</summary>
+    public sealed partial class ZoneOozePool
+    {
+        /// <summary>JSON key <c>id</c>.</summary>
+        [JsonProperty("id", Required = Required.Always)]
+        public string Id { get; set; }
+
+        /// <summary>JSON key <c>radius_m</c>.</summary>
+        [JsonProperty("radius_m", Required = Required.Always)]
+        public double RadiusM { get; set; }
 
         /// <summary>JSON key <c>submap</c>. References a <c>submap</c> id.</summary>
         [JsonProperty("submap", Required = Required.Always)]

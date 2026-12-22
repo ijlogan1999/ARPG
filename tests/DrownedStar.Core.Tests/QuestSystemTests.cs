@@ -107,7 +107,8 @@ namespace DrownedStar.Core.Tests
         public void StartAndTurnInRulesComeFromTheDialogue()
         {
             var q = new QuestSystem(Db);
-            Assert.Equal("intro_arrival", q.StartSceneOf("quest_m01_dead_mans_letter"));
+            Assert.Equal("intro_museum", q.StartSceneOf("quest_m00_after_hours"));
+            Assert.Equal("npc_constance_wainwright", q.StartSceneOf("quest_m01_dead_mans_letter"));
             Assert.Equal("npc_ruth_ingersoll", q.StartSceneOf("quest_m02_salt_and_silence"));
             Assert.Null(q.StartSceneOf("quest_m03_the_hollow_fields"));
             Assert.Equal("npc_ruth_ingersoll", q.StartSceneOf("quest_m04_the_drowned_church"));
@@ -126,6 +127,8 @@ namespace DrownedStar.Core.Tests
         public void PrerequisitesFollowDn28()
         {
             var r = new Rig();
+            Assert.False(r.Q.CanStart("quest_m01_dead_mans_letter"));
+            Force(r, "quest_m00_after_hours");
             Assert.True(r.Q.CanStart("quest_m01_dead_mans_letter"));
             Assert.False(r.Q.TryStart("quest_m02_salt_and_silence"));
             Assert.False(r.Q.CanStart("quest_s01_the_dark_lamp"));
@@ -141,6 +144,7 @@ namespace DrownedStar.Core.Tests
         /// <summary>Completes a quest by brute force (objectives in order, then turn-in).</summary>
         private static void Force(Rig r, string questId)
         {
+            if (questId == "quest_m01_dead_mans_letter" && !r.Q.CanStart(questId)) Force(r, "quest_m00_after_hours");
             if (r.Q.GetState(questId) == QuestState.NotStarted) Assert.True(r.Q.TryStart(questId), questId);
             foreach (QuestObjective o in Db.Quests.Get(questId).Objectives) r.Q.CompleteObjective(o.Id);
             if (r.Q.GetState(questId) == QuestState.Ready) Assert.True(r.Q.TryTurnIn(questId));
@@ -152,7 +156,10 @@ namespace DrownedStar.Core.Tests
         {
             var r = new Rig();
             const string q = "quest_m01_dead_mans_letter";
+            Force(r, "quest_m00_after_hours");
+            r.Grants.Clear();
             Assert.True(r.Q.TryStart(q));
+            r.Zone("z01_rail_cut");
             r.Kill("enemy_tidebound_dockhand", 2);
             Assert.Equal((2, 3), r.Q.ObjectiveProgress("obj_m01_survive_train"));
             Assert.False(r.Q.IsObjectiveComplete("obj_m01_survive_train"));

@@ -1,0 +1,232 @@
+{
+  "id": "npc_constance_wainwright",
+  "lines": [
+    {
+      "id": "line_wainwright_001",
+      "speaker": "npc_constance_wainwright",
+      "text": "You were not standing there a moment ago. And you have plaster in your hair.",
+      "emotion": "wary",
+      "direction": "Level. She has already decided to believe it.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_curator"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_002",
+      "speaker": "npc_constance_wainwright",
+      "text": "You touched it. No, don't apologise. Eleven people have touched it, and for eleven people it was a rock.",
+      "emotion": "wry",
+      "direction": "Quietly, so the visitors do not hear.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_curator"
+      },
+      "choices": [
+        {
+          "text": "What did it do to me?",
+          "next": "line_wainwright_003"
+        },
+        {
+          "text": "What happened to this place?",
+          "next": "line_wainwright_004"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_003",
+      "speaker": "npc_constance_wainwright",
+      "text": "It noticed you. That is the only word I have that isn't a lie. Whatever you can do now, it is not finished teaching you.",
+      "emotion": "grim",
+      "direction": "No comfort in it.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_curator"
+      },
+      "next": "line_wainwright_005",
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_004",
+      "speaker": "npc_constance_wainwright",
+      "text": "Nothing happened to it, as far as anyone here will ever know. I think you saw where it is going.",
+      "emotion": "grim",
+      "direction": "A glance at the people in the hall.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_curator"
+      },
+      "next": "line_wainwright_005",
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_005",
+      "speaker": "npc_constance_wainwright",
+      "text": "It came out of the sea off Marrow Harbor in August. Call this place yours: the strongbox, the shop, the waystone. You will need somewhere to come back to.",
+      "emotion": "cold",
+      "direction": "Practical again.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_curator"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_006",
+      "speaker": "npc_constance_wainwright",
+      "text": "This came three days ago, care of the museum. It is addressed to you by name. We had never heard your name.",
+      "emotion": "uneasy",
+      "direction": "She holds the envelope by its corner.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_007",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "My friend. I have no right to ask, and I am asking.",
+      "emotion": "urgent",
+      "direction": "Letter read aloud. Intimate, low, a man writing by lamplight.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_008",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "Something came down into the sea in August, and the town is answering it.",
+      "emotion": "urgent",
+      "direction": "Faster. Trying not to sound afraid.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_009",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "I need someone the thing has already noticed.",
+      "emotion": "afraid",
+      "direction": "Quieter. A confession.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_010",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "Do not drink the water. Do not look long at anything that is the wrong colour.",
+      "emotion": "urgent",
+      "direction": "Each instruction its own breath.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_011",
+      "speaker": "npc_edmund_whitcombe",
+      "text": "I will meet you if I can.",
+      "emotion": "tender",
+      "direction": "A small, tired warmth.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_012",
+      "speaker": "npc_constance_wainwright",
+      "text": "It is dated the sixteenth. I telephoned. Dr. Edmund Whitcombe was buried on the thirteenth.",
+      "emotion": "grim",
+      "direction": "Beat.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_013",
+      "speaker": "npc_constance_wainwright",
+      "text": "There is one evening train, and it leaves from the end of our steps. I would not wait for tomorrow's.",
+      "emotion": "cold",
+      "direction": "She gives the letter up at last.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": [
+        "flag_has_letter"
+      ]
+    },
+    {
+      "id": "line_wainwright_014",
+      "speaker": "npc_constance_wainwright",
+      "text": "The train is at the end of the steps. Go while there still is one.",
+      "emotion": "cold",
+      "direction": "Not unkind.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_wainwright_015",
+      "speaker": "npc_constance_wainwright",
+      "text": "You came back. People keep not doing that.",
+      "emotion": "warm",
+      "direction": "Relief, well hidden.",
+      "conditions": {
+        "flag": "flag_awakened"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

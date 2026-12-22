@@ -34,6 +34,7 @@ namespace DrownedStar.Core.Tests
                     foreach (QuestObjective o in q.Objectives)
                     {
                         if (o.Id == "obj_m01_survive_train") continue; // any dockhand; the scene tests cover it
+                        if (z.Id == "z00a_museum_ruin" ? o.Zone != z.Id : o.Zone == "z00a_museum_ruin") continue; // no way out, and no way back
                         GuidePoint p = guide.To(o.Id);
                         if (p == null) { lost.Add(z.Id + " " + o.Id); continue; }
                         if (p.GoalZone != z.Id) Assert.NotNull(p.Via);
@@ -47,7 +48,9 @@ namespace DrownedStar.Core.Tests
         public void TheRoadIntoTownIsShownAfterMarshAndThenMrsRook()
         {
             var s = In("z01_rail_cut", At("z01_rail_cut", "z01_rail_cut", 246, 46));
+            Finish(s, "quest_m00_after_hours");
             s.Quests.TryStart("quest_m01_dead_mans_letter");
+            s.Quests.CompleteObjective("obj_m01_take_train");
             s.Quests.CompleteObjective("obj_m01_survive_train");
             s.Quests.CompleteObjective("obj_m01_find_marsh");
             var guide = new ObjectiveGuide(s);
@@ -125,6 +128,7 @@ namespace DrownedStar.Core.Tests
 
         private static void Finish(GameSession s, string quest)
         {
+            if (quest == "quest_m01_dead_mans_letter") Finish(s, "quest_m00_after_hours");
             s.Quests.TryStart(quest);
             foreach (QuestObjective o in TestData.Db.Quests.Get(quest).Objectives) s.Quests.CompleteObjective(o.Id);
             s.Quests.TryTurnIn(quest);

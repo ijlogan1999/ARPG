@@ -26,6 +26,8 @@ namespace DrownedStar.Core.Items
         public bool IsUnseen;
         /// <summary>Player class id: smart loot and the Rite pool (D41). Null = no smart loot and no Rite drops.</summary>
         public string PlayerClassId;
+        /// <summary>True while the player knows nothing of magic: no Rites and no Glyphs drop.</summary>
+        public bool NoMagic;
         /// <summary>The player's sanity state at the kill (D29 rarity bonus).</summary>
         public SanityState SanityState;
         /// <summary>First time this encounter is defeated (encounter unique pools, extra unique rolls, quest items).</summary>

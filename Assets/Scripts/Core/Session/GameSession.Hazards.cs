@@ -31,6 +31,11 @@ namespace DrownedStar.Core.Session
         /// <summary>True once it is gone.</summary>
         public bool Done { get; internal set; }
 
+        /// <summary>Share of the maximum Life it takes per second, percent. Never the last point.</summary>
+        public double DrainPct { get; internal set; }
+        /// <summary>True for what belongs to the zone and stays.</summary>
+        public bool Lasting { get; internal set; }
+
         internal AiAgent Maker;
 
         /// <summary>True when a point lies in it.</summary>
@@ -181,9 +186,28 @@ namespace DrownedStar.Core.Session
 
         private void ClearHazards()
         {
-            foreach (GroundHazard h in _hazards) h.Done = true;
-            _hazards.Clear();
+            foreach (GroundHazard h in _hazards) h.Done = !h.Lasting;
+            _hazards.RemoveAll(h => h.Done);
             Slow(0);
+        }
+
+        /// <summary>Puts a pool of black ooze on the floor for as long as the zone lasts. It slows, and eats at whoever stands in it.</summary>
+        public GroundHazard PlaceOoze(Position3 at, double radius)
+        {
+            var h = new GroundHazard
+            {
+                Id = "black_ooze", Position = at, Radius = radius, Remaining = double.PositiveInfinity, Lasting = true,
+                SlowPct = Db.Constants.Hazards.OozeSlowPct, DrainPct = Db.Constants.Hazards.OozeLifePctPerS,
+            };
+            _hazards.Add(h);
+            return h;
+        }
+
+        /// <summary>Forgets everything on the ground: the zone was left.</summary>
+        public void ClearGround()
+        {
+            foreach (GroundHazard h in _hazards) h.Lasting = false;
+            ClearHazards();
         }
 
         private void AddHazard(in AiEvent e)
@@ -215,19 +239,21 @@ namespace DrownedStar.Core.Session
             _hazardTick -= dt;
             bool tick = _hazardTick <= 0;
             if (tick) _hazardTick = Db.Constants.Hazards.TickS;
-            double slow = 0;
+            double slow = 0, drain = 0;
             GroundHazard fire = null;
             foreach (GroundHazard h in _hazards)
             {
                 h.Remaining -= dt;
-                bool orphan = double.IsPositiveInfinity(h.Remaining) && (h.Maker == null || h.Maker.IsDespawned || !h.Maker.Monster.IsAlive);
+                bool orphan = !h.Lasting && double.IsPositiveInfinity(h.Remaining) && (h.Maker == null || h.Maker.IsDespawned || !h.Maker.Monster.IsAlive);
                 h.Done |= h.Remaining <= 0 || orphan;
                 if (h.Done || !Player.IsAlive || !h.Contains(Player.Position)) continue;
                 slow = Math.Max(slow, h.SlowPct);
+                drain = Math.Max(drain, h.DrainPct);
                 if (h.BurnPerSecond > 0 && (fire == null || h.BurnPerSecond > fire.BurnPerSecond)) fire = h;
             }
             _hazards.RemoveAll(h => h.Done);
             Slow(slow);
+            if (drain > 0) Player.Life.Add(-Math.Max(0, Math.Min(Player.Life.Current - 1, Player.Life.Max * drain / 100 * dt)));
             if (tick && fire != null) Combat.Ailments.Apply(fire.Maker.Monster, Player, AilmentType.Burn, fire.BurnPerSecond, Db.Constants.Hazards.BurningLingerS);
         }
 

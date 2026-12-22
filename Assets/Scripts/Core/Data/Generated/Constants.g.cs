@@ -2074,6 +2074,14 @@ namespace DrownedStar.Core.Data
         /// <summary>Closing a crack is worth the XP of this many rats.</summary>
         [JsonProperty("rat_crack_xp_rats", Required = Required.Always)]
         public int RatCrackXpRats { get; set; }
+
+        /// <summary>Slow of black ooze on the player.</summary>
+        [JsonProperty("ooze_slow_pct", Required = Required.Always)]
+        public double OozeSlowPct { get; set; }
+
+        /// <summary>Life that black ooze takes per second, percent of the maximum. It never kills.</summary>
+        [JsonProperty("ooze_life_pct_per_s", Required = Required.Always)]
+        public double OozeLifePctPerS { get; set; }
     }
 
     /// <summary>Model for <c>constants.json death</c>.</summary>

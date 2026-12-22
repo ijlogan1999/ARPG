@@ -264,6 +264,14 @@
           "contraband_flag": {
             "type": "string",
             "x-ref": "flag"
+          },
+          "also_at": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "npc"
+            },
+            "description": "Other people who sell from the same shelves."
           }
         },
         "required": [

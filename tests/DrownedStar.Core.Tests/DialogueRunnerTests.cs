@@ -204,6 +204,7 @@ namespace DrownedStar.Core.Tests
 
             public void Force(string quest)
             {
+                if (quest == "quest_m01_dead_mans_letter" && !Q.CanStart(quest)) Force("quest_m00_after_hours");
                 if (Q.GetState(quest) == QuestState.NotStarted) Assert.True(Q.TryStart(quest));
                 foreach (var o in Db.Quests.Get(quest).Objectives) Q.CompleteObjective(o.Id);
                 if (Q.GetState(quest) == QuestState.Ready) Q.TryTurnIn(quest);
@@ -211,18 +212,34 @@ namespace DrownedStar.Core.Tests
         }
 
         [Fact]
-        public void IntroStartsM01ThenPlaysTheClassAwakening()
+        public void TheMuseumStartsTheStoryAndTheCuratorSendsThePlayerOn()
         {
             foreach (string cls in Classes)
             {
                 var r = new Rig(cls);
-                List<string> intro = r.Play("intro_arrival");
-                Assert.Equal(Enumerable.Range(1, 8).Select(i => "line_intro_00" + i), intro);
-                Assert.Equal(QuestState.Active, r.Q.GetState("quest_m01_dead_mans_letter"));
-                List<string> awake = r.Play("intro_arrival");
+                Assert.Equal(4, r.Play("intro_museum").Count);
+                Assert.Equal(QuestState.Active, r.Q.GetState("quest_m00_after_hours"));
+                Assert.Equal(5, r.Play("npc_amos_tilley").Count);
+                Assert.True(r.Q.HasFlag("flag_watchman_spoke"));
+                Assert.Single(r.Play("npc_amos_tilley"));
+                r.Q.SetFlag("flag_armed");
+                r.Q.NotifyReached("z00a_upper");
+                r.Q.SetFlag("flag_awakened");
+                List<string> awake = r.Play("intro_awakening");
                 Assert.Equal(2, awake.Count);
                 Assert.All(awake, id => Assert.Equal(cls, Db.DialogueLines.Get(id).Conditions.Class));
                 Assert.Equal(Db.Classes.Get(cls).Name, r.D.SpeakerDisplayName("player"));
+                Assert.Equal(4, r.Play("npc_constance_wainwright").Count);
+                Assert.Equal(QuestState.Complete, r.Q.GetState("quest_m00_after_hours"));
+                Assert.Equal(QuestState.NotStarted, r.Q.GetState("quest_m01_dead_mans_letter"));
+                Assert.Equal(8, r.Play("npc_constance_wainwright").Count);
+                Assert.Equal(QuestState.Active, r.Q.GetState("quest_m01_dead_mans_letter"));
+                Assert.True(r.Q.HasFlag("flag_has_letter"));
+                r.W.PlaceIn("z01_rail_cut");
+                Assert.Equal(2, r.Play("intro_arrival").Count);
+                Assert.Equal(2, r.Play("npc_amos_tilley").Count); // alive, and none the wiser
+                foreach (string npc in new[] { "npc_silas_penhallow", "npc_winifred_oakes" }) r.Play(npc);
+                Assert.True(r.D.CanTalkTo("npc_winifred_oakes"));
             }
         }
 
@@ -230,18 +247,20 @@ namespace DrownedStar.Core.Tests
         public void CurrentLineExposesVoKeySpeakerAndText()
         {
             var r = new Rig("zealot");
-            Assert.True(r.D.TryStartScene("intro_arrival"));
-            Assert.Equal("line_intro_001", r.D.CurrentLineId);
+            Assert.True(r.D.TryStartScene("intro_museum"));
+            Assert.Equal("line_intro_museum_001", r.D.CurrentLineId);
             Assert.Equal("narrator", r.D.SpeakerId);
             Assert.Equal("", r.D.SpeakerName);
-            Assert.Equal(Db.DialogueLines.Get("line_intro_001").Text, r.D.Text);
-            r.D.Advance();
-            Assert.Equal("npc_edmund_whitcombe", r.D.SpeakerId);
-            Assert.Equal(Db.Npcs.Get("npc_edmund_whitcombe").Name, r.D.SpeakerName);
+            Assert.Equal(Db.DialogueLines.Get("line_intro_museum_001").Text, r.D.Text);
             Assert.Throws<InvalidOperationException>(() => r.D.TryStartScene("npc_delphine_rook"));
             r.D.Cancel();
             Assert.False(r.D.IsActive);
-            Assert.Equal(QuestState.NotStarted, r.Q.GetState("quest_m01_dead_mans_letter")); // cancelled: no start
+            Assert.Equal(QuestState.NotStarted, r.Q.GetState("quest_m00_after_hours")); // cancelled: no start
+            r.Force("quest_m00_after_hours");
+            Assert.True(r.D.TryStartScene("npc_constance_wainwright"));
+            r.D.Advance();
+            Assert.Equal("npc_edmund_whitcombe", r.D.SpeakerId);
+            Assert.Equal(Db.Npcs.Get("npc_edmund_whitcombe").Name, r.D.SpeakerName);
         }
 
         [Fact]

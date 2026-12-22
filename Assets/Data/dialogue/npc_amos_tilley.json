@@ -1,0 +1,121 @@
+{
+  "id": "npc_amos_tilley",
+  "lines": [
+    {
+      "id": "line_tilley_001",
+      "speaker": "npc_amos_tilley",
+      "text": "Museum's closed. Heh. Said that every night for thirty-one years.",
+      "emotion": "pained",
+      "direction": "Lying down. Not looking up at first.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_watchman"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tilley_002",
+      "speaker": "npc_amos_tilley",
+      "text": "It lit up. The thing in the research room. It lit up and everything went rotten, all at once, like fruit.",
+      "emotion": "pained",
+      "direction": "Short breaths.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_watchman"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tilley_003",
+      "speaker": "npc_amos_tilley",
+      "text": "The folk who work here… don't talk to them. That isn't them now.",
+      "emotion": "afraid",
+      "direction": "Eyes to the hall behind the player.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_watchman"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tilley_004",
+      "speaker": "npc_amos_tilley",
+      "text": "Take this. Belonged to the last fellow, and he looked a bit like you.",
+      "emotion": "tender",
+      "direction": "He pushes something across the floor.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_watchman"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tilley_005",
+      "speaker": "npc_amos_tilley",
+      "text": "Great stair's down. Go round by the old galleries, there's a back stair. Put that light out for me. I never leave a light on.",
+      "emotion": "pained",
+      "direction": "Almost conversational. The last words are only breath.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_watchman"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tilley_006",
+      "speaker": "narrator",
+      "text": "He is not breathing. His lamp is still warm.",
+      "emotion": "neutral",
+      "direction": "No voice: only the rain.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "active",
+        "objective": "obj_m00_weapon"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tilley_007",
+      "speaker": "npc_amos_tilley",
+      "text": "Evening. Mind the floor, they've just waxed it. Have we met?",
+      "emotion": "warm",
+      "direction": "Alive, comfortable, a mug of coffee.",
+      "conditions": {
+        "flag": "flag_awakened"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tilley_008",
+      "speaker": "npc_amos_tilley",
+      "text": "Funny thing. I could have sworn I had something in this drawer. Heavy. Ah, well.",
+      "emotion": "warm",
+      "direction": "He pats the desk drawer.",
+      "conditions": {
+        "flag": "flag_awakened"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

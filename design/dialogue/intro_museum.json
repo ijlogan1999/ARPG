@@ -1,0 +1,92 @@
+{
+  "id": "intro_museum",
+  "lines": [
+    {
+      "id": "line_intro_museum_001",
+      "speaker": "narrator",
+      "text": "Arkham, Massachusetts. October, 1928.",
+      "emotion": "neutral",
+      "direction": "Over black. Radio-serial gravity, played straight.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_intro_museum_002",
+      "speaker": "narrator",
+      "text": "The Miskatonic Museum closes at five. It is ten past, and the front door is standing open.",
+      "emotion": "neutral",
+      "direction": "Rain on stone steps. A heavy door on its hinge.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_intro_museum_003",
+      "speaker": "narrator",
+      "text": "They sent for you because of the marks. You read what nobody can read, and nobody at the museum can read these.",
+      "emotion": "neutral",
+      "direction": "Scholar only.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "not_started",
+        "class": "occult_scholar"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_intro_museum_004",
+      "speaker": "narrator",
+      "text": "They sent for you because of the night staff. Three men have not come home, and the police were not told.",
+      "emotion": "neutral",
+      "direction": "Gunfighter only.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "not_started",
+        "class": "gunfighter"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_intro_museum_005",
+      "speaker": "narrator",
+      "text": "Nobody sent for you. The medal at your throat went cold on the tram, and it has pulled you here like a line on a hook.",
+      "emotion": "neutral",
+      "direction": "Zealot only.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "not_started",
+        "class": "zealot"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_intro_museum_006",
+      "speaker": "narrator",
+      "text": "You step inside. Behind you the door closes by itself, and all at once the building is very old.",
+      "emotion": "grim",
+      "direction": "The latch. Then silence, then plaster falling.",
+      "conditions": {
+        "quest": "quest_m00_after_hours",
+        "state": "not_started"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

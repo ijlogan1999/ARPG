@@ -35,13 +35,26 @@ namespace DrownedStar.Core.Tests
 
             // ---- New game: intro, z01 Gallows Cut ------------------------------------------------------------
             bot.World.StartNewGame();
-            Assert.Equal("z01_rail_cut", bot.World.CurrentZone);
-            bot.DiscoverWaypoints("z01_rail_cut");
-            bot.World.ReadLore("lore_whitcombes_letter");
+            Assert.Equal("z00a_museum_ruin", bot.World.CurrentZone);
+            bot.Talk("intro_museum");
+            bot.AssertState("quest_m00_after_hours", QuestState.Active);
+            bot.Talk("npc_amos_tilley");
+            bot.Quests.SetFlag("flag_armed");                // GameSession does it when the weapon is picked up
+            bot.ClearZone("z00a_museum_ruin");
+            bot.Reach("z00a_upper");
+            bot.ReadAllLore("z00a_museum_ruin");
+            bot.Quests.SetFlag("flag_awakened");             // the artifact
+            bot.World.PlaceIn("z00m_museum");
+            bot.Talk("intro_awakening");
+            bot.Talk("npc_constance_wainwright");
+            bot.AssertState("quest_m00_after_hours", QuestState.Complete);
+            Assert.True(bot.World.HasWaypoint("wp_museum"));
             bot.AssertState(M01, QuestState.NotStarted);
-            bot.Talk("intro_arrival");                       // the letter (not_started block) starts m01
+            bot.Talk("npc_constance_wainwright");            // the letter
             bot.AssertState(M01, QuestState.Active);
-            bot.Talk("intro_arrival");                       // the class awakening lines
+            bot.World.ReadLore("lore_whitcombes_letter");
+            bot.Enter("z01_rail_cut");
+            bot.Talk("intro_arrival");
             bot.ClearZone("z01_rail_cut");
             Assert.True(bot.Quests.IsObjectiveComplete("obj_m01_survive_train"));
             bot.Reach("z01_q01");
@@ -229,7 +242,7 @@ namespace DrownedStar.Core.Tests
             Assert.Equal(16, bot.Tree.PointsTotal);
             Assert.Equal(0, bot.Tree.PointsAvailable);
             Assert.Contains(bot.Keystone, bot.Tree.AllocatedKeystones);
-            Assert.Equal(9, bot.Rewards.Count);
+            Assert.Equal(10, bot.Rewards.Count);
             Assert.Equal(5 * 5, bot.SanityCharged);           // five forbidden texts at the 'minor' cost (DN24)
             Assert.Contains("flag_act1_complete", bot.Quests.Flags);
         }

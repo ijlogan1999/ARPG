@@ -170,6 +170,12 @@
         "est_minutes": {
           "type": "object",
           "properties": {
+            "z00a_museum_ruin": {
+              "type": "number"
+            },
+            "z00m_museum": {
+              "type": "number"
+            },
             "z01_rail_cut": {
               "type": "number"
             },
@@ -193,6 +199,8 @@
             }
           },
           "required": [
+            "z00a_museum_ruin",
+            "z00m_museum",
             "z01_rail_cut",
             "z00_marrow_harbor",
             "z02_saltworks",
@@ -480,6 +488,10 @@
                 },
                 "pos_m": {
                   "$ref": "common.schema.json#/definitions/vec2"
+                },
+                "one_way": {
+                  "type": "boolean",
+                  "description": "True when nobody can go back this way."
                 }
               },
               "required": [
@@ -1065,6 +1077,40 @@
             "type": "number",
             "minimum": 0,
             "description": "Share of the normal XP that a kill gives here (bosses always give all of it)."
+          },
+          "ooze_pools": {
+            "type": "array",
+            "description": "Black ooze on the floor: slows and hurts (constants.hazards).",
+            "items": {
+              "type": "object",
+              "properties": {
+                "id": {
+                  "type": "string"
+                },
+                "radius_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "cell": {
+                  "$ref": "common.schema.json#/definitions/cell"
+                },
+                "pos_m": {
+                  "$ref": "common.schema.json#/definitions/vec2"
+                }
+              },
+              "required": [
+                "id",
+                "radius_m",
+                "submap",
+                "cell",
+                "pos_m"
+              ],
+              "additionalProperties": false
+            }
           }
         },
         "required": [

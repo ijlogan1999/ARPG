@@ -36,7 +36,7 @@ namespace DrownedStar.Core.Session
             World = new WorldState(Db, Quests, Bus, (amount, reason) => Player.SanitySystem.Lose(amount, reason));
             Dialogue = new DialogueRunner(Db, new QuestDialogueContext(Quests, World, Player.ClassId, () => Player.SanitySystem.State), Bus, _lootRng);
             Constellation = new ConstellationAllocator(Db, Player.ClassId, Player.Stats,
-                () => PassivePoints.Total(_xpRules, Progression.Level, Quests.PassivePointsEarned), () => World.CurrentZone == null || World.IsInTown);
+                () => HasMagic ? PassivePoints.Total(_xpRules, Progression.Level, Quests.PassivePointsEarned) : 0, () => World.CurrentZone == null || World.IsInTown);
             Constellation.Changed += Player.SyncPools;
             Crafting = new ReagentCrafting(Loot.Generator);
             Shop = new VendorShop(Loot.Generator, Items, Crafting, Player.ClassId, () => Player.Level, _lootRng);
@@ -64,10 +64,12 @@ namespace DrownedStar.Core.Session
             {
                 CharacterName = save.Character.Name;
                 PlayTimeSeconds = save.PlayTimeSeconds;
+                PassOpening(save);
                 Progression.Restore(save.Character.TotalXp);
                 Player.SetLevel(Progression.Level);
                 Quests.ReadFrom(save);
                 World.ReadFrom(save);
+                HasMagic = World.CurrentZone == null || Quests.HasFlag(AwakenedFlag) || save.Character.RiteSlots.Exists(s => s.Rite != null);
                 foreach (string id in World.Defeated) _killedOnce.Add(id); // first-kill loot comes once per character
                 RestoreRewards(save);
                 Skills.Panel.ReadFrom(save);

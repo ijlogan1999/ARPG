@@ -1,0 +1,83 @@
+{
+  "id": "intro_awakening",
+  "lines": [
+    {
+      "id": "line_intro_awakening_001",
+      "speaker": "player",
+      "text": "That colour. I've dreamed that colour.",
+      "emotion": "uneasy",
+      "direction": "Under breath, to self. Scholar.",
+      "conditions": {
+        "class": "occult_scholar"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_intro_awakening_002",
+      "speaker": "player",
+      "text": "The words — they're coming out of me. They burn on the way out.",
+      "emotion": "awed",
+      "direction": "Hands shaking, words spilling out like heat. Scholar.",
+      "conditions": {
+        "class": "occult_scholar"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_intro_awakening_003",
+      "speaker": "player",
+      "text": "I pulled the trigger on nothing, just to hear it.",
+      "emotion": "shaken",
+      "direction": "Flat. Gunfighter.",
+      "conditions": {
+        "class": "gunfighter"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_intro_awakening_004",
+      "speaker": "player",
+      "text": "That round came out the wrong colour. Fine. Long as it kills.",
+      "emotion": "shaken",
+      "direction": "Looking at the smoking pistol. Gunfighter.",
+      "conditions": {
+        "class": "gunfighter"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_intro_awakening_005",
+      "speaker": "player",
+      "text": "Whole again. The roof, the lamps, my hands.",
+      "emotion": "awed",
+      "direction": "Low. Zealot.",
+      "conditions": {
+        "class": "zealot"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_intro_awakening_006",
+      "speaker": "player",
+      "text": "Something's pushing up under my feet. Big. Patient. All right, then. Push.",
+      "emotion": "awed",
+      "direction": "Fists clenching; a pressure like deep water. Zealot.",
+      "conditions": {
+        "class": "zealot"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

@@ -126,7 +126,7 @@ namespace DrownedStar.Core.Session
             {
                 case ObjectiveKind.Kill: return OfEnemy(o.Target) ?? OfMarker(o.Id);
                 case ObjectiveKind.Talk:
-                case ObjectiveKind.TurnIn: return OfNpc(o.Target) ?? OfMarker(o.Id);
+                case ObjectiveKind.TurnIn: return OfMarker(o.Id) ?? OfNpc(o.Target); // the marker says where in the story, when a person stands in two places
                 case ObjectiveKind.LightHaven:
                     foreach (ZoneDef z in _s.Db.Zones)
                         foreach (ZoneHaven h in z.Havens) if (h.Id == o.Target) return new Goal(z, ZoneMap.Place(z, h.Submap, h.PosM));
@@ -196,10 +196,28 @@ namespace DrownedStar.Core.Session
             if (goal.Zone != here)
             {
                 List<string> road = Road(here.Id, goal.Zone.Id, true) ?? Road(here.Id, goal.Zone.Id, false);
-                if (road == null) return null;
+                if (road == null) return ByWaystone(here, goal.Zone, p);
                 for (int i = 0; i + 1 < road.Count && p.Blocked == null; i++) p.Blocked = _s.World.WhyClosed(road[i], road[i + 1]);
                 (p.Position, p.Via) = Gate(here, road[1]);
             }
+            Stairs(here, p);
+            return p;
+        }
+
+        // No road leads there: the waystones do.
+        private GuidePoint ByWaystone(ZoneDef here, ZoneDef there, GuidePoint p)
+        {
+            if (here.Waypoints.Count == 0 || there.Waypoints.Count == 0) return null;
+            double best = double.MaxValue;
+            foreach (ZoneWaypoint w in here.Waypoints)
+            {
+                Position3 at = ZoneMap.Place(here, w.Submap, w.PosM);
+                double d = ZoneMap.Distance(at, _s.Player.Position);
+                if (d >= best) continue;
+                best = d;
+                p.Position = at;
+            }
+            p.Via = "Waystone to " + there.Name;
             Stairs(here, p);
             return p;
         }
@@ -222,7 +240,7 @@ namespace DrownedStar.Core.Session
                 ZoneDef zone = _s.Db.Zones.Get(at);
                 var next = new List<string>();
                 foreach (ZoneExit e in zone.Exits) next.Add(e.To);
-                foreach (ZoneEntrance e in zone.Entrances) if (e.From != null) next.Add(e.From);
+                foreach (ZoneEntrance e in zone.Entrances) if (e.From != null && e.OneWay != true) next.Add(e.From);
                 foreach (string z in next)
                 {
                     if (cameFrom.ContainsKey(z) || (onlyOpen && !_s.World.IsExitOpen(at, z))) continue;

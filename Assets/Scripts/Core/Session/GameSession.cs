@@ -71,8 +71,9 @@ namespace DrownedStar.Core.Session
             Rites = new RiteExecutor(this, skillWorld ?? (world is SimpleAiWorld simple ? new SimpleSkillWorld(simple)
                 : throw new ArgumentNullException(nameof(skillWorld))));
             EnemyAttacks = new EnemyAttackScheduler(this);
-            if (Skills.Fervour != null) Player.SanitySystem.Shield = loss => Skills.Fervour.AbsorbSanityLoss(loss);
+            Player.SanitySystem.Shield = loss => !HasMagic ? 0 : Skills.Fervour != null ? Skills.Fervour.AbsorbSanityLoss(loss) : loss;
             CreateLongTermSystems();
+            ListenForOpening();
             _subscriptions.Add(Bus.Subscribe<OnBreakdownStarted>(_ => Backlash()));
             _subscriptions.Add(Bus.Subscribe<OnEntityKilled>(OnKilled));
             _subscriptions.Add(Bus.Subscribe<OnLevelUp>(OnLevelledUp));
@@ -164,6 +165,7 @@ namespace DrownedStar.Core.Session
         /// <summary>The class action (T): Annotate, reload or Testify. Testify slams after its cast time.</summary>
         public ClassActionOutcome UseClassAction()
         {
+            if (!HasMagic) return new ClassActionOutcome();
             ClassActionOutcome outcome = Skills.TryClassAction();
             if (outcome.Testify != null) Rites.StartTestify(outcome.Testify);
             return outcome;
@@ -233,7 +235,7 @@ namespace DrownedStar.Core.Session
             spec.Target = Player;
             DamageResult result = Combat.Pipeline.Resolve(Combat.Pipeline.BuildHit(request.Agent.Monster, spec), Player);
             if (result.Ignored || result.Evaded) return false;
-            Skills.Fervour?.OnHitTaken(result.LifeLost, Player.Life.Max);
+            if (HasMagic) Skills.Fervour?.OnHitTaken(result.LifeLost, Player.Life.Max);
             PlayerHit?.Invoke(request, result);
             if (request.SanityLossOnHit > 0) Player.SanitySystem.Lose(request.SanityLossOnHit, request.Attack.Id);
             Director.NotifyAttackLanded(request);
@@ -305,6 +307,7 @@ namespace DrownedStar.Core.Session
             WeaponProperties w = Items.Equipment.GetWeapon(EquipmentSlot.MainHand);
             Skills.MainHand = w == null ? null : new WeaponProfile(w.ItemClass, w.MinDamage, w.MaxDamage, w.CritChancePct,
                 w.Chambers, w.ReloadTimeS, w.Tags, Items.Equipment.Get(EquipmentSlot.MainHand).DefinitionId);
+            Skills.Panel.BasicAttack = RitePanel.BasicAttackFor(Db, Skills.MainHand);
         }
 
         private void OnKilled(OnEntityKilled e)
@@ -314,14 +317,14 @@ namespace DrownedStar.Core.Session
                 if (a.Monster == monster && !e.IsHallucination) { Rites.OnMonsterKilled(a); break; }
             Statuses.RemoveAll(monster.Stats);
             if (e.IsHallucination) return;
-            Skills.Fervour?.OnKill();
+            if (HasMagic) Skills.Fervour?.OnKill();
             Kills++;
             Progression.AddXp(KillXp(monster, e.Rarity, e.IsUnseen));
             var context = new LootContext
             {
                 AreaLevel = monster.Level, MonsterRarity = e.Rarity, IsUnseen = e.IsUnseen, PlayerClassId = Player.ClassId,
                 SanityState = Player.SanitySystem.State, FirstKill = _killedOnce.Add(monster.Enemy.Id),
-                OwnedRiteIds = OwnedRites(), NeedsQuestItem = NeedsQuestItem,
+                OwnedRiteIds = OwnedRites(), NeedsQuestItem = NeedsQuestItem, NoMagic = !HasMagic,
             };
             Loot.Drop(Loot.TableForEnemy(monster.Enemy.Id, e.Rarity), context, _lootRng, Bus, monster.Position, monster.Enemy.Id);
         }
@@ -340,8 +343,8 @@ namespace DrownedStar.Core.Session
             var owned = new HashSet<string>();
             for (int i = 0; i < RitePanel.SlotCount; i++)
             {
-                RiteDef r = Skills.Panel.RiteAt(i);
-                if (r != null) owned.Add(r.Id);
+                ItemInstance r = Skills.Panel.RiteItemAt(i);
+                if (r != null) owned.Add(r.DefinitionId);
             }
             foreach (GridPlacement p in Items.Inventory.Items) if (p.Item.Kind == ItemKind.Rite) owned.Add(p.Item.DefinitionId);
             return owned;

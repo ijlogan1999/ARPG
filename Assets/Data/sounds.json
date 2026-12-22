@@ -284,6 +284,24 @@
   },
   "rites": [
     {
+      "rite": "rite_basic_shot",
+      "cast": "sfx_rite_snap_shot_cast",
+      "impact": "sfx_rite_bullet_impact",
+      "loop": null
+    },
+    {
+      "rite": "rite_basic_stab",
+      "cast": "sfx_rite_knuckle_sermon_cast",
+      "impact": "sfx_rite_knuckle_sermon_impact",
+      "loop": null
+    },
+    {
+      "rite": "rite_basic_punch",
+      "cast": "sfx_rite_knuckle_sermon_cast",
+      "impact": "sfx_rite_knuckle_sermon_impact",
+      "loop": null
+    },
+    {
       "rite": "rite_torn_page",
       "cast": "sfx_rite_torn_page_cast",
       "impact": "sfx_rite_torn_page_impact",
@@ -1008,6 +1026,55 @@
     }
   ],
   "zones": [
+    {
+      "zone": "z00a_museum_ruin",
+      "bed": "amb_z04_below_bed",
+      "bed_below": null,
+      "step": "sfx_player_footstep_wood",
+      "step_below": null,
+      "one_shots": [
+        "sfx_env_drip",
+        "sfx_env_creak",
+        "sfx_env_scratch",
+        "sfx_env_rocks",
+        "sfx_env_wet_steps"
+      ],
+      "every_s": [
+        7,
+        16
+      ],
+      "reverb": {
+        "decay_s": 2.2,
+        "level_db": -13
+      },
+      "explore": [
+        "mus_explore_z04_st_brine_l0",
+        "mus_explore_z04_st_brine_l1"
+      ]
+    },
+    {
+      "zone": "z00m_museum",
+      "bed": "amb_z00_marrow_harbor_bed",
+      "bed_below": null,
+      "step": "sfx_player_footstep_wood",
+      "step_below": null,
+      "one_shots": [
+        "sfx_env_creak",
+        "sfx_env_lamp",
+        "sfx_env_wind_chime"
+      ],
+      "every_s": [
+        14,
+        30
+      ],
+      "reverb": {
+        "decay_s": 1.6,
+        "level_db": -16
+      },
+      "explore": [
+        "mus_safehaven"
+      ]
+    },
     {
       "zone": "z01_rail_cut",
       "bed": "amb_z01_rail_cut_bed",

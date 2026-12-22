@@ -362,6 +362,10 @@ namespace DrownedStar.Core.Data
         /// <summary>One row per Rite level 1..20.</summary>
         [JsonProperty("level_table", Required = Required.Always)]
         public List<RiteLevelRow> LevelTable { get; set; }
+
+        /// <summary>Set on the plain weapon attacks: used in the first slot while it holds no Rite. Never dropped, sold or slotted. One of: <c>firearm</c>, <c>blade</c>, <c>fist</c>. Optional.</summary>
+        [JsonProperty("basic_attack", Required = Required.DisallowNull)]
+        public string BasicAttack { get; set; }
     }
 
     /// <summary>Model for <c>rites.json rites[].use</c>.</summary>

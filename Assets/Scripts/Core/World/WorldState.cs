@@ -150,7 +150,7 @@ namespace DrownedStar.Core.World
             foreach (ZoneExit e in _db.Zones.Get(fromZone).Exits)
                 if (e.To == toZone && _exitRules[e]()) return true;
             foreach (ZoneEntrance e in _db.Zones.Get(fromZone).Entrances)
-                if (e.From != null && e.From == toZone) return true; // the way one came is always open
+                if (e.From != null && e.From == toZone && e.OneWay != true) return true; // the way one came is always open
             return false;
         }
 

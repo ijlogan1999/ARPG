@@ -1,0 +1,98 @@
+{
+  "id": "npc_silas_penhallow",
+  "lines": [
+    {
+      "id": "line_penhallow_001",
+      "speaker": "npc_silas_penhallow",
+      "text": "Silas Penhallow, museum shop. Postcards, plaster pharaohs, and a few things that are not in the catalogue.",
+      "emotion": "warm",
+      "direction": "Impeccable.",
+      "conditions": {
+        "flag": "flag_awakened",
+        "first_meeting": true
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_penhallow_002",
+      "speaker": "npc_silas_penhallow",
+      "text": "I keep one set of books with a Mr. Pell in Marrow Harbor. What he has, I have. Do not ask how the crates arrive so quickly. I have stopped.",
+      "emotion": "wry",
+      "direction": "A tiny pause before the last sentence.",
+      "conditions": {
+        "flag": "flag_awakened",
+        "first_meeting": true
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_penhallow_003",
+      "speaker": "npc_silas_penhallow",
+      "text": "Do look round. If it hums, it is extra.",
+      "emotion": "warm",
+      "direction": "",
+      "conditions": {
+        "trigger": "shop_open"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_penhallow_004",
+      "speaker": "npc_silas_penhallow",
+      "text": "Buying or selling? I have a form for either.",
+      "emotion": "wry",
+      "direction": "",
+      "conditions": {
+        "trigger": "shop_open"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_penhallow_005",
+      "speaker": "npc_silas_penhallow",
+      "text": "One moment. Loupe. Ah. Yes. I should wash my hands after this, if I were you.",
+      "emotion": "wry",
+      "direction": "",
+      "conditions": {
+        "trigger": "identify"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_penhallow_006",
+      "speaker": "npc_silas_penhallow",
+      "text": "Sold. I shall put it somewhere with a lock.",
+      "emotion": "wry",
+      "direction": "",
+      "conditions": {
+        "trigger": "sell"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_penhallow_007",
+      "speaker": "npc_silas_penhallow",
+      "text": "I am afraid the museum does not extend credit. It has met people.",
+      "emotion": "wry",
+      "direction": "",
+      "conditions": {
+        "trigger": "cannot_afford"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    }
+  ]
+}

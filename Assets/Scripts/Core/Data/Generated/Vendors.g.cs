@@ -122,6 +122,10 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>contraband_flag</c>. References a <c>flag</c> id.</summary>
         [JsonProperty("contraband_flag", Required = Required.Always)]
         public string ContrabandFlag { get; set; }
+
+        /// <summary>Other people who sell from the same shelves. Items reference <c>npc</c> ids. Optional.</summary>
+        [JsonProperty("also_at", Required = Required.DisallowNull)]
+        public List<string> AlsoAt { get; set; } = new List<string>();
     }
 
     /// <summary>Model for <c>vendors.json vendors[].value_coefficients</c>. Numbers of item_value_formula: value = vendor_base_value × rarity_mult × (1 + ilvl_coef·ilvl) × (1 + affix_coef·affixes); uniques count as unique_affix_equivalent affixes.</summary>
