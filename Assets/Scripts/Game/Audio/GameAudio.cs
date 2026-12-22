@@ -147,12 +147,20 @@ namespace DrownedStar.Game.Audio
                 case InteractKind.Exit: Player.Play("sfx_door_iron"); break;
                 case InteractKind.Stairs: Player.Play("sfx_zone_transition"); break;
                 case InteractKind.Brazier: Player.Play("sfx_brazier_light"); break;
+                case InteractKind.Artifact: break; // the Awakening has its own sounds
                 default: Player.Play("sfx_player_interact"); break;
             }
         }
 
         /// <summary>The player arrived with a waystone.</summary>
         public void Travelled() => Player.Play("sfx_waypoint_travel");
+
+        /// <summary>The artifact was touched; and the building is whole again.</summary>
+        public void Awakening(bool done)
+        {
+            Player.Play(done ? "sfx_sanity_recover" : "sfx_crane_star_notices");
+            Player.Play(done ? "mus_discovery" : "sfx_crane_gaze_charge");
+        }
 
         /// <summary>A thing of the level was hit (ZoneRuntime.Broke).</summary>
         public void Broke(Breakage what, Vector3 at) =>

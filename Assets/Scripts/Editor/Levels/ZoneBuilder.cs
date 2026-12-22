@@ -143,6 +143,7 @@ namespace DrownedStar.Editor.Levels
                 {
                     Position3 p = map.Center(c, r);
                     float x = (float)p.X, z = (float)p.Z, yaw = rng.Next(360);
+                    if (look.FloorCell != null && map.IsWalkable(c, r)) look.FloorCell(dresser, map, c, r, rng);
                     switch (map[c, r])
                     {
                         case 'T': dresser.PutTree(Pick(look.Trees), x + Jitter(rng), terrain.HeightAt(x, z) - 0.1f, z + Jitter(rng), yaw, 0.9f + (float)rng.NextDouble() * 0.5f); break;

@@ -187,8 +187,11 @@ namespace DrownedStar.Game.UI
             foreach (UiScreen s in _open) if (!s.Dismissable) return; // a conversation or the death screen comes first
             if (Input.Pressed("inventory")) Toggle(() => new InventoryScreen());
             if (Input.Pressed("character")) Toggle(() => new CharacterScreen());
-            if (Input.Pressed("rite_panel")) Toggle(() => new RiteScreen());
-            if (Input.Pressed("constellation")) Toggle(() => new ConstellationScreen());
+            if (Session.HasMagic)
+            {
+                if (Input.Pressed("rite_panel")) Toggle(() => new RiteScreen());
+                if (Input.Pressed("constellation")) Toggle(() => new ConstellationScreen());
+            }
             if (Input.Pressed("map_overlay") && Hud.Wayfinder.HasMap) Toggle(() => new AreaMapScreen());
             if (Input.Pressed("journal")) Toggle(() => new JournalScreen());
         }
@@ -222,6 +225,23 @@ namespace DrownedStar.Game.UI
             Vector2 size = _root.panel.visualTree.layout.size;
             at = new Vector2(v.x * size.x, (1 - v.y) * size.y);
             return Vector3.Dot(camera.transform.forward, world - camera.transform.position) > 0;
+        }
+
+        private VisualElement _veil;
+
+        /// <summary>Covers the whole picture with a colour; 0 takes it away.</summary>
+        public void Veil(Color color, float share)
+        {
+            if (_veil == null)
+            {
+                _veil = Ui.Box(_top, "ds-layer");
+                _veil.name = "veil";
+                _veil.pickingMode = PickingMode.Ignore;
+                _veil.SendToBack();
+            }
+            color.a = share;
+            _veil.style.backgroundColor = color;
+            _veil.Show(share > 0);
         }
 
         /// <summary>Shows a short message.</summary>

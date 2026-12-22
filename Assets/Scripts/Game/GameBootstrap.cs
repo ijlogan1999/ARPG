@@ -147,7 +147,8 @@ namespace DrownedStar.Game
             else
             {
                 Session.CharacterName = launch.Name;
-                Session.SlotAvailableRites(testLevel);
+                if (zoneId == GameSession.RuinZone && !testLevel) Session.BeginUnarmed();
+                else Session.SlotAvailableRites(testLevel);
                 if (testLevel) Session.Items.Wallet.Add(200); // something to try the shop with
             }
             Vector3 start = playerStart.position;
@@ -156,8 +157,9 @@ namespace DrownedStar.Game
             {
                 newGame = Session.World.CurrentZone == null;
                 if (newGame) Session.World.StartNewGame();
+                if (newGame && zoneId != GameSession.RuinZone) Session.SkipOpening();
                 if (Session.World.CurrentZone != zoneId) Session.World.PlaceIn(zoneId); // the scene was started on its own
-                start = Arrival();
+                start = Awakening.ArriveAt ?? Arrival();
             }
             Session.Player.SetPosition(start.ToCore());
             Session.Director.ZoneId = zoneId;
@@ -193,7 +195,8 @@ namespace DrownedStar.Game
                 Zone = new ZoneRuntime(Session, views, transform);
                 _interactables.AddRange(Zone.Interactables);
                 ui.Say(Session.Db.Zones.Get(zoneId).EntryTitle);
-                if (newGame && Session.Dialogue.TryStartScene("intro_arrival")) ui.Open(new DialogueScreen(true));
+                if (newGame && zoneId == GameSession.RuinZone) PlayScene("intro_museum");
+                else if (zoneId == "z01_rail_cut" && !Session.Quests.HasMet("intro_arrival")) PlayScene("intro_arrival");
             }
             if (testLevel) Session.Quests.SetFlag("flag_hub_unlocked");
             if (testLevel) _levelUp = Session.Bus.Subscribe<OnLevelUp>(_ => Session.SlotAvailableRites(true));
@@ -202,6 +205,9 @@ namespace DrownedStar.Game
             if (Zone != null) Zone.Broke += OnBroke;
             if (_byWaystone) _audio.Travelled();
             _byWaystone = false;
+            if (Session.IsFirstWeaponWaiting) DropFirstWeapon();
+            if (Awakening.ArriveAt != null) _awakening = new Awakening(ui, _particles, _audio, start, settings.Accessibility.ReduceFlashing, true, transform);
+            Awakening.ArriveAt = null;
 
             foreach (PackSpawnPoint point in FindObjectsByType<PackSpawnPoint>(FindObjectsSortMode.InstanceID)) Spawn(point);
         }
@@ -212,9 +218,13 @@ namespace DrownedStar.Game
             float dt = Time.deltaTime;
             if (dt <= 0 || ui.Paused) { _audio.Tick(Time.unscaledDeltaTime, true, Zone); ui.Tick(); return; }
 
+            if (_nextScene != null) { TickAwakening(dt); return; }
+
             // Fixed order (ARCHITECTURE 3.6): input, skills, AI, combat and ailments, sanity, progression, UI.
             PlayerCommand command = _input.Read(mainCamera, _playerView.transform.position, ui.PointerOverUi);
             if (ui.Find<DialogueScreen>() != null) command = new PlayerCommand { Aim = command.Aim, RiteSlot = -1, Tonic = -1 };
+            if (_awakening != null) command = new PlayerCommand { Aim = command.Aim, RiteSlot = -1, Tonic = -1 };
+            if (!Session.HasMagic) { command.ClassAction = false; if (command.RiteSlot > 0) command.RiteSlot = -1; }
             ClickToInteract(ref command, dt);
             Vector3 velocity = Actions.Tick(command, dt);
             if (velocity.sqrMagnitude < 0.01f) velocity += Session.WaterDrift.ToUnity();
@@ -252,6 +262,7 @@ namespace DrownedStar.Game
             if (_meeting != null && !Session.Dialogue.IsActive) AfterMeeting();
             if (_ending && !Session.Dialogue.IsActive) { AfterEnding(); return; }
             if (!testLevel && ui.OpenCount == 0) TellStory();
+            if (_awakening != null) EndAwakening(dt);
             if (Session.PendingRewards.Count > 0 && ui.OpenCount == 0) ui.Open(new RewardScreen());
             if ((_autosaveIn -= dt) <= 0) SaveNow();
             ui.Tick();
@@ -412,6 +423,7 @@ namespace DrownedStar.Game
                     else ui.Say("The inventory is full");
                     break;
                 case InteractKind.Exit: Travel(target.Id); break;
+                case InteractKind.Artifact: TouchArtifact(target); break;
                 case InteractKind.Brazier: _lighting = target; _lightLeft = (float)((IBrazierFight)Session.Boss.Behaviour).BrazierLightSeconds; break;
                 case InteractKind.Stairs when WhyClosed(target) != null: ui.Say(WhyClosed(target)); break;
                 case InteractKind.Stairs: Jump(Session.OtherEnd(Zone.Zone.Stairs[int.Parse(target.Id)]).ToUnity()); break;
@@ -427,6 +439,60 @@ namespace DrownedStar.Game
                     else AfterTalk(true);
                     break;
             }
+        }
+
+        // ------------------------------------------------------------------ the opening
+
+        private Awakening _awakening;
+        private AsyncOperation _nextScene;
+
+        /// <summary>True while the museum changes.</summary>
+        public bool IsAwakening => _awakening != null;
+
+        private void PlayScene(string scene)
+        {
+            if (Session.Dialogue.TryStartScene(scene)) ui.Open(new DialogueScreen(true));
+        }
+
+        private void DropFirstWeapon()
+        {
+            Vector3 at = Zone?.Dying != null ? ZoneRuntime.Beside(Zone.Dying.transform.position) : _playerView.transform.position;
+            Session.DropFirstWeapon(at.ToCore());
+        }
+
+        // The rules change at once and are saved; the picture follows. The whole museum loads behind the light.
+        private void TouchArtifact(Interactable artifact)
+        {
+            Session.Quests.SetFlag(GameSession.AwakenedFlag);
+            ui.CloseAll();
+            _awakening = new Awakening(ui, _particles, _audio, artifact.transform.position, ui.Settings.Accessibility.ReduceFlashing, false, transform);
+            Session.World.PlaceIn(GameSession.MuseumZone);
+            SaveNow();
+            Awakening.ArriveAt = _playerView.transform.position;
+            Next = new GameLaunch { ClassId = Session.Player.ClassId, SaveId = _saveId, Save = Session.Save() };
+            _nextScene = SceneManager.LoadSceneAsync(ZoneRuntime.ScenePath(GameSession.MuseumZone));
+            _nextScene.allowSceneActivation = false;
+        }
+
+        // Nothing else moves while the light grows.
+        private void TickAwakening(float dt)
+        {
+            _playerView.Move(Vector3.zero, dt);
+            CameraRig.Tick(_playerView.transform.position, dt);
+            _awakening.Tick(dt);
+            _effects.Tick(dt);
+            _audio.Tick(dt, false, null);
+            ui.Tick();
+            if (_awakening.Finished) _nextScene.allowSceneActivation = true;
+        }
+
+        private void EndAwakening(float dt)
+        {
+            _awakening.Tick(dt);
+            if (!_awakening.Finished) return;
+            _awakening.End();
+            _awakening = null;
+            PlayScene("intro_awakening");
         }
 
         // What the last boss says before he fights, and the end of the act at the stair.
@@ -537,7 +603,21 @@ namespace DrownedStar.Game
         {
             string npc = _afterTalk;
             _afterTalk = null;
-            if (npc != Session.Shop.Vendor.Npc)
+            if (Zone?.Dying != null && Zone.Dying.Id == npc && Session.Quests.HasFlag(GameSession.WatchmanFlag))
+            {
+                Zone.Dying.Idle = true;
+                if (Session.IsFirstWeaponWaiting) DropFirstWeapon();
+                return;
+            }
+            // Who has just closed one matter and has another goes on talking.
+            if (!nothingSaid)
+                foreach (QuestDef q in Session.Db.Quests)
+                    if (q.Type == "main" && q.Giver == npc && Session.Quests.CanStart(q.Id) && Session.Dialogue.TryTalkTo(npc))
+                    {
+                        ui.Open(new DialogueScreen(Session.World.IsInTown));
+                        return;
+                    }
+            if (npc != Session.Shop.Vendor.Npc && !Session.Shop.Vendor.AlsoAt.Contains(npc))
             {
                 if (nothingSaid) ui.Say(Session.Db.Npcs.Get(npc).Name + " has nothing to say yet");
                 return;

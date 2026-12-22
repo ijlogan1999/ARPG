@@ -103,7 +103,8 @@ namespace DrownedStar.Editor.Levels
             // Things a zone is furnished with at run time.
             foreach ((string id, string model) in new[] { ("set_waypoint", "Props/PR_WaypointObelisk"), ("set_chest", "Props/PR_Chest_Strongbox"),
                 ("set_haven", "Props/PR_HavenLamp_Post"), ("set_lantern", "Props/PR_Lantern_Kerosene"),
-                ("set_crate", "Props/PR_Crate_Small"), ("set_barrel", "Props/PR_Barrel") })
+                ("set_crate", "Props/PR_Crate_Small"), ("set_barrel", "Props/PR_Barrel"),
+                ("set_ooze", "Museum/PR_Museum_Ooze"), ("set_artifact", "Museum/PR_Museum_Artifact") })
                 props.Add(new ViewCatalog.Entry { id = id, prefab = Entry(model, "Environment").prefab });
             props.Add(new ViewCatalog.Entry { id = "set_rat_crack", prefab = Entry("enemy_wall_rats_crack_spawner", "Creatures").prefab });
 
@@ -115,11 +116,14 @@ namespace DrownedStar.Editor.Levels
             {
                 ["npc_hollis_marsh"] = "npc_townsfolk_male", ["npc_tom_greeley"] = "npc_townsfolk_male", ["npc_abijah_lowe"] = "npc_townsfolk_male",
                 ["npc_eben_coffin"] = "npc_townsfolk_male", ["npc_miriam_coffin"] = "npc_townsfolk_female", ["npc_ada_thessaly"] = "npc_townsfolk_female",
+                ["npc_amos_tilley"] = "npc_townsfolk_male", ["npc_silas_penhallow"] = "npc_townsfolk_male",
+                ["npc_constance_wainwright"] = "npc_townsfolk_female", ["npc_winifred_oakes"] = "npc_townsfolk_female",
             };
             var npcs = new List<ViewCatalog.Entry>();
             foreach (NpcDef n in db.NpcsData.Npcs)
             {
-                var body = AssetDatabase.LoadAssetAtPath<GameObject>(ArtPipeline.PrefabFolder + "/Characters/" + (borrowed.TryGetValue(n.Id, out string other) ? other : n.Id) + ".prefab");
+                var body = AssetDatabase.LoadAssetAtPath<GameObject>(ArtPipeline.PrefabFolder + "/Characters/" + n.Id + ".prefab");
+                if (body == null && borrowed.TryGetValue(n.Id, out string other)) body = AssetDatabase.LoadAssetAtPath<GameObject>(ArtPipeline.PrefabFolder + "/Characters/" + other + ".prefab");
                 if (body != null) npcs.Add(new ViewCatalog.Entry { id = n.Id, prefab = body });
             }
             catalog.Set(classes, enemies, props, npcs, library);

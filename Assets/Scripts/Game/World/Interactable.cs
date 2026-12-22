@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DrownedStar.Game.World
 {
     /// <summary>What happens when the player uses it.</summary>
-    public enum InteractKind { Npc, Stash, Lore, Waypoint, Haven, Chest, Exit, QuestItem, Stairs, Meeting, Brazier }
+    public enum InteractKind { Npc, Stash, Lore, Waypoint, Haven, Chest, Exit, QuestItem, Stairs, Meeting, Brazier, Artifact }
 
     /// <summary>Something in a scene that the interact key or a click uses.</summary>
     public sealed class Interactable : MonoBehaviour
@@ -57,13 +57,19 @@ namespace DrownedStar.Game.World
                 case InteractKind.Haven: return "Light the lamp";
                 case InteractKind.Chest: return "Open";
                 case InteractKind.Brazier: return "Light the brazier";
+                case InteractKind.Artifact: return "Touch it";
                 case InteractKind.Exit: return Label ?? db.Zones.Get(id).Name;
                 case InteractKind.QuestItem: return "Take: " + db.QuestItems.Get(id).Name;
                 default: return "Read: " + db.LorePickups.Get(id).Title;
             }
         }
 
-        private void Update() => _animator?.Tick(Vector3.zero, default, Time.deltaTime, false);
+        /// <summary>Makes a body lie still at the end of a clip.</summary>
+        public void Lie(string clip) => _pose = new ActionPose { Clip = clip, Key = 1, Progress = 1 };
+
+        private ActionPose _pose;
+
+        private void Update() => _animator?.Tick(Vector3.zero, _pose, Time.deltaTime, false);
         private void OnDestroy() => _animator?.Dispose();
     }
 }

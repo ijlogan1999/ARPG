@@ -39,7 +39,7 @@ from common import MeshBuilder, OUT_ENV, REPO, export_fbx, make_hull_lod, make_l
 import kit  # noqa: E402
 
 FAMILY_MODULES = ["fam_terrain", "fam_town", "fam_dock", "fam_fence", "fam_church", "fam_cave",
-                  "fam_rail", "fam_props"]
+                  "fam_rail", "fam_props", "fam_museum"]
 
 
 def load_families():

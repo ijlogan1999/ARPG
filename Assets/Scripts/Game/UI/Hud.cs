@@ -27,6 +27,8 @@ namespace DrownedStar.Game.UI
 
         private readonly GameUi _ui;
         private readonly GameSession _s;
+        private readonly VisualElement _mind;
+        private bool? _magic;
         private readonly VisualElement _signs, _fixed, _statuses, _tracker, _feed, _boss, _prompt;
         private readonly Orb _life, _will;
         private readonly Bar _sanity, _xp;
@@ -62,7 +64,7 @@ namespace DrownedStar.Game.UI
             Pin(_life, left: 24, bottom: 40);
             Pin(_will, right: 24, bottom: 40);
 
-            VisualElement sanity = Pin(Ui.Box(_fixed), left: 190, bottom: 124);
+            VisualElement sanity = _mind = Pin(Ui.Box(_fixed), left: 190, bottom: 124);
             _sanityText = Ui.Label(sanity, "", "ds-backed");
             _sanity = new Bar(360, 18, Color.white) { name = "sanity" };
             sanity.Add(_sanity);
@@ -82,7 +84,7 @@ namespace DrownedStar.Game.UI
                 int at = i;
                 bar.Add(_skills[i] = new SkillSlot { name = "skill-" + i });
                 ui.Hover(_skills[i], box => RiteTip(box, at));
-                _skills[i].RegisterCallback<PointerDownEvent>(e => { if (e.button == 0) ui.Toggle(() => new RiteScreen()); });
+                _skills[i].RegisterCallback<PointerDownEvent>(e => { if (e.button == 0 && _s.HasMagic) ui.Toggle(() => new RiteScreen()); });
             }
             bar.Add(_class = new SkillSlot());
             _skills[0].style.marginLeft = _class.style.marginLeft = 20;
@@ -205,6 +207,7 @@ namespace DrownedStar.Game.UI
         {
             float dt = Time.deltaTime;
             Character p = _s.Player;
+            if (_magic != _s.HasMagic) ShowMagic();
             _life.Set(p.Life.Current, p.Life.Max, p.Ward.Max > 0 ? (float)(p.Ward.Current / p.Ward.Max) : 0, dt);
             _will.Set(p.Will.Current, p.Will.Max, 0, dt);
             SanityState state = p.SanitySystem.State;
@@ -214,7 +217,7 @@ namespace DrownedStar.Game.UI
             _xp.Set((float)_s.Progression.LevelProgress, dt);
             _level.text = "Level " + _s.Progression.Level;
             int points = _s.Constellation.PointsAvailable;
-            _points.Show(points > 0);
+            _points.Show(points > 0 && _s.HasMagic);
             _points.text = points > 0 ? "★ " + points + " to spend (" + _ui.Input.KeyName("constellation") + ")" : "";
             TickSkills(p);
             _widget.Refresh();
@@ -227,6 +230,18 @@ namespace DrownedStar.Game.UI
             if (Time.unscaledTime > _subtitleUntil) NextSubtitle();
             AiAgent hurt = Overlay.Tick(dt);
             TickBoss(_s.Boss ?? hurt, dt);
+        }
+
+        // Before the artifact there is only a weapon: what comes later is not shown at all, so nothing looks broken.
+        private void ShowMagic()
+        {
+            bool on = _s.HasMagic;
+            _magic = on;
+            _will.Show(on);
+            _mind.Show(on);
+            _class.Show(on);
+            _widget.Show(on);
+            for (int i = 1; i < _skills.Length; i++) _skills[i].Show(on);
         }
 
         private void OnSpoken(string who, string text) => _said.Enqueue((who, text));
@@ -394,8 +409,14 @@ namespace DrownedStar.Game.UI
 
         private void RiteTip(VisualElement box, int slot)
         {
-            ItemTip(box, _s.Skills.Panel.RiteItemAt(slot), "Empty. Click to choose a Rite.");
-            if (_s.Skills.Panel.RiteAt(slot) == null) return;
+            RiteDef rite = _s.Skills.Panel.RiteAt(slot);
+            if (rite != null && _s.Skills.Panel.RiteItemAt(slot) == null)
+            {
+                Ui.Label(box, rite.Name, "ds-tooltip-name");
+                Ui.Label(box, rite.Description);
+            }
+            else ItemTip(box, _s.Skills.Panel.RiteItemAt(slot), "Empty. Click to choose a Rite.");
+            if (rite == null) return;
             Ui.Rule(box);
             RiteNumbers(box, _s.Skills.Resolve(slot));
         }

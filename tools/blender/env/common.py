@@ -77,6 +77,20 @@ MATS = {
     "salt_crust": dict(col="#D8D2C4", rough=0.9),
     "paper_aged": dict(col="#D8CDB4", rough=0.9),
     "wax_candle": dict(col="#D8CDB4", rough=0.6),
+    "museum_paint": dict(col="#5F7A66", rough=0.55, tex="museum_paint"),
+    "museum_paint_ruined": dict(col="#6E6A58", rough=0.7, tex="museum_paint_ruined"),
+    "museum_marble": dict(col="#8A8478", rough=0.25, tex="museum_marble"),
+    "museum_marble_ruined": dict(col="#5A5448", rough=0.7, tex="museum_marble_ruined"),
+    "museum_parquet": dict(col="#7A5330", rough=0.35, tex="museum_parquet"),
+    "museum_parquet_ruined": dict(col="#4A4236", rough=0.6, tex="museum_parquet_ruined"),
+    "mahogany": dict(col="#5A2E1E", rough=0.35),                    # museum joinery, polished
+    "mahogany_rotten": dict(col="#3A2E26", rough=0.8),
+    "ooze_black": dict(col="#1E1E20", rough=0.06),                  # what has come up through the museum floor
+    "bone": dict(col="#B8AA8A", rough=0.7),
+    "gilt": dict(col="#B08D4A", rough=0.35, metal=1.0),
+    "velvet_red": dict(col="#6A2420", rough=0.95),
+    "canvas_dark": dict(col="#3E3A30", rough=0.6),                  # old oil paintings
+    "canvas_sky": dict(col="#6E7C82", rough=0.6),
     "greybox": dict(col="#808080", rough=0.5),
 }
 
@@ -84,7 +98,8 @@ MATS = {
 # Open (non-solid) sheets are emitted double-faced so nothing disappears under Unity's backface
 # culling - except walkable ground / water surfaces, which are only ever seen from above.
 SINGLE_SIDED_OK = {"cobble_wet", "mud", "sand_wet", "grass_grey", "flagstone", "gravel_ballast", "water_harbour",
-                   "water_cistern", "rock_wet", "wood_floor"}
+                   "water_cistern", "rock_wet", "wood_floor", "museum_marble", "museum_marble_ruined",
+                   "museum_parquet", "museum_parquet_ruined"}
 
 
 def srgb_to_lin(c):

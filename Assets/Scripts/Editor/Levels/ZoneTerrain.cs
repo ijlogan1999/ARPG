@@ -87,7 +87,8 @@ namespace DrownedStar.Editor.Levels
                 {
                     float x = i - Border, z = j - Border;
                     char s = Symbol(x + 0.01f, z + 0.01f);
-                    if (fromOpen[i, j] > 0.1f)
+                    if (_look.CliffHeight <= 0 && Land(s)) h[i, j] = 0; // a building on level ground
+                    else if (fromOpen[i, j] > 0.1f)
                     {
                         float d = fromOpen[i, j], rough = Mathf.PerlinNoise(x * 0.11f + 7, z * 0.11f + 3);
                         float rise = _look.CliffHeight * (0.6f + 0.7f * rough) * Mathf.SmoothStep(0, 1, (d - 0.2f) / 5f) + d * 0.35f * Mathf.PerlinNoise(x * 0.4f, z * 0.4f);

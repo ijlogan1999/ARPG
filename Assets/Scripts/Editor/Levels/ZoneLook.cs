@@ -6,7 +6,7 @@ using UnityEngine;
 namespace DrownedStar.Editor.Levels
 {
     /// <summary>What a zone is made of and how it is lit (ART_DIRECTION 2). The map itself is zones.json.</summary>
-    public sealed class ZoneLook
+    public sealed partial class ZoneLook
     {
         public GroundLook Ground = new GroundLook();
         public string[] Trees = { "Props/PR_AppleTree_A", "Props/PR_AppleTree_B", "Props/PR_AppleTree_C" };
@@ -16,6 +16,8 @@ namespace DrownedStar.Editor.Levels
         public Action<SetDresser> SetPieces;
         /// <summary>Dresses one 'o' cell instead of a piece of <see cref="Cover"/>.</summary>
         public Action<SetDresser, ZoneMap, int, int> CoverCell;
+        /// <summary>Strews things over a walkable cell.</summary>
+        public Action<SetDresser, ZoneMap, int, int, System.Random> FloorCell;
         /// <summary>Where the world loses its colour: middle, radius, and how far the change reaches out.</summary>
         public Vector2 GreyAt;
         /// <summary>Puddles per open cell above and below ground, and drops of rain per second.</summary>
@@ -37,6 +39,8 @@ namespace DrownedStar.Editor.Levels
         {
             switch (zoneId)
             {
+                case "z00a_museum_ruin": return Museum(true);
+                case "z00m_museum": return Museum(false);
                 case "z01_rail_cut": return RailCut();
                 case "z00_marrow_harbor": return MarrowHarbor();
                 case "z02_saltworks": return Saltworks();

@@ -61,6 +61,16 @@ namespace DrownedStar.Core.Session
             return null;
         }
 
+        /// <summary>Puts the opening behind a new character (a later zone started on its own: editor, tests).</summary>
+        public void SkipOpening()
+        {
+            Quests.TryStart(OpeningQuest);
+            foreach (QuestObjective o in Db.Quests.Get(OpeningQuest).Objectives) Quests.CompleteObjective(o.Id);
+            Quests.TryTurnIn(OpeningQuest);
+            foreach (string flag in new[] { WatchmanFlag, ArmedFlag, AwakenedFlag, LetterFlag }) Quests.SetFlag(flag);
+            Quests.TryStart("quest_m01_dead_mans_letter");
+        }
+
         private void ListenForOpening()
         {
             _subscriptions.Add(Bus.Subscribe<OnWorldFlagSet>(e => { if (e.FlagId == AwakenedFlag) Awaken(); }));

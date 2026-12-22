@@ -149,12 +149,13 @@ namespace DrownedStar.Game.World
             foreach (ZoneChest c in Zone.Chests) Container(c.Id, c.LootTable, At(c.Submap, c.PosM));
             foreach (ZoneSecret s in Zone.Secrets) Container(s.Id, s.LootTable, At(s.Submap, s.PosM));
             _session.ClearCrates();
+            foreach (ZoneOozePool p in Zone.OozePools) Ooze(At(p.Submap, p.PosM), (float)p.RadiusM);
             foreach (ZoneBreakable b in Zone.Breakables)
                 for (int i = 0; i < b.Count; i++) Crate(b, i);
             foreach (ZoneLore l in Zone.Lore) if (l.LoreId != null) Paper(Add(InteractKind.Lore, l.LoreId, At(l.Submap, l.PosM), 25));
             foreach (ZoneExit e in Zone.Exits) Add(InteractKind.Exit, e.To, At(e.Submap, e.PosM), 0, 4).Label = e.Label;
             foreach (ZoneEntrance e in Zone.Entrances)
-                if (e.From != null) Add(InteractKind.Exit, e.From, At(e.Submap, e.PosM), 0, 4).Label = "Back to " + _session.Db.Zones.Get(e.From).Name;
+                if (e.From != null && e.OneWay != true) Add(InteractKind.Exit, e.From, At(e.Submap, e.PosM), 0, 4).Label = "Back to " + _session.Db.Zones.Get(e.From).Name;
             for (int i = 0; i < Zone.Stairs.Count; i++)
                 Add(InteractKind.Stairs, i.ToString(), At(Zone.Stairs[i].Submap, Zone.Stairs[i].PosM), 0, 3.4f).Label = Zone.Stairs[i].Dir == "up" ? "Climb the stairs" : "Go down the stairs";
             foreach (Interactable i in Interactables) if (i.Kind == InteractKind.Exit || i.Kind == InteractKind.Stairs) { Ways.Add(i); Lantern(i); }
@@ -174,12 +175,45 @@ namespace DrownedStar.Game.World
                     if (LastMarkerOf(o) != m) continue;
                     ObjectiveBinding b = _session.Quests.BindingOf(o);
                     string target = b.Targets.Count > 0 ? b.Targets[0] : null;
+                    if (o == WatchmanObjective) { Watchman(target, at); continue; }
+                    if (b.Kind == ObjectiveKind.Flag && target == GameSession.AwakenedFlag && !_session.HasMagic)
+                    {
+                        _artifact = Add(InteractKind.Artifact, o, at, 200, 3);
+                        Solid("set_artifact", _artifact);
+                        continue;
+                    }
                     if (_session.Quests.IsObjectiveComplete(o) || meeting != null) continue;
                     if (b.Kind == ObjectiveKind.Talk) Add(InteractKind.Npc, target, at, 200).Label = _views.NpcPrefab(target) == null ? "Listen to the phonograph" : null; // a voice without a body
                     else if (b.Kind == ObjectiveKind.PickUp) Lay(target, at + Vector3.right);
                     else if (b.Kind == ObjectiveKind.ReadLore) Paper(Add(InteractKind.Lore, target, at + Vector3.right, 40));
                 }
             }
+        }
+
+        private const string WatchmanObjective = "obj_m00_watchman";
+        private Interactable _artifact;
+
+        /// <summary>The dying man of the opening, or null.</summary>
+        public Interactable Dying { get; private set; }
+
+        // He stays where he fell, also when there is nothing more to hear from him.
+        private void Watchman(string npc, Vector3 at)
+        {
+            Dying = Add(InteractKind.Npc, npc, at, 200, 3.2f);
+            Dying.Lie("death_back");
+            Dying.Label = "Kneel by the man on the floor";
+            Dying.Idle = _session.Quests.IsObjectiveComplete(WatchmanObjective);
+        }
+
+        // The model is a pool of one metre; it is only a skin on the floor.
+        private void Ooze(Vector3 at, float radius)
+        {
+            _session.PlaceOoze(at.ToCore(), radius);
+            GameObject prefab = _views.PropPrefab("set_ooze");
+            if (prefab == null) return;
+            GameObject go = Object.Instantiate(prefab, at + Vector3.up * 0.035f, Quaternion.Euler(0, at.x * 37 + at.z * 11, 0), _root);
+            go.transform.localScale = new Vector3(radius * 1.12f, 1, radius * 1.12f);
+            foreach (Collider c in go.GetComponentsInChildren<Collider>()) Object.Destroy(c);
         }
 
         /// <summary>Lays a quest item on the ground.</summary>
@@ -386,6 +420,7 @@ namespace DrownedStar.Game.World
                 if (m.Kind == AiMarkerKind.Light && (player - m.transform.position).sqrMagnitude < m.Radius * m.Radius * 0.5f) { env.InLamplight = true; break; }
             _session.Player.SanitySystem.Environment = env;
 
+            if (_artifact != null) _artifact.Idle = _session.HasMagic || !_session.Quests.IsObjectiveAvailable(_artifact.Id);
             var fight = _session.Boss?.Behaviour as IBrazierFight;
             for (int i = 0; i < _brazierUse.Count; i++) _brazierUse[i].Idle = fight == null || fight.Braziers[i].Lit;
 
