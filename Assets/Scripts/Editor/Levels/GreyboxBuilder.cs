@@ -126,6 +126,7 @@ namespace DrownedStar.Editor.Levels
                 if (body == null && borrowed.TryGetValue(n.Id, out string other)) body = AssetDatabase.LoadAssetAtPath<GameObject>(ArtPipeline.PrefabFolder + "/Characters/" + other + ".prefab");
                 if (body != null) npcs.Add(new ViewCatalog.Entry { id = n.Id, prefab = body });
             }
+            foreach (string id in new[] { "npc_townsfolk_male", "npc_townsfolk_female" }) npcs.Add(Entry(id, "Characters")); // visitors without a name
             catalog.Set(classes, enemies, props, npcs, library);
             catalog.Effects = EffectSetBuilder.Create();
             catalog.Sounds = Save(SoundBankBuilder.Create(db), "Assets/Settings/SoundBank.asset");

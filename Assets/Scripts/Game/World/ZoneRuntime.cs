@@ -148,6 +148,7 @@ namespace DrownedStar.Game.World
             }
             foreach (ZoneChest c in Zone.Chests) Container(c.Id, c.LootTable, At(c.Submap, c.PosM));
             foreach (ZoneSecret s in Zone.Secrets) Container(s.Id, s.LootTable, At(s.Submap, s.PosM));
+            Visitors();
             _session.ClearCrates();
             foreach (ZoneOozePool p in Zone.OozePools) Ooze(At(p.Submap, p.PosM), (float)p.RadiusM);
             foreach (ZoneBreakable b in Zone.Breakables)
@@ -187,6 +188,32 @@ namespace DrownedStar.Game.World
                     else if (b.Kind == ObjectiveKind.PickUp) Lay(target, at + Vector3.right);
                     else if (b.Kind == ObjectiveKind.ReadLore) Paper(Add(InteractKind.Lore, target, at + Vector3.right, 40));
                 }
+            }
+        }
+
+        private const string VisitorMark = "visitor:";
+
+        // People of the set: a body that stands there. Nobody can talk to them, and they are not in the list of things to use.
+        private void Visitors()
+        {
+            foreach (ArenaPoint p in Object.FindObjectsByType<ArenaPoint>(FindObjectsSortMode.None))
+            {
+                if (!p.Kind.StartsWith(VisitorMark)) continue;
+                var i = new GameObject(p.Kind).AddComponent<Interactable>();
+                i.transform.SetParent(_root);
+                i.transform.SetPositionAndRotation(p.transform.position, p.transform.rotation);
+                i.Configure(InteractKind.Npc, p.Kind.Substring(VisitorMark.Length));
+                i.Dress(_views);
+                var body = i.gameObject.AddComponent<CapsuleCollider>();
+                body.center = Vector3.up * 0.9f;
+                body.height = 1.8f;
+                body.radius = 0.32f;
+                var hole = i.gameObject.AddComponent<NavMeshObstacle>();
+                hole.shape = NavMeshObstacleShape.Capsule;
+                hole.center = body.center;
+                hole.height = body.height;
+                hole.radius = body.radius;
+                hole.carving = true;
             }
         }
 

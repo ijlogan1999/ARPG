@@ -5,7 +5,7 @@
  "fbx": "Y up, -Z forward, unit scale applied, transforms baked; root empty + <id>_LOD0..n + socket_* empties",
  "uv": "box-projected object space, 1 UV unit = 2.0 m (512 px/m with 1024 textures)",
  "storey_height_m": 4.0,
- "piece_count": 198,
+ "piece_count": 219,
  "materials": {
   "M_bark": {
    "albedo_srgb": "#3E342C",
@@ -8086,6 +8086,92 @@
    "note": "1920s Ford Model T touring, top up; ~3.4 x 1.7 x 2.0 m; bonnet toward Unity +Z"
   },
   {
+   "id": "PR_Museum_Armour",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Armour.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.17,
+    0.72
+   ],
+   "height_m": 2.62,
+   "bounds_min": [
+    -0.445,
+    0.0,
+    -0.36
+   ],
+   "bounds_max": [
+    0.72,
+    2.62,
+    0.36
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Armour_LOD0",
+     "tris": 1502
+    },
+    {
+     "name": "PR_Museum_Armour_LOD1",
+     "tris": 600
+    }
+   ],
+   "materials": [
+    "M_mahogany",
+    "M_brass_tarnished",
+    "M_iron_painted_black",
+    "M_leather_worn",
+    "M_velvet_red"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Armour_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Armour_Ruin.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.98,
+    1.82
+   ],
+   "height_m": 1.78,
+   "bounds_min": [
+    -1.22,
+    -0.005,
+    -0.908
+   ],
+   "bounds_max": [
+    0.759,
+    1.771,
+    0.908
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Armour_Ruin_LOD0",
+     "tris": 1400
+    },
+    {
+     "name": "PR_Museum_Armour_Ruin_LOD1",
+     "tris": 560
+    }
+   ],
+   "materials": [
+    "M_mahogany_rotten",
+    "M_iron_rusted",
+    "M_iron_painted_black",
+    "M_leather_worn",
+    "M_ooze_black"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
    "id": "PR_Museum_Artifact",
    "family": "Museum",
    "file": "Assets/Art/Environment/Museum/PR_Museum_Artifact.fbx",
@@ -8130,6 +8216,137 @@
    "note": "The stone from the sea, on its table under broken glass."
   },
   {
+   "id": "PR_Museum_Artifact_Quiet",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Artifact_Quiet.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.6,
+    1.2
+   ],
+   "height_m": 2.02,
+   "bounds_min": [
+    -0.8,
+    0.0,
+    -0.6
+   ],
+   "bounds_max": [
+    0.8,
+    2.02,
+    0.6
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Artifact_Quiet_LOD0",
+     "tris": 704
+    },
+    {
+     "name": "PR_Museum_Artifact_Quiet_LOD1",
+     "tris": 280
+    }
+   ],
+   "materials": [
+    "M_mahogany",
+    "M_gilt",
+    "M_rock_wet",
+    "M_hue_emissive",
+    "M_glass_grimy"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "The stone after it was touched: whole glass, a light no bigger than a candle's."
+  },
+  {
+   "id": "PR_Museum_Beast",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Beast.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    4.93,
+    1.5
+   ],
+   "height_m": 2.54,
+   "bounds_min": [
+    -2.391,
+    0.0,
+    -0.75
+   ],
+   "bounds_max": [
+    2.54,
+    2.545,
+    0.75
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Beast_LOD0",
+     "tris": 4316
+    },
+    {
+     "name": "PR_Museum_Beast_LOD1",
+     "tris": 1726
+    }
+   ],
+   "materials": [
+    "M_mahogany",
+    "M_burlap",
+    "M_bone",
+    "M_canvas_dark",
+    "M_trim_paint",
+    "M_iron_painted_black"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Beast_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Beast_Ruin.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    4.6,
+    3.1
+   ],
+   "height_m": 2.49,
+   "bounds_min": [
+    -2.391,
+    -0.03,
+    -1.515
+   ],
+   "bounds_max": [
+    2.209,
+    2.462,
+    1.582
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Beast_Ruin_LOD0",
+     "tris": 5220
+    },
+    {
+     "name": "PR_Museum_Beast_Ruin_LOD1",
+     "tris": 2088
+    }
+   ],
+   "materials": [
+    "M_museum_marble_ruined",
+    "M_bone",
+    "M_canvas_dark",
+    "M_trim_paint",
+    "M_ooze_black"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
    "id": "PR_Museum_Bench",
    "family": "Museum",
    "file": "Assets/Art/Environment/Museum/PR_Museum_Bench.fbx",
@@ -8165,6 +8382,89 @@
    "materials": [
     "M_velvet_red",
     "M_mahogany"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Blackboard",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Blackboard.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.28,
+    0.7
+   ],
+   "height_m": 1.94,
+   "bounds_min": [
+    -1.14,
+    0.06,
+    -0.35
+   ],
+   "bounds_max": [
+    1.14,
+    2.0,
+    0.35
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Blackboard_LOD0",
+     "tris": 1288
+    },
+    {
+     "name": "PR_Museum_Blackboard_LOD1",
+     "tris": 514
+    }
+   ],
+   "materials": [
+    "M_mahogany",
+    "M_canvas_dark",
+    "M_paper_aged"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Blackboard_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Blackboard_Ruin.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.61,
+    0.89
+   ],
+   "height_m": 2.34,
+   "bounds_min": [
+    -1.501,
+    -0.159,
+    -0.35
+   ],
+   "bounds_max": [
+    1.108,
+    2.181,
+    0.544
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Blackboard_Ruin_LOD0",
+     "tris": 1900
+    },
+    {
+     "name": "PR_Museum_Blackboard_Ruin_LOD1",
+     "tris": 760
+    }
+   ],
+   "materials": [
+    "M_mahogany_rotten",
+    "M_canvas_dark",
+    "M_paper_aged",
+    "M_ooze_black"
    ],
    "sockets": [],
    "tags": []
@@ -8252,6 +8552,89 @@
     "M_leather_worn",
     "M_burlap",
     "M_paper_aged",
+    "M_ooze_black"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Bust",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Bust.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.6,
+    0.6
+   ],
+   "height_m": 1.91,
+   "bounds_min": [
+    -0.3,
+    0.0,
+    -0.3
+   ],
+   "bounds_max": [
+    0.3,
+    1.912,
+    0.3
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Bust_LOD0",
+     "tris": 668
+    },
+    {
+     "name": "PR_Museum_Bust_LOD1",
+     "tris": 266
+    }
+   ],
+   "materials": [
+    "M_stone_granite",
+    "M_gilt",
+    "M_trim_paint"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Bust_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Bust_Ruin.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.31,
+    1.59
+   ],
+   "height_m": 1.29,
+   "bounds_min": [
+    -1.008,
+    -0.007,
+    -0.471
+   ],
+   "bounds_max": [
+    0.3,
+    1.285,
+    1.118
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Bust_Ruin_LOD0",
+     "tris": 1120
+    },
+    {
+     "name": "PR_Museum_Bust_Ruin_LOD1",
+     "tris": 448
+    }
+   ],
+   "materials": [
+    "M_museum_marble_ruined",
+    "M_gilt",
+    "M_plaster_stained",
     "M_ooze_black"
    ],
    "sockets": [],
@@ -8651,6 +9034,104 @@
    "tags": []
   },
   {
+   "id": "PR_Museum_Desk",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Desk.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.24,
+    1.0
+   ],
+   "height_m": 1.27,
+   "bounds_min": [
+    -1.12,
+    0.0,
+    -0.5
+   ],
+   "bounds_max": [
+    1.12,
+    1.27,
+    0.5
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Desk_LOD0",
+     "tris": 1108
+    },
+    {
+     "name": "PR_Museum_Desk_LOD1",
+     "tris": 442
+    }
+   ],
+   "materials": [
+    "M_mahogany",
+    "M_brass_tarnished",
+    "M_clapboard_painted_green",
+    "M_paper_aged",
+    "M_velvet_red",
+    "M_leather_worn",
+    "M_canvas_dark",
+    "M_burlap",
+    "M_lamp_glow",
+    "M_iron_painted_black",
+    "M_copper_verdigris"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Desk_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Desk_Ruin.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.72,
+    2.41
+   ],
+   "height_m": 1.22,
+   "bounds_min": [
+    -1.425,
+    0.0,
+    -0.96
+   ],
+   "bounds_max": [
+    1.292,
+    1.22,
+    1.453
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Desk_Ruin_LOD0",
+     "tris": 1260
+    },
+    {
+     "name": "PR_Museum_Desk_Ruin_LOD1",
+     "tris": 504
+    }
+   ],
+   "materials": [
+    "M_mahogany_rotten",
+    "M_iron_rusted",
+    "M_clapboard_painted_green",
+    "M_paper_aged",
+    "M_velvet_red",
+    "M_leather_worn",
+    "M_canvas_dark",
+    "M_burlap",
+    "M_glass_grimy",
+    "M_iron_painted_black",
+    "M_ooze_black"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
    "id": "PR_Museum_Globe",
    "family": "Museum",
    "file": "Assets/Art/Environment/Museum/PR_Museum_Globe.fbx",
@@ -8739,29 +9220,148 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    1.88,
-    2.17
+    1.89,
+    1.96
    ],
    "height_m": 0.15,
    "bounds_min": [
-    -0.965,
+    -1.086,
     -0.06,
-    -1.115
+    -1.042
    ],
    "bounds_max": [
-    0.914,
+    0.801,
     0.093,
-    1.051
+    0.921
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Ooze_LOD0",
-     "tris": 1996
+     "tris": 2812
     },
     {
      "name": "PR_Museum_Ooze_LOD1",
-     "tris": 797
+     "tris": 1124
+    }
+   ],
+   "materials": [
+    "M_ooze_black",
+    "M_hue_emissive"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "1 m radius; scale to the pool. Only a skin on the floor: feet go through it."
+  },
+  {
+   "id": "PR_Museum_OozeCurtain_A",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_OozeCurtain_A.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    3.72,
+    1.76
+   ],
+   "height_m": 4.3,
+   "bounds_min": [
+    -1.735,
+    -0.119,
+    -0.505
+   ],
+   "bounds_max": [
+    1.989,
+    4.178,
+    1.259
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_OozeCurtain_A_LOD0",
+     "tris": 5336
+    },
+    {
+     "name": "PR_Museum_OozeCurtain_A_LOD1",
+     "tris": 2134
+    }
+   ],
+   "materials": [
+    "M_ooze_black"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_OozeCurtain_B",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_OozeCurtain_B.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the outer face; outer face looks Unity +Z (Blender -Y); thickness extends -Z",
+   "footprint_m": [
+    3.38,
+    1.9
+   ],
+   "height_m": 4.33,
+   "bounds_min": [
+    -1.696,
+    -0.131,
+    -0.575
+   ],
+   "bounds_max": [
+    1.683,
+    4.2,
+    1.32
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_OozeCurtain_B_LOD0",
+     "tris": 5372
+    },
+    {
+     "name": "PR_Museum_OozeCurtain_B_LOD1",
+     "tris": 2148
+    }
+   ],
+   "materials": [
+    "M_ooze_black"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_OozeFlow",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_OozeFlow.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.58,
+    2.73
+   ],
+   "height_m": 0.05,
+   "bounds_min": [
+    -1.312,
+    -0.023,
+    -1.321
+   ],
+   "bounds_max": [
+    1.263,
+    0.023,
+    1.413
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_OozeFlow_LOD0",
+     "tris": 2452
+    },
+    {
+     "name": "PR_Museum_OozeFlow_LOD1",
+     "tris": 980
     }
    ],
    "materials": [
@@ -8769,7 +9369,89 @@
    ],
    "sockets": [],
    "tags": [],
-   "note": "1 m radius; scale to the pool. Only a skin on the floor: feet go through it."
+   "note": "A stain on the floor, dull and without a rim: it does no harm."
+  },
+  {
+   "id": "PR_Museum_Plant",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Plant.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.16,
+    1.41
+   ],
+   "height_m": 1.68,
+   "bounds_min": [
+    -0.529,
+    0.0,
+    -0.788
+   ],
+   "bounds_max": [
+    0.628,
+    1.682,
+    0.622
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Plant_LOD0",
+     "tris": 1520
+    },
+    {
+     "name": "PR_Museum_Plant_LOD1",
+     "tris": 608
+    }
+   ],
+   "materials": [
+    "M_brass_tarnished",
+    "M_wood_dark",
+    "M_clapboard_painted_green"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Plant_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Plant_Ruin.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.46,
+    1.47
+   ],
+   "height_m": 0.9,
+   "bounds_min": [
+    -0.688,
+    0.0,
+    -0.652
+   ],
+   "bounds_max": [
+    0.773,
+    0.895,
+    0.82
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Plant_Ruin_LOD0",
+     "tris": 848
+    },
+    {
+     "name": "PR_Museum_Plant_Ruin_LOD1",
+     "tris": 338
+    }
+   ],
+   "materials": [
+    "M_iron_rusted",
+    "M_wood_dark",
+    "M_burlap"
+   ],
+   "sockets": [],
+   "tags": []
   },
   {
    "id": "PR_Museum_Rope",
@@ -8807,6 +9489,46 @@
    "materials": [
     "M_gilt",
     "M_velvet_red"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Rope_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Rope_Ruin.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.48,
+    0.95
+   ],
+   "height_m": 1.07,
+   "bounds_min": [
+    -1.306,
+    -0.049,
+    -0.198
+   ],
+   "bounds_max": [
+    1.17,
+    1.018,
+    0.748
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Rope_Ruin_LOD0",
+     "tris": 360
+    },
+    {
+     "name": "PR_Museum_Rope_Ruin_LOD1",
+     "tris": 144
+    }
+   ],
+   "materials": [
+    "M_iron_rusted",
+    "M_leather_worn"
    ],
    "sockets": [],
    "tags": []
@@ -8931,6 +9653,179 @@
     "M_museum_marble_ruined",
     "M_stone_granite",
     "M_ooze_black"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Telescope",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Telescope.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    0.87,
+    1.32
+   ],
+   "height_m": 1.76,
+   "bounds_min": [
+    -0.441,
+    -0.008,
+    -0.518
+   ],
+   "bounds_max": [
+    0.43,
+    1.755,
+    0.798
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Telescope_LOD0",
+     "tris": 336
+    },
+    {
+     "name": "PR_Museum_Telescope_LOD1",
+     "tris": 134
+    }
+   ],
+   "materials": [
+    "M_mahogany",
+    "M_brass_tarnished"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Telescope_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Telescope_Ruin.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.11,
+    1.95
+   ],
+   "height_m": 1.21,
+   "bounds_min": [
+    -0.695,
+    -0.37,
+    -0.19
+   ],
+   "bounds_max": [
+    0.42,
+    0.839,
+    1.761
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Telescope_Ruin_LOD0",
+     "tris": 336
+    },
+    {
+     "name": "PR_Museum_Telescope_Ruin_LOD1",
+     "tris": 134
+    }
+   ],
+   "materials": [
+    "M_mahogany_rotten",
+    "M_iron_rusted"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Vitrine",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Vitrine.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.43,
+    1.04
+   ],
+   "height_m": 1.07,
+   "bounds_min": [
+    -1.216,
+    0.0,
+    -0.518
+   ],
+   "bounds_max": [
+    1.216,
+    1.068,
+    0.518
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Vitrine_LOD0",
+     "tris": 1164
+    },
+    {
+     "name": "PR_Museum_Vitrine_LOD1",
+     "tris": 464
+    }
+   ],
+   "materials": [
+    "M_mahogany",
+    "M_velvet_red",
+    "M_gilt",
+    "M_brick_red",
+    "M_copper_verdigris",
+    "M_stone_granite",
+    "M_bone",
+    "M_brass_tarnished",
+    "M_glass_grimy"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Vitrine_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Vitrine_Ruin.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    2.65,
+    1.79
+   ],
+   "height_m": 1.06,
+   "bounds_min": [
+    -1.43,
+    -0.031,
+    -0.9
+   ],
+   "bounds_max": [
+    1.223,
+    1.025,
+    0.893
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Vitrine_Ruin_LOD0",
+     "tris": 934
+    },
+    {
+     "name": "PR_Museum_Vitrine_Ruin_LOD1",
+     "tris": 372
+    }
+   ],
+   "materials": [
+    "M_mahogany_rotten",
+    "M_velvet_red",
+    "M_gilt",
+    "M_copper_verdigris",
+    "M_stone_granite",
+    "M_brick_red",
+    "M_ooze_black",
+    "M_glass_grimy"
    ],
    "sockets": [],
    "tags": []

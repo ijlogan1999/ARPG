@@ -157,7 +157,7 @@ namespace DrownedStar.Game.UI
                 b.RegisterCallback<PointerEnterEvent>(_ => Owner.ShowItem(b, item));
                 b.RegisterCallback<PointerLeaveEvent>(_ => Owner.HideTooltip());
             }
-            if (found == 0) Ui.Label(list, "You carry no spare Rites or Glyphs. Mr. Pell sells both.", "ds-faint");
+            if (found == 0) Ui.Label(list, "You carry no spare Rites or Glyphs. Mr. Pell and Mr. Penhallow sell both.", "ds-faint");
         }
 
         private void SlotRow(VisualElement panel, int slot, bool locked)

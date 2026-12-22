@@ -28,6 +28,19 @@ namespace DrownedStar.Game.UI
         private readonly GameUi _ui;
         private readonly GameSession _s;
         private readonly VisualElement _mind;
+        private readonly Label _hint;
+
+        /// <summary>What a beginner should know now, or null.</summary>
+        public string Hint
+        {
+            get => _hint.IsShown() ? _hint.text : null;
+            set
+            {
+                if (value != null && _hint.text != value) _hint.text = value;
+                _hint.Show(value != null);
+            }
+        }
+
         private bool? _magic;
         private readonly VisualElement _signs, _fixed, _statuses, _tracker, _feed, _boss, _prompt;
         private readonly Orb _life, _will;
@@ -135,6 +148,12 @@ namespace DrownedStar.Game.UI
 
             _prompt = Ui.Box(_fixed, "ds-prompt");
             _promptText = Ui.Label(_prompt, "", "ds-chip");
+            VisualElement hints = Pin(Ui.Box(_fixed), left: 0, right: 0, bottom: 250);
+            hints.style.alignItems = Align.Center;
+            _hint = Ui.Label(hints, "", "ds-chip", "ds-centre-text");
+            _hint.name = "hint";
+            _hint.style.fontSize = 20;
+            _hint.Show(false);
             _banner = Pin(Ui.Label(_fixed, "", "ds-title"), left: 0, right: 0, top: 190);
             _banner.style.fontSize = 52;
 

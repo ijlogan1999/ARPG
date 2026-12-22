@@ -16,10 +16,10 @@ namespace DrownedStar.Editor.Levels
             string[] rooms = Kit("Painting", "Plain", "Sconce", "Painting", "Plain"), outer = Kit("Window", "Painting", "Window", "Sconce", "Plain");
             string body = ruined ? "M_mahogany_rotten" : "M_mahogany", marble = "Museum/EN_Museum_Floor_Marble" + end + "_4x4", parquet = "Museum/EN_Museum_Floor_Parquet" + end + "_4x4";
             Building Part(int submap, RectInt walls, string[] faces, string floor, params RectInt[] inside) =>
-                new Building { Submap = submap, Walls = walls, Rooms = inside, Outside = faces, Inside = faces, Body = body, Cap = "M_canvas_dark", Floor = floor };
+                new Building { Submap = submap, Walls = walls, Rooms = inside, Outside = faces, Inside = faces, Body = body, Cap = body, Floor = floor, Alcove = (s, x, z, east, north) => Alcove(s, x, z, east, north, end) };
             var ground = new GroundLook { Ground = "M_cobble_wet", Patch = "M_mud", Road = "M_cobble_wet", Cliff = "M_cobble_wet", CliffHeight = 0 };
             var roof = new GroundLook { Ground = "M_roof_shingle", Patch = "M_roof_shingle", Road = "M_roof_shingle", Cliff = "M_roof_shingle", CliffHeight = 0 };
-            return new ZoneLook
+            var look = new ZoneLook
             {
                 Ground = ground, Below = roof, BelowDarker = 0, BelowSun = ruined ? 0.5f : 1, Cave = ruined,
                 PuddlesBelow = 0, Puddles = 0,
@@ -40,8 +40,10 @@ namespace DrownedStar.Editor.Levels
                 },
                 CoverCell = (s, map, c, r) => Exhibit(s, map, c, r, end),
                 FloorCell = ruined ? Decay : (System.Action<SetDresser, ZoneMap, int, int, System.Random>)null,
-                SetPieces = s => { Furniture(s, end); if (ruined) RuinLights(s); else HouseLights(s); },
+                SetPieces = s => { Furniture(s, end); Exhibits(s, end); if (ruined) { Curtains(s); RuinLights(s); } else { HouseLights(s); Visitors(s); } },
             };
+            foreach (Building b in look.Buildings) b.Siblings = look.Buildings;
+            return look;
         }
 
         // What stands on an 'o' cell. The great stair takes four of them.
@@ -72,6 +74,7 @@ namespace DrownedStar.Editor.Levels
             float x = (float)p.X + (float)rng.NextDouble() * 2 - 1, z = (float)p.Z + (float)rng.NextDouble() * 2 - 1;
             if (rng.NextDouble() < 0.42) s.Put("Museum/PR_Museum_Debris", x, 0.03f, z, rng.Next(360), 0.8f + (float)rng.NextDouble() * 0.5f, false);
             bool wallX = !map.IsWalkable(c - 1, r) || !map.IsWalkable(c + 1, r), wallZ = !map.IsWalkable(c, r - 1) || !map.IsWalkable(c, r + 1);
+            if (rng.NextDouble() < 0.16) s.Put("Museum/PR_Museum_OozeFlow", x, 0.035f, z, rng.Next(360), 0.7f + (float)rng.NextDouble() * 0.5f, false);
             if (!wallX || !wallZ || rng.NextDouble() > 0.6) return;
             float dx = map.IsWalkable(c + 1, r) ? -1.3f : 1.3f, dz = map.IsWalkable(c, r - 1) ? -1.3f : 1.3f;
             s.Put("Museum/PR_Museum_Growth", (float)p.X + dx, 0, (float)p.Z + dz, rng.Next(360), 0.8f + (float)rng.NextDouble() * 0.6f, false);
@@ -107,6 +110,98 @@ namespace DrownedStar.Editor.Levels
             // The shop in the east of the hall, the archivist's desk in the west.
             s.Counter(82, 27.4f, 5); s.Shelf(82, 23.2f, 5);
             s.Counter(51.4f, 34, 3.4f, 90);
+        }
+
+        // Behind the ropes, at the edge the camera looks over: only low things, so that nobody is hidden.
+        private static void Alcove(SetDresser s, float x, float z, bool east, bool north, string end)
+        {
+            bool ruined = end != "";
+            int pick = Mathf.Abs((int)(x / 4) * 7 + (int)(z / 4) * 5) % 8;
+            float ax = x - (east ? 0.5f : 0), az = z - (north ? 0.5f : 0), yaw = east && !north ? 90 : 0;
+            Vector3 along = yaw > 0 ? Vector3.forward : Vector3.right;
+            void Put(string piece, float d, float turn = 0, float scale = 1) => s.Put("Museum/" + piece, ax + along.x * d, 0.03f, az + along.z * d, turn, scale, false);
+            if (east && north) Put("PR_Museum_Plant" + end, 0, pick * 40);
+            else if (pick == 0 || pick == 3 || pick == 5) Put("PR_Museum_Vitrine" + end, 0, yaw);
+            else if (pick == 1) { Put("PR_Museum_Plant" + end, -1.3f, 30); if (!ruined) Put("PR_Museum_Bench", 0.4f, yaw); else Put("PR_Museum_Growth", 0.6f, pick * 50, 0.7f); }
+            else if (pick == 2 || pick == 6) { Put("PR_Museum_Beast" + end, 0, yaw + (pick == 2 ? 180 : 0), 0.62f); }
+            else if (pick == 4) { Put("PR_Museum_Vitrine" + end, -0.5f, yaw, 0.9f); Put(ruined ? "PR_Museum_Debris" : "PR_Museum_Plant", 1.45f, 70, 0.8f); }
+            else if (ruined) { Put("PR_Museum_Growth", 0, pick * 50); Put("PR_Museum_Debris", 0.4f, 10); }
+            else { Put("PR_Museum_Plant", -1.2f, 0, 0.9f); Put("PR_Museum_Globe", 0, 0, 0.75f); Put("PR_Museum_Plant", 1.2f, 90, 0.9f); }
+            // The rope says where the room ends.
+            string rope = "Museum/PR_Museum_Rope" + end;
+            for (int i = -1; i <= 1; i += 2)
+            {
+                int turn = ruined && pick % 2 == 0 ? 180 : 0;
+                if (east) s.Put(rope, x + 1.75f, 0.03f, z + i, 90 + turn, 1, false);
+                if (north) s.Put(rope, x + i, 0.03f, z + 1.75f, turn, 1, false);
+            }
+        }
+
+        // Along the tall walls and in the middle of the rooms; solid. The same things in both states of the house.
+        private static void Exhibits(SetDresser s, string end)
+        {
+            void Put(string piece, float x, float z, float yaw, bool up = false) => s.Put("Museum/PR_Museum_" + piece + end, x, 0.03f, z + (up ? Up : 0), yaw);
+            // Great hall
+            foreach (float x in new[] { 52f, 61.5f, 74.5f, 84f }) Put("Bust", x, 51.1f, 180);
+            foreach (float x in new[] { 49.2f, 87f }) Put("Plant", x, 51f, 40);
+            Put("Armour", 87, 36, 270); Put("Armour", 87, 44, 270); Put("Plant", 87, 21, 10);
+            Put("Beast", 83, 39.6f, 90);
+            // Antiquities, burial room, the corridor behind the hall
+            Put("Armour", 11, 47.1f, 180); Put("Bust", 16, 47.1f, 180); Put("Bust", 31.5f, 47.1f, 180); Put("Armour", 37, 47.1f, 180); Put("Armour", 39.1f, 29, 270); Put("Bust", 39.1f, 44, 270);
+            foreach (float x in new[] { 11f, 24f, 37f }) Put("Bust", x, 75.1f, 180);
+            Put("Vitrine", 24, 61, 0); Put("Armour", 39.1f, 62, 270);
+            foreach (float x in new[] { 52f, 64f, 76f }) Put(x == 64 ? "Armour" : "Bust", x, 75.1f, 180);
+            Put("Plant", 58, 75.2f, 0); Put("Plant", 70, 75.2f, 50);
+            // Natural history
+            Put("Beast", 124.4f, 57, 90); Put("Plant", 98, 78.8f, 20); Put("Plant", 126.8f, 78.8f, 70); Put("Vitrine", 112, 73, 90); Put("Bust", 126.9f, 66, 270); Put("Telescope", 98.4f, 46, 200);
+            // At the foot of the back stair
+            Put("Armour", 105, 35.1f, 180); Put("Bust", 101, 35.1f, 180); Put("Plant", 119, 35, 0); Put("Vitrine", 101, 24, 90); Put("Vitrine", 117.5f, 30, 90);
+            // Upper floor: landing, long gallery, reading room
+            Put("Bust", 94, 39.1f, 180, true); Put("Plant", 114.6f, 39, 0, true); Put("Vitrine", 97, 24, 90, true); Put("Armour", 115, 34, 270, true);
+            foreach (float x in new[] { 50f, 66f, 98f, 108f }) Put(x == 98 ? "Armour" : "Bust", x, 59.1f, 180, true);
+            Put("Vitrine", 104, 52, 90, true); Put("Vitrine", 60, 48.6f, 0, true);
+            Put("Desk", 80, 32.6f, 180, true); Put("Desk", 57, 20, 180, true); Put("Telescope", 82.4f, 20, 60, true);
+            // The office before the research room, and the room itself
+            Put("Desk", 34, 62.6f, 180, true); Put("Blackboard", 11.6f, 62.8f, 180, true); Put("Bust", 39, 58, 270, true);
+            Put("Desk", 14.6f, 10.4f, 60, true); Put("Desk", 28, 8.4f, 120, true); Put("Desk", 29.4f, 18.4f, 250, true); Put("Desk", 14.4f, 19.4f, 140, true); Put("Desk", 12, 26.6f, 180, true);
+            Put("Blackboard", 23.4f, 21.4f, 190, true); Put("Blackboard", 34.6f, 15, 270, true); Put("Telescope", 17.6f, 22.2f, 150, true); Put("Telescope", 34, 22, 150, true); Put("Plant", 9.4f, 14.6f, 0, true); Put("Vitrine", 22, 7.4f, 0, true);
+            // In the middle of the floors
+            Put("Vitrine", 63.6f, 20.6f, 90); Put("Plant", 63.8f, 34.6f, 20);
+            Put("Plant", 71.8f, 26, 20); Put("Vitrine", 72.6f, 22.6f, 90); Put("Vitrine", 80.6f, 33.4f, 0);
+            Put("Vitrine", 24, 33.6f, 0); Put("Beast", 24, 26.4f, 0); Put("Bust", 10.5f, 38.6f, 225); Put("Bust", 32.6f, 30.6f, 225); Put("Vitrine", 10.4f, 26, 90); Put("Plant", 34, 24, 0);
+            Put("Armour", 17.4f, 66, 200); Put("Armour", 30.6f, 66, 200);
+            Put("Beast", 102, 49, 20); Put("Vitrine", 118, 46.6f, 90); Put("Vitrine", 104.6f, 66, 90); Put("Vitrine", 112, 30.4f, 0); Put("Armour", 107, 24, 200);
+            foreach (float x in new[] { 59f, 74f, 90f }) Put("Vitrine", x, 54, 0, true);
+            Put("Bust", 82, 50.2f, 200, true); Put("Bust", 47, 54, 270, true); Put("Vitrine", 104, 31, 0, true); Put("Vitrine", 24, 56, 0, true); Put("Telescope", 30, 47, 40, true);
+            if (end == "") s.Put("Museum/PR_Museum_Artifact_Quiet", 22, 0.03f, Up + 14, 180);
+        }
+
+        // Where it comes through the walls: (x, z, faces west instead of south).
+        private static void Curtains(SetDresser s)
+        {
+            int n = 0;
+            foreach ((float x, float z, bool west) in new[]
+            {
+                (58f, 52f, false), (78f, 52f, false), (88f, 48f, true), (88f, 22f, true), (18f, 48f, false), (34f, 48f, false), (40f, 26f, true), (18f, 76f, false), (30f, 76f, false), (40f, 74f, true),
+                (58f, 76f, false), (82f, 76f, false), (110f, 80f, false), (122f, 80f, false), (128f, 70f, true), (128f, 50f, true), (98f, 36f, false), (122f, 36f, false), (128f, 30f, true),
+                (98f, Up + 40f, false), (116f, Up + 30f, true), (54f, Up + 60f, false), (78f, Up + 60f, false), (94f, Up + 60f, false), (116f, Up + 54f, true), (58f, Up + 36f, false), (84f, Up + 26f, true),
+                (18f, Up + 64f, false), (40f, Up + 42f, true), (14f, Up + 28f, false), (30f, Up + 28f, false), (36f, Up + 22f, true), (36f, Up + 10f, true),
+            })
+                s.Put("Museum/PR_Museum_OozeCurtain_" + (n++ % 2 == 0 ? "A" : "B"), x - (west ? 0.35f : 0), 0, z - (west ? 0 : 0.35f), west ? 270 : 180, 1, false);
+            // What runs down the broken stair reaches far into the hall.
+            foreach ((float x, float z, float size) in new[] { (66f, 41.6f, 1.7f), (71f, 42.6f, 1.4f), (62.6f, 44f, 1.2f), (68.6f, 39.4f, 1.1f) }) s.Put("Museum/PR_Museum_OozeFlow", x, 0.04f, z, x * 31, size, false);
+            foreach ((float x, float z) in new[] { (63.4f, 46f), (72.8f, 45.6f), (125f, 22.6f) }) s.Put("Museum/PR_Museum_Growth", x, 0, z, x * 17, 1.1f, false);
+        }
+
+        // People who came to look at things. They stand; nobody here has anything to say about the last ten minutes.
+        private static void Visitors(SetDresser s)
+        {
+            foreach ((string who, float x, float z, float yaw) in new[]
+            {
+                ("female", 80.4f, 38.2f, 80f), ("male", 80.2f, 40.2f, 105f), ("female", 61.8f, 47.6f, 0f), ("male", 57.6f, 26.4f, 10f), ("female", 13.6f, 32.8f, 20f), ("male", 24.6f, 38.4f, 60f),
+                ("male", 29f, 45.2f, 20f), ("female", 25.8f, 68.2f, 200f), ("male", 64.6f, 72.2f, 0f), ("female", 108f, 53.2f, 10f), ("male", 109.4f, 53.4f, 350f), ("female", 121f, 57f, 90f),
+                ("male", 103.6f, 24.4f, 270f), ("female", 58.4f, Up + 54.4f, 0f), ("male", 90.6f, Up + 54.6f, 5f), ("female", 79.4f, Up + 30.4f, 0f), ("male", 32.6f, Up + 60.2f, 10f),
+            }) s.Arena("visitor:npc_townsfolk_" + who, x, z).transform.rotation = Quaternion.Euler(0, yaw, 0);
         }
 
         // A carpet with a border. In the ruin it lies in dirty strips that have shifted.

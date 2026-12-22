@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_hue_emissive
+    second: {fileID: 2100000, guid: d7825b41bd6c2da4798b6f31cf428d3d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_ooze_black
     second: {fileID: 2100000, guid: 95a98e437b5c32a49b2f796ac0e8f248, type: 2}
   materials:

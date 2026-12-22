@@ -13,6 +13,8 @@ PACK, THING, LIMIT = 12.0, 7.0, 6.0
 
 # Main routes (LEVELS.md, "Critical path") as places in walking order: (submap index, x, z). Side branches start and end anywhere.
 ROUTES = {
+    'z00a_museum_ruin': ([(0, 66, 10), (0, 70, 14), (0, 66, 42), (0, 46, 34), (0, 22, 38), (0, 22, 66), (0, 50, 70), (0, 90, 70), (0, 110, 66), (0, 110, 42), (0, 122, 18), (1, 110, 22), (1, 102, 46), (1, 46, 54), (1, 22, 46), (1, 22, 18)],
+                         {'reading room': [(1, 70, 50), (1, 70, 34), (1, 78, 18)], 'antiquities corner': [(0, 22, 38), (0, 14, 22)]}),
     'z01_rail_cut': ([(0, 18, 54), (0, 98, 42), (0, 146, 70), (0, 158, 42), (0, 246, 46), (0, 258, 46)],
                      {'culvert': [(0, 98, 42), (0, 134, 26), (0, 158, 42)], 'south ditch': [(0, 62, 42), (0, 70, 18)], 'marsh': [(0, 198, 42), (0, 238, 26)]}),
     'z02_saltworks': ([(0, 30, 102), (0, 30, 94), (0, 58, 94), (0, 102, 78), (0, 142, 78), (0, 202, 74), (0, 254, 46)],
@@ -27,6 +29,7 @@ ROUTES = {
 }
 # Quiet on purpose: (zone, submap, x, z, radius): why.
 QUIET = {
+    'z00a_museum_ruin': [(1, 22, 24, 12, 'the last steps to the stone')],
     'z02b_lighthouse': [(0, 118, 48, 10, 'the stair before the Wreck-Captain')],
     'z03_hollow_fields': [(0, 258, 56, 14, 'the last rows before the well')],
     'z04_st_brine': [(0, 74, 50, 14, 'the Lady Chapel: a lamp to rest at'), (1, 226, 44, 26, 'the old chapel before the Deacon')],

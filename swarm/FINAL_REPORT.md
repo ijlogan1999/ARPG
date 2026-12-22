@@ -1,8 +1,10 @@
 # Final report: Project Drowned Star, Act I
 
 ## What is there
-- **A playable Act I**, from the stalled train to the escape from the Star-Cistern: 7 areas, 9 quests, 4 bosses, a town with shops
-  and a stash, saving, menus, a map and a goal arrow.
+- **A playable Act I**, from the front door of the Miskatonic Museum to the escape from the Star-Cistern: 9 areas, 10 quests,
+  4 bosses, a home base and a town with shops and a shared stash, saving, menus, a map and a goal arrow.
+- **An opening from Ian's idea**: a ruined museum, a weapon from a dying watchman, and a glowing stone that turns the building
+  back to normal and gives the first magic.
 - **Three classes** that play differently: Occult Scholar (Sanity and Marginalia), Gunfighter (six rounds and reloading) and Zealot
   (fists and Fervour), with 27 Rites, 10 Glyphs and a passive tree.
 - **20 kinds of enemies** with magic, rare and unique versions, rat nests that can be closed, and ground hazards.

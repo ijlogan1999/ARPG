@@ -124,6 +124,24 @@ namespace DrownedStar.Core.Tests
         }
 
         [Fact]
+        public void NobodyIsStuckForNotLookingAtTheBrokenStair()
+        {
+            GameSession s = New("zealot");
+            Arm(s);
+            s.World.ReachLocation("z00a_upper");
+            Assert.True(s.Quests.IsObjectiveComplete("obj_m00_stair"));
+            Assert.True(s.Quests.IsObjectiveComplete("obj_m00_upstairs"));
+
+            // A save from before the stair was a step of its own.
+            SaveGame file = SaveSerializer.Deserialize(SaveSerializer.Serialize(s.Save()));
+            file.World.Quests[GameSession.OpeningQuest].CompletedObjectives.Remove("obj_m00_stair");
+            var again = new GameSession(Db, "zealot", 1, 3, new SimpleAiWorld());
+            again.Load(file);
+            again.Quests.SetFlag("flag_awakened");
+            Assert.True(again.Quests.IsObjectiveComplete("obj_m00_stair"));
+        }
+
+        [Fact]
         public void OlderCharactersHaveTheOpeningBehindThem()
         {
             // As a save from before the museum looks: no quest, no flags, no waystone of it.

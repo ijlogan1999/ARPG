@@ -58,6 +58,9 @@ namespace DrownedStar.Tests
             Assert.IsNull(S.Skills.MainHand);
             foreach (AiAgent a in S.Director.Agents.ToList()) a.Despawn("test");
 
+            yield return Frames(5);
+            StringAssert.Contains("to walk", _game.Screens.Hud.Hint);
+
             // The watchman, and what he drops.
             Interactable man = _game.Zone.Dying;
             Assert.IsNotNull(man);
@@ -82,6 +85,7 @@ namespace DrownedStar.Tests
             Assert.IsTrue(_game.PickUpNearest());
             yield return Frames(10);
             Assert.IsNotNull(S.Skills.MainHand, "the weapon is in the hand");
+            StringAssert.Contains("attacks towards the mouse", _game.Screens.Hud.Hint);
             Assert.AreEqual(RarityIds.Common, S.Items.Equipment.Get(EquipmentSlot.MainHand).Rarity);
             Assert.AreEqual(QuestState.Active, S.Quests.GetState(GameSession.OpeningQuest));
 
@@ -103,6 +107,12 @@ namespace DrownedStar.Tests
             Assert.IsNull(_game.Screens.Find<ConstellationScreen>());
             yield return Capture("museum_armed_" + _class);
 
+            // Up to the broken stair: from there the way leads to the back one.
+            _game.PlayerBody.Warp(new Vector3(66, 0, 41));
+            yield return Frames(60);
+            Assert.IsTrue(S.Quests.IsObjectiveComplete("obj_m00_stair"));
+            yield return Capture("museum_stair_" + _class);
+
             // Upstairs, to the stone.
             _game.Use(_game.Zone.Interactables.First(i => i.Kind == InteractKind.Stairs));
             yield return Frames(30);
@@ -114,6 +124,7 @@ namespace DrownedStar.Tests
             Assert.IsFalse(stone.Idle);
             yield return Capture("museum_stone_" + _class);
             Vector3 stood = _game.PlayerBody.transform.position;
+            _game.Screens.Settings.Accessibility.ReduceFlashing = _class == "zealot"; // the gentle version of the light
             _game.Use(stone);
             Assert.IsTrue(S.HasMagic);
             Assert.IsTrue(_game.IsAwakening);
@@ -135,6 +146,8 @@ namespace DrownedStar.Tests
             Assert.IsFalse(_game.IsAwakening);
             Assert.IsNotNull(_game.Screens.Find<DialogueScreen>(), "the character says something");
             yield return SkipTalk();
+            yield return Frames(3);
+            StringAssert.Contains("first Rite", _game.Screens.Hud.Hint);
             yield return Capture("museum_after_" + _class);
             Assert.IsNotNull(S.Skills.Panel.RiteItemAt(S.Skills.Panel.SlotOf(S.Db.Classes.Get(_class).StartingRite)));
             Assert.IsEmpty(S.Director.Agents);
@@ -157,6 +170,8 @@ namespace DrownedStar.Tests
             Assert.AreEqual(QuestState.Complete, S.Quests.GetState(GameSession.OpeningQuest));
             Assert.AreEqual(QuestState.Active, S.Quests.GetState("quest_m01_dead_mans_letter"));
             Assert.IsTrue(S.Quests.HasFlag(GameSession.LetterFlag));
+
+            Assert.IsNull(_game.Screens.Hud.Hint, "the opening is over");
 
             // The shop, then the train.
             Interactable shop = _game.Zone.Interactables.Single(i => i.Id == "npc_silas_penhallow");

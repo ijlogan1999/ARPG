@@ -77,8 +77,10 @@ namespace DrownedStar.Tests
             foreach (AiAgent a in _game.Session.Director.Agents.ToList()) a.Despawn("test");
             var player = _game.Session.Player;
             yield return Frames(400); // the last hit is more than five seconds ago
-            Assert.AreEqual(_game.Session.Db.Constants.Movement.Travel.OutOfCombatSpeedPct, player.TravelSpeedPct);
+            var travel = _game.Session.Db.Constants.Movement.Travel;
+            Assert.AreEqual(_game.Zone.Zone.Type == "hub" ? travel.TownSpeedPct : travel.OutOfCombatSpeedPct, player.TravelSpeedPct);
             int crates = _game.Session.Crates.Count;
+            if (_game.Zone.Zone.Breakables.Count == 0) yield break; // nobody leaves crates in a tidy museum
             Assert.AreEqual(_game.Zone.Zone.Breakables.Sum(b => (int)b.Count), crates);
             Transform first = Object.FindObjectsByType<Transform>(FindObjectsSortMode.None).First(t => t.name == "Crate " + _game.Zone.Zone.Breakables[0].Id + " 0");
             var at = _game.Session.Crates[0].Position;
@@ -99,6 +101,7 @@ namespace DrownedStar.Tests
         {
             yield return SkipTalk();
             var agents = _game.Session.Director.Agents.Where(a => a.Monster.IsAlive && a != _game.Session.Boss).ToList();
+            if (agents.Count == 0) yield break; // a place without fights
             AiAgent middle = agents.OrderByDescending(a => agents.Count(b => AiMath.Dist(a.Position, b.Position) < 22)).First();
             var near = agents.Where(b => AiMath.Dist(middle.Position, b.Position) < 22).ToList();
             Assert.IsTrue(NavMesh.SamplePosition(new Vector3((float)middle.Position.X, 0, (float)middle.Position.Z), out NavMeshHit hit, 4, NavMesh.AllAreas));

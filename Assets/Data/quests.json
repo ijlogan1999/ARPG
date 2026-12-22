@@ -263,8 +263,21 @@
           "zone": "z00a_museum_ruin"
         },
         {
+          "id": "obj_m00_stair",
+          "text": "Go up the great stair in the hall.",
+          "optional": false,
+          "type": "reach",
+          "target": "z00a_q03",
+          "count": 1,
+          "zone": "z00a_museum_ruin",
+          "alternative": {
+            "type": "reach",
+            "target": "z00a_upper"
+          }
+        },
+        {
           "id": "obj_m00_upstairs",
-          "text": "Find a way upstairs. The great stair has fallen in.",
+          "text": "The great stair has fallen in. Find the back stair, past the old galleries.",
           "optional": false,
           "type": "reach",
           "target": "z00a_upper",

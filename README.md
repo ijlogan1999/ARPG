@@ -41,6 +41,9 @@ The game saves by itself. Characters and settings are in
 `%USERPROFILE%\AppData\LocalLow\Drowned Star\Project Drowned Star\Saves`,
 screenshots in the `Screenshots` folder beside it.
 
+**The start:** a new game begins in the Miskatonic Museum. You have no weapon at first and no magic until you touch the glowing
+stone in the research room. After that the museum is your home base, with a shop, a stash and a waystone.
+
 **Tips:** shoot or punch a rat nest twice to close it; the rats still inside stay there. A coloured edge marks a dangerous
 monster: blue is magic, gold is rare, green is unique.
 

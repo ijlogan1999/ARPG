@@ -225,6 +225,8 @@ namespace DrownedStar.Game
             if (ui.Find<DialogueScreen>() != null) command = new PlayerCommand { Aim = command.Aim, RiteSlot = -1, Tonic = -1 };
             if (_awakening != null) command = new PlayerCommand { Aim = command.Aim, RiteSlot = -1, Tonic = -1 };
             if (!Session.HasMagic) { command.ClassAction = false; if (command.RiteSlot > 0) command.RiteSlot = -1; }
+            string hint = (_hints ??= new Hints(Session, _input)).Next(Zone, command, dt);
+            ui.Hud.Hint = ui.OpenCount > 0 || _awakening != null ? null : hint;
             ClickToInteract(ref command, dt);
             Vector3 velocity = Actions.Tick(command, dt);
             if (velocity.sqrMagnitude < 0.01f) velocity += Session.WaterDrift.ToUnity();
@@ -444,6 +446,7 @@ namespace DrownedStar.Game
         // ------------------------------------------------------------------ the opening
 
         private Awakening _awakening;
+        private Hints _hints;
         private AsyncOperation _nextScene;
 
         /// <summary>True while the museum changes.</summary>

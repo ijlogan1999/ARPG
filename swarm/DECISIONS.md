@@ -210,3 +210,9 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D283 The first weapon drops beside the watchman again after loading until it is picked up, so quitting there cannot lose it.
 - D284 Characters made before the museum existed count as past the opening and have the museum's waypoint. Nothing else in them changes.
 - D285 Penhallow in the museum sells the same stock as Pell (`also_at` in vendors.json), so money and offers do not differ between the two places.
+- D286 Polish pass after the coordinator's look at the first pictures (its notes, not Ian's): museum walls are 0.4 m thin; where a wall must stay low for the camera, its cell becomes an alcove with low exhibits behind a rope. This takes the dark wall tops out of the picture and fills the edges of the rooms.
+- D287 Ooze that hurts has a thin glowing edge. Ooze without the edge (stains, curtains on the walls) is only for the eye.
+- D288 Going up to the broken great stair is a step of the opening quest. Reaching the upper floor completes it too, so nobody can get stuck, also in saves from before the step existed.
+- D289 Hints for the first keys show one at a time and only in the opening quest: walk, attack, dodge, tonic, ooze, first Rite, menus. Each goes away when the player has done it.
+- D290 The ruin has 14 small groups, 22 groups of crates, 3 chests and 2 papers; the longest stretch with nothing near the main route is 5.8 s (tools/pacing). The last steps to the stone are quiet on purpose.
+- D291 Visitors of the whole museum stand and look; they cannot be talked to.

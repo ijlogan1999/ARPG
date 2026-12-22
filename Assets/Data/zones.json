@@ -965,7 +965,7 @@
       "entry_subtitle": "Arkham, Massachusetts. Ten minutes after closing",
       "entry_text": "The door shuts behind you, and the building is a hundred years older on this side of it. The paint hangs in strips. Something black has come up through the floor and is still coming.",
       "purpose": "Opening and first tutorial: walk, aim, one plain weapon, dodge, Tonics, ooze on the floor. No magic of any kind until the artifact.",
-      "critical_path": "Front door (<) -> the watchman dies and drops a weapon -> great hall, its stair fallen in -> antiquities gallery -> burial room -> corridor behind the hall -> natural history -> service stair (^) -> landing -> long gallery -> the Keeper (E) -> research room, the artifact (Q).",
+      "critical_path": "Front door (<) -> the watchman dies and drops a weapon -> great hall, up to its fallen stair (Q) -> antiquities gallery -> burial room -> corridor behind the hall -> natural history -> service stair (^) -> landing -> long gallery -> the Keeper (E) -> research room, the artifact (Q).",
       "lighting": "Night through broken skylights, cold and green-grey. A few gas brackets still burn. The artifact lights its room in the wrong colour.",
       "ambience": "Dripping, plaster falling, slow steps on the floor above.",
       "est_minutes": 6,
@@ -1014,16 +1014,16 @@
             "                                  ",
             "                       ########## ",
             " ##########            #........# ",
-            " #......L.##############........# ",
+            " #......L.##############.P......# ",
             " #........##...........#..o..o..# ",
             " #.o....o.......P...............# ",
             " #...P.................#...P....# ",
             " #.o....o.##############........# ",
             " #........#            #...oo...# ",
             " ####..#################........# ",
-            " ####..#####....oo....##.....P..# ",
-            " #........##..o.oo.o..##........# ",
-            " #..o..o..##..........#####..#### ",
+            " ####..#####....oo....##.....P.C# ",
+            " #........##..o.ooPo..##........# ",
+            " #..o..o..##....Q.....#####..#### ",
             " #....P...............#####..#### ",
             " #..............P.....##........# ",
             " #..o..o..##..o....o..oo........# ",
@@ -1060,7 +1060,7 @@
             " ####..#### #...P....##..P...# ",
             " ####..###  #........##......# ",
             " #.......#  #.o.o.o..##......# ",
-            " #.o...o.#  #........##....v.# ",
+            " #.o...o.#  #.....P..##....v.# ",
             " #.......#  #.L....C.##......# ",
             " #...Q...#  ################## ",
             " #.......#                     ",
@@ -1260,6 +1260,60 @@
           "magic_chance_pct": 0,
           "rare_chance_pct": 0,
           "note": "The end of the long gallery."
+        },
+        {
+          "id": "z00a_p12",
+          "template": "pk_lone_crawler",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            18,
+            12
+          ],
+          "pos_m": [
+            74.0,
+            46.0
+          ],
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Under the fallen stair: it comes out when somebody looks for a way up.",
+          "small": true
+        },
+        {
+          "id": "z00a_p13",
+          "template": "pk_two_husks",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            25,
+            4
+          ],
+          "pos_m": [
+            102.0,
+            78.0
+          ],
+          "monster_level": 1,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Two of the school party, at the first case of natural history.",
+          "small": true
+        },
+        {
+          "id": "z00a_p14",
+          "template": "pk_lone_crawler",
+          "submap": "z00a_upper",
+          "cell": [
+            18,
+            13
+          ],
+          "pos_m": [
+            74.0,
+            22.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 0,
+          "rare_chance_pct": 0,
+          "note": "Behind the desks of the reading room, by the strongbox.",
+          "small": true
         }
       ],
       "elite_packs": [
@@ -1308,6 +1362,20 @@
             78.0,
             18.0
           ]
+        },
+        {
+          "id": "z00a_chest_03",
+          "loot_table": "chest_footlocker",
+          "desc": "a collector's trunk behind the whale",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            31,
+            11
+          ],
+          "pos_m": [
+            126.0,
+            50.0
+          ]
         }
       ],
       "secrets": [],
@@ -1355,6 +1423,22 @@
           "pos_m": [
             70.0,
             14.0
+          ]
+        },
+        {
+          "id": "z00a_q03",
+          "objectives": [
+            "obj_m00_stair"
+          ],
+          "desc": "The great stair, or what is left of it",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            16,
+            13
+          ],
+          "pos_m": [
+            66.0,
+            42.0
           ]
         },
         {
@@ -1408,6 +1492,20 @@
           "loot_table": "chest_crate",
           "submap": "z00a_museum_ruin",
           "cell": [
+            15,
+            22
+          ],
+          "pos_m": [
+            62.0,
+            6.0
+          ]
+        },
+        {
+          "id": "z00a_f02_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
             13,
             18
           ],
@@ -1417,36 +1515,36 @@
           ]
         },
         {
-          "id": "z00a_f02_crates",
+          "id": "z00a_f03_crates",
           "count": 2,
           "loot_table": "chest_crate",
           "submap": "z00a_museum_ruin",
           "cell": [
             20,
-            12
+            18
           ],
           "pos_m": [
             82.0,
-            46.0
-          ]
-        },
-        {
-          "id": "z00a_f03_crates",
-          "count": 3,
-          "loot_table": "chest_crate",
-          "submap": "z00a_museum_ruin",
-          "cell": [
-            9,
-            17
-          ],
-          "pos_m": [
-            38.0,
-            26.0
+            22.0
           ]
         },
         {
           "id": "z00a_f04_crates",
           "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            9,
+            12
+          ],
+          "pos_m": [
+            38.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z00a_f05_crates",
+          "count": 3,
           "loot_table": "chest_crate",
           "submap": "z00a_museum_ruin",
           "cell": [
@@ -1459,92 +1557,92 @@
           ]
         },
         {
-          "id": "z00a_f05_crates",
-          "count": 2,
-          "loot_table": "chest_crate",
-          "submap": "z00a_museum_ruin",
-          "cell": [
-            13,
-            7
-          ],
-          "pos_m": [
-            54.0,
-            66.0
-          ]
-        },
-        {
           "id": "z00a_f06_crates",
           "count": 2,
           "loot_table": "chest_crate",
           "submap": "z00a_museum_ruin",
           "cell": [
-            21,
+            13,
             5
           ],
           "pos_m": [
-            86.0,
+            54.0,
             74.0
           ]
         },
         {
           "id": "z00a_f07_crates",
-          "count": 3,
+          "count": 2,
           "loot_table": "chest_crate",
           "submap": "z00a_museum_ruin",
           "cell": [
-            31,
-            3
+            21,
+            7
           ],
           "pos_m": [
-            126.0,
-            82.0
+            86.0,
+            66.0
           ]
         },
         {
           "id": "z00a_f08_crates",
-          "count": 2,
-          "loot_table": "chest_crate",
-          "submap": "z00a_museum_ruin",
-          "cell": [
-            25,
-            12
-          ],
-          "pos_m": [
-            102.0,
-            46.0
-          ]
-        },
-        {
-          "id": "z00a_f09_crates",
           "count": 3,
           "loot_table": "chest_crate",
           "submap": "z00a_museum_ruin",
           "cell": [
             31,
-            16
+            4
           ],
           "pos_m": [
             126.0,
-            30.0
+            78.0
+          ]
+        },
+        {
+          "id": "z00a_f09_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            24,
+            12
+          ],
+          "pos_m": [
+            98.0,
+            46.0
           ]
         },
         {
           "id": "z00a_f10_crates",
-          "count": 2,
+          "count": 3,
           "loot_table": "chest_crate",
-          "submap": "z00a_upper",
+          "submap": "z00a_museum_ruin",
           "cell": [
-            28,
-            14
+            24,
+            20
           ],
           "pos_m": [
-            114.0,
-            18.0
+            98.0,
+            14.0
           ]
         },
         {
           "id": "z00a_f11_crates",
           "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_upper",
+          "cell": [
+            28,
+            9
+          ],
+          "pos_m": [
+            114.0,
+            38.0
+          ]
+        },
+        {
+          "id": "z00a_f12_crates",
+          "count": 3,
           "loot_table": "chest_crate",
           "submap": "z00a_upper",
           "cell": [
@@ -1557,7 +1655,7 @@
           ]
         },
         {
-          "id": "z00a_f12_crates",
+          "id": "z00a_f13_crates",
           "count": 2,
           "loot_table": "chest_crate",
           "submap": "z00a_upper",
@@ -1571,17 +1669,129 @@
           ]
         },
         {
-          "id": "z00a_f13_crates",
+          "id": "z00a_f14_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_upper",
+          "cell": [
+            13,
+            14
+          ],
+          "pos_m": [
+            54.0,
+            18.0
+          ]
+        },
+        {
+          "id": "z00a_f15_crates",
           "count": 2,
           "loot_table": "chest_crate",
           "submap": "z00a_upper",
           "cell": [
             9,
-            3
+            9
           ],
           "pos_m": [
             38.0,
-            62.0
+            38.0
+          ]
+        },
+        {
+          "id": "z00a_f16_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_upper",
+          "cell": [
+            8,
+            17
+          ],
+          "pos_m": [
+            34.0,
+            6.0
+          ]
+        },
+        {
+          "id": "z00a_f17_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            12,
+            13
+          ],
+          "pos_m": [
+            50.0,
+            42.0
+          ]
+        },
+        {
+          "id": "z00a_f18_crates",
+          "count": 1,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            5,
+            10
+          ],
+          "pos_m": [
+            22.0,
+            54.0
+          ]
+        },
+        {
+          "id": "z00a_f19_crates",
+          "count": 1,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            11,
+            7
+          ],
+          "pos_m": [
+            46.0,
+            66.0
+          ]
+        },
+        {
+          "id": "z00a_f20_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_museum_ruin",
+          "cell": [
+            26,
+            10
+          ],
+          "pos_m": [
+            106.0,
+            54.0
+          ]
+        },
+        {
+          "id": "z00a_f21_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_upper",
+          "cell": [
+            22,
+            7
+          ],
+          "pos_m": [
+            90.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z00a_f22_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z00a_upper",
+          "cell": [
+            9,
+            5
+          ],
+          "pos_m": [
+            38.0,
+            54.0
           ]
         }
       ],
@@ -1605,11 +1815,11 @@
           "radius_m": 2.2,
           "submap": "z00a_museum_ruin",
           "cell": [
-            20,
+            19,
             14
           ],
           "pos_m": [
-            82.0,
+            78.0,
             38.0
           ]
         },
@@ -1748,12 +1958,12 @@
           "radius_m": 1.8,
           "submap": "z00a_upper",
           "cell": [
-            3,
-            16
+            7,
+            12
           ],
           "pos_m": [
-            14.0,
-            10.0
+            30.0,
+            26.0
           ]
         }
       ]
@@ -2045,7 +2255,7 @@
       "entry_title": "Gallows Cut",
       "entry_subtitle": "The Boston & Maine spur, two miles west of Marrow Harbor",
       "entry_text": "The rails run into the fog and the fog does not end. Somewhere ahead an engine still breathes, though no one is left to feed it. On the ridge the old county gibbet creaks, and something on it is humming.",
-      "purpose": "Intro and tutorial. Teaches movement, attack, dodge (lunge grab across the rails), Tonics, the first Rite, ground telegraphs (spitter), the first rare, and Sanity (the gibbet). Linear with a two-route split (north ridge vs. south marsh) to teach that maps branch.",
+      "purpose": "Second level, the first with Rites. Teaches the dodge against a lunge grab across the rails, Tonics, ground telegraphs (spitter), the first rare, and Sanity (the gibbet). Linear with a two-route split (north ridge vs. south marsh) to teach that maps branch.",
       "critical_path": "Wake in the first carriage (<) -> fight along the stalled train (P1, rats in the brakeman's van P2) -> the derailed coal hopper blocks the track: take the north ridge path (P4, gibbet Q1) or the south marsh culvert (P3) -> signal box: Hollis Marsh dies, surgery key (Q2) -> track resumes east -> rare Tidebound guards the level crossing (E1) -> Gallows Cut waypoint (W) -> road into town (>).",
       "lighting": "Pre-dawn blue-grey; thick Hue-fog in the cutting that thins to the east; the train's lamps flicker and fail one by one; the signal box has one oil lamp (first 'flame is protection' read). Volumetric fog density high in the west, medium in the east.",
       "ambience": "Dripping embankments, ticking cooling engine, wind over the ridge, a distant bell buoy, far-off Hymn on the wind that only becomes audible near the gibbet. Rats in the walls of the brakeman's van.",
