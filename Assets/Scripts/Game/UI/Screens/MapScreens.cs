@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using DrownedStar.Core.Data;
+using DrownedStar.Core.World;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -83,6 +84,34 @@ namespace DrownedStar.Game.UI
                     p.LineTo(At(e.To) + middle);
                     p.Stroke();
                 }
+        }
+    }
+
+    /// <summary>The large map of the area (UI_SPEC 4.10). The world goes on behind it.</summary>
+    public sealed class AreaMapScreen : UiScreen
+    {
+        private const float Width = 1400, Height = 690;
+        private MapView _map;
+
+        protected override void Build(VisualElement root)
+        {
+            root.style.backgroundColor = new Color(0.02f, 0.04f, 0.05f, 0.85f);
+            Wayfinder way = Owner.Hud.Wayfinder;
+            ZoneMap m = way.CurrentMap;
+            Ui.Label(root, m.Zone.Name.ToUpperInvariant(), "ds-title").style.fontSize = 34;
+            Ui.Label(root, way.Goal != null ? way.Goal.Text + "  " + way.Way(way.Goal) : "", "ds-amber").name = "map-goal";
+            root.Add(_map = new MapView(Session, true));
+            _map.style.width = Width;
+            _map.style.height = Height;
+            _map.Scale = Mathf.Min(Height / ((m.Width + m.Height) * m.CellSize * 0.70711f), 5);
+            Ui.Label(root, "Gold diamond: your goal.   Pale diamond: side quest.   White arrow: you.   [" + Owner.Input.KeyName("map_overlay") + "] closes the map.", "ds-small", "ds-faint");
+        }
+
+        public override void Tick()
+        {
+            float turn = Player.GameInput.Wheel();
+            if (turn != 0) _map.Scale = Mathf.Clamp(_map.Scale * (turn > 0 ? 1.15f : 0.87f), 1.4f, 8);
+            Owner.Hud.Wayfinder.Fill(_map);
         }
     }
 }

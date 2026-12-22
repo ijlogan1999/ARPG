@@ -99,6 +99,21 @@ namespace DrownedStar.Game
         public SaveStore Saves => GameFiles.Store;
         public Camera WorldCamera => mainCamera;
         public bool IsTestLevel => testLevel;
+        public Vector3 PlayerFacing => Actions.Facing;
+        public IReadOnlyList<Interactable> Ways => Zone != null ? Zone.Ways : _noWays;
+        private static readonly List<Interactable> _noWays = new List<Interactable>();
+
+        private static bool IsWay(Interactable i) => i.Kind == InteractKind.Exit || i.Kind == InteractKind.Stairs;
+
+        public string WhyClosed(Interactable way)
+        {
+            if (way.Kind == InteractKind.Stairs)
+            {
+                ZoneStair s = Zone.Zone.Stairs[int.Parse(way.Id)];
+                return Session.IsStairOpen(s) ? null : s.LockedText ?? "It is locked.";
+            }
+            return Session.World.WhyClosed(Session.World.CurrentZone, way.Id) ?? (HasScene(way.Id) ? null : "The road ends here for now.");
+        }
 
         private void Start()
         {
@@ -205,7 +220,7 @@ namespace DrownedStar.Game
 
             Interactable near = Nearest();
             LightBrazier(command, dt);
-            ui.Hud.Prompt = _lighting != null ? "Stand still: lighting the brazier" : near == null || ui.OpenCount > 0 ? null : "[" + _input.KeyName("interact") + "] " + near.Prompt(Session.Db);
+            ui.Hud.Prompt = _lighting != null ? "Stand still: lighting the brazier" : near == null || ui.OpenCount > 0 ? null : "[" + _input.KeyName("interact") + "] " + near.Prompt(Session.Db) + (IsWay(near) && WhyClosed(near) != null ? " (closed)" : "");
             ui.Hud.Overlay.ShowAllLabels = _input.Held("show_labels");
             if (_input.Pressed("interact") && !PickUpNearest() && near != null) Use(near);
             if (!Session.Player.IsAlive && ui.Find<DeathScreen>() == null) { ui.CloseAll(); ui.Open(new DeathScreen()); }
@@ -367,7 +382,7 @@ namespace DrownedStar.Game
                     break;
                 case InteractKind.Exit: Travel(target.Id); break;
                 case InteractKind.Brazier: _lighting = target; _lightLeft = (float)((IBrazierFight)Session.Boss.Behaviour).BrazierLightSeconds; break;
-                case InteractKind.Stairs when !Session.IsStairOpen(Zone.Zone.Stairs[int.Parse(target.Id)]): ui.Say(Zone.Zone.Stairs[int.Parse(target.Id)].LockedText ?? "It is locked"); break;
+                case InteractKind.Stairs when WhyClosed(target) != null: ui.Say(WhyClosed(target)); break;
                 case InteractKind.Stairs: Jump(Session.OtherEnd(Zone.Zone.Stairs[int.Parse(target.Id)]).ToUnity()); break;
                 case InteractKind.Meeting:
                     QuestMeeting meeting = Session.MeetingAt(target.Label);
@@ -439,8 +454,9 @@ namespace DrownedStar.Game
         /// <summary>Walks through an exit of this zone into the next one.</summary>
         public bool Travel(string zone)
         {
-            if (!Session.World.IsExitOpen(Session.World.CurrentZone, zone)) { ui.Say("The way is closed"); return false; }
-            if (!HasScene(zone)) { ui.Say("The road ends here for now"); return false; }
+            string shut = Session.World.WhyClosed(Session.World.CurrentZone, zone);
+            if (shut != null) { ui.Say(shut); return false; }
+            if (!HasScene(zone)) { ui.Say("The road ends here for now."); return false; }
             Session.World.TryEnterZone(zone);
             LoadZone();
             return true;

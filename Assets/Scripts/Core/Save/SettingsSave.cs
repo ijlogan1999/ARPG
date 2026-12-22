@@ -89,6 +89,8 @@ namespace DrownedStar.Core.Save
         [JsonProperty("hallucination_tell_strength")] public double HallucinationTellStrength { get; set; } = 0.25;
         /// <summary>Screen shake 0..1.</summary>
         [JsonProperty("screen_shake")] public double ScreenShakeIntensity { get; set; } = 1.0;
+        /// <summary>Arrow and marker that show the way to the current goal.</summary>
+        [JsonProperty("objective_arrow")] public bool ObjectiveArrow { get; set; } = true;
         /// <summary>Subtitle/UI text scale.</summary>
         [JsonProperty("text_scale")] public double TextScale { get; set; } = 1.0;
     }

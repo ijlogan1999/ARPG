@@ -102,7 +102,7 @@ namespace DrownedStar.Editor.Levels
 
             // Things a zone is furnished with at run time.
             foreach ((string id, string model) in new[] { ("set_waypoint", "Props/PR_WaypointObelisk"), ("set_chest", "Props/PR_Chest_Strongbox"),
-                ("set_haven", "Props/PR_HavenLamp_Post") })
+                ("set_haven", "Props/PR_HavenLamp_Post"), ("set_lantern", "Props/PR_Lantern_Kerosene") })
                 props.Add(new ViewCatalog.Entry { id = id, prefab = Entry(model, "Environment").prefab });
 
             var effect = new Material(Shader.Find("HDRP/Unlit"));

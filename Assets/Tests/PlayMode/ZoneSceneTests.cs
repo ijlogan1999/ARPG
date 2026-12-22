@@ -40,6 +40,15 @@ namespace DrownedStar.Tests
             }
             foreach (Interactable i in _game.Zone.Interactables) Check(i.name, i.transform.position, i.Range);
             foreach (AiAgent a in _game.Session.Director.Agents) Check(a.Profile.Enemy.Id, new Vector3((float)a.Position.X, 0, (float)a.Position.Z), 2);
+            // Wherever the arrow can point in this zone.
+            var guide = new DrownedStar.Core.Session.ObjectiveGuide(_game.Session);
+            foreach (var q in _game.Session.Db.Quests)
+                foreach (var o in q.Objectives)
+                {
+                    var p = guide.To(o.Id);
+                    if (p != null) Check("goal of " + o.Id, new Vector3((float)p.Position.X, 0, (float)p.Position.Z), 2.5f);
+                    else if (o.Id != "obj_m01_survive_train") lost.Add("no goal for " + o.Id);
+                }
             Debug.Log("[Zone] " + Zone + " interactables=" + _game.Zone.Interactables.Count + " monsters=" + _game.Session.Director.Agents.Count);
             Assert.IsEmpty(lost, string.Join("; ", lost));
         }

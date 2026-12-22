@@ -2897,7 +2897,24 @@
           ]
         }
       ],
-      "stairs": []
+      "stairs": [],
+      "hub_npcs": [
+        {
+          "npc": "npc_adelaide_voss",
+          "role": "quest giver",
+          "place": "Merrimack camp, in the barn",
+          "marker": "H",
+          "submap": "z03_hollow_fields",
+          "cell": [
+            21,
+            12
+          ],
+          "pos_m": [
+            86.0,
+            66.0
+          ]
+        }
+      ]
     },
     {
       "id": "z04_st_brine",

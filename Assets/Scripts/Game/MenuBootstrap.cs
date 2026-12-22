@@ -32,6 +32,9 @@ namespace DrownedStar.Game
         public SaveStore Saves => GameFiles.Store;
         public Camera WorldCamera => menuCamera;
         public bool IsTestLevel => false;
+        public Vector3 PlayerFacing => Vector3.forward;
+        public IReadOnlyList<World.Interactable> Ways { get; } = new List<World.Interactable>();
+        public string WhyClosed(World.Interactable way) => null;
 
         private void Start()
         {

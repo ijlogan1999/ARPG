@@ -45,6 +45,8 @@ namespace DrownedStar.Game.World
         public IEnumerable<Vector3> Niches { get { foreach (ArenaPoint p in _arena) if (p.Kind == "add:niche") yield return p.transform.position; } }
         /// <summary>Lamps that a boss can put out.</summary>
         public List<ArenaPoint> ArenaLamps { get; } = new List<ArenaPoint>();
+        /// <summary>Exits and stairs.</summary>
+        public List<Interactable> Ways { get; } = new List<Interactable>();
         /// <summary>People and things to use.</summary>
         public List<Interactable> Interactables { get; } = new List<Interactable>();
 
@@ -124,6 +126,7 @@ namespace DrownedStar.Game.World
                 if (e.From != null) Add(InteractKind.Exit, e.From, At(e.Submap, e.PosM), 0, 4).Label = "Back to " + _session.Db.Zones.Get(e.From).Name;
             for (int i = 0; i < Zone.Stairs.Count; i++)
                 Add(InteractKind.Stairs, i.ToString(), At(Zone.Stairs[i].Submap, Zone.Stairs[i].PosM), 0, 3.4f).Label = Zone.Stairs[i].Dir == "up" ? "Climb the stairs" : "Go down the stairs";
+            foreach (Interactable i in Interactables) if (i.Kind == InteractKind.Exit || i.Kind == InteractKind.Stairs) { Ways.Add(i); Lantern(i); }
             for (int i = 0; i < Braziers.Count; i++) _brazierUse.Add(Add(InteractKind.Brazier, i.ToString(), Braziers[i].transform.position, 0, 2.8f));
             foreach (ZoneHubNpc n in Zone.HubNpcs) Add(InteractKind.Npc, n.Npc, At(n.Submap, n.PosM), 200);
             if (Zone.Stash != null) Solid("set_chest", Add(InteractKind.Stash, "", At(Zone.Stash.Submap, Zone.Stash.PosM), 180));
@@ -206,6 +209,26 @@ namespace DrownedStar.Game.World
             go.transform.localPosition = new Vector3(0, 0.04f, 0);
             go.transform.localScale = new Vector3(0.4f, 0.03f, 0.55f);
             go.GetComponent<Renderer>().material.SetColor("_BaseColor", new Color(0.85f, 0.8f, 0.65f));
+        }
+
+        // A lantern on the ground beside every way out, so it is seen before its name can be read.
+        private void Lantern(Interactable way)
+        {
+            GameObject prefab = _views.PropPrefab("set_lantern");
+            Vector3 at = way.transform.position;
+            foreach (Vector3 side in new[] { Vector3.left, Vector3.right, Vector3.forward, Vector3.back })
+                if (NavMesh.SamplePosition(at + side * 1.5f, out NavMeshHit hit, 0.4f, NavMesh.AllAreas)) { at = hit.position; break; }
+            if (prefab != null)
+            {
+                GameObject go = Object.Instantiate(prefab, at, Quaternion.identity, way.transform);
+                go.transform.localScale *= 1.5f;
+                foreach (Collider c in go.GetComponentsInChildren<Collider>()) Object.Destroy(c);
+            }
+            Light l = HavenLamp(way.transform);
+            l.name = "Way light";
+            l.transform.position = at + Vector3.up * 1.4f;
+            l.intensity = 3500 / (4 * Mathf.PI);
+            l.range = 9;
         }
 
         // ART_DIRECTION: 2200 K, 12 m, never flickers.

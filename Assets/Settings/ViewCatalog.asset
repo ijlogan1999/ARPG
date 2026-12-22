@@ -81,6 +81,8 @@ MonoBehaviour:
     prefab: {fileID: 6096534327236410130, guid: 4b408465dbf349e43ba71b8776a88c50, type: 3}
   - id: set_haven
     prefab: {fileID: 3776760218043743125, guid: 1d5c2c2b51ff3814895082b973691d70, type: 3}
+  - id: set_lantern
+    prefab: {fileID: 4194574999184709104, guid: 3199fe0614e5eeb4d9f22dfb6f1801e4, type: 3}
   npcs:
   - id: npc_hollis_marsh
     prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}

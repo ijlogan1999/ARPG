@@ -137,6 +137,7 @@ namespace DrownedStar.Game.UI
                 default:
                     AccessibilitySettings x = s.Accessibility;
                     Slide("Size of text and windows", x.TextScale, 0.8f, 1.2f, v => x.TextScale = v, true);
+                    Switch("Arrow to the current goal", x.ObjectiveArrow, v => x.ObjectiveArrow = v);
                     Slide("Camera shake", x.ScreenShakeIntensity, 0, 1, v => x.ScreenShakeIntensity = v);
                     Slide("Distortion at low sanity", x.DistortionIntensity, 0, 1, v => x.DistortionIntensity = v);
                     Switch("Reduce flashing", x.ReduceFlashing, v => x.ReduceFlashing = v);

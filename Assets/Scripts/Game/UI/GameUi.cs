@@ -184,6 +184,7 @@ namespace DrownedStar.Game.UI
             if (Input.Pressed("character")) Toggle(() => new CharacterScreen());
             if (Input.Pressed("rite_panel")) Toggle(() => new RiteScreen());
             if (Input.Pressed("constellation")) Toggle(() => new ConstellationScreen());
+            if (Input.Pressed("map_overlay") && Hud.Wayfinder.HasMap) Toggle(() => new AreaMapScreen());
             if (Input.Pressed("journal")) Toggle(() => new JournalScreen());
         }
 
@@ -198,7 +199,10 @@ namespace DrownedStar.Game.UI
         /// <summary>Panel position of a point in the world; false when it is behind the camera.</summary>
         public bool ToPanel(Camera camera, Vector3 world, out Vector2 at)
         {
-            at = RuntimePanelUtils.CameraTransformWorldToPanel(_root.panel, world, camera);
+            // By share of the picture, so that it also fits when the camera draws into a texture.
+            Vector3 v = camera.WorldToViewportPoint(world);
+            Vector2 size = _root.panel.visualTree.layout.size;
+            at = new Vector2(v.x * size.x, (1 - v.y) * size.y);
             return Vector3.Dot(camera.transform.forward, world - camera.transform.position) > 0;
         }
 
@@ -413,6 +417,12 @@ namespace DrownedStar.Game.UI
         SaveStore Saves { get; }
         /// <summary>The camera that shows the world.</summary>
         Camera WorldCamera { get; }
+        /// <summary>Where the player looks.</summary>
+        Vector3 PlayerFacing { get; }
+        /// <summary>Exits and stairs of the zone.</summary>
+        IReadOnlyList<World.Interactable> Ways { get; }
+        /// <summary>Why an exit or stair cannot be used, or null.</summary>
+        string WhyClosed(World.Interactable way);
         /// <summary>The game data.</summary>
         Core.Data.GameDatabase Db { get; }
         /// <summary>True in the test level, where the pause page offers other classes and levels.</summary>

@@ -27,7 +27,7 @@ namespace DrownedStar.Game.UI
 
         private readonly GameUi _ui;
         private readonly GameSession _s;
-        private readonly VisualElement _fixed, _statuses, _tracker, _feed, _boss, _prompt;
+        private readonly VisualElement _signs, _fixed, _statuses, _tracker, _feed, _boss, _prompt;
         private readonly Orb _life, _will;
         private readonly Bar _sanity, _xp;
         private Bar _bossBar;
@@ -51,7 +51,9 @@ namespace DrownedStar.Game.UI
             _ui = ui;
             _s = ui.Session;
             Overlay = new WorldOverlay(ui, Ui.Box(layer, "ds-layer"));
+            _signs = Ui.Box(layer, "ds-layer", "ds-on-world");
             _fixed = Ui.Box(layer, "ds-layer", "ds-on-world");
+            Wayfinder = new Wayfinder(ui, _signs, _fixed);
 
             _life = new Orb(Ui.Rgb(0x8E1E22), Ui.Rgb(0xC8342E));
             _will = new Orb(Ui.Rgb(0x1E3A6E), Ui.Rgb(0x4C7CC8));
@@ -102,7 +104,7 @@ namespace DrownedStar.Game.UI
             ui.Hover(_xp, box => Ui.Label(box, "Level " + _s.Progression.Level + ": " + _s.Progression.XpIntoLevel.ToString("N0") + " of " + _s.Progression.XpForThisLevel.ToString("N0") + " XP"));
 
             _statuses = Pin(Ui.Box(_fixed, "ds-row"), left: 24, top: 24);
-            _tracker = Pin(Ui.Box(_fixed, "ds-backed"), right: 24, top: 24);
+            _tracker = Pin(Ui.Box(_fixed, "ds-backed"), right: 24, top: Wayfinder.HasMap ? 24 + Wayfinder.MapSize + 34 : 24);
             _tracker.style.width = 330;
             _feed = Pin(Ui.Box(_fixed), right: 24, bottom: 215);
             _feed.style.alignItems = Align.FlexEnd;
@@ -154,10 +156,12 @@ namespace DrownedStar.Game.UI
 
         /// <summary>Bars, labels and numbers over the world.</summary>
         public WorldOverlay Overlay { get; }
+        /// <summary>Goal arrow, exit signs and minimap.</summary>
+        public Wayfinder Wayfinder { get; }
         /// <summary>Text of the interaction in reach, or null.</summary>
         public string Prompt { get; set; }
         /// <summary>Shows or hides the fixed part (conversations).</summary>
-        public bool Visible { set => _fixed.Show(value); }
+        public bool Visible { set { _fixed.Show(value); _signs.Show(value); } }
         /// <summary>The last hit the player took, for the death screen.</summary>
         public DamageResult LastHit { get; private set; }
 
@@ -210,10 +214,11 @@ namespace DrownedStar.Game.UI
             TickSkills(p);
             _widget.Refresh();
             TickStatuses(p);
+            if (Wayfinder.Tick(_trackerDirty)) _trackerDirty = true; // distances change
             if (_trackerDirty) { RebuildTracker(); _tracker.Show(_tracker.childCount > 0); }
             _prompt.Show(!string.IsNullOrEmpty(Prompt));
             _promptText.text = Prompt ?? "";
-            _banner.Show(Time.unscaledTime < _bannerUntil);
+            _banner.Show(Time.unscaledTime < _bannerUntil && _ui.Find<AreaMapScreen>() == null);
             if (Time.unscaledTime > _subtitleUntil) NextSubtitle();
             AiAgent hurt = Overlay.Tick(dt);
             TickBoss(_s.Boss ?? hurt, dt);
@@ -300,8 +305,16 @@ namespace DrownedStar.Game.UI
             _trackerDirty = false;
             _tracker.Clear();
             int shown = 0;
-            foreach (QuestDef q in _s.Quests.QuestsIn(QuestState.Active))
+            GuidePoint main = Wayfinder.Goal;
+            if (main != null && main.ObjectiveId == null)
             {
+                Ui.Label(_tracker, "– " + main.Text, "ds-small");
+                Way(main);
+            }
+            foreach (QuestDef q in _s.Db.Quests)
+            {
+                QuestState now = _s.Quests.GetState(q.Id);
+                if (now != QuestState.Active && now != QuestState.Ready) continue;
                 if (shown++ == 3) break;
                 Ui.Label(_tracker, q.Name, q.Type == "main" ? "ds-amber" : "ds-plain");
                 foreach (QuestObjective o in q.Objectives)
@@ -309,8 +322,18 @@ namespace DrownedStar.Game.UI
                     if (_s.Quests.IsObjectiveComplete(o.Id) || !_s.Quests.IsObjectiveAvailable(o.Id)) continue;
                     (int current, int required) = _s.Quests.ObjectiveProgress(o.Id);
                     Ui.Label(_tracker, "– " + o.Text + (required > 1 ? " (" + current + "/" + required + ")" : ""), "ds-small");
+                    if (main != null && main.ObjectiveId == o.Id) Way(main);
+                    foreach (GuidePoint p in Wayfinder.Side) if (p.ObjectiveId == o.Id) Way(p);
                 }
             }
+        }
+
+        // The line under an objective: which way and how far.
+        private void Way(GuidePoint p)
+        {
+            Label l = Ui.Label(_tracker, Wayfinder.Way(p), "ds-small", "ds-faint");
+            l.style.marginLeft = 14;
+            l.style.whiteSpace = WhiteSpace.Normal;
         }
 
         private void OnThreshold()

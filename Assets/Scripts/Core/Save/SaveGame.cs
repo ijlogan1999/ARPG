@@ -184,6 +184,9 @@ namespace DrownedStar.Core.Save
         /// <summary>Chests and secrets already opened.</summary>
         [JsonProperty("opened")] public List<string> OpenedContainers { get; set; } = new List<string>();
 
+        /// <summary>Seen cells of each submap, one bit per cell (absent in older saves).</summary>
+        [JsonProperty("explored")] public Dictionary<string, string> Explored { get; set; } = new Dictionary<string, string>();
+
         /// <summary>Elites/bosses defeated (enemy ids).</summary>
         [JsonProperty("defeated")] public List<string> DefeatedEncounters { get; set; } = new List<string>();
 

@@ -157,3 +157,8 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D233 Salt barrels break once per fight, by any Rite that hits; the salt lies across the line from the barrel to the Deacon, blocks him for 4 s and slows his helpers by 50%. They stand again when he comes back.
 - D234 A boss's helpers have fixed places in the arena (`ArenaPoint` "add:<tag or enemy id>"), so the chanting Hearers kneel in the niches.
 - D235 Underground submaps get half the moon, one stop less sky and a warm light around the player (15 m); Lights Out shrinks it to the Deacon's 4 m circle. The grass texture has small bare spots instead of one big one, which showed the tiling.
+- D236 From Ian's playtest ("cant figure out where to go after i get to the waystone"): `ObjectiveGuide` in Core finds the place of every objective from the data and the way to it across zones and stairs, closed ways last. HUD arrow, tracker, minimap and map all use it. The arrow hides during boss fights, within 2.5 m, and by the setting "Arrow to the current goal".
+- D237 Between two main quests the tracker and the arrow lead to whoever has the next one.
+- D238 Every exit and stair has a lantern with a light and shows its name within 24 m, with the reason when it is closed ("Closed until you finish ..."). The same words appear when it is tried.
+- D239 Minimap (210 px, top right, = and - zoom) and area map (Tab or M, wheel zooms) are drawn from the zone grid, turned like the camera. Ground is revealed within 20 m and saved; the town is known from the start. Enemies are not shown (UI_SPEC 4.10).
+- D240 Professor Voss had no place in zones.json, so the farm quest could not be finished. She stands in the Merrimack camp in the barn, as LEVELS.md says.

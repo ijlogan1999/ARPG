@@ -154,6 +154,22 @@ namespace DrownedStar.Core.World
             return false;
         }
 
+        /// <summary>Why the way from one zone to the next is closed, in words for the player; null when it is open.</summary>
+        public string WhyClosed(string fromZone, string toZone)
+        {
+            if (IsExitOpen(fromZone, toZone)) return null;
+            foreach (ZoneExit e in _db.Zones.Get(fromZone).Exits)
+            {
+                if (e.To != toZone) continue;
+                if (e.Unlock.Flag != null) return "Closed until you finish \"" + _db.Quests.Get(_db.QuestFlags.Get(e.Unlock.Flag).Quest).Name + "\".";
+                return "Closed until you " + (e.Unlock.State == "complete" ? "finish" : "begin") + " \"" + _db.Quests.Get(e.Unlock.Quest).Name + "\".";
+            }
+            return "There is no way.";
+        }
+
+        /// <summary>What the player has seen of the maps.</summary>
+        public ExploredMap Explored { get; } = new ExploredMap();
+
         /// <summary>Zones reachable through open exits of the current zone.</summary>
         public List<string> OpenExits()
         {
@@ -327,6 +343,7 @@ namespace DrownedStar.Core.World
             w.DefeatedEncounters = new List<string>(_defeated.List);
             w.UnlockedFeatures = new List<string>(_features.List);
             w.OpenedContainers = new List<string>(_opened.List);
+            w.Explored = Explored.Write();
         }
 
         /// <inheritdoc/>
@@ -353,6 +370,7 @@ namespace DrownedStar.Core.World
             _defeated.Load(w.DefeatedEncounters);
             _features.Load(w.UnlockedFeatures);
             _opened.Load(w.OpenedContainers);
+            Explored.Read(w.Explored);
         }
 
         private static void Check(List<string> ids, Func<string, bool> exists, string what)
