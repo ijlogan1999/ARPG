@@ -1,20 +1,22 @@
 using System.Collections.Generic;
 using DrownedStar.Core.Actors;
 using DrownedStar.Core.AI;
+using DrownedStar.Core.ClassMechanics;
 using DrownedStar.Core.Data;
 using DrownedStar.Core.Events;
 using DrownedStar.Core.Items;
+using DrownedStar.Core.Session;
+using DrownedStar.Core.Skills;
 using DrownedStar.Game.AI;
-using DrownedStar.Game.Combat;
 using DrownedStar.Game.Items;
 using DrownedStar.Game.Player;
-using DrownedStar.Game.Session;
 using DrownedStar.Game.Skills;
 using DrownedStar.Game.UI;
 using DrownedStar.Game.Util;
 using DrownedStar.Game.World;
 using Unity.Cinemachine;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 namespace DrownedStar.Game
 {
@@ -40,9 +42,14 @@ namespace DrownedStar.Game
         private readonly List<LootView> _loot = new List<LootView>();
         private System.IDisposable _itemDropped;
         private GameInput _input;
-        private EnemyAttackScheduler _enemyAttacks;
-        private GreyboxEffects _effects;
+        private RiteEffects _effects;
         private PlayerView _playerView;
+        private LootView _walkTo;
+        private float _walkLeft;
+        private bool _clickSpent;
+
+        /// <summary>Class and level of the next start of a play scene (null = what the scene says).</summary>
+        public static (string classId, int level)? Next;
 
         /// <summary>The running session.</summary>
         public GameSession Session { get; private set; }
@@ -54,6 +61,10 @@ namespace DrownedStar.Game
         public IReadOnlyDictionary<AiAgent, EnemyView> Enemies => _enemies;
         /// <summary>Items lying on the ground.</summary>
         public IReadOnlyList<LootView> GroundLoot => _loot;
+        /// <summary>Camera target, zoom and shake.</summary>
+        public CameraRig CameraRig { get; private set; }
+        /// <summary>Hit stop and shake.</summary>
+        public HitFeedback Feedback { get; private set; }
         /// <summary>The HUD.</summary>
         public HudView Hud => hud;
 
@@ -67,24 +78,29 @@ namespace DrownedStar.Game
                 enabled = false;
                 return;
             }
+            if (Next.HasValue) (classId, startLevel) = Next.Value;
             var world = new NavMeshAiWorld(worldMask);
-            Session = new GameSession(db, classId, startLevel, (ulong)seed, world);
+            Session = new GameSession(db, classId, startLevel, (ulong)seed, world, new UnitySkillWorld(worldMask));
             Session.SlotAvailableRites();
             Session.Player.SetPosition(playerStart.position.ToCore());
             Session.Director.ZoneId = zoneId;
 
-            var executor = new SkillExecutor(Session, worldMask);
-            Actions = new PlayerActions(Session, executor);
+            Actions = new PlayerActions(Session);
             world.Bind(Session.Player, () => Actions.Facing);
             _input = new GameInput(db.KeybindsData);
-            _enemyAttacks = new EnemyAttackScheduler(Session);
-            _effects = new GreyboxEffects(transform, views.EffectMaterial, executor);
-            executor.Unsupported += (type, rite) => Debug.LogWarning("[Game] behaviour " + type + " of " + rite + " has no grey-box view yet");
+            _effects = new RiteEffects(transform, views.EffectMaterial, Session);
 
             _playerView = PlayerView.Create(views.ClassPrefab(classId), playerStart.position, Session.Player, Actions);
-            followCamera.Follow = _playerView.transform;
+            CameraRig = CameraRig.Create(followCamera, _playerView.transform, db.Constants.Camera);
+            Feedback = new HitFeedback(Session, CameraRig, _playerView, _enemies);
+            Session.EnemyAttacks.Impact += a => Feedback.OnImpact(a);
+            Session.Rites.PlayerTeleported += p => _playerView.Warp(p.ToUnity());
+            Actions.Refused += OnRefused;
+            Actions.ClassActionUsed += o => { if (!o.Success) hud.Say(o.Signature == "marginalia" ? AnnotateMessage(o.Annotate) : "Not ready"); };
+            Actions.TonicUsed += (slot, result) => { if (result != TonicUseResult.Ok) hud.Say("Tonic: " + result); };
             _itemDropped = Session.Bus.Subscribe<OnItemDropped>(OnItemDropped);
             hud.Bind(Session);
+            hud.StartOver += Restart;
 
             foreach (PackSpawnPoint point in FindObjectsByType<PackSpawnPoint>(FindObjectsSortMode.InstanceID)) Spawn(point);
         }
@@ -96,9 +112,12 @@ namespace DrownedStar.Game
             if (dt <= 0) return;
 
             // Fixed order (ARCHITECTURE 3.6): input, skills, AI, combat and ailments, sanity, progression, UI.
-            Vector3 velocity = Actions.Tick(_input.Read(mainCamera, _playerView.transform.position, hud.PointerOverPanel), dt);
+            PlayerCommand command = _input.Read(mainCamera, _playerView.transform.position, hud.PointerOverPanel);
+            ClickToInteract(ref command, dt);
+            Vector3 velocity = Actions.Tick(command, dt);
             _playerView.Move(velocity, dt);
-            _effects.TickSkills(dt);
+            if (!hud.PointerOverPanel) CameraRig.Zoom(GameInput.Wheel());
+            CameraRig.Tick(command.Aim, dt);
 
             foreach (KeyValuePair<AiAgent, EnemyView> e in _enemies) e.Value.SyncToCore();
             Session.Director.Tick(dt);
@@ -107,10 +126,11 @@ namespace DrownedStar.Game
             foreach (AiEvent e in Session.Director.Events)
                 if (e.Kind == AiEventKind.Teleported && e.Agent != null && _enemies.TryGetValue(e.Agent, out EnemyView moved)) moved.Warp(e.Position.ToUnity());
             foreach (TelegraphRequest t in Session.Director.Telegraphs) _effects.ShowTelegraph(t);
-            _enemyAttacks.Tick();
+            Session.EnemyAttacks.Tick();
             Session.TickSystems(dt);
             SyncEnemyViews(dt);
-            _effects.TickVisuals(dt);
+            _effects.Tick(dt);
+            Feedback.Tick(dt);
 
             if (_input.Pressed("interact")) PickUpNearest();
             if (_input.Pressed("inventory")) hud.ToggleInventory();
@@ -121,6 +141,7 @@ namespace DrownedStar.Game
         private void OnDestroy()
         {
             _itemDropped?.Dispose();
+            Feedback?.Dispose();
             _input?.Dispose();
             Session?.Dispose();
         }
@@ -167,7 +188,11 @@ namespace DrownedStar.Game
                 float d = Vector3.Distance(l.transform.position, _playerView.transform.position);
                 if (d <= bestDistance) { best = l; bestDistance = d; }
             }
-            if (best == null) return false;
+            return best != null && PickUp(best);
+        }
+
+        private bool PickUp(LootView best)
+        {
             ItemInstance item = best.Item;
             if (!Session.Items.TryPickUp(item, Session.Bus, Session.Player)) { hud.Say("Inventory full"); return false; }
             _loot.Remove(best);
@@ -176,10 +201,62 @@ namespace DrownedStar.Game
             return true;
         }
 
+        // D141: a left click on an interactable walks to it and uses it instead of firing slot 1. Moving by hand cancels.
+        private void ClickToInteract(ref PlayerCommand command, float dt)
+        {
+            if (_input.Pressed("rite_slot_1") && !hud.PointerOverPanel)
+            {
+                _walkTo = UnderCursor(command.Aim);
+                _walkLeft = 3;
+                _clickSpent = _walkTo != null;
+            }
+            if (_clickSpent && command.RiteSlot == 0) command.RiteSlot = -1;
+            if (!_input.Held("rite_slot_1")) _clickSpent = false;
+            if (_walkTo == null) return;
+            if (command.Move.sqrMagnitude > 0.01f || command.Dodge || command.RiteSlot >= 0 || (_walkLeft -= dt) <= 0) { _walkTo = null; return; }
+            Vector3 to = _walkTo.transform.position - _playerView.transform.position;
+            to.y = 0;
+            if (to.magnitude > LootView.PickupRange * 0.8f) { command.Move = to.normalized; return; }
+            PickUp(_walkTo);
+            _walkTo = null;
+        }
+
+        private LootView UnderCursor(Vector3 aim)
+        {
+            LootView best = null;
+            float bestDistance = LootView.ClickRadius;
+            foreach (LootView l in _loot)
+            {
+                Vector3 to = l.transform.position - aim;
+                to.y = 0;
+                if (to.magnitude <= bestDistance) { best = l; bestDistance = to.magnitude; }
+            }
+            return best;
+        }
+
+        private static string AnnotateMessage(AnnotateResult result) =>
+            result == AnnotateResult.NotEnoughStacks ? "Annotate needs 3 Marginalia. A troubled mind holds more." : "Annotate: not ready";
+
+        private void OnRefused(SkillUseResult result)
+        {
+            switch (result)
+            {
+                case SkillUseResult.NotEnoughWill: hud.Say("Not enough Will"); break;
+                case SkillUseResult.NotEnoughSanity: hud.Say("Not enough Sanity"); break;
+                case SkillUseResult.Reloading: hud.Say("Reloading"); break;
+                case SkillUseResult.WeaponRequirement: hud.Say("Wrong weapon for this Rite"); break;
+            }
+        }
+
+        private static void Restart(string nextClass, int level)
+        {
+            Next = (nextClass, level);
+            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+        }
+
         private void Respawn()
         {
-            Character player = Session.Player;
-            if (!player.Respawn()) return;
+            if (!Session.Respawn()) return;
             _playerView.Warp(playerStart.position);
             foreach (AiAgent a in Session.Director.Agents) a.Disengage();
             hud.Say("You wake where you began.");

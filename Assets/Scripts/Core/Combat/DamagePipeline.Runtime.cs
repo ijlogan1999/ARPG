@@ -37,7 +37,7 @@ namespace DrownedStar.Core.Combat
         {
             (SkillTags.Attack, "attack_damage_pct"), (SkillTags.Spell, "spell_damage_pct"), (SkillTags.Melee, "melee_damage_pct"),
             (SkillTags.Projectile, "projectile_damage_pct"), (SkillTags.Area, "area_damage_pct"), (SkillTags.Minion, "minion_damage_pct"),
-            (SkillTags.Trap, "trap_damage_pct"),
+            (SkillTags.Trap, "trap_damage_pct"), (SkillTags.Dot, "damage_over_time_pct"),
         };
 
         private readonly GameDatabase _db;

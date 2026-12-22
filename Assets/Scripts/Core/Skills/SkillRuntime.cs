@@ -253,6 +253,12 @@ namespace DrownedStar.Core.Skills
             if (Marginalia != null && Marginalia.State != SanityState) Marginalia.SetSanityState(SanityState);
         }
 
+        /// <summary>Turns the running channel toward a new aim point (the cursor).</summary>
+        public void AimChannel(Position3 aim)
+        {
+            if (_channel != null) _channel.Aim = aim;
+        }
+
         /// <inheritdoc/>
         public void StopChannel() => _channel = null;
 

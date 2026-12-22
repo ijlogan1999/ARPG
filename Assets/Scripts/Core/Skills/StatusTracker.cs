@@ -88,6 +88,14 @@ namespace DrownedStar.Core.Skills
             return true;
         }
 
+        /// <summary>The statuses on a target, oldest first (a copy).</summary>
+        public List<StatusApplication> On(StatCollection target)
+        {
+            var list = new List<StatusApplication>();
+            foreach (Entry e in _entries) if (e.Target == target) list.Add(e.App);
+            return list;
+        }
+
         /// <summary>Removes every status from a target (death, despawn).</summary>
         public void RemoveAll(StatCollection target)
         {

@@ -125,7 +125,7 @@ namespace DrownedStar.Core.AI
         /// <summary>Owning director.</summary>
         public AiDirector Director { get; }
         /// <summary>World facts.</summary>
-        public IAiWorld World => Director.World;
+        public IAiWorld World => _decoy != null ? _decoy : Director.World;
         /// <summary>This agent's random stream.</summary>
         public IRandom Rng { get; }
         /// <summary>Spawn options.</summary>
@@ -144,6 +144,13 @@ namespace DrownedStar.Core.AI
         public AiIntent Intent { get; }
         /// <summary>Behaviour-private state slot (archetypes keep their per-agent memory here).</summary>
         public object Memory { get; set; }
+
+        /// <summary>Seconds a knockback or pull takes.</summary>
+        public const double PushSeconds = 0.2;
+
+        private DecoyWorld _decoy;
+        private double _tauntLeft, _pushLeft;
+        private Position3 _push;
 
         // ================================================================== state
 
@@ -192,6 +199,60 @@ namespace DrownedStar.Core.AI
         /// <summary>Life fraction 0..1.</summary>
         public double LifeFraction => Monster.Life.Max > 0 ? Monster.Life.Current / Monster.Life.Max : 0;
 
+        // ================================================================== decoys, pushes, holds
+
+        /// <summary>The ally (servitor, totem) this agent fights instead of the player, or null.</summary>
+        public IEntity Decoy => _decoy?.Target;
+
+        /// <summary>True while a taunt fixes the target.</summary>
+        public bool IsTaunted => _tauntLeft > 0;
+
+        /// <summary>Forces the target for some seconds: an ally, or the player when <paramref name="target"/> is null. Wakes the agent.</summary>
+        public void Taunt(IEntity target, double seconds)
+        {
+            if (!Monster.IsAlive || seconds <= 0) return;
+            _tauntLeft = seconds;
+            SetDecoy(target);
+            Engage();
+        }
+
+        /// <summary>Chooses an ally to fight (null = the player). Ignored while taunted.</summary>
+        public void PreferTarget(IEntity target)
+        {
+            if (!IsTaunted) SetDecoy(target);
+        }
+
+        private void SetDecoy(IEntity target)
+        {
+            if (ReferenceEquals(target, Decoy)) return;
+            _decoy = target == null ? null : new DecoyWorld(Director.World, target);
+        }
+
+        /// <summary>Frozen solid: no actions and no movement (MECHANICS 3).</summary>
+        public bool IsFrozen => Monster.Conditions.IsActive(Combat.ActorConditionIds.Frozen);
+
+        /// <summary>Cannot walk: scripted, or a root status (<c>rooted</c>).</summary>
+        public bool IsHeld => Rooted || Monster.Stats.IsSet("rooted");
+
+        /// <summary>Knockback or pull: moves the body by this vector over <see cref="PushSeconds"/>. Bosses are immune.</summary>
+        public void AddPush(Position3 displacement)
+        {
+            if (Monster.Rarity == MonsterRarity.Boss || Monster.Invulnerable) return;
+            _push = new Position3(_push.X + displacement.X, 0, _push.Z + displacement.Z);
+            _pushLeft = PushSeconds;
+        }
+
+        /// <summary>The part of the push to apply in this step; whoever moves the body adds it to the position.</summary>
+        public Position3 TakePush(double dt)
+        {
+            if (_pushLeft <= 0) return default;
+            float f = (float)Math.Min(1, dt / _pushLeft);
+            var step = new Position3(_push.X * f, 0, _push.Z * f);
+            _push = new Position3(_push.X - step.X, 0, _push.Z - step.Z);
+            _pushLeft -= dt;
+            return step;
+        }
+
         // ================================================================== tick
 
         /// <summary>Advances the agent by <paramref name="dt"/> seconds and fills <see cref="Intent"/>.</summary>
@@ -225,6 +286,8 @@ namespace DrownedStar.Core.AI
             }
             if (Engaged) TimeEngaged += dt;
             TimeInState += dt;
+            _tauntLeft = Math.Max(0, _tauntLeft - dt);
+            if (_decoy != null && !((IDamageable)_decoy.Target).IsAlive) { _decoy = null; _tauntLeft = 0; }
 
             if (State == AiState.Transition)
             {
@@ -242,6 +305,13 @@ namespace DrownedStar.Core.AI
                     Behaviour.OnStaggered(this);
                 }
                 _forcedStagger = Math.Max(0, _forcedStagger - dt);
+                WriteIntentState();
+                return;
+            }
+            if (IsFrozen)
+            {
+                InterruptAttack();
+                Intent.LockFacing = true;
                 WriteIntentState();
                 return;
             }
@@ -279,7 +349,7 @@ namespace DrownedStar.Core.AI
             Intent.Behaviour = BehaviourState;
             Intent.Visible = Visible && State != AiState.Despawned && State != AiState.Hidden;
             Intent.Invulnerable = Monster.Invulnerable;
-            if (Rooted) { Intent.HasMoveTarget = false; Intent.Locomotion = Locomotion.None; }
+            if (IsHeld) { Intent.HasMoveTarget = false; Intent.Locomotion = Locomotion.None; }
             if (!Intent.LockFacing && State != AiState.Dead && State != AiState.Hidden && World.PlayerAlive && _attack == null)
                 Intent.FacePoint = World.PlayerPosition;
         }
@@ -349,7 +419,7 @@ namespace DrownedStar.Core.AI
         /// <summary>Requests movement this tick.</summary>
         public void Move(Position3 target, double speed, Locomotion locomotion)
         {
-            if (Rooted) return;
+            if (IsHeld) return;
             Intent.HasMoveTarget = true;
             Intent.MoveTarget = target;
             Intent.MoveSpeed = speed * MoveSpeedMultiplier;

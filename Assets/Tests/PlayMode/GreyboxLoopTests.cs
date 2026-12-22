@@ -22,55 +22,8 @@ namespace DrownedStar.Tests
     /// Milestone A, played with a virtual keyboard and mouse only: move, dodge, get hit, use two Rites, kill AI-driven enemies,
     /// pick up a generated item and equip one. Nothing is granted or killed by the test itself.
     /// </summary>
-    public sealed class GreyboxLoopTests
+    public sealed class GreyboxLoopTests : PlaySceneTest
     {
-        private const float Step = 1 / 60f;
-        private Keyboard _keyboard;
-        private Mouse _mouse;
-        private GameBootstrap _game;
-        private Camera _camera;
-        private RenderTexture _screen;
-        private PanelSettings _panel;
-        private InputSettings.BackgroundBehavior _background;
-        private InputSettings.EditorInputBehaviorInPlayMode _editorInput;
-
-        [UnitySetUp]
-        public IEnumerator SetUp()
-        {
-            Time.captureDeltaTime = Step;
-            InputSettings settings = InputSystem.settings;
-            _background = settings.backgroundBehavior;
-            _editorInput = settings.editorInputBehaviorInPlayMode;
-            settings.backgroundBehavior = InputSettings.BackgroundBehavior.IgnoreFocus;
-            settings.editorInputBehaviorInPlayMode = InputSettings.EditorInputBehaviorInPlayMode.AllDeviceInputAlwaysGoesToGameView;
-            _keyboard = InputSystem.AddDevice<Keyboard>();
-            _mouse = InputSystem.AddDevice<Mouse>();
-            _keyboard.MakeCurrent();
-            _mouse.MakeCurrent();
-
-            yield return SceneManager.LoadSceneAsync("Greybox");
-            yield return null;
-            _game = Object.FindFirstObjectByType<GameBootstrap>();
-            _camera = Camera.main;
-            _screen = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
-            var document = _game.Hud.GetComponent<UIDocument>();
-            _panel = document.panelSettings;
-            _panel.clearColor = false;
-            yield return Frames(5);
-        }
-
-        [TearDown]
-        public void TearDown()
-        {
-            Time.captureDeltaTime = 0;
-            if (_panel != null) _panel.targetTexture = null;
-            if (_camera != null) _camera.targetTexture = null;
-            if (_keyboard != null) InputSystem.RemoveDevice(_keyboard);
-            if (_mouse != null) InputSystem.RemoveDevice(_mouse);
-            InputSystem.settings.backgroundBehavior = _background;
-            InputSystem.settings.editorInputBehaviorInPlayMode = _editorInput;
-        }
-
         [UnityTest, Timeout(600000)]
         public IEnumerator MoveDodgeCastKillLootEquip()
         {
@@ -177,23 +130,6 @@ namespace DrownedStar.Tests
             for (int i = 1; i < shots.Count; i++) Assert.Greater(Flat(shots[i] - shots[i - 1]).magnitude, 0.5f, "step " + i);
         }
 
-        // A real mouse click on the panel button with this text.
-        private IEnumerator Click(string text)
-        {
-            VisualElement root = _game.Hud.GetComponent<UIDocument>().rootVisualElement;
-            Button button = root.Query<Button>().Where(b => b.text == text).First();
-            Assert.IsNotNull(button, "no button '" + text + "'");
-            Rect panel = root.panel.visualTree.worldBound;
-            Vector2 at = button.worldBound.center;
-            var position = new Vector2(at.x / panel.width * Screen.width, (1 - at.y / panel.height) * Screen.height);
-            InputSystem.QueueStateEvent(_mouse, new MouseState { position = position });
-            yield return Frames(2);
-            InputSystem.QueueStateEvent(_mouse, new MouseState { position = position }.WithButton(MouseButton.Left));
-            yield return Frames(2);
-            InputSystem.QueueStateEvent(_mouse, new MouseState { position = position });
-            yield return Frames(3);
-        }
-
         // Keeps about 7 m from the nearest enemy, aims at it and alternates the two Rites.
         private void Fight(Transform body)
         {
@@ -205,59 +141,7 @@ namespace DrownedStar.Tests
             Send(move, to.magnitude < 10, target.transform.position, second);
         }
 
-        private void Send(Vector3 worldMove, bool cast, Vector3? aim = null, bool second = false)
-        {
-            Vector3 local = Quaternion.Euler(0, -45, 0) * Flat(worldMove).normalized;
-            var keys = new List<Key>();
-            if (local.z > 0.38f) keys.Add(Key.W);
-            if (local.z < -0.38f) keys.Add(Key.S);
-            if (local.x > 0.38f) keys.Add(Key.D);
-            if (local.x < -0.38f) keys.Add(Key.A);
-            InputSystem.QueueStateEvent(_keyboard, new KeyboardState(keys.ToArray()));
-            var mouse = new MouseState { position = aim.HasValue ? (Vector2)_camera.WorldToScreenPoint(aim.Value) : _mouse.position.ReadValue() };
-            if (cast) mouse = mouse.WithButton(second ? MouseButton.Right : MouseButton.Left);
-            InputSystem.QueueStateEvent(_mouse, mouse);
-        }
-
-        private EnemyView Nearest(Transform body)
-        {
-            EnemyView best = null;
-            float bestDistance = float.MaxValue;
-            foreach (KeyValuePair<AiAgent, EnemyView> e in _game.Enemies)
-            {
-                if (!e.Key.Monster.IsAlive) continue;
-                float d = Flat(e.Value.transform.position - body.position).magnitude;
-                if (d < bestDistance) { best = e.Value; bestDistance = d; }
-            }
-            return best;
-        }
-
         // Ward absorbs damage before Life.
         private double Health() => _game.Session.Player.Ward.Current + _game.Session.Player.Life.Current;
-
-        private IEnumerator Capture(string name)
-        {
-            // Not WaitForEndOfFrame: it never fires in batch mode.
-            _camera.targetTexture = _screen;
-            _panel.targetTexture = _screen;
-            yield return Frames(3);
-            Directory.CreateDirectory("Logs/previews");
-            RenderTexture.active = _screen;
-            var tex = new Texture2D(_screen.width, _screen.height, TextureFormat.RGB24, false);
-            tex.ReadPixels(new Rect(0, 0, _screen.width, _screen.height), 0, 0);
-            RenderTexture.active = null;
-            File.WriteAllBytes("Logs/previews/greybox_" + name + ".png", tex.EncodeToPNG());
-            Object.Destroy(tex);
-            _camera.targetTexture = null;
-            _panel.targetTexture = null;
-            yield return Frames(3); // lets the panel lay out for the screen again
-        }
-
-        private static IEnumerator Frames(int n)
-        {
-            for (int i = 0; i < n; i++) yield return null;
-        }
-
-        private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0, v.z);
     }
 }

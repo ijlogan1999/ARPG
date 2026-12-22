@@ -45,7 +45,16 @@ namespace DrownedStar.Game.Player
                 Aim = CursorOnGround(camera, playerPosition),
                 Dodge = Pressed("dodge"),
                 RiteSlot = pointerOverUi ? -1 : HeldRite(),
+                ClassAction = Pressed("class_action"),
+                Tonic = Pressed("tonic_1") ? 0 : Pressed("tonic_2") ? 1 : -1,
             };
+        }
+
+        /// <summary>Mouse wheel steps this frame (positive = up).</summary>
+        public static float Wheel()
+        {
+            float y = Mouse.current != null ? Mouse.current.scroll.ReadValue().y : 0;
+            return Mathf.Approximately(y, 0) ? 0 : Mathf.Sign(y);
         }
 
         private int HeldRite()

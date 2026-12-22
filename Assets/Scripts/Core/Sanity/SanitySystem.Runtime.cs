@@ -239,7 +239,7 @@ namespace DrownedStar.Core.Sanity
         {
             if (amount <= 0 || InBreakdown || !_player.IsAlive) return 0;
             if (applyResistance) amount *= 1 - Resistance / 100.0;
-            return Change(-amount, reason);
+            return Drain(amount, reason);
         }
 
         /// <inheritdoc/>
@@ -271,7 +271,7 @@ namespace DrownedStar.Core.Sanity
             }
             amount = Math.Min(amount, Math.Max(0, _c.Drains.HorrorSight.RateCap - used));
             if (amount <= 0) return 0;
-            double lost = Change(-amount, "horror_sight");
+            double lost = Drain(amount, "horror_sight");
             _horror.Add((_time, lost));
             return lost;
         }
@@ -295,6 +295,18 @@ namespace DrownedStar.Core.Sanity
 
         /// <summary>True when the pickup was already read.</summary>
         public bool HasRead(string pickupId) => _loreRead.Contains(pickupId);
+
+        /// <summary>
+        /// Pays part of an involuntary loss from another pool (the Zealot's Fervour): takes the loss after resistance,
+        /// returns what is still lost. Costs paid on purpose and the Breakdown reset skip it. May be null.
+        /// </summary>
+        public Func<double, double> Shield { get; set; }
+
+        private double Drain(double amount, string reason)
+        {
+            if (Shield != null) amount = Shield(amount);
+            return amount > 0 ? Change(-amount, reason) : 0;
+        }
 
         // ================================================================== restores
 

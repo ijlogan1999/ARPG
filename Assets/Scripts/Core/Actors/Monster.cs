@@ -129,6 +129,12 @@ namespace DrownedStar.Core.Actors
             if (threshold > 0 && StaggerBuildup >= threshold) Stagger();
         }
 
+        /// <summary>Adds stagger build-up that does not come from hit damage (Testify against heavy enemies and bosses).</summary>
+        public void AddPoiseDamage(double amount)
+        {
+            if (IsAlive && amount > 0) AddStagger(amount);
+        }
+
         /// <summary>Staggers the monster now (also used by scripted effects and tests).</summary>
         public void Stagger()
         {

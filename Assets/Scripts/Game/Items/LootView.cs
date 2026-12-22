@@ -9,6 +9,9 @@ namespace DrownedStar.Game.Items
         /// <summary>How close the player must stand to pick an item up.</summary>
         public const float PickupRange = 2.5f;
 
+        /// <summary>How close to the marker the cursor must be to click it (m).</summary>
+        public const float ClickRadius = 0.6f;
+
         public ItemInstance Item { get; private set; }
         public string Label { get; private set; }
 

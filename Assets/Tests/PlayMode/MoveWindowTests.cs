@@ -4,8 +4,7 @@ using DrownedStar.Core.AI;
 using DrownedStar.Core.Data;
 using DrownedStar.Core.Stats;
 using DrownedStar.Game.Player;
-using DrownedStar.Game.Session;
-using DrownedStar.Game.Skills;
+using DrownedStar.Core.Session;
 using DrownedStar.Game.Util;
 using NUnit.Framework;
 using UnityEngine;
@@ -30,7 +29,7 @@ namespace DrownedStar.Tests
             var session = new GameSession(db, classId, 1, 1, new SimpleAiWorld());
             foreach (string stat in new[] { "attack_speed_pct", "cast_speed_pct" })
                 session.Player.Stats.AddModifier(new StatModifier(stat, ModifierKind.Flat, speedPct, "test"));
-            var actions = new PlayerActions(session, new SkillExecutor(session, 0));
+            var actions = new PlayerActions(session);
             var shots = new List<Shot>();
             double now = 0;
             Vector3 position = Vector3.zero;
@@ -40,7 +39,7 @@ namespace DrownedStar.Tests
                 session.Player.SetPosition(position.ToCore());
                 var command = new PlayerCommand
                 {
-                    Move = move ? Vector3.right : Vector3.zero, Aim = position + Vector3.right * 6, RiteSlot = now < holdSeconds ? 0 : -1,
+                    Move = move ? Vector3.right : Vector3.zero, Aim = position + Vector3.right * 6, RiteSlot = now < holdSeconds ? 0 : -1, Tonic = -1,
                 };
                 position += actions.Tick(command, Dt) * Dt;
             }

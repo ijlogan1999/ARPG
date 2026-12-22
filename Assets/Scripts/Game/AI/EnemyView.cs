@@ -1,5 +1,5 @@
 using DrownedStar.Core.AI;
-using DrownedStar.Game.Skills;
+using DrownedStar.Core.Session;
 using DrownedStar.Game.Util;
 using UnityEngine;
 using UnityEngine.AI;
@@ -14,7 +14,7 @@ namespace DrownedStar.Game.AI
         private NavMeshAgent _nav;
         private Animator _animator;
         private Renderer[] _renderers;
-        private float _deadFor;
+        private float _deadFor, _frozenFor;
         private bool _visible = true;
 
         /// <summary>The Core agent shown by this view.</summary>
@@ -35,7 +35,7 @@ namespace DrownedStar.Game.AI
             view._animator = go.GetComponent<Animator>();
             view._renderers = go.GetComponentsInChildren<Renderer>();
             view._nav = go.AddComponent<NavMeshAgent>();
-            view._nav.radius = SkillExecutor.BodyRadius(agent);
+            view._nav.radius = (float)RiteExecutor.BodyRadius(agent);
             view._nav.height = Mathf.Max(0.5f, (float)(agent.Profile.Enemy.SizeM ?? 1.8));
             view._nav.updateRotation = false;
             view._nav.acceleration = 60;
@@ -52,7 +52,11 @@ namespace DrownedStar.Game.AI
         /// <summary>Core intent to the engine, after the AI ticked.</summary>
         public void Apply(float dt)
         {
+            if (_animator != null) _animator.speed = _frozenFor > 0 || Agent.IsFrozen ? 0 : 1;
+            _frozenFor -= dt;
             AiIntent intent = Agent.Intent;
+            Vector3 push = Agent.TakePush(dt).ToUnity();
+            if (push.sqrMagnitude > 0 && _nav.enabled && _nav.isOnNavMesh) _nav.Move(push);
             if (!Agent.Monster.IsAlive) { FallDown(dt); return; }
             Show(intent.Visible);
             bool move = intent.HasMoveTarget && intent.MoveSpeed > 0 && _nav.isOnNavMesh;
@@ -75,6 +79,9 @@ namespace DrownedStar.Game.AI
             }
             if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat(Speed, _nav.velocity.magnitude);
         }
+
+        /// <summary>Hit stop: holds the animation for a moment.</summary>
+        public void Freeze(float seconds) => _frozenFor = Mathf.Max(_frozenFor, seconds);
 
         /// <summary>Moves the body at once (Core teleported the agent).</summary>
         public void Warp(Vector3 position)

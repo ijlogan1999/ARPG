@@ -1,8 +1,7 @@
 using System.Collections.Generic;
 using DrownedStar.Core.AI;
-using DrownedStar.Game.Session;
 
-namespace DrownedStar.Game.Combat
+namespace DrownedStar.Core.Session
 {
     /// <summary>Holds enemy attack requests until their impact time, then resolves them through the session.</summary>
     public sealed class EnemyAttackScheduler
@@ -22,6 +21,9 @@ namespace DrownedStar.Game.Combat
         /// <summary>Enemy hits that landed on the player.</summary>
         public int HitsLanded { get; private set; }
 
+        /// <summary>Raised at the impact of every attack, hit or miss.</summary>
+        public event System.Action<AttackRequest> Impact;
+
         /// <summary>Takes the director's requests of this tick and resolves everything that is due.</summary>
         public void Tick()
         {
@@ -32,6 +34,7 @@ namespace DrownedStar.Game.Combat
                 if (_pending[i].At > director.Time + 1e-9) { i++; continue; }
                 AttackRequest due = _pending[i].Request;
                 _pending.RemoveAt(i);
+                Impact?.Invoke(due);
                 if (_session.ResolveEnemyAttack(due)) HitsLanded++;
             }
         }

@@ -5,7 +5,7 @@ using DrownedStar.Core.Entities;
 using DrownedStar.Core.Items;
 using DrownedStar.Core.Skills;
 using DrownedStar.Game.Items;
-using DrownedStar.Game.Session;
+using DrownedStar.Core.Session;
 using UnityEngine;
 using UnityEngine.UIElements;
 
@@ -23,7 +23,8 @@ namespace DrownedStar.Game.UI
             Line = new Color32(0x9A, 0x7B, 0x45, 255), Text = new Color32(0xD8, 0xCD, 0xB4, 255);
 
         private GameSession _session;
-        private Label _vitals, _level, _message;
+        private static readonly string[] Keys = { "LMB", "RMB", "Q", "E", "R", "F" };
+        private Label _vitals, _level, _message, _tonics, _class;
         private readonly Label[] _rites = new Label[RitePanel.SlotCount];
         private VisualElement _inventory, _grid, _equipment;
         private float _messageLeft;
@@ -33,6 +34,9 @@ namespace DrownedStar.Game.UI
         public bool InventoryOpen => _inventory != null && _inventory.style.display == DisplayStyle.Flex;
         /// <summary>True while the mouse is over the open inventory, so clicks must not cast.</summary>
         public bool PointerOverPanel { get; private set; }
+
+        /// <summary>Raised by the test buttons: start again with this class and level.</summary>
+        public event Action<string, int> StartOver;
 
         /// <summary>Builds the UI for a session.</summary>
         public void Bind(GameSession session)
@@ -48,10 +52,21 @@ namespace DrownedStar.Game.UI
             bar.style.left = 20; bar.style.bottom = 20;
             _level = Add(bar);
             _vitals = Add(bar);
+            _tonics = Add(bar);
+            _class = Add(bar);
 
             VisualElement skills = Box(root);
             skills.style.right = 20; skills.style.bottom = 20;
-            for (int i = 0; i < _rites.Length; i++) _rites[i] = Add(skills);
+            OverPanel(skills);
+            for (int i = 0; i < _rites.Length; i++)
+            {
+                int slot = i;
+                _rites[i] = Add(skills);
+                _rites[i].pickingMode = PickingMode.Position;
+                _rites[i].RegisterCallback<ClickEvent>(_ => NextRite(slot));
+            }
+            Add(skills).text = "Click a Rite to swap it";
+            BuildTestButtons(root);
 
             _message = Add(root);
             _message.style.position = Position.Absolute;
@@ -91,8 +106,10 @@ namespace DrownedStar.Game.UI
                 RiteDef rite = _session.Skills.Panel.RiteAt(i);
                 double cooldown = _session.Skills.CooldownRemaining(i);
                 _rites[i].style.display = rite == null ? DisplayStyle.None : DisplayStyle.Flex;
-                if (rite != null) _rites[i].text = (i + 1) + "  " + rite.Name + (cooldown > 0 ? "  " + cooldown.ToString("0.0") : "");
+                if (rite != null) _rites[i].text = Keys[i] + "  " + rite.Name + (cooldown > 0 ? "  " + cooldown.ToString("0.0") : "");
             }
+            _tonics.text = "Tonics   1: " + Tonic(0) + "   2: " + Tonic(1);
+            _class.text = "T: " + ClassLine();
             if (_messageLeft > 0 && (_messageLeft -= Time.deltaTime) <= 0) _message.text = "";
             if (!_dirty) return;
             _dirty = false;
@@ -106,6 +123,67 @@ namespace DrownedStar.Game.UI
             _session.Items.Equipment.Changed -= OnEquipmentChanged;
         }
 
+        private string Tonic(int slot)
+        {
+            var s = _session.Player.Tonics.Slots[slot];
+            return s.Tonic == null ? "empty" : s.Tonic.Name + " x" + s.Uses;
+        }
+
+        private string ClassLine()
+        {
+            SkillRuntime k = _session.Skills;
+            if (k.Marginalia != null) return "Annotate   Marginalia " + k.Marginalia.Stacks;
+            if (k.Fervour != null) return "Testify (60)   Fervour " + k.Fervour.Value.ToString("0");
+            return k.Chambers != null ? "Reload   Rounds " + k.Chambers.Rounds + "/" + k.Chambers.Capacity + (k.Chambers.IsReloading ? "  reloading" : "") : "";
+        }
+
+        // Test aid until the Rite panel exists: the next known Rite of the class that is in no slot.
+        private void NextRite(int slot)
+        {
+            RiteDef now = _session.Skills.Panel.RiteAt(slot);
+            if (now == null) return;
+            List<string> pool = _session.Db.Classes.Get(_session.Player.ClassId).RitePool;
+            int at = pool.IndexOf(now.Id);
+            for (int i = 1; i < pool.Count; i++)
+            {
+                string id = pool[(at + i) % pool.Count];
+                if (_session.Skills.Panel.SlotOf(id) >= 0 || _session.Db.Rites.Get(id).UnlockLevel > _session.Player.Level) continue;
+                _session.Skills.Panel.SetRite(slot, id);
+                return;
+            }
+        }
+
+        private void BuildTestButtons(VisualElement root)
+        {
+            VisualElement box = Box(root);
+            box.name = "test-start";
+            box.style.left = 20; box.style.top = 20;
+            OverPanel(box);
+            Add(box).text = "Start again as";
+            foreach (ClassDef c in _session.Db.ClassesData.Classes)
+            {
+                var row = new VisualElement();
+                row.style.flexDirection = FlexDirection.Row;
+                box.Add(row);
+                foreach (int level in new[] { 2, 14 })
+                {
+                    string id = c.Id;
+                    int at = level;
+                    var b = new Button(() => StartOver?.Invoke(id, at)) { text = c.Name + ", level " + level };
+                    b.style.color = Text;
+                    b.style.backgroundColor = Raised;
+                    row.Add(b);
+                }
+            }
+        }
+
+        private void OverPanel(VisualElement v)
+        {
+            v.pickingMode = PickingMode.Position;
+            v.RegisterCallback<PointerEnterEvent>(_ => PointerOverPanel = true);
+            v.RegisterCallback<PointerLeaveEvent>(_ => PointerOverPanel = false);
+        }
+
         private void MarkDirty() => _dirty = true;
         private void OnEquipmentChanged(EquipmentSlot slot) => _dirty = true;
 
@@ -113,11 +191,9 @@ namespace DrownedStar.Game.UI
         {
             _inventory = Box(root);
             _inventory.name = "inventory";
-            _inventory.pickingMode = PickingMode.Position;
             _inventory.style.right = 20; _inventory.style.top = 80;
             _inventory.style.display = DisplayStyle.None;
-            _inventory.RegisterCallback<PointerEnterEvent>(_ => PointerOverPanel = true);
-            _inventory.RegisterCallback<PointerLeaveEvent>(_ => PointerOverPanel = false);
+            OverPanel(_inventory);
             Add(_inventory).text = "Equipped (click to take off)";
             _equipment = new VisualElement();
             _inventory.Add(_equipment);
@@ -159,6 +235,14 @@ namespace DrownedStar.Game.UI
 
         private void Equip(ItemInstance item)
         {
+            if (item.Kind == ItemKind.Tonic)
+            {
+                _session.Items.Inventory.Remove(item.InstanceId);
+                ItemInstance old = _session.EquipTonic(0, item);
+                if (old != null) _session.Items.TryPickUp(old);
+                Say("Tonic 1: " + _session.Catalog.DisplayName(item));
+                return;
+            }
             InventoryEquipResult r = _session.Items.EquipFromInventory(item.InstanceId, _session.Player.Level);
             Say(r.Success ? "Equipped " + _session.Catalog.DisplayName(item) : "Cannot equip: " + r.Outcome);
         }

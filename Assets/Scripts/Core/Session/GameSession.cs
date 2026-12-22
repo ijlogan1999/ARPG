@@ -14,7 +14,7 @@ using DrownedStar.Core.Sanity;
 using DrownedStar.Core.Skills;
 using DrownedStar.Core.Stats;
 
-namespace DrownedStar.Game.Session
+namespace DrownedStar.Core.Session
 {
     /// <summary>
     /// Owns every Core system of one play session and connects them (kills give XP and loot, equipment changes the
@@ -27,8 +27,11 @@ namespace DrownedStar.Game.Session
         private readonly IRandom _lootRng;
         private readonly HashSet<string> _killedOnce = new HashSet<string>();
 
-        /// <summary>Creates a session with a new character of a class.</summary>
-        public GameSession(GameDatabase db, string classId, int level, ulong seed, IAiWorld world)
+        /// <summary>
+        /// Creates a session with a new character of a class. <paramref name="skillWorld"/> answers wall and ground
+        /// questions for Rites; it may be left out over a <see cref="SimpleAiWorld"/>.
+        /// </summary>
+        public GameSession(GameDatabase db, string classId, int level, ulong seed, IAiWorld world, ISkillWorld skillWorld = null)
         {
             Db = db ?? throw new ArgumentNullException(nameof(db));
             Registry = StatRegistry.FromDatabase(db);
@@ -65,24 +68,48 @@ namespace DrownedStar.Game.Session
 
             Director = new AiDirector(db, Registry, world, root.Fork(4));
             Director.PackAggroed += _ => Player.SanitySystem.OnPackAggroed();
+            Rites = new RiteExecutor(this, skillWorld ?? (world is SimpleAiWorld simple ? new SimpleSkillWorld(simple)
+                : throw new ArgumentNullException(nameof(skillWorld))));
+            EnemyAttacks = new EnemyAttackScheduler(this);
+            if (Skills.Fervour != null) Player.SanitySystem.Shield = loss => Skills.Fervour.AbsorbSanityLoss(loss);
+            _subscriptions.Add(Bus.Subscribe<OnBreakdownStarted>(_ => Backlash()));
             _subscriptions.Add(Bus.Subscribe<OnEntityKilled>(OnKilled));
             _subscriptions.Add(Bus.Subscribe<OnLevelUp>(OnLevelledUp));
             _subscriptions.Add(Bus.Subscribe<OnDollarsDropped>(e => Items.Wallet.Add(e.Amount)));
         }
 
+        /// <summary>Game data.</summary>
         public GameDatabase Db { get; }
+        /// <summary>Stat definitions.</summary>
         public StatRegistry Registry { get; }
+        /// <summary>Event bus of this session.</summary>
         public EventBus Bus { get; }
+        /// <summary>Damage pipeline and ailments.</summary>
         public CombatSystems Combat { get; }
+        /// <summary>Random numbers for combat rolls.</summary>
         public IRandom CombatRng { get; }
+        /// <summary>The player character.</summary>
         public Character Player { get; }
+        /// <summary>Direction the player faces (unit, ground plane); set by whoever turns the body.</summary>
+        public Position3 PlayerForward { get; set; }
+        /// <summary>Running buffs and curses.</summary>
         public StatusTracker Statuses { get; }
+        /// <summary>XP and level.</summary>
         public CharacterProgression Progression { get; }
+        /// <summary>Item definitions.</summary>
         public ItemCatalog Catalog { get; }
+        /// <summary>Loot rolls.</summary>
         public LootDropper Loot { get; }
+        /// <summary>Equipment, inventory and wallet.</summary>
         public PlayerItems Items { get; }
+        /// <summary>Rite use: costs, cooldowns, channels, class mechanics.</summary>
         public SkillRuntime Skills { get; }
+        /// <summary>What the Rites put into the level.</summary>
+        public RiteExecutor Rites { get; }
+        /// <summary>Monsters.</summary>
         public AiDirector Director { get; }
+        /// <summary>Enemy attacks on their way to impact.</summary>
+        public EnemyAttackScheduler EnemyAttacks { get; }
         /// <summary>Monsters killed so far (phantoms excluded).</summary>
         public int Kills { get; private set; }
 
@@ -95,15 +122,80 @@ namespace DrownedStar.Game.Session
         }
 
         /// <summary>Resolves one skill hit on a monster through the damage pipeline.</summary>
-        public DamageResult HitMonster(HitTemplate template, int slot, AiAgent target)
+        /// <remarks>Statuses, knockback and other riders belong to <see cref="RiteExecutor"/>; <paramref name="source"/> is a servitor, or null for the player.</remarks>
+        public DamageResult HitMonster(HitTemplate template, int slot, AiAgent target, IDamageSource source = null)
         {
-            Hit hit = Skills.HitBuilder.Build(template, Player, Combat.Pipeline, CombatRng);
-            if (template.StaggerPct > 0) hit.StaggerMultiplier = template.StaggerPct / 100.0;
+            Hit hit = Skills.HitBuilder.Build(template, source ?? Player, Combat.Pipeline, CombatRng, target.Monster);
+            foreach (StatModifier m in template.ConditionalMods)
+                if (m.Stat == "damage_vs_hue_touched_pct" && IsHueTouched(target)) hit.Damage = hit.Damage.Scaled(1 + m.Value / 100.0);
             DamageResult result = Combat.Pipeline.Resolve(hit, target.Monster);
             Director.NotifyMonsterHit(target);
             if (result.Killed) Skills.NotifyKill(slot);
-            else if (!result.Ignored) ApplyStatus(template.OnHitStatus, target);
+            if (!result.Ignored && template.LifeOnHitPctOfMax > 0) Player.Life.Add(Player.Life.Max * template.LifeOnHitPctOfMax / 100.0);
+            MonsterHit?.Invoke(new MonsterHitInfo(target, template, result));
             return result;
+        }
+
+        /// <summary>Applies <paramref name="seconds"/> of a damage-over-time template (ground effects) to a monster, scaled by the player's damage stats.</summary>
+        public void DotMonster(HitTemplate template, double seconds, AiAgent target)
+        {
+            HitSpec spec = HitSpec.Create(Skills.HitBuilder.DotTick(template, seconds, Player.Stats), template.Tags | SkillTags.Dot, 0, 0);
+            spec.BasePrepared = true;
+            spec.ForceCrit = false;
+            spec.Target = target.Monster;
+            DamageByType damage = Combat.Pipeline.BuildHit(Player, spec).Damage;
+            foreach (DamageType type in GameIds.DamageTypes)
+                if (damage[type] > 0 && target.Monster.IsAlive) Combat.Pipeline.ResolveDot(Player, target.Monster, type, damage[type]);
+            Director.NotifyMonsterHit(target);
+        }
+
+        /// <summary>Raised for every Rite or servitor hit on a monster.</summary>
+        public event Action<MonsterHitInfo> MonsterHit;
+        /// <summary>Raised when an enemy attack hits the player.</summary>
+        public event Action<AttackRequest, DamageResult> PlayerHit;
+
+        /// <summary>The class action (T): Annotate, reload or Testify. Testify slams after its cast time.</summary>
+        public ClassActionOutcome UseClassAction()
+        {
+            ClassActionOutcome outcome = Skills.TryClassAction();
+            if (outcome.Testify != null) Rites.StartTestify(outcome.Testify);
+            return outcome;
+        }
+
+        /// <summary>Starts a dodge roll; a Gunfighter reloads some rounds with it.</summary>
+        public bool TryDodge()
+        {
+            if (!Player.TryDodge()) return false;
+            Skills.Chambers?.OnDodge();
+            return true;
+        }
+
+        /// <summary>Respawns the player and clears their Rites, buffs and channel. The caller moves the body.</summary>
+        public bool Respawn(bool force = false)
+        {
+            if (!Player.Respawn(force)) return false;
+            Skills.StopChannel();
+            Rites.Clear();
+            Statuses.RemoveAll(Player.Stats);
+            Player.SyncPools();
+            return true;
+        }
+
+        // Breakdown throws the enemies around the player back (constants.sanity.breakdown).
+        private void Backlash()
+        {
+            Skills.StopChannel();
+            var b = Db.Constants.Sanity.Breakdown;
+            foreach (AiAgent a in Director.Agents)
+                if (a.Monster.IsAlive && AiMath.Dist(a.Position, Player.Position) <= b.BacklashRadius) Rites.Push(a, b.BacklashKnockback);
+        }
+
+        /// <summary>Hue creatures, and any monster with the Hue-Touched modifier.</summary>
+        public static bool IsHueTouched(AiAgent agent)
+        {
+            if (agent.Profile.Enemy.Faction == "hue") return true;
+            if (agent.Mods != null) foreach (MonsterModDef m in agent.Mods) if (m.Id == "mod_hue_touched") return true;
+            return false;
         }
 
         /// <summary>Applies a hostile status (curse, slow) to a monster.</summary>
@@ -118,7 +210,12 @@ namespace DrownedStar.Game.Session
         /// </summary>
         public bool ResolveEnemyAttack(in AttackRequest request)
         {
-            if (!Player.IsAlive || request.Agent == null || request.Attack == null) return false;
+            if (request.Agent == null || request.Attack == null) return false;
+            foreach (RiteAlly ally in Rites.Allies)
+                if (!ally.Done && ally.IsAlive && TelegraphGeometry.Contains(request.Area, ally.Position))
+                    Combat.Pipeline.Resolve(Combat.Pipeline.BuildHit(request.Agent.Monster, request.BuildSpec(CombatRng)), ally);
+            if (!Player.IsAlive) return false;
+            if (Rites.Dash != null && Rites.Dash.Airborne && (request.BuildSpec(CombatRng).Tags & SkillTags.Melee) != 0) return false;
             if (!TelegraphGeometry.Contains(request.Area, Player.Position)) return false;
             bool placed = request.Area.Anchor == TelegraphAnchor.Target || request.Area.Anchor == TelegraphAnchor.Landing;
             if (!request.Unblockable && !placed && !Director.World.HasLineOfSight(request.Area.Origin, Player.Position)) return false;
@@ -126,6 +223,8 @@ namespace DrownedStar.Game.Session
             spec.Target = Player;
             DamageResult result = Combat.Pipeline.Resolve(Combat.Pipeline.BuildHit(request.Agent.Monster, spec), Player);
             if (result.Ignored || result.Evaded) return false;
+            Skills.Fervour?.OnHitTaken(result.LifeLost, Player.Life.Max);
+            PlayerHit?.Invoke(request, result);
             if (request.SanityLossOnHit > 0) Player.SanitySystem.Lose(request.SanityLossOnHit, request.Attack.Id);
             Director.NotifyAttackLanded(request);
             return true;
@@ -165,6 +264,18 @@ namespace DrownedStar.Game.Session
                 if (!equipped.Success) throw new InvalidOperationException("cannot equip starting item " + gear.Base + ": " + equipped.Outcome);
             }
             Skills.Panel.AutoPlace(generator.CreateRite(cls.StartingRite, rng));
+            int slot = 0;
+            foreach (ClassStartingTonic t in cls.StartingTonics)
+                for (int i = 0; i < t.Count && slot < Items.Equipment.TonicSlotCount; i++)
+                    EquipTonic(slot++, generator.CreateTonic(t.Tonic, RarityIds.Common, 1, rng));
+        }
+
+        /// <summary>Puts a tonic into a belt slot (full) and returns the one it replaces.</summary>
+        public ItemInstance EquipTonic(int slot, ItemInstance tonic)
+        {
+            ItemInstance old = Items.Equipment.SetTonic(slot, tonic);
+            Player.Tonics.Equip(slot, tonic == null ? null : Db.Tonics.Get(tonic.DefinitionId));
+            return old;
         }
 
         private void OnEquipmentChanged(EquipmentSlot slot)
@@ -178,7 +289,12 @@ namespace DrownedStar.Game.Session
 
         private void OnKilled(OnEntityKilled e)
         {
-            if (e.IsHallucination || !(e.Victim is Monster monster)) return;
+            if (!(e.Victim is Monster monster)) return;
+            foreach (AiAgent a in Director.Agents)
+                if (a.Monster == monster && !e.IsHallucination) { Rites.OnMonsterKilled(a); break; }
+            Statuses.RemoveAll(monster.Stats);
+            if (e.IsHallucination) return;
+            Skills.Fervour?.OnKill();
             Kills++;
             Progression.AddXp(_xpRules.KillXp(Player.Level, monster.Level, e.Rarity, monster.Enemy.XpMult, 0, e.IsUnseen));
             var context = new LootContext

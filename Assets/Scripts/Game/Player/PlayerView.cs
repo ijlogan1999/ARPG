@@ -12,6 +12,7 @@ namespace DrownedStar.Game.Player
         private Animator _animator;
         private Character _player;
         private PlayerActions _actions;
+        private float _frozenFor;
 
         /// <summary>Instantiates the class prefab as the player.</summary>
         public static PlayerView Create(GameObject prefab, Vector3 position, Character player, PlayerActions actions)
@@ -36,8 +37,14 @@ namespace DrownedStar.Game.Player
             _body.Move((velocity + Physics.gravity * 0.5f) * dt);
             transform.rotation = Quaternion.LookRotation(_actions.Facing);
             _player.SetPosition(transform.position.ToCore());
-            if (_animator != null) _animator.SetFloat(Speed, velocity.magnitude);
+            if (_animator == null) return;
+            _animator.speed = _frozenFor > 0 || _player.IsFrozen ? 0 : 1;
+            _frozenFor -= dt;
+            _animator.SetFloat(Speed, velocity.magnitude);
         }
+
+        /// <summary>Hit stop: holds the animation for a moment.</summary>
+        public void Freeze(float seconds) => _frozenFor = Mathf.Max(_frozenFor, seconds);
 
         /// <summary>Teleports the body.</summary>
         public void Warp(Vector3 position)
