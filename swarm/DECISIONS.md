@@ -132,3 +132,9 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D208 A new key that another action uses swaps the two actions' keys. Key chords (Ctrl+X) cannot be changed yet.
 - D209 `GameLaunch` says who enters a scene (menu, test level, tests). The character is saved every 120 s and on save-and-quit; the test level writes a file only when the player asks for it. Tests write to `Logs/test_saves`, never to the player's folder.
 - D210 Default Unity font until Ian agrees to download the fonts UI_SPEC names (free, OFL licence). Not built yet: minimap, map and waypoint pages (they need zones, step 4), graphics quality presets, credits, combat log.
+- D211 A zone scene holds only land, props, light, NavMesh, camera and UI. Packs, chests, people, exits, waypoints and havens are placed at run time from `zones.json` (`ZoneRuntime`), so a position has one source. `ZoneBuilder.BuildAll` rebuilds the scenes.
+- D212 Submaps of a zone share one scene, 400 m apart along z.
+- D213 z01 light: exposure 7.1 instead of EV 9 and the sun at 24 degrees instead of 4. With the ART_DIRECTION values the whole cutting was black.
+- D214 Land in front of the player (as the camera sees it) stays low, and tall set pieces are not drawn while they cover the player.
+- D215 People without a model of their own (Marsh, Greeley, Lowe, both Coffins, Ada) borrow a townsfolk body. The gibbet is a telegraph pole for now.
+- D216 A new character starts in z01 with the opening letter; the grey-box scene stays for tests.

@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DrownedStar.Game.World
 {
     /// <summary>What happens when the player uses it.</summary>
-    public enum InteractKind { Npc, Stash, Lore }
+    public enum InteractKind { Npc, Stash, Lore, Waypoint, Haven, Chest, Exit, QuestItem }
 
     /// <summary>Something in a scene that the interact key or a click uses.</summary>
     public sealed class Interactable : MonoBehaviour
@@ -19,12 +19,15 @@ namespace DrownedStar.Game.World
         public InteractKind Kind => kind;
         /// <summary>Data id (NPC or lore).</summary>
         public string Id => id;
+        /// <summary>Extra text: an exit's name, a container's loot table.</summary>
+        public string Label { get; set; }
         /// <summary>Reach in metres.</summary>
         public float Range => range;
 
         /// <summary>Configures it (level builders).</summary>
-        public void Configure(InteractKind newKind, string newId)
+        public void Configure(InteractKind newKind, string newId, float reach = 2.6f)
         {
+            range = reach;
             kind = newKind;
             id = newId;
         }
@@ -46,6 +49,11 @@ namespace DrownedStar.Game.World
             {
                 case InteractKind.Npc: return "Talk to " + db.Npcs.Get(id).Name;
                 case InteractKind.Stash: return "Open the stash";
+                case InteractKind.Waypoint: return "Touch the waystone";
+                case InteractKind.Haven: return "Light the lamp";
+                case InteractKind.Chest: return "Open";
+                case InteractKind.Exit: return Label ?? db.Zones.Get(id).Name;
+                case InteractKind.QuestItem: return "Take: " + db.QuestItems.Get(id).Name;
                 default: return "Read: " + db.LorePickups.Get(id).Title;
             }
         }

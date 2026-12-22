@@ -32,6 +32,9 @@ namespace DrownedStar.Tests
         /// <summary>Class and level to start with, or null for the scene's own.</summary>
         protected virtual GameLaunch Start => null;
 
+        /// <summary>Scene to play.</summary>
+        protected virtual string SceneName => "Greybox";
+
         [UnitySetUp]
         public IEnumerator SetUp()
         {
@@ -50,7 +53,7 @@ namespace DrownedStar.Tests
             _keyboard.MakeCurrent();
             _mouse.MakeCurrent();
 
-            yield return SceneManager.LoadSceneAsync("Greybox");
+            yield return SceneManager.LoadSceneAsync(SceneName);
             yield return null;
             _game = Object.FindFirstObjectByType<GameBootstrap>();
             _screen = new RenderTexture(1920, 1080, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB);
@@ -158,6 +161,17 @@ namespace DrownedStar.Tests
             _camera.targetTexture = null;
             _panel.targetTexture = null;
             yield return Frames(3); // lets the panel lay out for the screen again
+        }
+
+        // Clicks through a running conversation, always taking the first answer.
+        protected IEnumerator SkipTalk()
+        {
+            for (int i = 0; i < 60 && _ui.Find<DialogueScreen>() != null; i++)
+            {
+                if (_game.Session.Dialogue.IsActive && _game.Session.Dialogue.Choices.Count > 0) _game.Session.Dialogue.Choose(0);
+                else if (_game.Session.Dialogue.IsActive) _game.Session.Dialogue.Advance();
+                yield return Frames(2);
+            }
         }
 
         protected static IEnumerator Frames(int n)

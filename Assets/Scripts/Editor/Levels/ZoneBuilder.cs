@@ -1,0 +1,306 @@
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using DrownedStar.Core.Data;
+using DrownedStar.Core.Entities;
+using DrownedStar.Core.World;
+using DrownedStar.Editor.Art;
+using DrownedStar.Game;
+using DrownedStar.Game.UI;
+using DrownedStar.Game.World;
+using Unity.AI.Navigation;
+using Unity.Cinemachine;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
+using UnityEngine.SceneManagement;
+
+namespace DrownedStar.Editor.Levels
+{
+    /// <summary>
+    /// Builds one scene per zone from its map in zones.json: land, props, set pieces, light and NavMesh. Monsters, people,
+    /// chests and exits are not in the scene: <see cref="ZoneRuntime"/> places them from the same data.
+    /// </summary>
+    public static class ZoneBuilder
+    {
+        private const string Folder = "Assets/Settings/Zones";
+        private const int WaterLayer = 4; // Unity's "Water": stops feet, not sight or bullets
+        private const float WallHeight = 5;
+
+        /// <summary>Batch entry point: every zone that has a look.</summary>
+        [MenuItem("Drowned Star/Levels/Build Zones")]
+        public static void BuildAll()
+        {
+            GameDatabase db = GameDatabase.LoadFromDirectory(Application.dataPath + "/Data");
+            foreach (ZoneDef z in db.Zones)
+                if (ZoneLook.For(z.Id) != null) Build(db, z);
+            var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
+            foreach (ZoneDef z in db.Zones)
+                if (File.Exists(ZoneRuntime.ScenePath(z.Id)) && scenes.All(s => s.path != ZoneRuntime.ScenePath(z.Id)))
+                    scenes.Add(new EditorBuildSettingsScene(ZoneRuntime.ScenePath(z.Id), true));
+            EditorBuildSettings.scenes = scenes.ToArray();
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void Build(GameDatabase db, ZoneDef zone)
+        {
+            ZoneLook look = ZoneLook.For(zone.Id);
+            string folder = Folder + "/" + zone.Id;
+            AssetDatabase.DeleteAsset(folder);
+            Directory.CreateDirectory(folder);
+            Directory.CreateDirectory(Path.GetDirectoryName(ZoneRuntime.ScenePath(zone.Id)));
+            AssetDatabase.Refresh();
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            var views = AssetDatabase.LoadAssetAtPath<ViewCatalog>(GreyboxBuilder.CatalogPath);
+
+            var level = new GameObject("Level").transform;
+            for (int i = 0; i < zone.Submaps.Count; i++)
+            {
+                var map = new ZoneMap(db, zone, i);
+                var terrain = new ZoneTerrain(map, look.Ground, folder);
+                terrain.Build(level);
+                Blockers(level, map);
+                Props(level, map, look, terrain);
+                Markers(level, map);
+            }
+            look.SetPieces?.Invoke(new SetDresser(level));
+
+            NavMeshSurface surface = level.gameObject.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh();
+            AssetDatabase.CreateAsset(surface.navMeshData, folder + "/NavMesh.asset");
+
+            Light(look, folder);
+            ZoneEntrance first = zone.Entrances[0];
+            var start = new GameObject("PlayerStart").transform;
+            Position3 at = ZoneMap.Place(zone, first.Submap, first.PosM);
+            start.position = new Vector3((float)at.X, 0, (float)at.Z);
+            (Camera camera, CinemachineCamera follow) = GreyboxBuilder.Cameras(start.position, db.Constants.Camera);
+            GameUi screens = GreyboxBuilder.Screens();
+
+            var game = new GameObject("Game").AddComponent<GameBootstrap>();
+            var so = new SerializedObject(game);
+            so.FindProperty("views").objectReferenceValue = views;
+            so.FindProperty("ui").objectReferenceValue = screens;
+            so.FindProperty("zoneId").stringValue = zone.Id;
+            so.FindProperty("startLevel").intValue = zone.LevelRange.MinInt;
+            so.FindProperty("mainCamera").objectReferenceValue = camera;
+            so.FindProperty("followCamera").objectReferenceValue = follow;
+            so.FindProperty("playerStart").objectReferenceValue = start;
+            so.ApplyModifiedPropertiesWithoutUndo();
+            EditorSceneManager.SaveScene(scene, ZoneRuntime.ScenePath(zone.Id));
+            Debug.Log("[Zones] built " + zone.Id + " renderers=" + Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Length
+                + " colliders=" + Object.FindObjectsByType<Collider>(FindObjectsSortMode.None).Length);
+        }
+
+        // ------------------------------------------------------------------ what stops feet
+
+        // One box per run of impassable cells in a row. The volume keeps the NavMesh off the land under it.
+        private static void Blockers(Transform level, ZoneMap map)
+        {
+            var root = new GameObject("Blockers " + map.Id).transform;
+            root.SetParent(level);
+            for (int r = -1; r <= map.Height; r++)
+                for (int c = -1; c <= map.Width; c++)
+                {
+                    char symbol = map[c, r];
+                    if (ZoneMap.IsWalkable(symbol)) continue;
+                    bool deep = symbol == '~';
+                    int end = c;
+                    while (end + 1 <= map.Width && !ZoneMap.IsWalkable(map[end + 1, r]) && map[end + 1, r] == '~' == deep) end++;
+                    Position3 a = map.Center(c, r), b = map.Center(end, r);
+                    var go = new GameObject(deep ? "Deep water" : "Blocked") { layer = deep ? WaterLayer : 0 };
+                    go.transform.SetParent(root);
+                    go.transform.position = new Vector3((float)(a.X + b.X) / 2, WallHeight / 2 - 0.5f, (float)a.Z);
+                    var size = new Vector3((end - c + 1) * map.CellSize, WallHeight, map.CellSize);
+                    go.AddComponent<BoxCollider>().size = size;
+                    var volume = go.AddComponent<NavMeshModifierVolume>();
+                    volume.size = size + new Vector3(0, 20, 0);
+                    volume.center = Vector3.zero;
+                    volume.area = 1; // Not Walkable
+                    c = end;
+                }
+        }
+
+        // ------------------------------------------------------------------ props
+
+        private static void Props(Transform level, ZoneMap map, ZoneLook look, ZoneTerrain terrain)
+        {
+            var dresser = new SetDresser(level);
+            var rng = new System.Random(map.Id.Aggregate(17, (h, ch) => h * 31 + ch));
+            string Pick(string[] from) => from[rng.Next(from.Length)];
+            for (int r = 0; r < map.Height; r++)
+                for (int c = 0; c < map.Width; c++)
+                {
+                    Position3 p = map.Center(c, r);
+                    float x = (float)p.X, z = (float)p.Z, yaw = rng.Next(360);
+                    switch (map[c, r])
+                    {
+                        case 'T': dresser.Put(Pick(look.Trees), x + Jitter(rng), terrain.HeightAt(x, z) - 0.1f, z + Jitter(rng), yaw, 0.9f + (float)rng.NextDouble() * 0.5f, false); break;
+                        case 'o': dresser.Put(Pick(look.Cover), x, 0, z, rng.Next(4) * 90 + rng.Next(-8, 8), 1.25f, false); break;
+                        case '=': dresser.Put("Rail/EN_Rail_Track_Straight_4m", x, -0.12f, z, 90, 1, false); break;
+                        case '#':
+                            // Loose rocks along the foot of the cliffs.
+                            if (look.Rocks.Length > 0 && NextToWalkable(map, c, r) && rng.NextDouble() < 0.35)
+                                dresser.Put(Pick(look.Rocks), x + Jitter(rng), terrain.HeightAt(x, z) - 0.4f, z + Jitter(rng), yaw, 0.6f + (float)rng.NextDouble() * 0.5f, false);
+                            break;
+                    }
+                }
+        }
+
+        private static float Jitter(System.Random rng) => (float)rng.NextDouble() * 1.6f - 0.8f;
+
+        private static bool NextToWalkable(ZoneMap map, int c, int r) =>
+            map.IsWalkable(c + 1, r) || map.IsWalkable(c - 1, r) || map.IsWalkable(c, r + 1) || map.IsWalkable(c, r - 1);
+
+        // ------------------------------------------------------------------ what the AI looks for
+
+        private static void Markers(Transform level, ZoneMap map)
+        {
+            var root = new GameObject("AI " + map.Id).transform;
+            root.SetParent(level);
+            for (int r = 0; r < map.Height; r++)
+                for (int c = 0; c < map.Width; c++)
+                {
+                    Position3 p = map.Center(c, r);
+                    var at = new Vector3((float)p.X, 0, (float)p.Z);
+                    if (map[c, r] == 'o')
+                        foreach (Vector3 side in new[] { Vector3.forward, Vector3.back, Vector3.left, Vector3.right })
+                            if (map.IsWalkable(c + (int)side.x, r - (int)side.z)) GreyboxBuilder.Marker(root, AiMarkerKind.Cover, at + side * 2.6f, 1);
+                    if (!map.IsWalkable(c, r)) continue;
+                    // Water: every other cell with a radius that reaches the ones between.
+                    if (map[c, r] == ',' && (c + r) % 2 == 0) GreyboxBuilder.Marker(root, AiMarkerKind.Water, at, map.CellSize * 0.72f);
+                    bool wallX = !map.IsWalkable(c - 1, r) || !map.IsWalkable(c + 1, r), wallZ = !map.IsWalkable(c, r - 1) || !map.IsWalkable(c, r + 1);
+                    if (wallX && wallZ) GreyboxBuilder.Marker(root, AiMarkerKind.Corner, at, 1);
+                    else if ((wallX || wallZ) && (c + r) % 3 == 0) GreyboxBuilder.Marker(root, AiMarkerKind.WallAnchor, at, 1);
+                }
+        }
+
+        // ------------------------------------------------------------------ light
+
+        // ART_DIRECTION 2: fixed exposure, one sun or moon, volumetric fog.
+        private static void Light(ZoneLook look, string folder)
+        {
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, folder + "/Volume.asset");
+            Exposure exposure = profile.Add<Exposure>(true);
+            exposure.mode.value = ExposureMode.Fixed;
+            exposure.fixedExposure.value = look.Exposure;
+            VisualEnvironment env = profile.Add<VisualEnvironment>(true);
+            env.skyType.value = (int)SkyType.Gradient;
+            GradientSky sky = profile.Add<GradientSky>(true);
+            sky.top.value = look.SkyTop;
+            sky.middle.value = look.SkyMiddle;
+            sky.bottom.value = look.SkyBottom;
+            sky.skyIntensityMode.value = SkyIntensityMode.Exposure;
+            sky.exposure.value = look.SkyExposure;
+            Fog fog = profile.Add<Fog>(false);
+            fog.enabled.Override(true);
+            fog.meanFreePath.Override(look.FogDistance);
+            fog.baseHeight.Override(0);
+            fog.maximumHeight.Override(look.FogHeight);
+            fog.albedo.Override(look.FogColor);
+            fog.enableVolumetricFog.Override(true);
+            fog.depthExtent.Override(80);
+            Bloom bloom = profile.Add<Bloom>(false);
+            bloom.intensity.Override(0.15f);
+            bloom.scatter.Override(0.65f);
+            Vignette vignette = profile.Add<Vignette>(false);
+            vignette.intensity.Override(0.25f);
+            Tonemapping tone = profile.Add<Tonemapping>(false);
+            tone.mode.Override(TonemappingMode.ACES);
+            HDShadowSettings shadows = profile.Add<HDShadowSettings>(false);
+            shadows.maxShadowDistance.Override(60);
+            foreach (VolumeComponent c in profile.components) AssetDatabase.AddObjectToAsset(c, profile);
+            EditorUtility.SetDirty(profile);
+            var volume = new GameObject("Volume").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = profile;
+            if (look.SunLux <= 0) return;
+
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.gameObject.AddComponent<HDAdditionalLightData>();
+            sun.lightUnit = LightUnit.Lux;
+            sun.intensity = look.SunLux;
+            sun.useColorTemperature = true;
+            sun.colorTemperature = look.SunKelvin;
+            sun.color = look.SunFilter;
+            sun.shadows = LightShadows.Soft;
+            // The azimuth says where the light comes from.
+            sun.transform.rotation = Quaternion.Euler(look.SunElevation, look.SunAzimuth - 180, 0);
+        }
+    }
+
+    /// <summary>Puts kit pieces and lamps into a scene that is being built.</summary>
+    public sealed class SetDresser
+    {
+        private readonly Transform _root;
+
+        /// <summary>Adds everything under a new object of <paramref name="level"/>.</summary>
+        public SetDresser(Transform level)
+        {
+            _root = new GameObject("Set").transform;
+            _root.SetParent(level);
+        }
+
+        /// <summary>Places a kit piece ("Family/Id"). Without a collider it is only for the eye; the map already blocks its cells.</summary>
+        public GameObject Put(string piece, float x, float y, float z, float yaw = 0, float scale = 1, bool collide = true)
+        {
+            string path = ArtPipeline.PrefabFolder + "/Environment/" + piece + ".prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null) throw new FileNotFoundException("no kit piece " + piece + "; run ArtPipeline.BuildAll first", path);
+            var go = (GameObject)PrefabUtility.InstantiatePrefab(prefab, _root);
+            go.transform.SetPositionAndRotation(new Vector3(x, y, z), Quaternion.Euler(0, yaw, 0));
+            go.transform.localScale = Vector3.one * scale;
+            if (!collide) foreach (Collider c in go.GetComponentsInChildren<Collider>()) c.enabled = false;
+            foreach (Transform t in go.GetComponentsInChildren<Transform>()) t.gameObject.isStatic = true;
+            return go;
+        }
+
+        /// <summary>Like <see cref="Put"/>, for things tall enough to hide the player: they vanish while they do.</summary>
+        public GameObject PutTall(string piece, float x, float y, float z, float yaw = 0, bool collide = false)
+        {
+            GameObject go = Put(piece, x, y, z, yaw, 1, collide);
+            go.AddComponent<Occluder>();
+            return go;
+        }
+
+        /// <summary>A lamp of the ART_DIRECTION light table.</summary>
+        public Light Lamp(float x, float y, float z, float kelvin, float lumen, float range, float flicker = 0, bool shadows = false)
+        {
+            Light l = Point(x, y, z, lumen, range, flicker, shadows);
+            l.useColorTemperature = true;
+            l.colorTemperature = kelvin;
+            GreyboxBuilder.Marker(_root, AiMarkerKind.Light, new Vector3(x, 0, z), range);
+            return l;
+        }
+
+        /// <summary>The Hue: light of a colour no lamp has.</summary>
+        public Light Hue(float x, float y, float z, float lumen, float range)
+        {
+            Light l = Point(x, y, z, lumen, range, 0, false);
+            l.color = new Color32(0x7B, 0x3C, 0xFF, 255);
+            return l;
+        }
+
+        private Light Point(float x, float y, float z, float lumen, float range, float flicker, bool shadows)
+        {
+            var l = new GameObject("Lamp").AddComponent<Light>();
+            l.transform.SetParent(_root);
+            l.transform.position = new Vector3(x, y, z);
+            l.type = LightType.Point;
+            l.gameObject.AddComponent<HDAdditionalLightData>();
+            l.lightUnit = LightUnit.Lumen;
+            l.intensity = LightUnitUtils.ConvertIntensity(l, lumen, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
+            l.range = range;
+            l.shadows = shadows ? LightShadows.Soft : LightShadows.None;
+            if (flicker > 0) l.gameObject.AddComponent<LampFlicker>().Configure(flicker);
+            return l;
+        }
+    }
+}

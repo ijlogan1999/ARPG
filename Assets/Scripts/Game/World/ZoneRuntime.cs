@@ -1,0 +1,231 @@
+using System.Collections.Generic;
+using DrownedStar.Core.AI;
+using DrownedStar.Core.Data;
+using DrownedStar.Core.Entities;
+using DrownedStar.Core.Quests;
+using DrownedStar.Core.Sanity;
+using DrownedStar.Core.Session;
+using DrownedStar.Core.World;
+using DrownedStar.Game.Util;
+using UnityEngine;
+using UnityEngine.AI;
+
+namespace DrownedStar.Game.World
+{
+    /// <summary>
+    /// Fills a zone scene from zones.json: packs, bosses, chests, lore, people, waypoints, havens and exits. Reports to Core
+    /// where the player is. Holds positions and models only; what happens is decided in Core.
+    /// </summary>
+    public sealed class ZoneRuntime
+    {
+        private const float ReachRadius = 7, HavenRadius = 9;
+        private readonly GameSession _session;
+        private readonly ViewCatalog _views;
+        private readonly Transform _root;
+        private readonly UnseenSpawner _unseen;
+        private readonly List<(string id, Vector3 at)> _places = new List<(string, Vector3)>();
+        private readonly List<(string id, Vector3 at, Light lamp)> _havens = new List<(string, Vector3, Light)>();
+
+        /// <summary>Path of a zone's scene asset.</summary>
+        public static string ScenePath(string zoneId) => "Assets/Scenes/Zones/" + zoneId + ".unity";
+
+        /// <summary>The zone.</summary>
+        public ZoneDef Zone { get; }
+        /// <summary>People and things to use.</summary>
+        public List<Interactable> Interactables { get; } = new List<Interactable>();
+
+        /// <summary>Places everything of the session's current zone.</summary>
+        public ZoneRuntime(GameSession session, ViewCatalog views, Transform parent)
+        {
+            _session = session;
+            _views = views;
+            Zone = session.Db.Zones.Get(session.World.CurrentZone);
+            _root = new GameObject("Zone " + Zone.Id).transform;
+            _root.SetParent(parent);
+            if (Zone.UnseenPoints.Count > 0) _unseen = new UnseenSpawner(session.Director, Zone.Id);
+            Things();
+            Packs();
+        }
+
+        /// <summary>A free spot next to a point that something may stand on.</summary>
+        public static Vector3 Beside(Vector3 at)
+        {
+            foreach (Vector3 side in new[] { Vector3.back, Vector3.left, Vector3.right, Vector3.forward })
+                if (NavMesh.SamplePosition(at + side * 2.4f, out NavMeshHit hit, 1, NavMesh.AllAreas)) return hit.position;
+            return at;
+        }
+
+        private Vector3 At(string submap, Vec2 pos) => ZoneMap.Place(Zone, submap, pos).ToUnity();
+
+        // ------------------------------------------------------------------ people and things
+
+        private void Things()
+        {
+            WorldState w = _session.World;
+            foreach (var p in Zone.Waypoints) Solid("set_waypoint", Add(InteractKind.Waypoint, p.Id, At(p.Submap, p.PosM), 200, 3.4f));
+            foreach (ZoneHaven h in Zone.Havens)
+            {
+                Interactable i = Add(InteractKind.Haven, h.Id, At(h.Submap, h.PosM), 0, 3);
+                Solid("set_haven", i);
+                _havens.Add((h.Id, i.transform.position, HavenLamp(i.transform)));
+            }
+            foreach (ZoneChest c in Zone.Chests) Container(c.Id, c.LootTable, At(c.Submap, c.PosM));
+            foreach (ZoneSecret s in Zone.Secrets) Container(s.Id, s.LootTable, At(s.Submap, s.PosM));
+            foreach (ZoneLore l in Zone.Lore) if (l.LoreId != null) Paper(Add(InteractKind.Lore, l.LoreId, At(l.Submap, l.PosM), 25));
+            foreach (ZoneExit e in Zone.Exits) Add(InteractKind.Exit, e.To, At(e.Submap, e.PosM), 0, 4).Label = e.Label;
+            foreach (ZoneHubNpc n in Zone.HubNpcs) Add(InteractKind.Npc, n.Npc, At(n.Submap, n.PosM), 200);
+            if (Zone.Stash != null) Solid("set_chest", Add(InteractKind.Stash, "", At(Zone.Stash.Submap, Zone.Stash.PosM), 180));
+            foreach (ZoneSubmap s in Zone.Submaps) if (s.Id == Zone.Id) w.ReachLocation(s.Id);
+
+            // A quest marker is a place to reach; the last one of an objective also holds what it asks for.
+            foreach (ZoneQuestMarker m in Zone.QuestMarkers)
+            {
+                Vector3 at = At(m.Submap, m.PosM);
+                _places.Add((m.Id, at));
+                foreach (string o in m.Objectives)
+                {
+                    if (LastMarkerOf(o) != m) continue;
+                    ObjectiveBinding b = _session.Quests.BindingOf(o);
+                    string target = b.Targets.Count > 0 ? b.Targets[0] : null;
+                    if (_session.Quests.IsObjectiveComplete(o)) continue;
+                    if (b.Kind == ObjectiveKind.Talk) Add(InteractKind.Npc, target, at, 200);
+                    else if (b.Kind == ObjectiveKind.PickUp) Paper(Add(InteractKind.QuestItem, target, at + Vector3.right, 40));
+                    else if (b.Kind == ObjectiveKind.ReadLore) Paper(Add(InteractKind.Lore, target, at + Vector3.right, 40));
+                }
+            }
+        }
+
+        private ZoneQuestMarker LastMarkerOf(string objective)
+        {
+            ZoneQuestMarker last = null;
+            foreach (ZoneQuestMarker m in Zone.QuestMarkers) if (m.Objectives.Contains(objective)) last = m;
+            return last;
+        }
+
+        private void Container(string id, string table, Vector3 at)
+        {
+            if (_session.World.IsOpened(id)) return;
+            Interactable i = Add(InteractKind.Chest, id, at, 160);
+            i.Label = table;
+            Solid("set_chest", i);
+        }
+
+        private Interactable Add(InteractKind kind, string id, Vector3 at, float yaw, float range = 2.6f)
+        {
+            var i = new GameObject(kind + " " + id).AddComponent<Interactable>();
+            i.transform.SetParent(_root);
+            i.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
+            i.Configure(kind, id, range);
+            i.Dress(_views);
+            Interactables.Add(i);
+            return i;
+        }
+
+        // A model that stands in the way of bodies.
+        private void Solid(string model, Interactable of)
+        {
+            GameObject prefab = _views.PropPrefab(model);
+            if (prefab == null) return;
+            GameObject go = Object.Instantiate(prefab, of.transform.position, of.transform.rotation, of.transform);
+            foreach (Collider c in go.GetComponentsInChildren<Collider>())
+            {
+                if (!(c is BoxCollider box)) continue;
+                var hole = c.gameObject.AddComponent<NavMeshObstacle>();
+                hole.center = box.center;
+                hole.size = box.size;
+                hole.carving = true;
+            }
+        }
+
+        private static void Paper(Interactable of)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            Object.Destroy(go.GetComponent<Collider>());
+            go.transform.SetParent(of.transform, false);
+            go.transform.localPosition = new Vector3(0, 0.04f, 0);
+            go.transform.localScale = new Vector3(0.4f, 0.03f, 0.55f);
+            go.GetComponent<Renderer>().material.SetColor("_BaseColor", new Color(0.85f, 0.8f, 0.65f));
+        }
+
+        // ART_DIRECTION: 2200 K, 12 m, never flickers.
+        private Light HavenLamp(Transform parent)
+        {
+            var l = new GameObject("Haven light").AddComponent<Light>();
+            l.transform.SetParent(parent, false);
+            l.transform.localPosition = new Vector3(0, 2.8f, 0);
+            l.type = LightType.Point;
+            l.gameObject.AddComponent<UnityEngine.Rendering.HighDefinition.HDAdditionalLightData>();
+            l.useColorTemperature = true;
+            l.colorTemperature = 2200;
+            l.intensity = 900 / (4 * Mathf.PI);
+            l.range = 12;
+            return l;
+        }
+
+        // ------------------------------------------------------------------ monsters
+
+        private void Packs()
+        {
+            AiDirector d = _session.Director;
+            var keep = new List<Position3>();
+            foreach (ZoneFixedPack p in Zone.FixedPacks)
+            {
+                Position3 at = ZoneMap.Place(Zone, p.Submap, p.PosM);
+                keep.Add(at);
+                d.SpawnPack(d.Packs.PlanFixed(Zone, p, d.Rng), at);
+            }
+            foreach (ZoneElitePack p in Zone.ElitePacks)
+            {
+                Position3 at = ZoneMap.Place(Zone, p.Submap, p.PosM);
+                keep.Add(at);
+                d.SpawnPack(d.Packs.PlanElite(Zone, p, d.Rng), at);
+            }
+            foreach (var w in Zone.Waypoints) keep.Add(ZoneMap.Place(Zone, w.Submap, w.PosM));
+            foreach (ZoneHaven h in Zone.Havens) keep.Add(ZoneMap.Place(Zone, h.Submap, h.PosM));
+            foreach (ZoneEntrance e in Zone.Entrances) keep.Add(ZoneMap.Place(Zone, e.Submap, e.PosM));
+            foreach (ZoneBoss b in Zone.Bosses) keep.Add(ZoneMap.Place(Zone, b.Submap, b.PosM));
+            if (Zone.RandomPacks.Count == 0 || Zone.RandomPacks.Pool.Count == 0) return;
+            // Shared out over the submaps by their size.
+            int cells = 0, left = Zone.RandomPacks.Count;
+            foreach (ZoneSubmap s in Zone.Submaps) cells += s.WidthCells * s.HeightCells;
+            for (int i = 0; i < Zone.Submaps.Count; i++)
+            {
+                var map = new ZoneMap(_session.Db, Zone, i);
+                int count = i == Zone.Submaps.Count - 1 ? left : Mathf.RoundToInt((float)Zone.RandomPacks.Count * map.Width * map.Height / cells);
+                left -= count;
+                foreach (Position3 at in map.RandomPackSpots(count, keep, d.Rng))
+                {
+                    string template = Zone.RandomPacks.Pool[d.Rng.NextInt(0, Zone.RandomPacks.Pool.Count)];
+                    d.SpawnPack(d.Packs.Plan(template, Zone.Id, _session.AreaLevelAt(at), Zone.MagicPackChancePct, Zone.RarePackChancePct, d.Rng), at);
+                }
+            }
+        }
+
+        // ------------------------------------------------------------------ every frame
+
+        /// <summary>Tells Core what surrounds the player.</summary>
+        public void Tick(Vector3 player)
+        {
+            var env = new SanityEnvironment { InCombatZone = Zone.Type != "hub" };
+            foreach ((string id, Vector3 at, Light lamp) in _havens)
+            {
+                bool lit = _session.World.IsHavenLit(id);
+                lamp.enabled = lit;
+                if (lit && (player - at).sqrMagnitude < HavenRadius * HavenRadius) env.InSafeHaven = true;
+            }
+            foreach (AiMarker m in AiMarker.All)
+                if (m.Kind == AiMarkerKind.Light && (player - m.transform.position).sqrMagnitude < m.Radius * m.Radius * 0.5f) { env.InLamplight = true; break; }
+            _session.Player.SanitySystem.Environment = env;
+
+            for (int i = _places.Count - 1; i >= 0; i--)
+            {
+                if ((player - _places[i].at).sqrMagnitude > ReachRadius * ReachRadius) continue;
+                _session.World.ReachLocation(_places[i].id);
+                _places.RemoveAt(i);
+            }
+            if (_unseen == null) return;
+            if (env.InSafeHaven) _unseen.ForceDespawnAll();
+            else _unseen.Tick(_session.AreaLevelAt(player.ToCore()));
+        }
+    }
+}

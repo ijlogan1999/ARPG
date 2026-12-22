@@ -141,6 +141,9 @@ namespace DrownedStar.Core.World
             Enter(StartZone);
         }
 
+        /// <summary>Puts the player into any zone without a road (a zone scene started on its own in the editor, tests).</summary>
+        public void PlaceIn(string zoneId) => Enter(_db.Zones.Get(zoneId).Id);
+
         /// <summary>True when an exit from <paramref name="fromZone"/> to <paramref name="toZone"/> exists and its unlock condition holds.</summary>
         public bool IsExitOpen(string fromZone, string toZone)
         {

@@ -58,6 +58,23 @@ namespace DrownedStar.Game
         /// <summary>Who enters the next play scene (null = what the scene says).</summary>
         public static GameLaunch Next;
 
+        /// <summary>The zone around the player, or null in the test level.</summary>
+        public ZoneRuntime Zone { get; private set; }
+
+        /// <summary>True when a zone's scene is part of this build.</summary>
+        public static bool HasScene(string zone) => Application.CanStreamedLevelBeLoaded(ZoneRuntime.ScenePath(zone));
+
+        /// <summary>Loads the scene a character is in: a new one begins on the train.</summary>
+        public static void Load(GameLaunch launch, GameDatabase db)
+        {
+            string zone = launch.Save?.World.CurrentZone;
+            if (zone == null)
+                foreach (ZoneDef z in db.Zones)
+                    foreach (ZoneEntrance e in z.Entrances) if (e.From == null) zone = z.Id;
+            Next = launch;
+            SceneManager.LoadScene(ZoneRuntime.ScenePath(zone));
+        }
+
         /// <summary>The running session.</summary>
         public GameSession Session { get; private set; }
         /// <summary>The player's action timeline.</summary>
@@ -93,7 +110,7 @@ namespace DrownedStar.Game
             Next = null;
             _saveId = launch.SaveId;
             var world = new NavMeshAiWorld(worldMask);
-            Session = new GameSession(db, launch.ClassId, launch.Save != null ? 1 : launch.Level, (ulong)seed, world, new UnitySkillWorld(worldMask));
+            Session = new GameSession(db, launch.ClassId, launch.Save != null ? 1 : launch.Level, testLevel || launch.FixedSeed ? (ulong)seed : (ulong)System.DateTime.Now.Ticks, world, new UnitySkillWorld(worldMask));
             if (launch.Save != null) Session.Load(launch.Save);
             else
             {
@@ -101,7 +118,16 @@ namespace DrownedStar.Game
                 Session.SlotAvailableRites(testLevel);
                 if (testLevel) Session.Items.Wallet.Add(200); // something to try the shop with
             }
-            Session.Player.SetPosition(playerStart.position.ToCore());
+            Vector3 start = playerStart.position;
+            bool newGame = false;
+            if (!testLevel)
+            {
+                newGame = Session.World.CurrentZone == null;
+                if (newGame) Session.World.StartNewGame();
+                if (Session.World.CurrentZone != zoneId) Session.World.PlaceIn(zoneId); // the scene was started on its own
+                start = Arrival();
+            }
+            Session.Player.SetPosition(start.ToCore());
             Session.Director.ZoneId = zoneId;
 
             Actions = new PlayerActions(Session);
@@ -109,7 +135,7 @@ namespace DrownedStar.Game
             SettingsSave settings = GameFiles.Settings(db);
             _input = new GameInput(db.KeybindsData, settings);
 
-            _playerView = PlayerView.Create(views, playerStart.position, Session, Actions);
+            _playerView = PlayerView.Create(views, start, Session, Actions);
             _effects = new RiteEffects(transform, views.EffectMaterial, Session);
             _classEffects = new ClassEffects(transform, views.EffectMaterial, Session, _playerView);
             Actions.Committed += a => { _classEffects.OnUse(a); Feedback.OnUse(a); };
@@ -127,6 +153,13 @@ namespace DrownedStar.Game
             ApplyFeel();
             GameFiles.ApplySettings();
             foreach (Interactable i in FindObjectsByType<Interactable>(FindObjectsSortMode.InstanceID)) { i.Dress(views); _interactables.Add(i); }
+            if (!testLevel)
+            {
+                Zone = new ZoneRuntime(Session, views, transform);
+                _interactables.AddRange(Zone.Interactables);
+                ui.Say(Session.Db.Zones.Get(zoneId).EntryTitle);
+                if (newGame && Session.Dialogue.TryStartScene("intro_arrival")) ui.Open(new DialogueScreen(true));
+            }
             if (testLevel) Session.Quests.SetFlag("flag_hub_unlocked");
             if (testLevel) _levelUp = Session.Bus.Subscribe<OnLevelUp>(_ => Session.SlotAvailableRites(true));
 
@@ -147,6 +180,7 @@ namespace DrownedStar.Game
             _playerView.Move(velocity, dt);
             if (!ui.PointerOverUi) CameraRig.Zoom(GameInput.Wheel());
             CameraRig.Tick(command.Aim, dt);
+            Occluder.Tick(mainCamera.transform.position, _playerView.transform.position + Vector3.up);
 
             foreach (KeyValuePair<AiAgent, EnemyView> e in _enemies) e.Value.SyncToCore();
             Session.Director.Tick(dt);
@@ -156,6 +190,7 @@ namespace DrownedStar.Game
                 if (e.Kind == AiEventKind.Teleported && e.Agent != null && _enemies.TryGetValue(e.Agent, out EnemyView moved)) moved.Warp(e.Position.ToUnity());
             foreach (TelegraphRequest t in Session.Director.Telegraphs) _effects.ShowTelegraph(t);
             Session.EnemyAttacks.Tick();
+            Zone?.Tick(_playerView.transform.position);
             Session.TickSystems(dt);
             SyncEnemyViews(dt);
             _effects.Tick(dt);
@@ -305,20 +340,66 @@ namespace DrownedStar.Game
             {
                 case InteractKind.Stash: ui.Open(new StashScreen()); break;
                 case InteractKind.Lore: ui.Open(new LoreScreen(Session.Db.LorePickups.Get(target.Id))); break;
+                case InteractKind.Waypoint:
+                    if (Session.World.DiscoverWaypoint(target.Id)) ui.Say("Waystone found");
+                    else { Session.World.TryTravelToWaypoint(target.Id); ui.Say("You will wake here"); }
+                    break;
+                case InteractKind.Haven:
+                    ui.Say(Session.World.LightHaven(target.Id) ? "The lamp is lit. Nothing comes near it." : "The lamp burns steadily");
+                    break;
+                case InteractKind.Chest:
+                    Session.OpenContainer(target.Id, target.Label, Session.AreaLevelAt(target.transform.position.ToCore()), ZoneRuntime.Beside(target.transform.position).ToCore());
+                    Remove(target);
+                    break;
+                case InteractKind.QuestItem:
+                    if (Session.TakeQuestItem(target.Id)) Remove(target);
+                    else ui.Say("The inventory is full");
+                    break;
+                case InteractKind.Exit: Travel(target.Id); break;
                 case InteractKind.Npc:
                     _afterTalk = target.Id;
                     if (Session.Dialogue.TryTalkTo(target.Id)) ui.Open(new DialogueScreen(testLevel || Session.World.IsInTown));
-                    else AfterTalk();
+                    else AfterTalk(true);
                     break;
             }
         }
 
+        private void Remove(Interactable used)
+        {
+            _interactables.Remove(used);
+            Destroy(used.gameObject);
+        }
+
+        /// <summary>Walks through an exit of this zone into the next one.</summary>
+        public bool Travel(string zone)
+        {
+            if (!Session.World.IsExitOpen(Session.World.CurrentZone, zone)) { ui.Say("The way is closed"); return false; }
+            if (!HasScene(zone)) { ui.Say("The road ends here for now"); return false; }
+            Session.World.TryEnterZone(zone);
+            SaveNow();
+            ui.CloseAll();
+            Load(new GameLaunch { ClassId = Session.Player.ClassId, SaveId = _saveId, Save = Session.Save() }, Session.Db);
+            return true;
+        }
+
+        // Where the player appears: beside the checkpoint, because a waystone or lamp stands on the spot itself.
+        private Vector3 Arrival()
+        {
+            Vector3 at = Session.CheckpointPosition().ToUnity();
+            string kind = Session.World.Checkpoint?.Kind;
+            return kind == "waypoint" || kind == "haven" ? ZoneRuntime.Beside(at) : at;
+        }
+
         // The shopkeeper opens the shop when the talking is done.
-        private void AfterTalk()
+        private void AfterTalk(bool nothingSaid = false)
         {
             string npc = _afterTalk;
             _afterTalk = null;
-            if (npc != Session.Shop.Vendor.Npc) return;
+            if (npc != Session.Shop.Vendor.Npc)
+            {
+                if (nothingSaid) ui.Say(Session.Db.Npcs.Get(npc).Name + " has nothing to say yet");
+                return;
+            }
             ui.Open(new VendorScreen());
             // One of the shopkeeper's lines, without holding up the trade.
             if (!Session.Dialogue.TryPlayTrigger("shop_open", npc)) return;
@@ -353,7 +434,8 @@ namespace DrownedStar.Game
         {
             ui.CloseAll();
             Next = launch;
-            SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            if (testLevel) SceneManager.LoadScene(SceneManager.GetActiveScene().name);
+            else Load(launch, Session.Db);
         }
 
         public void ApplySettings() => GameFiles.ApplySettings();
@@ -369,9 +451,9 @@ namespace DrownedStar.Game
         public void Respawn()
         {
             if (!Session.Respawn()) return;
-            _playerView.Warp(playerStart.position);
+            _playerView.Warp(testLevel ? playerStart.position : Arrival());
             foreach (AiAgent a in Session.Director.Agents) a.Disengage();
-            ui.Say("You wake where you began.");
+            ui.Say(testLevel ? "You wake where you began." : "You wake. Something let you go.");
         }
     }
 }

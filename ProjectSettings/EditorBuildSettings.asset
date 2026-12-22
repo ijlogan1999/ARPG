@@ -11,5 +11,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Greybox.unity
     guid: 4e9eb5d85c22ec445939fa7afde974ed
+  - enabled: 1
+    path: Assets/Scenes/Zones/z01_rail_cut.unity
+    guid: e7dcde1009e5b9b478c4d684683abfc7
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

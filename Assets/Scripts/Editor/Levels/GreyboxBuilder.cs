@@ -83,7 +83,7 @@ namespace DrownedStar.Editor.Levels
             Debug.Log("[Greybox] built " + ScenePath);
         }
 
-        private static ViewCatalog BuildCatalog(GameDatabase db)
+        internal static ViewCatalog BuildCatalog(GameDatabase db)
         {
             var classes = new List<ViewCatalog.Entry>();
             foreach (ClassDef c in db.ClassesData.Classes) classes.Add(Entry(c.Id, "Characters"));
@@ -96,6 +96,11 @@ namespace DrownedStar.Editor.Levels
                 ("tome", "WP_Tome_Grimoire"), ("brass_knuckles", "WP_BrassKnuckles"), ("sceptre", "WP_Relic_Sceptre"), ("reliquary", "WP_Relic_Sceptre") })
                 props.Add(new ViewCatalog.Entry { id = id, prefab = Entry(model, "Weapons").prefab });
 
+            // Things a zone is furnished with at run time.
+            foreach ((string id, string model) in new[] { ("set_waypoint", "Props/PR_WaypointObelisk"), ("set_chest", "Props/PR_Chest_Strongbox"),
+                ("set_haven", "Props/PR_HavenLamp_Post") })
+                props.Add(new ViewCatalog.Entry { id = id, prefab = Entry(model, "Environment").prefab });
+
             var effect = new Material(Shader.Find("HDRP/Unlit"));
             HDMaterial.SetSurfaceType(effect, true);
             HDMaterial.ValidateMaterial(effect);
@@ -104,18 +109,23 @@ namespace DrownedStar.Editor.Levels
             var catalog = ScriptableObject.CreateInstance<ViewCatalog>();
             var library = AssetDatabase.LoadAssetAtPath<ClipLibrary>(ArtPipeline.ClipLibraryPath);
             if (library == null) throw new FileNotFoundException("no clip library; run ArtPipeline.BuildAll first", ArtPipeline.ClipLibraryPath);
-            // Named people without a model of their own yet have no body in the catalog.
+            // Named people without a model of their own borrow a townsfolk body. Whitcombe is only a voice, Crane is the boss.
+            var borrowed = new Dictionary<string, string>
+            {
+                ["npc_hollis_marsh"] = "npc_townsfolk_male", ["npc_tom_greeley"] = "npc_townsfolk_male", ["npc_abijah_lowe"] = "npc_townsfolk_male",
+                ["npc_eben_coffin"] = "npc_townsfolk_male", ["npc_miriam_coffin"] = "npc_townsfolk_female", ["npc_ada_thessaly"] = "npc_townsfolk_female",
+            };
             var npcs = new List<ViewCatalog.Entry>();
             foreach (NpcDef n in db.NpcsData.Npcs)
             {
-                var body = AssetDatabase.LoadAssetAtPath<GameObject>(ArtPipeline.PrefabFolder + "/Characters/" + n.Id + ".prefab");
+                var body = AssetDatabase.LoadAssetAtPath<GameObject>(ArtPipeline.PrefabFolder + "/Characters/" + (borrowed.TryGetValue(n.Id, out string other) ? other : n.Id) + ".prefab");
                 if (body != null) npcs.Add(new ViewCatalog.Entry { id = n.Id, prefab = body });
             }
             catalog.Set(classes, enemies, props, npcs, library, effect);
             return Save(catalog, CatalogPath);
         }
 
-        private static ViewCatalog.Entry Entry(string id, string group)
+        internal static ViewCatalog.Entry Entry(string id, string group)
         {
             string path = ArtPipeline.PrefabFolder + "/" + group + "/" + id + ".prefab";
             var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
@@ -142,10 +152,10 @@ namespace DrownedStar.Editor.Levels
             Box(i.transform, "Body", at + Vector3.up * size.y / 2, size, Lit(kind == InteractKind.Stash ? "M_GreyboxChest" : "M_GreyboxPaper", kind == InteractKind.Stash ? new Color(0.35f, 0.2f, 0.1f) : new Color(0.8f, 0.75f, 0.6f)));
         }
 
-        private const string CatalogPath = "Assets/Settings/ViewCatalog.asset";
+        internal const string CatalogPath = "Assets/Settings/ViewCatalog.asset";
         private const string PanelPath = "Assets/UI/HudPanel.asset";
 
-        private static void BuildPanel()
+        internal static void BuildPanel()
         {
             const string theme = "Assets/UI/DrownedStar.tss";
             if (!File.Exists(theme))
@@ -161,7 +171,7 @@ namespace DrownedStar.Editor.Levels
         }
 
         // Overwrites in place, so references and guids survive a rebuild.
-        private static T Save<T>(T asset, string path) where T : Object
+        internal static T Save<T>(T asset, string path) where T : Object
         {
             var existing = AssetDatabase.LoadAssetAtPath<T>(path);
             if (existing == null || asset is NavMeshData)
@@ -253,7 +263,7 @@ namespace DrownedStar.Editor.Levels
             go.isStatic = true;
         }
 
-        private static void Marker(Transform parent, AiMarkerKind kind, Vector3 position, float radius)
+        internal static void Marker(Transform parent, AiMarkerKind kind, Vector3 position, float radius)
         {
             var m = new GameObject("AI " + kind).AddComponent<AiMarker>();
             m.transform.SetParent(parent);
@@ -269,7 +279,7 @@ namespace DrownedStar.Editor.Levels
         }
 
         // GDD 4.2: every number comes from constants.camera.
-        private static (Camera, CinemachineCamera) Cameras(Vector3 target, ConstantsCamera cfg)
+        internal static (Camera, CinemachineCamera) Cameras(Vector3 target, ConstantsCamera cfg)
         {
             var camera = new GameObject("Main Camera").AddComponent<Camera>();
             camera.tag = "MainCamera";

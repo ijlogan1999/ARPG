@@ -15,6 +15,8 @@ namespace DrownedStar.Game
         public string Name = "";
         /// <summary>File key, or null when nothing is saved yet.</summary>
         public string SaveId;
+        /// <summary>The same random numbers every time (tests).</summary>
+        public bool FixedSeed;
         /// <summary>The state to restore, or null for a new character.</summary>
         public SaveGame Save;
     }

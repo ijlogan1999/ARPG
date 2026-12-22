@@ -87,8 +87,7 @@ namespace DrownedStar.Game
 
         public void Play(GameLaunch launch)
         {
-            GameBootstrap.Next = launch;
-            SceneManager.LoadScene("Greybox"); // the only level until the zones are built
+            GameBootstrap.Load(launch, Db);
         }
     }
 }

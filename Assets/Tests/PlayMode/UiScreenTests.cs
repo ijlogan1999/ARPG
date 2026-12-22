@@ -210,6 +210,8 @@ namespace DrownedStar.Tests
             Assert.AreEqual("zealot", S.Player.ClassId);
             Assert.AreEqual("Mary O'Dell", S.CharacterName);
             Assert.AreEqual(1, S.Player.Level);
+            Assert.AreEqual("z01_rail_cut", S.World.CurrentZone, "a new game starts on the train");
+            yield return SkipTalk();
 
             S.Progression.AddXp(S.Progression.XpForThisLevel);
             Assert.AreEqual(2, S.Player.Level);
