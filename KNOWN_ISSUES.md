@@ -16,7 +16,7 @@
 - The numbers come from a bot, which plays worse than a person in some ways and better in others.
 
 ## Technical
-- Measured on one PC only (RTX 4070 Ti SUPER, 1920x1080). Standing still, every area ran at 234 fps or more. Busy fights were
+- Measured on one PC only (RTX 4070 Ti SUPER, 1920x1080). Standing still, every area ran at 224 fps or more. Busy fights were
   measured in the Unity editor: 9 to 12 ms per frame. A mid-range PC has not been tried.
 - The Windows version was checked by a tour of all areas and by the automated tests in the editor. Nobody has played it from start to
   end yet.
