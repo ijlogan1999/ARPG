@@ -119,6 +119,7 @@ namespace DrownedStar.Game.UI
 
         private void Deal(DealOutcome o)
         {
+            Ui.Sound?.Invoke(o == DealOutcome.Done ? "sfx_ui_coins" : "sfx_ui_error");
             if (o == DealOutcome.NotEnoughMoney) Owner.Say("Not enough money");
             else if (o == DealOutcome.NoRoom) Owner.Say("No room in the inventory");
         }

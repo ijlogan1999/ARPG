@@ -94,6 +94,7 @@ namespace DrownedStar.Game.UI
             for (int i = _open.Count - 1; i >= 0; i--)
                 if (_open[i].Side == screen.Side && screen.Side != ScreenSide.Full) Close(_open[i]);
             _open.Add(screen);
+            Ui.Sound?.Invoke(screen is AreaMapScreen ? "sfx_ui_map_open" : "sfx_ui_open_panel");
             screen.Attach(this, _screens);
             HideTooltip();
             UpdatePause();
@@ -114,6 +115,7 @@ namespace DrownedStar.Game.UI
             if (!_open.Remove(screen)) return;
             screen.Root.RemoveFromHierarchy();
             screen.OnClosed();
+            Ui.Sound?.Invoke("sfx_ui_close_panel");
             HideTooltip();
             Reagent = null;
             if (Find<InventoryScreen>() == null) PutBack();
@@ -233,6 +235,7 @@ namespace DrownedStar.Game.UI
         /// <summary>Takes an item onto the cursor.</summary>
         public void Hold(ItemInstance item)
         {
+            Ui.Sound?.Invoke(item != null ? "sfx_ui_item_pickup" : Held != null ? "sfx_ui_item_place" : null);
             Held = item;
             Reagent = null;
             _ghost?.RemoveFromHierarchy();
@@ -278,6 +281,7 @@ namespace DrownedStar.Game.UI
         {
             string id = Reagent.DefinitionId;
             CraftResult r = Session.UseReagent(id, target);
+            Ui.Sound?.Invoke(r.Success ? "sfx_ui_craft" : "sfx_ui_error");
             if (!r.Success) Say(r.Outcome == CraftOutcome.NothingToDo ? "It would do nothing" : "Does not work: " + Spaced(r.Outcome.ToString()));
             if (Session.Items.Inventory.CountOf(id) == 0 || !r.Success) Reagent = null;
             HideTooltip();

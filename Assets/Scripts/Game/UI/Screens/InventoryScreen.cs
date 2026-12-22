@@ -158,6 +158,7 @@ namespace DrownedStar.Game.UI
             if (Owner.Find<VendorScreen>() != null)
             {
                 if (Session.Shop.Sell(item.InstanceId) != DealOutcome.Done) Owner.Say("Mr. Pell does not want it");
+                else Ui.Sound?.Invoke("sfx_ui_coins");
                 return;
             }
             Use(item);

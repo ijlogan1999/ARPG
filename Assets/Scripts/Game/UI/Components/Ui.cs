@@ -9,6 +9,9 @@ namespace DrownedStar.Game.UI
     /// <summary>Small builders for the shared look (classes of Theme.uss) and the colours code has to draw with.</summary>
     public static class Ui
     {
+        /// <summary>Plays a sound event of the UI; set by the scene that has sound.</summary>
+        public static Action<string> Sound { get; set; }
+
         public static readonly Color Bg = Rgb(0x0E1A1C), Raised = Rgb(0x16262A), Line = Rgb(0x9A7B45), LineBright = Rgb(0xD9B26A), LineDim = Rgb(0x4E4230),
             Text = Rgb(0xD8CDB4), Dim = Rgb(0x8E8574), Title = Rgb(0xE9DDBE), Good = Rgb(0x8FBF8A), Bad = Rgb(0xD0644A), Hue = Rgb(0xC6FF3A), Safe = Rgb(0xE8A14A);
 
@@ -30,6 +33,8 @@ namespace DrownedStar.Game.UI
             var b = new Button(onClick) { text = text, enableRichText = false, focusable = false };
             b.AddToClassList("ds-button");
             foreach (string c in classes) b.AddToClassList(c);
+            b.clicked += () => Sound?.Invoke("sfx_ui_click");
+            b.RegisterCallback<PointerEnterEvent>(_ => { if (b.enabledInHierarchy) Sound?.Invoke("sfx_ui_hover"); });
             parent.Add(b);
             return b;
         }

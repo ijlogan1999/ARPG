@@ -9,6 +9,7 @@ using DrownedStar.Core.Save;
 using DrownedStar.Core.Session;
 using DrownedStar.Core.Skills;
 using DrownedStar.Game.AI;
+using DrownedStar.Game.Audio;
 using DrownedStar.Game.Items;
 using DrownedStar.Game.Player;
 using DrownedStar.Game.Skills;
@@ -58,6 +59,7 @@ namespace DrownedStar.Game
         private bool _ending, _fleeing;
         private Interactable _lighting;
         private float _lightLeft;
+        private GameAudio _audio;
         private float _autosaveIn = AutosaveSeconds;
         private const float AutosaveSeconds = 120;
 
@@ -95,6 +97,8 @@ namespace DrownedStar.Game
         public CameraRig CameraRig { get; private set; }
         /// <summary>Hit stop and shake.</summary>
         public HitFeedback Feedback { get; private set; }
+        /// <summary>Everything that is heard.</summary>
+        public GameAudio Audio => _audio;
         /// <summary>The UI.</summary>
         public GameUi Screens => ui;
         public GameDatabase Db => Session.Db;
@@ -185,6 +189,8 @@ namespace DrownedStar.Game
             if (testLevel) Session.Quests.SetFlag("flag_hub_unlocked");
             if (testLevel) _levelUp = Session.Bus.Subscribe<OnLevelUp>(_ => Session.SlotAvailableRites(true));
 
+            _audio = new GameAudio(Session, views.Sounds, settings.Audio, Actions, _playerView.transform, mainCamera, transform);
+
             foreach (PackSpawnPoint point in FindObjectsByType<PackSpawnPoint>(FindObjectsSortMode.InstanceID)) Spawn(point);
         }
 
@@ -192,7 +198,7 @@ namespace DrownedStar.Game
         {
             if (Session == null) return;
             float dt = Time.deltaTime;
-            if (dt <= 0 || ui.Paused) { ui.Tick(); return; }
+            if (dt <= 0 || ui.Paused) { _audio.Tick(Time.unscaledDeltaTime, true, Zone); ui.Tick(); return; }
 
             // Fixed order (ARCHITECTURE 3.6): input, skills, AI, combat and ailments, sanity, progression, UI.
             PlayerCommand command = _input.Read(mainCamera, _playerView.transform.position, ui.PointerOverUi);
@@ -221,6 +227,7 @@ namespace DrownedStar.Game
             _classEffects.Tick(dt);
             _bossEffects.Tick(Zone);
             Feedback.Tick(dt);
+            _audio.Tick(dt, false, Zone);
 
             Interactable near = Nearest();
             LightBrazier(command, dt);
@@ -242,6 +249,7 @@ namespace DrownedStar.Game
             _itemDropped?.Dispose();
             _levelUp?.Dispose();
             Feedback?.Dispose();
+            _audio?.Dispose();
             _input?.Dispose();
             Session?.Dispose();
         }
@@ -366,6 +374,8 @@ namespace DrownedStar.Game
         /// <summary>Uses a person or thing in reach.</summary>
         public void Use(Interactable target)
         {
+            if (!IsWay(target) || WhyClosed(target) == null) _audio.Used(target.Kind);
+            else Ui.Sound?.Invoke("sfx_ui_error");
             switch (target.Kind)
             {
                 case InteractKind.Stash: ui.Open(new StashScreen()); break;

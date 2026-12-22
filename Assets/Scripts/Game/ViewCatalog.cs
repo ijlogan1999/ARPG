@@ -21,9 +21,12 @@ namespace DrownedStar.Game
         [SerializeField] private List<Entry> npcs = new List<Entry>();
         [SerializeField] private ClipLibrary clips;
         [SerializeField] private Material effectMaterial;
+        [SerializeField] private Audio.SoundBank sounds;
 
         /// <summary>Unlit transparent material for grey-box decals and projectiles.</summary>
         public Material EffectMaterial => effectMaterial;
+        /// <summary>Clips of every sound event.</summary>
+        public Audio.SoundBank Sounds { get => sounds; set => sounds = value; }
         /// <summary>Animation clips.</summary>
         public ClipLibrary Clips => clips;
         public GameObject ClassPrefab(string id) => Find(classes, id);

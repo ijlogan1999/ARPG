@@ -1,0 +1,604 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "$id": "sounds.schema.json",
+  "title": "Sounds, music and ambience",
+  "type": "object",
+  "properties": {
+    "version": {
+      "type": "integer"
+    },
+    "mix": {
+      "type": "object",
+      "properties": {
+        "max_voices": {
+          "type": "integer"
+        },
+        "groups": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "slider": {
+                "type": "string",
+                "enum": [
+                  "music",
+                  "sfx",
+                  "ambience",
+                  "voice"
+                ]
+              },
+              "dry": {
+                "type": "boolean",
+                "description": "No room echo: beds, UI and everything from outside."
+              }
+            },
+            "required": [
+              "id",
+              "slider",
+              "dry"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "duck": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "by": {
+                "type": "string",
+                "description": "Group that is heard, or loot_unique."
+              },
+              "group": {
+                "type": "string"
+              },
+              "amount_db": {
+                "type": "number"
+              },
+              "release_s": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "by",
+              "group",
+              "amount_db",
+              "release_s"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "pause_db": {
+          "type": "number"
+        },
+        "breakdown_db": {
+          "type": "number"
+        },
+        "breakdown_lowpass_hz": {
+          "type": "number"
+        },
+        "combat_ambience_db": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "max_voices",
+        "groups",
+        "duck",
+        "pause_db",
+        "breakdown_db",
+        "breakdown_lowpass_hz",
+        "combat_ambience_db"
+      ],
+      "additionalProperties": false
+    },
+    "music": {
+      "type": "object",
+      "properties": {
+        "menu": {
+          "type": "string",
+          "x-ref": "sound"
+        },
+        "haven": {
+          "type": "string",
+          "x-ref": "sound"
+        },
+        "combat": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-ref": "sound"
+          }
+        },
+        "boss": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "x-ref": "sound"
+          }
+        },
+        "phases": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "enemy": {
+                "type": "string",
+                "x-ref": "enemy"
+              },
+              "phase": {
+                "type": "integer"
+              },
+              "layers": {
+                "type": "array",
+                "items": {
+                  "type": "string",
+                  "x-ref": "sound"
+                }
+              }
+            },
+            "required": [
+              "enemy",
+              "phase",
+              "layers"
+            ],
+            "additionalProperties": false
+          }
+        },
+        "victory": {
+          "type": "string",
+          "x-ref": "sound"
+        },
+        "death": {
+          "type": "string",
+          "x-ref": "sound"
+        },
+        "discovery": {
+          "type": "string",
+          "x-ref": "sound"
+        },
+        "threat": {
+          "type": "object",
+          "properties": {
+            "normal": {
+              "type": "number"
+            },
+            "magic": {
+              "type": "number"
+            },
+            "rare": {
+              "type": "number"
+            },
+            "boss": {
+              "type": "number"
+            },
+            "radius_m": {
+              "type": "number"
+            },
+            "full": {
+              "type": "number",
+              "description": "Threat at which the music is at its strongest."
+            },
+            "share": {
+              "type": "number",
+              "description": "Share of threat; the rest is damage taken lately."
+            },
+            "damage_window_s": {
+              "type": "number"
+            },
+            "attack_s": {
+              "type": "number"
+            },
+            "release_s": {
+              "type": "number"
+            }
+          },
+          "required": [
+            "normal",
+            "magic",
+            "rare",
+            "boss",
+            "radius_m",
+            "full",
+            "share",
+            "damage_window_s",
+            "attack_s",
+            "release_s"
+          ],
+          "additionalProperties": false
+        },
+        "layer_at": {
+          "type": "array",
+          "items": {
+            "type": "number"
+          },
+          "description": "Intensity from which each combat stem is heard."
+        },
+        "fade_in_s": {
+          "type": "number"
+        },
+        "fade_out_s": {
+          "type": "number"
+        },
+        "calm_after_s": {
+          "type": "number"
+        },
+        "explore_on_s": {
+          "$ref": "common.schema.json#/definitions/range2"
+        },
+        "explore_off_s": {
+          "$ref": "common.schema.json#/definitions/range2"
+        },
+        "explore_second_after_s": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "menu",
+        "haven",
+        "combat",
+        "boss",
+        "phases",
+        "victory",
+        "death",
+        "discovery",
+        "threat",
+        "layer_at",
+        "fade_in_s",
+        "fade_out_s",
+        "calm_after_s",
+        "explore_on_s",
+        "explore_off_s",
+        "explore_second_after_s"
+      ],
+      "additionalProperties": false
+    },
+    "sanity": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "at": {
+            "type": "number",
+            "description": "Sanity from which downwards this row holds; values between two rows are blended."
+          },
+          "whispers_db": {
+            "type": "number"
+          },
+          "tinnitus_db": {
+            "type": "number"
+          },
+          "heart_db": {
+            "type": "number"
+          },
+          "heart_bpm": {
+            "type": "number"
+          },
+          "drone_db": {
+            "type": "number"
+          },
+          "burst_every_s": {
+            "$ref": "common.schema.json#/definitions/range2"
+          },
+          "burst_db": {
+            "type": "number"
+          },
+          "lowpass_hz": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "at",
+          "whispers_db",
+          "tinnitus_db",
+          "heart_db",
+          "heart_bpm",
+          "drone_db",
+          "burst_db",
+          "lowpass_hz"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "low_life": {
+      "type": "object",
+      "properties": {
+        "below_pct": {
+          "type": "number"
+        },
+        "every_s": {
+          "type": "number"
+        }
+      },
+      "required": [
+        "below_pct",
+        "every_s"
+      ],
+      "additionalProperties": false
+    },
+    "rites": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "rite": {
+            "type": "string",
+            "x-ref": "rite"
+          },
+          "cast": {
+            "type": "string",
+            "x-ref": "sound"
+          },
+          "impact": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "sound"
+          },
+          "loop": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "sound"
+          }
+        },
+        "required": [
+          "rite",
+          "cast",
+          "impact",
+          "loop"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "enemies": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "enemy": {
+            "type": "string",
+            "x-ref": "enemy"
+          },
+          "idle": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "sound"
+          },
+          "alert": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "sound"
+          },
+          "hurt": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "sound"
+          },
+          "death": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "sound"
+          },
+          "step": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "sound"
+          },
+          "attacks": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attack": {
+                  "type": "string",
+                  "x-ref": "attack"
+                },
+                "windup": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-ref": "sound"
+                },
+                "impact": {
+                  "type": [
+                    "string",
+                    "null"
+                  ],
+                  "x-ref": "sound"
+                }
+              },
+              "required": [
+                "attack",
+                "windup",
+                "impact"
+              ],
+              "additionalProperties": false
+            }
+          }
+        },
+        "required": [
+          "enemy",
+          "idle",
+          "alert",
+          "hurt",
+          "death",
+          "step",
+          "attacks"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "zones": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "zone": {
+            "type": "string",
+            "x-ref": "zone"
+          },
+          "bed": {
+            "type": "string",
+            "x-ref": "sound"
+          },
+          "bed_below": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "sound"
+          },
+          "step": {
+            "type": "string",
+            "x-ref": "sound"
+          },
+          "step_below": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "x-ref": "sound"
+          },
+          "one_shots": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "sound"
+            }
+          },
+          "every_s": {
+            "$ref": "common.schema.json#/definitions/range2"
+          },
+          "reverb": {
+            "type": "object",
+            "properties": {
+              "decay_s": {
+                "type": "number"
+              },
+              "level_db": {
+                "type": "number"
+              }
+            },
+            "required": [
+              "decay_s",
+              "level_db"
+            ],
+            "additionalProperties": false
+          },
+          "explore": {
+            "type": "array",
+            "items": {
+              "type": "string",
+              "x-ref": "sound"
+            },
+            "description": "Stems of the calm music; the first plays alone at first."
+          }
+        },
+        "required": [
+          "zone",
+          "bed",
+          "bed_below",
+          "step",
+          "step_below",
+          "one_shots",
+          "every_s",
+          "reverb",
+          "explore"
+        ],
+        "additionalProperties": false
+      }
+    },
+    "events": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "x-id": "sound",
+            "pattern": "^[a-z0-9_]+$"
+          },
+          "group": {
+            "type": "string"
+          },
+          "volume_db": {
+            "type": "number"
+          },
+          "variants": {
+            "type": "integer",
+            "minimum": 1
+          },
+          "pitch_pct": {
+            "type": "number"
+          },
+          "range_m": {
+            "type": "number",
+            "description": "Heard up to here; without it the sound has no place."
+          },
+          "cooldown_s": {
+            "type": "number"
+          },
+          "max_voices": {
+            "type": "integer"
+          },
+          "loop": {
+            "type": "boolean"
+          },
+          "placeholder": {
+            "type": "boolean",
+            "description": "True: made by code until a recording replaces it."
+          },
+          "layers": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "x-free": true,
+              "additionalProperties": true
+            },
+            "description": "Recipe for tools/audio/synth.py."
+          }
+        },
+        "required": [
+          "id",
+          "group",
+          "volume_db",
+          "variants",
+          "pitch_pct",
+          "max_voices",
+          "placeholder",
+          "layers"
+        ],
+        "additionalProperties": false
+      }
+    }
+  },
+  "required": [
+    "version",
+    "mix",
+    "music",
+    "sanity",
+    "low_life",
+    "rites",
+    "enemies",
+    "zones",
+    "events"
+  ],
+  "additionalProperties": false
+}

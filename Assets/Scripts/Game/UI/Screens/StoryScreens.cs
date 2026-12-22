@@ -255,7 +255,9 @@ namespace DrownedStar.Game.UI
         {
             if (!Talk.IsActive) return;
             if (_shown < Visible(Talk.Text ?? "", int.MaxValue, out _)) { _shown = float.MaxValue / 2; _text.text = Talk.Text; ShowChoices(); return; }
-            if (Talk.Choices.Count == 0) Talk.Advance();
+            if (Talk.Choices.Count > 0) return;
+            Ui.Sound?.Invoke("sfx_ui_dialogue_advance");
+            Talk.Advance();
         }
 
         private void Pick(int choice) => Talk.Choose(choice);

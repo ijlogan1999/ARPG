@@ -32,6 +32,7 @@ namespace DrownedStar.Core.Data
             { "quests", typeof(QuestsFile) },
             { "reagents", typeof(ReagentsFile) },
             { "rites", typeof(RitesFile) },
+            { "sounds", typeof(SoundsFile) },
             { "stats", typeof(StatsFile) },
             { "tonics", typeof(TonicsFile) },
             { "uniques", typeof(UniquesFile) },
@@ -83,12 +84,13 @@ namespace DrownedStar.Core.Data
         private static readonly string[] E41 = { "direction", "ground", "self", "target_enemy" };
         private static readonly string[] E42 = { "projectile", "area", "ground_effect", "melee_arc", "channel", "dash", "summon", "trap", "totem", "buff", "aura", "curse" };
         private static readonly string[] E43 = { "spell", "attack", "base", "minion", "ward", "none" };
-        private static readonly string[] E44 = { "scalable", "additive", "flag", "override" };
-        private static readonly string[] E45 = { "ailment", "attribute", "class", "defence", "item_local", "keystone", "loot", "minion", "mobility", "offence", "recovery", "resource", "sanity", "skill", "skill_local", "speed", "tonic", "utility" };
-        private static readonly string[] E46 = { "character", "item_local", "tonic_local", "skill_local", "status", "enemy", "rule_flag" };
-        private static readonly string[] E47 = { "life", "will", "sanity", "hybrid" };
-        private static readonly string[] E48 = { "hub", "combat", "boss" };
-        private static readonly string[] E49 = { "up", "down" };
+        private static readonly string[] E44 = { "music", "sfx", "ambience", "voice" };
+        private static readonly string[] E45 = { "scalable", "additive", "flag", "override" };
+        private static readonly string[] E46 = { "ailment", "attribute", "class", "defence", "item_local", "keystone", "loot", "minion", "mobility", "offence", "recovery", "resource", "sanity", "skill", "skill_local", "speed", "tonic", "utility" };
+        private static readonly string[] E47 = { "character", "item_local", "tonic_local", "skill_local", "status", "enemy", "rule_flag" };
+        private static readonly string[] E48 = { "life", "will", "sanity", "hybrid" };
+        private static readonly string[] E49 = { "hub", "combat", "boss" };
+        private static readonly string[] E50 = { "up", "down" };
 
         internal static void Walk(StatMod o, string p, DataWalker w)
         {
@@ -1727,6 +1729,126 @@ namespace DrownedStar.Core.Data
             if (o.DotPerS != null) for (int i = 0; i < o.DotPerS.Count; i++) { Walk(o.DotPerS[i], p + ".dot_per_s" + "[" + i + "]", w); }
         }
 
+        internal static void Walk(SoundsFile o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            Walk(o.Mix, p + ".mix", w);
+            Walk(o.Music, p + ".music", w);
+            if (o.Sanity != null) for (int i = 0; i < o.Sanity.Count; i++) { Walk(o.Sanity[i], p + ".sanity" + "[" + i + "]", w); }
+            Walk(o.LowLife, p + ".low_life", w);
+            if (o.Rites != null) for (int i = 0; i < o.Rites.Count; i++) { Walk(o.Rites[i], p + ".rites" + "[" + i + "]", w); }
+            if (o.Enemies != null) for (int i = 0; i < o.Enemies.Count; i++) { Walk(o.Enemies[i], p + ".enemies" + "[" + i + "]", w); }
+            if (o.Zones != null) for (int i = 0; i < o.Zones.Count; i++) { Walk(o.Zones[i], p + ".zones" + "[" + i + "]", w); }
+            if (o.Events != null) for (int i = 0; i < o.Events.Count; i++) { Walk(o.Events[i], p + ".events" + "[" + i + "]", w); }
+        }
+
+        internal static void Walk(SoundsMix o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            if (o.Groups != null) for (int i = 0; i < o.Groups.Count; i++) { Walk(o.Groups[i], p + ".groups" + "[" + i + "]", w); }
+            if (o.Duck != null) for (int i = 0; i < o.Duck.Count; i++) { Walk(o.Duck[i], p + ".duck" + "[" + i + "]", w); }
+        }
+
+        internal static void Walk(SoundsMixGroup o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Enum(o.Slider, E44, p + ".slider");
+        }
+
+        internal static void Walk(SoundsMixDuck o, string p, DataWalker w)
+        {
+            if (o == null) return;
+        }
+
+        internal static void Walk(SoundsMusic o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Ref("sound", o.Menu, p + ".menu");
+            w.Ref("sound", o.Haven, p + ".haven");
+            if (o.Combat != null) for (int i = 0; i < o.Combat.Count; i++) { w.Ref("sound", o.Combat[i], p + ".combat" + "[" + i + "]"); }
+            if (o.Boss != null) for (int i = 0; i < o.Boss.Count; i++) { w.Ref("sound", o.Boss[i], p + ".boss" + "[" + i + "]"); }
+            if (o.Phases != null) for (int i = 0; i < o.Phases.Count; i++) { Walk(o.Phases[i], p + ".phases" + "[" + i + "]", w); }
+            w.Ref("sound", o.Victory, p + ".victory");
+            w.Ref("sound", o.Death, p + ".death");
+            w.Ref("sound", o.Discovery, p + ".discovery");
+            Walk(o.Threat, p + ".threat", w);
+        }
+
+        internal static void Walk(SoundsMusicPhase o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Ref("enemy", o.Enemy, p + ".enemy");
+            if (o.Layers != null) for (int i = 0; i < o.Layers.Count; i++) { w.Ref("sound", o.Layers[i], p + ".layers" + "[" + i + "]"); }
+        }
+
+        internal static void Walk(SoundsMusicThreat o, string p, DataWalker w)
+        {
+            if (o == null) return;
+        }
+
+        internal static void Walk(SanityMixRow o, string p, DataWalker w)
+        {
+            if (o == null) return;
+        }
+
+        internal static void Walk(SoundsLowLife o, string p, DataWalker w)
+        {
+            if (o == null) return;
+        }
+
+        internal static void Walk(RiteSoundsDef o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Ref("rite", o.Rite, p + ".rite");
+            w.Ref("sound", o.Cast, p + ".cast");
+            w.Ref("sound", o.Impact, p + ".impact");
+            w.Ref("sound", o.Loop, p + ".loop");
+        }
+
+        internal static void Walk(EnemySoundsDef o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Ref("enemy", o.Enemy, p + ".enemy");
+            w.Ref("sound", o.Idle, p + ".idle");
+            w.Ref("sound", o.Alert, p + ".alert");
+            w.Ref("sound", o.Hurt, p + ".hurt");
+            w.Ref("sound", o.Death, p + ".death");
+            w.Ref("sound", o.Step, p + ".step");
+            if (o.Attacks != null) for (int i = 0; i < o.Attacks.Count; i++) { Walk(o.Attacks[i], p + ".attacks" + "[" + i + "]", w); }
+        }
+
+        internal static void Walk(EnemySoundsAttack o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Ref("attack", o.Attack, p + ".attack");
+            w.Ref("sound", o.Windup, p + ".windup");
+            w.Ref("sound", o.Impact, p + ".impact");
+        }
+
+        internal static void Walk(ZoneSoundsDef o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Ref("zone", o.Zone, p + ".zone");
+            w.Ref("sound", o.Bed, p + ".bed");
+            w.Ref("sound", o.BedBelow, p + ".bed_below");
+            w.Ref("sound", o.Step, p + ".step");
+            w.Ref("sound", o.StepBelow, p + ".step_below");
+            if (o.OneShots != null) for (int i = 0; i < o.OneShots.Count; i++) { w.Ref("sound", o.OneShots[i], p + ".one_shots" + "[" + i + "]"); }
+            Walk(o.Reverb, p + ".reverb", w);
+            if (o.Explore != null) for (int i = 0; i < o.Explore.Count; i++) { w.Ref("sound", o.Explore[i], p + ".explore" + "[" + i + "]"); }
+        }
+
+        internal static void Walk(ZoneSoundsReverb o, string p, DataWalker w)
+        {
+            if (o == null) return;
+        }
+
+        internal static void Walk(SoundEventDef o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.DefineId("sound", o.Id, p + ".id");
+        }
+
         internal static void Walk(StatsFile o, string p, DataWalker w)
         {
             if (o == null) return;
@@ -1745,7 +1867,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(StatsStatKind o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Id, E44, p + ".id");
+            w.Enum(o.Id, E45, p + ".id");
         }
 
         internal static void Walk(StatsScope o, string p, DataWalker w)
@@ -1757,9 +1879,9 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("stat", o.Id, p + ".id");
-            w.Enum(o.Group, E45, p + ".group");
-            w.Enum(o.Scope, E46, p + ".scope");
-            w.Enum(o.Kind, E44, p + ".kind");
+            w.Enum(o.Group, E46, p + ".group");
+            w.Enum(o.Scope, E47, p + ".scope");
+            w.Enum(o.Kind, E45, p + ".kind");
         }
 
         internal static void Walk(TonicsFile o, string p, DataWalker w)
@@ -1792,7 +1914,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("tonic", o.Id, p + ".id");
-            w.Enum(o.Kind, E47, p + ".kind");
+            w.Enum(o.Kind, E48, p + ".kind");
             Walk(o.Recover, p + ".recover", w);
             Walk(o.SideEffect, p + ".side_effect", w);
         }
@@ -1966,7 +2088,7 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.DefineId("zone", o.Id, p + ".id");
-            w.Enum(o.Type, E48, p + ".type");
+            w.Enum(o.Type, E49, p + ".type");
             if (o.EnemyPool != null) for (int i = 0; i < o.EnemyPool.Count; i++) { w.Ref("enemy", o.EnemyPool[i], p + ".enemy_pool" + "[" + i + "]"); }
             if (o.Unseen != null) for (int i = 0; i < o.Unseen.Count; i++) { w.Ref("enemy", o.Unseen[i], p + ".unseen" + "[" + i + "]"); }
             Walk(o.RandomPacks, p + ".random_packs", w);
@@ -2106,7 +2228,7 @@ namespace DrownedStar.Core.Data
         internal static void Walk(ZoneStair o, string p, DataWalker w)
         {
             if (o == null) return;
-            w.Enum(o.Dir, E49, p + ".dir");
+            w.Enum(o.Dir, E50, p + ".dir");
             w.Ref("submap", o.Submap, p + ".submap");
             w.Ref("flag", o.NeedsFlag, p + ".needs_flag");
         }

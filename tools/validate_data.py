@@ -713,7 +713,7 @@ def main():
     required = ["stats.json", "constants.json", "progression.json", "classes.json", "constellation.json", "rites.json", "glyphs.json",
                 "item_bases.json", "affixes.json", "uniques.json", "reagents.json", "tonics.json", "loot_tables.json", "vendors.json",
                 "monster_mods.json", "enemies.json", "zones.json", "npcs.json", "quests.json", "lore_pickups.json", "name_lists.json",
-                "keybinds.json"]
+                "keybinds.json", "sounds.json"]
     for r in required:
         if r not in D:
             ctx.err(r, "required file missing")
@@ -749,12 +749,44 @@ def main():
                 used |= set(o)
     unused = sorted(set(stats) - used)
 
-    for chk in (check_constellation, check_numbers, check_affixes, check_classes_items, check_rites, check_zones, lambda D, ctx: check_anims(D, ctx, ROOT), check_quests_dialogue):
+    for chk in (check_constellation, check_numbers, check_affixes, check_classes_items, check_rites, check_zones, lambda D, ctx: check_sounds(D, ctx, ROOT), lambda D, ctx: check_anims(D, ctx, ROOT), check_quests_dialogue):
         try:
             chk(D, ctx)
         except (KeyError, TypeError, ValueError) as e:
             ctx.err(chk.__name__, "check crashed on malformed data: %r" % e)
     return report(ctx, D, args, unused)
+
+
+def check_sounds(D, ctx, root):
+    """Everything that makes a sound has one, and every sound has its clips (tools/audio/synth.py)."""
+    d = D["sounds.json"]
+    groups = {g["id"] for g in d["mix"]["groups"]}
+    for e in d["events"]:
+        loc = "sounds.json " + e["id"]
+        if e["group"] not in groups:
+            ctx.err(loc, "unknown group %r" % e["group"])
+        for i in range(1, e["variants"] + 1):
+            clip = os.path.join(root, "Assets", "Audio", e["group"], "%s_%02d.ogg" % (e["id"], i))
+            if not os.path.exists(clip):
+                ctx.err(loc, "no clip %s; run tools/audio/synth.py" % os.path.basename(clip))
+    for x in d["mix"]["duck"]:
+        if x["group"] not in groups or (x["by"] not in groups and x["by"] != "loot_unique"):
+            ctx.err("sounds.json duck", "unknown group in %r" % x)
+    if len(d["music"]["layer_at"]) != len(d["music"]["combat"]) or len(d["music"]["combat"]) != len(d["music"]["boss"]):
+        ctx.err("sounds.json music", "one layer_at per combat stem and per boss stem")
+    if [r["at"] for r in d["sanity"]] != sorted((r["at"] for r in d["sanity"]), reverse=True):
+        ctx.err("sounds.json sanity", "rows must fall")
+    for name, key, want in (("rites", "rite", [r["id"] for r in D["rites.json"]["rites"]]),
+                            ("zones", "zone", [z["id"] for z in D["zones.json"]["zones"]]),
+                            ("enemies", "enemy", [e["id"] for e in D["enemies.json"]["enemies"]])):
+        have = [r[key] for r in d[name]]
+        for m in sorted(set(want) ^ set(have)):
+            ctx.err("sounds.json " + name, "%s is missing or unknown" % m)
+    attacks = {a["attack"] for e in d["enemies"] for a in e["attacks"]}
+    for e in D["enemies.json"]["enemies"]:
+        for a in e["attacks"]:
+            if a["id"] not in attacks:
+                ctx.err("sounds.json enemies", "no sounds for " + a["id"])
 
 
 def report(ctx, D, args, unused=()):

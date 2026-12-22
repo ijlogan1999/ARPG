@@ -136,7 +136,7 @@ namespace DrownedStar.Game.UI
             while (any)
             {
                 any = false;
-                foreach (string id in new List<string>(_planned)) if (Tree.TryAllocate(id)) { _planned.Remove(id); any = true; }
+                foreach (string id in new List<string>(_planned)) if (Tree.TryAllocate(id)) { _planned.Remove(id); any = true; Ui.Sound?.Invoke("sfx_ui_passive_allocate"); }
             }
             _planned.Clear();
             Refresh();

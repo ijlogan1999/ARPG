@@ -33,6 +33,8 @@ namespace DrownedStar.Game.World
         /// <summary>Path of a zone's scene asset.</summary>
         public static string ScenePath(string zoneId) => "Assets/Scenes/Zones/" + zoneId + ".unity";
 
+        /// <summary>Index of the submap the player is in.</summary>
+        public int Submap => Mathf.Max(0, _submap);
         /// <summary>The zone.</summary>
         public ZoneDef Zone { get; }
         /// <summary>Kerosene drums of the arena.</summary>

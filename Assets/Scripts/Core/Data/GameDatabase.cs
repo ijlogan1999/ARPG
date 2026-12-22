@@ -26,7 +26,7 @@ namespace DrownedStar.Core.Data
             "stats.json", "constants.json", "progression.json", "classes.json", "constellation.json", "rites.json",
             "glyphs.json", "item_bases.json", "affixes.json", "uniques.json", "reagents.json", "tonics.json",
             "loot_tables.json", "vendors.json", "monster_mods.json", "enemies.json", "zones.json", "npcs.json",
-            "quests.json", "lore_pickups.json", "name_lists.json", "keybinds.json",
+            "quests.json", "lore_pickups.json", "name_lists.json", "keybinds.json", "sounds.json",
         };
 
         /// <summary>Folder (relative to the data root) holding one dialogue scene per file.</summary>
@@ -76,6 +76,8 @@ namespace DrownedStar.Core.Data
         public LorePickupsFile LorePickupsData { get; private set; }
         /// <summary><c>name_lists.json</c>.</summary>
         public NameListsFile NameLists { get; private set; }
+        /// <summary><c>sounds.json</c>: sound events, music, ambience and what uses them.</summary>
+        public SoundsFile SoundsData { get; private set; }
         /// <summary><c>keybinds.json</c>.</summary>
         public KeybindsFile KeybindsData { get; private set; }
 
@@ -250,6 +252,7 @@ namespace DrownedStar.Core.Data
             db.LorePickupsData = Load<LorePickupsFile>("lore_pickups.json");
             db.NameLists = Load<NameListsFile>("name_lists.json");
             db.KeybindsData = Load<KeybindsFile>("keybinds.json");
+            db.SoundsData = Load<SoundsFile>("sounds.json");
 
             var scenes = new List<DialogueScene>();
             var scenePaths = new List<string>();
@@ -293,6 +296,7 @@ namespace DrownedStar.Core.Data
             DataModelWalk.Walk(db.LorePickupsData, "lore_pickups.json", w);
             DataModelWalk.Walk(db.NameLists, "name_lists.json", w);
             DataModelWalk.Walk(db.KeybindsData, "keybinds.json", w);
+            DataModelWalk.Walk(db.SoundsData, "sounds.json", w);
             for (int i = 0; i < scenes.Count; i++) DataModelWalk.Walk(scenes[i], scenePaths[i], w);
 
             // Ids that are derived rather than declared (same rules as tools/validate_data.py).

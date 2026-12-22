@@ -3,6 +3,7 @@ using DrownedStar.Core.Data;
 using DrownedStar.Core.Items;
 using DrownedStar.Core.Save;
 using DrownedStar.Game.Animation;
+using DrownedStar.Game.Audio;
 using DrownedStar.Game.Player;
 using DrownedStar.Game.UI;
 using UnityEngine;
@@ -25,6 +26,8 @@ namespace DrownedStar.Game
 
         private readonly List<ActorAnimator> _figures = new List<ActorAnimator>();
         private GameInput _input;
+        private SoundPlayer _sounds;
+        private MusicDirector _music;
 
         /// <summary>The menu's UI.</summary>
         public GameUi Menu => ui;
@@ -48,6 +51,9 @@ namespace DrownedStar.Game
                 GameObject go = Instantiate(views.ClassPrefab(id), stands[i].position, stands[i].rotation, stands[i]);
                 _figures.Add(new ActorAnimator(go.GetComponent<Animator>(), views.Clips, id, ClipLibrary.Shared));
             }
+            _sounds = new SoundPlayer(Db.SoundsData, views.Sounds, settings.Audio, transform);
+            _music = new MusicDirector(_sounds, Db.SoundsData.Music);
+            Ui.Sound = id => _sounds.Play(id);
             ui.Bind(this, null, settings, _input);
             ui.Open(new MainMenuScreen());
             GameFiles.ApplySettings();
@@ -63,6 +69,9 @@ namespace DrownedStar.Game
                 float want = looked == null ? 0.7f : looked == Db.ClassesData.Classes[i].Id ? 1 : 0.08f;
                 lamps[i].intensity = Mathf.MoveTowards(lamps[i].intensity, want * lampCandela, lampCandela * 3 * Time.deltaTime);
             }
+            _music.Steady(new[] { Db.SoundsData.Music.Menu });
+            _music.Tick(Time.unscaledDeltaTime);
+            _sounds.Tick(Time.unscaledDeltaTime);
             ui.Tick();
         }
 
@@ -70,6 +79,7 @@ namespace DrownedStar.Game
         {
             foreach (ActorAnimator a in _figures) a.Dispose();
             _input?.Dispose();
+            Ui.Sound = null;
         }
 
         public void DropItem(ItemInstance item) { }

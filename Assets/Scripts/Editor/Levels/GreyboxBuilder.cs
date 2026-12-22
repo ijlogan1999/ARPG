@@ -127,6 +127,7 @@ namespace DrownedStar.Editor.Levels
                 if (body != null) npcs.Add(new ViewCatalog.Entry { id = n.Id, prefab = body });
             }
             catalog.Set(classes, enemies, props, npcs, library, effect);
+            catalog.Sounds = Save(SoundBankBuilder.Create(db), "Assets/Settings/SoundBank.asset");
             return Save(catalog, CatalogPath);
         }
 
