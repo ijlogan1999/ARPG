@@ -42,7 +42,7 @@ namespace DrownedStar.Tests
         protected override string SceneName => ZoneRuntime.ScenePath(_zone);
         protected override GameLaunch Start => new GameLaunch { ClassId = _class, Name = "Bot", Level = _level };
 
-        private double _taken, _biggest;
+        private double _taken, _biggest, _dealt;
         private int _hits, _kills, _drunk, _rolls, _deaths;
         private string _worst = "";
         private readonly Dictionary<string, double> _by = new Dictionary<string, double>();
@@ -53,6 +53,7 @@ namespace DrownedStar.Tests
             if (System.Environment.GetEnvironmentVariable("DS_BOT") == null) Assert.Ignore("set DS_BOT to zone:level");
             yield return SkipTalk();
             var session = _game.Session;
+            _deaths = 0; // NUnit keeps one object for all rounds
             session.PlayerHit += (request, result) =>
             {
                 double d = result.Damage.Total;
@@ -63,7 +64,7 @@ namespace DrownedStar.Tests
                 _by[who] = (_by.TryGetValue(who, out double was) ? was : 0) + d;
                 if (d > _biggest) { _biggest = d; _worst = who; }
             };
-            session.MonsterHit += h => { if (h.Result.Killed) _kills++; };
+            session.MonsterHit += h => { _dealt += h.Result.Damage.Total; if (h.Result.Killed) _kills++; };
             Outfit(session);
             var path = new NavMeshPath();
             var goals = new List<(string name, Vector3 at, float far)>();
@@ -79,9 +80,10 @@ namespace DrownedStar.Tests
             float begun = Time.time;
             foreach ((string name, Vector3 at, float _) in goals)
             {
-                _taken = _biggest = 0; _hits = _kills = _drunk = _rolls = 0; _worst = ""; _by.Clear();
+                _taken = _biggest = _dealt = 0; _hits = _kills = _drunk = _rolls = 0; _worst = ""; _by.Clear();
                 double life = session.Player.Life.Max, low = 1;
                 int level = session.Player.Level;
+                Spend(session);
                 float start = Time.time, fought = 0;
                 bool died = false;
                 while (Time.time - start < Patience)
@@ -91,8 +93,8 @@ namespace DrownedStar.Tests
                         died = true;
                         _deaths++;
                         Send(Vector3.zero, false);
-                        yield return Frames(90);
-                        _game.Respawn();
+                        for (int i = 0; i < 1200 && !session.Player.IsAlive; i++) { if (i > 60) _game.Respawn(); yield return null; }
+                        _marks.Clear();
                         yield return Frames(30);
                         break;
                     }
@@ -100,18 +102,42 @@ namespace DrownedStar.Tests
                     low = System.Math.Min(low, session.Player.Life.Current / session.Player.Life.Max);
                     var near = _game.Enemies.Where(e => e.Key.Monster.IsAlive && e.Key.State != AiState.Hidden && Flat(e.Value.transform.position - body.position).magnitude < FightRange)
                         .Where(e => e.Key.Engaged || Flat(e.Value.transform.position - at).magnitude < 12) // others are met later
-                        .OrderBy(e => Flat(e.Value.transform.position - body.position).sqrMagnitude).ToList();
+                        .OrderBy(e => Flat(e.Value.transform.position - body.position).magnitude + Tough(e.Key)).ToList();
                     if (near.Count == 0 && Flat(at - body.position).magnitude < 3) break;
                     if (near.Count > 0) fought += Time.deltaTime;
+                    foreach (TelegraphRequest t in session.Director.Telegraphs)
+                        if (t.Area.Shape != TelegraphShape.SafeRing) _marks.Add((t.Area, Time.time + 0.3f, Time.time + (float)(t.Delay + t.Duration)));
+                    _marks.RemoveAll(m => m.until < Time.time);
+                    if (Flat(body.position - _was).magnitude > 1) { _was = body.position; _still = Time.time; }
+                    else if (near.Count == 0 && Time.time - _still > 4)
+                    {
+                        // Walking and getting nowhere: note the place, then go round it.
+                        File.AppendAllText("Logs/bot_stuck.csv", string.Join(",", _zone, _class, body.position.x.ToString("0.0"), body.position.y.ToString("0.0"), body.position.z.ToString("0.0"), "to", at.x.ToString("0"), at.z.ToString("0")) + "\n");
+                        for (int i = 0; i < 40; i++) { Send(Quaternion.Euler(0, _stuck * 100, 0) * Vector3.forward, false); yield return null; }
+                        _stuck++;
+                        _still = Time.time;
+                    }
                     Play(session, body, near.Select(e => e.Value.transform.position).ToList(), at, path);
                     yield return null;
                 }
                 string by = string.Join(" ", _by.OrderByDescending(b => b.Value).Take(3).Select(b => b.Key.Replace("atk_", "") + "=" + (b.Value / life * 100).ToString("0")));
                 string line = string.Join(",", _zone, _class, round, level, name, died ? "DIED" : Time.time - start >= Patience ? "SLOW" : "ok", fought.ToString("0.0"), _kills, _hits,
-                    (_taken / life * 100).ToString("0"), (low * 100).ToString("0"), (_biggest / life * 100).ToString("0"), _worst, _drunk, _rolls, by);
+                    (_taken / life * 100).ToString("0"), (low * 100).ToString("0"), (_biggest / life * 100).ToString("0"), _worst, _drunk, _rolls, by, (_dealt / System.Math.Max(1, fought)).ToString("0") + " dps");
                 File.AppendAllText("Logs/bot.csv", line + "\n");
             }
             File.AppendAllText("Logs/bot.csv", string.Join(",", _zone, _class, round, session.Player.Level, "TOTAL", _deaths + " deaths", ((Time.time - begun) / 60).ToString("0.0") + " min") + "\n");
+        }
+
+        // Points go into whatever is next to what the class has: life first, then in the order of the data.
+        private static void Spend(Core.Session.GameSession session)
+        {
+            var tree = session.Constellation;
+            while (tree.PointsAvailable > 0)
+            {
+                var open = session.Db.ConstellationData.Nodes.Where(n => tree.CanAllocate(n.Id) && n.Type != "keystone").ToList();
+                var next = open.FirstOrDefault(n => n.Mods.Any(m => m.Stat.Contains("life"))) ?? open.FirstOrDefault();
+                if (next == null || !tree.TryAllocate(next.Id)) return;
+            }
         }
 
         // What a player of this level would have found by now: magic things for every slot, and a weapon of the class's own kind.
@@ -142,8 +168,37 @@ namespace DrownedStar.Tests
             Debug.Log("[Bot] " + _class + " " + _level + " wears " + string.Join(", ", worn.All().Select(w => w.Key + ":" + w.Value.Rarity)) + " life " + session.Player.Life.Max);
         }
 
+        // A person who has to walk up to them leaves the armoured one for last.
+        private float Tough(AiAgent agent) => _class == "zealot" && agent.Profile.Enemy.LifeMult > 1.5 ? 7 : 0;
+
         private float _drinkAt, _rollAt, _skillAt;
-        private int _skill;
+        private int _skill, _stuck;
+        private float _still;
+        private Vector3 _was;
+        private readonly List<(AttackShape area, float seen, float until)> _marks = new List<(AttackShape, float, float)>();
+
+        // The way out of a danger mark, once a person would have seen it; zero when there is none.
+        private Vector3 WayOut(Vector3 me)
+        {
+            foreach ((AttackShape a, float seen, float until) in _marks)
+            {
+                if (Time.time < seen) continue;
+                var from = new Vector3((float)a.Origin.X, 0, (float)a.Origin.Z);
+                Vector3 to = Flat(me) - from, along = Flat(new Vector3((float)a.Direction.X, 0, (float)a.Direction.Z)).normalized;
+                Vector3 side = Vector3.Cross(Vector3.up, along);
+                float ahead = Vector3.Dot(to, along), across = Vector3.Dot(to, side);
+                if (a.Shape == TelegraphShape.Line)
+                {
+                    if (ahead > -0.5f && ahead < a.Length + 0.5 && Mathf.Abs(across) < a.Width / 2 + 0.5) return side * (across < 0 ? -1 : 1);
+                }
+                else if (to.magnitude < a.Radius + 0.5)
+                {
+                    if (a.Shape == TelegraphShape.Cone && Vector3.Angle(along, to) > a.AngleDeg / 2 + 8) continue;
+                    return a.Shape == TelegraphShape.Cone ? (to.magnitude > a.Radius * 0.6 ? to.normalized : side * (across < 0 ? -1 : 1)) : to.magnitude > 0.2f ? to.normalized : Vector3.right;
+                }
+            }
+            return Vector3.zero;
+        }
 
         private void Play(Core.Session.GameSession session, Transform body, List<Vector3> near, Vector3 goal, NavMeshPath path)
         {
@@ -165,6 +220,13 @@ namespace DrownedStar.Tests
                     move = -to.normalized;
                     for (int turn = 0; turn < 150 && NavMesh.Raycast(body.position, body.position + Quaternion.Euler(0, turn, 0) * move * 2.5f, out NavMeshHit _, NavMesh.AllAreas); turn += 30)
                         if (!NavMesh.Raycast(body.position, body.position + Quaternion.Euler(0, turn + 30, 0) * move * 2.5f, out NavMeshHit _, NavMesh.AllAreas)) { move = Quaternion.Euler(0, turn + 30, 0) * move; break; }
+                }
+                else if (_class != "zealot" && open) move = Vector3.Cross(Vector3.up, to).normalized * (Mathf.Repeat(Time.time, 3) < 1.5f ? 1 : -1); // never stands still
+                Vector3 way = WayOut(body.position);
+                if (way != Vector3.zero)
+                {
+                    move = way;
+                    if (Time.time > _rollAt) { keys.Add(Key.Space); _rollAt = Time.time + 2.5f; _rolls++; }
                 }
                 int close = near.Count(p => Flat(p - body.position).magnitude < 1.8f);
                 if (close >= (_class == "zealot" ? 6 : 4) && Time.time > _rollAt) { keys.Add(Key.Space); _rollAt = Time.time + 2.5f; _rolls++; }

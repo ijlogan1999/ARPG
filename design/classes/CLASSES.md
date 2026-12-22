@@ -184,7 +184,7 @@ Brass Knuckles (1H, can be dual-wielded), Cargo Hook (1H), Sledgehammer (2H), Re
 - **Resource:** Fervour, 0–100, shown as a ring of votive-candle light around the Life orb.
 - **Gain:** +4 per melee hit (at most +12 per attack, so cleaves don't explode it), +8 per kill, and +1 for every 2% of maximum Life lost to hits. `fervour_gain_pct` scales all of this.
 - **Decay:** after 4.0 s without hitting or being hit, Fervour falls by 8 per second.
-- **Passive power:** +2% melee damage per 10 Fervour (+20% at 100).
+- **Passive power:** +4% melee damage and 2% less damage taken per 10 Fervour (+40% and -20% at 100).
 - **Sanity Shield:** while you have at least 4 Fervour, **all Sanity loss is paid from Fervour first**, at 4 Fervour per 1 Sanity. `fervour_sanity_absorb_pct` raises how much each point absorbs (+25% means 3.2 Fervour per Sanity). Scripted story drains and the Breakdown reset bypass the shield.
 - **Testify (T):** needs at least 60 Fervour and consumes all of it. A 4 m radius slam deals 150% of main-hand damage, +1% per Fervour above 60 (190% at 100). Normal and magic enemies are stunned for 0.8 s; heavy enemies and bosses take 40 poise damage instead. You restore 1 Sanity per 10 Fervour consumed. Cast time 0.6 s, which can be interrupted only by a stagger. Cooldown 6.0 s.
 - **Why it works:** the Zealot wants to be in the thick of it. Fighting builds Fervour, and Fervour both protects sanity and hits harder. You choose between banking Fervour as a sanity shield and spending it on Testify to clear a pack and claw back a few points of Sanity. Combined with the base 25% reduced sanity loss, the Zealot is the most sanity-resistant class, as the brief requires.

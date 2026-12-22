@@ -312,12 +312,13 @@ namespace DrownedStar.Core.Tests
         public void Fervour_MeleeDamagePer10()
         {
             StatCollection s = SkillTestKit.Stats("zealot");
-            double baseMelee = s.Get("melee_damage_pct");
+            double baseMelee = s.Get("melee_damage_pct"), baseTaken = s.Get("damage_taken_pct");
             var f = Fervour.FromDatabase(Db, s);
             f.Add(59);
-            Assert.Equal(baseMelee + 10, s.Get("melee_damage_pct"), 9);
-            f.Add(41);
             Assert.Equal(baseMelee + 20, s.Get("melee_damage_pct"), 9);
+            f.Add(41);
+            Assert.Equal(baseMelee + 40, s.Get("melee_damage_pct"), 9);
+            Assert.Equal(baseTaken - 20, s.Get("damage_taken_pct"), 9);
         }
 
         [Fact]

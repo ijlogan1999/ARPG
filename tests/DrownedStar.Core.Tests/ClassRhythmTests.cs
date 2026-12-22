@@ -55,15 +55,15 @@ namespace DrownedStar.Core.Tests
 
         /// <summary>
         /// Rhythm changed after Ian's playtest (D196), power did not: every basic attack stays within 5 % of the damage per
-        /// second it had before (the numbers here were measured with this same test).
+        /// second it had before (the numbers here were measured with this same test). The Zealot's were raised with Fervour in D265.
         /// </summary>
         [Theory]
         [InlineData("occult_scholar", 2, 16.39)]
         [InlineData("occult_scholar", 14, 86.48)]
         [InlineData("gunfighter", 2, 13.43)]
         [InlineData("gunfighter", 14, 37.38)]
-        [InlineData("zealot", 2, 23.76)]
-        [InlineData("zealot", 14, 60.37)]
+        [InlineData("zealot", 2, 27.68)]
+        [InlineData("zealot", 14, 69.11)]
         public void Basic_attack_damage_per_second_is_unchanged(string classId, int level, double before)
         {
             (double dps, double rate) = Measure(classId, level);

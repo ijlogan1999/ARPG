@@ -1106,10 +1106,10 @@
             "spell",
             "projectile"
           ],
-          "range_m": 18,
+          "range_m": 15,
           "windup_s": 0.8,
           "recovery_s": 0.6,
-          "cooldown_s": 2.5,
+          "cooldown_s": 4,
           "telegraph": "glowing Hue orb in the mouth; slow projectile (9 m/s), slight homing (25 deg/s)",
           "colour": "eldritch",
           "damage_type": "eldritch",

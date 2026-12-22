@@ -334,12 +334,12 @@
         {
           "enemy": "enemy_hearer",
           "count": [
-            3,
-            5
+            2,
+            3
           ]
         }
       ],
-      "text": "3-5 hearer",
+      "text": "2-3 hearer",
       "note": "kneel_passive state: will not aggro unless provoked; killing one costs 2 Sanity"
     },
     {
@@ -5400,7 +5400,7 @@
         "enemy_unseen_colour_that_walks"
       ],
       "random_packs": {
-        "count": 10,
+        "count": 6,
         "pool": [
           "pk_dockhand_spitter",
           "pk_diver_dredge",
@@ -5814,7 +5814,7 @@
           ]
         }
       ],
-      "kill_xp_pct": 97
+      "kill_xp_pct": 110
     }
   ]
 }

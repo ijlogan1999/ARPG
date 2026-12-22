@@ -504,7 +504,12 @@
           {
             "stat": "melee_damage_pct",
             "kind": "flat",
-            "value": 2
+            "value": 4
+          },
+          {
+            "stat": "damage_taken_pct",
+            "kind": "flat",
+            "value": -2
           }
         ],
         "modifier_stats": [
