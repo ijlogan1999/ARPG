@@ -37,14 +37,14 @@ If an area doc and a data file disagree on a number, the data file is right and 
 | Item | Slice target | Data / doc |
 |---|---|---|
 | Acts | **Act I only**, 60–90 min (LEVELS pacing: ~85 min with the optional side area, ~76 min without) | `zones.json`, LEVELS §3 |
-| Zones | Hub + 5 combat zones + 1 optional side area (7 total) | `zones.json` |
+| Zones | Museum (ruined opening, then home base) + town + 5 combat zones + 1 optional side area (9 total) | `zones.json` |
 | Classes | 3: Occult Scholar, Gunfighter, Zealot | `classes.json` |
 | Levels | 1–15 (system supports 100), 16 passive points | `progression.json` |
 | Skills | 27 Rites (9 per class), 10 shared Glyphs | `rites.json`, `glyphs.json` |
 | Passive tree | The Constellation, 133 nodes, 6 keystones | `constellation.json` |
 | Items | 82 bases, 77 affixes, 12 uniques, 8 reagents, 9 tonic bases | `item_bases.json` … `tonics.json` |
 | Enemies | 12 regular, 1 named quest unique, 3 Unseen, 3 elites/mini-boss, 1 three-phase Act boss | `enemies.json` |
-| Quests | 5 main, 4 side | `quests.json` |
+| Quests | 6 main, 4 side | `quests.json` |
 | Screens | Main menu, character creation, settings (graphics, audio, keybinds, accessibility), save/load, pause, death/respawn, and all gameplay UI | UI_SPEC |
 | Build | Windows build in `Builds/Windows/` (D116), 60 fps on a mid-range gaming PC | ARCHITECTURE |
 
@@ -59,8 +59,19 @@ If an area doc and a data file disagree on a number, the data file is right and 
 | Time | Where | What happens | Teaches |
 |---|---|---|---|
 | 0:00 | Main menu → character creation | Pick a class, name the character. | — |
-| 0:30 | Intro card (narrator) | Whitcombe's letter over black; the train stalls in the fog. | Tone |
-| 1:00 | `z01` first carriage | Three Dockhands wake; the level-1 Rite ignites on LMB. Chest: a class weapon. | Move, aim, primary Rite, pickup |
+| 0:30 | `z00a` Miskatonic Museum, front door | Arkham, after closing time. The door shuts and the building is suddenly very old: peeling paint, broken stairs, black ooze. | Tone, moving |
+| 1:00 | Entrance hall | **Amos Tilley**, the night watchman, dies on the floor and leaves his weapon: a plain one that suits the class. | Talking, picking up |
+| 1:30 | Great hall, galleries | Small groups, fought with the weapon's basic attack and the dodge only. Ooze slows and eats at whoever stands in it. | Aim, attack, dodge, ground hazards |
+| 5:00 | Research room, upper floor | One tougher monster guards a glowing stone. | First strong enemy |
+| 6:00 | The stone | Touching it turns the museum whole around the player. The first Rite, the class action, Will, Sanity and the Constellation open. | Rites |
+| 6:30 | `z00m` the museum, home base | The people are back. Miss Wainwright, the curator, hands over Whitcombe's letter; Penhallow trades; the evening train waits. | Shop, stash, waypoint |
+
+**After the museum** (times counted from the train)
+
+| Time | Where | What happens | Teaches |
+|---|---|---|---|
+| 0:30 | Intro card (narrator) | Whitcombe's letter on the train, which stalls in the fog. | Story |
+| 1:00 | `z01` first carriage | Three Dockhands wake. Chest: a class weapon. | The first Rite in a real fight |
 | 2:00 | Along the train | A lunge-grab with a dodge prompt; a rat swarm; a Tonic prompt. | Dodge (Space), Tonics (1–2), area damage |
 | 3:30 | Derailed coal hopper | Route splits north (ridge) or south (marsh, spitter decals). | Maps branch; telegraph decals |
 | 4:30 | North ridge gibbet | A hanged shape that sings: first whisper, about −8 Sanity. | Sanity |
@@ -75,7 +86,8 @@ Levels are LEVELS §3 pacing results (full route). "Unlocks" are gates opened by
 
 | # | Zone | Mlvl | Min | Story beats (quest) | Encounters | Unlocks / rewards | Player level in → out |
 |---|---|---|---|---|---|---|---|
-| 1 | **Gallows Cut** `z01_rail_cut` | 1–2 | 7 | m01: awakening, Hollis Marsh, the gibbet | Dockhands, rats, spitters; first rare | Waypoint, road to town | 1 → 3.3 |
+| 0 | **Miskatonic Museum** `z00a_museum_ruin` → `z00m_museum` | 1 | 6 | m00 *After Hours*: Tilley, the stone, Miss Wainwright and the letter | Small groups, weapon only; one tougher guardian | First weapon, all magic, home base | 1 → 2.4 |
+| 1 | **Gallows Cut** `z01_rail_cut` | 1–2 | 7 | m01: Hollis Marsh, the gibbet | Dockhands, rats, spitters; first rare | Waypoint, road to town | 1 → 3.3 |
 | 2 | **Marrow Harbor** (hub) | — | 6 | Quest givers in and around the hotel | none | Stash (m01); gates open on m01 (z02), m02 (z03), m03 (z04) | — |
 | 3 | **The Saltworks Wharf** `z02_saltworks` | 3–6 | 16 | m02 *Salt and Silence*: relight the Harbourmaster's lamp, cold-house surgery, **Whitcombe's Casebook**; side s02 (Nell) | Tidebound and Congregation packs, wall ambushes; first Unseen | 1 of 3 rares; level-4 or level-5 Rite (DN26); s01, s02 | 3.3 → 6.6 |
 | 3b | **Grey Rock Light** `z02b_lighthouse` (optional) | 5–7 | 9 | s01 *The Dark Lamp*: Abijah Lowe; clean flame or the Hue | Elite **Wreck-Captain** (D70) | **+1 passive point**; Keeper's Prism; $150/$75 | 6.6 → 8.2 |
@@ -323,7 +335,9 @@ Invulnerable transitions at 65% (5 s) and 30% (6 s). Soft enrage at 7:00, hard e
 
 | Zone | id | Type | Mlvl | Size (m) | Est. min | Waypoint(s) | Haven |
 |---|---|---|---|---|---|---|---|
-| Gallows Cut | `z01_rail_cut` | combat (tutorial) | 1–2 | 264 × 80 | 7 | `wp_gallows_cut` | — |
+| Miskatonic Museum, After Hours | `z00a_museum_ruin` | combat (opening) | 1 | 136 × 96 + upper floor 124 × 76 | 6 | — | — |
+| Miskatonic Museum | `z00m_museum` | hub (home base) | — | same floor plan | 2 | `wp_museum` | `haven_museum` |
+| Gallows Cut | `z01_rail_cut` | combat | 1–2 | 264 × 80 | 7 | `wp_gallows_cut` | — |
 | Marrow Harbor | `z00_marrow_harbor` | hub | — | 196 × 96 | 6 | `wp_marrow_harbor` | Lamplight Hotel |
 | The Saltworks Wharf | `z02_saltworks` | combat | 3–6 | 288 × 108 | 16 | entrance + Harbourmaster's | Harbourmaster's Office |
 | Grey Rock Light | `z02b_lighthouse` | combat (optional) | 5–7 | 176 × 88 | 9 | causeway landing | — |
@@ -333,7 +347,9 @@ Invulnerable transitions at 65% (5 s) and 30% (6 s). Soft enrage at 7:00, hard e
 
 **Structure.** Hand-designed 4 m-grid layouts with fixed packs plus random packs, so runs differ. Lore pickups (`[Sanity]` ones cost 5, DN24), chests, secrets and Unseen spawners per LEVELS. Shallow water: −15% speed, +15% lightning taken. **Safe havens:** 12 m lit radius with no spawns; Sanity restores within 6 m of the lamp; mid-zone havens start unlit. Autosave at zone transitions, waypoints, havens and quit.
 
-**Hub NPCs** (all within ~25 m of the waypoint obelisk): Mrs. Delphine Rook (hotel desk: haven, stash, m01), Ozias Pell (Chandlery: vendor, DN22), Special Agent Ruth Ingersoll (parlour: m02, m04, m05), Miriam Coffin (parlour: m04, s04), Ada Thessaly (stair landing: s03), Tom Greeley (hotel steps, won't come in: s02), Vincent "Dutch" Calloway (Pell's back room: s01). Elsewhere: Hollis Marsh (z01), Professor Adelaide Voss (z03), Abijah Lowe (z02b), Eben Coffin (z04, DN23). The rail line is cut (Act II hook).
+**Museum people:** Constance Wainwright (curator, m00 and m01), Silas Penhallow (shop, same stock as Pell), Winifred Oakes (archivist), Amos Tilley (watchman; alive again once the building is whole). The museum and Marrow Harbor share one stash and are linked by waypoint.
+
+**Town NPCs** (all within ~25 m of the waypoint obelisk): Mrs. Delphine Rook (hotel desk: haven, stash, m01), Ozias Pell (Chandlery: vendor, DN22), Special Agent Ruth Ingersoll (parlour: m02, m04, m05), Miriam Coffin (parlour: m04, s04), Ada Thessaly (stair landing: s03), Tom Greeley (hotel steps, won't come in: s02), Vincent "Dutch" Calloway (Pell's back room: s01). Elsewhere: Hollis Marsh (z01), Professor Adelaide Voss (z03), Abijah Lowe (z02b), Eben Coffin (z04, DN23). The rail line is cut (Act II hook).
 
 **Detail:** `zones.json`, `npcs.json`, `quests.json`, `lore_pickups.json`; LEVELS.md (maps, markers, modular kit); ACT1_STORY.md; FLAVOR.md.
 

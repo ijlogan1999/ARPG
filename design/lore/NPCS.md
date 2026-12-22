@@ -6,8 +6,22 @@ General VO direction: this is 1928 coastal Massachusetts. Use non-rhotic, clippe
 
 ---
 
+## npc_amos_tilley — Amos Tilley, Night Watchman
+- **Location:** `z00a_museum_ruin`, just inside the front door (dying); `z00m_museum`, entrance hall (alive). **Role:** gives the player the first weapon.
+- **Voice:** an old Arkham man, plain and polite. **Direction:** in the ruin he is more worried about the player than about himself; afterwards he remembers none of it.
+
+## npc_constance_wainwright — Constance Wainwright, Curator
+- **Location:** `z00m_museum`, great hall. **Role:** closes m00, gives m01 and Whitcombe's letter.
+- **Voice:** precise, dry, educated. **Direction:** she notices more than she says.
+
+## npc_silas_penhallow — Silas Penhallow, Museum Shopkeeper
+- **Location:** `z00m_museum`, great hall. **Role:** main shop and crafting; shares Pell's stock.
+
+## npc_winifred_oakes — Winifred Oakes, Archivist
+- **Location:** `z00m_museum`, great hall. **Role:** background on the stone and on Marrow Harbor.
+
 ## npc_hollis_marsh — Hollis Marsh, Stationmaster (the dying contact)
-- **Location:** `z01_rail_cut`, signal box. **Role:** tutorial contact who hands on the quest and the key, then dies.
+- **Location:** `z01_rail_cut`, signal box. **Role:** contact who hands on the quest and the key, then dies.
 - Hollis is sixty-one. He has kept the Marrow Harbor depot since the Boston & Maine spur opened, and he is Delphine Rook's oldest friend. He walked out to Gallows Cut because Whitcombe's letter said a train "would be allowed through". He did not understand what that meant until the fog came. He is gutted by something he never saw, and he spends his last minutes making sure the player gets the key and the warning. He is decent, frightened and stubborn to the end.
 - **Voice:** a reedy older man, thick North Shore accent, wet breathing. He speaks in short bursts and loses breath mid-sentence. **Direction:** do not play the death big. He is embarrassed to be dying in front of a stranger. His last line is almost conversational.
 

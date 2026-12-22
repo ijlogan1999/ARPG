@@ -45,6 +45,9 @@ namespace DrownedStar.Tests
             foreach (var q in _game.Session.Db.Quests)
                 foreach (var o in q.Objectives)
                 {
+                    // Nothing leads back into the ruined museum, and out of it leads only the artifact.
+                    bool ruin = q.Id == DrownedStar.Core.Session.GameSession.OpeningQuest && o.Id != "obj_m00_curator";
+                    if (ruin != (Zone == DrownedStar.Core.Session.GameSession.RuinZone)) continue;
                     var p = guide.To(o.Id);
                     if (p != null) Check("goal of " + o.Id, new Vector3((float)p.Position.X, 0, (float)p.Position.Z), 2.5f);
                     else if (o.Id != "obj_m01_survive_train") lost.Add("no goal for " + o.Id);

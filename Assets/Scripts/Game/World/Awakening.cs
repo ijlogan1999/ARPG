@@ -36,6 +36,7 @@ namespace DrownedStar.Game.World
             _gentle = gentle;
             _done = done;
             audio.Awakening(done);
+            ui.ShowHud(false);
             _light = new GameObject("Awakening light").AddComponent<Light>();
             _light.transform.SetParent(parent);
             _light.transform.position = at + Vector3.up * 1.7f;
@@ -76,6 +77,7 @@ namespace DrownedStar.Game.World
         public void End()
         {
             _ui.Veil(default, 0);
+            _ui.ShowHud(true);
             if (_light != null) Object.Destroy(_light.gameObject);
         }
     }

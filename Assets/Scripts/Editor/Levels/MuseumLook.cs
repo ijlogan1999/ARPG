@@ -16,15 +16,15 @@ namespace DrownedStar.Editor.Levels
             string[] rooms = Kit("Painting", "Plain", "Sconce", "Painting", "Plain"), outer = Kit("Window", "Painting", "Window", "Sconce", "Plain");
             string body = ruined ? "M_mahogany_rotten" : "M_mahogany", marble = "Museum/EN_Museum_Floor_Marble" + end + "_4x4", parquet = "Museum/EN_Museum_Floor_Parquet" + end + "_4x4";
             Building Part(int submap, RectInt walls, string[] faces, string floor, params RectInt[] inside) =>
-                new Building { Submap = submap, Walls = walls, Rooms = inside, Outside = faces, Inside = faces, Body = body, Cap = "M_roof_shingle", Floor = floor };
+                new Building { Submap = submap, Walls = walls, Rooms = inside, Outside = faces, Inside = faces, Body = body, Cap = "M_canvas_dark", Floor = floor };
             var ground = new GroundLook { Ground = "M_cobble_wet", Patch = "M_mud", Road = "M_cobble_wet", Cliff = "M_cobble_wet", CliffHeight = 0 };
             var roof = new GroundLook { Ground = "M_roof_shingle", Patch = "M_roof_shingle", Road = "M_roof_shingle", Cliff = "M_roof_shingle", CliffHeight = 0 };
             return new ZoneLook
             {
                 Ground = ground, Below = roof, BelowDarker = 0, BelowSun = ruined ? 0.5f : 1, Cave = ruined,
                 PuddlesBelow = 0, Puddles = 0,
-                Exposure = ruined ? 3.3f : 3.7f, SunLux = ruined ? 15 : 14, SunKelvin = ruined ? 7500 : 4300, SunFilter = Hex(ruined ? "9FB6B4" : "E8D6B4"), SunElevation = 55, SunAzimuth = 210,
-                SkyTop = new Color(0.10f, 0.14f, 0.18f), SkyMiddle = new Color(0.15f, 0.19f, 0.21f), SkyBottom = new Color(0.05f, 0.06f, 0.06f), SkyExposure = ruined ? 5.6f : 6.2f,
+                Exposure = ruined ? 3.0f : 3.5f, SunLux = ruined ? 19 : 42, SunKelvin = ruined ? 7500 : 3600, SunFilter = Hex(ruined ? "9FB6B4" : "F2E2C4"), SunElevation = 55, SunAzimuth = 210,
+                SkyTop = new Color(0.10f, 0.14f, 0.18f), SkyMiddle = new Color(0.15f, 0.19f, 0.21f), SkyBottom = new Color(0.05f, 0.06f, 0.06f), SkyExposure = ruined ? 5.6f : 6.8f,
                 FogDistance = ruined ? 55 : 160, FogHeight = 8, FogColor = Hex(ruined ? "5E6F66" : "8A8272"),
                 Buildings = new[]
                 {
@@ -87,8 +87,13 @@ namespace DrownedStar.Editor.Levels
             s.Box(ruined ? "M_mahogany_rotten" : "M_mahogany", 110, Up + 27.1f, 2.7f, 0.9f, 0.12f);
             // Front desk, and the long red runner to the great stair.
             s.Counter(74.4f, 9, 4, 90);
-            s.Box(ruined ? "M_burlap" : "M_velvet_red", 66, 13, 2.6f, 0.02f, 15, 0, 0.05f, false);
-            s.Box(ruined ? "M_burlap" : "M_velvet_red", 68, 32, 2.6f, 0.02f, 22, 0, 0.05f, false);
+            Rug(s, 66, 12, 2.6f, 14, ruined);
+            Rug(s, 68, 31.5f, 2.6f, 21, ruined);
+            foreach ((float x, float z, float w, float d) in new[]
+            {
+                (22f, 34f, 7f, 16f), (24f, 56f, 9f, 6f), (70f, 70f, 34f, 2.4f), (112f, 45f, 16f, 4f), (112f, 26f, 8f, 10f),
+                (102f, Up + 28f, 7f, 14f), (78f, Up + 48f, 52f, 2.8f), (66f, Up + 32f, 18f, 4f), (22f, Up + 48f, 8f, 14f), (22f, Up + 14f, 9f, 9f),
+            }) Rug(s, x, z, w, d, ruined);
             if (ruined)
             {
                 s.Put("Museum/PR_Museum_Chandelier_Ruin", 74, 0.03f, 34, 40, 1.15f);
@@ -104,6 +109,27 @@ namespace DrownedStar.Editor.Levels
             s.Counter(51.4f, 34, 3.4f, 90);
         }
 
+        // A carpet with a border. In the ruin it lies in dirty strips that have shifted.
+        private static void Rug(SetDresser s, float x, float z, float w, float d, bool ruined)
+        {
+            if (!ruined)
+            {
+                s.Box("M_gilt", x, z, w, 0.012f, d, 0, 0.045f, false);
+                s.Box("M_velvet_red", x, z, w - 0.3f, 0.02f, d - 0.3f, 0, 0.05f, false);
+                return;
+            }
+            bool along = d >= w;
+            float length = along ? d : w, width = along ? w : d;
+            int n = Mathf.Max(2, Mathf.RoundToInt(length / 3.4f));
+            for (int i = 0; i < n; i++)
+            {
+                if ((i * 7 + (int)(x + z)) % 5 == 0) continue; // rotted away
+                float at = (i + 0.5f) * length / n - length / 2, piece = length / n * (0.72f + (i * 13 % 7) * 0.035f), shift = ((i * 5 + 2) % 7 - 3) * 0.07f, turn = ((i * 11) % 7 - 3) * 2.2f;
+                s.Box("M_wool_coat", along ? x + shift : x + at, along ? z + at : z + shift, along ? width : piece, 0.014f, along ? piece : width, turn, 0.045f, false);
+                s.Box("M_leather_worn", along ? x + shift : x + at, along ? z + at : z + shift, (along ? width : piece) - 0.35f, 0.02f, (along ? piece : width) - 0.35f, turn, 0.048f, false);
+            }
+        }
+
         private static void HouseLights(SetDresser s)
         {
             foreach ((float x, float z, bool shadow) in new[]
@@ -114,7 +140,7 @@ namespace DrownedStar.Editor.Levels
                 (112f, 38f, false), (104f, 26f, false), (122f, 24f, false),
                 (102f, Up + 24f, false), (112f, Up + 34f, false), (54f, Up + 52f, false), (72f, Up + 52f, false), (90f, Up + 52f, false), (108f, Up + 52f, false), (70f, Up + 40f, false),
                 (60f, Up + 26f, false), (78f, Up + 26f, false), (14f, Up + 54f, false), (32f, Up + 50f, false), (24f, Up + 32f, false), (14f, Up + 20f, false), (28f, Up + 10f, true),
-            }) s.Lamp(x, 3.1f, z, 2350, 4300, 13.5f, 0, shadow);
+            }) s.Lamp(x, 3.5f, z, 2500, 5600, 14.5f, 0, shadow);
         }
 
         // Hardly a lamp still burns; upstairs something else gives light.

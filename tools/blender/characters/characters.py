@@ -439,7 +439,102 @@ def townsfolk_female(ctx, cid):
     ]
 
 
+
+def amos_tilley(ctx, cid):
+    s = ctx.s
+    navy = mat(cid, "Uniform", "Wool", "#2C3440")
+    shirt = mat(cid, "Shirt", "Linen", "#B9B09A")
+    tie_m = mat(cid, "Tie", "Linen", "#1E2024", smoothness=0.3)
+    boots = mat(cid, "Boots", "Leather", "#26201C", smoothness=0.45)
+    belt = mat(cid, "Belt", "Leather", "#2E241C")
+    brass = mat(cid, "Brass", "Metal", "#9A7B45", smoothness=0.55)
+    hair = mat(cid, "Hair", "Hair", "#8A857C")
+    hz = ctx.z("hips")
+    return [
+        G.trousers(ctx, navy, offset=0.012, tris=2000),
+        G.shirt(ctx, shirt, offset=0.007, tris=1600, neck_lift=0.025, front_drop=0.01),
+        tie(ctx, tie_m),
+        G.coat(ctx, navy, offset=0.022, hem_z=hz - 0.14 * s, flare=0.0, open_front=0.02, collar=0.03, lapels=False,
+               tris=5000, name="Jacket", back_vent=False),
+        G.belt(ctx, belt, z=hz + 0.06 * s, offset=0.034, buckle_mat=brass, tris=600),
+        G.boots(ctx, boots, top=ctx.z("ankle") + 0.08 * s, tris=1000, heel=0.02),
+        G.flat_cap(ctx, navy, tris=1200),
+        G.hair(ctx, hair, "short", tris=600, max_z=0.12),
+        moustache(ctx, hair),
+    ]
+
+
+def constance_wainwright(ctx, cid):
+    s = ctx.s
+    jacket = mat(cid, "Jacket", "Wool", "#3E5F57")
+    skirt_m = mat(cid, "Skirt", "Wool", "#2F3A38")
+    blouse = mat(cid, "Blouse", "Linen", "#D8CDB4")
+    stock = mat(cid, "Stockings", "Linen", "#6E5A4C", smoothness=0.3)
+    shoes = mat(cid, "Shoes", "Leather", "#2E241C", smoothness=0.5)
+    hair = mat(cid, "Hair", "Hair", "#8A8378")
+    brass = mat(cid, "Brass", "Metal", "#B08D4A", smoothness=0.55)
+    hz = ctx.z("hips")
+    return [
+        G.shirt(ctx, blouse, offset=0.007, tris=1600, neck_lift=0.03, front_drop=0.0, name="Blouse"),
+        G.trousers(ctx, stock, offset=0.002, top=ctx.z("knee") + 0.05 * s, tris=1000, name="Stockings"),
+        G.skirt(ctx, skirt_m, hem_z=0.30 * s, flare=0.04, tris=2400),
+        G.coat(ctx, jacket, offset=0.020, hem_z=hz - 0.10 * s, flare=0.02, open_front=0.03, collar=0.025, lapels=False,
+               tris=5000, name="Jacket", back_vent=False),
+        G.boots(ctx, shoes, top=ctx.z("ankle") + 0.04 * s, tris=900, heel=0.04, name="Shoes"),
+        G.hair(ctx, hair, "bun_low", tris=1100),
+        spectacles(ctx, brass),
+    ]
+
+
+def silas_penhallow(ctx, cid):
+    s = ctx.s
+    shirt = mat(cid, "Shirt", "Linen", "#C9BFA8")
+    vest = mat(cid, "Waistcoat", "Tweed", "#6A2F28")
+    trous = mat(cid, "Trousers", "Wool", "#4A4438")
+    tie_m = mat(cid, "Tie", "Linen", "#B08D4A", smoothness=0.35)
+    shoes = mat(cid, "Shoes", "Leather", "#3A2C20", smoothness=0.45)
+    hair = mat(cid, "Hair", "Hair", "#3A2A1E")
+    return [
+        G.trousers(ctx, trous, offset=0.012, tris=2000),
+        G.shirt(ctx, shirt, offset=0.010, tris=2200, neck_lift=0.02, front_drop=0.01),
+        tie(ctx, tie_m),
+        G.vest(ctx, vest, offset=0.018, tris=1500, v_depth=0.06),
+        G.boots(ctx, shoes, top=ctx.z("ankle") + 0.05 * s, tris=900, heel=0.02, name="Shoes"),
+        G.hair(ctx, hair, "short", tris=800),
+        moustache(ctx, hair),
+    ]
+
+
+def winifred_oakes(ctx, cid):
+    s = ctx.s
+    dress = mat(cid, "Dress", "Wool", "#7A6A52")
+    cardi = mat(cid, "Cardigan", "Knit", "#8C5A3A")
+    stock = mat(cid, "Stockings", "Linen", "#8A7462", smoothness=0.3)
+    shoes = mat(cid, "Shoes", "Leather", "#3A2C20")
+    hair = mat(cid, "Hair", "Hair", "#5A2E1E")
+    brass = mat(cid, "Brass", "Metal", "#9A7B45", smoothness=0.55)
+    hz = ctx.z("hips")
+    return [
+        G.trousers(ctx, stock, offset=0.002, top=ctx.z("knee") + 0.05 * s, tris=1000, name="Stockings"),
+        G.skirt(ctx, dress, hem_z=0.32 * s, flare=0.06, tris=2000, name="Dress"),
+        G.shirt(ctx, dress, offset=0.008, tris=1400, neck_lift=0.02, front_drop=0.02, name="Bodice"),
+        G.coat(ctx, cardi, offset=0.020, hem_z=hz - 0.06 * s, flare=0.0, open_front=0.05, collar=0.0, lapels=False,
+               tris=4500, name="Cardigan", back_vent=False),
+        G.boots(ctx, shoes, top=ctx.z("ankle") + 0.05 * s, tris=900, heel=0.03, name="Shoes"),
+        G.hair(ctx, hair, "bob", tris=1200),
+        spectacles(ctx, brass),
+    ]
+
+
 SPECS += [
+    dict(id="npc_amos_tilley", name="Amos Tilley", kind="npc", variant="male", height=1.74, build=1.06,
+         skin="#C49480", body_tris=11000, recipe=amos_tilley),
+    dict(id="npc_constance_wainwright", name="Constance Wainwright", kind="npc", variant="female", height=1.69, build=1.0,
+         skin="#C8A08A", body_tris=11000, recipe=constance_wainwright),
+    dict(id="npc_silas_penhallow", name="Silas Penhallow", kind="npc", variant="male", height=1.80, build=1.0,
+         skin="#C29A82", body_tris=11000, recipe=silas_penhallow),
+    dict(id="npc_winifred_oakes", name="Winifred Oakes", kind="npc", variant="female", height=1.60, build=1.0,
+         skin="#B98A72", body_tris=11000, recipe=winifred_oakes),
     dict(id="gunfighter", name="Gunfighter", kind="player", variant="male", height=1.82, build=1.06,
          overrides=dict(shoulder_w=0.205, delt_r=0.056), skin="#B98A72", body_tris=14000, recipe=gunfighter,
          notes="Wedge silhouette: storm-cape trench + wide-brim hat, low right holster / high left holster, tommy gun slung diagonally (BackGun mesh, rigid to UpperChest)."),

@@ -7,6 +7,8 @@ Canon: `design/CANON.md`. Story beats per zone follow `design/lore/ACT1_STORY.md
 ## 1. Act flow
 
 ```
+ z00a Miskatonic Museum, ruined (1, weapon only) ==the stone==> z00m Miskatonic Museum (home base)
+        | evening train (after quest_m00)
  z01 Gallows Cut (1-2)
         |
  z00 MARROW HARBOR (hub) ---------------------------------------------.
@@ -21,7 +23,7 @@ Canon: `design/CANON.md`. Story beats per zone follow `design/lore/ACT1_STORY.md
                                         z05 The Star-Cistern (12-15)  [Tide-Bishop]
 ```
 
-- Every zone has at least one waypoint. z02, z03 and z04 have one mid-zone safe haven the player relights. The hub's haven is the Lamplight Hotel. z01, z02b and z05 have no haven (canon).
+- Every zone has at least one waypoint. z02, z03 and z04 have one mid-zone safe haven the player relights. The town's haven is the Lamplight Hotel, the museum's stands in the great hall. z00a, z01, z02b and z05 have no haven (canon).
 - The boss respawn point is `wp_cistern_stair` (Lore: Ingersoll holds the stair).
 - Gating: hub gates open on quest completion flags (see the hub's exit table). Lore's quest givers are all in or beside the hotel.
 
@@ -101,14 +103,20 @@ XP table used (Mechanics `xp_to_next`):
 
 **Reading the check.** About 710 kills in about 75 minutes of combat is roughly 9.5 kills per minute. That is a deliberate PoE2-style pace, below PoE1 speed-clearing. The player leaves every zone 0.2–1.5 levels above its top monster level, so they are never under-levelled on the critical path. The boss's ×150 XP is the "level-up on the kill" moment. If playtests run long, cut random packs first (z04 and z05 have the most).
 
+**Since the museum opening (D277):** the player reaches Gallows Cut at about level 2.4 and leaves it at about 3.5. The Act I simulation ends at about 13.95 before the final boss for all three classes.
+
 ## 4. Zones
+
+### 4.0 Miskatonic Museum — `z00a_museum_ruin` and `z00m_museum`
+
+Two zones with one floor plan, 34 × 24 cells and an upper floor of 31 × 19. The maps are in `zones.json`. Front door in the south; great hall with the broken grand stair; antiquities and burial room in the west; corridor and natural history in the north and east; service stair up; landing, long gallery, reading room, keeper's room and, at the far end, the research room with the stone. In the ruin rubble closes the short way between the great hall and the service stair, so the player walks the whole ring. In the restored museum it is open.
 
 ### 4.1 Gallows Cut — `z01_rail_cut`
 
 - **Id:** `z01_rail_cut`  **Type:** combat  **Monster levels:** 1–2  **Est. time:** 7 min
 - **Size:** `z01_rail_cut` 264 m × 80 m (66 × 20 cells of 4 m)
 
-**Purpose.** Intro and tutorial. Teaches movement, attack, dodge (lunge grab across the rails), Tonics, the first Rite, ground telegraphs (spitter), the first rare, and Sanity (the gibbet). Linear with a two-route split (north ridge vs. south marsh) to teach that maps branch.
+**Purpose.** Second level: the first fights with a Rite. Teaches the dodge against a lunge grab, Tonics, ground telegraphs (spitter), the first rare, and Sanity (the gibbet). Linear with a two-route split (north ridge vs. south marsh) to teach that maps branch.
 
 **Critical path.** Wake in the first carriage (<) -> fight along the stalled train (P1, rats in the brakeman's van P2) -> the derailed coal hopper blocks the track: take the north ridge path (P4, gibbet Q1) or the south marsh culvert (P3) -> signal box: Hollis Marsh dies, surgery key (Q2) -> track resumes east -> rare Tidebound guards the level crossing (E1) -> Gallows Cut waypoint (W) -> road into town (>).
 

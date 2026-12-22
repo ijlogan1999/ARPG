@@ -537,14 +537,17 @@ def mat_museum_paint(res, ruined):
     rough = np.full((res, res), 0.55)
     if ruined:
         big = T.fbm(2, 6) * 0.88 + T.fbm(16, 4) * 0.12
-        gone = smooth(0.525, 0.535, big)                                   # bare plaster
-        lip = smooth(0.505, 0.525, big) * (1 - gone)                       # paint that curls away before it falls
-        plaster = hexc("#8C8268") * (0.85 + 0.25 * T.fbm(9, 5)[..., None])
+        gone = smooth(0.585, 0.592, big)                                   # bare plaster
+        lip = smooth(0.572, 0.585, big) * (1 - gone)                       # paint that curls away before it falls
+        plaster = hexc("#6B6757") * (0.85 + 0.25 * T.fbm(9, 5)[..., None])
+        f1, f2, _ = T.voronoi(9, 1.0)
+        craze = 1 - smooth(0.0, 0.035, f2 - f1)                            # old paint cracks into plates
         streak = np.broadcast_to(T.fbm(14, 4)[:1, :], (res, res))        # damp runs straight down
         run = smooth(0.50, 0.72, streak * 0.75 + T.fbm(3, 5) * 0.25)
         lath = smooth(0.68, 0.70, big) * (np.abs(np.sin(T.v * np.pi * 26)) > 0.35)
-        base = mix(base * 0.72, plaster, gone)
-        base = mix(base, hexc("#C3C7AE"), lip * 0.45)
+        base = mix(base * 0.62, hexc("#23261F"), craze * 0.7)
+        base = mix(base, plaster, gone)
+        base = mix(base, hexc("#C3C7AE"), lip * 0.3)
         base = mix(base, hexc("#4A3A28"), lath * 0.8)
         base = mix(base, hexc("#2A2822"), run * 0.65)
         h = h + (1 - gone) * 0.0025 + lip * 0.006 - lath * 0.004
@@ -553,20 +556,20 @@ def mat_museum_paint(res, ruined):
 
 
 def mat_museum_marble(res, ruined):
-    """Waxed black and white tiles, half a metre. Ruined: cracked, lifted, filthy."""
+    """Waxed black and white tiles, one metre. Ruined: cracked, lifted, filthy."""
     T = Tex(res, 1701)
-    c, r = np.floor(T.u * 4).astype(int), np.floor(T.v * 4).astype(int)
+    c, r = np.floor(T.u * 2).astype(int), np.floor(T.v * 2).astype(int)
     dark = ((c + r) % 2).astype(float)
-    fu, fv = T.u * 4 - c, T.v * 4 - r
-    joint = 1 - smooth(0.0, 0.004, np.minimum(np.minimum(fu, 1 - fu), np.minimum(fv, 1 - fv)) * 0.5)
+    fu, fv = T.u * 2 - c, T.v * 2 - r
+    joint = 1 - smooth(0.0, 0.006, np.minimum(np.minimum(fu, 1 - fu), np.minimum(fv, 1 - fv)))
     vein = smooth(0.86, 0.97, T.fbm(5, 6, ridged=True))
-    light = hexc("#CDC4B0") * (0.94 + 0.1 * T.fbm(6, 5)[..., None])
+    light = hexc("#BDB29A") * (0.94 + 0.1 * T.fbm(6, 5)[..., None])
     light = mix(light, hexc("#8E8574"), vein * 0.6)
-    black = mix(np.broadcast_to(hexc("#2E2D2C"), (res, res, 3)), hexc("#77736A"), vein * 0.5)
+    black = mix(np.broadcast_to(hexc("#4B4842"), (res, res, 3)), hexc("#77736A"), vein * 0.5)
     base = mix(light, black, dark)
     base = mix(base, hexc("#4A453C"), joint)
     h = -joint * 0.001
-    rough = np.full((res, res), 0.22) + joint * 0.5
+    rough = np.full((res, res), 0.42) + joint * 0.4
     if ruined:
         rnd = T.rng.random((4, 4))[r % 4, c % 4]
         f1, f2, cid = T.voronoi(11, 1.0)
@@ -596,7 +599,7 @@ def mat_museum_parquet(res, ruined):
     grain = T.fbm(64, 3)
     base = ramp(rnd * 0.65 + grain * 0.35, [(0, "#5A3B22"), (0.5, "#7A5330"), (1, "#93693F")])
     h = -joint * 0.001 + grain * 0.0003
-    rough = np.full((res, res), 0.32)
+    rough = np.full((res, res), 0.5)
     if ruined:
         missing = (rnd > 0.88).astype(float)
         damp = smooth(0.42, 0.68, T.fbm(3, 6))

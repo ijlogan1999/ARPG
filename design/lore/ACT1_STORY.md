@@ -47,23 +47,35 @@ All flags are `snake_case` booleans and are set on the event named.
 
 ## 1. Main questline
 
+### quest_m00_after_hours — "After Hours"
+- **Giver:** starts by itself with a new character.
+- **Zone:** `z00a_museum_ruin` → `z00m_museum`
+- **Beats** (Ian's idea, DECISIONS D277):
+  1. The player walks into the Miskatonic Museum in Arkham. The door closes, and the building is a ruin: peeling paint, breaking stairs, black ooze.
+  2. **Amos Tilley**, the night watchman, dies just inside the door. He warns the player and leaves a plain weapon.
+  3. The player fights through the galleries and up the stairs with that weapon only. No Rites, no class action, no Sanity yet.
+  4. In the research room at the back a stone from the sea is glowing. The player touches it, and everything flips back to how it was. The people are visible again. The stone gives the player the first Rite.
+  5. Downstairs **Constance Wainwright**, the curator, has a letter for the player from Marrow Harbor.
+- **Flags:** `flag_watchman_spoke`, `flag_armed`, `flag_awakened`, `quest_m00_complete`.
+
 ### quest_m01_dead_mans_letter — "A Dead Man's Letter"
-- **Giver:** Intro (the letter, `npc_edmund_whitcombe`, delivered via the intro scene). It is handed on by `npc_hollis_marsh`.
-- **Zone:** `z01_rail_cut` → `z00_marrow_harbor`
+- **Giver:** `npc_constance_wainwright` hands over the letter (`npc_edmund_whitcombe`). It is handed on by `npc_hollis_marsh`.
+- **Zone:** `z00m_museum` → `z01_rail_cut` → `z00_marrow_harbor`
 - **Beats:**
   1. **Intro card (narrator):** the letter is read over black. The train is shown entering the Gallows Cut fog. The engine stalls and the crew walks into the fog.
-  2. **Awakening:** in the first carriage fight (tutorial), the player's power ignites. A class-specific bark plays.
-  3. **The cutting:** the player fights along the stalled train, past the brakeman's van and up the cut. Tutorial covers dodge (a Tidebound lunge across the rails), Tonics and the first Rite.
+  2. **The first carriage:** the first fight with the power from the museum.
+  3. **The cutting:** the player fights along the stalled train, past the brakeman's van and up the cut. A Tidebound lunge across the rails has to be dodged.
   4. **The dying contact:** at the signal box, **Hollis Marsh**, the stationmaster, lies bleeding. He came to meet the train. He confirms Whitcombe is dead ("nine days now"), gives the player **Whitcombe's Surgery Key**, and dies. He asks the player to tell Delphine at the hotel that he tried.
   5. **The gibbet:** the player passes the ridge gibbet. This is the first Hue-touched horror: a hanged shape that is singing. It is a sanity tutorial, with the first whisper.
   6. **Arrival:** the player reaches the Gallows Cut waypoint and the road into town, then enters Marrow Harbor and talks to **Delphine Rook** at the Lamplight Hotel.
 - **Objectives:**
+  - `obj_m01_take_train`: Take the evening train to Marrow Harbor.
   - `obj_m01_survive_train`: Escape the stalled train.
   - `obj_m01_find_marsh`: Find whoever was meant to meet you.
   - `obj_m01_reach_town`: Reach Marrow Harbor.
   - `obj_m01_speak_rook`: Speak to the proprietor of the Lamplight Hotel.
 - **Reward:** Stash unlocked; 1 Tonic charge refilled; a starting magic item (class-appropriate weapon).
-- **Flags:** `flag_marsh_dead`, `flag_has_surgery_key`, `flag_hub_unlocked`, `quest_m01_complete`.
+- **Flags:** `flag_has_letter`, `flag_marsh_dead`, `flag_has_surgery_key`, `flag_hub_unlocked`, `quest_m01_complete`.
 
 ### quest_m02_salt_and_silence — "Salt and Silence"
 - **Giver:** `npc_ruth_ingersoll`, met in the hotel parlour after Rook's introduction.
@@ -240,7 +252,9 @@ If the player dies to the boss, no story change happens; they respawn at the cis
 
 | Zone | Story beats placed in zone |
 |---|---|
-| `z01_rail_cut` | Intro, awakening, Hollis Marsh (dying), ridge gibbet, waypoint, road to town |
+| `z00a_museum_ruin` | Front door, Amos Tilley (dying), galleries, research room, the stone |
+| `z00m_museum` | Miss Wainwright and the letter, Penhallow (shop), Miss Oakes (archive), Tilley alive, stash, waypoint, train |
+| `z01_rail_cut` | The letter read on the train, Hollis Marsh (dying), ridge gibbet, waypoint, road to town |
 | `z00_marrow_harbor` | Rook (stash/hotel), Pell (vendor), Ingersoll, Miriam, Ada, Tom (hotel steps), Dutch (Pell's back room), waypoint obelisk |
 | `z02_saltworks` | Harbourmaster's Office haven, cold-house surgery and casebook, Nell's net-loft (s02), causeway to Grey Rock |
 | `z02b_lighthouse` | Keeper's cottage, tower, Abijah Lowe, lamp choice (s01) |

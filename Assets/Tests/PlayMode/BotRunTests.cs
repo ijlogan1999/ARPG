@@ -47,6 +47,21 @@ namespace DrownedStar.Tests
         private string _worst = "";
         private readonly Dictionary<string, double> _by = new Dictionary<string, double>();
 
+        // In the ruined museum there is nothing but what the watchman leaves.
+        private IEnumerator TakeFirstWeapon(DrownedStar.Core.Session.GameSession session)
+        {
+            Vector3 at = _game.PlayerBody.transform.position;
+            session.Quests.SetFlag(DrownedStar.Core.Session.GameSession.WatchmanFlag);
+            session.DropFirstWeapon(new Core.Entities.Position3(at.x, 0, at.z));
+            yield return Frames(20);
+            Assert.IsTrue(_game.PickUpNearest());
+            yield return Frames(10);
+            Assert.IsNotNull(session.Skills.MainHand);
+        }
+
+        // The Scholar's first weapon is a letter opener.
+        private bool Melee => _class == "zealot" || (_class == "occult_scholar" && !_game.Session.HasMagic);
+
         [UnityTest, Timeout(3600000)]
         public IEnumerator BotRun([NUnit.Framework.Range(1, 3)] int round)
         {
@@ -65,7 +80,13 @@ namespace DrownedStar.Tests
                 if (d > _biggest) { _biggest = d; _worst = who; }
             };
             session.MonsterHit += h => { _dealt += h.Result.Damage.Total; if (h.Result.Killed) _kills++; };
-            Outfit(session);
+            if (session.HasMagic) Outfit(session);
+            else yield return TakeFirstWeapon(session);
+            int floors = 1 + (session.HasMagic ? 0 : 1);
+            float begun = Time.time;
+            for (int floor = 0; floor < floors; floor++)
+            {
+            if (floor > 0) { _game.Use(_game.Zone.Interactables.First(i => i.Kind == InteractKind.Stairs)); yield return Frames(30); }
             var path = new NavMeshPath();
             var goals = new List<(string name, Vector3 at, float far)>();
             Vector3 from = _game.PlayerBody.transform.position;
@@ -77,7 +98,6 @@ namespace DrownedStar.Tests
                 goals.Add((string.Join("+", pack.Members.GroupBy(m => m.Profile.Enemy.Id.Replace("enemy_", "")).Select(g => g.Count() + " " + g.Key)), hit.position, Length(path)));
             }
             goals.Sort((a, b) => a.far.CompareTo(b.far));
-            float begun = Time.time;
             foreach ((string name, Vector3 at, float _) in goals)
             {
                 _taken = _biggest = _dealt = 0; _hits = _kills = _drunk = _rolls = 0; _worst = ""; _by.Clear();
@@ -126,6 +146,7 @@ namespace DrownedStar.Tests
                 string line = string.Join(",", _zone, _class, round, level, name, died ? "DIED" : Time.time - start >= Patience ? "SLOW" : "ok", fought.ToString("0.0"), _kills, _hits,
                     (_taken / life * 100).ToString("0"), (low * 100).ToString("0"), (_biggest / life * 100).ToString("0"), _worst, _drunk, _rolls, by, (_dealt / System.Math.Max(1, fought)).ToString("0") + " dps");
                 File.AppendAllText("Logs/bot.csv", line + "\n");
+            }
             }
             File.AppendAllText("Logs/bot.csv", string.Join(",", _zone, _class, round, session.Player.Level, "TOTAL", _deaths + " deaths", ((Time.time - begun) / 60).ToString("0.0") + " min") + "\n");
         }
@@ -207,7 +228,7 @@ namespace DrownedStar.Tests
             var keys = new List<Key>();
             Vector3 move = Vector3.zero, aim = body.position + body.forward * 4;
             bool fire = false, hurl = false;
-            float reach = _class == "zealot" ? 1.7f : 9;
+            float reach = Melee ? 1.7f : 9;
             if (near.Count > 0)
             {
                 Vector3 to = Flat(near[0] - body.position);
@@ -216,14 +237,14 @@ namespace DrownedStar.Tests
                 bool open = !NavMesh.Raycast(body.position, near[0], out NavMeshHit _, NavMesh.AllAreas);
                 fire = to.magnitude < reach + 1 && open;
                 if (to.magnitude > reach || !open) move = Way(body.position, near[0], path);
-                else if (_class != "zealot" && to.magnitude < 4)
+                else if (!Melee && to.magnitude < 4)
                 {
                     // Backwards, or sideways where a wall is behind.
                     move = -to.normalized;
                     for (int turn = 0; turn < 150 && NavMesh.Raycast(body.position, body.position + Quaternion.Euler(0, turn, 0) * move * 2.5f, out NavMeshHit _, NavMesh.AllAreas); turn += 30)
                         if (!NavMesh.Raycast(body.position, body.position + Quaternion.Euler(0, turn + 30, 0) * move * 2.5f, out NavMeshHit _, NavMesh.AllAreas)) { move = Quaternion.Euler(0, turn + 30, 0) * move; break; }
                 }
-                else if (_class != "zealot" && open) move = Vector3.Cross(Vector3.up, to).normalized * (Mathf.Repeat(Time.time, 3) < 1.5f ? 1 : -1); // never stands still
+                else if (!Melee && open) move = Vector3.Cross(Vector3.up, to).normalized * (Mathf.Repeat(Time.time, 3) < 1.5f ? 1 : -1); // never stands still
                 // The Zealot leaps to what is out of reach and throws the relic on the way.
                 hurl = _class == "zealot" && open && to.magnitude > 3.5f && to.magnitude < 9;
                 if (hurl && to.magnitude < 8 && Time.time > _leapAt) { keys.Add(Key.E); if (Time.time > _leapAt + 0.3f) _leapAt = Time.time + 1.5f; }

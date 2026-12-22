@@ -229,6 +229,9 @@ namespace DrownedStar.Game.UI
 
         private VisualElement _veil;
 
+        /// <summary>Shows or hides everything that belongs to playing (a great moment is on).</summary>
+        public void ShowHud(bool on) => _hudLayer.Show(on);
+
         /// <summary>Covers the whole picture with a colour; 0 takes it away.</summary>
         public void Veil(Color color, float share)
         {
@@ -237,7 +240,6 @@ namespace DrownedStar.Game.UI
                 _veil = Ui.Box(_top, "ds-layer");
                 _veil.name = "veil";
                 _veil.pickingMode = PickingMode.Ignore;
-                _veil.SendToBack();
             }
             color.a = share;
             _veil.style.backgroundColor = color;
