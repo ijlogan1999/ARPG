@@ -23,6 +23,8 @@ namespace DrownedStar.Game.World
         private readonly ViewCatalog _views;
         private readonly Transform _root;
         private readonly UnseenSpawner _unseen;
+        private int _submap = -1;
+        private readonly List<ArenaPoint> _arena = new List<ArenaPoint>();
         private readonly List<(string id, Vector3 at)> _places = new List<(string, Vector3)>();
         private readonly List<(string id, Vector3 at, Light lamp)> _havens = new List<(string, Vector3, Light)>();
 
@@ -43,8 +45,17 @@ namespace DrownedStar.Game.World
             _root = new GameObject("Zone " + Zone.Id).transform;
             _root.SetParent(parent);
             if (Zone.UnseenPoints.Count > 0) _unseen = new UnseenSpawner(session.Director, Zone.Id);
+            foreach (ArenaPoint p in Object.FindObjectsByType<ArenaPoint>(FindObjectsSortMode.InstanceID)) _arena.Add(p);
+            session.Director.AgentSpawned += PrepareArena;
             Things();
             Packs();
+        }
+
+        // A boss learns where the parts of its arena are, also when it comes back after the player died.
+        private void PrepareArena(AiAgent a)
+        {
+            if (!(a.Behaviour is EncounterBehaviour boss)) return;
+            foreach (ArenaPoint p in _arena) if (p.Kind == "centre") boss.SetArena(p.transform.position.ToCore());
         }
 
         /// <summary>A free spot next to a point that something may stand on.</summary>
@@ -73,26 +84,39 @@ namespace DrownedStar.Game.World
             foreach (ZoneSecret s in Zone.Secrets) Container(s.Id, s.LootTable, At(s.Submap, s.PosM));
             foreach (ZoneLore l in Zone.Lore) if (l.LoreId != null) Paper(Add(InteractKind.Lore, l.LoreId, At(l.Submap, l.PosM), 25));
             foreach (ZoneExit e in Zone.Exits) Add(InteractKind.Exit, e.To, At(e.Submap, e.PosM), 0, 4).Label = e.Label;
+            foreach (ZoneEntrance e in Zone.Entrances)
+                if (e.From != null) Add(InteractKind.Exit, e.From, At(e.Submap, e.PosM), 0, 4).Label = "Back to " + _session.Db.Zones.Get(e.From).Name;
+            for (int i = 0; i < Zone.Stairs.Count; i++)
+                Add(InteractKind.Stairs, i.ToString(), At(Zone.Stairs[i].Submap, Zone.Stairs[i].PosM), 0, 3.4f).Label = Zone.Stairs[i].Dir == "up" ? "Climb the stairs" : "Go down the stairs";
             foreach (ZoneHubNpc n in Zone.HubNpcs) Add(InteractKind.Npc, n.Npc, At(n.Submap, n.PosM), 200);
             if (Zone.Stash != null) Solid("set_chest", Add(InteractKind.Stash, "", At(Zone.Stash.Submap, Zone.Stash.PosM), 180));
-            foreach (ZoneSubmap s in Zone.Submaps) if (s.Id == Zone.Id) w.ReachLocation(s.Id);
 
             // A quest marker is a place to reach; the last one of an objective also holds what it asks for.
             foreach (ZoneQuestMarker m in Zone.QuestMarkers)
             {
                 Vector3 at = At(m.Submap, m.PosM);
                 _places.Add((m.Id, at));
+                QuestMeeting meeting = _session.MeetingAt(m.Id);
+                if (meeting != null) Add(InteractKind.Meeting, meeting.Who, at, 200, 3.4f).Label = m.Id;
                 foreach (string o in m.Objectives)
                 {
                     if (LastMarkerOf(o) != m) continue;
                     ObjectiveBinding b = _session.Quests.BindingOf(o);
                     string target = b.Targets.Count > 0 ? b.Targets[0] : null;
-                    if (_session.Quests.IsObjectiveComplete(o)) continue;
+                    if (_session.Quests.IsObjectiveComplete(o) || meeting != null) continue;
                     if (b.Kind == ObjectiveKind.Talk) Add(InteractKind.Npc, target, at, 200);
-                    else if (b.Kind == ObjectiveKind.PickUp) Paper(Add(InteractKind.QuestItem, target, at + Vector3.right, 40));
+                    else if (b.Kind == ObjectiveKind.PickUp) Lay(target, at + Vector3.right);
                     else if (b.Kind == ObjectiveKind.ReadLore) Paper(Add(InteractKind.Lore, target, at + Vector3.right, 40));
                 }
             }
+        }
+
+        /// <summary>Lays a quest item on the ground.</summary>
+        public Interactable Lay(string questItem, Vector3 at)
+        {
+            Interactable i = Add(InteractKind.QuestItem, questItem, at, 40);
+            Paper(i);
+            return i;
         }
 
         private ZoneQuestMarker LastMarkerOf(string objective)
@@ -183,7 +207,7 @@ namespace DrownedStar.Game.World
             foreach (var w in Zone.Waypoints) keep.Add(ZoneMap.Place(Zone, w.Submap, w.PosM));
             foreach (ZoneHaven h in Zone.Havens) keep.Add(ZoneMap.Place(Zone, h.Submap, h.PosM));
             foreach (ZoneEntrance e in Zone.Entrances) keep.Add(ZoneMap.Place(Zone, e.Submap, e.PosM));
-            foreach (ZoneBoss b in Zone.Bosses) keep.Add(ZoneMap.Place(Zone, b.Submap, b.PosM));
+            foreach (ZoneBoss b in Zone.Bosses) keep.Add(_session.SpawnBoss(b).Position);
             if (Zone.RandomPacks.Count == 0 || Zone.RandomPacks.Pool.Count == 0) return;
             // Shared out over the submaps by their size.
             int cells = 0, left = Zone.RandomPacks.Count;
@@ -206,7 +230,7 @@ namespace DrownedStar.Game.World
         /// <summary>Tells Core what surrounds the player.</summary>
         public void Tick(Vector3 player)
         {
-            var env = new SanityEnvironment { InCombatZone = Zone.Type != "hub" };
+            var env = new SanityEnvironment { InCombatZone = Zone.Type != "hub", AuraDrainPerSecond = _session.BossSanityDrain() };
             foreach ((string id, Vector3 at, Light lamp) in _havens)
             {
                 bool lit = _session.World.IsHavenLit(id);
@@ -217,6 +241,8 @@ namespace DrownedStar.Game.World
                 if (m.Kind == AiMarkerKind.Light && (player - m.transform.position).sqrMagnitude < m.Radius * m.Radius * 0.5f) { env.InLamplight = true; break; }
             _session.Player.SanitySystem.Environment = env;
 
+            int map = Mathf.Clamp((int)(player.z / ZoneMap.SubmapSpacing), 0, Zone.Submaps.Count - 1);
+            if (map != _submap) _session.World.ReachLocation(Zone.Submaps[_submap = map].Id);
             for (int i = _places.Count - 1; i >= 0; i--)
             {
                 if ((player - _places[i].at).sqrMagnitude > ReachRadius * ReachRadius) continue;

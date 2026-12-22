@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DrownedStar.Game.World
 {
     /// <summary>What happens when the player uses it.</summary>
-    public enum InteractKind { Npc, Stash, Lore, Waypoint, Haven, Chest, Exit, QuestItem }
+    public enum InteractKind { Npc, Stash, Lore, Waypoint, Haven, Chest, Exit, QuestItem, Stairs, Meeting }
 
     /// <summary>Something in a scene that the interact key or a click uses.</summary>
     public sealed class Interactable : MonoBehaviour
@@ -35,8 +35,8 @@ namespace DrownedStar.Game.World
         /// <summary>Gives an NPC its body.</summary>
         public void Dress(ViewCatalog views)
         {
-            if (kind != InteractKind.Npc) return;
-            GameObject prefab = views.NpcPrefab(id);
+            if (kind != InteractKind.Npc && kind != InteractKind.Meeting) return;
+            GameObject prefab = views.NpcPrefab(id) ?? (kind == InteractKind.Meeting ? views.EnemyPrefab(id) : null);
             if (prefab == null) return;
             GameObject body = Instantiate(prefab, transform.position, transform.rotation, transform);
             _animator = new ActorAnimator(body.GetComponent<Animator>(), views.Clips, ClipLibrary.Shared);
@@ -48,6 +48,8 @@ namespace DrownedStar.Game.World
             switch (kind)
             {
                 case InteractKind.Npc: return "Talk to " + db.Npcs.Get(id).Name;
+                case InteractKind.Meeting: return "Speak to " + (db.Npcs.Contains(id) ? db.Npcs.Get(id).Name : db.Enemies.Get(id).Name);
+                case InteractKind.Stairs: return Label;
                 case InteractKind.Stash: return "Open the stash";
                 case InteractKind.Waypoint: return "Touch the waystone";
                 case InteractKind.Haven: return "Light the lamp";

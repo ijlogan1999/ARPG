@@ -78,6 +78,7 @@ namespace DrownedStar.Core.Session
             _subscriptions.Add(Bus.Subscribe<OnLevelUp>(OnLevelledUp));
             _subscriptions.Add(Bus.Subscribe<Quests.OnQuestRewarded>(e => OnRewarded(e.Grant)));
             _subscriptions.Add(Bus.Subscribe<OnDollarsDropped>(e => Items.Wallet.Add(e.Amount)));
+            ListenForStory();
         }
 
         /// <summary>Game data.</summary>
@@ -184,6 +185,7 @@ namespace DrownedStar.Core.Session
             Rites.Clear();
             Statuses.RemoveAll(Player.Stats);
             Player.SyncPools();
+            Director.ResetForPlayerRespawn();
             return true;
         }
 
@@ -250,6 +252,7 @@ namespace DrownedStar.Core.Session
             Statuses.Tick(dt);
             Player.SanitySystem.Tick(dt);
             Player.EnemiesNearby = engaged;
+            TickStory(dt);
             PlayTimeSeconds += dt;
             Skills.Panel.SwapLocked = Player.InCombat && !World.IsInTown && !Player.SanitySystem.Environment.InSafeHaven; // SKILLS 2
             Player.Tick(dt);
@@ -311,7 +314,7 @@ namespace DrownedStar.Core.Session
             {
                 AreaLevel = monster.Level, MonsterRarity = e.Rarity, IsUnseen = e.IsUnseen, PlayerClassId = Player.ClassId,
                 SanityState = Player.SanitySystem.State, FirstKill = _killedOnce.Add(monster.Enemy.Id),
-                OwnedRiteIds = OwnedRites(),
+                OwnedRiteIds = OwnedRites(), NeedsQuestItem = NeedsQuestItem,
             };
             Loot.Drop(Loot.TableForEnemy(monster.Enemy.Id, e.Rarity), context, _lootRng, Bus, monster.Position, monster.Enemy.Id);
         }

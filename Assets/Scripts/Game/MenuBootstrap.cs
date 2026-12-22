@@ -70,6 +70,7 @@ namespace DrownedStar.Game
         }
 
         public void DropItem(ItemInstance item) { }
+        public bool TravelTo(string waypointId) => false;
         public void Respawn() { }
         public void ApplySettings() => GameFiles.ApplySettings();
 

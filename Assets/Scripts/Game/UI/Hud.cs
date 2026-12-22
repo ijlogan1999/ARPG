@@ -29,7 +29,12 @@ namespace DrownedStar.Game.UI
         private readonly GameSession _s;
         private readonly VisualElement _fixed, _statuses, _tracker, _feed, _boss, _prompt;
         private readonly Orb _life, _will;
-        private readonly Bar _sanity, _xp, _bossBar;
+        private readonly Bar _sanity, _xp;
+        private Bar _bossBar;
+        private AiAgent _bossShown;
+        private readonly Label _subtitle;
+        private readonly Queue<(string who, string text)> _said = new Queue<(string, string)>();
+        private float _subtitleUntil;
         private readonly Label _sanityText, _level, _points, _bossName, _bossNote, _promptText, _banner;
         private readonly SkillSlot[] _skills = new SkillSlot[RitePanel.SlotCount];
         private readonly SkillSlot[] _tonics;
@@ -106,9 +111,20 @@ namespace DrownedStar.Game.UI
             _boss.style.alignItems = Align.Center;
             _bossName = Ui.Label(_boss, "", "ds-title");
             _bossName.style.fontSize = 24;
-            _bossBar = new Bar(760, 18, Ui.Rgb(0xA8262A));
-            _boss.Add(_bossBar);
             _bossNote = Ui.Label(_boss, "", "ds-small", "ds-faint");
+
+            VisualElement subtitles = Pin(Ui.Box(_fixed), left: 0, right: 0, bottom: 190);
+            subtitles.style.alignItems = Align.Center;
+            _subtitle = Ui.Label(subtitles, "", "ds-centre-text");
+            _subtitle.name = "subtitle";
+            _subtitle.enableRichText = true;
+            _subtitle.style.maxWidth = 900;
+            _subtitle.style.whiteSpace = WhiteSpace.Normal;
+            _subtitle.style.fontSize = 20;
+            _subtitle.style.backgroundColor = new Color(0, 0, 0, 0.6f);
+            _subtitle.style.paddingLeft = _subtitle.style.paddingRight = 14;
+            _subtitle.style.paddingTop = _subtitle.style.paddingBottom = 6;
+            _s.Spoken += OnSpoken;
 
             _prompt = Ui.Box(_fixed, "ds-prompt");
             _promptText = Ui.Label(_prompt, "", "ds-chip");
@@ -194,12 +210,40 @@ namespace DrownedStar.Game.UI
             _prompt.Show(!string.IsNullOrEmpty(Prompt));
             _promptText.text = Prompt ?? "";
             _banner.Show(Time.unscaledTime < _bannerUntil);
-            AiAgent boss = Overlay.Tick(dt);
+            if (Time.unscaledTime > _subtitleUntil) NextSubtitle();
+            AiAgent hurt = Overlay.Tick(dt);
+            TickBoss(_s.Boss ?? hurt, dt);
+        }
+
+        private void OnSpoken(string who, string text) => _said.Enqueue((who, text));
+
+        private void NextSubtitle()
+        {
+            _subtitle.Show(_said.Count > 0);
+            if (_said.Count == 0) return;
+            (string who, string text) = _said.Dequeue();
+            _subtitle.text = "<color=#D9B26A>" + who + "</color>\n" + text;
+            _subtitleUntil = Time.unscaledTime + Mathf.Max(3, text.Length / 14f);
+        }
+
+        // Name, life with a notch where each phase begins, and the phase.
+        private void TickBoss(AiAgent boss, float dt)
+        {
             _boss.Show(boss != null);
-            if (boss == null) return;
-            _bossName.text = boss.Monster.Enemy.Name.ToUpperInvariant();
+            _banner.style.visibility = boss != null ? Visibility.Hidden : Visibility.Visible; // the boss's name stands there
+            if (boss == null) { _bossShown = null; return; }
+            EncounterController fight = (boss.Behaviour as EncounterBehaviour)?.Encounter;
+            if (boss != _bossShown)
+            {
+                _bossShown = boss;
+                _bossName.text = boss.Monster.Enemy.Name.ToUpperInvariant();
+                _bossBar?.RemoveFromHierarchy();
+                _bossBar = new Bar(900, 20, Ui.Rgb(0xA8262A)) { name = "boss" };
+                _boss.Insert(1, _bossBar);
+                if (fight != null) for (int i = 1; i < fight.Phases.Count; i++) _bossBar.Mark((float)fight.Phases[i].Hi / 100);
+            }
             _bossBar.Set((float)(boss.Monster.Life.Current / boss.Monster.Life.Max), dt);
-            _bossNote.text = boss.Monster.IsStaggered ? "Staggered" : "";
+            _bossNote.text = boss.Monster.IsStaggered ? "Staggered" : fight == null ? "" : fight.Phase.Name;
         }
 
         private void TickSkills(Character p)
@@ -343,6 +387,7 @@ namespace DrownedStar.Game.UI
         /// <summary>Stops listening.</summary>
         public void Dispose()
         {
+            _s.Spoken -= OnSpoken;
             foreach (IDisposable d in _subscriptions) d.Dispose();
         }
     }

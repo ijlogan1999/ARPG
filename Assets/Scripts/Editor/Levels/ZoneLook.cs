@@ -24,6 +24,8 @@ namespace DrownedStar.Editor.Levels
             {
                 case "z01_rail_cut": return RailCut();
                 case "z00_marrow_harbor": return MarrowHarbor();
+                case "z02_saltworks": return Saltworks();
+                case "z02b_lighthouse": return Lighthouse();
                 default: return null;
             }
         }
@@ -160,6 +162,185 @@ namespace DrownedStar.Editor.Levels
                 }
                 // Something under the harbour glows back.
                 s.Hue(108, 0.6f, 8, 900, 18);
+            },
+        };
+
+        // Wet dusk over a cannery that keeps running by itself. Brighter than the recipe for the same reason as the town.
+        private static ZoneLook Saltworks() => new ZoneLook
+        {
+            Ground = new GroundLook { Ground = "M_mud", Patch = "M_gravel_ballast", Road = "M_cobble_wet", Cliff = "M_rock_wet", CliffHeight = 4, RoadSymbols = ":<>WH" },
+            Cover = new[] { "Props/PR_Crate_Stack", "Props/PR_Barrel_Salt" },
+            Trees = new[] { "Rail/EN_Rail_TelegraphPole" },
+            Exposure = 3.5f, SunLux = 20, SunKelvin = 5200, SunFilter = Hex("A9BDC4"), SunElevation = 36, SunAzimuth = 215,
+            SkyTop = new Color(0.12f, 0.17f, 0.21f), SkyMiddle = new Color(0.20f, 0.26f, 0.26f), SkyBottom = new Color(0.06f, 0.08f, 0.08f), SkyExposure = 6.3f,
+            FogDistance = 75, FogHeight = 7, FogColor = Hex("8FA39C"),
+            Buildings = new[]
+            {
+                new Building // fish houses and the cannery floor
+                {
+                    Walls = Building.Cells(19, 5, 42, 10), Body = "M_clapboard_weathered", Floor = "Town/EN_Harbor_Floor_Wood_Rotten_4x4",
+                    Rooms = new[] { Building.Cells(23, 6, 28, 10), Building.Cells(33, 6, 38, 9), Building.Cells(19, 8, 39, 8) },
+                    Outside = new[] { "Town/EN_Harbor_Wall_Clapboard_Window2", "Town/EN_Harbor_Wall_Clapboard_Damaged", "Town/EN_Harbor_Wall_Clapboard_Plain" },
+                    Inside = new[] { "Town/EN_Harbor_Wall_Clapboard_Plain", "Town/EN_Harbor_Wall_Clapboard_Window" },
+                },
+                new Building // stores along the north side
+                {
+                    Walls = Building.Cells(19, 1, 45, 4), Body = "M_brick_red", Rooms = new[] { Building.Cells(20, 4, 30, 4) },
+                    Outside = new[] { "Town/EN_Harbor_Wall_Brick_Window2", "Town/EN_Harbor_Wall_Brick_LoadingDoor", "Town/EN_Harbor_Wall_Brick_Damaged" },
+                },
+                new Building // net loft
+                {
+                    Walls = Building.Cells(10, 11, 32, 15), Body = "M_clapboard_weathered", Floor = "Town/EN_Harbor_Floor_Wood_4x4",
+                    Rooms = new[] { Building.Cells(17, 11, 30, 14), Building.Cells(14, 13, 16, 13), Building.Cells(21, 15, 21, 15) },
+                    Outside = new[] { "Town/EN_Harbor_Wall_Clapboard_Window", "Town/EN_Harbor_Wall_Clapboard_Plain" },
+                    Inside = new[] { "Town/EN_Harbor_Wall_Clapboard_Plain", "Town/EN_Harbor_Wall_Clapboard_Window2" },
+                },
+                new Building // salt store between the loft and the flats
+                {
+                    Walls = Building.Cells(34, 11, 45, 15), Body = "M_brick_red",
+                    Outside = new[] { "Town/EN_Harbor_Wall_Brick_Plain", "Town/EN_Harbor_Wall_Brick_Damaged" },
+                },
+                new Building // sheds on both sides of the office walk
+                {
+                    Walls = Building.Cells(46, 11, 54, 11), Body = "M_clapboard_painted_green",
+                    Outside = new[] { "Town/EN_Harbor_Wall_ClapboardGreen_Window", "Town/EN_Harbor_Wall_ClapboardGreen_Plain" },
+                },
+                new Building { Walls = Building.Cells(54, 2, 59, 6), Body = "M_brick_red", Outside = new[] { "Town/EN_Harbor_Wall_Brick_Window2", "Town/EN_Harbor_Wall_Brick_Plain" } },
+                new Building { Walls = Building.Cells(10, 5, 13, 6), Body = "M_brick_red", Outside = new[] { "Town/EN_Harbor_Wall_Brick_Plain" } },
+            },
+            SetPieces = s =>
+            {
+                // Few lamps still burn on the way down; the haven is the bright one.
+                foreach ((float x, float z) in new[] { (22f, 98f), (46f, 98f), (38f, 74f), (30f, 34f), (226f, 58f), (226f, 38f), (222f, 82f) })
+                {
+                    s.Put("Props/PR_GasLampPost", x, 0, z, x * 3);
+                    s.Lamp(x, 3.4f, z, 2000, 5600, 15, 0.08f, x == 22);
+                }
+                // The office of the harbourmaster: a floor, three low walls, and what they left behind.
+                for (float x = 174; x <= 226; x += 4) for (float z = 66; z <= 82; z += 4) s.Put("Dock/EN_Harbor_Pier_Deck_4x4", x, 0.02f, z, 0, 1, false);
+                s.Box("M_clapboard_painted_green", 195, 81, 9, 3, 0.4f);
+                s.Box("M_clapboard_painted_green", 207, 81, 7, 3, 0.4f);
+                s.Box("M_clapboard_painted_green", 210.6f, 78.6f, 0.4f, 3, 5);
+                s.Counter(195, 78.4f, 4);
+                s.Shelf(207, 80.3f, 5);
+                s.Table(189, 72, 15);
+                s.Lamp(203, 2.6f, 77, 2200, 5200, 14);
+                // The pier out to the causeway.
+                for (float z = 6; z <= 58; z += 4)
+                    for (float x = 222; x <= 234; x += 4)
+                        if (z >= 14 || x >= 230) s.Put(((int)(x + z) / 4) % 7 == 0 ? "Dock/EN_Harbor_Pier_Deck_Broken_4x4" : "Dock/EN_Harbor_Pier_Deck_4x4", x, 0.02f, z, 0, 1, false);
+                for (float z = 16; z <= 40; z += 8) { s.Put("Props/PR_Bollard", 220.6f, 0, z); s.Put("Props/PR_Bollard", 235.6f, 0, z); }
+                // The cannery line runs by itself, lit from inside by something that is not a lamp.
+                s.Box("M_brass_tarnished", 146, 82.2f, 20, 0.9f, 1.4f);
+                s.Box("M_wood_dark", 146, 82.2f, 20.4f, 0.12f, 1.7f, 0, 0.94f, false);
+                for (float x = 138; x <= 154; x += 4) s.Put("Props/PR_FishBox", x, 1.06f, 82.2f, x * 11, 0.9f, false);
+                s.Hue(146, 2.2f, 80, 5200, 14);
+                s.Hue(138, 1.6f, 71, 2600, 10);
+                s.Lamp(104, 2.4f, 78, 1900, 4200, 13, 0.25f);
+                s.Table(98, 80, 0); s.Table(108, 71, 90);
+                s.Put("Props/PR_Barrel_Salt", 114, 0.03f, 81.6f); s.Put("Props/PR_Barrel_Salt", 115.2f, 0.03f, 80.6f);
+                // Net loft.
+                foreach ((float x, float z) in new[] { (78f, 60f), (112f, 54f) }) s.Lamp(x, 2.4f, z, 2000, 4400, 14, 0.1f);
+                foreach (float x in new[] { 84f, 92f, 100f }) s.Put("Dock/EN_Harbor_NetRack_4m", x, 0.03f, 62.6f, 180);
+                foreach (float x in new[] { 76f, 90f, 106f }) s.Put("Props/PR_NetPile", x, 0.03f, 51, x * 9, 1.2f, false);
+                s.Put("Props/PR_RopeCoil", 116, 0.03f, 57);
+                // Nell's corner of the flooded lane: a cradle and a light that is hers.
+                s.Box("M_wood_dark", 23, 52.4f, 1.1f, 0.5f, 0.6f, 20);
+                s.Box("M_linen_cotton", 23, 52.4f, 0.9f, 0.08f, 0.45f, 20, 0.5f, false);
+                s.Put("Props/PR_Lantern_Kerosene", 21.6f, 0, 52);
+                s.Lamp(21.6f, 1, 51.6f, 1900, 3600, 11, 0.12f);
+                // Coffin and Sons, cold-house: the back walls stand, salt bins, and Whitcombe's table.
+                s.Box("M_brick_red", 251, 62.6f, 30, 3.6f, 0.6f);
+                s.Box("M_brick_red", 266.4f, 50, 0.6f, 3.6f, 25);
+                s.Shelf(248, 61.8f, 8);
+                foreach (float x in new[] { 240f, 243f, 258f }) s.Box("M_wood_dark", x, 60, 2.4f, 1.1f, 1.8f);
+                foreach (float x in new[] { 240f, 243f, 258f }) s.Box("M_linen_cotton", x, 60, 2.1f, 0.1f, 1.5f, 0, 1.1f, false);
+                s.Box("M_stone_granite", 257.6f, 49.6f, 2.4f, 0.9f, 1.1f, 10);
+                s.Box("M_linen_cotton", 257.6f, 49.6f, 2.2f, 0.03f, 1.2f, 10, 0.94f, false);
+                s.Put("Props/PR_Barrel_Salt", 263.6f, 0, 58.4f); s.Put("Props/PR_Barrel_Salt", 264.6f, 0, 57);
+                s.Put("Props/PR_Crate_Stack", 239, 0, 45, 12);
+                s.Lamp(256, 2.6f, 51, 3000, 5600, 15, 0.03f, true);
+                s.Hue(262, 1.2f, 40, 1500, 9);
+                // Yards, flats and boats.
+                foreach ((float x, float z) in new[] { (134f, 98f), (192f, 95f), (212f, 88f) }) s.Lamp(x, 2.8f, z, 1900, 4600, 14, 0.1f);
+                foreach ((float x, float z, float yaw) in new[] { (70f, 26f, 40f), (120f, 18f, 80f), (168f, 40f, 15f), (184f, 24f, 120f), (252f, 14f, 60f) }) s.Put("Props/PR_Rowboat", x, -0.25f, z, yaw, 1.2f, false);
+                foreach ((float x, float z) in new[] { (50f, 82f), (128f, 58f), (172f, 54f), (240f, 34f) })
+                {
+                    s.Put("Props/PR_LobsterPot", x, 0, z, x * 7);
+                    s.Put("Props/PR_FishBox", x + 1.6f, 0, z + 0.6f, x * 5);
+                    s.Put("Props/PR_NetPile", x + 3, 0, z, x, 1, false);
+                }
+                s.Hue(176, -0.6f, 34, 2400, 22);
+                string[] fish = { "PR_FishBox", "PR_Barrel_Salt", "PR_Crate_1m", "PR_LobsterPot", "PR_NetPile" }, dock = { "PR_Crate_1m", "PR_Crate_Small", "PR_Barrel", "PR_RopeCoil", "PR_LobsterPot" };
+                s.Clutter(94, 68, 114, 80, 6, fish);
+                s.Clutter(134, 69, 154, 78, 6, fish);
+                s.Clutter(72, 50, 120, 61, 9, "PR_RopeCoil", "PR_NetPile", "PR_LobsterPot", "PR_Crate_Small");
+                s.Clutter(176, 66, 196, 76, 4, dock);
+                s.Clutter(208, 66, 224, 80, 4, dock);
+                s.Clutter(172, 87, 206, 102, 8, dock);
+                s.Clutter(238, 40, 262, 57, 5, "PR_Barrel_Salt", "PR_FishBox", "PR_Crate_1m");
+                s.Clutter(223, 12, 233, 56, 7, dock);
+                s.Clutter(20, 88, 48, 104, 5, dock);
+            },
+        };
+
+        // A storm at sea and a lamp that shines in the wrong colour.
+        private static ZoneLook Lighthouse() => new ZoneLook
+        {
+            Ground = new GroundLook { Ground = "M_rock_wet", Patch = "M_grass_grey", Road = "M_gravel_ballast", Cliff = "M_rock_wet", CliffHeight = 2, RoadSymbols = "<W^v" },
+            Cover = new[] { "Props/PR_Barrel" },
+            Exposure = 3.3f, SunLux = 15, SunKelvin = 6500, SunFilter = Hex("A8B6C8"), SunElevation = 48, SunAzimuth = 210,
+            SkyTop = new Color(0.10f, 0.13f, 0.18f), SkyMiddle = new Color(0.15f, 0.19f, 0.23f), SkyBottom = new Color(0.04f, 0.05f, 0.06f), SkyExposure = 6,
+            FogDistance = 80, FogHeight = 14, FogColor = Hex("6A7684"),
+            Buildings = new[]
+            {
+                new Building // the lamp gallery
+                {
+                    Walls = Building.Cells(22, 2, 35, 8), Rooms = new[] { Building.Cells(24, 3, 34, 7) }, Body = "M_brass_tarnished", Floor = "Town/EN_Harbor_Floor_Wood_4x4",
+                    Outside = new[] { "Town/EN_Harbor_Wall_Plaster_Plain" }, Inside = new[] { "Town/EN_Harbor_Wall_Plaster_Plain" },
+                },
+                new Building // foot of the tower
+                {
+                    Walls = Building.Cells(24, 9, 34, 12), Rooms = new[] { Building.Cells(25, 9, 33, 11) }, Body = "M_stone_granite",
+                    Outside = new[] { "Town/EN_Harbor_Wall_Plaster_Plain" }, Inside = new[] { "Town/EN_Harbor_Wall_Plaster_Plain" },
+                },
+                new Building // the keeper's cottage
+                {
+                    Walls = Building.Cells(22, 14, 28, 16), Rooms = new[] { Building.Cells(23, 15, 27, 15) }, Body = "M_clapboard_weathered",
+                    Outside = new[] { "Town/EN_Harbor_Wall_Clapboard_Window", "Town/EN_Harbor_Wall_Clapboard_Plain" },
+                    Inside = new[] { "Town/EN_Harbor_Wall_Clapboard_Plain" },
+                },
+            },
+            SetPieces = s =>
+            {
+                // Landing and the drowned road.
+                foreach ((float x, float z) in new[] { (40f, 6f), (66f, 18f), (98f, 36.5f), (134f, 34f) })
+                {
+                    s.Put("Props/PR_GasLampPost", x, 0, z, x * 5);
+                    s.Lamp(x, 3.4f, z, 2000, 5200, 15, 0.12f);
+                }
+                s.Put("Props/PR_Rowboat", 28, -0.2f, 3, 80, 1.2f, false);
+                s.Put("Props/PR_Rowboat", 92, -0.2f, 8, 30, 1.2f, false);
+                // Cottage: a dying hearth.
+                s.Box("M_brick_red", 95, 27.2f, 2.4f, 1.6f, 0.7f);
+                s.Lamp(95, 0.9f, 26.2f, 1700, 3800, 11, 0.25f);
+                s.Table(106, 26.8f, 0);
+                // Foot of the tower.
+                s.Lamp(108, 2.6f, 44, 2100, 5000, 14, 0.1f);
+                s.Lamp(128, 2.6f, 44, 2100, 5000, 14, 0.1f);
+                s.Shelf(107, 47.4f, 4);
+                s.Put("Props/PR_Barrel", 131, 0.03f, 41.6f); s.Put("Props/PR_RopeCoil", 104.6f, 0.03f, 41.4f);
+                s.Put("Town/EN_Harbor_Stair_Interior_4m", 118, 0, 52.4f, 0, 1, false);
+                // Gallery: the great lens, and the light in it that no oil makes.
+                s.Box("M_brass_tarnished", 118, 69.5f, 2.6f, 0.8f, 2.6f, 45);
+                s.Box("M_linen_cotton", 118, 69.5f, 1.5f, 2.4f, 1.5f, 0, 0.8f, false);
+                s.Hue(118, 3.4f, 69.5f, 16000, 24);
+                s.Clutter(104, 41, 132, 48, 5, "PR_Barrel", "PR_RopeCoil", "PR_Crate_Small", "PR_Crate_1m");
+                s.Clutter(112, 28, 150, 36, 5, "PR_LobsterPot", "PR_NetPile", "PR_Barrel");
+                s.Arena("centre", 118, 69.5f);
+                s.Lamp(100, 2.4f, 62, 2100, 2600, 11, 0.1f);
+                s.Lamp(136, 2.4f, 62, 2100, 2600, 11, 0.1f);
+                foreach ((float x, float z) in new[] { (140f, 21f), (143f, 23f) }) s.Put("Props/PR_Crate_Stack", x + 4, 0, z - 5, x, 0.8f);
             },
         };
 

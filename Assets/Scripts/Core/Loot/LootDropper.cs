@@ -189,7 +189,7 @@ namespace DrownedStar.Core.Loot
             }
 
             // Quest items: once, on the first kill.
-            if (ctx.FirstKill) foreach (string q in t.QuestItems) res.Items.Add(_gen.CreateQuestItem(q, rng));
+            foreach (string q in t.QuestItems) if (ctx.NeedsQuestItem != null ? ctx.NeedsQuestItem(q) : ctx.FirstKill) res.Items.Add(_gen.CreateQuestItem(q, rng));
             return res;
         }
 

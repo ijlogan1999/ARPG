@@ -42,6 +42,14 @@ namespace DrownedStar.Core.Session
             return ZoneMap.Place(zone, zone.Entrances[0].Submap, zone.Entrances[0].PosM);
         }
 
+        /// <summary>Where a stair of the current zone leads: the place of its other end.</summary>
+        public Position3 OtherEnd(ZoneStair stair)
+        {
+            ZoneDef zone = Db.Zones.Get(World.CurrentZone);
+            foreach (ZoneStair s in zone.Stairs) if (s != stair && s.Dir != stair.Dir) return ZoneMap.Place(zone, s.Submap, s.PosM);
+            throw new System.InvalidOperationException("zones.json " + zone.Id + ": a stair " + stair.Dir + " has no other end");
+        }
+
         /// <summary>Monster level near a place: that of the closest fixed pack, or the zone's lowest.</summary>
         public int AreaLevelAt(Position3 position)
         {

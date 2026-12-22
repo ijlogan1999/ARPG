@@ -78,7 +78,11 @@ namespace DrownedStar.Editor.Levels
             EditorSceneManager.SaveScene(scene, ScenePath);
             MenuBuilder.Build(CatalogPath);
             // The menu comes first: a build starts there.
-            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(MenuBuilder.ScenePath, true), new EditorBuildSettingsScene(ScenePath, true) };
+            // The menu comes first; the zones that are already listed stay.
+            var scenes = new System.Collections.Generic.List<EditorBuildSettingsScene> { new EditorBuildSettingsScene(MenuBuilder.ScenePath, true), new EditorBuildSettingsScene(ScenePath, true) };
+            foreach (EditorBuildSettingsScene s in EditorBuildSettings.scenes)
+                if (s.path != MenuBuilder.ScenePath && s.path != ScenePath) scenes.Add(s);
+            EditorBuildSettings.scenes = scenes.ToArray();
             AssetDatabase.SaveAssets();
             Debug.Log("[Greybox] built " + ScenePath);
         }

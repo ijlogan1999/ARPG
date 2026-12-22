@@ -68,6 +68,7 @@ namespace DrownedStar.Core.Session
                 Player.SetLevel(Progression.Level);
                 Quests.ReadFrom(save);
                 World.ReadFrom(save);
+                foreach (string id in World.Defeated) _killedOnce.Add(id); // first-kill loot comes once per character
                 RestoreRewards(save);
                 Skills.Panel.ReadFrom(save);
                 Skills.Panel.CharacterLevel = Progression.Level;

@@ -404,6 +404,8 @@ namespace DrownedStar.Game.UI
         void SaveAndQuit(bool toDesktop);
         /// <summary>Writes the settings to disk and applies them.</summary>
         void ApplySettings();
+        /// <summary>Goes to a known waystone. False when that is not possible.</summary>
+        bool TravelTo(string waypointId);
         /// <summary>Starts a saved or new character.</summary>
         void Play(GameLaunch launch);
         /// <summary>The save files.</summary>

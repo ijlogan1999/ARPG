@@ -203,6 +203,7 @@ namespace DrownedStar.Core.Dialogue
                 for (int i = 0; i < s.Lines.Count; i++)
                 {
                     DialogueLine l = s.Lines[i];
+                    if (enemyId != null && l.Speaker != enemyId && _db.Enemies.Contains(l.Speaker)) continue; // another enemy's line
                     if (l.Conditions.Trigger == trigger && !si.Targets.Contains(l.Id) && Matches(l, s.Id, enemyId)) candidates.Add((si, i));
                 }
             }

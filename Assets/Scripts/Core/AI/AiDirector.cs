@@ -212,6 +212,33 @@ namespace DrownedStar.Core.AI
             }
         }
 
+        /// <summary>
+        /// The player died and wakes: living monsters go home and heal, phantoms vanish, and a boss that was being fought
+        /// starts anew (MECHANICS 9).
+        /// </summary>
+        public void ResetForPlayerRespawn()
+        {
+            foreach (AiAgent a in _agents.ToArray())
+            {
+                if (!a.Monster.IsAlive || a.IsDespawned) continue;
+                if (a.IsPhantom) { a.Despawn("reset"); continue; }
+                if (a.Behaviour is EncounterBehaviour boss)
+                {
+                    if (!boss.Encounter.Started) continue;
+                    boss.Encounter.Waves.DespawnAll("reset");
+                    a.Despawn("reset");
+                    Spawn(a.Profile.Enemy.Id, a.Monster.Level, a.Monster.Rarity, a.Home);
+                    continue;
+                }
+                if (!a.Engaged) continue;
+                a.InterruptAttack();
+                a.Disengage();
+                a.Monster.ResetForPlayerRespawn();
+                a.Teleport(a.Home);
+                a.SetState(AiState.Idle, "idle");
+            }
+        }
+
         // ================================================================== queries
 
         /// <summary>Living, non-phantom allies within <paramref name="radius"/> of <paramref name="self"/> (excluding it).</summary>
@@ -326,7 +353,7 @@ namespace DrownedStar.Core.AI
             {
                 if (_alive.Count >= MaxAlive) break;
                 if (_usedPoints.Contains(p.Id)) continue;
-                var pos = new Position3((float)p.PosM.X, 0, (float)p.PosM.Z);
+                Position3 pos = World.ZoneMap.Place(_zone, p.Submap, p.PosM);
                 if (AiMath.Dist(pos, w.PlayerPosition) > Radius) continue;
                 foreach (string enemyId in p.Enemies)
                 {

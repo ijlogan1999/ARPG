@@ -13,6 +13,7 @@ namespace DrownedStar.Game.World
         private ConstantsCamera _cfg;
         private Transform _player;
         private CinemachineFollow _body;
+        private CinemachineCamera _camera;
         private Quaternion _rotation;
         private Vector3 _ahead, _aheadVelocity;
         private float _distance, _wanted, _zoomVelocity;
@@ -31,6 +32,7 @@ namespace DrownedStar.Game.World
             var rig = new GameObject("Camera Target").AddComponent<CameraRig>();
             rig._cfg = cfg;
             rig._player = player;
+            rig._camera = camera;
             rig._body = camera.GetComponent<CinemachineFollow>();
             rig._rotation = Quaternion.Euler((float)cfg.PitchDeg, (float)cfg.YawDeg, 0);
             rig._distance = rig._wanted = (float)cfg.DistanceDefault;
@@ -57,6 +59,14 @@ namespace DrownedStar.Game.World
             _distance = Mathf.SmoothDamp(_distance, _wanted, ref _zoomVelocity, (float)_cfg.ZoomSmoothTime, Mathf.Infinity, dt);
             _body.FollowOffset = _rotation * Vector3.back * _distance + Vector3.up;
             if (_shakeLeft > 0) _shakeLeft -= dt;
+        }
+
+        /// <summary>Goes to the player at once instead of gliding there (after a jump to another place).</summary>
+        public void Cut()
+        {
+            _ahead = _aheadVelocity = Vector3.zero;
+            transform.position = _player.position;
+            _camera.PreviousStateIsValid = false;
         }
 
         /// <summary>Starts a shake; a weaker one never cuts a stronger one short.</summary>

@@ -89,7 +89,7 @@ namespace DrownedStar.Editor.Levels
             so.FindProperty("views").objectReferenceValue = views;
             so.FindProperty("ui").objectReferenceValue = screens;
             so.FindProperty("zoneId").stringValue = zone.Id;
-            so.FindProperty("startLevel").intValue = zone.LevelRange.MinInt;
+            so.FindProperty("startLevel").intValue = Mathf.Max(1, zone.LevelRange.MinInt); // the town has no monsters and no level
             so.FindProperty("mainCamera").objectReferenceValue = camera;
             so.FindProperty("followCamera").objectReferenceValue = follow;
             so.FindProperty("playerStart").objectReferenceValue = start;
@@ -284,6 +284,36 @@ namespace DrownedStar.Editor.Levels
             if (!collide) Object.DestroyImmediate(go.GetComponent<Collider>());
             go.isStatic = true;
             return go;
+        }
+
+        /// <summary>Strews things over a rectangle, in small heaps with room to walk between them.</summary>
+        public void Clutter(float x0, float z0, float x1, float z1, int heaps, params string[] pieces)
+        {
+            var rng = new System.Random((int)(x0 * 31 + z0 * 17 + heaps));
+            var taken = new System.Collections.Generic.List<Vector2>();
+            for (int tries = 0; taken.Count < heaps && tries < heaps * 30; tries++)
+            {
+                var at = new Vector2(Mathf.Lerp(x0, x1, (float)rng.NextDouble()), Mathf.Lerp(z0, z1, (float)rng.NextDouble()));
+                bool near = false;
+                foreach (Vector2 t in taken) near |= (t - at).sqrMagnitude < 5 * 5;
+                if (near) continue;
+                taken.Add(at);
+                int n = 1 + rng.Next(3);
+                for (int i = 0; i < n; i++)
+                {
+                    float a = (i / (float)n + (float)rng.NextDouble() * 0.2f) * Mathf.PI * 2, d = i == 0 ? 0 : 1.1f + (float)rng.NextDouble() * 0.4f;
+                    Put("Props/" + pieces[rng.Next(pieces.Length)], at.x + Mathf.Cos(a) * d, 0.03f, at.y + Mathf.Sin(a) * d, rng.Next(360), 0.9f + (float)rng.NextDouble() * 0.25f);
+                }
+            }
+        }
+
+        /// <summary>Marks a part of a boss's arena.</summary>
+        public void Arena(string kind, float x, float z)
+        {
+            var p = new GameObject("Arena " + kind).AddComponent<ArenaPoint>();
+            p.transform.SetParent(_root);
+            p.transform.position = new Vector3(x, 0, z);
+            p.Kind = kind;
         }
 
         /// <summary>A counter with an overhanging top.</summary>

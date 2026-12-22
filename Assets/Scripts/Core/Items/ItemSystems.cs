@@ -30,6 +30,8 @@ namespace DrownedStar.Core.Items
         public SanityState SanityState;
         /// <summary>First time this encounter is defeated (encounter unique pools, extra unique rolls, quest items).</summary>
         public bool FirstKill;
+        /// <summary>Says whether a quest still needs an item of the table; null = quest items drop on the first kill.</summary>
+        public System.Func<string, bool> NeedsQuestItem;
         /// <summary>Rite ids the player already owns (×4 smart-loot weight on the others). Null = none owned.</summary>
         public ICollection<string> OwnedRiteIds;
     }

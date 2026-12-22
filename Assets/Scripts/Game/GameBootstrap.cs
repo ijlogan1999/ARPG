@@ -46,12 +46,14 @@ namespace DrownedStar.Game
         private GameInput _input;
         private RiteEffects _effects;
         private ClassEffects _classEffects;
+        private BossEffects _bossEffects;
         private PlayerView _playerView;
         private LootView _walkTo;
         private float _walkLeft;
         private bool _clickSpent;
         private readonly List<Interactable> _interactables = new List<Interactable>();
         private string _saveId, _afterTalk;
+        private Interactable _meeting;
         private float _autosaveIn = AutosaveSeconds;
         private const float AutosaveSeconds = 120;
 
@@ -137,6 +139,7 @@ namespace DrownedStar.Game
 
             _playerView = PlayerView.Create(views, start, Session, Actions);
             _effects = new RiteEffects(transform, views.EffectMaterial, Session);
+            _bossEffects = new BossEffects(transform, views.EffectMaterial, Session);
             _classEffects = new ClassEffects(transform, views.EffectMaterial, Session, _playerView);
             Actions.Committed += a => { _classEffects.OnUse(a); Feedback.OnUse(a); };
             CameraRig = CameraRig.Create(followCamera, _playerView.transform, db.Constants.Camera);
@@ -195,6 +198,7 @@ namespace DrownedStar.Game
             SyncEnemyViews(dt);
             _effects.Tick(dt);
             _classEffects.Tick(dt);
+            _bossEffects.Tick();
             Feedback.Tick(dt);
 
             Interactable near = Nearest();
@@ -203,6 +207,7 @@ namespace DrownedStar.Game
             if (_input.Pressed("interact") && !PickUpNearest() && near != null) Use(near);
             if (!Session.Player.IsAlive && ui.Find<DeathScreen>() == null) { ui.CloseAll(); ui.Open(new DeathScreen()); }
             if (_afterTalk != null && !Session.Dialogue.IsActive) AfterTalk();
+            if (_meeting != null && !Session.Dialogue.IsActive) AfterMeeting();
             if (Session.PendingRewards.Count > 0 && ui.OpenCount == 0) ui.Open(new RewardScreen());
             if ((_autosaveIn -= dt) <= 0) SaveNow();
             ui.Tick();
@@ -343,7 +348,8 @@ namespace DrownedStar.Game
                 case InteractKind.Lore: ui.Open(new LoreScreen(Session.Db.LorePickups.Get(target.Id))); break;
                 case InteractKind.Waypoint:
                     if (Session.World.DiscoverWaypoint(target.Id)) ui.Say("Waystone found");
-                    else { Session.World.TryTravelToWaypoint(target.Id); ui.Say("You will wake here"); }
+                    else Session.World.TryTravelToWaypoint(target.Id);
+                    ui.Open(new WaypointScreen(target.Id));
                     break;
                 case InteractKind.Haven:
                     ui.Say(Session.World.LightHaven(target.Id) ? "The lamp is lit. Nothing comes near it." : "The lamp burns steadily");
@@ -357,6 +363,13 @@ namespace DrownedStar.Game
                     else ui.Say("The inventory is full");
                     break;
                 case InteractKind.Exit: Travel(target.Id); break;
+                case InteractKind.Stairs: Jump(Session.OtherEnd(Zone.Zone.Stairs[int.Parse(target.Id)]).ToUnity()); break;
+                case InteractKind.Meeting:
+                    QuestMeeting meeting = Session.MeetingAt(target.Label);
+                    if (meeting == null || !Session.StartMeeting(meeting)) break;
+                    _meeting = target;
+                    ui.Open(new DialogueScreen(true));
+                    break;
                 case InteractKind.Npc:
                     _afterTalk = target.Id;
                     if (Session.Dialogue.TryTalkTo(target.Id)) ui.Open(new DialogueScreen(testLevel || Session.World.IsInTown));
@@ -371,15 +384,49 @@ namespace DrownedStar.Game
             Destroy(used.gameObject);
         }
 
+        // The conversation is over: they gave the thing away, or they fight for it.
+        private void AfterMeeting()
+        {
+            Vector3 at = _meeting.transform.position;
+            QuestMeeting meeting = null;
+            foreach (QuestMeeting m in GameSession.AllMeetings) if (m.MarkerId == _meeting.Label) meeting = m;
+            Remove(_meeting);
+            _meeting = null;
+            Session.EndMeeting(meeting, at.ToCore(), out bool handedOver);
+            if (!handedOver) _interactables.Add(Zone.Lay(meeting.ItemId, at));
+        }
+
+        private void Jump(Vector3 to)
+        {
+            _playerView.Warp(to);
+            CameraRig.Cut();
+        }
+
+        public bool TravelTo(string waypoint)
+        {
+            ZoneDef zone = Session.World.WaypointZone(waypoint);
+            if (!HasScene(zone.Id)) return false;
+            bool here = zone.Id == Session.World.CurrentZone;
+            if (!Session.World.TryTravelToWaypoint(waypoint)) return false;
+            if (here) Jump(Arrival());
+            else LoadZone();
+            return true;
+        }
+
+        private void LoadZone()
+        {
+            SaveNow();
+            ui.CloseAll();
+            Load(new GameLaunch { ClassId = Session.Player.ClassId, SaveId = _saveId, Save = Session.Save() }, Session.Db);
+        }
+
         /// <summary>Walks through an exit of this zone into the next one.</summary>
         public bool Travel(string zone)
         {
             if (!Session.World.IsExitOpen(Session.World.CurrentZone, zone)) { ui.Say("The way is closed"); return false; }
             if (!HasScene(zone)) { ui.Say("The road ends here for now"); return false; }
             Session.World.TryEnterZone(zone);
-            SaveNow();
-            ui.CloseAll();
-            Load(new GameLaunch { ClassId = Session.Player.ClassId, SaveId = _saveId, Save = Session.Save() }, Session.Db);
+            LoadZone();
             return true;
         }
 
@@ -453,7 +500,7 @@ namespace DrownedStar.Game
         {
             if (!Session.Respawn()) return;
             _playerView.Warp(testLevel ? playerStart.position : Arrival());
-            foreach (AiAgent a in Session.Director.Agents) a.Disengage();
+            CameraRig.Cut();
             ui.Say(testLevel ? "You wake where you began." : "You wake. Something let you go.");
         }
     }
