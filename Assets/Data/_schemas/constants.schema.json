@@ -1511,13 +1511,18 @@
             "move_window_min_s": {
               "type": "number",
               "minimum": 0
+            },
+            "lunge_stop_m": {
+              "type": "number",
+              "minimum": 0
             }
           },
           "required": [
             "phases",
             "cost_paid_at",
             "move_window_ratio",
-            "move_window_min_s"
+            "move_window_min_s",
+            "lunge_stop_m"
           ],
           "additionalProperties": false
         }
@@ -1606,6 +1611,26 @@
         "screen_shake": {
           "type": "object",
           "properties": {
+            "recoil": {
+              "type": "object",
+              "properties": {
+                "amplitude": {
+                  "type": "number"
+                },
+                "duration": {
+                  "type": "number"
+                },
+                "frequency": {
+                  "type": "number"
+                }
+              },
+              "required": [
+                "amplitude",
+                "duration",
+                "frequency"
+              ],
+              "additionalProperties": false
+            },
             "small": {
               "type": "object",
               "properties": {
@@ -1735,6 +1760,7 @@
             }
           },
           "required": [
+            "recoil",
             "small",
             "medium",
             "large",

@@ -21,12 +21,15 @@ namespace DrownedStar.Core.Actors
     public sealed class DodgeController
     {
         private readonly ConstantsMovementDodge _cfg;
+        private readonly double _baseDistance, _baseDuration;
         private double _elapsed, _duration, _scale = 1, _cooldownLeft, _cooldownRecoveryPct;
 
-        /// <summary>Creates a controller from <c>constants.json movement.dodge</c>.</summary>
-        public DodgeController(ConstantsMovementDodge cfg)
+        /// <summary>Creates a controller from <c>constants.json movement.dodge</c>; <paramref name="feel"/> gives the class's own distance and duration.</summary>
+        public DodgeController(ConstantsMovementDodge cfg, ClassFeel feel = null)
         {
             _cfg = cfg ?? throw new ArgumentNullException(nameof(cfg));
+            _baseDistance = feel?.DodgeDistanceM ?? cfg.Distance;
+            _baseDuration = feel?.DodgeDurationS ?? cfg.Duration;
         }
 
         /// <summary>Current phase.</summary>
@@ -77,10 +80,10 @@ namespace DrownedStar.Core.Actors
             if (blocked || !IsReady) return false;
             double speed = Math.Max(0.05, 1 + actionSpeedPct / 100.0);
             _scale = 1.0 / speed;
-            _duration = _cfg.Duration * _scale;
+            _duration = _baseDuration * _scale;
             _elapsed = 0;
             _cooldownRecoveryPct = cooldownRecoveryPct;
-            Distance = _cfg.Distance * Math.Max(0, 1 + dodgeDistancePct / 100.0);
+            Distance = _baseDistance * Math.Max(0, 1 + dodgeDistancePct / 100.0);
             Phase = DodgePhase.Rolling;
             Started?.Invoke();
             return true;

@@ -609,7 +609,8 @@
       ],
       "cost_paid_at": "commit",
       "move_window_ratio": 0.4,
-      "move_window_min_s": 0.12
+      "move_window_min_s": 0.12,
+      "lunge_stop_m": 1.1
     }
   },
   "feedback": {
@@ -629,6 +630,11 @@
       }
     },
     "screen_shake": {
+      "recoil": {
+        "amplitude": 0.03,
+        "duration": 0.08,
+        "frequency": 30
+      },
       "small": {
         "amplitude": 0.04,
         "duration": 0.1,

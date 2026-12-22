@@ -472,6 +472,26 @@ namespace DrownedStar.Core.Session
             if (hold > 0) target.ForceStagger(hold);
         }
 
+        /// <summary>
+        /// How far a combo step carries the player forward (m): its lunge, cut short at arm's length from the first living
+        /// enemy ahead. 0 without a lunge.
+        /// </summary>
+        public double LungeDistance(SkillInstance skill)
+        {
+            double lunge = skill?.Combo?.LungeM ?? 0;
+            if (lunge <= 0) return 0;
+            Position3 player = _session.Player.Position, forward = _session.PlayerForward;
+            double stop = _session.Db.Constants.Movement.SkillTimeline.LungeStopM;
+            foreach (AiAgent a in _session.Director.Agents)
+            {
+                if (!a.Monster.IsAlive) continue;
+                double dx = a.Position.X - player.X, dz = a.Position.Z - player.Z;
+                double ahead = dx * forward.X + dz * forward.Z, aside = Math.Abs(dx * forward.Z - dz * forward.X);
+                if (ahead > 0 && aside < stop) lunge = Math.Min(lunge, Math.Max(0, ahead - stop));
+            }
+            return lunge;
+        }
+
         internal void Push(AiAgent target, double distance)
         {
             Position3 player = _session.Player.Position;

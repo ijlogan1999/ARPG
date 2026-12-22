@@ -1,0 +1,56 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace DrownedStar.Game.Animation
+{
+    /// <summary>Every animation clip by set and name, built by the art pipeline from the manifests.</summary>
+    public sealed class ClipLibrary : ScriptableObject
+    {
+        /// <summary>Clips that any humanoid can play.</summary>
+        public const string Shared = "";
+        /// <summary>Shambling movement of the drowned.</summary>
+        public const string Drowned = "drowned";
+
+        [Serializable]
+        public struct Entry
+        {
+            /// <summary>Class id, creature id, <see cref="Drowned"/> or <see cref="Shared"/>.</summary>
+            public string set;
+            public string name;
+            public AnimationClip clip;
+            /// <summary>Ground speed the feet match (m/s), 0 for clips that stay in place.</summary>
+            public float speed;
+            public bool loop;
+        }
+
+        [SerializeField] private List<Entry> entries = new List<Entry>();
+        [SerializeField] private float baseHumanScale = 1;
+        private Dictionary<(string, string), Entry> _byName;
+
+        /// <summary>Human scale of the rig the clips were made on; bigger bodies cover more ground per step.</summary>
+        public float BaseHumanScale => baseHumanScale;
+        public IReadOnlyList<Entry> Entries => entries;
+
+        /// <summary>Fills the library (art pipeline).</summary>
+        public void Set(List<Entry> list, float humanScale)
+        {
+            entries = list;
+            baseHumanScale = humanScale;
+            _byName = null;
+        }
+
+        /// <summary>Finds a clip in the first of the sets that has it.</summary>
+        public bool TryFind(IReadOnlyList<string> sets, string name, out Entry entry)
+        {
+            if (_byName == null)
+            {
+                _byName = new Dictionary<(string, string), Entry>();
+                foreach (Entry e in entries) _byName[(e.set, e.name)] = e;
+            }
+            foreach (string set in sets) if (_byName.TryGetValue((set, name), out entry)) return true;
+            entry = default;
+            return false;
+        }
+    }
+}

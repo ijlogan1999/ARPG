@@ -1466,6 +1466,10 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>move_window_min_s</c>.</summary>
         [JsonProperty("move_window_min_s", Required = Required.Always)]
         public double MoveWindowMinS { get; set; }
+
+        /// <summary>JSON key <c>lunge_stop_m</c>.</summary>
+        [JsonProperty("lunge_stop_m", Required = Required.Always)]
+        public double LungeStopM { get; set; }
     }
 
     /// <summary>Model for <c>constants.json feedback</c>.</summary>
@@ -1539,6 +1543,10 @@ namespace DrownedStar.Core.Data
     /// <summary>Model for <c>constants.json feedback.screen_shake</c>.</summary>
     public sealed partial class ConstantsFeedbackScreenShake
     {
+        /// <summary>JSON key <c>recoil</c>.</summary>
+        [JsonProperty("recoil", Required = Required.Always)]
+        public ConstantsFeedbackScreenShakeRecoil Recoil { get; set; }
+
         /// <summary>JSON key <c>small</c>.</summary>
         [JsonProperty("small", Required = Required.Always)]
         public ConstantsFeedbackScreenShakeSmall Small { get; set; }
@@ -1562,6 +1570,22 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>falloff</c>.</summary>
         [JsonProperty("falloff", Required = Required.Always)]
         public string Falloff { get; set; }
+    }
+
+    /// <summary>Model for <c>constants.json feedback.screen_shake.recoil</c>.</summary>
+    public sealed partial class ConstantsFeedbackScreenShakeRecoil
+    {
+        /// <summary>JSON key <c>amplitude</c>.</summary>
+        [JsonProperty("amplitude", Required = Required.Always)]
+        public double Amplitude { get; set; }
+
+        /// <summary>JSON key <c>duration</c>.</summary>
+        [JsonProperty("duration", Required = Required.Always)]
+        public double Duration { get; set; }
+
+        /// <summary>JSON key <c>frequency</c>.</summary>
+        [JsonProperty("frequency", Required = Required.Always)]
+        public double Frequency { get; set; }
     }
 
     /// <summary>Model for <c>constants.json feedback.screen_shake.small</c>.</summary>

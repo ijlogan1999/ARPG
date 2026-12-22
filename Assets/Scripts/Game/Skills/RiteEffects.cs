@@ -15,7 +15,7 @@ namespace DrownedStar.Game.Skills
     /// </summary>
     public sealed class RiteEffects
     {
-        private const float GroundOffset = 0.03f, ImpactFlash = 0.15f;
+        private const float GroundOffset = 0.03f, ImpactFlash = 0.15f, BulletSpeed = 40;
         private static readonly int UnlitColor = Shader.PropertyToID("_UnlitColor");
         /// <summary>Bone white: areas of the player's own Rites.</summary>
         private static readonly Color Bone = new Color32(0xE8, 0xD8, 0xA8, 255);
@@ -107,9 +107,11 @@ namespace DrownedStar.Game.Skills
             switch (o)
             {
                 case RiteProjectile p:
-                    GameObject ball = Primitive(PrimitiveType.Sphere, "Projectile " + p.RiteId, element);
+                    bool page = p.Spawn.Hit != null && p.Spawn.Hit.Kind == PayloadKind.Spell && p.Spawn.Behaviour.SpeedMps < BulletSpeed;
+                    GameObject ball = Primitive(page ? PrimitiveType.Cube : PrimitiveType.Sphere, "Projectile " + p.RiteId, element);
                     float size = Mathf.Max(0.22f, (float)p.Spawn.Behaviour.HitRadiusM * 2);
-                    ball.transform.localScale = new Vector3(size, size, size * 1.8f);
+                    ball.transform.localScale = p.Spawn.Behaviour.SpeedMps >= BulletSpeed ? new Vector3(0.07f, 0.07f, 3) // a bullet is only seen as a streak
+                        : page ? new Vector3(size * 0.7f, 0.03f, size) : new Vector3(size, size, size * 1.8f);
                     ball.transform.rotation = Quaternion.LookRotation(p.Direction.ToUnity());
                     Track(p, ball, null);
                     break;

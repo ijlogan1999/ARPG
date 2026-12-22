@@ -18,9 +18,9 @@ namespace DrownedStar.Core.Tests
         // ---------------------------------------------------------------- SKILLS 8 catalogue numbers (L1 / L10 / L20)
 
         [Theory]
-        [InlineData("rite_torn_page", "main", 1, "eldritch", 6, 10, false)]
-        [InlineData("rite_torn_page", "main", 10, "eldritch", 20, 33, false)]
-        [InlineData("rite_torn_page", "main", 20, "eldritch", 72, 121, false)]
+        [InlineData("rite_torn_page", "main", 1, "eldritch", 8, 13, false)]
+        [InlineData("rite_torn_page", "main", 10, "eldritch", 26, 42, false)]
+        [InlineData("rite_torn_page", "main", 20, "eldritch", 96, 157, false)]
         [InlineData("rite_brine_sigil", "main", 1, "cold", 11, 17, false)]
         [InlineData("rite_brine_sigil", "main", 10, "cold", 36, 55, false)]
         [InlineData("rite_brine_sigil", "main", 20, "cold", 133, 205, false)]
@@ -48,9 +48,9 @@ namespace DrownedStar.Core.Tests
         [InlineData("rite_colour_blight", "dot", 1, "eldritch", 14, 14, true)]
         [InlineData("rite_colour_blight", "dot", 10, "eldritch", 46, 46, true)]
         [InlineData("rite_colour_blight", "dot", 20, "eldritch", 169, 169, true)]
-        [InlineData("rite_snap_shot", "main", 1, "physical", 2, 3, false)]
-        [InlineData("rite_snap_shot", "main", 10, "physical", 7, 10, false)]
-        [InlineData("rite_snap_shot", "main", 20, "physical", 24, 36, false)]
+        [InlineData("rite_snap_shot", "main", 1, "physical", 2, 2, false)]
+        [InlineData("rite_snap_shot", "main", 10, "physical", 5, 8, false)]
+        [InlineData("rite_snap_shot", "main", 20, "physical", 19, 29, false)]
         [InlineData("rite_coach_gun_blast", "pellet", 1, "physical", 1, 2, false)]
         [InlineData("rite_coach_gun_blast", "pellet", 10, "physical", 3, 7, false)]
         [InlineData("rite_coach_gun_blast", "pellet", 20, "physical", 12, 24, false)]
@@ -78,9 +78,9 @@ namespace DrownedStar.Core.Tests
         [InlineData("rite_tripwire_charge", "blast", 10, "fire", 20, 29, false)]
         [InlineData("rite_tripwire_charge", "blast", 20, "physical", 169, 253, false)]
         [InlineData("rite_tripwire_charge", "blast", 20, "fire", 72, 109, false)]
-        [InlineData("rite_knuckle_sermon", "main", 1, "physical", 2, 4, false)]
-        [InlineData("rite_knuckle_sermon", "main", 10, "physical", 7, 13, false)]
-        [InlineData("rite_knuckle_sermon", "main", 20, "physical", 24, 48, false)]
+        [InlineData("rite_knuckle_sermon", "main", 1, "physical", 3, 5, false)]
+        [InlineData("rite_knuckle_sermon", "main", 10, "physical", 8, 16, false)]
+        [InlineData("rite_knuckle_sermon", "main", 20, "physical", 30, 59, false)]
         [InlineData("rite_relic_hurl", "main", 1, "physical", 8, 12, false)]
         [InlineData("rite_relic_hurl", "main", 1, "fire", 4, 6, false)]
         [InlineData("rite_relic_hurl", "main", 10, "physical", 26, 39, false)]
@@ -126,7 +126,7 @@ namespace DrownedStar.Core.Tests
         }
 
         [Theory]
-        [InlineData("rite_snap_shot", "main", 100.0, 2.0)]
+        [InlineData("rite_snap_shot", "main", 76.0, 1.8)]
         [InlineData("rite_coach_gun_blast", "pellet", 35.0, 0.6)]
         [InlineData("rite_back_alley_vault", "main", 80.0, 1.0)]
         [InlineData("rite_typewriter_burst", "round", 22.0, 0.4)]
@@ -227,9 +227,9 @@ namespace DrownedStar.Core.Tests
         public void WillCost_ScalesByLevelAndGlyphMultiplier()
         {
             Assert.Equal(2, SkillTestKit.Resolve("rite_torn_page", 1).WillCost);
-            Assert.Equal(5, SkillTestKit.Resolve("rite_torn_page", 20).WillCost);
-            // 5 x 1.4 (Glyph of the Many) = 7
-            Assert.Equal(7, SkillTestKit.Resolve("rite_torn_page", 20, 0, null, "glyph_of_the_many").WillCost);
+            Assert.Equal(6, SkillTestKit.Resolve("rite_torn_page", 20).WillCost);
+            // 6 x 1.4 (Glyph of the Many) = 8.4 -> 8
+            Assert.Equal(8, SkillTestKit.Resolve("rite_torn_page", 20, 0, null, "glyph_of_the_many").WillCost);
             // 8 x 1.3 x 1.2 = 12.48 -> 12
             Assert.Equal(12, SkillTestKit.Resolve("rite_brine_sigil", 1, 0, null, "glyph_of_the_wide_circle", "glyph_of_quick_hands").WillCost);
             Assert.Equal(10, SkillTestKit.Resolve("rite_unheard_threnody", 1).WillCostPerSecond);
@@ -252,13 +252,13 @@ namespace DrownedStar.Core.Tests
         {
             StatCollection st = SkillTestKit.Stats();
             st.AddModifier(new StatModifier("cast_speed_pct", ModifierKind.Flat, 30, "test"));
-            Assert.Equal(0.65 / 1.3, SkillTestKit.Resolve("rite_torn_page", 1, 0, st).UseTimeS, 9);
-            Assert.Equal(0.65 / (1.3 * 1.2), SkillTestKit.Resolve("rite_torn_page", 1, 0, st, "glyph_of_quick_hands").UseTimeS, 9);
+            Assert.Equal(0.85 / 1.3, SkillTestKit.Resolve("rite_torn_page", 1, 0, st).UseTimeS, 9);
+            Assert.Equal(0.85 / (1.3 * 1.2), SkillTestKit.Resolve("rite_torn_page", 1, 0, st, "glyph_of_quick_hands").UseTimeS, 9);
             // attack speed does not touch spells
             StatCollection atk = SkillTestKit.Stats("gunfighter");
             atk.AddModifier(new StatModifier("attack_speed_pct", ModifierKind.Flat, 10, "test"));
-            Assert.Equal(0.65, SkillTestKit.Resolve("rite_torn_page", 1, 0, atk).UseTimeS, 9);
-            Assert.Equal(0.55 / 1.1, SkillTestKit.Resolve("rite_snap_shot", 1, 0, atk).UseTimeS, 9);
+            Assert.Equal(0.85, SkillTestKit.Resolve("rite_torn_page", 1, 0, atk).UseTimeS, 9);
+            Assert.Equal(0.42 / 1.1, SkillTestKit.Resolve("rite_snap_shot", 1, 0, atk).UseTimeS, 9);
         }
 
         [Fact]
@@ -404,7 +404,7 @@ namespace DrownedStar.Core.Tests
             ResolvedBehaviour b = SkillTestKit.Resolve("rite_snap_shot", 1, 0, null, "glyph_of_passage", "glyph_of_the_many").Behaviour("b_shot");
             Assert.Equal(3, b.Count);
             Assert.Equal(2, b.Pierce);
-            Assert.Equal(45 * 1.2, b.SpeedMps, 9);
+            Assert.Equal(90 * 1.2, b.SpeedMps, 9);
             Assert.Equal(30, b.SpreadDeg, 9);   // extra copies fan 15 degrees apart
             // infinite pierce stays infinite
             Assert.Equal(-1, SkillTestKit.Resolve("rite_relic_hurl", 2, 0, null, "glyph_of_passage").Behaviour("b_relic").Pierce);

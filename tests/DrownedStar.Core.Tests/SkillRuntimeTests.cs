@@ -35,7 +35,7 @@ namespace DrownedStar.Core.Tests
             Assert.Equal(will - 2, user.Will.Current);
             Assert.Equal("cast_forward", a.AnimClip);
             Assert.Equal(BehaviourType.Projectile, a.Spawns[0].Type);
-            Assert.Equal(24, a.Spawns[0].Behaviour.SpeedMps);
+            Assert.Equal(16, a.Spawns[0].Behaviour.SpeedMps);
             Assert.Equal("rite_torn_page.b_page", a.Spawns[0].VfxCue);
             Assert.Equal(SkillUseResult.Ok, rt.TryActivate(0, Aim).Result);
         }
@@ -237,7 +237,7 @@ namespace DrownedStar.Core.Tests
         public void KnuckleSermon_ThreeStepCombo_AndReset()
         {
             var (rt, _) = SkillTestKit.RuntimeWith("rite_knuckle_sermon", 1);
-            double[] eff = { 0.9, 1.0, 1.5, 0.9 };
+            double[] eff = { 1.0, 1.1, 2.1, 1.0 };
             string[] anim = { "melee_jab_1", "melee_jab_2", "melee_hook", "melee_jab_1" };
             for (int i = 0; i < 4; i++)
             {
@@ -245,6 +245,7 @@ namespace DrownedStar.Core.Tests
                 Assert.Equal(anim[i], a.AnimClip);
                 Assert.Equal(eff[i], a.Spawns[0].Hit.DamageEffectiveness, 9);
                 if (i == 2) Assert.Equal(140, a.Spawns[0].Hit.StaggerPct, 9);
+                Assert.Equal(i == 2 ? 1 : 0, a.Spawns[0].Hit.KnockbackM, 9);
                 rt.Tick(0.5);
             }
             rt.Tick(5);
@@ -325,17 +326,17 @@ namespace DrownedStar.Core.Tests
             var (rt, user) = SkillTestKit.RuntimeWith("rite_snap_shot", 1);
             HitTemplate t = rt.TryActivate(0, Aim).Spawns[0].Hit;
             Assert.Equal(PayloadKind.Attack, t.Kind);
-            Assert.Equal(1.0, t.DamageEffectiveness, 9);
+            Assert.Equal(0.76, t.DamageEffectiveness, 9);
             Assert.Equal(6, t.BaseCritChancePct, 9); // service revolver base crit
             var pipe = new PassThroughPipeline();
             var rng = new Pcg32(7);
             for (int i = 0; i < 200; i++)
             {
                 Hit h = rt.HitBuilder.Build(t, user, pipe, rng);
-                Assert.InRange(h.Damage.Physical, 3 + 2, 7 + 3); // revolver 3-7 + added 2-3
+                Assert.InRange(h.Damage.Physical, 3 * 0.76 + 2, 7 * 0.76 + 2); // revolver 3-7 x 76 % + added 2
                 Assert.Equal(10, h.AilmentFlatChancePct[(int)AilmentType.Bleed], 9);
             }
-            Assert.Equal(1.0, pipe.LastEffectiveness, 9);
+            Assert.Equal(0.76, pipe.LastEffectiveness, 9);
         }
 
         [Fact]

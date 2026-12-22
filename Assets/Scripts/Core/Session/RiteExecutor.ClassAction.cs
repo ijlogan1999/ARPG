@@ -20,6 +20,9 @@ namespace DrownedStar.Core.Session
         /// <summary>True while the player casts Testify.</summary>
         public bool IsTestifying => _testify != null;
 
+        /// <summary>Seconds until the Testify slam strikes, 0 when not casting.</summary>
+        public double TestifyRemaining => _testify == null ? 0 : _testifyLeft;
+
         internal void StartTestify(TestifyResult testify)
         {
             _testify = testify;

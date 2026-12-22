@@ -48,22 +48,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -6741231271873054433, guid: 3e3ab13da251fe147b410d8c43fd55e5, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.013552348
-      objectReference: {fileID: 0}
-    - target: {fileID: -6741231271873054433, guid: 3e3ab13da251fe147b410d8c43fd55e5, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.6929646
-      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 3e3ab13da251fe147b410d8c43fd55e5, type: 3}
       propertyPath: m_Name
       value: enemy_gill_gutter
       objectReference: {fileID: 0}
-    - target: {fileID: 5866666021909216657, guid: 3e3ab13da251fe147b410d8c43fd55e5, type: 3}
-      propertyPath: m_Controller
-      value: 
-      objectReference: {fileID: 9100000, guid: 657ae50d901075d40a987ab7883aeec4, type: 2}
     - target: {fileID: 5866666021909216657, guid: 3e3ab13da251fe147b410d8c43fd55e5, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0

@@ -1,0 +1,646 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 161717bfda3a19141bdd268fa6bc8217, type: 3}
+  m_Name: ClipLibrary
+  m_EditorClassIdentifier: DrownedStar.Game::DrownedStar.Game.Animation.ClipLibrary
+  entries:
+  - set: 
+    name: Shared_Idle_Breathe
+    clip: {fileID: -623603649343465320, guid: 94e7d7eb8401c0141a11d71355981de0, type: 3}
+    speed: 0
+    loop: 1
+  - set: 
+    name: Shared_Walk
+    clip: {fileID: -623603649343465320, guid: 857d1a2fa699eda4db34d6caf307b3f7, type: 3}
+    speed: 0
+    loop: 1
+  - set: 
+    name: alert
+    clip: {fileID: -623603649343465320, guid: bb02f8540ff923148986b830304fbe84, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: breakdown
+    clip: {fileID: -623603649343465320, guid: 2be94da74d47cf943bebfb56bfe3a8f2, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: cast_channel
+    clip: {fileID: -623603649343465320, guid: 2ac626301eb0d084fbf8ac8009aae44e, type: 3}
+    speed: 0
+    loop: 1
+  - set: 
+    name: cast_forward
+    clip: {fileID: -623603649343465320, guid: e9975685d3f9fac45ac9baffa062231b, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: cast_ground
+    clip: {fileID: -623603649343465320, guid: 9d7c43b70b3f26341b76aa4fdc7b221d, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: cast_ground_punch
+    clip: {fileID: -623603649343465320, guid: 4cdac5cf83863c045932f1361bf3df09, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: cast_point
+    clip: {fileID: -623603649343465320, guid: 4d1e218d826489043a8498eaa1ac9964, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: cast_self
+    clip: {fileID: -623603649343465320, guid: 6461d148fcf9fb24982c29fea239696b, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: cast_self_fist
+    clip: {fileID: -623603649343465320, guid: 83ed7c9d18e24a341a72e08ea1a24ecc, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: cast_skyward
+    clip: {fileID: -623603649343465320, guid: a34f75964414819459004cc838408ffd, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: cast_summon
+    clip: {fileID: -623603649343465320, guid: 1e93017caee9b8d4bb1d52f40804db69, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: dash
+    clip: {fileID: -623603649343465320, guid: 60949f31d03ad404883bd9181f0cdeb5, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: dash_back_shoot
+    clip: {fileID: -623603649343465320, guid: e0887e428bbe8b04c910ab8886fdb91b, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: death_back
+    clip: {fileID: -623603649343465320, guid: 3be2758964b465740a7af18556c54ffb, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: death_front
+    clip: {fileID: -623603649343465320, guid: 0d7ae6051f2dff7499dd03af4479872d, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: dodge_roll
+    clip: {fileID: -623603649343465320, guid: ad6a57f026ae5e6409d2c491b972911c, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: drink_flask
+    clip: {fileID: -623603649343465320, guid: 63bfaa9b4ac0cda4d99a92ba92261278, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: enemy_cast
+    clip: {fileID: -623603649343465320, guid: 142637eb8612e7d479ee950cd4475c5d, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: enemy_flurry
+    clip: {fileID: -623603649343465320, guid: 3d8f35d804876b648956d18f22e93de3, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: enemy_lunge
+    clip: {fileID: -623603649343465320, guid: 5fe393049b9376a42b1feb937a88ddc2, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: enemy_roar
+    clip: {fileID: -623603649343465320, guid: 16698fa63ef86e245bc0a6567430dd92, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: enemy_shoot
+    clip: {fileID: -623603649343465320, guid: 3334189909b76364f9be6fa36afc2a76, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: enemy_spit
+    clip: {fileID: -623603649343465320, guid: aa80a0b9c697d2649bce68471c834e52, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: enemy_stomp
+    clip: {fileID: -623603649343465320, guid: bdf2ca23826919545ab92f92d2996be8, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: enemy_swing
+    clip: {fileID: -623603649343465320, guid: 29d947bd0cae9e047a77d8103232224a, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: hit_light
+    clip: {fileID: -623603649343465320, guid: 1341c6c358decae4bb43c538a3a0bd35, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 067981a06a313b348b3c9356bedb2348, type: 3}
+    speed: 0
+    loop: 1
+  - set: 
+    name: idle_drowned
+    clip: {fileID: -623603649343465320, guid: c06b11e1b0d5e274e8f091e201dc7d59, type: 3}
+    speed: 0
+    loop: 1
+  - set: 
+    name: leap_slam
+    clip: {fileID: -623603649343465320, guid: 7bd2960da8f7bc84eb9d331a3fea3947, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: lurch
+    clip: {fileID: -623603649343465320, guid: 79986a9e168af35459942761b78fbd4f, type: 3}
+    speed: 3.2
+    loop: 1
+  - set: 
+    name: melee_hook
+    clip: {fileID: -623603649343465320, guid: 727c267b9053b274e99fb8b2d1a810b9, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: melee_jab_1
+    clip: {fileID: -623603649343465320, guid: 2bdc06dc3d038b5499f3e54e1274a7cd, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: melee_jab_2
+    clip: {fileID: -623603649343465320, guid: 13bdfd22f3d311b41abbee52c66f0f11, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: melee_slam
+    clip: {fileID: -623603649343465320, guid: 94b0d6d2d0e947f4e89271c3aeca86c0, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: melee_swing_heavy
+    clip: {fileID: -623603649343465320, guid: 3fe1e9cafbc5ee04b8cacab995bf0428, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: plant_object
+    clip: {fileID: -623603649343465320, guid: bcb04e7099e4d564bb1b72e6781a6a1c, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: reload
+    clip: {fileID: -623603649343465320, guid: b04079ea9317e0f4598550a7d3217d22, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: ring_bell
+    clip: {fileID: -623603649343465320, guid: 4b6e4a460d82fab41846e6c8636e5a26, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: run
+    clip: {fileID: -623603649343465320, guid: 4306beb476e2af6418e7108453296cc7, type: 3}
+    speed: 4.5
+    loop: 1
+  - set: 
+    name: run_back
+    clip: {fileID: -623603649343465320, guid: e64856a9f2e188345a7cf14ec4408f0e, type: 3}
+    speed: 3.4
+    loop: 1
+  - set: 
+    name: shamble
+    clip: {fileID: -623603649343465320, guid: 9fb189f43e54a9d4baa2d4b7087a780f, type: 3}
+    speed: 1.6
+    loop: 1
+  - set: 
+    name: shoot_pistol
+    clip: {fileID: -623603649343465320, guid: c72675437ff09854d87a216ce4e47d9e, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: shoot_pistol_aimed
+    clip: {fileID: -623603649343465320, guid: b0aa67ad216bb434f97e58a9633e4fec, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: shoot_shotgun
+    clip: {fileID: -623603649343465320, guid: d9698828e6734754992f6c3ced0d4341, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: shoot_smg_loop
+    clip: {fileID: -623603649343465320, guid: 28ed2a40d06f58e40a220474b2c3f748, type: 3}
+    speed: 0
+    loop: 1
+  - set: 
+    name: stagger
+    clip: {fileID: -623603649343465320, guid: e12b0e112f7c7d34ca7890d67f126509, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: strafe_l
+    clip: {fileID: -623603649343465320, guid: bf75f94755ba3e64f8f9ed4618020fc2, type: 3}
+    speed: 3.8
+    loop: 1
+  - set: 
+    name: strafe_r
+    clip: {fileID: -623603649343465320, guid: fc517a7f5503beb49a66e3c4edd4ac2f, type: 3}
+    speed: 3.8
+    loop: 1
+  - set: 
+    name: testify
+    clip: {fileID: -623603649343465320, guid: 03d19bb4bb023434989b961f75d5338a, type: 3}
+    speed: 0
+    loop: 1
+  - set: 
+    name: throw_overhand
+    clip: {fileID: -623603649343465320, guid: c3b551f39492aaf49a12735fa26b7294, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: throw_underhand
+    clip: {fileID: -623603649343465320, guid: a6b4fee6746a5cb4a9172fda688e9116, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
+    name: walk
+    clip: {fileID: -623603649343465320, guid: f5ee2cc0a4becdd44a47ce4923efcf22, type: 3}
+    speed: 1.6
+    loop: 1
+  - set: drowned
+    name: idle
+    clip: {fileID: -623603649343465320, guid: c06b11e1b0d5e274e8f091e201dc7d59, type: 3}
+    speed: 0
+    loop: 1
+  - set: drowned
+    name: run
+    clip: {fileID: -623603649343465320, guid: 79986a9e168af35459942761b78fbd4f, type: 3}
+    speed: 3.2
+    loop: 1
+  - set: drowned
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 9fb189f43e54a9d4baa2d4b7087a780f, type: 3}
+    speed: 1.6
+    loop: 1
+  - set: enemy_blighted_heifer
+    name: attack
+    clip: {fileID: -623603649343465320, guid: 0f85fe1d45b5dcb4fba3deed72caa0e5, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_blighted_heifer
+    name: cast
+    clip: {fileID: -623603649343465320, guid: 2067f5a7e536eec4d89d5c74f6dcd068, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_blighted_heifer
+    name: death
+    clip: {fileID: -623603649343465320, guid: a7a837d82ec4cdd4ab9db786b84b2ff1, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_blighted_heifer
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 4f52b747607f68f44a1fb037a060e224, type: 3}
+    speed: 0
+    loop: 1
+  - set: enemy_blighted_heifer
+    name: move
+    clip: {fileID: -623603649343465320, guid: 2a853f39ae781c94e9df3f508d388813, type: 3}
+    speed: 3.5
+    loop: 1
+  - set: enemy_blighted_heifer
+    name: run
+    clip: {fileID: -623603649343465320, guid: 2a853f39ae781c94e9df3f508d388813, type: 3}
+    speed: 3.5
+    loop: 1
+  - set: enemy_blighted_heifer
+    name: stagger
+    clip: {fileID: -623603649343465320, guid: 4c8a7e0db40e3ae439aafe7fecaebd8a, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_blighted_heifer
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 2a853f39ae781c94e9df3f508d388813, type: 3}
+    speed: 3.5
+    loop: 1
+  - set: enemy_hue_moth_swarm
+    name: attack
+    clip: {fileID: -623603649343465320, guid: 492427b90a2e0cc4a988e120732b39d3, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_hue_moth_swarm
+    name: cast
+    clip: {fileID: -623603649343465320, guid: f216d80f437753b4794cb9bcbd8641de, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_hue_moth_swarm
+    name: death
+    clip: {fileID: -623603649343465320, guid: 1a53e1d45c807c84cbd57cc5c4928824, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_hue_moth_swarm
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 4cb45bc7e5af63c4f960908677dd7136, type: 3}
+    speed: 0
+    loop: 1
+  - set: enemy_hue_moth_swarm
+    name: move
+    clip: {fileID: -623603649343465320, guid: 9ba19d4d4a74b79449ce582929d7a9e9, type: 3}
+    speed: 3.8
+    loop: 1
+  - set: enemy_hue_moth_swarm
+    name: run
+    clip: {fileID: -623603649343465320, guid: 9ba19d4d4a74b79449ce582929d7a9e9, type: 3}
+    speed: 3.8
+    loop: 1
+  - set: enemy_hue_moth_swarm
+    name: stagger
+    clip: {fileID: -623603649343465320, guid: f5217601a0e37024ba70ac9dbd27b852, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_hue_moth_swarm
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 9ba19d4d4a74b79449ce582929d7a9e9, type: 3}
+    speed: 3.8
+    loop: 1
+  - set: enemy_lath_crawler
+    name: attack
+    clip: {fileID: -623603649343465320, guid: a715d98004e1d51489993cd6a943907e, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_lath_crawler
+    name: cast
+    clip: {fileID: -623603649343465320, guid: 3ba9289926a253944a36d7b846902730, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_lath_crawler
+    name: death
+    clip: {fileID: -623603649343465320, guid: a1ebf80bcd4c5944c81f96be42a08e0b, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_lath_crawler
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 344399e2bad870d49bc6766d83fcc03b, type: 3}
+    speed: 0
+    loop: 1
+  - set: enemy_lath_crawler
+    name: move
+    clip: {fileID: -623603649343465320, guid: 6f44318f3326bcc4ab53b39c913168a4, type: 3}
+    speed: 4.2
+    loop: 1
+  - set: enemy_lath_crawler
+    name: run
+    clip: {fileID: -623603649343465320, guid: 6f44318f3326bcc4ab53b39c913168a4, type: 3}
+    speed: 4.2
+    loop: 1
+  - set: enemy_lath_crawler
+    name: stagger
+    clip: {fileID: -623603649343465320, guid: 638de13cd268b2944a12dad2c1a85e21, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_lath_crawler
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 6f44318f3326bcc4ab53b39c913168a4, type: 3}
+    speed: 4.2
+    loop: 1
+  - set: enemy_unseen_angle_whelp
+    name: attack
+    clip: {fileID: -623603649343465320, guid: a4f3c872f8f61ea4fb921f11c07f0463, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_unseen_angle_whelp
+    name: cast
+    clip: {fileID: -623603649343465320, guid: 68bd8b7f5805840438b56b032e3f581a, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_unseen_angle_whelp
+    name: death
+    clip: {fileID: -623603649343465320, guid: aa1bd05c57dd5fb4daeb7512d64d5366, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_unseen_angle_whelp
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 373bf0f1855ec1942bcf075800b89d07, type: 3}
+    speed: 0
+    loop: 1
+  - set: enemy_unseen_angle_whelp
+    name: move
+    clip: {fileID: -623603649343465320, guid: 1988aae4ea259ae499c43688515c9177, type: 3}
+    speed: 7
+    loop: 1
+  - set: enemy_unseen_angle_whelp
+    name: run
+    clip: {fileID: -623603649343465320, guid: 1988aae4ea259ae499c43688515c9177, type: 3}
+    speed: 7
+    loop: 1
+  - set: enemy_unseen_angle_whelp
+    name: stagger
+    clip: {fileID: -623603649343465320, guid: e2333b19cb2e7dc4d979d1ddd3798f27, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_unseen_angle_whelp
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 1988aae4ea259ae499c43688515c9177, type: 3}
+    speed: 7
+    loop: 1
+  - set: enemy_unseen_colour_that_walks
+    name: attack
+    clip: {fileID: -623603649343465320, guid: 9aa21dad58c3b8d418013a58262eb08b, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_unseen_colour_that_walks
+    name: cast
+    clip: {fileID: -623603649343465320, guid: a81bf9221cea4dc4a82c41a3418e0376, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_unseen_colour_that_walks
+    name: death
+    clip: {fileID: -623603649343465320, guid: c1499457e642f5a46b2040fbc575eb36, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_unseen_colour_that_walks
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 179199754edc8e8449c9f7216a559ef7, type: 3}
+    speed: 0
+    loop: 1
+  - set: enemy_unseen_colour_that_walks
+    name: move
+    clip: {fileID: -623603649343465320, guid: e0eb786c875eae646867cf6013773bc5, type: 3}
+    speed: 2.4
+    loop: 1
+  - set: enemy_unseen_colour_that_walks
+    name: run
+    clip: {fileID: -623603649343465320, guid: e0eb786c875eae646867cf6013773bc5, type: 3}
+    speed: 2.4
+    loop: 1
+  - set: enemy_unseen_colour_that_walks
+    name: stagger
+    clip: {fileID: -623603649343465320, guid: ad931b0f1f29d314badb6bf80a72bc6a, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_unseen_colour_that_walks
+    name: walk
+    clip: {fileID: -623603649343465320, guid: e0eb786c875eae646867cf6013773bc5, type: 3}
+    speed: 2.4
+    loop: 1
+  - set: enemy_wall_rats
+    name: attack
+    clip: {fileID: -623603649343465320, guid: 424b8b40366b5a74cb9ccf54b40a3937, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_wall_rats
+    name: cast
+    clip: {fileID: -623603649343465320, guid: 069a8a2bb826da841b39db72e2b9f0da, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_wall_rats
+    name: death
+    clip: {fileID: -623603649343465320, guid: e9cc56e0b5597e6459a90ea3b56af943, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_wall_rats
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 5d9e6e2873edaf4409f4d4818681e655, type: 3}
+    speed: 0
+    loop: 1
+  - set: enemy_wall_rats
+    name: move
+    clip: {fileID: -623603649343465320, guid: c8301a910c9c3c94c891df5d4b5130fa, type: 3}
+    speed: 6
+    loop: 1
+  - set: enemy_wall_rats
+    name: run
+    clip: {fileID: -623603649343465320, guid: c8301a910c9c3c94c891df5d4b5130fa, type: 3}
+    speed: 6
+    loop: 1
+  - set: enemy_wall_rats
+    name: stagger
+    clip: {fileID: -623603649343465320, guid: afe3655a165c32f409b4090e741174b7, type: 3}
+    speed: 0
+    loop: 0
+  - set: enemy_wall_rats
+    name: walk
+    clip: {fileID: -623603649343465320, guid: c8301a910c9c3c94c891df5d4b5130fa, type: 3}
+    speed: 6
+    loop: 1
+  - set: gunfighter
+    name: dodge_roll
+    clip: {fileID: -623603649343465320, guid: a636a431025a1d2489bc602c8abb1e5c, type: 3}
+    speed: 0
+    loop: 0
+  - set: gunfighter
+    name: hit_light
+    clip: {fileID: -623603649343465320, guid: 7239dfc69159a4e47a82ef450b991f19, type: 3}
+    speed: 0
+    loop: 0
+  - set: gunfighter
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 18a6f85bb00547244936978155a22496, type: 3}
+    speed: 0
+    loop: 1
+  - set: gunfighter
+    name: run
+    clip: {fileID: -623603649343465320, guid: b638c1d91e6c4bc4facb70a461110a05, type: 3}
+    speed: 5.5
+    loop: 1
+  - set: gunfighter
+    name: run_back
+    clip: {fileID: -623603649343465320, guid: f85147c044f5d4a46aca213b88b77bc7, type: 3}
+    speed: 4.125
+    loop: 1
+  - set: gunfighter
+    name: strafe_l
+    clip: {fileID: -623603649343465320, guid: d8d84455f39c3934395814fae68c69b3, type: 3}
+    speed: 4.675
+    loop: 1
+  - set: gunfighter
+    name: strafe_r
+    clip: {fileID: -623603649343465320, guid: ac74e4a309a632245b9b87620f62f3f3, type: 3}
+    speed: 4.675
+    loop: 1
+  - set: occult_scholar
+    name: dodge_roll
+    clip: {fileID: -623603649343465320, guid: f5f08b96b4375ab4fbf71f4192659482, type: 3}
+    speed: 0
+    loop: 0
+  - set: occult_scholar
+    name: hit_light
+    clip: {fileID: -623603649343465320, guid: fbfc2e5c289905543bd27eec6ec1ab1e, type: 3}
+    speed: 0
+    loop: 0
+  - set: occult_scholar
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 40f84b0d99254d548b30066daa91fc72, type: 3}
+    speed: 0
+    loop: 1
+  - set: occult_scholar
+    name: run
+    clip: {fileID: -623603649343465320, guid: 85f11bac985638841ab75e1165a596dc, type: 3}
+    speed: 4.8
+    loop: 1
+  - set: occult_scholar
+    name: run_back
+    clip: {fileID: -623603649343465320, guid: 7090f56ae517c094482b583a5c7d2a79, type: 3}
+    speed: 3.6
+    loop: 1
+  - set: occult_scholar
+    name: strafe_l
+    clip: {fileID: -623603649343465320, guid: c586af9d78768574fa30de810690d8af, type: 3}
+    speed: 4.08
+    loop: 1
+  - set: occult_scholar
+    name: strafe_r
+    clip: {fileID: -623603649343465320, guid: 9d4c9b4a632ba204fa45003d0182aada, type: 3}
+    speed: 4.08
+    loop: 1
+  - set: zealot
+    name: dodge_roll
+    clip: {fileID: -623603649343465320, guid: 0b7cb7ce0612c364790b977361088b34, type: 3}
+    speed: 0
+    loop: 0
+  - set: zealot
+    name: hit_light
+    clip: {fileID: -623603649343465320, guid: f92e8be9a16fb3745bfc6e4db9453e7c, type: 3}
+    speed: 0
+    loop: 0
+  - set: zealot
+    name: idle
+    clip: {fileID: -623603649343465320, guid: c17bbb81bfe6449409f1bbbe54692907, type: 3}
+    speed: 0
+    loop: 1
+  - set: zealot
+    name: run
+    clip: {fileID: -623603649343465320, guid: df10fc7cb95b7e248a7e9706c9269406, type: 3}
+    speed: 4.6
+    loop: 1
+  - set: zealot
+    name: run_back
+    clip: {fileID: -623603649343465320, guid: d66089be7250da548917c4511c95fbee, type: 3}
+    speed: 3.45
+    loop: 1
+  - set: zealot
+    name: strafe_l
+    clip: {fileID: -623603649343465320, guid: 20785d2e1f5247b45973a3efb1e7a17e, type: 3}
+    speed: 3.91
+    loop: 1
+  - set: zealot
+    name: strafe_r
+    clip: {fileID: -623603649343465320, guid: 2663e647077680042ae422356822a2b6, type: 3}
+    speed: 3.91
+    loop: 1
+  baseHumanScale: 1.0177704

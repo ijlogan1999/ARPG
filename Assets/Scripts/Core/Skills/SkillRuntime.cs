@@ -386,17 +386,23 @@ namespace DrownedStar.Core.Skills
 
         // ------------------------------------------------------------------ building
 
+        /// <summary>Animation clip of a resolved Rite: its combo step's, or the first one its presentation names.</summary>
+        public static string ClipOf(SkillInstance inst)
+        {
+            if (inst.Combo != null) return inst.Combo.Anim;
+            string anim = inst.Rite.Presentation.Anim;
+            int comma = anim == null ? -1 : anim.IndexOf(',');
+            return comma >= 0 ? anim.Substring(0, comma).Trim() : anim;
+        }
+
         private SkillActivation NewActivation(int slot, SkillInstance inst, Position3 origin, Position3 target)
         {
             RiteDef rite = inst.Rite;
             bool insight = inst.ActiveInsightTier > 0;
-            string anim = rite.Presentation.Anim;
-            if (inst.ComboStep > 0) anim = rite.Use.Combo[inst.ComboStep - 1].Anim;
-            else if (anim != null && anim.IndexOf(',') >= 0) anim = anim.Substring(0, anim.IndexOf(',')).Trim();
             return new SkillActivation
             {
                 Result = SkillUseResult.Ok, Slot = slot, RiteId = rite.Id, Skill = inst, Origin = origin, Target = target,
-                UseTimeS = inst.UseTimeS, AnimSpeed = inst.AnimSpeed, AnimClip = anim,
+                UseTimeS = inst.UseTimeS, AnimSpeed = inst.AnimSpeed, AnimClip = ClipOf(inst),
                 WeaponProp = rite.Use.WeaponProp ?? rite.Presentation.WeaponProp,
                 CastVfxCue = rite.Id + ".cast" + (insight ? ".insight" : ""), CastSfxCue = rite.Id + ".cast" + (insight ? ".insight" : ""),
                 InsightActive = insight, ComboStep = inst.ComboStep,
@@ -600,6 +606,12 @@ namespace DrownedStar.Core.Skills
                 t.Weapon = _mainHand ?? WeaponProfile.Unarmed;
                 t.DamageEffectiveness = p.WeaponDamagePct / 100.0 * inst.ComboWeaponDamageMult;
                 t.BaseCritChancePct = t.Weapon.CritChancePct;
+                if (inst.Combo != null)
+                {
+                    t.KnockbackM += inst.Combo.KnockbackM ?? 0;
+                    t.HitStopAddS = inst.Combo.HitStopAddS ?? 0;
+                    t.HitShake = inst.Combo.HitShake;
+                }
             }
 
             double more = p.MoreMultiplier * extraMore * L.Multiplier("more_damage_pct");

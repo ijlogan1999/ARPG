@@ -342,7 +342,7 @@
       "description": "Tear a page from the grimoire. It folds itself into a dart edged with the Hue and flies true.",
       "use": {
         "type": "spell",
-        "use_time_s": 0.65,
+        "use_time_s": 0.85,
         "cooldown_s": 0,
         "cost_will": 2,
         "cost_sanity": 0
@@ -357,7 +357,7 @@
           "type": "projectile",
           "payload": "main",
           "count": 1,
-          "speed_mps": 24,
+          "speed_mps": 16,
           "spread_deg": 0,
           "pierce": 0,
           "chain": 0,
@@ -373,8 +373,8 @@
           "damage": [
             {
               "type": "eldritch",
-              "min": 6,
-              "max": 10
+              "min": 8,
+              "max": 13
             }
           ],
           "ailments": [
@@ -416,7 +416,7 @@
       ],
       "presentation": {
         "anim": "cast_forward",
-        "anim_notes": "Off-hand holds the open grimoire; main hand flicks a torn page forward. Release event at 0.35 s.",
+        "anim_notes": "Off-hand holds the open grimoire; main hand draws a page up and lets it go. Release at 60% of the use time (classes.json feel).",
         "weapon_prop": null,
         "vfx": "A yellowed page rips free, folds mid-air into a dart edged in Hue light (SG_Hue). Trail of drifting ash-letters. Impact: page bursts into black letters that crawl outward 0.5 m and fade.",
         "sfx": "Sharp paper tear; dry whoosh; impact is a soft wet thump with one whispered syllable (random from 6 variants).",
@@ -437,38 +437,6 @@
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 6,
-                  "max": 10
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "level": 2,
-          "cost_will": 2,
-          "payloads": [
-            {
-              "payload": "main",
-              "damage": [
-                {
-                  "type": "eldritch",
-                  "min": 7,
-                  "max": 11
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "level": 3,
-          "cost_will": 2,
-          "payloads": [
-            {
-              "payload": "main",
-              "damage": [
-                {
-                  "type": "eldritch",
                   "min": 8,
                   "max": 13
                 }
@@ -477,7 +445,7 @@
           ]
         },
         {
-          "level": 4,
+          "level": 2,
           "cost_will": 2,
           "payloads": [
             {
@@ -493,8 +461,8 @@
           ]
         },
         {
-          "level": 5,
-          "cost_will": 2,
+          "level": 3,
+          "cost_will": 3,
           "payloads": [
             {
               "payload": "main",
@@ -509,7 +477,7 @@
           ]
         },
         {
-          "level": 6,
+          "level": 4,
           "cost_will": 3,
           "payloads": [
             {
@@ -525,7 +493,7 @@
           ]
         },
         {
-          "level": 7,
+          "level": 5,
           "cost_will": 3,
           "payloads": [
             {
@@ -533,7 +501,7 @@
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 13,
+                  "min": 14,
                   "max": 22
                 }
               ]
@@ -541,7 +509,7 @@
           ]
         },
         {
-          "level": 8,
+          "level": 6,
           "cost_will": 3,
           "payloads": [
             {
@@ -557,7 +525,7 @@
           ]
         },
         {
-          "level": 9,
+          "level": 7,
           "cost_will": 3,
           "payloads": [
             {
@@ -565,7 +533,7 @@
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 17,
+                  "min": 18,
                   "max": 29
                 }
               ]
@@ -573,7 +541,7 @@
           ]
         },
         {
-          "level": 10,
+          "level": 8,
           "cost_will": 3,
           "payloads": [
             {
@@ -589,7 +557,7 @@
           ]
         },
         {
-          "level": 11,
+          "level": 9,
           "cost_will": 3,
           "payloads": [
             {
@@ -597,7 +565,7 @@
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 22,
+                  "min": 23,
                   "max": 37
                 }
               ]
@@ -605,16 +573,48 @@
           ]
         },
         {
-          "level": 12,
-          "cost_will": 3,
+          "level": 10,
+          "cost_will": 4,
           "payloads": [
             {
               "payload": "main",
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 25,
+                  "min": 26,
                   "max": 42
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 11,
+          "cost_will": 4,
+          "payloads": [
+            {
+              "payload": "main",
+              "damage": [
+                {
+                  "type": "eldritch",
+                  "min": 30,
+                  "max": 48
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 12,
+          "cost_will": 4,
+          "payloads": [
+            {
+              "payload": "main",
+              "damage": [
+                {
+                  "type": "eldritch",
+                  "min": 34,
+                  "max": 55
                 }
               ]
             }
@@ -629,8 +629,8 @@
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 29,
-                  "max": 48
+                  "min": 39,
+                  "max": 63
                 }
               ]
             }
@@ -645,39 +645,7 @@
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 33,
-                  "max": 55
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "level": 15,
-          "cost_will": 4,
-          "payloads": [
-            {
-              "payload": "main",
-              "damage": [
-                {
-                  "type": "eldritch",
-                  "min": 38,
-                  "max": 63
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "level": 16,
-          "cost_will": 4,
-          "payloads": [
-            {
-              "payload": "main",
-              "damage": [
-                {
-                  "type": "eldritch",
-                  "min": 43,
+                  "min": 44,
                   "max": 71
                 }
               ]
@@ -685,16 +653,48 @@
           ]
         },
         {
-          "level": 17,
-          "cost_will": 4,
+          "level": 15,
+          "cost_will": 5,
           "payloads": [
             {
               "payload": "main",
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 49,
+                  "min": 50,
                   "max": 81
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 16,
+          "cost_will": 5,
+          "payloads": [
+            {
+              "payload": "main",
+              "damage": [
+                {
+                  "type": "eldritch",
+                  "min": 57,
+                  "max": 93
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "level": 17,
+          "cost_will": 5,
+          "payloads": [
+            {
+              "payload": "main",
+              "damage": [
+                {
+                  "type": "eldritch",
+                  "min": 65,
+                  "max": 106
                 }
               ]
             }
@@ -709,8 +709,8 @@
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 56,
-                  "max": 93
+                  "min": 74,
+                  "max": 121
                 }
               ]
             }
@@ -718,15 +718,15 @@
         },
         {
           "level": 19,
-          "cost_will": 5,
+          "cost_will": 6,
           "payloads": [
             {
               "payload": "main",
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 63,
-                  "max": 106
+                  "min": 85,
+                  "max": 137
                 }
               ]
             }
@@ -734,15 +734,15 @@
         },
         {
           "level": 20,
-          "cost_will": 5,
+          "cost_will": 6,
           "payloads": [
             {
               "payload": "main",
               "damage": [
                 {
                   "type": "eldritch",
-                  "min": 72,
-                  "max": 121
+                  "min": 96,
+                  "max": 157
                 }
               ]
             }
@@ -1635,7 +1635,7 @@
         }
       ],
       "presentation": {
-        "anim": "blink",
+        "anim": "dash",
         "anim_notes": "0.1 s twist-out, 0.15 s twist-in. Character mesh hidden between (VFX carries the motion).",
         "weapon_prop": null,
         "vfx": "The body folds along a wrong angle into flat planar shards that slide into a seam in the air; reassembles at the destination leaving a 0.3 s afterimage. Origin seam snaps shut in a Hue flash with chromatic aberration.",
@@ -4499,7 +4499,7 @@
       "description": "The cartridges come out of the box already marked. You stopped asking why.",
       "use": {
         "type": "attack",
-        "use_time_s": 0.55,
+        "use_time_s": 0.42,
         "cooldown_s": 0,
         "cost_will": 0,
         "rounds_per_use": 1,
@@ -4517,7 +4517,7 @@
           "type": "projectile",
           "payload": "main",
           "count": 1,
-          "speed_mps": 45,
+          "speed_mps": 90,
           "spread_deg": 0,
           "pierce": 0,
           "chain": 0,
@@ -4530,13 +4530,13 @@
         {
           "id": "main",
           "kind": "attack",
-          "weapon_damage_pct": 100,
-          "weapon_damage_pct_per_level": 2,
+          "weapon_damage_pct": 76,
+          "weapon_damage_pct_per_level": 1.8,
           "damage": [
             {
               "type": "physical",
-              "min": 2,
-              "max": 3
+              "min": 1.6,
+              "max": 2.4
             }
           ],
           "ailments": [
@@ -4586,7 +4586,7 @@
       ],
       "presentation": {
         "anim": "shoot_pistol",
-        "anim_notes": "One-handed revolver shot; recoil on wrist. Fire event at 0.18 s; remaining time is recovery (cancellable by dodge after 0.3 s).",
+        "anim_notes": "One-handed revolver shot from the hip; sharp recoil on the wrist. Fires at 20% of the use time (classes.json feel); the rest is free to move.",
         "weapon_prop": "revolver",
         "vfx": "Warm sepia muzzle flash, thin smoke line; the bullet carries tiny etched glyphs that leave a faint script trail for 0.2 s. Impact: spark plus dark blood or ichor puff by enemy material.",
         "sfx": "Sharp .38 crack (4 variants); brass tink; a faint glassy chime on hit (the ward in the round).",
@@ -4607,10 +4607,10 @@
                 {
                   "type": "physical",
                   "min": 2,
-                  "max": 3
+                  "max": 2
                 }
               ],
-              "weapon_damage_pct": 100
+              "weapon_damage_pct": 76.0
             }
           ]
         },
@@ -4626,7 +4626,7 @@
                   "max": 3
                 }
               ],
-              "weapon_damage_pct": 102
+              "weapon_damage_pct": 77.8
             }
           ]
         },
@@ -4638,11 +4638,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 3,
-                  "max": 4
+                  "min": 2,
+                  "max": 3
                 }
               ],
-              "weapon_damage_pct": 104
+              "weapon_damage_pct": 79.6
             }
           ]
         },
@@ -4654,11 +4654,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 3,
+                  "min": 2,
                   "max": 4
                 }
               ],
-              "weapon_damage_pct": 106
+              "weapon_damage_pct": 81.4
             }
           ]
         },
@@ -4671,10 +4671,10 @@
                 {
                   "type": "physical",
                   "min": 3,
-                  "max": 5
+                  "max": 4
                 }
               ],
-              "weapon_damage_pct": 108
+              "weapon_damage_pct": 83.2
             }
           ]
         },
@@ -4686,11 +4686,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 4,
-                  "max": 6
+                  "min": 3,
+                  "max": 5
                 }
               ],
-              "weapon_damage_pct": 110
+              "weapon_damage_pct": 85.0
             }
           ]
         },
@@ -4703,10 +4703,10 @@
                 {
                   "type": "physical",
                   "min": 4,
-                  "max": 7
+                  "max": 5
                 }
               ],
-              "weapon_damage_pct": 112
+              "weapon_damage_pct": 86.8
             }
           ]
         },
@@ -4718,11 +4718,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 5,
-                  "max": 8
+                  "min": 4,
+                  "max": 6
                 }
               ],
-              "weapon_damage_pct": 114
+              "weapon_damage_pct": 88.6
             }
           ]
         },
@@ -4734,11 +4734,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 6,
-                  "max": 9
+                  "min": 5,
+                  "max": 7
                 }
               ],
-              "weapon_damage_pct": 116
+              "weapon_damage_pct": 90.4
             }
           ]
         },
@@ -4750,11 +4750,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 7,
-                  "max": 10
+                  "min": 5,
+                  "max": 8
                 }
               ],
-              "weapon_damage_pct": 118
+              "weapon_damage_pct": 92.2
             }
           ]
         },
@@ -4766,11 +4766,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 7,
-                  "max": 11
+                  "min": 6,
+                  "max": 9
                 }
               ],
-              "weapon_damage_pct": 120
+              "weapon_damage_pct": 94.0
             }
           ]
         },
@@ -4782,11 +4782,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 8,
-                  "max": 13
+                  "min": 7,
+                  "max": 10
                 }
               ],
-              "weapon_damage_pct": 122
+              "weapon_damage_pct": 95.8
             }
           ]
         },
@@ -4798,11 +4798,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 10,
-                  "max": 14
+                  "min": 8,
+                  "max": 12
                 }
               ],
-              "weapon_damage_pct": 124
+              "weapon_damage_pct": 97.6
             }
           ]
         },
@@ -4814,11 +4814,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 11,
-                  "max": 16
+                  "min": 9,
+                  "max": 13
                 }
               ],
-              "weapon_damage_pct": 126
+              "weapon_damage_pct": 99.4
             }
           ]
         },
@@ -4830,11 +4830,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 13,
-                  "max": 19
+                  "min": 10,
+                  "max": 15
                 }
               ],
-              "weapon_damage_pct": 128
+              "weapon_damage_pct": 101.2
             }
           ]
         },
@@ -4846,11 +4846,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 14,
-                  "max": 21
+                  "min": 11,
+                  "max": 17
                 }
               ],
-              "weapon_damage_pct": 130
+              "weapon_damage_pct": 103.0
             }
           ]
         },
@@ -4862,11 +4862,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 16,
-                  "max": 24
+                  "min": 13,
+                  "max": 20
                 }
               ],
-              "weapon_damage_pct": 132
+              "weapon_damage_pct": 104.8
             }
           ]
         },
@@ -4878,11 +4878,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 19,
-                  "max": 28
+                  "min": 15,
+                  "max": 22
                 }
               ],
-              "weapon_damage_pct": 134
+              "weapon_damage_pct": 106.6
             }
           ]
         },
@@ -4894,11 +4894,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 21,
-                  "max": 32
+                  "min": 17,
+                  "max": 25
                 }
               ],
-              "weapon_damage_pct": 136
+              "weapon_damage_pct": 108.4
             }
           ]
         },
@@ -4910,11 +4910,11 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 24,
-                  "max": 36
+                  "min": 19,
+                  "max": 29
                 }
               ],
-              "weapon_damage_pct": 138
+              "weapon_damage_pct": 110.2
             }
           ]
         }
@@ -8721,7 +8721,7 @@
       "description": "Three points, like any good sermon. The last one lands hardest.",
       "use": {
         "type": "attack",
-        "use_time_s": 0.5,
+        "use_time_s": 0.55,
         "cooldown_s": 0,
         "cost_will": 0,
         "cost_sanity": 0,
@@ -8729,22 +8729,28 @@
         "combo": [
           {
             "step": 1,
-            "use_time_s": 0.5,
-            "weapon_damage_pct_mult": 0.9,
-            "anim": "melee_jab_1"
+            "use_time_s": 0.55,
+            "weapon_damage_pct_mult": 1.0,
+            "anim": "melee_jab_1",
+            "lunge_m": 0.35
           },
           {
             "step": 2,
-            "use_time_s": 0.5,
-            "weapon_damage_pct_mult": 1.0,
-            "anim": "melee_jab_2"
+            "use_time_s": 0.6,
+            "weapon_damage_pct_mult": 1.1,
+            "anim": "melee_jab_2",
+            "lunge_m": 0.35
           },
           {
             "step": 3,
-            "use_time_s": 0.75,
-            "weapon_damage_pct_mult": 1.5,
+            "use_time_s": 1.0,
+            "weapon_damage_pct_mult": 2.1,
             "anim": "melee_hook",
-            "stagger_more_pct": 100
+            "stagger_more_pct": 100,
+            "lunge_m": 0.6,
+            "knockback_m": 1.0,
+            "hit_stop_add_s": 0.06,
+            "hit_shake": "medium"
           }
         ],
         "combo_reset_s": 1.2
@@ -8773,8 +8779,8 @@
           "damage": [
             {
               "type": "physical",
-              "min": 2,
-              "max": 4
+              "min": 2.5,
+              "max": 4.9
             }
           ],
           "ailments": [
@@ -8842,7 +8848,7 @@
       ],
       "presentation": {
         "anim": "melee_jab_1, melee_jab_2, melee_hook",
-        "anim_notes": "Three clips chained; hit events at 0.18 / 0.18 / 0.35 s. Root motion 0.3 m forward per step. Holding LMB repeats the chain.",
+        "anim_notes": "Three clips chained; each strikes at half its use time and steps in 0.35 / 0.35 / 0.6 m. Holding LMB repeats the chain.",
         "weapon_prop": null,
         "vfx": "Short impact flashes, cloth wraps snapping; blood spray by enemy material. Insight: dark seawater bursts from each impact and the Hue glows under the knuckle skin.",
         "sfx": "Meaty thuds (6 variants), cloth snap, bone crack on the hook; Insight adds a wet undertow swell.",
@@ -8862,8 +8868,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 2,
-                  "max": 4
+                  "min": 3,
+                  "max": 5
                 }
               ],
               "weapon_damage_pct": 100
@@ -8878,8 +8884,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 2,
-                  "max": 5
+                  "min": 3,
+                  "max": 6
                 }
               ],
               "weapon_damage_pct": 102
@@ -8895,7 +8901,7 @@
                 {
                   "type": "physical",
                   "min": 3,
-                  "max": 5
+                  "max": 6
                 }
               ],
               "weapon_damage_pct": 104
@@ -8910,8 +8916,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 3,
-                  "max": 6
+                  "min": 4,
+                  "max": 7
                 }
               ],
               "weapon_damage_pct": 106
@@ -8926,8 +8932,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 3,
-                  "max": 7
+                  "min": 4,
+                  "max": 8
                 }
               ],
               "weapon_damage_pct": 108
@@ -8942,8 +8948,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 4,
-                  "max": 8
+                  "min": 5,
+                  "max": 9
                 }
               ],
               "weapon_damage_pct": 110
@@ -8958,8 +8964,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 4,
-                  "max": 9
+                  "min": 5,
+                  "max": 11
                 }
               ],
               "weapon_damage_pct": 112
@@ -8974,8 +8980,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 5,
-                  "max": 10
+                  "min": 6,
+                  "max": 12
                 }
               ],
               "weapon_damage_pct": 114
@@ -8990,8 +8996,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 6,
-                  "max": 11
+                  "min": 7,
+                  "max": 14
                 }
               ],
               "weapon_damage_pct": 116
@@ -9006,8 +9012,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 7,
-                  "max": 13
+                  "min": 8,
+                  "max": 16
                 }
               ],
               "weapon_damage_pct": 118
@@ -9022,8 +9028,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 7,
-                  "max": 15
+                  "min": 9,
+                  "max": 18
                 }
               ],
               "weapon_damage_pct": 120
@@ -9038,8 +9044,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 8,
-                  "max": 17
+                  "min": 11,
+                  "max": 21
                 }
               ],
               "weapon_damage_pct": 122
@@ -9054,8 +9060,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 10,
-                  "max": 19
+                  "min": 12,
+                  "max": 24
                 }
               ],
               "weapon_damage_pct": 124
@@ -9070,8 +9076,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 11,
-                  "max": 22
+                  "min": 14,
+                  "max": 27
                 }
               ],
               "weapon_damage_pct": 126
@@ -9086,8 +9092,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 13,
-                  "max": 25
+                  "min": 16,
+                  "max": 31
                 }
               ],
               "weapon_damage_pct": 128
@@ -9102,8 +9108,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 14,
-                  "max": 29
+                  "min": 18,
+                  "max": 35
                 }
               ],
               "weapon_damage_pct": 130
@@ -9118,8 +9124,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 16,
-                  "max": 33
+                  "min": 20,
+                  "max": 40
                 }
               ],
               "weapon_damage_pct": 132
@@ -9134,8 +9140,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 19,
-                  "max": 37
+                  "min": 23,
+                  "max": 45
                 }
               ],
               "weapon_damage_pct": 134
@@ -9150,8 +9156,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 21,
-                  "max": 42
+                  "min": 26,
+                  "max": 52
                 }
               ],
               "weapon_damage_pct": 136
@@ -9166,8 +9172,8 @@
               "damage": [
                 {
                   "type": "physical",
-                  "min": 24,
-                  "max": 48
+                  "min": 30,
+                  "max": 59
                 }
               ],
               "weapon_damage_pct": 138

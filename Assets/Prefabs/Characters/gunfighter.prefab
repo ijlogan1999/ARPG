@@ -48,25 +48,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -6480987582830406629, guid: 02b725c008c798849bf99689ed58d3c9, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.009644732
-      objectReference: {fileID: 0}
-    - target: {fileID: -6480987582830406629, guid: 02b725c008c798849bf99689ed58d3c9, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.11425712
-      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: 02b725c008c798849bf99689ed58d3c9, type: 3}
       propertyPath: m_Name
       value: gunfighter
-      objectReference: {fileID: 0}
-    - target: {fileID: 5822338876470818320, guid: 02b725c008c798849bf99689ed58d3c9, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: -0.0096447505
-      objectReference: {fileID: 0}
-    - target: {fileID: 5822338876470818320, guid: 02b725c008c798849bf99689ed58d3c9, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.114257134
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -91,7 +75,7 @@ Animator:
   m_GameObject: {fileID: 8236736071531411348}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: e2a894bd607e62e4c84287a426959ea7, type: 3}
-  m_Controller: {fileID: 9100000, guid: 657ae50d901075d40a987ab7883aeec4, type: 2}
+  m_Controller: {fileID: 0}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0

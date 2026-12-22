@@ -103,7 +103,8 @@
               "radius_m": 2.5,
               "angle_deg": 90
             }
-          ]
+          ],
+          "anim": "enemy_swing"
         },
         {
           "id": "atk_dockhand_lunge_grab",
@@ -132,7 +133,8 @@
               "grab": true
             }
           ],
-          "min_range_m": 3
+          "min_range_m": 3,
+          "anim": "enemy_lunge"
         }
       ],
       "behaviour": {
@@ -191,7 +193,8 @@
         "wake_s": 1.4,
         "alert_s": 0.4,
         "call_radius_m": 10
-      }
+      },
+      "anim_set": "drowned"
     },
     {
       "id": "enemy_gill_gutter",
@@ -253,7 +256,8 @@
               "angle_deg": 70
             }
           ],
-          "hit_interval_s": 0.15
+          "hit_interval_s": 0.15,
+          "anim": "enemy_flurry"
         },
         {
           "id": "atk_gutter_leap_slash",
@@ -280,7 +284,8 @@
               "radius_m": 1.5
             }
           ],
-          "min_range_m": 4
+          "min_range_m": 4,
+          "anim": "leap_slam"
         }
       ],
       "behaviour": {
@@ -347,7 +352,8 @@
         "return_above_pct": 60,
         "flee_search_m": 15,
         "regen_pct_per_s": 3
-      }
+      },
+      "anim_set": "drowned"
     },
     {
       "id": "enemy_brine_spitter",
@@ -417,7 +423,8 @@
             "radius_m": 2,
             "duration_s": 3,
             "movement_speed_pct": -15
-          }
+          },
+          "anim": "enemy_spit"
         },
         {
           "id": "atk_spitter_bile_spray",
@@ -444,7 +451,8 @@
               "radius_m": 4,
               "angle_deg": 60
             }
-          ]
+          ],
+          "anim": "enemy_spit"
         }
       ],
       "behaviour": {
@@ -506,7 +514,8 @@
         "kite_backpedals": 2,
         "backpedal_mps": 1.4,
         "reposition_m": 3
-      }
+      },
+      "anim_set": "drowned"
     },
     {
       "id": "enemy_wall_rats",
@@ -565,7 +574,8 @@
               "shape": "tell",
               "anchor": "self"
             }
-          ]
+          ],
+          "anim": "attack"
         },
         {
           "id": "atk_rats_swarm_climb",
@@ -596,7 +606,8 @@
             "values": [
               6
             ]
-          }
+          },
+          "anim": "attack"
         }
       ],
       "behaviour": {
@@ -656,7 +667,8 @@
         "emit_interval_s": 1.2,
         "scatter_dead_pct": 50,
         "scatter_s": 3
-      }
+      },
+      "anim_set": "own"
     },
     {
       "id": "enemy_lath_crawler",
@@ -719,7 +731,8 @@
           ],
           "use": {
             "trigger": "opener"
-          }
+          },
+          "anim": "cast"
         },
         {
           "id": "atk_crawler_rake",
@@ -746,7 +759,8 @@
               "radius_m": 2.5,
               "angle_deg": 100
             }
-          ]
+          ],
+          "anim": "attack"
         },
         {
           "id": "atk_crawler_pin",
@@ -775,7 +789,8 @@
           ],
           "use": {
             "trigger": "target_disabled"
-          }
+          },
+          "anim": "attack"
         }
       ],
       "behaviour": {
@@ -838,7 +853,8 @@
         "retreat_s": 1.0,
         "reemerge_s": 1.5,
         "reemerge_radius_m": 12
-      }
+      },
+      "anim_set": "own"
     },
     {
       "id": "enemy_congregation_gunman",
@@ -903,7 +919,8 @@
             }
           ],
           "hit_interval_s": 0.1,
-          "min_range_m": 3
+          "min_range_m": 3,
+          "anim": "enemy_shoot"
         },
         {
           "id": "atk_gunman_pistol_whip",
@@ -927,7 +944,8 @@
               "shape": "tell",
               "anchor": "self"
             }
-          ]
+          ],
+          "anim": "enemy_swing"
         },
         {
           "id": "atk_gunman_bottle_bomb",
@@ -966,7 +984,8 @@
             "id": "burning_ground",
             "radius_m": 2.5,
             "duration_s": 4
-          }
+          },
+          "anim": "throw_overhand"
         }
       ],
       "behaviour": {
@@ -1043,7 +1062,8 @@
         "flee_below_pct": 30,
         "flee_return_s": 6,
         "reload_s": 1.0
-      }
+      },
+      "anim_set": "human"
     },
     {
       "id": "enemy_hearer",
@@ -1103,7 +1123,8 @@
               "anchor": "self"
             }
           ],
-          "min_range_m": 0
+          "min_range_m": 0,
+          "anim": "enemy_cast"
         },
         {
           "id": "atk_hearer_hymn_of_the_deep",
@@ -1136,7 +1157,8 @@
             "values": [
               3
             ]
-          }
+          },
+          "anim": "cast_skyward"
         },
         {
           "id": "atk_hearer_tide_ward",
@@ -1167,7 +1189,8 @@
             "values": [
               80
             ]
-          }
+          },
+          "anim": "cast_summon"
         }
       ],
       "behaviour": {
@@ -1239,7 +1262,8 @@
         "buff_s": 8,
         "ward_pct": 30,
         "ward_s": 6
-      }
+      },
+      "anim_set": "human"
     },
     {
       "id": "enemy_hue_scarecrow",
@@ -1297,7 +1321,8 @@
               "radius_m": 3,
               "angle_deg": 180
             }
-          ]
+          ],
+          "anim": "melee_swing_heavy"
         },
         {
           "id": "atk_scarecrow_seed_blast",
@@ -1325,7 +1350,8 @@
               "angle_deg": 45
             }
           ],
-          "min_range_m": 3
+          "min_range_m": 3,
+          "anim": "enemy_cast"
         },
         {
           "id": "atk_scarecrow_pole_vault",
@@ -1352,7 +1378,8 @@
               "radius_m": 2
             }
           ],
-          "min_range_m": 5
+          "min_range_m": 5,
+          "anim": "leap_slam"
         }
       ],
       "behaviour": {
@@ -1405,7 +1432,8 @@
         "wake_s": 1.2,
         "awaken_sanity_loss": 2,
         "call_radius_m": 8
-      }
+      },
+      "anim_set": "drowned"
     },
     {
       "id": "enemy_blighted_heifer",
@@ -1468,7 +1496,8 @@
           "min_range_m": 6,
           "use": {
             "trigger": "charge"
-          }
+          },
+          "anim": "move"
         },
         {
           "id": "atk_heifer_horn_toss",
@@ -1495,7 +1524,8 @@
               "radius_m": 2.5,
               "angle_deg": 90
             }
-          ]
+          ],
+          "anim": "attack"
         },
         {
           "id": "atk_heifer_bellow",
@@ -1523,7 +1553,8 @@
               "radius_m": 8
             }
           ],
-          "sanity_loss_on_hit": 3
+          "sanity_loss_on_hit": 3,
+          "anim": "cast"
         }
       ],
       "behaviour": {
@@ -1585,7 +1616,8 @@
         "stun_s": 2.0,
         "stun_damage_taken_pct": 30,
         "herd_delay_s": 1.0
-      }
+      },
+      "anim_set": "own"
     },
     {
       "id": "enemy_grey_husk",
@@ -1642,7 +1674,8 @@
               "shape": "tell",
               "anchor": "self"
             }
-          ]
+          ],
+          "anim": "enemy_lunge"
         },
         {
           "id": "atk_husk_ash_burst",
@@ -1673,7 +1706,8 @@
           "use": {
             "trigger": "on_death"
           },
-          "sanity_loss_on_hit": 2
+          "sanity_loss_on_hit": 2,
+          "anim": "enemy_roar"
         }
       ],
       "behaviour": {
@@ -1717,7 +1751,8 @@
         "alert_s": 0.3,
         "call_radius_m": 10,
         "death_burst_delay_s": 1.0
-      }
+      },
+      "anim_set": "drowned"
     },
     {
       "id": "enemy_hue_moth_swarm",
@@ -1780,7 +1815,8 @@
           "use": {
             "trigger": "continuous"
           },
-          "hit_interval_s": 0.5
+          "hit_interval_s": 0.5,
+          "anim": "attack"
         },
         {
           "id": "atk_moth_dust_veil",
@@ -1806,7 +1842,8 @@
               "anchor": "self",
               "radius_m": 4
             }
-          ]
+          ],
+          "anim": "cast"
         }
       ],
       "behaviour": {
@@ -1861,7 +1898,8 @@
         "lure_s": 3,
         "lure_damage_taken_pct": 25,
         "split_at_pct": 50
-      }
+      },
+      "anim_set": "own"
     },
     {
       "id": "enemy_drowned_diver",
@@ -1919,7 +1957,8 @@
               "anchor": "self",
               "radius_m": 3.5
             }
-          ]
+          ],
+          "anim": "enemy_stomp"
         },
         {
           "id": "atk_diver_wrench_swing",
@@ -1945,7 +1984,8 @@
               "radius_m": 2.8,
               "angle_deg": 120
             }
-          ]
+          ],
+          "anim": "enemy_swing"
         },
         {
           "id": "atk_diver_hose_lash",
@@ -1973,7 +2013,8 @@
               "width_m": 1.5
             }
           ],
-          "min_range_m": 4
+          "min_range_m": 4,
+          "anim": "throw_overhand"
         },
         {
           "id": "atk_diver_helmet_flood",
@@ -2014,7 +2055,8 @@
             "radius_m": 5,
             "duration_s": 5,
             "movement_speed_pct": -15
-          }
+          },
+          "anim": "enemy_roar"
         }
       ],
       "behaviour": {
@@ -2075,7 +2117,8 @@
         "stagger_s": 1.5,
         "enrage_below_pct": 30,
         "enrage_attack_speed_pct": 20
-      }
+      },
+      "anim_set": "drowned"
     },
     {
       "id": "enemy_named_nell_greeley",
@@ -2178,7 +2221,8 @@
           "enemy": "enemy_gill_gutter",
           "count": 3
         }
-      ]
+      ],
+      "anim_set": "human"
     },
     {
       "id": "enemy_unseen_usher",
@@ -2241,7 +2285,8 @@
           "min_range_m": 6,
           "use": {
             "trigger": "teleport"
-          }
+          },
+          "anim": "enemy_cast"
         },
         {
           "id": "atk_usher_hand_on_shoulder",
@@ -2270,7 +2315,8 @@
               "grab": true
             }
           ],
-          "sanity_loss_on_hit": 6
+          "sanity_loss_on_hit": 6,
+          "anim": "enemy_lunge"
         },
         {
           "id": "atk_usher_hymnal_hush",
@@ -2297,7 +2343,8 @@
               "anchor": "target",
               "radius_m": 5
             }
-          ]
+          ],
+          "anim": "cast_point"
         }
       ],
       "behaviour": {
@@ -2337,7 +2384,8 @@
       ],
       "ai": {
         "archetype": "stalker"
-      }
+      },
+      "anim_set": "human"
     },
     {
       "id": "enemy_unseen_angle_whelp",
@@ -2401,7 +2449,8 @@
           ],
           "use": {
             "trigger": "opener"
-          }
+          },
+          "anim": "attack"
         },
         {
           "id": "atk_whelp_bite",
@@ -2426,7 +2475,8 @@
               "shape": "tell",
               "anchor": "self"
             }
-          ]
+          ],
+          "anim": "attack"
         },
         {
           "id": "atk_whelp_recede",
@@ -2457,7 +2507,8 @@
             "values": [
               3
             ]
-          }
+          },
+          "anim": "cast"
         }
       ],
       "behaviour": {
@@ -2504,7 +2555,8 @@
         "attacks_before_recede": 3,
         "reemerge_s": 2,
         "reemerge_radius_m": 15
-      }
+      },
+      "anim_set": "own"
     },
     {
       "id": "enemy_unseen_colour_that_walks",
@@ -2564,7 +2616,8 @@
               "width_m": 1,
               "unblockable": true
             }
-          ]
+          ],
+          "anim": "attack"
         },
         {
           "id": "atk_colour_bloom",
@@ -2592,7 +2645,8 @@
               "radius_m": 6
             }
           ],
-          "sanity_loss_on_hit": 8
+          "sanity_loss_on_hit": 8,
+          "anim": "cast"
         },
         {
           "id": "atk_colour_drain_light",
@@ -2623,7 +2677,8 @@
             "values": [
               12
             ]
-          }
+          },
+          "anim": "cast"
         }
       ],
       "loot_table": "lt_enc_colour_that_walks",
@@ -2666,7 +2721,8 @@
       "ai": {
         "archetype": "drifter",
         "drain_heal_pct": 5
-      }
+      },
+      "anim_set": "own"
     },
     {
       "id": "enemy_elite_wreck_captain",
@@ -2733,7 +2789,8 @@
             }
           ],
           "cooldown_s": 3,
-          "recovery_s": 0.8
+          "recovery_s": 0.8,
+          "anim": "enemy_swing"
         },
         {
           "id": "atk_wreck_anchor_throw",
@@ -2761,7 +2818,8 @@
           ],
           "cooldown_s": 8,
           "recovery_s": 1.0,
-          "min_range_m": 5
+          "min_range_m": 5,
+          "anim": "throw_overhand"
         },
         {
           "id": "atk_wreck_foghorn",
@@ -2791,7 +2849,8 @@
           ],
           "cooldown_s": 14,
           "recovery_s": 1.0,
-          "sanity_loss_on_hit": 5
+          "sanity_loss_on_hit": 5,
+          "anim": "enemy_roar"
         },
         {
           "id": "atk_wreck_brine_belch",
@@ -2817,7 +2876,8 @@
             }
           ],
           "cooldown_s": 6,
-          "recovery_s": 0.8
+          "recovery_s": 0.8,
+          "anim": "enemy_spit"
         }
       ],
       "phases": [
@@ -2918,7 +2978,8 @@
         "beam_sanity_per_tick": 1,
         "beam_self_life_pct": 3,
         "beam_self_stagger_s": 1.0
-      }
+      },
+      "anim_set": "drowned"
     },
     {
       "id": "enemy_mini_orchard_father",
@@ -2973,7 +3034,8 @@
             }
           ],
           "cooldown_s": 5,
-          "recovery_s": 0.8
+          "recovery_s": 0.8,
+          "anim": "throw_underhand"
         },
         {
           "id": "atk_orchard_pitchfork_thrust",
@@ -3003,7 +3065,8 @@
           "hits": 2,
           "hit_interval_s": 0.5,
           "cooldown_s": 4,
-          "recovery_s": 0.7
+          "recovery_s": 0.7,
+          "anim": "enemy_lunge"
         },
         {
           "id": "atk_orchard_well_geyser",
@@ -3032,7 +3095,8 @@
             }
           ],
           "cooldown_s": 9,
-          "recovery_s": 0.6
+          "recovery_s": 0.6,
+          "anim": "cast_ground_punch"
         },
         {
           "id": "atk_orchard_grey_call",
@@ -3067,7 +3131,8 @@
             ],
             "once": true
           },
-          "recovery_s": 1.0
+          "recovery_s": 1.0,
+          "anim": "enemy_roar"
         },
         {
           "id": "atk_orchard_colour_bloom",
@@ -3098,7 +3163,8 @@
           ],
           "cooldown_s": 12,
           "recovery_s": 1.0,
-          "sanity_loss_on_hit": 4
+          "sanity_loss_on_hit": 4,
+          "anim": "cast_skyward"
         },
         {
           "id": "atk_orchard_root_rows",
@@ -3128,7 +3194,8 @@
             }
           ],
           "cooldown_s": 10,
-          "recovery_s": 0.8
+          "recovery_s": 0.8,
+          "anim": "cast_ground_punch"
         },
         {
           "id": "atk_orchard_apple_fall",
@@ -3156,7 +3223,8 @@
             }
           ],
           "cooldown_s": 8,
-          "recovery_s": 0.6
+          "recovery_s": 0.6,
+          "anim": "cast_skyward"
         }
       ],
       "phases": [
@@ -3260,7 +3328,8 @@
         "drum_self_life_pct": 4,
         "drum_respawn_s": 30,
         "arena_radius_m": 12
-      }
+      },
+      "anim_set": "drowned"
     },
     {
       "id": "enemy_elite_lantern_deacon",
@@ -3314,7 +3383,8 @@
             }
           ],
           "cooldown_s": 3,
-          "recovery_s": 0.7
+          "recovery_s": 0.7,
+          "anim": "enemy_swing"
         },
         {
           "id": "atk_deacon_cannery_hook",
@@ -3348,7 +3418,8 @@
           "follow_up": {
             "attack": "atk_deacon_lantern_swing",
             "windup_s": 0.6
-          }
+          },
+          "anim": "throw_overhand"
         },
         {
           "id": "atk_deacon_flame_spill",
@@ -3380,7 +3451,8 @@
             "id": "burning_trail",
             "radius_m": 1,
             "duration_s": 5
-          }
+          },
+          "anim": "throw_underhand"
         },
         {
           "id": "atk_deacon_censer_slam",
@@ -3413,7 +3485,8 @@
             }
           ],
           "cooldown_s": 8,
-          "recovery_s": 1.0
+          "recovery_s": 1.0,
+          "anim": "melee_slam"
         },
         {
           "id": "atk_deacon_lights_out",
@@ -3445,7 +3518,8 @@
             ],
             "once": true
           },
-          "recovery_s": 0.5
+          "recovery_s": 0.5,
+          "anim": "cast_skyward"
         }
       ],
       "phases": [
@@ -3564,7 +3638,8 @@
           10
         ],
         "hue_flame_eldritch_pct": 50
-      }
+      },
+      "anim_set": "human"
     },
     {
       "id": "enemy_boss_tide_bishop",
@@ -3620,7 +3695,8 @@
               "angle_deg": 150
             }
           ],
-          "cooldown_s": 3
+          "cooldown_s": 3,
+          "anim": "melee_swing_heavy"
         },
         {
           "id": "atk_crane_boathook_cast",
@@ -3655,7 +3731,8 @@
           "follow_up": {
             "attack": "atk_crane_crozier_sweep",
             "windup_s": 0.7
-          }
+          },
+          "anim": "throw_overhand"
         },
         {
           "id": "atk_crane_salt_benediction",
@@ -3684,7 +3761,8 @@
               "interval_s": 1.0
             }
           ],
-          "cooldown_s": 9
+          "cooldown_s": 9,
+          "anim": "enemy_cast"
         },
         {
           "id": "atk_crane_baptism_wave",
@@ -3713,7 +3791,8 @@
               "unblockable": true
             }
           ],
-          "cooldown_s": 12
+          "cooldown_s": 12,
+          "anim": "enemy_cast"
         },
         {
           "id": "atk_crane_sermon_of_the_deep",
@@ -3742,7 +3821,8 @@
             }
           ],
           "cooldown_s": 25,
-          "sanity_loss_on_hit": 6
+          "sanity_loss_on_hit": 6,
+          "anim": "cast_channel"
         },
         {
           "id": "atk_crane_brine_lash",
@@ -3790,7 +3870,8 @@
               "angle_deg": 180
             }
           ],
-          "cooldown_s": 5
+          "cooldown_s": 5,
+          "anim": "enemy_swing"
         },
         {
           "id": "atk_crane_tidal_surge",
@@ -3820,7 +3901,8 @@
               "unblockable": true
             }
           ],
-          "cooldown_s": 16
+          "cooldown_s": 16,
+          "anim": "cast_skyward"
         },
         {
           "id": "atk_crane_grasp_of_the_deep",
@@ -3849,7 +3931,8 @@
               "interval_s": 0.4
             }
           ],
-          "cooldown_s": 8
+          "cooldown_s": 8,
+          "anim": "cast_ground_punch"
         },
         {
           "id": "atk_crane_drowning_hymn",
@@ -3885,7 +3968,8 @@
               30
             ]
           },
-          "sanity_loss_on_hit": 10
+          "sanity_loss_on_hit": 10,
+          "anim": "cast_channel"
         },
         {
           "id": "atk_crane_word_volley",
@@ -3913,7 +3997,8 @@
               "count": 5
             }
           ],
-          "cooldown_s": 6
+          "cooldown_s": 6,
+          "anim": "enemy_cast"
         },
         {
           "id": "atk_crane_starfall_gaze",
@@ -3946,7 +4031,8 @@
           "hits": 6,
           "hit_interval_s": 0.5,
           "cooldown_s": 14,
-          "sanity_loss_on_hit": 8
+          "sanity_loss_on_hit": 8,
+          "anim": "cast_skyward"
         },
         {
           "id": "atk_crane_fall_of_lights",
@@ -3975,7 +4061,8 @@
               "interval_s": 0.15
             }
           ],
-          "cooldown_s": 8
+          "cooldown_s": 8,
+          "anim": "melee_slam"
         },
         {
           "id": "atk_crane_reliquary_pulse",
@@ -4006,7 +4093,8 @@
               "unblockable": true
             }
           ],
-          "cooldown_s": 12
+          "cooldown_s": 12,
+          "anim": "cast_skyward"
         },
         {
           "id": "atk_crane_root_spear",
@@ -4036,7 +4124,8 @@
               "count": 4
             }
           ],
-          "cooldown_s": 4
+          "cooldown_s": 4,
+          "anim": "enemy_lunge"
         },
         {
           "id": "atk_crane_return_of_the_tide",
@@ -4071,7 +4160,8 @@
             "values": [
               25
             ]
-          }
+          },
+          "anim": "cast_skyward"
         },
         {
           "id": "atk_crane_the_star_notices",
@@ -4105,7 +4195,8 @@
             ],
             "once": true
           },
-          "sanity_loss_on_hit": 15
+          "sanity_loss_on_hit": 15,
+          "anim": "cast_skyward"
         }
       ],
       "phases": [
@@ -4393,7 +4484,8 @@
         "brazier_radius_m": 6,
         "brazier_sanity_per_s": 2,
         "dais_radius_m": 5
-      }
+      },
+      "anim_set": "human"
     }
   ]
 }

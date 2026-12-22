@@ -116,7 +116,7 @@ def export_fbx(path, objs, arm, bake_anim=False, deform_only=False):
         add_leaf_bones=False, primary_bone_axis="Y", secondary_bone_axis="X",
         use_armature_deform_only=deform_only, armature_nodetype="NULL",
         bake_anim=bake_anim, bake_anim_use_all_actions=False, bake_anim_use_nla_strips=False,
-        bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.0,
+        bake_anim_force_startend_keying=True, bake_anim_simplify_factor=0.05 if not objs else 0.0,
         mesh_smooth_type="FACE", use_mesh_modifiers=False, use_tspace=False,
         path_mode="STRIP", embed_textures=False, use_custom_props=False,
     )

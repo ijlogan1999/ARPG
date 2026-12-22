@@ -615,6 +615,11 @@
                     "duration_s"
                   ],
                   "additionalProperties": false
+                },
+                "anim": {
+                  "type": "string",
+                  "minLength": 1,
+                  "description": "Clip played by the attack: its strike falls on the clip's middle."
                 }
               },
               "required": [
@@ -628,7 +633,8 @@
                 "damage_type",
                 "damage_mult",
                 "ailment",
-                "counterplay"
+                "counterplay",
+                "anim"
               ],
               "additionalProperties": false
             }
@@ -1366,6 +1372,15 @@
             "x-free": true,
             "additionalProperties": true,
             "description": "Named numbers for an elite/boss encounter script (keys per encounter in DATA_SCHEMA.md); read by Core/AI and missing keys fail loudly."
+          },
+          "anim_set": {
+            "type": "string",
+            "enum": [
+              "human",
+              "drowned",
+              "own"
+            ],
+            "description": "Movement clips: human, drowned (shambling), or own (the model has its own rig and clips)."
           }
         },
         "required": [
@@ -1388,7 +1403,8 @@
           "visual",
           "animations",
           "sfx",
-          "ai"
+          "ai",
+          "anim_set"
         ],
         "additionalProperties": false
       },

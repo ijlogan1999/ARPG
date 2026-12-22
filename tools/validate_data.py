@@ -502,6 +502,29 @@ def check_enemy_ai(ctx, e, enemies, phases):
         if k not in params:
             ctx.err(loc, "encounter_params.%s is required by archetype %s" % (k, ai["archetype"]))
 
+def check_anims(D, ctx, root):
+    """Every clip named by a Rite or an enemy attack exists in the art manifests."""
+    with open(os.path.join(root, "Assets", "Art", "Characters", "character_manifest.json"), encoding="utf-8") as f:
+        shared = {a["id"][2:] for a in json.load(f)["animations"]}
+    with open(os.path.join(root, "Assets", "Art", "Creatures", "creature_manifest.json"), encoding="utf-8") as f:
+        own = {os.path.splitext(os.path.basename(v["file"]))[0]: {c["clip"] for c in v.get("clips", [])}
+               for c in json.load(f)["creatures"] for v in c["variants"]}
+    for r in D["rites.json"]["rites"]:
+        names = [c["anim"] for c in r["use"].get("combo", [])] or [r["presentation"]["anim"]]
+        for n in names:
+            if n not in shared:
+                ctx.err("rites.json " + r["id"], "no clip %s" % n)
+    for e in D["enemies.json"]["enemies"]:
+        have = own.get(e["id"], set()) if e["anim_set"] == "own" else shared
+        for a in e.get("attacks", []):
+            if a["anim"] not in have:
+                ctx.err("enemies.json " + a["id"], "no clip %s for %s" % (a["anim"], e["id"]))
+    for c in D["classes.json"]["classes"]:
+        t = c["feel"]
+        if t["move_window_ratio"] > 1 - t["windup_ratio"] + 1e-9:
+            ctx.err("classes.json " + c["id"], "move_window_ratio is longer than the recovery")
+
+
 def check_zones(D, ctx):
     templates = by_id(D["zones.json"]["pack_templates"])
     for z in D["zones.json"]["zones"]:
@@ -726,7 +749,7 @@ def main():
                 used |= set(o)
     unused = sorted(set(stats) - used)
 
-    for chk in (check_constellation, check_numbers, check_affixes, check_classes_items, check_rites, check_zones, check_quests_dialogue):
+    for chk in (check_constellation, check_numbers, check_affixes, check_classes_items, check_rites, check_zones, lambda D, ctx: check_anims(D, ctx, ROOT), check_quests_dialogue):
         try:
             chk(D, ctx)
         except (KeyError, TypeError, ValueError) as e:

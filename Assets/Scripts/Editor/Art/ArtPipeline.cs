@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Newtonsoft.Json.Linq;
+using DrownedStar.Game.Animation;
 using UnityEditor;
-using UnityEditor.Animations;
 using UnityEngine;
 using UnityEngine.Rendering.HighDefinition;
 
@@ -15,7 +15,7 @@ namespace DrownedStar.Editor.Art
     {
         public const string MaterialFolder = "Assets/Art/Materials";
         public const string PrefabFolder = "Assets/Prefabs";
-        public const string LocomotionController = "Assets/Art/Animations/Shared/AC_Humanoid.controller";
+        public const string ClipLibraryPath = "Assets/Settings/ClipLibrary.asset";
 
         /// <summary>Batch entry point: runs the whole pipeline. Throws when an asset is wrong, so batch mode exits non-zero.</summary>
         [MenuItem("Drowned Star/Art/Build Materials and Prefabs")]
@@ -26,7 +26,7 @@ namespace DrownedStar.Editor.Art
             BuildMaterials(man, problems);
             RemapMaterials(man, problems);
             MapCreatureBones(man);
-            BuildController();
+            BuildClipLibrary(man, problems);
             BuildPrefabs(man, problems);
             AssetDatabase.SaveAssets();
             foreach (string p in problems) Debug.LogError("[ArtPipeline] " + p);
@@ -132,7 +132,7 @@ namespace DrownedStar.Editor.Art
             {
                 foreach (ModelSpec s in man.ModelsByFile.Values)
                 {
-                    if (s.Kind == ModelKind.HumanoidAnimation) continue;
+                    if (s.Kind == ModelKind.HumanoidAnimation || s.Kind == ModelKind.GenericAnimation) continue;
                     var importer = AssetImporter.GetAtPath(s.File) as ModelImporter;
                     if (importer == null) { problems.Add("missing model " + s.File); continue; }
                     var existing = importer.GetExternalObjectMap();
@@ -153,33 +153,57 @@ namespace DrownedStar.Editor.Art
         }
 
         // ------------------------------------------------------------------ animation
-        private static void BuildController()
+        // One library of every clip, found by set and name at run time; the bodies need no Animator Controller.
+        private static void BuildClipLibrary(ArtManifests man, List<string> problems)
         {
-            if (AssetDatabase.LoadAssetAtPath<AnimatorController>(LocomotionController) != null) return;
-            AnimationClip idle = Clip("A_Shared_Idle_Breathe"), walk = Clip("A_Shared_Walk");
-            AnimatorController c = AnimatorController.CreateAnimatorControllerAtPath(LocomotionController);
-            c.AddParameter("Speed", AnimatorControllerParameterType.Float);
-            c.CreateBlendTreeInController("Locomotion", out BlendTree tree);
-            tree.blendParameter = "Speed";
-            tree.useAutomaticThresholds = false;
-            tree.AddChild(idle, 0);
-            tree.AddChild(walk, 1.4f);
+            var entries = new List<ClipLibrary.Entry>();
+            string[] classes = man.ModelsByFile.Values.Where(m => m.Group == "Characters").Select(m => m.Id).ToArray();
+            foreach (ModelSpec s in man.ModelsByFile.Values)
+            {
+                if (s.Kind != ModelKind.HumanoidAnimation && s.Kind != ModelKind.GenericAnimation) continue;
+                AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(s.File).OfType<AnimationClip>().FirstOrDefault(x => x.name == s.Id);
+                if (clip == null) { problems.Add("no clip " + s.Id + " in " + s.File); continue; }
+                var e = new ClipLibrary.Entry { clip = clip, speed = (float?)s.Raw["speed_mps"] ?? 0, loop = (bool)s.Raw["loop"] };
+                if (s.Kind == ModelKind.GenericAnimation)
+                {
+                    e.set = s.Class;
+                    e.name = (string)s.Raw["clip"];
+                    entries.Add(e);
+                    if (e.name != "move") continue;
+                    foreach (string gait in new[] { "walk", "run" }) { e.name = gait; entries.Add(e); }
+                    continue;
+                }
+                e.name = s.Id.StartsWith("A_", StringComparison.Ordinal) ? s.Id.Substring(2) : s.Id;
+                e.set = classes.FirstOrDefault(c => e.name.StartsWith(c + "_", StringComparison.Ordinal)) ?? ClipLibrary.Shared;
+                if (e.set.Length > 0) e.name = e.name.Substring(e.set.Length + 1);
+                entries.Add(e);
+                string drowned = e.name == "idle_drowned" ? "idle" : e.name == "shamble" ? "walk" : e.name == "lurch" ? "run" : null;
+                if (drowned == null) continue;
+                e.set = ClipLibrary.Drowned;
+                e.name = drowned;
+                entries.Add(e);
+            }
+            var library = AssetDatabase.LoadAssetAtPath<ClipLibrary>(ClipLibraryPath);
+            bool isNew = library == null;
+            if (isNew) library = ScriptableObject.CreateInstance<ClipLibrary>();
+            library.Set(entries.OrderBy(e => e.set, StringComparer.Ordinal).ThenBy(e => e.name, StringComparer.Ordinal).ToList(), HumanScale());
+            if (isNew) AssetDatabase.CreateAsset(library, ClipLibraryPath);
+            else EditorUtility.SetDirty(library);
         }
 
-        private static AnimationClip Clip(string id)
+        private static float HumanScale()
         {
-            string path = "Assets/Art/Animations/Shared/" + id + ".fbx";
-            AnimationClip clip = AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>().FirstOrDefault(x => x.name == id);
-            return clip != null ? clip : throw new InvalidOperationException("no clip " + id + " in " + path);
+            var go = (GameObject)UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(ArtManifests.HumanoidBase));
+            try { return go.GetComponent<Animator>().humanScale; }
+            finally { UnityEngine.Object.DestroyImmediate(go); }
         }
 
         // ------------------------------------------------------------------ prefabs
         private static void BuildPrefabs(ArtManifests man, List<string> problems)
         {
-            var controller = AssetDatabase.LoadAssetAtPath<AnimatorController>(LocomotionController);
             foreach (ModelSpec s in man.ModelsByFile.Values)
             {
-                if (s.Kind == ModelKind.HumanoidAnimation) continue;
+                if (s.Kind == ModelKind.HumanoidAnimation || s.Kind == ModelKind.GenericAnimation) continue;
                 var model = AssetDatabase.LoadAssetAtPath<GameObject>(s.File);
                 if (model == null) { problems.Add("model did not import: " + s.File); continue; }
                 var go = (GameObject)PrefabUtility.InstantiatePrefab(model);
@@ -188,7 +212,7 @@ namespace DrownedStar.Editor.Art
                     go.name = s.Id;
                     CheckMaterials(go, s, problems);
                     SetupLods(go, s, problems);
-                    if (s.Kind != ModelKind.Static) SetupAnimator(go, s, controller, problems);
+                    if (s.Kind != ModelKind.Static) SetupAnimator(go, s, problems);
                     else if (!IsAccessory(s)) AddCollider(go, s);
                     string path = PrefabPath(s);
                     Directory.CreateDirectory(Path.GetDirectoryName(path));
@@ -243,7 +267,7 @@ namespace DrownedStar.Editor.Art
             group.RecalculateBounds();
         }
 
-        private static void SetupAnimator(GameObject go, ModelSpec s, AnimatorController controller, List<string> problems)
+        private static void SetupAnimator(GameObject go, ModelSpec s, List<string> problems)
         {
             var a = go.GetComponent<Animator>();
             if (a == null) a = go.AddComponent<Animator>();
@@ -253,7 +277,7 @@ namespace DrownedStar.Editor.Art
             if (a.avatar == null && s.Group == "Characters")
                 a.avatar = AssetDatabase.LoadAllAssetsAtPath(ArtManifests.HumanoidBase).OfType<Avatar>().FirstOrDefault();
             if (a.avatar == null || !a.avatar.isValid || !a.avatar.isHuman) problems.Add(s.Id + ": no valid Humanoid avatar");
-            a.runtimeAnimatorController = controller;
+            a.runtimeAnimatorController = null; // ActorAnimator plays the clips
         }
 
         // Props get a box from the manifest bounds; everything else uses its lowest LOD mesh so doorways stay open.

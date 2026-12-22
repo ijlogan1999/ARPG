@@ -60,4 +60,20 @@ MonoBehaviour:
     prefab: {fileID: 333587342053484571, guid: 3ecf84c4f73f73345afc4848070729c0, type: 3}
   - id: enemy_boss_tide_bishop
     prefab: {fileID: 246839709327362950, guid: fe78566b4f1fcbe43b65f3a0ff2fb77a, type: 3}
+  props:
+  - id: revolver
+    prefab: {fileID: 8292497930847900096, guid: 4cc08004361549045940cc08f9ad3b33, type: 3}
+  - id: shotgun
+    prefab: {fileID: 1043288488989886046, guid: d60d7757f64250444ada87f6400deb6e, type: 3}
+  - id: tommy_gun
+    prefab: {fileID: 9097751109963628054, guid: baf8dffb992e7ec41ab54ad3b82528d7, type: 3}
+  - id: tome
+    prefab: {fileID: 7146162723447155480, guid: 3cabd6d06c711ae4a9df6675b545104d, type: 3}
+  - id: brass_knuckles
+    prefab: {fileID: 7565959201445688328, guid: afaf317ff3cfc8941a243171cc1c4ed1, type: 3}
+  - id: sceptre
+    prefab: {fileID: 8165454646989637508, guid: 328b2bba6b0cf7b42beca1184321670d, type: 3}
+  - id: reliquary
+    prefab: {fileID: 8165454646989637508, guid: 328b2bba6b0cf7b42beca1184321670d, type: 3}
+  clips: {fileID: 11400000, guid: 67bf22358e6ad6a4cb05a13a413c56ca, type: 2}
   effectMaterial: {fileID: 2100000, guid: eb0f75d5268c1a44691fa91560e05f95, type: 2}

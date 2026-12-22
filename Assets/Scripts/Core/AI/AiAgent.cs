@@ -182,6 +182,21 @@ namespace DrownedStar.Core.AI
         public int AttacksDone { get; set; }
         /// <summary>The attack in progress, or null.</summary>
         public AiAttack CurrentAttack => _attack;
+        /// <summary>
+        /// How far the current attack step is, for the animator: 0..0.5 over the wind-up, 0.5 at the strike, 0.5..1 over
+        /// the recovery. The telegraph and the clip read the same clock, so they always strike together.
+        /// </summary>
+        public double AttackProgress
+        {
+            get
+            {
+                if (_attack == null) return 0;
+                if (_recoveryTotal > 0) return 0.5 + 0.5 * Math.Min(1, Math.Max(0, 1 - _recoveryLeft / _recoveryTotal));
+                return _stepsDone || _stepFill <= 0 ? 0.5 : 0.5 * Math.Min(1, Math.Max(0, (_actionTime - _stepStart) / _stepFill));
+            }
+        }
+        /// <summary>Changes with every attack step, so the animator knows when to start the clip again.</summary>
+        public int AttackKey => _attack == null ? 0 : _seq * 8 + _step + 1;
         /// <summary>True while an attack (wind-up, channel, active or recovery) is in progress.</summary>
         public bool IsAttacking => _attack != null;
         /// <summary>The target point of the attack in progress.</summary>

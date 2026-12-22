@@ -27,7 +27,7 @@
     "sanity_resistance_pct": 0,
     "armour": 0,
     "evasion": 10,
-    "move_speed": 5.0,
+    "move_speed": 4.8,
     "note": "Values BEFORE attribute contributions (mechanics.json attributes.per_point: str +0.5 life, int +0.5 will, dex +2 evasion)."
    },
    "native_weapons": {
@@ -125,7 +125,19 @@
      "level": 14,
      "role": "aura / lantern ward that reduces sanity loss for allies and minions"
     }
-   ]
+   ],
+   "feel": {
+    "windup_ratio": 0.6,
+    "move_window_ratio": 0.35,
+    "move_window_min_s": 0.12,
+    "accel_s": 0.18,
+    "decel_s": 0.2,
+    "dodge_distance_m": 4.0,
+    "dodge_duration_s": 0.5,
+    "hit_stop_mult": 0.6,
+    "use_shake": "none",
+    "hit_shake": "none"
+   }
   },
   {
    "id": "gunfighter",
@@ -151,7 +163,7 @@
     "sanity_resistance_pct": 10,
     "armour": 5,
     "evasion": 30,
-    "move_speed": 5.2,
+    "move_speed": 5.5,
     "note": "Values BEFORE attribute contributions (mechanics.json attributes.per_point: str +0.5 life, int +0.5 will, dex +2 evasion)."
    },
    "native_weapons": {
@@ -286,7 +298,19 @@
      "level": 14,
      "role": "dead-eye focus buff (crit and accuracy steroid on cooldown)"
     }
-   ]
+   ],
+   "feel": {
+    "windup_ratio": 0.2,
+    "move_window_ratio": 0.65,
+    "move_window_min_s": 0.12,
+    "accel_s": 0.06,
+    "decel_s": 0.05,
+    "dodge_distance_m": 4.6,
+    "dodge_duration_s": 0.4,
+    "hit_stop_mult": 0.8,
+    "use_shake": "recoil",
+    "hit_shake": "none"
+   }
   },
   {
    "id": "zealot",
@@ -313,7 +337,7 @@
     "sanity_resistance_pct": 25,
     "armour": 25,
     "evasion": 0,
-    "move_speed": 4.9,
+    "move_speed": 4.6,
     "note": "Values BEFORE attribute contributions (mechanics.json attributes.per_point: str +0.5 life, int +0.5 will, dex +2 evasion)."
    },
    "native_weapons": {
@@ -416,7 +440,19 @@
      "level": 14,
      "role": "abyssal heavy slam: long wind-up, huge eldritch AoE, costs a little Sanity"
     }
-   ]
+   ],
+   "feel": {
+    "windup_ratio": 0.5,
+    "move_window_ratio": 0.22,
+    "move_window_min_s": 0.12,
+    "accel_s": 0.16,
+    "decel_s": 0.08,
+    "dodge_distance_m": 3.4,
+    "dodge_duration_s": 0.45,
+    "hit_stop_mult": 1.3,
+    "use_shake": "none",
+    "hit_shake": "small"
+   }
   }
  ]
 }

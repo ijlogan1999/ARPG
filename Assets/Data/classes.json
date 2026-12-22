@@ -23,7 +23,19 @@
       "base_will": 36,
       "will_per_level": 5,
       "base_sanity": 100,
-      "move_speed_mps": 5.0,
+      "move_speed_mps": 4.8,
+      "feel": {
+        "windup_ratio": 0.6,
+        "move_window_ratio": 0.35,
+        "move_window_min_s": 0.12,
+        "accel_s": 0.18,
+        "decel_s": 0.2,
+        "dodge_distance_m": 4.0,
+        "dodge_duration_s": 0.5,
+        "hit_stop_mult": 0.6,
+        "use_shake": "none",
+        "hit_shake": "none"
+      },
       "base_mods": [
         {
           "stat": "evasion",
@@ -163,7 +175,19 @@
       "base_will": 26,
       "will_per_level": 3,
       "base_sanity": 100,
-      "move_speed_mps": 5.2,
+      "move_speed_mps": 5.5,
+      "feel": {
+        "windup_ratio": 0.2,
+        "move_window_ratio": 0.65,
+        "move_window_min_s": 0.12,
+        "accel_s": 0.06,
+        "decel_s": 0.05,
+        "dodge_distance_m": 4.6,
+        "dodge_duration_s": 0.4,
+        "hit_stop_mult": 0.8,
+        "use_shake": "recoil",
+        "hit_shake": "none"
+      },
       "base_mods": [
         {
           "stat": "sanity_resistance_pct",
@@ -359,7 +383,19 @@
       "base_will": 22,
       "will_per_level": 3,
       "base_sanity": 100,
-      "move_speed_mps": 4.9,
+      "move_speed_mps": 4.6,
+      "feel": {
+        "windup_ratio": 0.5,
+        "move_window_ratio": 0.22,
+        "move_window_min_s": 0.12,
+        "accel_s": 0.16,
+        "decel_s": 0.08,
+        "dodge_distance_m": 3.4,
+        "dodge_duration_s": 0.45,
+        "hit_stop_mult": 1.3,
+        "use_shake": "none",
+        "hit_shake": "small"
+      },
       "base_mods": [
         {
           "stat": "sanity_resistance_pct",

@@ -124,7 +124,7 @@ namespace DrownedStar.Tests
             Transform body = _game.PlayerBody.transform;
             var shots = new List<Vector3>();
             _game.Actions.Committed += a => shots.Add(body.position);
-            for (int i = 0; i < 180; i++) { Send(Vector3.right, true, body.position + Vector3.right * 5); yield return null; }
+            for (int i = 0; i < 240; i++) { Send(Vector3.right, true, body.position + Vector3.right * 5); yield return null; }
             Send(Vector3.zero, false);
             Assert.GreaterOrEqual(shots.Count, 4, "keeps firing while move is held");
             for (int i = 1; i < shots.Count; i++) Assert.Greater(Flat(shots[i] - shots[i - 1]).magnitude, 0.5f, "step " + i);

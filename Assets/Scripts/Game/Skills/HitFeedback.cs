@@ -6,6 +6,7 @@ using DrownedStar.Core.Data;
 using DrownedStar.Core.Entities;
 using DrownedStar.Core.Events;
 using DrownedStar.Core.Session;
+using DrownedStar.Core.Skills;
 using DrownedStar.Core.Stats;
 using DrownedStar.Game.AI;
 using DrownedStar.Game.Player;
@@ -23,6 +24,7 @@ namespace DrownedStar.Game.Skills
         private const float SlamNear = 4, ShakeRange = 15, HeavyLifeShare = 0.2f;
         private readonly GameSession _session;
         private readonly ConstantsFeedback _cfg;
+        private readonly ClassFeel _feel;
         private readonly CameraRig _camera;
         private readonly PlayerView _player;
         private readonly IReadOnlyDictionary<AiAgent, EnemyView> _enemies;
@@ -36,6 +38,7 @@ namespace DrownedStar.Game.Skills
         {
             _session = session;
             _cfg = session.Db.Constants.Feedback;
+            _feel = session.Player.Feel;
             _camera = camera;
             _player = player;
             _enemies = enemies;
@@ -69,20 +72,31 @@ namespace DrownedStar.Game.Skills
             else if (distance <= SlamNear) Shake(_cfg.ScreenShake.Events.EnemySlamNear, distance);
         }
 
+        /// <summary>The recoil of a class's own attacks (classes.json <c>feel.use_shake</c>).</summary>
+        public void OnUse(SkillActivation use)
+        {
+            if (_feel != null && use.Skill.RoundsPerUse > 0) Shake(_feel.UseShake);
+        }
+
         private void OnMonsterHit(MonsterHitInfo h)
         {
             if (h.Result.Ignored || h.Result.HitDamage.Total <= 0) return; // curses that only roll an ailment
             ConstantsFeedbackHitStop s = _cfg.HitStop;
             bool melee = (h.Template.Tags & SkillTags.Melee) != 0, heavy = (h.Template.Tags & SkillTags.Heavy) != 0;
             bool boss = h.Target.Monster.Rarity == MonsterRarity.Boss;
+            if (_enemies.TryGetValue(h.Target, out EnemyView struck)) struck.Flinch();
             double stop = melee ? s.MeleeHit : s.RangedHitTargetOnly;
+            if (_feel != null) stop *= _feel.HitStopMult;
+            stop += h.Template.HitStopAddS;
             if (h.Result.IsCrit) stop += s.CritAdd;
             if (heavy) stop += s.HeavyAdd;
             if (h.Result.Killed) stop += s.KillAdd;
             if (boss && h.Target.Monster.IsStaggered) stop = Math.Max(stop, s.BossStagger);
             Stop(stop, h.Target, melee);
-            if (h.Result.IsCrit) Shake(_cfg.ScreenShake.Events.PlayerCritDealt);
+            if (h.Template.HitShake != null) Shake(h.Template.HitShake);
+            else if (h.Result.IsCrit) Shake(_cfg.ScreenShake.Events.PlayerCritDealt);
             else if (heavy) Shake(_cfg.ScreenShake.Events.PlayerHeavyHitDealt);
+            else if (melee && _feel != null) Shake(_feel.HitShake);
             if (!boss || !h.Result.Killed) return;
             Time.timeScale = (float)s.BossKillSlowmo.TimeScale;
             _slowUntil = Time.unscaledTime + (float)s.BossKillSlowmo.Duration;
@@ -113,6 +127,7 @@ namespace DrownedStar.Game.Skills
             float falloff = Mathf.Clamp01(1 - (float)distance / ShakeRange);
             switch (size)
             {
+                case "recoil": _camera.Shake((float)s.Recoil.Amplitude * falloff, (float)s.Recoil.Duration, (float)s.Recoil.Frequency); break;
                 case "small": _camera.Shake((float)s.Small.Amplitude * falloff, (float)s.Small.Duration, (float)s.Small.Frequency); break;
                 case "medium": _camera.Shake((float)s.Medium.Amplitude * falloff, (float)s.Medium.Duration, (float)s.Medium.Frequency); break;
                 case "large": _camera.Shake((float)s.Large.Amplitude * falloff, (float)s.Large.Duration, (float)s.Large.Frequency); break;

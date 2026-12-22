@@ -370,6 +370,10 @@ namespace DrownedStar.Core.Data
         /// <summary>Named numbers for an elite/boss encounter script (keys per encounter in DATA_SCHEMA.md); read by Core/AI and missing keys fail loudly. Optional.</summary>
         [JsonProperty("encounter_params", Required = Required.DisallowNull)]
         public JObject EncounterParams { get; set; }
+
+        /// <summary>Movement clips: human, drowned (shambling), or own (the model has its own rig and clips). One of: <c>human</c>, <c>drowned</c>, <c>own</c>.</summary>
+        [JsonProperty("anim_set", Required = Required.Always)]
+        public string AnimSet { get; set; }
     }
 
     /// <summary>Model for <c>enemies.json enemies[].move_speed_mps</c>.</summary>
@@ -494,6 +498,10 @@ namespace DrownedStar.Core.Data
         /// <summary>Ground hazard left where the attack lands (AiEvent Hazard). Optional.</summary>
         [JsonProperty("leaves_hazard", Required = Required.DisallowNull)]
         public EnemyAttackLeavesHazard LeavesHazard { get; set; }
+
+        /// <summary>Clip played by the attack: its strike falls on the clip's middle.</summary>
+        [JsonProperty("anim", Required = Required.Always)]
+        public string Anim { get; set; }
     }
 
     /// <summary>Model for <c>enemies.json enemies[].attacks[].telegraphs[]</c>. Structured telegraph decal for the AI layer (TelegraphRequest). One entry per wind-up step (combo attacks list one per hit).</summary>

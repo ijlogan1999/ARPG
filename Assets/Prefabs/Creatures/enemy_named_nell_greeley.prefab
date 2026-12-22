@@ -48,33 +48,13 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -5477132985709184650, guid: e70667598098a71429634b9bec28b727, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.038636558
-      objectReference: {fileID: 0}
-    - target: {fileID: -5477132985709184650, guid: e70667598098a71429634b9bec28b727, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0.019354187
-      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: e70667598098a71429634b9bec28b727, type: 3}
       propertyPath: m_Name
       value: enemy_named_nell_greeley
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: e70667598098a71429634b9bec28b727, type: 3}
-      propertyPath: m_Controller
-      value: 
-      objectReference: {fileID: 9100000, guid: 657ae50d901075d40a987ab7883aeec4, type: 2}
-    - target: {fileID: 5866666021909216657, guid: e70667598098a71429634b9bec28b727, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
-      objectReference: {fileID: 0}
-    - target: {fileID: 8668271062045463528, guid: e70667598098a71429634b9bec28b727, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.03863655
-      objectReference: {fileID: 0}
-    - target: {fileID: 8668271062045463528, guid: e70667598098a71429634b9bec28b727, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.019354183
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []

@@ -21,7 +21,7 @@ namespace DrownedStar.Editor.Art
     }
 
     /// <summary>How a model file must be imported.</summary>
-    public enum ModelKind { Static, HumanoidSource, Humanoid, Generic, HumanoidAnimation }
+    public enum ModelKind { Static, HumanoidSource, Humanoid, Generic, HumanoidAnimation, GenericAnimation }
 
     /// <summary>One FBX described by an art manifest.</summary>
     public sealed class ModelSpec
@@ -119,6 +119,8 @@ namespace DrownedStar.Editor.Art
                         humanoid ? ModelKind.Humanoid : ModelKind.Generic, v);
                     spec.IsBoss = spec.Id.StartsWith("enemy_boss", StringComparison.Ordinal);
                     foreach (JToken n in (JArray)v["materials"]) spec.Materials.Add((string)n);
+                    if (v["clips"] is JArray clips)
+                        foreach (JObject clip in clips) AddModel((string)clip["id"], (string)clip["file"], "Animations", spec.Id, ModelKind.GenericAnimation, clip);
                     if (!(v["props"] is JArray props)) continue;
                     foreach (JObject prop in props)
                     {

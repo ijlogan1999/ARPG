@@ -28,7 +28,7 @@ Backstories follow the Lore agent's `design/lore/WORLD_BIBLE.md` §"Player class
 | Base Will (+per level), before Int | 36 (+5) | 26 (+3) | 22 (+3) |
 | `sanity_resistance_pct` (less Sanity loss) | 0 | 10 | 25, plus the Fervour sanity shield |
 | Base Armour / Evasion (before Dex) | 0 / 10 | 5 / 30 | 25 / 0 |
-| Move speed (m/s) | 5.0 | 5.2 | 4.9 |
+| Move speed (m/s) | 4.8 | 5.5 | 4.6 |
 | Life / Will at level 1, with attributes | 48 / 48 | 55 / 32 | 66 / 29 |
 | Life / Will at level 15, with attributes, before gear and passives | 181 / 139 | 202 / 81 | 241 / 78 |
 | Sanity identity | Gains the most from low sanity | Middle | Most sanity-resistant |

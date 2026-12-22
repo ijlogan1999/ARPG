@@ -1,5 +1,6 @@
 using DrownedStar.Core.AI;
 using DrownedStar.Core.Session;
+using DrownedStar.Game.Animation;
 using DrownedStar.Game.Util;
 using UnityEngine;
 using UnityEngine.AI;
@@ -9,10 +10,12 @@ namespace DrownedStar.Game.AI
     /// <summary>An enemy's body: follows its agent's intent on the NavMesh and reports the position back to Core.</summary>
     public sealed class EnemyView : MonoBehaviour
     {
-        private const float CorpseSeconds = 6, FallSeconds = 0.5f, TurnRate = 540;
-        private static readonly int Speed = Animator.StringToHash("Speed");
+        private const float CorpseSeconds = 6, DeathSeconds = 1.3f, StunSeconds = 0.9f, AlertSeconds = 0.6f, HeldAt = 0.85f, TurnRate = 540;
         private NavMeshAgent _nav;
-        private Animator _animator;
+        private ActorAnimator _animator;
+        private string _state, _deathClip;
+        private float _stateTime;
+        private int _stateKey = -10;
         private Renderer[] _renderers;
         private float _deadFor, _frozenFor;
         private bool _visible = true;
@@ -22,17 +25,22 @@ namespace DrownedStar.Game.AI
         /// <summary>True when the corpse has been shown long enough.</summary>
         public bool Finished => _deadFor > CorpseSeconds;
 
+        /// <summary>Clips being played.</summary>
+        public ActorAnimator Animator => _animator;
+
         /// <summary>Instantiates the prefab for an agent at its position.</summary>
-        public static EnemyView Create(GameObject prefab, AiAgent agent, Transform parent)
+        public static EnemyView Create(ViewCatalog views, AiAgent agent, Transform parent)
         {
+            string id = agent.Profile.Enemy.Id, set = agent.Profile.Enemy.AnimSet;
             Vector3 position = agent.Position.ToUnity();
             if (NavMesh.SamplePosition(position, out NavMeshHit hit, 4, NavMesh.AllAreas)) position = hit.position;
-            GameObject go = Instantiate(prefab, position, Quaternion.identity, parent);
+            GameObject go = Instantiate(views.EnemyPrefab(id), position, Quaternion.identity, parent);
             go.name = agent.Id + " " + agent.Profile.Enemy.Id;
             Layers.Set(go, Layers.Actors);
             var view = go.AddComponent<EnemyView>();
             view.Agent = agent;
-            view._animator = go.GetComponent<Animator>();
+            view._animator = new ActorAnimator(go.GetComponent<Animator>(), views.Clips, set == "own" ? new[] { id } : set == "drowned" ? new[] { ClipLibrary.Drowned, ClipLibrary.Shared } : new[] { ClipLibrary.Shared });
+            view._deathClip = set == "own" ? "death" : Random.value < 0.5f ? "death_back" : "death_front";
             view._renderers = go.GetComponentsInChildren<Renderer>();
             view._nav = go.AddComponent<NavMeshAgent>();
             view._nav.radius = (float)RiteExecutor.BodyRadius(agent);
@@ -52,12 +60,11 @@ namespace DrownedStar.Game.AI
         /// <summary>Core intent to the engine, after the AI ticked.</summary>
         public void Apply(float dt)
         {
-            if (_animator != null) _animator.speed = _frozenFor > 0 || Agent.IsFrozen ? 0 : 1;
             _frozenFor -= dt;
             AiIntent intent = Agent.Intent;
             Vector3 push = Agent.TakePush(dt).ToUnity();
             if (push.sqrMagnitude > 0 && _nav.enabled && _nav.isOnNavMesh) _nav.Move(push);
-            if (!Agent.Monster.IsAlive) { FallDown(dt); return; }
+            if (!Agent.Monster.IsAlive) { Die(dt); Animate(Vector3.zero, dt); return; }
             Show(intent.Visible);
             bool move = intent.HasMoveTarget && intent.MoveSpeed > 0 && _nav.isOnNavMesh;
             if (move)
@@ -77,8 +84,33 @@ namespace DrownedStar.Game.AI
                 to.y = 0;
                 if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(to), TurnRate * dt);
             }
-            if (_animator != null && _animator.runtimeAnimatorController != null) _animator.SetFloat(Speed, _nav.velocity.magnitude);
+            Animate(transform.InverseTransformDirection(_nav.velocity), dt);
         }
+
+        /// <summary>A flinch from a hit; attacks go on.</summary>
+        public void Flinch() => _animator.Flinch();
+
+        private void Animate(Vector3 velocity, float dt) =>
+            _animator.Tick(velocity, Pose(dt), dt, _frozenFor > 0 || (Agent.IsFrozen && Agent.Monster.IsAlive));
+
+        private ActionPose Pose(float dt)
+        {
+            AiState s = Agent.State;
+            string state = !Agent.Monster.IsAlive ? _deathClip : s == AiState.Stagger || s == AiState.Stunned ? "stagger" : s == AiState.Alert ? "alert" : null;
+            if (state != _state) { _state = state; _stateTime = 0; _stateKey--; }
+            _stateTime += dt;
+            if (state != null)
+            {
+                bool dead = state == _deathClip;
+                float seconds = dead ? DeathSeconds : state == "stagger" ? StunSeconds : AlertSeconds;
+                return new ActionPose { Clip = state, Key = _stateKey, Progress = Mathf.Min(_stateTime / seconds, dead ? 1 : HeldAt), FeetFree = state == "alert" };
+            }
+            AiAttack attack = Agent.CurrentAttack;
+            if (attack == null) return default;
+            return new ActionPose { Clip = attack.Def.Anim, Key = Agent.AttackKey, Progress = (float)Agent.AttackProgress };
+        }
+
+        private void OnDestroy() => _animator?.Dispose();
 
         /// <summary>Hit stop: holds the animation for a moment.</summary>
         public void Freeze(float seconds) => _frozenFor = Mathf.Max(_frozenFor, seconds);
@@ -90,8 +122,7 @@ namespace DrownedStar.Game.AI
             SyncToCore();
         }
 
-        // Placeholder until death animations exist: the body tips over.
-        private void FallDown(float dt)
+        private void Die(float dt)
         {
             if (_deadFor <= 0)
             {
@@ -99,8 +130,6 @@ namespace DrownedStar.Game.AI
                 foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
             }
             _deadFor += dt;
-            float t = Mathf.Clamp01(_deadFor / FallSeconds);
-            transform.rotation = Quaternion.Euler(-85 * t, transform.eulerAngles.y, 0);
         }
 
         private void Show(bool visible)

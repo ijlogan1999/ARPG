@@ -94,11 +94,11 @@ All formulas are also in `skills.json → formulas`.
 
 | Rite | Calculation | DPS |
 |---|---|---|
-| Torn Page | avg 8 / 0.65 s | 12.3 |
-| Snap Shot | (7 × 100% + 2.5) / 0.55 s | 17.3 |
-| Knuckle Sermon | (5×0.9+3) + (5×1.0+3) + (5×1.5+3) = 26 per 1.75 s chain | 14.9 |
+| Torn Page | avg 10.5 / 0.85 s | 12.4 |
+| Snap Shot | (7 × 76% + 2) / 0.42 s, before reloads | 17.4 |
+| Knuckle Sermon | (5×1.0+4) + (5×1.1+4) + (5×2.1+4) = 33 per 2.15 s chain | 15.3 |
 
-Torn Page (2 Will per cast, about sustainable against base 4%/s Will regen for ~40 s of spam at L1) reaches ~21 dps at L5 and ~77 dps at L15 (38–63 per page) before gear; Mechanics' reference is 14 at L1, 26 at L5, 126 at L15 for a geared player. Primaries Snap Shot and Knuckle Sermon cost no Will (Snap Shot is limited by revolver chambers/reload from the Gunfighter class mechanic). Intent: Gunfighter primary slightly higher sustained single-target, Scholar the most range and the best AoE kit, Zealot the most stagger and burst on the 3rd hit. **Balance Analyst** should keep the three primaries within ±25% of each other at equal level with level-appropriate weapons; the starter weapon numbers above are assumptions until Items publishes bases.
+Torn Page (2 Will per cast, about sustainable against base 4%/s Will regen for ~40 s of spam at L1) reaches ~21 dps at L5 and ~77 dps at L15 (50–81 per page) before gear; Mechanics' reference is 14 at L1, 26 at L5, 126 at L15 for a geared player. Primaries Snap Shot and Knuckle Sermon cost no Will (Snap Shot is limited by revolver chambers/reload from the Gunfighter class mechanic). Intent: Gunfighter primary slightly higher sustained single-target, Scholar the most range and the best AoE kit, Zealot the most stagger and burst on the 3rd hit. **Balance Analyst** should keep the three primaries within ±25% of each other at equal level with level-appropriate weapons; the starter weapon numbers above are assumptions until Items publishes bases.
 
 ---
 
@@ -210,13 +210,13 @@ Values below are generated from the data; growth columns show L1 → L10 → L15
 
 - **Class / unlock / key:** Occult Scholar · level 1 · default LMB
 - **Tags:** spell, projectile, eldritch · **Damage types:** eldritch
-- **Use:** spell, 0.65 s · cooldown none · cost 2 Will (Will ×1.05/level)
+- **Use:** spell, 0.85 s · cooldown none · cost 2 Will (Will ×1.05/level)
 - **Targeting:** direction, range 22 m
-- **Behaviours:** `projectile`(count=1, speed_mps=24, spread_deg=0, pierce=0, chain=0, hit_radius_m=0.35, max_range_m=22)
-- **Payload `main`:** 6–10 eldritch at L1 → 20–33 eldritch at L10 → 38–63 eldritch at L15 → 72–121 eldritch at L20 (+14%/level compounding); ailments dread 10%; stagger 60%
+- **Behaviours:** `projectile`(count=1, speed_mps=16, spread_deg=0, pierce=0, chain=0, hit_radius_m=0.35, max_range_m=22)
+- **Payload `main`:** 8–13 eldritch at L1 → 26–42 eldritch at L10 → 50–81 eldritch at L15 → 96–157 eldritch at L20 (+14%/level compounding); ailments dread 10%; stagger 60%
 - **Insight (fractured or lower, insight_level ≥ 2):** Fires 2 extra pages in a 15 degree fan.
 - **Insight (mad or lower, insight_level ≥ 3):** Pages pierce 1 additional enemy.
-- **Animation:** `cast_forward` — Off-hand holds the open grimoire; main hand flicks a torn page forward. Release event at 0.35 s.
+- **Animation:** `cast_forward` — Off-hand holds the open grimoire; main hand flicks a torn page forward. The page leaves at 60 % of the use time.
 - **VFX:** A yellowed page rips free, folds mid-air into a dart edged in Hue light (SG_Hue). Trail of drifting ash-letters. Impact: page bursts into black letters that crawl outward 0.5 m and fade.
 - **SFX:** Sharp paper tear; dry whoosh; impact is a soft wet thump with one whispered syllable (random from 6 variants).
 - **Telegraph:** Player: none (aim line on hover optional). Enemy variant: caster raises a book, hand glows Hue for 0.5 s.
@@ -390,13 +390,13 @@ Values below are generated from the data; growth columns show L1 → L10 → L15
 
 - **Class / unlock / key:** Gunfighter · level 1 · default LMB
 - **Tags:** attack, projectile, physical · **Damage types:** physical, eldritch (insight)
-- **Use:** attack, 0.55 s · cooldown none · cost free · requires firearm · prop `revolver` · uses 1 chamber round per shot
+- **Use:** attack, 0.42 s · cooldown none · cost free · requires firearm · prop `revolver` · uses 1 chamber round per shot
 - **Targeting:** direction, range 24 m
-- **Behaviours:** `projectile`(count=1, speed_mps=45, spread_deg=0, pierce=0, chain=0, hit_radius_m=0.25, max_range_m=24)
-- **Payload `main`:** 100% weapon damage (+2%/level); added 2–3 physical at L1 → 7–10 physical at L10 → 13–19 physical at L15 → 24–36 physical at L20 (+14%/level compounding); ailments bleed 10%; stagger 60%
+- **Behaviours:** `projectile`(count=1, speed_mps=90, spread_deg=0, pierce=0, chain=0, hit_radius_m=0.25, max_range_m=24)
+- **Payload `main`:** 76% weapon damage (+1.8%/level); added 2–2 physical at L1 → 5–8 physical at L10 → 10–15 physical at L15 → 19–29 physical at L20 (+14%/level compounding); ailments bleed 10%; stagger 60%
 - **Insight (fractured or lower, insight_level ≥ 2):** Rounds ricochet to 1 more enemy within 6 m.
 - **Insight (mad or lower, insight_level ≥ 3):** Ricochet twice, and gain 20% of physical damage as extra eldritch damage.
-- **Animation:** `shoot_pistol` — One-handed revolver shot; recoil on wrist. Fire event at 0.18 s; remaining time is recovery (cancellable by dodge after 0.3 s).
+- **Animation:** `shoot_pistol` — One-handed revolver shot; recoil on wrist. The shot falls at 20 % of the use time; the last 65 % leaves the feet free.
 - **VFX:** Warm sepia muzzle flash, thin smoke line; the bullet carries tiny etched glyphs that leave a faint script trail for 0.2 s. Impact: spark plus dark blood or ichor puff by enemy material.
 - **SFX:** Sharp .38 crack (4 variants); brass tink; a faint glassy chime on hit (the ward in the round).
 - **Telegraph:** Player: none. Enemy gunman variant: gun raise and a 0.4 s muzzle glint.
@@ -569,14 +569,14 @@ Values below are generated from the data; growth columns show L1 → L10 → L15
 
 - **Class / unlock / key:** Zealot · level 1 · default LMB
 - **Tags:** attack, melee, physical · **Damage types:** physical, eldritch (insight)
-- **Use:** attack, 0.5 s · cooldown none · cost free · requires melee_or_unarmed
+- **Use:** attack, combo 0.55 / 0.60 / 1.00 s (weapon damage × 1.0 / 1.1 / 2.1) · cooldown none · cost free · requires melee_or_unarmed
 - **Targeting:** direction, range 2.2 m
 - **Behaviours:** `melee_arc`(range_m=2.2, arc_deg=70, max_targets=3)
-- **Payload `main`:** 100% weapon damage (+2%/level); added 2–4 physical at L1 → 7–13 physical at L10 → 13–25 physical at L15 → 24–48 physical at L20 (+14%/level compounding); ailments bleed 5%; stagger 70%
+- **Payload `main`:** 100% weapon damage (+2%/level); added 3–5 physical at L1 → 8–16 physical at L10 → 16–31 physical at L15 → 30–59 physical at L20 (+14%/level compounding); ailments bleed 5%; stagger 70%
 - **Payload `shockwave`:** scale_of: "main"; damage_more_pct: -40; shape: "cone"; length_m: 2.5; angle_deg: 60
 - **Insight (fractured or lower, insight_level ≥ 2):** Abyssal fists: 30% of physical converted to eldritch, and the third hit sends a 2.5 m shockwave of dark water forward.
 - **Insight (mad or lower, insight_level ≥ 3):** Third-hit hits inflict Dread and heal 2% of maximum life each.
-- **Animation:** `melee_jab_1, melee_jab_2, melee_hook` — Three clips chained; hit events at 0.18 / 0.18 / 0.35 s. Root motion 0.3 m forward per step. Holding LMB repeats the chain.
+- **Animation:** `melee_jab_1, melee_jab_2, melee_hook` — Three clips chained; each hit falls at half its step. The body lunges 0.35 / 0.35 / 0.6 m; the third punch knocks back 1 m. Holding LMB repeats the chain.
 - **VFX:** Short impact flashes, cloth wraps snapping; blood spray by enemy material. Insight: dark seawater bursts from each impact and the Hue glows under the knuckle skin.
 - **SFX:** Meaty thuds (6 variants), cloth snap, bone crack on the hook; Insight adds a wet undertow swell.
 - **Telegraph:** Player: none. Enemy brawler variant: 0.5 s shoulder wind-up on the hook.

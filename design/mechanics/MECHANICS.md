@@ -459,25 +459,38 @@ An average player who ignores sanity should arrive at each mid-zone safe haven a
 
 | Parameter | Value |
 |---|---|
-| Base move speed | **5.0 m/s** × (1 + movement_speed_pct/100) × (1 + action_speed_pct/100) |
-| Acceleration / deceleration | 0.10 s to full speed, 0.08 s to stop |
+| Base move speed | per class (`classes.json` `move_speed_mps`): Scholar **4.8**, Gunfighter **5.5**, Zealot **4.6** m/s, × (1 + movement_speed_pct/100) × (1 + action_speed_pct/100) |
+| Acceleration / deceleration | per class, table below |
 | Facing | Always faces the cursor (ground-plane raycast). Turn rate 1440°/s. |
 | Backpedal | If the movement direction is > 120° from facing, speed × 0.9 |
 | Skills | **Root** by default from windup to the start of the move window. Rites tagged `channel` allow movement at 50 % speed. |
 | Skill timeline | `windup → commit (hit frame; Will and sanity cost paid here) → recovery` |
 | Cancels | Dodge can cancel windup (no cost paid) or recovery. Another skill can cancel recovery after **50 %** of it has elapsed. |
-| Move window | The last **40 %** of the use time (at least 0.12 s, never more than the recovery) leaves the feet free: holding move and a Rite gives shoot, step, shoot, step. It scales with attack and cast speed and does **not** change the rate of fire: a held Rite repeats only when its full use time is over, and moving never cancels the queued repeat. Example: Torn Page, 0.65 s, gives 0.26 s. (`movement.skill_timeline.move_window_ratio`, `move_window_min_s`) |
+| Move window | The last part of the use time (share per class, at least 0.12 s, never more than the recovery) leaves the feet free: holding move and a Rite gives shoot, step, shoot, step. It scales with attack and cast speed and does **not** change the rate of fire: a held Rite repeats only when its full use time is over, and moving never cancels it. |
+| Lunge | Combo steps with `lunge_m` carry the body forward during the wind-up, stopping `movement.skill_timeline.lunge_stop_m` (1.1 m) from the nearest enemy ahead |
 | Input buffer | 0.2 s (the last input wins) |
 | Attack time | `base_time / ((1 + attack_speed_pct/100) × Π more × (1 + action_speed_pct/100))`. Cast time uses the same formula with cast speed. |
 | Cooldowns | `base / (1 + cooldown_recovery_pct/100)` |
 | Area | radius × sqrt(1 + area_of_effect_pct/100) |
 
+Class rhythm (`classes.json` `feel`; from the playtest, D196):
+
+| | Scholar | Gunfighter | Zealot |
+|---|---|---|---|
+| Wind-up, share of use time | 60 % | 20 % | 50 % |
+| Move window, share of use time | 35 % | 65 % | 22 % |
+| Accelerate / stop | 0.18 / 0.20 s | 0.06 / 0.05 s | 0.16 / 0.08 s |
+| Dodge | 4.0 m in 0.50 s | 4.6 m in 0.40 s | 3.4 m in 0.45 s |
+| Hit stop | × 0.6 | × 0.8 | × 1.3 |
+| Shake | none | `recoil` per shot | `small` per hit, `medium` on the third punch |
+| Basic Rite | Torn Page 0.85 s, 16 m/s | Snap Shot 0.42 s, 90 m/s | Knuckle Sermon 0.55 / 0.60 / 1.00 s, third punch 1 m knockback and +0.06 s hit stop |
+
 ### 6.2 Dodge roll (Space)
 
 | Parameter | Value |
 |---|---|
-| Distance | **4.0 m** × (1 + dodge_distance_pct/100), ease-out curve |
-| Duration | **0.45 s** (scaled by action speed, so a chill lengthens it but the distance stays the same) |
+| Distance | per class (6.1): 4.0 / 4.6 / 3.4 m × (1 + dodge_distance_pct/100), ease-out curve |
+| Duration | per class (6.1): 0.50 / 0.40 / 0.45 s (scaled by action speed, so a chill lengthens it but the distance stays the same) |
 | I-frames | **0.05 s → 0.35 s** (0.30 s window) |
 | Recovery | 0.10 s. Can cancel into a skill from 0.35 s. |
 | Cooldown | **0.5 s**, starting at roll end, ÷ (1 + dodge_cooldown_recovery_pct/100) |
@@ -507,7 +520,8 @@ Screen shake presets (amplitude m / duration s / frequency Hz), all × `screen_s
 
 | Preset | Values | Used for |
 |---|---|---|
-| small | 0.04 / 0.10 / 25 | player crit dealt, heavy hit dealt, player hit taken |
+| recoil | 0.03 / 0.08 / 30 | every shot of the Gunfighter |
+| small | 0.04 / 0.10 / 25 | player crit dealt, heavy hit dealt, player hit taken, every melee hit of the Zealot |
 | medium | 0.10 / 0.20 / 20 | player hit for > 20 % of Life, nearby enemy slam |
 | large | 0.25 / 0.35 / 15 | boss slam, player death |
 | huge | 0.45 / 0.60 / 12 | boss phase change, Breakdown |

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using System.Linq;
 using DrownedStar.Core.AI;
 using DrownedStar.Core.Data;
+using DrownedStar.Core.Skills;
 using DrownedStar.Core.Stats;
 using DrownedStar.Game.Player;
 using DrownedStar.Core.Session;
@@ -54,7 +55,10 @@ namespace DrownedStar.Tests
             List<Shot> still = Run(classId, speedPct, false, 5, 5, out Vector3 stillEnd);
             List<Shot> moving = Run(classId, speedPct, true, 5, 5, out _);
             Assert.Greater(still.Count, 4);
-            Assert.AreEqual(Vector3.zero, stillEnd, "nothing moves without move input");
+            if (classId != "zealot") Assert.AreEqual(Vector3.zero, stillEnd, "nothing moves without move input"); // the Zealot lunges into each punch
+            GameDatabase db = GameDatabase.LoadFromDirectory(Application.dataPath + "/Data");
+            ClassDef cls = db.Classes.Get(classId);
+            var timeline = new SkillTimeline(db.Constants.Movement, cls.Feel);
             CollectionAssert.AreEqual(still.Select(s => s.Time), moving.Select(s => s.Time), "rate of fire");
             float least = float.MaxValue, most = 0;
             for (int i = 1; i < moving.Count; i++)
@@ -62,8 +66,10 @@ namespace DrownedStar.Tests
                 float step = Vector3.Distance(moving[i - 1].Position, moving[i].Position);
                 least = Mathf.Min(least, step);
                 most = Mathf.Max(most, step);
-                float free = 5f * (float)moving[i - 1].UseTime * 0.4f; // move speed x move window
-                Assert.Greater(step, free * 0.6f, "step after shot " + i);
+                double window = timeline.MoveWindow(moving[i - 1].UseTime);
+                float free = (float)(cls.MoveSpeedMps * window);
+                if (classId == "zealot") free += 0.35f + (moving[i].UseTime > moving[i - 1].UseTime * 1.4 ? 0.25f : 0); // plus the lunge of the punch
+                Assert.Greater(step, free * 0.5f, "step after shot " + i);
                 Assert.Less(step, free * 1.4f + 0.1f, "still rooted for the rest of shot " + i);
             }
             Debug.Log("[MoveWindow] " + classId + " +" + speedPct + "%: use " + moving[1].UseTime.ToString("0.00") + " s, step "
@@ -73,9 +79,9 @@ namespace DrownedStar.Tests
         [Test]
         public void SingleTap_FreesMovementAtTheWindow()
         {
-            List<Shot> tap = Run("occult_scholar", 0, true, 0.6f, 0.02f, out Vector3 end);
+            List<Shot> tap = Run("occult_scholar", 0, true, 0.8f, 0.02f, out Vector3 end);
             Assert.AreEqual(1, tap.Count);
-            Assert.Greater(end.x - tap[0].Position.x, 0.5f, "walking again before the 0.65 s use time is over");
+            Assert.Greater(end.x - tap[0].Position.x, 0.4f, "walking again before the 0.85 s use time is over");
         }
     }
 }

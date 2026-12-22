@@ -79,6 +79,10 @@ namespace DrownedStar.Core.Data
         [JsonProperty("move_speed_mps", Required = Required.Always)]
         public double MoveSpeedMps { get; set; }
 
+        /// <summary>How the class moves and attacks (rhythm and impact).</summary>
+        [JsonProperty("feel", Required = Required.Always)]
+        public ClassFeel Feel { get; set; }
+
         /// <summary>Class base modifiers (sanity resistance, armour, evasion).</summary>
         [JsonProperty("base_mods", Required = Required.Always)]
         public List<StatMod> BaseMods { get; set; }
@@ -106,6 +110,50 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>signature</c>.</summary>
         [JsonProperty("signature", Required = Required.Always)]
         public ClassSignature Signature { get; set; }
+    }
+
+    /// <summary>Model for <c>classes.json classes[].feel</c>. How the class moves and attacks (rhythm and impact).</summary>
+    public sealed partial class ClassFeel
+    {
+        /// <summary>Share of a Rite's use time before it strikes.</summary>
+        [JsonProperty("windup_ratio", Required = Required.Always)]
+        public double WindupRatio { get; set; }
+
+        /// <summary>Share of the use time at its end in which the feet are free (never more than the recovery).</summary>
+        [JsonProperty("move_window_ratio", Required = Required.Always)]
+        public double MoveWindowRatio { get; set; }
+
+        /// <summary>Shortest move window (s).</summary>
+        [JsonProperty("move_window_min_s", Required = Required.Always)]
+        public double MoveWindowMinS { get; set; }
+
+        /// <summary>Time to full speed (s).</summary>
+        [JsonProperty("accel_s", Required = Required.Always)]
+        public double AccelS { get; set; }
+
+        /// <summary>Time to stop (s).</summary>
+        [JsonProperty("decel_s", Required = Required.Always)]
+        public double DecelS { get; set; }
+
+        /// <summary>Dodge roll distance (m).</summary>
+        [JsonProperty("dodge_distance_m", Required = Required.Always)]
+        public double DodgeDistanceM { get; set; }
+
+        /// <summary>Dodge roll time (s).</summary>
+        [JsonProperty("dodge_duration_s", Required = Required.Always)]
+        public double DodgeDurationS { get; set; }
+
+        /// <summary>Multiplier on the hit stop of this class's hits.</summary>
+        [JsonProperty("hit_stop_mult", Required = Required.Always)]
+        public double HitStopMult { get; set; }
+
+        /// <summary>Screen shake preset when a Rite fires (gun recoil). One of: <c>none</c>, <c>recoil</c>, <c>small</c>, <c>medium</c>, <c>large</c>.</summary>
+        [JsonProperty("use_shake", Required = Required.Always)]
+        public string UseShake { get; set; }
+
+        /// <summary>Screen shake preset when a melee hit lands. One of: <c>none</c>, <c>recoil</c>, <c>small</c>, <c>medium</c>, <c>large</c>.</summary>
+        [JsonProperty("hit_shake", Required = Required.Always)]
+        public string HitShake { get; set; }
     }
 
     /// <summary>Model for <c>classes.json classes[].native_weapons</c>.</summary>

@@ -53,10 +53,6 @@ PrefabInstance:
       value: enemy_elite_wreck_captain
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: a79f982408936be4b954392192c5b13e, type: 3}
-      propertyPath: m_Controller
-      value: 
-      objectReference: {fileID: 9100000, guid: 657ae50d901075d40a987ab7883aeec4, type: 2}
-    - target: {fileID: 5866666021909216657, guid: a79f982408936be4b954392192c5b13e, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}

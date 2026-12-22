@@ -48,25 +48,9 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -3721306734178891466, guid: a31b972aa93e2064f89b0da845570f8d, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.019395787
-      objectReference: {fileID: 0}
-    - target: {fileID: -3721306734178891466, guid: a31b972aa93e2064f89b0da845570f8d, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.09720274
-      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: a31b972aa93e2064f89b0da845570f8d, type: 3}
       propertyPath: m_Name
       value: occult_scholar
-      objectReference: {fileID: 0}
-    - target: {fileID: 7762600346132792352, guid: a31b972aa93e2064f89b0da845570f8d, type: 3}
-      propertyPath: m_LocalRotation.w
-      value: 0.7071066
-      objectReference: {fileID: 0}
-    - target: {fileID: 7762600346132792352, guid: a31b972aa93e2064f89b0da845570f8d, type: 3}
-      propertyPath: m_LocalRotation.y
-      value: -0.706946
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
@@ -91,7 +75,7 @@ Animator:
   m_GameObject: {fileID: 2637743743998010337}
   m_Enabled: 1
   m_Avatar: {fileID: 9000000, guid: e2a894bd607e62e4c84287a426959ea7, type: 3}
-  m_Controller: {fileID: 9100000, guid: 657ae50d901075d40a987ab7883aeec4, type: 2}
+  m_Controller: {fileID: 0}
   m_CullingMode: 0
   m_UpdateMode: 0
   m_ApplyRootMotion: 0

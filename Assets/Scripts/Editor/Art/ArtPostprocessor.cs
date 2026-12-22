@@ -13,7 +13,7 @@ namespace DrownedStar.Editor.Art
     public sealed class ArtPostprocessor : AssetPostprocessor
     {
         /// <summary>Raise when import rules change, so Unity re-imports the art.</summary>
-        public override uint GetVersion() => 4;
+        public override uint GetVersion() => 5;
 
         private void OnPreprocessTexture()
         {
@@ -47,14 +47,19 @@ namespace DrownedStar.Editor.Art
             m.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             m.materialLocation = ModelImporterMaterialLocation.InPrefab;
             m.optimizeGameObjects = false; // sockets are looked up by name
-            m.importAnimation = spec.Kind == ModelKind.HumanoidAnimation;
+            bool animation = spec.Kind == ModelKind.HumanoidAnimation || spec.Kind == ModelKind.GenericAnimation;
+            m.importAnimation = animation;
             // Clip files hold only the armature; without this Unity folds that single node into the root and the avatar no longer fits.
-            m.preserveHierarchy = spec.Kind == ModelKind.HumanoidAnimation;
+            m.preserveHierarchy = animation;
 
             switch (spec.Kind)
             {
                 case ModelKind.Static:
                     m.animationType = ModelImporterAnimationType.None;
+                    break;
+                case ModelKind.GenericAnimation:
+                    m.animationType = ModelImporterAnimationType.Generic;
+                    m.avatarSetup = ModelImporterAvatarSetup.NoAvatar; // curves bind by path
                     break;
                 case ModelKind.Generic:
                     m.animationType = ModelImporterAnimationType.Generic;
@@ -85,7 +90,7 @@ namespace DrownedStar.Editor.Art
         private void OnPreprocessAnimation()
         {
             if (!assetPath.StartsWith("Assets/Art/", StringComparison.Ordinal)) return;
-            if (!ArtManifests.Load().ModelsByFile.TryGetValue(assetPath, out ModelSpec spec) || spec.Kind != ModelKind.HumanoidAnimation) return;
+            if (!ArtManifests.Load().ModelsByFile.TryGetValue(assetPath, out ModelSpec spec) || (spec.Kind != ModelKind.HumanoidAnimation && spec.Kind != ModelKind.GenericAnimation)) return;
             var m = (ModelImporter)assetImporter;
             ModelImporterClipAnimation[] clips = m.defaultClipAnimations;
             double length = (double)spec.Raw["length_s"];
@@ -93,6 +98,7 @@ namespace DrownedStar.Editor.Art
             {
                 c.name = spec.Id;
                 c.loopTime = (bool)spec.Raw["loop"];
+                if (spec.Kind == ModelKind.GenericAnimation) continue;
                 bool rootMotion = (bool)spec.Raw["root_motion"];
                 c.lockRootRotation = c.lockRootHeightY = c.lockRootPositionXZ = !rootMotion;
                 c.keepOriginalOrientation = c.keepOriginalPositionY = c.keepOriginalPositionXZ = true;

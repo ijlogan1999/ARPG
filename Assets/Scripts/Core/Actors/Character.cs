@@ -29,6 +29,7 @@ namespace DrownedStar.Core.Actors
         private readonly List<(double perSec, double left)> _leech = new List<(double, double)>();
         private readonly List<(double perSec, double left)> _recoup = new List<(double, double)>();
         private double _sinceCombat = double.MaxValue / 4;
+        private readonly double _baseMoveSpeed;
         private double _sinceDodge = double.MaxValue / 4, _sinceKill = double.MaxValue / 4;
         private double _stunLeft, _stunImmunity, _sinceStaggerHit, _staggerDecayRate;
         private double _deathTimer;
@@ -51,10 +52,16 @@ namespace DrownedStar.Core.Actors
         {
             ClassId = classId;
             _sanity = new Resource(Math.Max(0, stats.Get("max_sanity")), Math.Min(db.Constants.Sanity.Start, stats.Get("max_sanity")));
-            Dodge = new DodgeController(db.Constants.Movement.Dodge);
+            ClassDef def = classId != null ? db.Classes.Get(classId) : null;
+            Feel = def?.Feel;
+            _baseMoveSpeed = def?.MoveSpeedMps ?? db.Constants.Movement.MoveSpeed;
+            Dodge = new DodgeController(db.Constants.Movement.Dodge, Feel);
             Dodge.Started += () => { _sinceDodge = 0; Conditions.Set(ConditionIds.RecentlyDodged, true); };
             Tonics = new TonicBelt(db, this);
         }
+
+        /// <summary>Rhythm and impact of the class (classes.json <c>feel</c>), or null for ad-hoc characters.</summary>
+        public ClassFeel Feel { get; }
 
         /// <summary>Class id (classes.json), or null for ad-hoc characters.</summary>
         public string ClassId { get; }
@@ -132,8 +139,8 @@ namespace DrownedStar.Core.Actors
         /// <summary>Dead and the death screen delay has passed.</summary>
         public bool CanRespawn => !IsAlive && _deathTimer <= 0;
 
-        /// <summary>Base movement speed in m/s: <c>5 × (1 + movement_speed_pct/100) × (1 + action_speed_pct/100)</c>.</summary>
-        public double MoveSpeed => C.Movement.MoveSpeed * Math.Max(0, 1 + Stats.Get("movement_speed_pct") / 100.0) * Math.Max(0, 1 + Stats.Get("action_speed_pct") / 100.0);
+        /// <summary>Base movement speed in m/s: <c>class move_speed_mps × (1 + movement_speed_pct/100) × (1 + action_speed_pct/100)</c>.</summary>
+        public double MoveSpeed => _baseMoveSpeed * Math.Max(0, 1 + Stats.Get("movement_speed_pct") / 100.0) * Math.Max(0, 1 + Stats.Get("action_speed_pct") / 100.0);
 
         // ================================================================== actions
 

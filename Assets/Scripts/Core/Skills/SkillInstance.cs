@@ -210,6 +210,8 @@ namespace DrownedStar.Core.Skills
         public int RoundsPerUse;
         /// <summary>Rounds consumed per channel tick (Typewriter Burst), 0 otherwise.</summary>
         public int RoundsPerTick;
+        /// <summary>Data of the combo step this instance was resolved for, or null.</summary>
+        public RiteUseCombo Combo;
         /// <summary>Combo step (1-based) this instance was resolved for, 0 for non-combo Rites.</summary>
         public int ComboStep;
         /// <summary>Area factor: sqrt(1 + (Glyph area_pct + character area_of_effect_pct)/100).</summary>

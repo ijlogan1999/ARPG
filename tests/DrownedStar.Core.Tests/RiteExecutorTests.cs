@@ -58,7 +58,7 @@ namespace DrownedStar.Core.Tests
             {
                 SkillActivation a = Session.Skills.TryActivate(0, new Position3((float)x, 0, (float)z));
                 Assert.Equal(SkillUseResult.Ok, a.Result);
-                Session.Rites.Execute(a, a.UseTimeS * (1 - TestData.Db.Constants.Movement.RecoveryCancelRatio));
+                Session.Rites.Execute(a, new SkillTimeline(TestData.Db.Constants.Movement, Session.Player.Feel).Windup(a.UseTimeS));
                 return a;
             }
 

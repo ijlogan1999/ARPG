@@ -442,6 +442,32 @@
                     },
                     "stagger_more_pct": {
                       "type": "number"
+                    },
+                    "lunge_m": {
+                      "type": "number",
+                      "description": "Step forward during the wind-up (m).",
+                      "minimum": 0
+                    },
+                    "knockback_m": {
+                      "type": "number",
+                      "description": "Extra knockback of this step (m).",
+                      "minimum": 0
+                    },
+                    "hit_stop_add_s": {
+                      "type": "number",
+                      "description": "Extra hit stop of this step (s).",
+                      "minimum": 0
+                    },
+                    "hit_shake": {
+                      "type": "string",
+                      "enum": [
+                        "none",
+                        "recoil",
+                        "small",
+                        "medium",
+                        "large"
+                      ],
+                      "description": "Screen shake preset of this step's hits."
                     }
                   },
                   "required": [

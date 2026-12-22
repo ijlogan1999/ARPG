@@ -50,6 +50,10 @@ namespace DrownedStar.Core.Skills
         public double StaggerPct;
         /// <summary>Knockback (m).</summary>
         public double KnockbackM;
+        /// <summary>Extra hit stop of the combo step (s).</summary>
+        public double HitStopAddS;
+        /// <summary>Screen shake preset of the combo step, or null.</summary>
+        public string HitShake;
         /// <summary>Knock-up.</summary>
         public bool Knockup;
         /// <summary>Stun (s), 0 if none.</summary>

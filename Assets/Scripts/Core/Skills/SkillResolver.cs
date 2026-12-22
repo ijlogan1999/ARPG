@@ -101,6 +101,7 @@ namespace DrownedStar.Core.Skills
             {
                 int step = input.ComboStep <= 0 ? 1 : Math.Min(input.ComboStep, rite.Use.Combo.Count);
                 combo = rite.Use.Combo[step - 1];
+                inst.Combo = combo;
                 inst.ComboStep = step;
                 inst.ComboWeaponDamageMult = combo.WeaponDamagePctMult;
             }

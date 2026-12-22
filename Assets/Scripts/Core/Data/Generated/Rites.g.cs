@@ -446,6 +446,22 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>stagger_more_pct</c>. Optional.</summary>
         [JsonProperty("stagger_more_pct", Required = Required.DisallowNull)]
         public double? StaggerMorePct { get; set; }
+
+        /// <summary>Step forward during the wind-up (m). Optional.</summary>
+        [JsonProperty("lunge_m", Required = Required.DisallowNull)]
+        public double? LungeM { get; set; }
+
+        /// <summary>Extra knockback of this step (m). Optional.</summary>
+        [JsonProperty("knockback_m", Required = Required.DisallowNull)]
+        public double? KnockbackM { get; set; }
+
+        /// <summary>Extra hit stop of this step (s). Optional.</summary>
+        [JsonProperty("hit_stop_add_s", Required = Required.DisallowNull)]
+        public double? HitStopAddS { get; set; }
+
+        /// <summary>Screen shake preset of this step's hits. One of: <c>none</c>, <c>recoil</c>, <c>small</c>, <c>medium</c>, <c>large</c>. Optional.</summary>
+        [JsonProperty("hit_shake", Required = Required.DisallowNull)]
+        public string HitShake { get; set; }
     }
 
     /// <summary>Model for <c>rites.json rites[].targeting</c>.</summary>

@@ -27,6 +27,7 @@ namespace DrownedStar.Game.UI
         private Label _vitals, _level, _message, _tonics, _class;
         private readonly Label[] _rites = new Label[RitePanel.SlotCount];
         private VisualElement _inventory, _grid, _equipment;
+        private ClassWidget _widget;
         private float _messageLeft;
         private bool _dirty;
 
@@ -66,6 +67,11 @@ namespace DrownedStar.Game.UI
                 _rites[i].RegisterCallback<ClickEvent>(_ => NextRite(slot));
             }
             Add(skills).text = "Click a Rite to swap it";
+            _widget = new ClassWidget(session.Skills);
+            _widget.style.position = Position.Absolute;
+            _widget.style.left = Length.Percent(50); _widget.style.bottom = 20;
+            _widget.style.translate = new Translate(Length.Percent(-50), 0);
+            root.Add(_widget);
             BuildTestButtons(root);
 
             _message = Add(root);
@@ -110,6 +116,7 @@ namespace DrownedStar.Game.UI
             }
             _tonics.text = "Tonics   1: " + Tonic(0) + "   2: " + Tonic(1);
             _class.text = "T: " + ClassLine();
+            _widget.Refresh();
             if (_messageLeft > 0 && (_messageLeft -= Time.deltaTime) <= 0) _message.text = "";
             if (!_dirty) return;
             _dirty = false;

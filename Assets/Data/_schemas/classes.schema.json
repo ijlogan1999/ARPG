@@ -74,6 +74,89 @@
             "exclusiveMinimum": 0,
             "description": "Base run speed in m/s."
           },
+          "feel": {
+            "type": "object",
+            "description": "How the class moves and attacks (rhythm and impact).",
+            "properties": {
+              "windup_ratio": {
+                "type": "number",
+                "description": "Share of a Rite's use time before it strikes.",
+                "exclusiveMinimum": 0,
+                "maximum": 0.9
+              },
+              "move_window_ratio": {
+                "type": "number",
+                "description": "Share of the use time at its end in which the feet are free (never more than the recovery).",
+                "minimum": 0,
+                "maximum": 1
+              },
+              "move_window_min_s": {
+                "type": "number",
+                "description": "Shortest move window (s).",
+                "minimum": 0
+              },
+              "accel_s": {
+                "type": "number",
+                "description": "Time to full speed (s).",
+                "exclusiveMinimum": 0
+              },
+              "decel_s": {
+                "type": "number",
+                "description": "Time to stop (s).",
+                "exclusiveMinimum": 0
+              },
+              "dodge_distance_m": {
+                "type": "number",
+                "description": "Dodge roll distance (m).",
+                "exclusiveMinimum": 0
+              },
+              "dodge_duration_s": {
+                "type": "number",
+                "description": "Dodge roll time (s).",
+                "exclusiveMinimum": 0
+              },
+              "hit_stop_mult": {
+                "type": "number",
+                "description": "Multiplier on the hit stop of this class's hits.",
+                "minimum": 0
+              },
+              "use_shake": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "recoil",
+                  "small",
+                  "medium",
+                  "large"
+                ],
+                "description": "Screen shake preset when a Rite fires (gun recoil)."
+              },
+              "hit_shake": {
+                "type": "string",
+                "enum": [
+                  "none",
+                  "recoil",
+                  "small",
+                  "medium",
+                  "large"
+                ],
+                "description": "Screen shake preset when a melee hit lands."
+              }
+            },
+            "required": [
+              "windup_ratio",
+              "move_window_ratio",
+              "move_window_min_s",
+              "accel_s",
+              "decel_s",
+              "dodge_distance_m",
+              "dodge_duration_s",
+              "hit_stop_mult",
+              "use_shake",
+              "hit_shake"
+            ],
+            "additionalProperties": false
+          },
           "base_mods": {
             "type": "array",
             "items": {
@@ -541,6 +624,7 @@
           "will_per_level",
           "base_sanity",
           "move_speed_mps",
+          "feel",
           "base_mods",
           "native_weapons",
           "starting_gear",

@@ -60,6 +60,9 @@ namespace DrownedStar.Core.ClassMechanics
         /// <summary>Maximum (100).</summary>
         public double Max => _sig.Max ?? 100;
 
+        /// <summary>Fervour that Testify needs.</summary>
+        public double TestifyMinimum => _sig.Testify.MinFervour;
+
         /// <summary>Seconds of Testify cooldown left.</summary>
         public double TestifyCooldownRemaining => _testifyCooldown;
 

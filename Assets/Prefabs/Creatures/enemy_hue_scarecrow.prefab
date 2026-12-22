@@ -48,30 +48,10 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
-    - target: {fileID: -3065579726931914651, guid: b90b31e858641e84198ab63e82a5fa19, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.23429517
-      objectReference: {fileID: 0}
-    - target: {fileID: -3065579726931914651, guid: b90b31e858641e84198ab63e82a5fa19, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: -0.3994499
-      objectReference: {fileID: 0}
-    - target: {fileID: -1413590113206466992, guid: b90b31e858641e84198ab63e82a5fa19, type: 3}
-      propertyPath: m_LocalRotation.x
-      value: 0.23429517
-      objectReference: {fileID: 0}
-    - target: {fileID: -1413590113206466992, guid: b90b31e858641e84198ab63e82a5fa19, type: 3}
-      propertyPath: m_LocalRotation.z
-      value: 0.3994499
-      objectReference: {fileID: 0}
     - target: {fileID: 919132149155446097, guid: b90b31e858641e84198ab63e82a5fa19, type: 3}
       propertyPath: m_Name
       value: enemy_hue_scarecrow
       objectReference: {fileID: 0}
-    - target: {fileID: 5866666021909216657, guid: b90b31e858641e84198ab63e82a5fa19, type: 3}
-      propertyPath: m_Controller
-      value: 
-      objectReference: {fileID: 9100000, guid: 657ae50d901075d40a987ab7883aeec4, type: 2}
     - target: {fileID: 5866666021909216657, guid: b90b31e858641e84198ab63e82a5fa19, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0

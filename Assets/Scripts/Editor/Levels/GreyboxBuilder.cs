@@ -3,6 +3,7 @@ using System.IO;
 using DrownedStar.Core.Data;
 using DrownedStar.Editor.Art;
 using DrownedStar.Game;
+using DrownedStar.Game.Animation;
 using DrownedStar.Game.UI;
 using DrownedStar.Game.World;
 using Unity.AI.Navigation;
@@ -87,13 +88,21 @@ namespace DrownedStar.Editor.Levels
             var enemies = new List<ViewCatalog.Entry>();
             foreach (EnemyDef e in db.EnemiesData.Enemies) enemies.Add(Entry(e.Id, "Creatures"));
 
+            // Item classes and Rite props that have a model.
+            var props = new List<ViewCatalog.Entry>();
+            foreach ((string id, string model) in new[] { ("revolver", "WP_Revolver_Service"), ("shotgun", "WP_Shotgun_Coach"), ("tommy_gun", "WP_TommyGun_M1928"),
+                ("tome", "WP_Tome_Grimoire"), ("brass_knuckles", "WP_BrassKnuckles"), ("sceptre", "WP_Relic_Sceptre"), ("reliquary", "WP_Relic_Sceptre") })
+                props.Add(new ViewCatalog.Entry { id = id, prefab = Entry(model, "Weapons").prefab });
+
             var effect = new Material(Shader.Find("HDRP/Unlit"));
             HDMaterial.SetSurfaceType(effect, true);
             HDMaterial.ValidateMaterial(effect);
             effect = Save(effect, Folder + "/M_GreyboxEffect.mat");
 
             var catalog = ScriptableObject.CreateInstance<ViewCatalog>();
-            catalog.Set(classes, enemies, effect);
+            var library = AssetDatabase.LoadAssetAtPath<ClipLibrary>(ArtPipeline.ClipLibraryPath);
+            if (library == null) throw new FileNotFoundException("no clip library; run ArtPipeline.BuildAll first", ArtPipeline.ClipLibraryPath);
+            catalog.Set(classes, enemies, props, library, effect);
             return Save(catalog, "Assets/Settings/ViewCatalog.asset");
         }
 

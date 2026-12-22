@@ -43,6 +43,7 @@ namespace DrownedStar.Game
         private System.IDisposable _itemDropped;
         private GameInput _input;
         private RiteEffects _effects;
+        private ClassEffects _classEffects;
         private PlayerView _playerView;
         private LootView _walkTo;
         private float _walkLeft;
@@ -88,9 +89,11 @@ namespace DrownedStar.Game
             Actions = new PlayerActions(Session);
             world.Bind(Session.Player, () => Actions.Facing);
             _input = new GameInput(db.KeybindsData);
-            _effects = new RiteEffects(transform, views.EffectMaterial, Session);
 
-            _playerView = PlayerView.Create(views.ClassPrefab(classId), playerStart.position, Session.Player, Actions);
+            _playerView = PlayerView.Create(views, playerStart.position, Session, Actions);
+            _effects = new RiteEffects(transform, views.EffectMaterial, Session);
+            _classEffects = new ClassEffects(transform, views.EffectMaterial, Session, _playerView);
+            Actions.Committed += a => { _classEffects.OnUse(a); Feedback.OnUse(a); };
             CameraRig = CameraRig.Create(followCamera, _playerView.transform, db.Constants.Camera);
             Feedback = new HitFeedback(Session, CameraRig, _playerView, _enemies);
             Session.EnemyAttacks.Impact += a => Feedback.OnImpact(a);
@@ -122,7 +125,7 @@ namespace DrownedStar.Game
             foreach (KeyValuePair<AiAgent, EnemyView> e in _enemies) e.Value.SyncToCore();
             Session.Director.Tick(dt);
             foreach (AiAgent agent in Session.Director.Agents)
-                if (!_enemies.ContainsKey(agent)) _enemies[agent] = EnemyView.Create(views.EnemyPrefab(agent.Profile.Enemy.Id), agent, transform);
+                if (!_enemies.ContainsKey(agent)) _enemies[agent] = EnemyView.Create(views, agent, transform);
             foreach (AiEvent e in Session.Director.Events)
                 if (e.Kind == AiEventKind.Teleported && e.Agent != null && _enemies.TryGetValue(e.Agent, out EnemyView moved)) moved.Warp(e.Position.ToUnity());
             foreach (TelegraphRequest t in Session.Director.Telegraphs) _effects.ShowTelegraph(t);
@@ -130,6 +133,7 @@ namespace DrownedStar.Game
             Session.TickSystems(dt);
             SyncEnemyViews(dt);
             _effects.Tick(dt);
+            _classEffects.Tick(dt);
             Feedback.Tick(dt);
 
             if (_input.Pressed("interact")) PickUpNearest();

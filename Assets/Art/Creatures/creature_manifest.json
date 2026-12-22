@@ -273,6 +273,56 @@
               ],
               "notes": "Mount flush on a wall: local -Y = out of the wall, origin at floor level."
             }
+          ],
+          "clips": [
+            {
+              "id": "A_enemy_wall_rats_idle",
+              "clip": "idle",
+              "file": "Assets/Art/Creatures/enemy_wall_rats/A_enemy_wall_rats_idle.fbx",
+              "length_s": 2.4,
+              "loop": true,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_wall_rats_move",
+              "clip": "move",
+              "file": "Assets/Art/Creatures/enemy_wall_rats/A_enemy_wall_rats_move.fbx",
+              "length_s": 0.2333,
+              "loop": true,
+              "speed_mps": 6.0
+            },
+            {
+              "id": "A_enemy_wall_rats_attack",
+              "clip": "attack",
+              "file": "Assets/Art/Creatures/enemy_wall_rats/A_enemy_wall_rats_attack.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_wall_rats_cast",
+              "clip": "cast",
+              "file": "Assets/Art/Creatures/enemy_wall_rats/A_enemy_wall_rats_cast.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_wall_rats_stagger",
+              "clip": "stagger",
+              "file": "Assets/Art/Creatures/enemy_wall_rats/A_enemy_wall_rats_stagger.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_wall_rats_death",
+              "clip": "death",
+              "file": "Assets/Art/Creatures/enemy_wall_rats/A_enemy_wall_rats_death.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            }
           ]
         }
       ]
@@ -326,7 +376,57 @@
             "docs/art_previews/creatures/enemy_lath_crawler_front.png"
           ],
           "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-          "notes": "Custom rig: root, spine_01..06 (rear->front), face + jaw on the underside, six limbs limb{A,B,C}_{l,r}_01..04 (each with an extra elbow). Rest pose = crawl (0.6 m). Side/front previews show the rear-up (~1.9 m) where the belly face looks at the player. Wall/ceiling crawl = rotate root. Undercroft variant: swap M_Cr_BonePlaster -> M_Cr_BoneGnawed (pinker)."
+          "notes": "Custom rig: root, spine_01..06 (rear->front), face + jaw on the underside, six limbs limb{A,B,C}_{l,r}_01..04 (each with an extra elbow). Rest pose = crawl (0.6 m). Side/front previews show the rear-up (~1.9 m) where the belly face looks at the player. Wall/ceiling crawl = rotate root. Undercroft variant: swap M_Cr_BonePlaster -> M_Cr_BoneGnawed (pinker).",
+          "clips": [
+            {
+              "id": "A_enemy_lath_crawler_idle",
+              "clip": "idle",
+              "file": "Assets/Art/Creatures/enemy_lath_crawler/A_enemy_lath_crawler_idle.fbx",
+              "length_s": 2.4,
+              "loop": true,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_lath_crawler_move",
+              "clip": "move",
+              "file": "Assets/Art/Creatures/enemy_lath_crawler/A_enemy_lath_crawler_move.fbx",
+              "length_s": 0.6333,
+              "loop": true,
+              "speed_mps": 4.2
+            },
+            {
+              "id": "A_enemy_lath_crawler_attack",
+              "clip": "attack",
+              "file": "Assets/Art/Creatures/enemy_lath_crawler/A_enemy_lath_crawler_attack.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_lath_crawler_cast",
+              "clip": "cast",
+              "file": "Assets/Art/Creatures/enemy_lath_crawler/A_enemy_lath_crawler_cast.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_lath_crawler_stagger",
+              "clip": "stagger",
+              "file": "Assets/Art/Creatures/enemy_lath_crawler/A_enemy_lath_crawler_stagger.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_lath_crawler_death",
+              "clip": "death",
+              "file": "Assets/Art/Creatures/enemy_lath_crawler/A_enemy_lath_crawler_death.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            }
+          ]
         }
       ]
     },
@@ -578,7 +678,57 @@
             "docs/art_previews/creatures/enemy_blighted_heifer_side.png"
           ],
           "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-          "notes": "Custom quadruped rig: root, pelvis, spine_01..04, neck_01..02, head, jaw, tail_01..04, leg_{fl,fr,bl,br}_01..04. Hind hocks bend forward (wrong way) in the bind pose itself. Left-flank wound and throat glow = M_Hue; 2x14 human molars per jaw. Bell has no clapper (never rings). Charge/stun clips need no extra geometry."
+          "notes": "Custom quadruped rig: root, pelvis, spine_01..04, neck_01..02, head, jaw, tail_01..04, leg_{fl,fr,bl,br}_01..04. Hind hocks bend forward (wrong way) in the bind pose itself. Left-flank wound and throat glow = M_Hue; 2x14 human molars per jaw. Bell has no clapper (never rings). Charge/stun clips need no extra geometry.",
+          "clips": [
+            {
+              "id": "A_enemy_blighted_heifer_idle",
+              "clip": "idle",
+              "file": "Assets/Art/Creatures/enemy_blighted_heifer/A_enemy_blighted_heifer_idle.fbx",
+              "length_s": 2.4,
+              "loop": true,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_blighted_heifer_move",
+              "clip": "move",
+              "file": "Assets/Art/Creatures/enemy_blighted_heifer/A_enemy_blighted_heifer_move.fbx",
+              "length_s": 0.6667,
+              "loop": true,
+              "speed_mps": 3.5
+            },
+            {
+              "id": "A_enemy_blighted_heifer_attack",
+              "clip": "attack",
+              "file": "Assets/Art/Creatures/enemy_blighted_heifer/A_enemy_blighted_heifer_attack.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_blighted_heifer_cast",
+              "clip": "cast",
+              "file": "Assets/Art/Creatures/enemy_blighted_heifer/A_enemy_blighted_heifer_cast.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_blighted_heifer_stagger",
+              "clip": "stagger",
+              "file": "Assets/Art/Creatures/enemy_blighted_heifer/A_enemy_blighted_heifer_stagger.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_blighted_heifer_death",
+              "clip": "death",
+              "file": "Assets/Art/Creatures/enemy_blighted_heifer/A_enemy_blighted_heifer_death.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            }
+          ]
         }
       ]
     },
@@ -757,6 +907,56 @@
                 "M_Hue"
               ],
               "notes": "single moth, 6.5 cm wingspan"
+            }
+          ],
+          "clips": [
+            {
+              "id": "A_enemy_hue_moth_swarm_idle",
+              "clip": "idle",
+              "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/A_enemy_hue_moth_swarm_idle.fbx",
+              "length_s": 2.4,
+              "loop": true,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_hue_moth_swarm_move",
+              "clip": "move",
+              "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/A_enemy_hue_moth_swarm_move.fbx",
+              "length_s": 2.0,
+              "loop": true,
+              "speed_mps": 3.8
+            },
+            {
+              "id": "A_enemy_hue_moth_swarm_attack",
+              "clip": "attack",
+              "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/A_enemy_hue_moth_swarm_attack.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_hue_moth_swarm_cast",
+              "clip": "cast",
+              "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/A_enemy_hue_moth_swarm_cast.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_hue_moth_swarm_stagger",
+              "clip": "stagger",
+              "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/A_enemy_hue_moth_swarm_stagger.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_hue_moth_swarm_death",
+              "clip": "death",
+              "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/A_enemy_hue_moth_swarm_death.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
             }
           ]
         }
@@ -1008,7 +1208,57 @@
             "docs/art_previews/creatures/enemy_unseen_angle_whelp_side.png"
           ],
           "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-          "notes": "Hard-edged flat-shaded prisms only (no curves anywhere). Material M_Cr_PaperMatte: smoothness 0, double-sided. Upward 'drips' are geometry shards rigid to spine/head (VFX may add rising particles). Low tri count is deliberate (folded planes); weights are sharp (power 6) so parts move like hinged paper."
+          "notes": "Hard-edged flat-shaded prisms only (no curves anywhere). Material M_Cr_PaperMatte: smoothness 0, double-sided. Upward 'drips' are geometry shards rigid to spine/head (VFX may add rising particles). Low tri count is deliberate (folded planes); weights are sharp (power 6) so parts move like hinged paper.",
+          "clips": [
+            {
+              "id": "A_enemy_unseen_angle_whelp_idle",
+              "clip": "idle",
+              "file": "Assets/Art/Creatures/enemy_unseen_angle_whelp/A_enemy_unseen_angle_whelp_idle.fbx",
+              "length_s": 2.4,
+              "loop": true,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_unseen_angle_whelp_move",
+              "clip": "move",
+              "file": "Assets/Art/Creatures/enemy_unseen_angle_whelp/A_enemy_unseen_angle_whelp_move.fbx",
+              "length_s": 0.4333,
+              "loop": true,
+              "speed_mps": 7.0
+            },
+            {
+              "id": "A_enemy_unseen_angle_whelp_attack",
+              "clip": "attack",
+              "file": "Assets/Art/Creatures/enemy_unseen_angle_whelp/A_enemy_unseen_angle_whelp_attack.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_unseen_angle_whelp_cast",
+              "clip": "cast",
+              "file": "Assets/Art/Creatures/enemy_unseen_angle_whelp/A_enemy_unseen_angle_whelp_cast.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_unseen_angle_whelp_stagger",
+              "clip": "stagger",
+              "file": "Assets/Art/Creatures/enemy_unseen_angle_whelp/A_enemy_unseen_angle_whelp_stagger.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_unseen_angle_whelp_death",
+              "clip": "death",
+              "file": "Assets/Art/Creatures/enemy_unseen_angle_whelp/A_enemy_unseen_angle_whelp_death.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            }
+          ]
         }
       ]
     },
@@ -1056,7 +1306,57 @@
             "docs/art_previews/creatures/enemy_unseen_colour_that_walks_side.png"
           ],
           "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-          "notes": "Custom rig: root, column (veil), spine_01..04, head, arms arm{A,B,C}_{l,r}_01..03 (six arms). Veil M_Cr_HueVeil must render transparent/additive after fog; figure is M_Hue. The 'light falls on the wrong things' effect, greyed-grass decal and Reduce-flashing behaviour are VFX/lighting."
+          "notes": "Custom rig: root, column (veil), spine_01..04, head, arms arm{A,B,C}_{l,r}_01..03 (six arms). Veil M_Cr_HueVeil must render transparent/additive after fog; figure is M_Hue. The 'light falls on the wrong things' effect, greyed-grass decal and Reduce-flashing behaviour are VFX/lighting.",
+          "clips": [
+            {
+              "id": "A_enemy_unseen_colour_that_walks_idle",
+              "clip": "idle",
+              "file": "Assets/Art/Creatures/enemy_unseen_colour_that_walks/A_enemy_unseen_colour_that_walks_idle.fbx",
+              "length_s": 2.4,
+              "loop": true,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_unseen_colour_that_walks_move",
+              "clip": "move",
+              "file": "Assets/Art/Creatures/enemy_unseen_colour_that_walks/A_enemy_unseen_colour_that_walks_move.fbx",
+              "length_s": 2.4,
+              "loop": true,
+              "speed_mps": 2.4
+            },
+            {
+              "id": "A_enemy_unseen_colour_that_walks_attack",
+              "clip": "attack",
+              "file": "Assets/Art/Creatures/enemy_unseen_colour_that_walks/A_enemy_unseen_colour_that_walks_attack.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_unseen_colour_that_walks_cast",
+              "clip": "cast",
+              "file": "Assets/Art/Creatures/enemy_unseen_colour_that_walks/A_enemy_unseen_colour_that_walks_cast.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_unseen_colour_that_walks_stagger",
+              "clip": "stagger",
+              "file": "Assets/Art/Creatures/enemy_unseen_colour_that_walks/A_enemy_unseen_colour_that_walks_stagger.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            },
+            {
+              "id": "A_enemy_unseen_colour_that_walks_death",
+              "clip": "death",
+              "file": "Assets/Art/Creatures/enemy_unseen_colour_that_walks/A_enemy_unseen_colour_that_walks_death.fbx",
+              "length_s": 1.0,
+              "loop": false,
+              "speed_mps": null
+            }
+          ]
         }
       ]
     },

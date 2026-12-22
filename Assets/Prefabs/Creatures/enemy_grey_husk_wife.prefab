@@ -53,10 +53,6 @@ PrefabInstance:
       value: enemy_grey_husk_wife
       objectReference: {fileID: 0}
     - target: {fileID: 5866666021909216657, guid: b339d79eda52bf841835efaf29c58406, type: 3}
-      propertyPath: m_Controller
-      value: 
-      objectReference: {fileID: 9100000, guid: 657ae50d901075d40a987ab7883aeec4, type: 2}
-    - target: {fileID: 5866666021909216657, guid: b339d79eda52bf841835efaf29c58406, type: 3}
       propertyPath: m_ApplyRootMotion
       value: 0
       objectReference: {fileID: 0}
