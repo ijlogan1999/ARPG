@@ -172,6 +172,7 @@ namespace DrownedStar.Game.UI
             if (_ghost != null) { _ghost.style.left = mouse.x - _ghost.resolvedStyle.width / 2; _ghost.style.top = mouse.y - _ghost.resolvedStyle.height / 2; }
             if (_tooltip != null) PlaceTooltip();
             if (_notice.IsShown() && Time.unscaledTime > _noticeUntil) _notice.Show(false);
+            _notice.style.top = Hud != null && Hud.ShowsBoss ? 120 : 30; // below the life bar
         }
 
         private void ReadKeys()

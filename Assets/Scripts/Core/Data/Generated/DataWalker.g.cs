@@ -368,6 +368,7 @@ namespace DrownedStar.Core.Data
             Walk(o.CombatState, p + ".combat_state", w);
             Walk(o.TtkTargets, p + ".ttk_targets", w);
             Walk(o.Tonics, p + ".tonics", w);
+            Walk(o.Hazards, p + ".hazards", w);
             Walk(o.Death, p + ".death", w);
             Walk(o.Inventory, p + ".inventory", w);
             Walk(o.Identification, p + ".identification", w);
@@ -711,6 +712,11 @@ namespace DrownedStar.Core.Data
         }
 
         internal static void Walk(ConstantsTonicsChargesOnKill o, string p, DataWalker w)
+        {
+            if (o == null) return;
+        }
+
+        internal static void Walk(ConstantsHazards o, string p, DataWalker w)
         {
             if (o == null) return;
         }

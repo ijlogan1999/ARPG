@@ -198,7 +198,7 @@ namespace DrownedStar.Game
             SyncEnemyViews(dt);
             _effects.Tick(dt);
             _classEffects.Tick(dt);
-            _bossEffects.Tick();
+            _bossEffects.Tick(Zone);
             Feedback.Tick(dt);
 
             Interactable near = Nearest();

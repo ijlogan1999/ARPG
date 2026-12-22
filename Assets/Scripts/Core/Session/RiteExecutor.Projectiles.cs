@@ -53,6 +53,7 @@ namespace DrownedStar.Core.Session
             }
 
             Position3 to = AiMath.Offset(p.Position, p.Direction, left);
+            if (p.Spawn.Hit != null) _session.HitBreakables(p.Position, to, b.HitRadiusM);
             foreach (AiAgent t in Along(p, to, b.HitRadiusM))
             {
                 if (!t.Monster.IsAlive || !p.Touched.Add(t)) continue;
@@ -120,6 +121,7 @@ namespace DrownedStar.Core.Session
         {
             p.Done = true;
             HitTemplate hit = p.Spawn.Hit;
+            if (hit != null) _session.HitBreakables(p.Position, p.Position, Math.Max(0, hit.ImpactRadiusM));
             if (hit != null && hit.ImpactRadiusM > 0)
                 foreach (AiAgent t in Targets())
                     if (t != direct && AiMath.Dist(t.Position, p.Position) <= hit.ImpactRadiusM + BodyRadius(t)) Contact(p.Activation, p.Spawn, t, p.Position, p.More);

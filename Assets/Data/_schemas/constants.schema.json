@@ -2146,6 +2146,39 @@
       ],
       "additionalProperties": false
     },
+    "hazards": {
+      "type": "object",
+      "description": "Ground hazards left by enemies (enemies.json leaves_hazard, monster mods, boss arenas).",
+      "properties": {
+        "tick_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Seconds between two applications of fire."
+        },
+        "burning_pct_of_hit_per_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Fire damage per second of burning ground, percent of the hit that left it."
+        },
+        "burning_linger_s": {
+          "type": "number",
+          "minimum": 0,
+          "description": "Seconds the burn lasts after leaving the fire."
+        },
+        "breakable_radius_m": {
+          "type": "number",
+          "minimum": 0,
+          "description": "How near a Rite must come to break a thing of the level."
+        }
+      },
+      "required": [
+        "tick_s",
+        "burning_pct_of_hit_per_s",
+        "burning_linger_s",
+        "breakable_radius_m"
+      ],
+      "additionalProperties": false
+    },
     "death": {
       "type": "object",
       "properties": {
@@ -2487,6 +2520,7 @@
     "combat_state",
     "ttk_targets",
     "tonics",
+    "hazards",
     "death",
     "inventory",
     "identification",

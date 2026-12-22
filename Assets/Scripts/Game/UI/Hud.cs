@@ -51,7 +51,7 @@ namespace DrownedStar.Game.UI
             _ui = ui;
             _s = ui.Session;
             Overlay = new WorldOverlay(ui, Ui.Box(layer, "ds-layer"));
-            _fixed = Ui.Box(layer, "ds-layer");
+            _fixed = Ui.Box(layer, "ds-layer", "ds-on-world");
 
             _life = new Orb(Ui.Rgb(0x8E1E22), Ui.Rgb(0xC8342E));
             _will = new Orb(Ui.Rgb(0x1E3A6E), Ui.Rgb(0x4C7CC8));
@@ -61,7 +61,7 @@ namespace DrownedStar.Game.UI
             Pin(_will, right: 24, bottom: 40);
 
             VisualElement sanity = Pin(Ui.Box(_fixed), left: 190, bottom: 124);
-            _sanityText = Ui.Label(sanity);
+            _sanityText = Ui.Label(sanity, "", "ds-backed");
             _sanity = new Bar(360, 18, Color.white) { name = "sanity" };
             sanity.Add(_sanity);
             foreach (float at in new[] { 0.25f, 0.5f, 0.75f }) _sanity.Mark(at);
@@ -96,22 +96,22 @@ namespace DrownedStar.Game.UI
             _xp.style.width = StyleKeyword.Auto;
             xp.Add(_xp);
             for (int i = 1; i < 10; i++) _xp.Mark(i / 10f);
-            _level = Ui.Label(xp, "", "ds-small");
-            _points = Ui.Label(xp, "", "ds-small", "ds-amber");
+            _level = Ui.Label(xp, "", "ds-small", "ds-backed");
+            _points = Ui.Label(xp, "", "ds-small", "ds-amber", "ds-backed");
             _level.style.marginLeft = _points.style.marginLeft = 12;
             ui.Hover(_xp, box => Ui.Label(box, "Level " + _s.Progression.Level + ": " + _s.Progression.XpIntoLevel.ToString("N0") + " of " + _s.Progression.XpForThisLevel.ToString("N0") + " XP"));
 
             _statuses = Pin(Ui.Box(_fixed, "ds-row"), left: 24, top: 24);
-            _tracker = Pin(Ui.Box(_fixed), right: 24, top: 24);
+            _tracker = Pin(Ui.Box(_fixed, "ds-backed"), right: 24, top: 24);
             _tracker.style.width = 330;
             _feed = Pin(Ui.Box(_fixed), right: 24, bottom: 215);
             _feed.style.alignItems = Align.FlexEnd;
 
             _boss = Pin(Ui.Box(_fixed), left: 0, right: 0, top: 36);
             _boss.style.alignItems = Align.Center;
-            _bossName = Ui.Label(_boss, "", "ds-title");
+            _bossName = Ui.Label(_boss, "", "ds-title", "ds-backed");
             _bossName.style.fontSize = 24;
-            _bossNote = Ui.Label(_boss, "", "ds-small", "ds-faint");
+            _bossNote = Ui.Label(_boss, "", "ds-small", "ds-backed");
 
             VisualElement subtitles = Pin(Ui.Box(_fixed), left: 0, right: 0, bottom: 190);
             subtitles.style.alignItems = Align.Center;
@@ -172,6 +172,9 @@ namespace DrownedStar.Game.UI
         /// <summary>Lights the Will orb: a Rite was too expensive.</summary>
         public void FlashWill() => _will.Flash();
 
+        /// <summary>True while a life bar stands at the top.</summary>
+        public bool ShowsBoss => _bossShown != null;
+
         /// <summary>Big words in the upper middle.</summary>
         public void Banner(string text)
         {
@@ -202,11 +205,12 @@ namespace DrownedStar.Game.UI
             _xp.Set((float)_s.Progression.LevelProgress, dt);
             _level.text = "Level " + _s.Progression.Level;
             int points = _s.Constellation.PointsAvailable;
+            _points.Show(points > 0);
             _points.text = points > 0 ? "★ " + points + " to spend (" + _ui.Input.KeyName("constellation") + ")" : "";
             TickSkills(p);
             _widget.Refresh();
             TickStatuses(p);
-            if (_trackerDirty) RebuildTracker();
+            if (_trackerDirty) { RebuildTracker(); _tracker.Show(_tracker.childCount > 0); }
             _prompt.Show(!string.IsNullOrEmpty(Prompt));
             _promptText.text = Prompt ?? "";
             _banner.Show(Time.unscaledTime < _bannerUntil);
@@ -230,7 +234,6 @@ namespace DrownedStar.Game.UI
         private void TickBoss(AiAgent boss, float dt)
         {
             _boss.Show(boss != null);
-            _banner.style.visibility = boss != null ? Visibility.Hidden : Visibility.Visible; // the boss's name stands there
             if (boss == null) { _bossShown = null; return; }
             EncounterController fight = (boss.Behaviour as EncounterBehaviour)?.Encounter;
             if (boss != _bossShown)

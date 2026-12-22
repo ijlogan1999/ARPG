@@ -142,8 +142,8 @@ namespace DrownedStar.Editor.Levels
                     float x = (float)p.X, z = (float)p.Z, yaw = rng.Next(360);
                     switch (map[c, r])
                     {
-                        case 'T': dresser.Put(Pick(look.Trees), x + Jitter(rng), terrain.HeightAt(x, z) - 0.1f, z + Jitter(rng), yaw, 0.9f + (float)rng.NextDouble() * 0.5f, false); break;
-                        case 'o': dresser.Put(Pick(look.Cover), x, 0, z, rng.Next(4) * 90 + rng.Next(-8, 8), 1.25f, false); break;
+                        case 'T': dresser.PutTree(Pick(look.Trees), x + Jitter(rng), terrain.HeightAt(x, z) - 0.1f, z + Jitter(rng), yaw, 0.9f + (float)rng.NextDouble() * 0.5f); break;
+                        case 'o': if (look.CoverCell != null) look.CoverCell(dresser, map, c, r); else dresser.Put(Pick(look.Cover), x, 0, z, rng.Next(4) * 90 + rng.Next(-8, 8), 1.25f, false); break;
                         case '=': dresser.Put("Rail/EN_Rail_Track_Straight_4m", x, -0.12f, z, 90, 1, false); break;
                         case '#':
                             // Loose rocks along the foot of the cliffs.
@@ -222,6 +222,25 @@ namespace DrownedStar.Editor.Levels
             var volume = new GameObject("Volume").AddComponent<Volume>();
             volume.isGlobal = true;
             volume.sharedProfile = profile;
+            if (look.GreyRadius > 0)
+            {
+                // Colour drains out of the world the closer one comes.
+                var grey = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(grey, folder + "/Grey.asset");
+                ColorAdjustments colors = grey.Add<ColorAdjustments>(false);
+                colors.saturation.Override(-75);
+                AssetDatabase.AddObjectToAsset(colors, grey);
+                EditorUtility.SetDirty(grey);
+                var local = new GameObject("Grey").AddComponent<Volume>();
+                local.transform.position = new Vector3(look.GreyAt.x, 0, look.GreyAt.y);
+                var sphere = local.gameObject.AddComponent<SphereCollider>();
+                sphere.isTrigger = true;
+                sphere.radius = look.GreyRadius;
+                local.isGlobal = false;
+                local.blendDistance = look.GreyBlend;
+                local.priority = 1;
+                local.sharedProfile = grey;
+            }
             if (look.SunLux <= 0) return;
 
             var sun = new GameObject("Sun").AddComponent<Light>();
@@ -272,6 +291,9 @@ namespace DrownedStar.Editor.Levels
             return go;
         }
 
+        /// <summary>A tree: its cell already stops feet, and it vanishes while it hides the player.</summary>
+        public void PutTree(string piece, float x, float y, float z, float yaw, float scale) => Put(piece, x, y, z, yaw, scale, false).AddComponent<Occluder>();
+
         /// <summary>A plain box standing on the floor: furniture the kit does not have.</summary>
         public GameObject Box(string material, float x, float z, float width, float height, float depth, float yaw = 0, float y = 0.03f, bool collide = true)
         {
@@ -308,12 +330,13 @@ namespace DrownedStar.Editor.Levels
         }
 
         /// <summary>Marks a part of a boss's arena.</summary>
-        public void Arena(string kind, float x, float z)
+        public ArenaPoint Arena(string kind, float x, float z)
         {
             var p = new GameObject("Arena " + kind).AddComponent<ArenaPoint>();
             p.transform.SetParent(_root);
             p.transform.position = new Vector3(x, 0, z);
             p.Kind = kind;
+            return p;
         }
 
         /// <summary>A counter with an overhanging top.</summary>

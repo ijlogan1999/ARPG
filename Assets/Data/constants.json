@@ -775,6 +775,12 @@
     ],
     "sanity_tonic_base": "base_tonic_laudanum"
   },
+  "hazards": {
+    "tick_s": 0.25,
+    "burning_pct_of_hit_per_s": 25,
+    "burning_linger_s": 0.5,
+    "breakable_radius_m": 2.4
+  },
   "death": {
     "respawn_at": "last checkpoint touched in current zone (zone entry, waypoint, safe haven, boss arena door)",
     "death_screen_delay": 2.0,

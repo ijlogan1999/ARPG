@@ -361,6 +361,12 @@ namespace DrownedStar.Core.AI
         public double Value;
         /// <summary>Duration in seconds.</summary>
         public double Duration;
+        /// <summary>Hazard strips: direction, with <see cref="Value"/> as half the length.</summary>
+        public Position3 Direction;
+        /// <summary>Hazard strips: half the width; 0 = a circle of radius <see cref="Value"/>.</summary>
+        public double HalfWidth;
+        /// <summary>Hazards: slow on the player standing in it, percent.</summary>
+        public double SlowPct;
         /// <summary>Director time.</summary>
         public double Time;
     }

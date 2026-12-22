@@ -43,6 +43,8 @@ namespace DrownedStar.Game.Skills
         private readonly List<Decal> _decals = new List<Decal>();
         private readonly Dictionary<RiteObject, ObjectView> _objects = new Dictionary<RiteObject, ObjectView>();
         private readonly List<RiteObject> _done = new List<RiteObject>();
+        private readonly Dictionary<GroundHazard, ObjectView> _hazards = new Dictionary<GroundHazard, ObjectView>();
+        private readonly List<GroundHazard> _gone = new List<GroundHazard>();
 
         /// <summary>Creates the effects and listens to the session's Rites.</summary>
         public RiteEffects(Transform root, Material material, GameSession session)
@@ -84,6 +86,7 @@ namespace DrownedStar.Game.Skills
                 Object.Destroy(d.Mesh);
                 _decals.RemoveAt(i);
             }
+            ShowHazards();
             _done.Clear();
             foreach (KeyValuePair<RiteObject, ObjectView> v in _objects)
             {
@@ -95,6 +98,43 @@ namespace DrownedStar.Game.Skills
                 Object.Destroy(_objects[o].Object);
                 if (_objects[o].Mesh != null) Object.Destroy(_objects[o].Mesh);
                 _objects.Remove(o);
+            }
+        }
+
+        // What enemies left on the ground, for as long as it works.
+        private void ShowHazards()
+        {
+            foreach (GroundHazard h in _session.Hazards)
+            {
+                if (_hazards.ContainsKey(h)) continue;
+                bool strip = h.HalfLength > 0;
+                Mesh mesh = strip ? Quad((float)h.Radius * 2, (float)h.HalfLength * 2) : Sector((float)h.Radius, 0, 360);
+                GameObject go = Flat("Hazard " + h.Id, mesh, HazardColor(h.Id));
+                Vector3 along = h.Direction.ToUnity(), at = h.Position.ToUnity();
+                if (strip) go.transform.rotation = Quaternion.LookRotation(along);
+                go.transform.position = (strip ? at - along * (float)h.HalfLength : at) + Vector3.up * GroundOffset * 0.7f;
+                _hazards[h] = new ObjectView { Object = go, Mesh = mesh };
+            }
+            _gone.Clear();
+            foreach (GroundHazard h in _hazards.Keys) if (h.Done) _gone.Add(h);
+            foreach (GroundHazard h in _gone)
+            {
+                Object.Destroy(_hazards[h].Object);
+                Object.Destroy(_hazards[h].Mesh);
+                _hazards.Remove(h);
+            }
+        }
+
+        private static Color HazardColor(string id)
+        {
+            switch (id)
+            {
+                case "burning_ground":
+                case "burning_trail": return new Color(1, 0.32f, 0.05f, 0.5f);
+                case "drum_explosion": return new Color(1, 0.55f, 0.15f, 0.8f);
+                case "grey_patch": return new Color(0.62f, 0.62f, 0.64f, 0.6f);
+                case "salt_line": return new Color(0.95f, 0.95f, 0.9f, 0.8f);
+                default: return new Color(0.16f, 0.5f, 0.5f, 0.45f); // brine and flood water
             }
         }
 

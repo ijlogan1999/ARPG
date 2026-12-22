@@ -107,6 +107,10 @@ namespace DrownedStar.Core.Data
         [JsonProperty("tonics", Required = Required.Always)]
         public ConstantsTonics Tonics { get; set; }
 
+        /// <summary>Ground hazards left by enemies (enemies.json leaves_hazard, monster mods, boss arenas).</summary>
+        [JsonProperty("hazards", Required = Required.Always)]
+        public ConstantsHazards Hazards { get; set; }
+
         /// <summary>JSON key <c>death</c>.</summary>
         [JsonProperty("death", Required = Required.Always)]
         public ConstantsDeath Death { get; set; }
@@ -2010,6 +2014,26 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>boss</c>.</summary>
         [JsonProperty("boss", Required = Required.Always)]
         public double Boss { get; set; }
+    }
+
+    /// <summary>Model for <c>constants.json hazards</c>. Ground hazards left by enemies (enemies.json leaves_hazard, monster mods, boss arenas).</summary>
+    public sealed partial class ConstantsHazards
+    {
+        /// <summary>Seconds between two applications of fire.</summary>
+        [JsonProperty("tick_s", Required = Required.Always)]
+        public double TickS { get; set; }
+
+        /// <summary>Fire damage per second of burning ground, percent of the hit that left it.</summary>
+        [JsonProperty("burning_pct_of_hit_per_s", Required = Required.Always)]
+        public double BurningPctOfHitPerS { get; set; }
+
+        /// <summary>Seconds the burn lasts after leaving the fire.</summary>
+        [JsonProperty("burning_linger_s", Required = Required.Always)]
+        public double BurningLingerS { get; set; }
+
+        /// <summary>How near a Rite must come to break a thing of the level.</summary>
+        [JsonProperty("breakable_radius_m", Required = Required.Always)]
+        public double BreakableRadiusM { get; set; }
     }
 
     /// <summary>Model for <c>constants.json death</c>.</summary>

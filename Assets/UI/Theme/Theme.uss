@@ -42,6 +42,9 @@
 .ds-root .ds-right-text { -unity-text-align: middle-right; }
 .ds-root .ds-centre-text { -unity-text-align: middle-center; }
 
+/* Text that lies on the world itself: a soft dark ground keeps it readable in daylight. */
+.ds-on-world .ds-backed { background-color: rgba(8, 13, 15, 0.62); padding: 2px 8px; }
+
 .ds-rule { height: 1px; background-color: var(--ui-line-dim); margin-top: 8px; margin-bottom: 8px; }
 
 .ds-root .ds-button {

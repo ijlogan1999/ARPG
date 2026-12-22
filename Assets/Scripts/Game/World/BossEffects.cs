@@ -5,7 +5,7 @@ using UnityEngine;
 
 namespace DrownedStar.Game.World
 {
-    /// <summary>Shows what a boss does to its arena. So far the Wreck-Captain's lamp beam.</summary>
+    /// <summary>Shows what a boss does to its arena. The Wreck-Captain's lamp beam and the Orchard-Father's drums.</summary>
     public sealed class BossEffects
     {
         private readonly GameSession _session;
@@ -29,9 +29,18 @@ namespace DrownedStar.Game.World
         }
 
         /// <summary>Follows the fight.</summary>
-        public void Tick()
+        public void Tick(ZoneRuntime zone)
         {
             AiAgent boss = _session.Boss;
+            if (zone != null)
+            {
+                var jonas = boss?.Behaviour as OrchardFatherBehaviour;
+                for (int i = 0; i < zone.Drums.Count; i++)
+                {
+                    bool stands = jonas == null || jonas.DrumReady(i);
+                    if (zone.Drums[i].gameObject.activeSelf != stands) zone.Drums[i].gameObject.SetActive(stands);
+                }
+            }
             var captain = boss?.Behaviour as WreckCaptainBehaviour;
             bool on = captain != null && captain.BeamActive;
             if (_beam.activeSelf != on) _beam.SetActive(on);

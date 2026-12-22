@@ -1,4 +1,5 @@
 using System;
+using DrownedStar.Core.World;
 using UnityEngine;
 
 namespace DrownedStar.Editor.Levels
@@ -12,6 +13,11 @@ namespace DrownedStar.Editor.Levels
         public string[] Rocks = { "Terrain/EN_Terrain_Rock_Medium_4m", "Terrain/EN_Terrain_Rock_Small_2m" };
         public Building[] Buildings = new Building[0];
         public Action<SetDresser> SetPieces;
+        /// <summary>Dresses one 'o' cell instead of a piece of <see cref="Cover"/>.</summary>
+        public Action<SetDresser, ZoneMap, int, int> CoverCell;
+        /// <summary>Where the world loses its colour: middle, radius, and how far the change reaches out.</summary>
+        public Vector2 GreyAt;
+        public float GreyRadius, GreyBlend = 40;
         public float Exposure = 9, SunLux = 2000, SunKelvin = 4100, SunElevation = 30, SunAzimuth = 255;
         public Color SunFilter = Color.white;
         public Color SkyTop, SkyMiddle, SkyBottom, FogColor;
@@ -26,6 +32,7 @@ namespace DrownedStar.Editor.Levels
                 case "z00_marrow_harbor": return MarrowHarbor();
                 case "z02_saltworks": return Saltworks();
                 case "z02b_lighthouse": return Lighthouse();
+                case "z03_hollow_fields": return HollowFields();
                 default: return null;
             }
         }
@@ -341,6 +348,101 @@ namespace DrownedStar.Editor.Levels
                 s.Lamp(100, 2.4f, 62, 2100, 2600, 11, 0.1f);
                 s.Lamp(136, 2.4f, 62, 2100, 2600, 11, 0.1f);
                 foreach ((float x, float z) in new[] { (140f, 21f), (143f, 23f) }) s.Put("Props/PR_Crate_Stack", x + 4, 0, z - 5, x, 0.8f);
+            },
+        };
+
+        // A fenced plot: rails along its outer edge, pumpkins and bales inside. Low, so it hides nobody.
+        private static void Plot(SetDresser s, ZoneMap map, int c, int r)
+        {
+            var p = map.Center(c, r);
+            float x = (float)p.X, z = (float)p.Z;
+            foreach ((int dc, int dr, float yaw) in new[] { (0, -1, 0f), (0, 1, 0f), (-1, 0, 90f), (1, 0, 90f) })
+                if (map[c + dc, r + dr] != 'o')
+                    s.Put((c * 7 + r * 3 + dc) % 6 == 0 ? "Fence/EN_Farm_Fence_Rail_Broken_4m" : "Fence/EN_Farm_Fence_Rail_4m", x + dc * 1.9f, 0, z - dr * 1.9f, yaw, 1, false);
+            int kind = (c * 5 + r * 11) % 4;
+            if (kind == 3) { s.Put("Props/PR_HayBale", x - 0.4f, 0, z, c * 40, 1.6f, false); s.Put("Props/PR_HayBale", x + 0.8f, 0, z + 0.7f, c * 70, 1.6f, false); }
+            else
+            {
+                s.Put("Props/PR_Pumpkin_Patch", x - 0.6f, 0, z - 0.6f, c * 50, 1.2f, false);
+                s.Put("Props/PR_Pumpkin_Patch", x + 0.7f, 0, z + 0.7f, r * 70, 1.1f, false);
+            }
+        }
+
+        // Bright, wrong daylight over a farm whose orchard has learned to glow.
+        private static ZoneLook HollowFields() => new ZoneLook
+        {
+            Ground = new GroundLook { Ground = "M_grass_grey", Patch = "M_mud", Road = "M_gravel_ballast", Cliff = "M_rock_wet", CliffHeight = 5, RoadSymbols = ":<>W" },
+            Exposure = 7.2f, SunLux = 1900, SunKelvin = 6200, SunFilter = Hex("DDE6C8"), SunElevation = 52, SunAzimuth = 215,
+            SkyTop = new Color(0.40f, 0.45f, 0.46f), SkyMiddle = new Color(0.52f, 0.55f, 0.50f), SkyBottom = new Color(0.16f, 0.17f, 0.14f), SkyExposure = 9.3f,
+            FogDistance = 95, FogHeight = 10, FogColor = Hex("B9C2AE"),
+            GreyAt = new Vector2(262, 46), GreyRadius = 14, GreyBlend = 42,
+            CoverCell = (s, map, c, r) =>
+            {
+                var p = map.Center(c, r);
+                if ((c != 62 && c != 66) || (r != 16 && r != 18)) { Plot(s, map, c, r); return; }
+                var drums = s.Arena("drum", (float)p.X, (float)p.Z);
+                foreach ((float dx, float dz) in new[] { (-0.45f, -0.3f), (0.5f, -0.2f), (0.05f, 0.55f) })
+                    s.Put("Props/PR_Drum_Kerosene", (float)p.X + dx, 0, (float)p.Z + dz, dx * 300, 1.35f, false).transform.SetParent(drums.transform, true);
+            },
+            Buildings = new[]
+            {
+                new Building // the barn, now the Merrimack camp
+                {
+                    Walls = Building.Cells(15, 8, 26, 13), Rooms = new[] { Building.Cells(16, 9, 25, 12), Building.Cells(21, 8, 21, 8), Building.Cells(21, 13, 21, 13), Building.Cells(26, 11, 26, 11) }, Body = "M_brick_red",
+                    Outside = new[] { "Town/EN_Harbor_Wall_Clapboard_Plain", "Town/EN_Harbor_Wall_Clapboard_Damaged" }, Inside = new[] { "Town/EN_Harbor_Wall_Clapboard_Plain" },
+                },
+                new Building // the Thessaly farmhouse
+                {
+                    Walls = Building.Cells(45, 8, 56, 13), Rooms = new[] { Building.Cells(46, 9, 55, 12), Building.Cells(51, 8, 51, 8), Building.Cells(51, 13, 51, 13), Building.Cells(45, 11, 45, 11) }, Body = "M_clapboard_weathered",
+                    Outside = new[] { "Town/EN_Harbor_Wall_Clapboard_Window", "Town/EN_Harbor_Wall_Clapboard_Window2", "Town/EN_Harbor_Wall_Clapboard_Plain" },
+                    Inside = new[] { "Town/EN_Harbor_Wall_Plaster_Plain", "Town/EN_Harbor_Wall_Clapboard_Window" },
+                },
+            },
+            SetPieces = s =>
+            {
+                // Scarecrows along the lane that never move. Some of the others do.
+                foreach ((float x, float z, float yaw) in new[] { (20f, 98f, 150f), (32f, 97f, 200f), (18f, 90f, 120f), (34f, 89f, 220f), (118f, 92f, 180f), (150f, 62f, 170f), (170f, 90f, 200f) })
+                    s.Put("Props/PR_Scarecrow_Frame", x, 0, z, yaw);
+                foreach ((float x, float z) in new[] { (30f, 78f), (120f, 40f), (54f, 26f), (150f, 34f), (190f, 30f) }) s.PutTall("Props/PR_Haystack", x, 0, z, x * 7, true);
+                // The barn: stalls, straw, the camp's tables and warm lamps.
+                foreach ((float x, float z) in new[] { (70f, 77f), (82f, 78f), (98f, 77f), (72f, 65f), (98f, 65f) }) s.Lamp(x, 2.7f, z, 2100, 15000, 13, 0.05f);
+                foreach (float x in new[] { 68f, 74f }) s.Box("M_wood_dark", x, 78.5f, 0.2f, 1.2f, 4);
+                foreach ((float x, float z, float yaw) in new[] { (67f, 79f, 0f), (71f, 78.6f, 30f), (100f, 79f, 0f), (101.4f, 77.8f, 80f), (66f, 64.5f, 10f) }) s.Put("Props/PR_HayBale", x, 0.03f, z, yaw, 1.7f);
+                s.Table(92, 76, 10); s.Table(94, 66, 80); s.Table(74, 66, 0);
+                s.Shelf(90, 79.4f, 5);
+                s.Put("Props/PR_Crate_Stack", 102, 0.03f, 65, 15, 0.9f); s.Put("Props/PR_Barrel", 66, 0.03f, 71);
+                // The farmhouse: kitchen, parlour and the nursery with its cradle.
+                foreach ((float x, float z) in new[] { (192f, 76f), (210f, 77f), (220f, 66f) }) s.Lamp(x, 2.5f, z, 2000, 9000, 12, 0.15f);
+                s.Table(190, 67, 0); s.Table(200, 77, 90);
+                s.Shelf(188, 79.4f, 5); s.Counter(192, 78.6f, 4);
+                s.Box("M_wool_coat", 200, 70, 7, 0.02f, 5, 0, 0.05f, false);
+                s.Box("M_wood_dark", 213, 77.4f, 1.2f, 0.5f, 0.7f, 15); s.Box("M_linen_cotton", 213, 77.4f, 1, 0.08f, 0.55f, 15, 0.5f, false);
+                s.Box("M_wood_dark", 220, 77.6f, 2.2f, 0.5f, 3.2f); s.Box("M_linen_cotton", 220, 77.6f, 2, 0.15f, 3, 0, 0.5f, false);
+                // The survey tent at the end of the field road.
+                foreach (int side in new[] { -1, 1 })
+                {
+                    GameObject cloth = s.Box("M_linen_cotton", 142 + side * 1.25f, 19, 3.1f, 0.06f, 5, 0, 1.15f, false);
+                    cloth.transform.rotation = Quaternion.Euler(0, 0, side * -50);
+                }
+                s.Put("Props/PR_Crate_1m", 134.6f, 0, 16.4f, 20); s.Put("Props/PR_Crate_Small", 135.8f, 0, 17.2f, 50); s.Put("Props/PR_Lantern_Kerosene", 140, 0, 15);
+                s.Lamp(140, 1.2f, 15.2f, 1900, 9000, 10, 0.1f);
+                s.Clutter(108, 86, 126, 100, 4, "PR_HayBale", "PR_Barrel", "PR_Pumpkin");
+                s.Clutter(60, 88, 108, 94, 5, "PR_HayBale", "PR_Barrel", "PR_Crate_1m");
+                s.Clutter(160, 88, 200, 100, 5, "PR_HayBale", "PR_Barrel", "PR_Pumpkin");
+                s.Clutter(28, 24, 76, 44, 7, "PR_HayBale", "PR_Pumpkin_Patch", "PR_Pumpkin");
+                s.Clutter(140, 20, 200, 44, 8, "PR_HayBale", "PR_Pumpkin_Patch", "PR_Crate_1m");
+                // The orchard is lit from below.
+                foreach ((float x, float z) in new[] { (240f, 78f), (268f, 72f), (246f, 62f), (278f, 60f), (244f, 30f), (278f, 30f) }) s.Hue(x, 0.8f, z, 26000, 15);
+                foreach ((float x, float z) in new[] { (236f, 82f), (284f, 74f), (284f, 26f), (240f, 24f) }) s.Put("Props/PR_AppleTree_HueOvergrown", x, 0, z, x * 5, 1.2f);
+                // The well.
+                for (int i = 0; i < 10; i++)
+                {
+                    float a = i * Mathf.PI / 5;
+                    s.Box("M_stone_granite", 262 + Mathf.Cos(a) * 1.7f, 46 + Mathf.Sin(a) * 1.7f, 1.05f, 0.45f, 0.4f, 90 - i * 36, 0, false);
+                }
+                s.Box("M_hue_emissive", 262, 46, 2.3f, 0.02f, 2.3f, 45, 0.02f, false);
+                s.Hue(262, 1.4f, 46, 60000, 22);
+                s.Arena("centre", 262, 46);
             },
         };
 

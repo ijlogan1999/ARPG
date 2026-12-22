@@ -966,7 +966,8 @@ namespace DrownedStar.Core.AI
             Emit(new AiEvent
             {
                 Kind = AiEventKind.Hazard, Id = h.Id, Position = at, Value = area.Shape == TelegraphShape.Line ? area.Length / 2 : h.RadiusM,
-                Duration = Behaviour.HazardDuration(this, a, h.DurationS), Text = a.Id,
+                Duration = Behaviour.HazardDuration(this, a, h.DurationS), Text = a.Id, SlowPct = -(h.MovementSpeedPct ?? 0),
+                Direction = area.Direction, HalfWidth = area.Shape == TelegraphShape.Line ? area.Width / 2 : 0,
             });
         }
 

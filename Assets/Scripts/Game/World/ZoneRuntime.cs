@@ -33,6 +33,8 @@ namespace DrownedStar.Game.World
 
         /// <summary>The zone.</summary>
         public ZoneDef Zone { get; }
+        /// <summary>Kerosene drums of the arena.</summary>
+        public List<ArenaPoint> Drums { get; } = new List<ArenaPoint>();
         /// <summary>People and things to use.</summary>
         public List<Interactable> Interactables { get; } = new List<Interactable>();
 
@@ -45,7 +47,7 @@ namespace DrownedStar.Game.World
             _root = new GameObject("Zone " + Zone.Id).transform;
             _root.SetParent(parent);
             if (Zone.UnseenPoints.Count > 0) _unseen = new UnseenSpawner(session.Director, Zone.Id);
-            foreach (ArenaPoint p in Object.FindObjectsByType<ArenaPoint>(FindObjectsSortMode.InstanceID)) _arena.Add(p);
+            foreach (ArenaPoint p in Object.FindObjectsByType<ArenaPoint>(FindObjectsSortMode.InstanceID)) { _arena.Add(p); if (p.Kind == "drum") Drums.Add(p); }
             session.Director.AgentSpawned += PrepareArena;
             Things();
             Packs();
@@ -56,6 +58,7 @@ namespace DrownedStar.Game.World
         {
             if (!(a.Behaviour is EncounterBehaviour boss)) return;
             foreach (ArenaPoint p in _arena) if (p.Kind == "centre") boss.SetArena(p.transform.position.ToCore());
+            if (boss is OrchardFatherBehaviour jonas && Drums.Count > 0) _session.PlaceDrums(jonas, Drums.ConvertAll(p => p.transform.position.ToCore()).ToArray());
         }
 
         /// <summary>A free spot next to a point that something may stand on.</summary>

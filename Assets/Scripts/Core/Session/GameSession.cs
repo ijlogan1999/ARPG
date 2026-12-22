@@ -183,6 +183,7 @@ namespace DrownedStar.Core.Session
             if (!Player.Respawn(force)) return false;
             Skills.StopChannel();
             Rites.Clear();
+            ClearHazards();
             Statuses.RemoveAll(Player.Stats);
             Player.SyncPools();
             Director.ResetForPlayerRespawn();
@@ -253,6 +254,7 @@ namespace DrownedStar.Core.Session
             Player.SanitySystem.Tick(dt);
             Player.EnemiesNearby = engaged;
             TickStory(dt);
+            TickHazards(dt);
             PlayTimeSeconds += dt;
             Skills.Panel.SwapLocked = Player.InCombat && !World.IsInTown && !Player.SanitySystem.Environment.InSafeHaven; // SKILLS 2
             Player.Tick(dt);

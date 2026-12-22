@@ -145,4 +145,43 @@ namespace DrownedStar.Tests
             Assert.IsTrue(((WreckCaptainBehaviour)_game.Session.Boss.Behaviour).BeamActive);
         }
     }
+
+    /// <summary>Thessaly Farm and the Hollow Fields.</summary>
+    public sealed class HollowFieldsTests : ZoneSceneTests
+    {
+        protected override string Zone => "z03_hollow_fields";
+        protected override (string, float, float)[] Spots => new[]
+        {
+            ("arrival", 42f, 102f), ("lane", 28f, 90f), ("barn", 82f, 70f), ("camp", 94f, 72f), ("tent", 138f, 14f), ("pasture", 84f, 36f), ("farmhouse", 200f, 72f),
+            ("nursery", 210f, 72f), ("gate", 236f, 86f), ("orchard", 252f, 66f), ("well", 254f, 40f),
+        };
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator JonasFightsAtTheWellAndADrumBurnsHim()
+        {
+            yield return SkipTalk();
+            foreach (AiAgent a in _game.Session.Director.Agents.ToList()) if (!(a.Behaviour is EncounterBehaviour)) a.Despawn("test");
+            Assert.AreEqual(4, _game.Zone.Drums.Count);
+            _game.PlayerBody.Warp(new Vector3(262, 0, 36));
+            yield return Frames(60);
+            AiAgent boss = _game.Session.Boss;
+            Assert.IsNotNull(boss, "the fight did not start");
+            yield return Capture("z03_jonas");
+            // The second half of the fight: he climbs the well and the ground goes grey.
+            boss.Monster.ApplyDamage(new DrownedStar.Core.Combat.DamageResult { LifeLost = boss.Monster.Life.Max * 0.5 });
+            for (int i = 0; i < 1500 && _game.Session.Hazards.All(h => h.Id != "grey_patch"); i++)
+            {
+                _game.Session.Player.Life.Fill();
+                yield return null;
+            }
+            Assert.IsTrue(_game.Session.Hazards.Any(h => h.Id == "grey_patch"), "no grey patch");
+            yield return Capture("z03_grey_patch");
+            ArenaPoint drum = _game.Zone.Drums[0];
+            var at = new DrownedStar.Core.Entities.Position3(drum.transform.position.x, 0, drum.transform.position.z);
+            _game.Session.HitBreakables(at, at, 0);
+            yield return Frames(3);
+            Assert.IsFalse(drum.gameObject.activeSelf, "the drum still stands");
+            yield return Capture("z03_drum");
+        }
+    }
 }

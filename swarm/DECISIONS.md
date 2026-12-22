@@ -148,3 +148,7 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D224 Passing remarks and boss barks are subtitles at the bottom; remarks keep 25 s apart, boss barks 18 s. Nell and Eben can be met peacefully while their quest is active; naming them hands over their item.
 - D225 The zone scenes can be played on their own from the editor; the town then starts at level 1.
 - D226 z02 and z02b light again set brighter than the recipe (D219). The gallery stands beside the tower on the map and is reached by the stairs. Rooms are filled with strewn gear by a fixed seed.
+- D227 Ground hazards (`GameSession.Hazards.cs`): burning ground deals 25% of the hit that left it per second as a burn and lingers 0.5 s (`constants.hazards`; the design gives no number). Water, brine and grey patches slow; overlapping slows do not add up. The invulnerable part of a dodge does not protect. The chill of the rare "death puddle" modifier is not applied yet, only its slow.
+- D228 Kerosene drums react to any Rite that hits, only while Jonas fights. The explosion does not hurt the player. Three drums stand for one.
+- D229 z03 light: "bright, wrong daylight" at EV 7.2 with a greenish sun of 1900 lux. Colour drains within 14 m of the well completely and fades back over 42 m. 'o' cells are fenced plots, low enough to see over.
+- D230 Trees vanish while they hide the player, like other tall pieces. HUD text on the world has a soft dark backing. Notices move below a boss's life bar.

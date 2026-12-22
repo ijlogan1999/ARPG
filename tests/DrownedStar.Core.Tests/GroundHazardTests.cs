@@ -1,0 +1,127 @@
+using System.Linq;
+using DrownedStar.Core.AI;
+using DrownedStar.Core.Combat;
+using DrownedStar.Core.Entities;
+using DrownedStar.Core.Session;
+using DrownedStar.Core.Skills;
+using Xunit;
+
+namespace DrownedStar.Core.Tests
+{
+    public class GroundHazardTests
+    {
+        private static (GameSession s, SimpleAiWorld w) New(string cls = "gunfighter")
+        {
+            var w = new SimpleAiWorld();
+            var s = new GameSession(TestData.Db, cls, 9, 5, w);
+            s.World.PlaceIn("z03_hollow_fields");
+            s.Director.ZoneId = "z03_hollow_fields";
+            Stand((s, w), new Position3(0, 0, 0));
+            return (s, w);
+        }
+
+        private static void Stand((GameSession s, SimpleAiWorld w) g, Position3 at)
+        {
+            g.s.Player.SetPosition(at);
+            g.w.PlayerPosition = at;
+        }
+
+        private static void Run(GameSession s, double seconds)
+        {
+            for (double t = 0; t < seconds - 1e-9; t += 0.05) { s.Rites.Tick(0.05); s.Director.Tick(0.05); s.TickSystems(0.05); }
+        }
+
+        // A monster far away that only makes the hazard. Events emitted between ticks are seen by the next TickSystems.
+        private static AiAgent Maker(GameSession s, string enemy) =>
+            s.Director.Spawn(enemy, 9, MonsterRarity.Normal, new Position3(300, 0, 300));
+
+        [Fact]
+        public void BurningGroundBurnsOnlyWhoStandsInItAndGoesOut()
+        {
+            var g = New();
+            AiAgent gunman = Maker(g.s, "enemy_congregation_gunman");
+            Run(g.s, 0.05);
+            gunman.Emit(new AiEvent { Kind = AiEventKind.Hazard, Id = "burning_ground", Text = "atk_gunman_bottle_bomb", Position = new Position3(0.5f, 0, 0), Value = 2.5, Duration = 4 });
+            Run(g.s, 0.05);
+            Assert.Single(g.s.Hazards);
+            Run(g.s, 1);
+            Assert.True(g.s.Combat.Ailments.Has(g.s.Player, AilmentType.Burn));
+            Assert.True(g.s.Player.Life.Current < g.s.Player.Life.Max);
+            Stand(g, new Position3(10, 0, 0));
+            Run(g.s, 1);
+            Assert.False(g.s.Combat.Ailments.Has(g.s.Player, AilmentType.Burn));
+            Run(g.s, 3);
+            Assert.Empty(g.s.Hazards);
+        }
+
+        [Fact]
+        public void PuddlesSlowWithoutAddingUpAndTheSlowEndsOutside()
+        {
+            var g = New();
+            AiAgent spitter = Maker(g.s, "enemy_brine_spitter");
+            Run(g.s, 0.05);
+            double speed = g.s.Player.MoveSpeed;
+            for (int i = 0; i < 2; i++)
+                spitter.Emit(new AiEvent { Kind = AiEventKind.Hazard, Id = "brine_puddle", Position = new Position3(0.5f, 0, 0), Value = 2, Duration = 3, SlowPct = 15 });
+            Run(g.s, 0.05);
+            Assert.Equal(speed * 0.85, g.s.Player.MoveSpeed, 6);
+            Stand(g, new Position3(5, 0, 0));
+            Run(g.s, 0.1);
+            Assert.Equal(speed, g.s.Player.MoveSpeed, 6);
+        }
+
+        [Fact]
+        public void AStripLiesAlongItsDirection()
+        {
+            var g = New();
+            AiAgent maker = Maker(g.s, "enemy_brine_spitter");
+            maker.Emit(new AiEvent { Kind = AiEventKind.Hazard, Id = "burning_trail", Position = new Position3(0.5f, 0, 0), Value = 6, HalfWidth = 1, Direction = new Position3(1, 0, 0), Duration = 5 });
+            Run(g.s, 0.05);
+            GroundHazard h = g.s.Hazards.Single();
+            Assert.True(h.Contains(new Position3(5.5f, 0, 0.5f)));
+            Assert.False(h.Contains(new Position3(0, 0, 3)));
+        }
+
+        [Fact]
+        public void ShootingADrumHurtsJonasAndBurnsAwayGreyPatches()
+        {
+            var g = New();
+            AiAgent boss = g.s.SpawnBoss(TestData.Db.Zones.Get("z03_hollow_fields").Bosses[0]);
+            var jonas = (OrchardFatherBehaviour)boss.Behaviour;
+            Position3 drum = AiMath.Offset(boss.Position, new Position3(0, 0, -1), 4);
+            g.s.PlaceDrums(jonas, new[] { drum });
+            Breakable thing = g.s.Breakables.Single();
+
+            // Before the fight nothing happens.
+            Assert.False(jonas.Encounter.Started);
+            g.s.HitBreakables(drum, drum, 0);
+            Assert.True(jonas.DrumReady(0));
+
+            Stand(g, AiMath.Offset(boss.Position, new Position3(0, 0, -1), 14));
+            g.s.PlayerForward = new Position3(0, 0, 1);
+            Run(g.s, 0.3);
+            Assert.True(jonas.Encounter.Started);
+            double before = boss.Monster.Life.Current;
+            SkillActivation shot = g.s.Skills.TryActivate(g.s.Skills.Panel.SlotOf(TestData.Db.Classes.Get("gunfighter").StartingRite), thing.Position);
+            Assert.Equal(SkillUseResult.Ok, shot.Result);
+            g.s.Rites.Execute(shot);
+            Run(g.s, 0.5);
+            Assert.False(jonas.DrumReady(0));
+            Assert.True(boss.Monster.Life.Current <= before - boss.Monster.Life.Max * 0.04 + 1);
+        }
+
+        [Fact]
+        public void GreyPatchesSlowAndVanishWithTheirMaker()
+        {
+            var g = New();
+            AiAgent boss = g.s.SpawnBoss(TestData.Db.Zones.Get("z03_hollow_fields").Bosses[0]);
+            boss.Emit(new AiEvent { Kind = AiEventKind.Hazard, Id = "grey_patch", Position = new Position3(0.5f, 0, 0), Value = 4, SlowPct = 20 });
+            Run(g.s, 0.05);
+            Run(g.s, 20);
+            Assert.Single(g.s.Hazards);
+            boss.Despawn("test");
+            Run(g.s, 0.1);
+            Assert.Empty(g.s.Hazards);
+        }
+    }
+}

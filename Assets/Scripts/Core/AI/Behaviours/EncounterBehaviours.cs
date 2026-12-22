@@ -242,7 +242,7 @@ namespace DrownedStar.Core.AI
             Position3 c = ArenaCenter(a);
             Position3 at = AiMath.Offset(c, AiMath.Rotate(new Position3(0, 0, 1), a.Rng.Range(0, 360)), a.Rng.Range(2.5, Math.Max(3, _arenaRadius - _radius / 2)));
             _patches.Add(at);
-            a.Emit(new AiEvent { Kind = AiEventKind.Hazard, Id = "grey_patch", Position = at, Value = _radius, Duration = 0 });
+            a.Emit(new AiEvent { Kind = AiEventKind.Hazard, Id = "grey_patch", Position = at, Value = _radius, Duration = 0, SlowPct = _slow });
         }
     }
 
@@ -334,7 +334,7 @@ namespace DrownedStar.Core.AI
                 A = new Position3(at.X - half.X, at.Y, at.Z - half.Z), B = new Position3(at.X + half.X, at.Y, at.Z + half.Z), Left = _saltBlock,
             };
             _salt.Add(line);
-            Agent.Emit(new AiEvent { Kind = AiEventKind.Hazard, Id = "salt_line", Position = at, Value = _saltLen / 2, Duration = _saltBlock });
+            Agent.Emit(new AiEvent { Kind = AiEventKind.Hazard, Id = "salt_line", Position = at, Value = _saltLen / 2, Duration = _saltBlock, Direction = along, HalfWidth = 0.4 });
         }
 
         /// <summary>True if a live salt line crosses the segment <paramref name="from"/> → <paramref name="to"/>.</summary>

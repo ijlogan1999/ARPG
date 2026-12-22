@@ -112,6 +112,7 @@ namespace DrownedStar.Core.AI
                 {
                     Kind = AiEventKind.Hazard, Id = "brine_puddle", Position = _agent.Position,
                     Value = DeathPuddle.Params.Value<double>("radius_m"), Duration = DeathPuddle.Params.Value<double>("duration_s"),
+                    SlowPct = -DeathPuddle.Params.Value<double>("movement_speed_pct"),
                 });
             if (DeathBurst != null) _agent.StartDeathAttack(DeathBurst);
         }

@@ -261,6 +261,7 @@ namespace DrownedStar.Core.Session
             }
             foreach (AiAgent t in hit) Contact(a.Activation, a.Spawn, t, a.Position, a.More);
             if (hit.Count > 0 && a.Spawn.Hit != null && a.Activation.Skill.Tags.Satisfies(SkillTags.Melee)) _session.Skills.Fervour?.OnMeleeAttackHit(hit.Count);
+            if (a.Spawn.Hit != null) _session.HitBreakables(a.Contains);
             Struck?.Invoke(a);
             if (a.Spawn.Trigger != SpawnTrigger.OnEnd) Follow(a.Activation, b.Id, SpawnTrigger.OnEnd, a.Position, a.Forward);
         }
