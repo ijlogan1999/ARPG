@@ -1028,7 +1028,7 @@
   "zones": [
     {
       "zone": "z00a_museum_ruin",
-      "bed": "amb_z04_below_bed",
+      "bed": "amb_z00a_museum_ruin_bed",
       "bed_below": null,
       "step": "sfx_player_footstep_wood",
       "step_below": null,
@@ -1054,14 +1054,13 @@
     },
     {
       "zone": "z00m_museum",
-      "bed": "amb_z00_marrow_harbor_bed",
+      "bed": "amb_z00m_museum_bed",
       "bed_below": null,
       "step": "sfx_player_footstep_wood",
       "step_below": null,
       "one_shots": [
         "sfx_env_creak",
-        "sfx_env_lamp",
-        "sfx_env_wind_chime"
+        "sfx_env_lamp"
       ],
       "every_s": [
         14,
@@ -10031,6 +10030,45 @@
           "db": -9,
           "dur": 0.4,
           "count": 8
+        }
+      ]
+    },
+    {
+      "id": "amb_z00a_museum_ruin_bed",
+      "group": "ambience",
+      "volume_db": -16,
+      "variants": 1,
+      "pitch_pct": 0,
+      "max_voices": 1,
+      "loop": true,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "bed",
+          "wind": 0.35,
+          "drips": 0.7,
+          "rumble": 0.3,
+          "drone": 0.3,
+          "room_s": 2
+        }
+      ]
+    },
+    {
+      "id": "amb_z00m_museum_bed",
+      "group": "ambience",
+      "volume_db": -16,
+      "variants": 1,
+      "pitch_pct": 0,
+      "max_voices": 1,
+      "loop": true,
+      "placeholder": true,
+      "layers": [
+        {
+          "r": "bed",
+          "murmur": 0.45,
+          "hum": 0.15,
+          "wind": 0.08,
+          "room_s": 1.5
         }
       ]
     },

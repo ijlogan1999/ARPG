@@ -23,7 +23,7 @@ namespace DrownedStar.Tests
             GameAudio audio = _game.Audio;
             Assert.AreEqual(1, Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None).Length);
             Assert.AreEqual(0, AudioListener.volume, "tests must be silent");
-            Assert.Greater(Times("amb_z01_rail_cut_bed"), 0);
+            Assert.Greater(Times(_game.Session.Db.SoundsData.Zones.Single(z => z.Zone == _game.Session.World.CurrentZone).Bed), 0);
             AiAgent prey = _game.Session.Director.Agents.First(a => a.Profile.Enemy.Id == "enemy_tidebound_dockhand");
             float loudest = 0, most = 0;
             for (int i = 0; i < 60 * 40; i++)

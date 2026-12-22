@@ -1718,6 +1718,12 @@ MonoBehaviour:
     - {fileID: 8300000, guid: 550026df01930cd44a3cd7120504475e, type: 3}
     - {fileID: 8300000, guid: 94c393d15aa59ef4fa6a0e426bc2eca9, type: 3}
     - {fileID: 8300000, guid: 23a9c48f1b97b2b4fbc5fcedf64819c4, type: 3}
+  - id: amb_z00a_museum_ruin_bed
+    clips:
+    - {fileID: 8300000, guid: 59e009d16adbdd74c9f81525fc8bd61f, type: 3}
+  - id: amb_z00m_museum_bed
+    clips:
+    - {fileID: 8300000, guid: fc88b502bb493dd44b29a4215e1215e8, type: 3}
   - id: amb_z01_rail_cut_bed
     clips:
     - {fileID: 8300000, guid: 38cdc01672a3b0c4e979ea7281ad5970, type: 3}
