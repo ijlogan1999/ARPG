@@ -52,6 +52,26 @@ namespace DrownedStar.Core.Tests
             k.Until(() => a.State != AiState.Flee, 2, "return to the fight");
         }
 
+        [Theory]
+        [InlineData(2.4)]
+        [InlineData(5)]
+        [InlineData(9)]
+        public void FlankerGutterAttacksAPlayerWhoAlwaysFacesIt(float distance)
+        {
+            var k = new AiTestKit();
+            AiAgent a = k.Spawn("enemy_gill_gutter", 0, distance, new AiSpawnOptions { Aggro = true });
+            int attacks = 0;
+            bool was = false;
+            for (int i = 0; i < 200; i++)
+            {
+                k.World.PlayerForward = AiMath.Dir(k.World.PlayerPosition, a.Position);
+                k.Run(0.1);
+                if (a.IsAttacking && !was) attacks++;
+                was = a.IsAttacking;
+            }
+            Assert.True(attacks >= 3, "attacks in 20 s: " + attacks + ", state " + a.BehaviourState + " at " + a.DistToPlayer);
+        }
+
         [Fact]
         public void KiterSpitterBackpedalsWhenThePlayerClosesIn()
         {

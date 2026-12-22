@@ -112,7 +112,12 @@ namespace DrownedStar.Core.AI
             public bool NoWater;
             public Position3 Water;
             public double OrbitSign = 1;
+            public bool Rushing;
         }
+
+        // Circling is chasing a point this far ahead; its radius is stretched so the path itself keeps the orbit.
+        private const double LeadDeg = 40, PatienceS = 4;
+        private static readonly double Stretch = 1 / Math.Cos(LeadDeg * Math.PI / 180);
 
         /// <summary>True when the agent stands in the player's back arc.</summary>
         public static bool IsBehindPlayer(AiAgent a)
@@ -157,23 +162,19 @@ namespace DrownedStar.Core.AI
             if (a.TryForcedAttack()) return;
             bool behind = IsBehindPlayer(a);
             double d = a.DistToPlayer;
-            if (behind || a.TimeInState > 4)
+            // A player who never turns away is rushed from the front once patience runs out.
+            if (a.State == AiState.Reposition && a.TimeInState > PatienceS) m.Rushing = true;
+            if (behind || m.Rushing)
             {
                 AiAttack atk = a.SelectAttack();
-                if (atk != null) { a.StartAttack(atk, a.World.PlayerPosition); return; }
-                if (behind)
-                {
-                    a.SetState(AiState.Chase, "chase");
-                    if (d > a.MeleeReach()) a.Move(a.World.PlayerPosition, a.Profile.ChaseSpeed, Locomotion.Run);
-                    return;
-                }
+                if (atk != null) { m.Rushing = false; a.StartAttack(atk, a.World.PlayerPosition); return; }
+                a.SetState(AiState.Chase, "chase");
+                if (d > a.MeleeReach()) a.Move(a.World.PlayerPosition, a.Profile.ChaseSpeed, Locomotion.Run);
+                return;
             }
             // Leap from the orbit when it fits; otherwise circle toward the player's back.
-            if (!behind)
-            {
-                AiAttack leap = a.SelectAttack();
-                if (leap != null && leap.MinRange > 0) { a.StartAttack(leap, a.World.PlayerPosition); return; }
-            }
+            AiAttack leap = a.SelectAttack();
+            if (leap != null && leap.MinRange > 0) { a.StartAttack(leap, a.World.PlayerPosition); return; }
             double lo = 4, hi = 6;
             if (a.Profile.Ai.OrbitM != null && a.Profile.Ai.OrbitM.Count == 2) { lo = a.Profile.Ai.OrbitM[0]; hi = a.Profile.Ai.OrbitM[1]; }
             double r = (lo + hi) / 2;
@@ -181,8 +182,8 @@ namespace DrownedStar.Core.AI
             Position3 back = new Position3(-a.World.PlayerForward.X, 0, -a.World.PlayerForward.Z);
             double cross = fromPlayer.X * back.Z - fromPlayer.Z * back.X;
             m.OrbitSign = cross >= 0 ? 1 : -1;
-            Position3 next = AiMath.Rotate(fromPlayer, 40 * m.OrbitSign);
-            Position3 target = AiMath.Offset(a.World.PlayerPosition, next, d > hi + 2 ? Math.Max(r, d - 3) : r);
+            Position3 next = AiMath.Rotate(fromPlayer, LeadDeg * m.OrbitSign);
+            Position3 target = AiMath.Offset(a.World.PlayerPosition, next, d > hi + 2 ? Math.Max(r, d - 3) : r * Stretch);
             if (a.State != AiState.Reposition || a.BehaviourState != "circle_flank") a.SetState(AiState.Reposition, "circle_flank");
             a.Move(target, a.Profile.ChaseSpeed, Locomotion.Run);
         }
