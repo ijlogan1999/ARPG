@@ -754,6 +754,14 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>pos_m</c>.</summary>
         [JsonProperty("pos_m", Required = Required.Always)]
         public Vec2 PosM { get; set; }
+
+        /// <summary>Locked until this world flag is set. References a <c>flag</c> id. Optional.</summary>
+        [JsonProperty("needs_flag", Required = Required.DisallowNull)]
+        public string NeedsFlag { get; set; }
+
+        /// <summary>Said while it is locked. Optional.</summary>
+        [JsonProperty("locked_text", Required = Required.DisallowNull)]
+        public string LockedText { get; set; }
     }
 
     /// <summary>Model for <c>zones.json zones[].hub_npcs[]</c>.</summary>

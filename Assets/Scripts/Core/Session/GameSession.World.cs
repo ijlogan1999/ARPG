@@ -42,6 +42,9 @@ namespace DrownedStar.Core.Session
             return ZoneMap.Place(zone, zone.Entrances[0].Submap, zone.Entrances[0].PosM);
         }
 
+        /// <summary>False while a stair's door is locked.</summary>
+        public bool IsStairOpen(ZoneStair stair) => stair.NeedsFlag == null || Quests.HasFlag(stair.NeedsFlag);
+
         /// <summary>Where a stair of the current zone leads: the place of its other end.</summary>
         public Position3 OtherEnd(ZoneStair stair)
         {

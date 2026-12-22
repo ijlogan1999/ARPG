@@ -2101,6 +2101,7 @@ namespace DrownedStar.Core.Data
             if (o == null) return;
             w.Enum(o.Dir, E49, p + ".dir");
             w.Ref("submap", o.Submap, p + ".submap");
+            w.Ref("flag", o.NeedsFlag, p + ".needs_flag");
         }
 
         internal static void Walk(ZoneHubNpc o, string p, DataWalker w)

@@ -26,5 +26,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Zones/z03_hollow_fields.unity
     guid: d61386aa8f3eba74d978050f2d0a86cd
+  - enabled: 1
+    path: Assets/Scenes/Zones/z04_st_brine.unity
+    guid: e77768956e42ca14c84a7f2b6fda2c1f
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

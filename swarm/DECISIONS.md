@@ -152,3 +152,8 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D228 Kerosene drums react to any Rite that hits, only while Jonas fights. The explosion does not hurt the player. Three drums stand for one.
 - D229 z03 light: "bright, wrong daylight" at EV 7.2 with a greenish sun of 1900 lux. Colour drains within 14 m of the well completely and fades back over 42 m. 'o' cells are fenced plots, low enough to see over.
 - D230 Trees vanish while they hide the player, like other tall pieces. HUD text on the world has a soft dark backing. Notices move below a boss's life bar.
+- D231 The tide-door to the undercroft needs the Sexton's Key (`stairs[].needs_flag` and `locked_text` in zones.json).
+- D232 Braziers: stand still 1.5 s next to one to light it (`brazier_relight_s`); they burn before a fight and only react while a boss has put them out. The Tide-Bishop will use the same code.
+- D233 Salt barrels break once per fight, by any Rite that hits; the salt lies across the line from the barrel to the Deacon, blocks him for 4 s and slows his helpers by 50%. They stand again when he comes back.
+- D234 A boss's helpers have fixed places in the arena (`ArenaPoint` "add:<tag or enemy id>"), so the chanting Hearers kneel in the niches.
+- D235 Underground submaps get half the moon, one stop less sky and a warm light around the player (15 m); Lights Out shrinks it to the Deacon's 4 m circle. The grass texture has small bare spots instead of one big one, which showed the tiling.

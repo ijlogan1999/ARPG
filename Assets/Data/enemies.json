@@ -4483,6 +4483,7 @@
         "star_notices_damage_taken_pct": 30,
         "brazier_radius_m": 6,
         "brazier_sanity_per_s": 2,
+        "brazier_relight_s": 1.5,
         "dais_radius_m": 5
       },
       "anim_set": "human"

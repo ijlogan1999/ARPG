@@ -55,7 +55,7 @@ namespace DrownedStar.Editor.Levels
             _nx = Mathf.RoundToInt(map.Width * map.CellSize) + Border * 2;
             _nz = Mathf.RoundToInt(map.Height * map.CellSize) + Border * 2;
             _height = Heights();
-            _ground = Layered(look, folder + "/Ground.mat");
+            _ground = Layered(look, folder + "/Ground_" + map.Id + ".mat");
         }
 
         /// <summary>Height of the land at a scene position.</summary>

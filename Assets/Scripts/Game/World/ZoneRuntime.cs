@@ -23,6 +23,8 @@ namespace DrownedStar.Game.World
         private readonly ViewCatalog _views;
         private readonly Transform _root;
         private readonly UnseenSpawner _unseen;
+        private readonly SubmapLight _light;
+        private readonly List<Interactable> _brazierUse = new List<Interactable>();
         private int _submap = -1;
         private readonly List<ArenaPoint> _arena = new List<ArenaPoint>();
         private readonly List<(string id, Vector3 at)> _places = new List<(string, Vector3)>();
@@ -35,6 +37,14 @@ namespace DrownedStar.Game.World
         public ZoneDef Zone { get; }
         /// <summary>Kerosene drums of the arena.</summary>
         public List<ArenaPoint> Drums { get; } = new List<ArenaPoint>();
+        /// <summary>Salt barrels of the arena.</summary>
+        public List<ArenaPoint> SaltBarrels { get; } = new List<ArenaPoint>();
+        /// <summary>Braziers of the arena.</summary>
+        public List<ArenaPoint> Braziers { get; } = new List<ArenaPoint>();
+        /// <summary>Where a boss's kneeling helpers are.</summary>
+        public IEnumerable<Vector3> Niches { get { foreach (ArenaPoint p in _arena) if (p.Kind == "add:niche") yield return p.transform.position; } }
+        /// <summary>Lamps that a boss can put out.</summary>
+        public List<ArenaPoint> ArenaLamps { get; } = new List<ArenaPoint>();
         /// <summary>People and things to use.</summary>
         public List<Interactable> Interactables { get; } = new List<Interactable>();
 
@@ -47,7 +57,15 @@ namespace DrownedStar.Game.World
             _root = new GameObject("Zone " + Zone.Id).transform;
             _root.SetParent(parent);
             if (Zone.UnseenPoints.Count > 0) _unseen = new UnseenSpawner(session.Director, Zone.Id);
-            foreach (ArenaPoint p in Object.FindObjectsByType<ArenaPoint>(FindObjectsSortMode.InstanceID)) { _arena.Add(p); if (p.Kind == "drum") Drums.Add(p); }
+            foreach (ArenaPoint p in Object.FindObjectsByType<ArenaPoint>(FindObjectsSortMode.InstanceID)) 
+            {
+                _arena.Add(p);
+                if (p.Kind == "drum") Drums.Add(p);
+                else if (p.Kind == "salt") SaltBarrels.Add(p);
+                else if (p.Kind == "brazier") Braziers.Add(p);
+                else if (p.Kind == "lamp") ArenaLamps.Add(p);
+            }
+            _light = Object.FindFirstObjectByType<SubmapLight>();
             session.Director.AgentSpawned += PrepareArena;
             Things();
             Packs();
@@ -58,8 +76,23 @@ namespace DrownedStar.Game.World
         {
             if (!(a.Behaviour is EncounterBehaviour boss)) return;
             foreach (ArenaPoint p in _arena) if (p.Kind == "centre") boss.SetArena(p.transform.position.ToCore());
-            if (boss is OrchardFatherBehaviour jonas && Drums.Count > 0) _session.PlaceDrums(jonas, Drums.ConvertAll(p => p.transform.position.ToCore()).ToArray());
+            if (boss is OrchardFatherBehaviour jonas && Drums.Count > 0) _session.PlaceDrums(jonas, Places(Drums));
+            var spots = new Dictionary<string, List<ArenaPoint>>();
+            foreach (ArenaPoint p in _arena)
+            {
+                if (!p.Kind.StartsWith("add:")) continue;
+                string who = p.Kind.Substring(4);
+                if (!spots.ContainsKey(who)) spots[who] = new List<ArenaPoint>();
+                spots[who].Add(p);
+            }
+            foreach (KeyValuePair<string, List<ArenaPoint>> s in spots) boss.Encounter.Waves.Spots[s.Key] = Places(s.Value);
+            if (!(boss is LanternDeaconBehaviour deacon) || Braziers.Count == 0) return;
+            deacon.SetBraziers(Places(Braziers));
+            foreach (ArenaPoint p in SaltBarrels) p.gameObject.SetActive(true);
+            _session.PlaceSaltBarrels(deacon, Places(SaltBarrels), i => SaltBarrels[i].gameObject.SetActive(false));
         }
+
+        private static Position3[] Places(List<ArenaPoint> points) => points.ConvertAll(p => p.transform.position.ToCore()).ToArray();
 
         /// <summary>A free spot next to a point that something may stand on.</summary>
         public static Vector3 Beside(Vector3 at)
@@ -91,6 +124,7 @@ namespace DrownedStar.Game.World
                 if (e.From != null) Add(InteractKind.Exit, e.From, At(e.Submap, e.PosM), 0, 4).Label = "Back to " + _session.Db.Zones.Get(e.From).Name;
             for (int i = 0; i < Zone.Stairs.Count; i++)
                 Add(InteractKind.Stairs, i.ToString(), At(Zone.Stairs[i].Submap, Zone.Stairs[i].PosM), 0, 3.4f).Label = Zone.Stairs[i].Dir == "up" ? "Climb the stairs" : "Go down the stairs";
+            for (int i = 0; i < Braziers.Count; i++) _brazierUse.Add(Add(InteractKind.Brazier, i.ToString(), Braziers[i].transform.position, 0, 2.8f));
             foreach (ZoneHubNpc n in Zone.HubNpcs) Add(InteractKind.Npc, n.Npc, At(n.Submap, n.PosM), 200);
             if (Zone.Stash != null) Solid("set_chest", Add(InteractKind.Stash, "", At(Zone.Stash.Submap, Zone.Stash.PosM), 180));
 
@@ -244,8 +278,15 @@ namespace DrownedStar.Game.World
                 if (m.Kind == AiMarkerKind.Light && (player - m.transform.position).sqrMagnitude < m.Radius * m.Radius * 0.5f) { env.InLamplight = true; break; }
             _session.Player.SanitySystem.Environment = env;
 
+            var fight = _session.Boss?.Behaviour as IBrazierFight;
+            for (int i = 0; i < _brazierUse.Count; i++) _brazierUse[i].Idle = fight == null || fight.Braziers[i].Lit;
+
             int map = Mathf.Clamp((int)(player.z / ZoneMap.SubmapSpacing), 0, Zone.Submaps.Count - 1);
-            if (map != _submap) _session.World.ReachLocation(Zone.Submaps[_submap = map].Id);
+            if (map != _submap)
+            {
+                _session.World.ReachLocation(Zone.Submaps[_submap = map].Id);
+                if (_light != null) _light.Submap = map;
+            }
             for (int i = _places.Count - 1; i >= 0; i--)
             {
                 if ((player - _places[i].at).sqrMagnitude > ReachRadius * ReachRadius) continue;

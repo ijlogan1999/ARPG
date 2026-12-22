@@ -3619,7 +3619,9 @@
           "pos_m": [
             218.0,
             14.0
-          ]
+          ],
+          "needs_flag": "flag_has_sexton_key",
+          "locked_text": "The tide-door is locked. The sexton kept the key."
         },
         {
           "dir": "up",

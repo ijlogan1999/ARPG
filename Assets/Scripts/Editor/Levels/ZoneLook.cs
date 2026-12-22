@@ -1,5 +1,6 @@
 using System;
 using DrownedStar.Core.World;
+using DrownedStar.Game.World;
 using UnityEngine;
 
 namespace DrownedStar.Editor.Levels
@@ -22,6 +23,10 @@ namespace DrownedStar.Editor.Levels
         public Color SunFilter = Color.white;
         public Color SkyTop, SkyMiddle, SkyBottom, FogColor;
         public float SkyExposure = 9, FogDistance = 70, FogHeight = 12;
+        /// <summary>Ground of the submaps below the first, or null when there are none.</summary>
+        public GroundLook Below;
+        /// <summary>Below ground: stops less sky, and the share of the sun or moon that is left.</summary>
+        public float BelowDarker = 1, BelowSun = 0.5f;
 
         /// <summary>The look of a zone, or null when it is not designed yet.</summary>
         public static ZoneLook For(string zoneId)
@@ -33,6 +38,7 @@ namespace DrownedStar.Editor.Levels
                 case "z02_saltworks": return Saltworks();
                 case "z02b_lighthouse": return Lighthouse();
                 case "z03_hollow_fields": return HollowFields();
+                case "z04_st_brine": return Church();
                 default: return null;
             }
         }
@@ -443,6 +449,123 @@ namespace DrownedStar.Editor.Levels
                 s.Box("M_hue_emissive", 262, 46, 2.3f, 0.02f, 2.3f, 45, 0.02f, false);
                 s.Hue(262, 1.4f, 46, 60000, 22);
                 s.Arena("centre", 262, 46);
+            },
+        };
+
+        // A church in a storm, split down the middle, and the crypt the sea found under it.
+        private static ZoneLook Church() => new ZoneLook
+        {
+            Ground = new GroundLook { Ground = "M_grass_grey", Patch = "M_mud", Road = "M_cobble_wet", Cliff = "M_rock_wet", CliffHeight = 3, RoadSymbols = ":<>Wv" },
+            Below = new GroundLook { Ground = "M_flagstone", Patch = "M_rock_wet", Road = "M_cobble_wet", Cliff = "M_rock_wet", CliffHeight = 3, RoadSymbols = ":<>W^", Water = "M_water_cistern" },
+            Exposure = 3.4f, SunLux = 20, SunKelvin = 6500, SunFilter = Hex("A6B4CC"), SunElevation = 46, SunAzimuth = 210,
+            SkyTop = new Color(0.10f, 0.13f, 0.19f), SkyMiddle = new Color(0.16f, 0.20f, 0.25f), SkyBottom = new Color(0.05f, 0.06f, 0.07f), SkyExposure = 6.1f,
+            FogDistance = 85, FogHeight = 10, FogColor = Hex("6E7888"),
+            CoverCell = (s, map, c, r) =>
+            {
+                var p = map.Center(c, r);
+                float x = (float)p.X, z = (float)p.Z;
+                bool nave = c < 37 && r > 8;
+                string[] from = nave ? new[] { "Church/EN_Church_Pew_4m", "Church/EN_Church_Pew_4m", "Church/EN_Church_Pew_Broken_4m", "Church/EN_Church_Pew_4m", "Church/EN_Church_Pew_Overturned_4m" }
+                    : new[] { "Props/PR_Gravestone_Obelisk", "Props/PR_Gravestone_Ledger", "Props/PR_Gravestone_Cross", "Props/PR_Gravestone_Ledger" };
+                string piece = from[(c * 3 + r * 5) % from.Length];
+                if (nave) foreach (float dx in new[] { -1f, 0.8f }) s.Put(piece, x + dx, 0.03f, z, 90, 0.95f, false);
+                else s.Put(piece, x, 0, z, (c * 37 + r * 11) % 24 - 12, 1.3f, false);
+            },
+            Buildings = new[]
+            {
+                new Building // the nave with the Lady Chapel and the vestry
+                {
+                    Walls = Building.Cells(15, 8, 45, 17), Body = "M_stone_granite", Floor = "Church/EN_Church_Floor_Nave_4x4", OpenWater = true, Height = 5.6f,
+                    Rooms = new[]
+                    {
+                        Building.Cells(21, 9, 36, 12), Building.Cells(19, 13, 36, 16), Building.Cells(16, 9, 19, 11), Building.Cells(38, 9, 44, 15), Building.Cells(24, 8, 24, 8), Building.Cells(36, 8, 36, 8),
+                        Building.Cells(20, 10, 20, 10), Building.Cells(37, 10, 37, 10), Building.Cells(18, 12, 18, 12), Building.Cells(41, 12, 41, 12), Building.Cells(22, 17, 22, 17), Building.Cells(34, 17, 34, 17),
+                    },
+                    Outside = new[] { "Church/EN_Church_Wall_Granite_Lancet", "Church/EN_Church_Wall_Granite_Buttress", "Church/EN_Church_Wall_Granite_Plain" },
+                    Inside = new[] { "Church/EN_Church_Wall_Granite_Lancet", "Church/EN_Church_Wall_Granite_Plain", "Church/EN_Church_Wall_Granite_LancetHue", "Church/EN_Church_Wall_Granite_Plain" },
+                },
+                new Building // the undercroft: every wall of it
+                {
+                    Submap = 1, Walls = Building.Cells(0, 0, 65, 16), Body = "M_stone_granite", Cap = "M_rock_wet", Height = 3.6f,
+                    Outside = new[] { "Church/EN_Church_Crypt_NicheWall_4m" },
+                },
+            },
+            SetPieces = s =>
+            {
+                // The bluff road and the churchyard.
+                foreach ((float x, float z) in new[] { (42f, 83f), (74f, 75f), (106f, 83f), (110f, 68f), (62f, 42f), (74f, 22f) })
+                {
+                    s.Put("Props/PR_GasLampPost", x, 0, z, x * 3);
+                    s.Lamp(x, 3.4f, z, 2000, 5200, 15, 0.1f);
+                }
+                string[] graves = { "PR_Gravestone_Rounded", "PR_Gravestone_Cross", "PR_Gravestone_Leaning", "PR_Gravestone_Obelisk", "PR_Gravestone_Ledger" };
+                s.Clutter(34, 64, 66, 72, 6, graves);
+                s.Clutter(72, 64, 90, 86, 5, graves);
+                s.Clutter(116, 64, 136, 86, 6, graves);
+                s.Clutter(148, 62, 192, 84, 8, graves);
+                s.Clutter(186, 38, 202, 60, 5, graves);
+                s.Clutter(208, 6, 236, 22, 5, graves);
+                s.PutTall("Church/EN_Church_BellTower", 128, 0, 95, 0);
+                s.Lamp(172, 2.6f, 76, 2000, 4200, 13, 0.2f);
+                s.Lamp(192, 2.6f, 50, 2000, 4200, 13, 0.2f);
+                // The nave: candles that nobody lit, columns, the altar, and what shines up through the crack.
+                foreach ((float x, float z, float yaw) in new[] { (86f, 58.4f, 180f), (100f, 58.4f, 180f), (128f, 58.4f, 180f), (142f, 58.4f, 180f), (78f, 42f, 90f), (92f, 31.4f, 0f), (134f, 31.4f, 0f) })
+                {
+                    s.Put("Props/PR_VotiveRack_Haven", x, 0.03f, z, yaw);
+                    s.Lamp(x, 1.9f, z < 32 ? z + 0.6f : z - 0.6f, 1900, 9000, 15, 0.15f);
+                }
+                foreach (float x in new[] { 90f, 106f, 122f, 138f }) s.PutTall("Church/EN_Church_Column_8m", x, 0, 58.6f, 0, true);
+                s.Put("Church/EN_Church_OrganPipes", 114, 0.03f, 58.6f, 180);
+                s.Put("Church/EN_Church_Altar", 145.8f, 0.03f, 42, 270);
+                s.Put("Church/EN_Church_Pulpit", 142, 0.03f, 34, 250);
+                s.Box("M_leather_worn", 138, 42, 11, 0.02f, 3, 0, 0.05f, false);
+                s.Lamp(144, 2.6f, 42, 1900, 7000, 14, 0.12f, true);
+                foreach ((float x, float z) in new[] { (114f, 54f), (112f, 44f), (110f, 32f) }) s.Hue(x, 0.6f, z, 7000, 14);
+                // Lady Chapel.
+                s.Put("Church/EN_Church_Altar", 66, 0.03f, 58, 180, 0.7f);
+                s.Put("Church/EN_Church_Pew_4m", 74, 0.03f, 57.6f, 0, 0.8f);
+                // Vestry.
+                s.Lamp(164, 2.6f, 54, 2100, 5200, 14, 0.05f);
+                s.Lamp(172, 2.6f, 38, 2100, 5200, 14, 0.05f);
+                s.Shelf(158, 59.2f, 6); s.Shelf(172, 59.2f, 5);
+                s.Table(172, 50, 80); s.Counter(158, 42, 4);
+                s.Box("M_leather_worn", 164, 50, 8, 0.02f, 5, 0, 0.05f, false);
+                s.Clutter(154, 34, 160, 40, 2, "PR_Crate_1m", "PR_Crate_Small");
+                // South cloister and the tide-door.
+                foreach ((float x, float z) in new[] { (92f, 18f), (130f, 22f), (160f, 18f), (190f, 24f) }) s.Lamp(x, 2.8f, z, 1900, 4600, 14, 0.12f);
+                s.Clutter(78, 6, 104, 24, 4, "PR_Gravestone_Rounded", "PR_Barrel", "PR_Crate_1m");
+                s.Clutter(140, 8, 184, 26, 7, "PR_Gravestone_Rounded", "PR_Gravestone_Cross", "PR_Barrel_Salt");
+                s.PutTall("Church/EN_Church_Arch_Gothic_4m", 218, 0, 17.4f, 180);
+                s.Lamp(222, 2.4f, 16, 2000, 5200, 13, 0.08f);
+
+                // The undercroft: oil lamps far apart.
+                const float U = 400;
+                foreach ((float x, float z) in new[] { (54f, 58f), (46f, 46f), (74f, 47f), (102f, 47f), (92f, 55f), (134f, 55f), (158f, 55f), (54f, 36f), (110f, 39f), (64f, 10f), (134f, 6f), (166f, 30f), (174f, 10f), (88f, 30f), (140f, 24f), (112f, 14f) })
+                {
+                    s.Put("Props/PR_Lantern_Kerosene", x + 1.2f, 0, U + z, x * 9);
+                    s.Lamp(x + 1, 1.7f, U + z, 1900, 7500, 15, 0.15f);
+                }
+                foreach (float x in new[] { 74f, 102f, 130f, 158f })
+                    foreach (float z in new[] { 32f, 12f }) s.PutTall("Church/EN_Church_Crypt_Pillar", x, -0.2f, U + z, 0, true);
+                foreach ((float x, float z, float yaw) in new[] { (78f, 44f, 90f), (106f, 49f, 0f), (126f, 57f, 0f), (140f, 51f, 20f), (90f, 6f, 5f), (110f, 5f, 0f), (150f, 5f, 0f), (54f, 50f, 90f) }) s.Put("Props/PR_Gravestone_Ledger", x, 0, U + z, yaw, 1.1f);
+                s.Hue(92, 0.4f, U + 18, 5200, 20);
+                s.Hue(166, 0.9f, U + 14, 2600, 9);
+                // The old chapel: braziers, salt, and four niches with someone kneeling in each.
+                s.Arena("centre", 218, U + 44);
+                s.Brazier(201, U + 38); s.Brazier(218, U + 32); s.Brazier(238, U + 42);
+                foreach ((float x, float z) in new[] { (198.4f, 54f), (198.4f, 45.5f), (212f, 29.6f), (237f, 29.6f), (250f, 40f), (222f, 59f) })
+                {
+                    ArenaPoint barrel = s.Arena("salt", x, U + z);
+                    s.Put("Props/PR_Barrel_Salt", x, 0, U + z, x * 11, 1.25f, false).transform.SetParent(barrel.transform, true);
+                }
+                foreach ((float x, float z) in new[] { (212f, 58f), (232f, 58f), (204f, 30f), (228f, 30f) }) s.Arena("add:niche", x, U + z);
+                foreach ((float x, float z) in new[] { (206f, 54f), (226f, 32f), (234f, 46f) }) s.Arena("add:enemy_gill_gutter", x, U + z);
+                foreach ((float x, float z) in new[] { (208f, 58f), (240f, 58f), (246f, 34f) })
+                    s.Lamp(x, 2.2f, U + z, 1900, 4200, 13, 0.1f).transform.SetParent(s.Arena("lamp", x, U + z).transform, true);
+                s.Put("Church/EN_Church_Altar", 250.6f, 0, U + 46, 270);
+                s.Hue(218, 0.5f, U + 44, 5200, 18);
+                s.Hue(250, 1.2f, U + 30, 4200, 10);
+                s.Put("Church/EN_Church_Pew_Broken_4m", 208, 0, U + 55, 10); s.Put("Church/EN_Church_Pew_4m", 228, 0, U + 54.6f, 0);
             },
         };
 

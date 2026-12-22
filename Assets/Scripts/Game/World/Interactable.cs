@@ -5,7 +5,7 @@ using UnityEngine;
 namespace DrownedStar.Game.World
 {
     /// <summary>What happens when the player uses it.</summary>
-    public enum InteractKind { Npc, Stash, Lore, Waypoint, Haven, Chest, Exit, QuestItem, Stairs, Meeting }
+    public enum InteractKind { Npc, Stash, Lore, Waypoint, Haven, Chest, Exit, QuestItem, Stairs, Meeting, Brazier }
 
     /// <summary>Something in a scene that the interact key or a click uses.</summary>
     public sealed class Interactable : MonoBehaviour
@@ -21,6 +21,8 @@ namespace DrownedStar.Game.World
         public string Id => id;
         /// <summary>Extra text: an exit's name, a container's loot table.</summary>
         public string Label { get; set; }
+        /// <summary>True while there is nothing to do with it.</summary>
+        public bool Idle { get; set; }
         /// <summary>Reach in metres.</summary>
         public float Range => range;
 
@@ -54,6 +56,7 @@ namespace DrownedStar.Game.World
                 case InteractKind.Waypoint: return "Touch the waystone";
                 case InteractKind.Haven: return "Light the lamp";
                 case InteractKind.Chest: return "Open";
+                case InteractKind.Brazier: return "Light the brazier";
                 case InteractKind.Exit: return Label ?? db.Zones.Get(id).Name;
                 case InteractKind.QuestItem: return "Take: " + db.QuestItems.Get(id).Name;
                 default: return "Read: " + db.LorePickups.Get(id).Title;

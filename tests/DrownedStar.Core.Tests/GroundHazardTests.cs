@@ -123,5 +123,47 @@ namespace DrownedStar.Core.Tests
             Run(g.s, 0.1);
             Assert.Empty(g.s.Hazards);
         }
+
+        [Fact]
+        public void SaltBarrelsBreakOnceDuringTheFightAndTheirSaltSlowsHelpers()
+        {
+            var g = New();
+            g.s.World.PlaceIn("z04_st_brine");
+            AiAgent boss = g.s.SpawnBoss(TestData.Db.Zones.Get("z04_st_brine").Bosses[0]);
+            var deacon = (LanternDeaconBehaviour)boss.Behaviour;
+            Position3 niche = AiMath.Offset(boss.Position, new Position3(1, 0, 0), 12), barrel = AiMath.Offset(boss.Position, new Position3(0, 0, 1), 12);
+            deacon.Encounter.Waves.Spots["niche"] = new[] { niche };
+            int broken = 0;
+            g.s.PlaceSaltBarrels(deacon, new[] { barrel }, i => broken++);
+            g.s.HitBreakables(barrel, barrel, 0);
+            Assert.Equal(0, broken); // not before the fight
+
+            Stand(g, AiMath.Offset(boss.Position, new Position3(0, 0, -1), 14));
+            Run(g.s, 0.3);
+            Assert.True(deacon.Encounter.Started);
+            AiAgent hearer = g.s.Director.Agents.First(a => a.Options.Tag == "niche");
+            Assert.True(AiMath.Dist(hearer.Position, niche) < 0.5);
+
+            AiAgent gutter = g.s.Director.Spawn("enemy_gill_gutter", 11, MonsterRarity.Normal, barrel);
+            double free = gutter.MoveSpeedMultiplier;
+            g.s.HitBreakables(barrel, barrel, 0);
+            g.s.HitBreakables(barrel, barrel, 0);
+            Assert.Equal(1, broken);
+            Run(g.s, 0.05);
+            Assert.Equal(free - 0.5, gutter.MoveSpeedMultiplier, 6);
+            Run(g.s, 5);
+            Assert.Equal(free, gutter.MoveSpeedMultiplier, 6);
+        }
+
+        [Fact]
+        public void TheTideDoorIsLockedWithoutTheSextonsKey()
+        {
+            var g = New();
+            var stairs = TestData.Db.Zones.Get("z04_st_brine").Stairs;
+            Assert.False(g.s.IsStairOpen(stairs.First(x => x.Dir == "down")));
+            Assert.True(g.s.IsStairOpen(stairs.First(x => x.Dir == "up")));
+            g.s.Quests.SetFlag("flag_has_sexton_key");
+            Assert.True(g.s.IsStairOpen(stairs.First(x => x.Dir == "down")));
+        }
     }
 }

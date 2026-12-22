@@ -61,7 +61,7 @@ namespace DrownedStar.Editor.Levels
             {
                 int submap = i;
                 var map = new ZoneMap(db, zone, i);
-                var terrain = new ZoneTerrain(map, look.Ground, folder, (c, r) => ZoneWalls.IsWall(look, map, submap, c, r));
+                var terrain = new ZoneTerrain(map, i > 0 && look.Below != null ? look.Below : look.Ground, folder, (c, r) => ZoneWalls.IsWall(look, map, submap, c, r));
                 terrain.Build(level);
                 Blockers(level, map);
                 ZoneWalls.Build(look, map, i, new SetDresser(level), level);
@@ -241,6 +241,26 @@ namespace DrownedStar.Editor.Levels
                 local.priority = 1;
                 local.sharedProfile = grey;
             }
+            if (look.Below != null)
+            {
+                // Rooms under the ground: hardly any sky.
+                var under = ScriptableObject.CreateInstance<VolumeProfile>();
+                AssetDatabase.CreateAsset(under, folder + "/Below.asset");
+                GradientSky dim = under.Add<GradientSky>(false);
+                dim.exposure.Override(look.SkyExposure - look.BelowDarker);
+                Fog mist = under.Add<Fog>(false);
+                mist.meanFreePath.Override(look.FogDistance * 0.7f);
+                foreach (VolumeComponent c in under.components) AssetDatabase.AddObjectToAsset(c, under);
+                EditorUtility.SetDirty(under);
+                var local = new GameObject("Below").AddComponent<Volume>();
+                local.transform.position = new Vector3(0, 0, ZoneMap.SubmapSpacing * 1.4f);
+                var box = local.gameObject.AddComponent<BoxCollider>();
+                box.isTrigger = true;
+                box.size = new Vector3(2000, 400, ZoneMap.SubmapSpacing);
+                local.isGlobal = false;
+                local.priority = 1;
+                local.sharedProfile = under;
+            }
             if (look.SunLux <= 0) return;
 
             var sun = new GameObject("Sun").AddComponent<Light>();
@@ -252,6 +272,7 @@ namespace DrownedStar.Editor.Levels
             sun.colorTemperature = look.SunKelvin;
             sun.color = look.SunFilter;
             sun.shadows = LightShadows.Soft;
+            sun.gameObject.AddComponent<SubmapLight>().Configure(1, look.BelowSun);
             // The azimuth says where the light comes from.
             sun.transform.rotation = Quaternion.Euler(look.SunElevation, look.SunAzimuth - 180, 0);
         }
@@ -337,6 +358,17 @@ namespace DrownedStar.Editor.Levels
             p.transform.position = new Vector3(x, 0, z);
             p.Kind = kind;
             return p;
+        }
+
+        /// <summary>A brazier of a boss's arena, with its fire.</summary>
+        public void Brazier(float x, float z)
+        {
+            ArenaPoint p = Arena("brazier", x, z);
+            Put("Props/PR_Brazier", x, 0, z, x * 7, 1.3f).transform.SetParent(p.transform, true);
+            Light fire = Point(x, 1.9f, z, 16000, 12, 0.18f, false);
+            fire.useColorTemperature = true;
+            fire.colorTemperature = 1800;
+            fire.transform.SetParent(p.transform, true);
         }
 
         /// <summary>A counter with an overhanging top.</summary>

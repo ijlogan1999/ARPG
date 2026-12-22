@@ -147,6 +147,80 @@ namespace DrownedStar.Tests
     }
 
     /// <summary>Thessaly Farm and the Hollow Fields.</summary>
+    public sealed class ChurchTests : ZoneSceneTests
+    {
+        protected override string Zone => "z04_st_brine";
+        protected override (string, float, float)[] Spots => new[]
+        {
+            ("arrival", 34f, 76f), ("yard", 98f, 78f), ("graves", 170f, 72f), ("nave", 98f, 50f), ("crack", 122f, 44f), ("altar", 138f, 38f), ("chapel", 68f, 50f), ("vestry", 166f, 46f),
+            ("cloister", 130f, 16f), ("tide_door", 216f, 12f), ("crypt", 54f, 454f), ("nest", 130f, 454f), ("hall", 110f, 424f), ("old_chapel", 208f, 434f), ("stair", 246f, 432f),
+        };
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator TheTideDoorNeedsTheKey()
+        {
+            yield return SkipTalk();
+            Interactable down = _game.Zone.Interactables.First(i => i.Kind == InteractKind.Stairs && i.Label.StartsWith("Go down"));
+            _game.Use(down);
+            yield return Frames(5);
+            Assert.Less(_game.PlayerBody.transform.position.z, 200, "the door was open");
+            _game.Session.Quests.SetFlag("flag_has_sexton_key");
+            _game.Use(down);
+            yield return Frames(5);
+            Assert.Greater(_game.PlayerBody.transform.position.z, 300, "the door stayed shut");
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator TheDeaconPutsOutTheLightsAndTheyCanBeLitAgain()
+        {
+            yield return SkipTalk();
+            foreach (AiAgent a in _game.Session.Director.Agents.ToList()) if (!(a.Behaviour is EncounterBehaviour)) a.Despawn("test");
+            Assert.AreEqual(3, _game.Zone.Braziers.Count);
+            Assert.AreEqual(6, _game.Zone.SaltBarrels.Count);
+            _game.PlayerBody.Warp(new Vector3(203, 0, 436));
+            yield return Frames(60);
+            AiAgent boss = _game.Session.Boss;
+            Assert.IsNotNull(boss, "the fight did not start");
+            var deacon = (LanternDeaconBehaviour)boss.Behaviour;
+            yield return Capture("z04_deacon");
+            Assert.AreEqual(4, _game.Session.Director.Agents.Count(a => a.Options.Tag == "niche"));
+            foreach (AiAgent a in _game.Session.Director.Agents.Where(a => a.Options.Tag == "niche"))
+                Assert.IsTrue(_game.Zone.Niches.Any(n => (n - new Vector3((float)a.Position.X, 0, (float)a.Position.Z)).magnitude < 2), "a Hearer kneels outside the niches");
+
+            boss.Monster.ApplyDamage(new DrownedStar.Core.Combat.DamageResult { LifeLost = boss.Monster.Life.Max * 0.36 });
+            for (int i = 0; i < 1500 && !deacon.LightsOut; i++)
+            {
+                _game.Session.Player.Life.Fill();
+                yield return null;
+            }
+            Assert.IsTrue(deacon.LightsOut, "the lights stayed on");
+            yield return Frames(30);
+            yield return Capture("z04_lights_out");
+            // The one next to the player; one far away does not react.
+            List<Interactable> all = _game.Zone.Interactables.Where(i => i.Kind == InteractKind.Brazier).OrderBy(i => Vector3.Distance(i.transform.position, _game.PlayerBody.transform.position)).ToList();
+            Interactable use = all[0];
+            int near = int.Parse(use.Id);
+            Assert.IsFalse(deacon.Braziers[near].Lit);
+            Assert.IsFalse(use.Idle);
+            _game.Use(use);
+            for (int i = 0; i < 300 && !deacon.Braziers[near].Lit && deacon.LightsOut; i++)
+            {
+                _game.Session.Player.Life.Fill();
+                yield return null;
+            }
+            Assert.IsTrue(deacon.Braziers[near].Lit, "the brazier did not light");
+            yield return Capture("z04_brazier");
+
+            ArenaPoint barrel = _game.Zone.SaltBarrels[0];
+            var at = new DrownedStar.Core.Entities.Position3(barrel.transform.position.x, 0, barrel.transform.position.z);
+            _game.Session.HitBreakables(at, at, 0);
+            yield return Frames(3);
+            Assert.IsFalse(barrel.gameObject.activeSelf, "the barrel still stands");
+            Assert.IsTrue(_game.Session.Hazards.Any(h => h.Id == "salt_line"), "no salt line");
+            yield return Capture("z04_salt");
+        }
+    }
+
     public sealed class HollowFieldsTests : ZoneSceneTests
     {
         protected override string Zone => "z03_hollow_fields";

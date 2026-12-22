@@ -483,7 +483,8 @@ def mat_grass_grey(res):
     T = Tex(res, 1201)
     blades = T.fbm(64, 3, u=T.u, v=(T.v * 0.25) % 1.0)
     n = T.fbm(6, 5)
-    dirt = smooth(0.7, 0.78, T.fbm(4, 4)) * 0.7
+    # Many small bare spots: one large blotch showed the tiling on every field.
+    dirt = smooth(0.62, 0.8, T.fbm(24, 3)) * 0.4
     base = ramp(blades * 0.6 + n * 0.4, [(0, "#4A4B3E"), (0.5, "#6A6A56"), (1, "#8C8A72")])
     base = mix(base, hexc("#3A2C20"), dirt)
     h = blades * 0.01 * (1 - dirt) + n * 0.01

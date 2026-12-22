@@ -16,6 +16,12 @@ namespace DrownedStar.Editor.Levels
         /// <summary>Material of the wall's body, seen where a wall is cut low.</summary>
         public string Body = "M_wood_dark";
         public string Floor = "Town/EN_Harbor_Floor_Wood_4x4";
+        /// <summary>Material on top of the walls.</summary>
+        public string Cap = "M_roof_shingle";
+        /// <summary>Height of the walls that need not be cut low.</summary>
+        public float Height = 4;
+        /// <summary>True when the floor has holes where the map has water.</summary>
+        public bool OpenWater;
 
         /// <summary>First and last column and row, both included.</summary>
         public static RectInt Cells(int c0, int r0, int c1, int r1) => new RectInt(c0, r0, c1 - c0 + 1, r1 - r0 + 1);
@@ -27,7 +33,7 @@ namespace DrownedStar.Editor.Levels
     /// </summary>
     internal static class ZoneWalls
     {
-        private const float Tall = 4, Low = 1.05f, Cap = 0.1f, FaceOffset = 0.3f, FloorLift = 0.03f;
+        private const float Low = 1.05f, Cap = 0.1f, FaceOffset = 0.3f, FloorLift = 0.03f;
 
         /// <summary>True when the cell is a wall of a building and not land.</summary>
         public static bool IsWall(ZoneLook look, ZoneMap map, int submap, int c, int r)
@@ -46,13 +52,14 @@ namespace DrownedStar.Editor.Levels
             foreach (Building b in look.Buildings)
             {
                 if (b.Submap != submap) continue;
-                Material body = ZoneTerrain.Triplanar(b.Body), cap = ZoneTerrain.Triplanar("M_roof_shingle");
+                Material body = ZoneTerrain.Triplanar(b.Body), cap = ZoneTerrain.Triplanar(b.Cap);
                 foreach (Vector2Int cell in b.Walls.allPositionsWithin)
                     if (map[cell.x, cell.y] == '#' && done.Add(cell)) Wall(b, map, cell.x, cell.y, dresser, root, body, cap);
                 foreach (RectInt room in b.Rooms)
                     foreach (Vector2Int cell in room.allPositionsWithin)
                     {
                         if (!map.IsWalkable(cell.x, cell.y) && map[cell.x, cell.y] != 'o') continue;
+                        if (b.OpenWater && map[cell.x, cell.y] == ',') continue;
                         Position3 p = map.Center(cell.x, cell.y);
                         dresser.Put(b.Floor, (float)p.X, FloorLift, (float)p.Z, 0, 1, false);
                     }
@@ -65,7 +72,7 @@ namespace DrownedStar.Editor.Levels
             float x = (float)p.X, z = (float)p.Z, s = map.CellSize;
             // The camera looks along +x +z: what lies east and north of the wall is behind it.
             bool low = map.IsWalkable(c + 1, r) || map.IsWalkable(c, r - 1) || map.IsWalkable(c + 1, r - 1);
-            float h = low ? Low : Tall;
+            float h = low ? Low : b.Height;
             Block(root, new Vector3(x, h / 2 - 0.25f, z), new Vector3(s, h + 0.5f, s), body);
             Block(root, new Vector3(x, h + Cap / 2, z), new Vector3(s, Cap, s), cap);
             if (low) return;

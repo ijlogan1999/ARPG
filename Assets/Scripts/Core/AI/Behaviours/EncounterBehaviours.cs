@@ -16,6 +16,19 @@ namespace DrownedStar.Core.AI
         public bool Lit;
     }
 
+    /// <summary>A fight in which the player can light braziers that keep the dark away.</summary>
+    public interface IBrazierFight
+    {
+        /// <summary>The braziers.</summary>
+        IReadOnlyList<ArenaLight> Braziers { get; }
+        /// <summary>Seconds of standing still that lighting one takes.</summary>
+        double BrazierLightSeconds { get; }
+        /// <summary>Radius of the lit circle in metres.</summary>
+        double BrazierRadius { get; }
+        /// <summary>The player finished lighting brazier <paramref name="index"/>.</summary>
+        void LightBrazier(int index);
+    }
+
     /// <summary>
     /// The Wreck-Captain (ENEMIES.md 6): melee/ranged kit from data plus the Lamp Beam arena hazard. After the lens
     /// shutters clank (<c>beam_shutter_s</c> warning telegraph) a 20 x 3 m beam rotates from the lens at
@@ -254,7 +267,7 @@ namespace DrownedStar.Core.AI
     /// last <c>flame_trail_s[phase]</c>. Salt barrels (<see cref="BreakSaltBarrel"/>) lay 6 m salt lines he will not
     /// cross for <c>salt_block_s</c> (he paths around the end).
     /// </summary>
-    public sealed class LanternDeaconBehaviour : EncounterBehaviour
+    public sealed class LanternDeaconBehaviour : EncounterBehaviour, IBrazierFight
     {
         private struct SaltLine
         {
@@ -264,6 +277,8 @@ namespace DrownedStar.Core.AI
 
         private const string LightsOutId = "atk_deacon_lights_out";
         private const string FlameSpillId = "atk_deacon_flame_spill";
+        private const string SaltSource = "salt_line";
+        private readonly HashSet<AiAgent> _slowed = new HashSet<AiAgent>();
         private readonly List<SaltLine> _salt = new List<SaltLine>();
         private readonly List<AiAgent> _scratch = new List<AiAgent>();
         private ArenaLight[] _braziers = Array.Empty<ArenaLight>();
@@ -282,6 +297,13 @@ namespace DrownedStar.Core.AI
         /// <summary>Player light radius during darkness.</summary>
         public double PlayerLightRadius { get; private set; }
 
+        /// <inheritdoc/>
+        public double BrazierLightSeconds { get; private set; }
+        /// <inheritdoc/>
+        public double BrazierRadius => _brazierRadius;
+        /// <inheritdoc/>
+        public void LightBrazier(int index) => RelightBrazier(index);
+
         /// <summary>Slow applied to adds standing on a salt line, percent.</summary>
         public double SaltSlowPct => _saltSlow;
 
@@ -297,6 +319,7 @@ namespace DrownedStar.Core.AI
             PlayerLightRadius = p.Param("lights_out_light_radius_m");
             _darkSanity = p.Param("lights_out_sanity_per_s");
             _brazierRadius = p.Param("brazier_radius_m");
+            BrazierLightSeconds = p.Param("brazier_relight_s");
             _saltLen = p.Param("salt_line_m");
             _saltBlock = p.Param("salt_block_s");
             _saltSlow = p.Param("salt_add_slow_pct");
@@ -414,11 +437,27 @@ namespace DrownedStar.Core.AI
                 if (s.Left <= 0) _salt.RemoveAt(i);
                 else _salt[i] = s;
             }
+            SlowOnSalt(a);
             if (_darkLeft <= 0) return;
             int chanting = Chanting;
             if (chanting > 0) a.HealPct(_healPct * chanting * dt, "chant");
             _darkLeft -= dt;
             if (_darkLeft <= 0) { _darkLeft = 1e-9; EndLightsOut(a); }
+        }
+
+        private void SlowOnSalt(AiAgent boss)
+        {
+            if (_salt.Count == 0 && _slowed.Count == 0) return;
+            foreach (AiAgent add in boss.Director.Agents)
+            {
+                if (add == boss || OnSalt(add.Position) == _slowed.Contains(add)) continue;
+                if (_slowed.Remove(add)) add.Monster.Stats.RemoveModifiersFromSource(SaltSource);
+                else
+                {
+                    _slowed.Add(add);
+                    add.Monster.Stats.AddModifier(new StatModifier("movement_speed_pct", ModifierKind.Flat, -_saltSlow, SaltSource));
+                }
+            }
         }
 
         /// <inheritdoc/>
@@ -460,7 +499,7 @@ namespace DrownedStar.Core.AI
     /// during which Crane takes +30% damage), Root Spears rotating 45° per cast, the soft enrage (+25% attack speed, w3
     /// flood, Return of the Tide every 12 s), the hard enrage (-5 Sanity/s everywhere), and the 20 s post-kill escape.
     /// </summary>
-    public sealed class TideBishopBehaviour : EncounterBehaviour
+    public sealed class TideBishopBehaviour : EncounterBehaviour, IBrazierFight
     {
         private const string SurgeId = "atk_crane_tidal_surge";
         private const string ReturnId = "atk_crane_return_of_the_tide";
@@ -495,6 +534,10 @@ namespace DrownedStar.Core.AI
         /// <summary>Escape water damage in % max life per second (cannot kill).</summary>
         public double EscapeDamagePctPerS { get; private set; }
 
+        /// <inheritdoc/>
+        public double BrazierLightSeconds { get; private set; }
+        /// <inheritdoc/>
+        public double BrazierRadius => _brazierRadius;
         /// <summary>The two braziers (east, west).</summary>
         public IReadOnlyList<ArenaLight> Braziers => _braziers;
 
@@ -522,6 +565,7 @@ namespace DrownedStar.Core.AI
             _noticesPct = p.Param("star_notices_damage_taken_pct");
             _brazierRadius = p.Param("brazier_radius_m");
             _brazierSanity = p.Param("brazier_sanity_per_s");
+            BrazierLightSeconds = p.Param("brazier_relight_s");
             _daisRadius = p.Param("dais_radius_m");
             _braziers[0].Position = AiMath.Offset(a.Home, new Position3(1, 0, 0), 24);
             _braziers[1].Position = AiMath.Offset(a.Home, new Position3(-1, 0, 0), 24);

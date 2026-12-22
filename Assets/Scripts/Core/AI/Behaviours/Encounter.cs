@@ -39,6 +39,9 @@ namespace DrownedStar.Core.AI
         /// <summary>Arena centre used to place adds (defaults to the owner's home).</summary>
         public Func<Position3> Center { get; set; }
 
+        /// <summary>Places of the level for adds, by the wave's tag or, without one, its enemy id. Others stand in a circle around the centre.</summary>
+        public Dictionary<string, Position3[]> Spots { get; } = new Dictionary<string, Position3[]>();
+
         /// <summary>Living adds spawned by wave <paramref name="index"/>.</summary>
         public int AliveIn(int index)
         {
@@ -146,10 +149,12 @@ namespace DrownedStar.Core.AI
         {
             EnemyAddWave d = w.Def;
             Position3 center = Center != null ? Center() : _owner.Home;
+            Spots.TryGetValue(d.Tag ?? d.Enemy, out Position3[] spots);
             for (int i = 0; i < count; i++)
             {
                 double ang = 360.0 * (w.Members.Count + i) / Math.Max(1, d.Count) + 15 * _waves.IndexOf(w);
-                Position3 pos = AiMath.Offset(center, AiMath.Rotate(new Position3(0, 0, 1), ang), 10);
+                Position3 pos = spots != null && spots.Length > 0 ? spots[(w.Members.Count) % spots.Length]
+                    : AiMath.Offset(center, AiMath.Rotate(new Position3(0, 0, 1), ang), 10);
                 var opt = new AiSpawnOptions
                 {
                     Phantom = d.Phantom ?? false,

@@ -84,6 +84,27 @@ namespace DrownedStar.Core.Session
             }
         }
 
+        /// <summary>Gives the Lantern-Deacon's fight its salt barrels. Each breaks once, and its line shields the wall behind it from him.</summary>
+        public void PlaceSaltBarrels(LanternDeaconBehaviour boss, Position3[] barrels, Action<int> broken)
+        {
+            if (boss == null) throw new ArgumentNullException(nameof(boss));
+            _breakables.Clear();
+            for (int i = 0; i < barrels.Length; i++)
+            {
+                int index = i;
+                bool whole = true;
+                _breakables.Add(new Breakable(barrels[i], Db.Constants.Hazards.BreakableRadiusM, () =>
+                {
+                    if (!whole || !boss.Encounter.Started || !boss.Agent.Monster.IsAlive || boss.Agent.IsDespawned) return false;
+                    whole = false;
+                    Position3 to = AiMath.Dir(barrels[index], boss.Agent.Position);
+                    boss.BreakSaltBarrel(barrels[index], new Position3(-to.Z, 0, to.X));
+                    broken?.Invoke(index);
+                    return true;
+                }));
+            }
+        }
+
         /// <summary>A Rite of the player passed along a line: breaks what lies within <paramref name="radius"/> of it.</summary>
         public void HitBreakables(Position3 from, Position3 to, double radius)
         {

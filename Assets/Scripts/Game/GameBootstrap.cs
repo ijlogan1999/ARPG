@@ -54,6 +54,8 @@ namespace DrownedStar.Game
         private readonly List<Interactable> _interactables = new List<Interactable>();
         private string _saveId, _afterTalk;
         private Interactable _meeting;
+        private Interactable _lighting;
+        private float _lightLeft;
         private float _autosaveIn = AutosaveSeconds;
         private const float AutosaveSeconds = 120;
 
@@ -202,7 +204,8 @@ namespace DrownedStar.Game
             Feedback.Tick(dt);
 
             Interactable near = Nearest();
-            ui.Hud.Prompt = near == null || ui.OpenCount > 0 ? null : "[" + _input.KeyName("interact") + "] " + near.Prompt(Session.Db);
+            LightBrazier(command, dt);
+            ui.Hud.Prompt = _lighting != null ? "Stand still: lighting the brazier" : near == null || ui.OpenCount > 0 ? null : "[" + _input.KeyName("interact") + "] " + near.Prompt(Session.Db);
             ui.Hud.Overlay.ShowAllLabels = _input.Held("show_labels");
             if (_input.Pressed("interact") && !PickUpNearest() && near != null) Use(near);
             if (!Session.Player.IsAlive && ui.Find<DeathScreen>() == null) { ui.CloseAll(); ui.Open(new DeathScreen()); }
@@ -334,7 +337,7 @@ namespace DrownedStar.Game
             foreach (Interactable i in _interactables)
             {
                 float d = Vector3.Distance(i.transform.position, _playerView.transform.position);
-                if (d <= i.Range && d < bestDistance) { best = i; bestDistance = d; }
+                if (!i.Idle && d <= i.Range && d < bestDistance) { best = i; bestDistance = d; }
             }
             return best;
         }
@@ -363,6 +366,8 @@ namespace DrownedStar.Game
                     else ui.Say("The inventory is full");
                     break;
                 case InteractKind.Exit: Travel(target.Id); break;
+                case InteractKind.Brazier: _lighting = target; _lightLeft = (float)((IBrazierFight)Session.Boss.Behaviour).BrazierLightSeconds; break;
+                case InteractKind.Stairs when !Session.IsStairOpen(Zone.Zone.Stairs[int.Parse(target.Id)]): ui.Say(Zone.Zone.Stairs[int.Parse(target.Id)].LockedText ?? "It is locked"); break;
                 case InteractKind.Stairs: Jump(Session.OtherEnd(Zone.Zone.Stairs[int.Parse(target.Id)]).ToUnity()); break;
                 case InteractKind.Meeting:
                     QuestMeeting meeting = Session.MeetingAt(target.Label);
@@ -376,6 +381,17 @@ namespace DrownedStar.Game
                     else AfterTalk(true);
                     break;
             }
+        }
+
+        // Takes a moment of standing still; moving, dodging or a Rite breaks it off.
+        private void LightBrazier(in PlayerCommand command, float dt)
+        {
+            if (_lighting == null) return;
+            var fight = Session.Boss?.Behaviour as IBrazierFight;
+            if (fight == null || _lighting.Idle || Vector3.Distance(_lighting.transform.position, _playerView.transform.position) > _lighting.Range + 0.5f || command.Move.sqrMagnitude > 0.01f || command.Dodge || command.RiteSlot >= 0 || !Session.Player.IsAlive) { _lighting = null; return; }
+            if ((_lightLeft -= dt) > 0) return;
+            fight.LightBrazier(int.Parse(_lighting.Id));
+            _lighting = null;
         }
 
         private void Remove(Interactable used)

@@ -903,6 +903,15 @@
                 },
                 "pos_m": {
                   "$ref": "common.schema.json#/definitions/vec2"
+                },
+                "needs_flag": {
+                  "type": "string",
+                  "x-ref": "flag",
+                  "description": "Locked until this world flag is set."
+                },
+                "locked_text": {
+                  "type": "string",
+                  "description": "Said while it is locked."
                 }
               },
               "required": [
