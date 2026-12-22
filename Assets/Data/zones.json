@@ -173,6 +173,21 @@
       "note": "one Gnawed Crack spawner"
     },
     {
+      "id": "pk_rat_crack_small",
+      "rare_leader": null,
+      "members": [
+        {
+          "enemy": "enemy_wall_rats",
+          "count": [
+            6,
+            9
+          ]
+        }
+      ],
+      "text": "6-9 wall_rats",
+      "note": "one Gnawed Crack spawner; for levels 1-2, where the Occult Scholar has no area attack yet"
+    },
+    {
       "id": "pk_gutter_gang",
       "rare_leader": null,
       "members": [
@@ -901,7 +916,7 @@
         "count": 4,
         "pool": [
           "pk_dockhand_shamble",
-          "pk_rat_crack"
+          "pk_rat_crack_small"
         ]
       },
       "waypoints": [
@@ -1006,7 +1021,7 @@
         },
         {
           "id": "z01_p02",
-          "template": "pk_rat_crack",
+          "template": "pk_rat_crack_small",
           "submap": "z01_rail_cut",
           "cell": [
             24,

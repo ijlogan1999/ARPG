@@ -32,7 +32,7 @@ namespace DrownedStar.Core.Tests
             Assert.Equal(5, db.MonsterRarities.Count);
             Assert.Equal(20, db.Enemies.Count);
             Assert.Equal(7, db.Zones.Count);
-            Assert.Equal(37, db.PackTemplates.Count);
+            Assert.Equal(38, db.PackTemplates.Count);
             Assert.Equal(13, db.Npcs.Count);
             Assert.Equal(9, db.Quests.Count);
             Assert.Equal(37, db.QuestFlags.Count);
