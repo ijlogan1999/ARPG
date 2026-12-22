@@ -99,3 +99,12 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D161 (AI) enemies.json gains Core/AI fields: `ai` (required), `attacks[].telegraphs`/`use`/`follow_up`/`leaves_hazard`/`hit_interval_s`/`min_range_m`/`weight`/`sanity_loss_on_hit`, phase `water_level`/`attack_speed_pct`/`ambient_sanity_per_s`/`rooted`/`transition_s`, `add_waves`, `encounter_params`, and new `unseen_rules` fields. They are documented in DATA_SCHEMA.md and checked by the validator. Free-text `telegraph` stays as the designer description.
 - D162 (AI) `Monster.Invulnerable` (settable, drives `IsInvulnerable`) and `Monster.ResetStaggerBuildup()` were added for boss transitions. During a transition, life is held at the phase threshold, so phases cannot be skipped.
 - D163 (AI) Values not given in ENEMIES.md: Orchard-Father P1 leash is 6 m from the well. The lamp beam does not hurt the captain within 2 m of the lens. The P1 tide rise to w1 takes 2 s. While the Star Notices is active, Crane has +30% damage taken for its wind-up + 1 s.
+
+## Unity foundation and grey-box
+- D180 Unity 6000.3.29f1, HDRP 17.3.0, Input System only (old input off), Cinemachine 3.1.5, AI Navigation 2.0.16. Everything Unity generates for the project can be rebuilt by batch commands (swarm/ENVIRONMENT.md).
+- D181 Characters and shared clips copy the avatar of `humanoid_base.fbx`. Creatures share the bone names but not the proportions, so each gets its own avatar; `ArtPipeline` writes their bone map explicitly, because Unity's guess fails on boss phases with extra limbs.
+- D182 All art uses HDRP/Lit or HDRP/Unlit for now. Fabric, skin (SSS) and Hue shaders from ART_DIRECTION come with the VFX/shader task.
+- D183 Camera numbers come from `constants.camera` (22 m), as GDD 4.2 says, not the 16 m in ART_DIRECTION.
+- D184 `Assets/Scripts/Game`: rules stay in Core. `GameSession` (plain class) wires the systems, `GameBootstrap` ticks them in the ARCHITECTURE 3.6 order, views only report positions and show state.
+- D185 Actors use the built-in "Ignore Raycast" layer so bodies never block sight lines or projectiles.
+- D186 Grey-box gaps, each logged or visibly a placeholder: only projectile, area and melee-arc Rites have views; no attack, hit or death animations (dead enemies tip over); D141 click-to-interact, Tonics, class action, zoom and look-ahead are not wired yet.

@@ -1,0 +1,63 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 9a8d046c7e48dc146887dfeaaaf2760b, type: 3}
+  m_Name: ViewCatalog
+  m_EditorClassIdentifier: DrownedStar.Game::DrownedStar.Game.ViewCatalog
+  classes:
+  - id: occult_scholar
+    prefab: {fileID: 2637743743998010337, guid: 212f8354571c135409470c3a38e6546e, type: 3}
+  - id: gunfighter
+    prefab: {fileID: 8236736071531411348, guid: 89500177869d0c34683f00a467b10707, type: 3}
+  - id: zealot
+    prefab: {fileID: 5599379307283375058, guid: a598a4ac662c9bc4c85c583e2b27a002, type: 3}
+  enemies:
+  - id: enemy_tidebound_dockhand
+    prefab: {fileID: 7379041813472263946, guid: 8da2927997b8dfc4085d224ac6a3ac10, type: 3}
+  - id: enemy_gill_gutter
+    prefab: {fileID: 1499257161062715649, guid: 50e0e1f20d34a9844aa5284f3b105642, type: 3}
+  - id: enemy_brine_spitter
+    prefab: {fileID: 4819243056933969165, guid: a573d54fe29de7d4aa61581d73f94864, type: 3}
+  - id: enemy_wall_rats
+    prefab: {fileID: 8526932398514649187, guid: dbd9367f633336a4f96a7b1072c64c69, type: 3}
+  - id: enemy_lath_crawler
+    prefab: {fileID: 6811299910548094806, guid: 3e766728e6525854ab8c9aa879f78006, type: 3}
+  - id: enemy_congregation_gunman
+    prefab: {fileID: 1653345290381994310, guid: 1e6892bb40754164b8177fe53020779c, type: 3}
+  - id: enemy_hearer
+    prefab: {fileID: 1830518990988356858, guid: 49a7b928f64b306449fe46ea822ac32b, type: 3}
+  - id: enemy_hue_scarecrow
+    prefab: {fileID: 8226318270904378394, guid: 9f83bf91aab84474db89271a0930f208, type: 3}
+  - id: enemy_blighted_heifer
+    prefab: {fileID: 3616247906328649582, guid: cb9b5a8cd872edf479fa31978badd6a3, type: 3}
+  - id: enemy_grey_husk
+    prefab: {fileID: 7376048002250246086, guid: bca61da83455c084fa168039b16ab898, type: 3}
+  - id: enemy_hue_moth_swarm
+    prefab: {fileID: 4888875733930527768, guid: 52c244cb7b6a3cd498d9f6083c27bebf, type: 3}
+  - id: enemy_drowned_diver
+    prefab: {fileID: 4693372330795822281, guid: c4b16b4a99cb57e4eb1e89553512242a, type: 3}
+  - id: enemy_named_nell_greeley
+    prefab: {fileID: 6325142166501635625, guid: 1022e88f21ad13b43a0dd07fc52c78c4, type: 3}
+  - id: enemy_unseen_usher
+    prefab: {fileID: 4748649648719095157, guid: 03be8916164bdad49afa7f35c1cc5d1a, type: 3}
+  - id: enemy_unseen_angle_whelp
+    prefab: {fileID: 1823806990228799218, guid: 98a49d98cae66ab42ad2fe9759e67019, type: 3}
+  - id: enemy_unseen_colour_that_walks
+    prefab: {fileID: 6583634897991928452, guid: a31409d650b6dbd4f8db639dbb6a95bd, type: 3}
+  - id: enemy_elite_wreck_captain
+    prefab: {fileID: 155066927667984134, guid: 8a57edd3bbc4436468a48e16783018c8, type: 3}
+  - id: enemy_mini_orchard_father
+    prefab: {fileID: 3621869152646865104, guid: 025dd1333bd866045bc05c0ec587caa4, type: 3}
+  - id: enemy_elite_lantern_deacon
+    prefab: {fileID: 333587342053484571, guid: 3ecf84c4f73f73345afc4848070729c0, type: 3}
+  - id: enemy_boss_tide_bishop
+    prefab: {fileID: 246839709327362950, guid: fe78566b4f1fcbe43b65f3a0ff2fb77a, type: 3}
+  effectMaterial: {fileID: 2100000, guid: eb0f75d5268c1a44691fa91560e05f95, type: 2}

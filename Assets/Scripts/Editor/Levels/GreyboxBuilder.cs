@@ -1,0 +1,258 @@
+using System.Collections.Generic;
+using System.IO;
+using DrownedStar.Core.Data;
+using DrownedStar.Editor.Art;
+using DrownedStar.Game;
+using DrownedStar.Game.UI;
+using DrownedStar.Game.World;
+using Unity.AI.Navigation;
+using Unity.Cinemachine;
+using Unity.Cinemachine.TargetTracking;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.AI;
+using UnityEngine.EventSystems;
+using UnityEngine.InputSystem.UI;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.HighDefinition;
+using UnityEngine.SceneManagement;
+using UnityEngine.UIElements;
+
+namespace DrownedStar.Editor.Levels
+{
+    /// <summary>Builds the Milestone A grey-box scene and its assets from code, so it can be rebuilt at any time.</summary>
+    public static class GreyboxBuilder
+    {
+        /// <summary>The scene this builder writes.</summary>
+        public const string ScenePath = "Assets/Scenes/Greybox.unity";
+        private const string Folder = "Assets/Settings/Greybox";
+        private const float Half = 24, WallHeight = 3;
+
+        /// <summary>Batch entry point.</summary>
+        [MenuItem("Drowned Star/Levels/Build Greybox")]
+        public static void Build()
+        {
+            Directory.CreateDirectory(Folder);
+            Directory.CreateDirectory("Assets/Scenes");
+            Directory.CreateDirectory("Assets/UI");
+            AssetDatabase.Refresh();
+            GameDatabase db = GameDatabase.LoadFromDirectory(Application.dataPath + "/Data");
+
+            Scene scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            // After NewScene, which unloads assets nothing references yet.
+            ViewCatalog views = BuildCatalog(db);
+            PanelSettings panel = BuildPanel();
+            Lighting();
+            Transform level = Level();
+            NavMeshSurface surface = level.gameObject.AddComponent<NavMeshSurface>();
+            surface.collectObjects = CollectObjects.Children;
+            surface.useGeometry = NavMeshCollectGeometry.PhysicsColliders;
+            surface.BuildNavMesh();
+            Save(surface.navMeshData, Folder + "/Greybox_NavMesh.asset");
+
+            var start = new GameObject("PlayerStart").transform;
+            start.position = new Vector3(-16, 0, -16);
+            Pack("pk_dockhand_shamble", new Vector3(0, 0, 0));
+            Pack("pk_dockhand_spitter", new Vector3(14, 0, 2));
+            Pack("pk_gutter_gang", new Vector3(8, 0, 16));
+
+            (Camera camera, CinemachineCamera follow) = Cameras(start.position, db.Constants.Camera);
+            var hud = new GameObject("HUD").AddComponent<UIDocument>();
+            hud.panelSettings = panel;
+            var hudView = hud.gameObject.AddComponent<HudView>();
+
+            // Feeds mouse and keyboard to UI Toolkit; it uses the Input System's default UI actions.
+            new GameObject("EventSystem", typeof(EventSystem), typeof(InputSystemUIInputModule));
+
+            var game = new GameObject("Game").AddComponent<GameBootstrap>();
+            var so = new SerializedObject(game);
+            so.FindProperty("views").objectReferenceValue = views;
+            so.FindProperty("hud").objectReferenceValue = hudView;
+            so.FindProperty("mainCamera").objectReferenceValue = camera;
+            so.FindProperty("followCamera").objectReferenceValue = follow;
+            so.FindProperty("playerStart").objectReferenceValue = start;
+            so.ApplyModifiedPropertiesWithoutUndo();
+
+            EditorSceneManager.SaveScene(scene, ScenePath);
+            EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
+            AssetDatabase.SaveAssets();
+            Debug.Log("[Greybox] built " + ScenePath);
+        }
+
+        private static ViewCatalog BuildCatalog(GameDatabase db)
+        {
+            var classes = new List<ViewCatalog.Entry>();
+            foreach (ClassDef c in db.ClassesData.Classes) classes.Add(Entry(c.Id, "Characters"));
+            var enemies = new List<ViewCatalog.Entry>();
+            foreach (EnemyDef e in db.EnemiesData.Enemies) enemies.Add(Entry(e.Id, "Creatures"));
+
+            var effect = new Material(Shader.Find("HDRP/Unlit"));
+            HDMaterial.SetSurfaceType(effect, true);
+            HDMaterial.ValidateMaterial(effect);
+            effect = Save(effect, Folder + "/M_GreyboxEffect.mat");
+
+            var catalog = ScriptableObject.CreateInstance<ViewCatalog>();
+            catalog.Set(classes, enemies, effect);
+            return Save(catalog, "Assets/Settings/ViewCatalog.asset");
+        }
+
+        private static ViewCatalog.Entry Entry(string id, string group)
+        {
+            string path = ArtPipeline.PrefabFolder + "/" + group + "/" + id + ".prefab";
+            var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
+            if (prefab == null) throw new FileNotFoundException("no prefab for " + id + "; run ArtPipeline.BuildAll first", path);
+            return new ViewCatalog.Entry { id = id, prefab = prefab };
+        }
+
+        private static PanelSettings BuildPanel()
+        {
+            const string theme = "Assets/UI/DrownedStar.tss";
+            if (!File.Exists(theme))
+            {
+                File.WriteAllText(theme, "@import url(\"unity-theme://default\");\n");
+                AssetDatabase.ImportAsset(theme);
+            }
+            var panel = ScriptableObject.CreateInstance<PanelSettings>();
+            panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(theme);
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            return Save(panel, "Assets/UI/HudPanel.asset");
+        }
+
+        // Overwrites in place, so references and guids survive a rebuild.
+        private static T Save<T>(T asset, string path) where T : Object
+        {
+            var existing = AssetDatabase.LoadAssetAtPath<T>(path);
+            if (existing == null || asset is NavMeshData)
+            {
+                if (existing != null) AssetDatabase.DeleteAsset(path);
+                AssetDatabase.CreateAsset(asset, path);
+                return asset;
+            }
+            string name = existing.name;
+            EditorUtility.CopySerialized(asset, existing);
+            existing.name = name;
+            EditorUtility.SetDirty(existing);
+            return existing;
+        }
+
+        private static void Lighting()
+        {
+            const string path = Folder + "/Greybox_Volume.asset";
+            AssetDatabase.DeleteAsset(path);
+            var profile = ScriptableObject.CreateInstance<VolumeProfile>();
+            AssetDatabase.CreateAsset(profile, path);
+            Exposure exposure = profile.Add<Exposure>(true);
+            exposure.mode.value = ExposureMode.Fixed;
+            exposure.fixedExposure.value = 8.8f;
+            VisualEnvironment env = profile.Add<VisualEnvironment>(true);
+            env.skyType.value = (int)SkyType.Gradient;
+            GradientSky sky = profile.Add<GradientSky>(true);
+            sky.top.value = new Color(0.25f, 0.33f, 0.4f);
+            sky.middle.value = new Color(0.35f, 0.42f, 0.44f);
+            sky.bottom.value = new Color(0.12f, 0.14f, 0.15f);
+            sky.skyIntensityMode.value = SkyIntensityMode.Exposure;
+            sky.exposure.value = 9.5f;
+            foreach (VolumeComponent c in profile.components) AssetDatabase.AddObjectToAsset(c, profile);
+            EditorUtility.SetDirty(profile);
+            var volume = new GameObject("Volume").AddComponent<Volume>();
+            volume.isGlobal = true;
+            volume.sharedProfile = profile;
+
+            var sun = new GameObject("Sun").AddComponent<Light>();
+            sun.type = LightType.Directional;
+            sun.gameObject.AddComponent<HDAdditionalLightData>();
+            sun.lightUnit = LightUnit.Lux;
+            sun.intensity = 5000;
+            sun.color = new Color(1f, 0.88f, 0.72f);
+            sun.shadows = LightShadows.Soft;
+            sun.transform.rotation = Quaternion.Euler(48, 20, 0);
+        }
+
+        private static Transform Level()
+        {
+            var root = new GameObject("Level").transform;
+            Material ground = Lit("M_GreyboxGround", new Color(0.2f, 0.21f, 0.2f)), wall = Lit("M_GreyboxWall", new Color(0.3f, 0.28f, 0.25f));
+            Box(root, "Ground", new Vector3(0, -0.5f, 0), new Vector3(Half * 2, 1, Half * 2), ground);
+            float y = WallHeight / 2;
+            Box(root, "Wall N", new Vector3(0, y, Half), new Vector3(Half * 2, WallHeight, 1), wall);
+            Box(root, "Wall S", new Vector3(0, y, -Half), new Vector3(Half * 2, WallHeight, 1), wall);
+            Box(root, "Wall E", new Vector3(Half, y, 0), new Vector3(1, WallHeight, Half * 2), wall);
+            Box(root, "Wall W", new Vector3(-Half, y, 0), new Vector3(1, WallHeight, Half * 2), wall);
+
+            foreach (Vector3 p in new[] { new Vector3(-8, 0, 2), new Vector3(4, 0, -8), new Vector3(8, 0, 8), new Vector3(-6, 0, 14), new Vector3(16, 0, -10) })
+            {
+                Box(root, "Crates", p + Vector3.up, new Vector3(3, 2, 2), wall);
+                Marker(root, AiMarkerKind.Cover, p + new Vector3(0, 0, 1.8f), 1);
+                Marker(root, AiMarkerKind.Cover, p + new Vector3(0, 0, -1.8f), 1);
+            }
+            foreach (int sx in new[] { -1, 1 })
+                foreach (int sz in new[] { -1, 1 })
+                    Marker(root, AiMarkerKind.Corner, new Vector3(sx * (Half - 2), 0, sz * (Half - 2)), 1);
+            return root;
+        }
+
+        private static Material Lit(string name, Color color)
+        {
+            var m = new Material(Shader.Find("HDRP/Lit"));
+            m.SetColor("_BaseColor", color);
+            m.SetFloat("_Smoothness", 0.2f);
+            HDMaterial.ValidateMaterial(m);
+            return Save(m, Folder + "/" + name + ".mat");
+        }
+
+        private static void Box(Transform parent, string name, Vector3 center, Vector3 size, Material material)
+        {
+            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            go.name = name;
+            go.transform.SetParent(parent);
+            go.transform.position = center;
+            go.transform.localScale = size;
+            go.GetComponent<Renderer>().sharedMaterial = material;
+            go.isStatic = true;
+        }
+
+        private static void Marker(Transform parent, AiMarkerKind kind, Vector3 position, float radius)
+        {
+            var m = new GameObject("AI " + kind).AddComponent<AiMarker>();
+            m.transform.SetParent(parent);
+            m.transform.position = position;
+            m.Configure(kind, radius);
+        }
+
+        private static void Pack(string template, Vector3 position)
+        {
+            var p = new GameObject("Pack " + template).AddComponent<PackSpawnPoint>();
+            p.transform.position = position;
+            p.Configure(template, 1);
+        }
+
+        // GDD 4.2: every number comes from constants.camera.
+        private static (Camera, CinemachineCamera) Cameras(Vector3 target, ConstantsCamera cfg)
+        {
+            var camera = new GameObject("Main Camera").AddComponent<Camera>();
+            camera.tag = "MainCamera";
+            camera.gameObject.AddComponent<HDAdditionalCameraData>();
+            camera.gameObject.AddComponent<AudioListener>();
+            camera.gameObject.AddComponent<CinemachineBrain>();
+
+            var follow = new GameObject("Follow Camera").AddComponent<CinemachineCamera>();
+            follow.transform.rotation = Quaternion.Euler((float)cfg.PitchDeg, (float)cfg.YawDeg, 0);
+            LensSettings lens = LensSettings.Default;
+            lens.FieldOfView = (float)cfg.FovVerticalDeg;
+            lens.NearClipPlane = (float)cfg.NearClip;
+            lens.FarClipPlane = (float)cfg.FarClip;
+            follow.Lens = lens;
+            var body = follow.gameObject.AddComponent<CinemachineFollow>();
+            body.FollowOffset = follow.transform.rotation * Vector3.back * (float)cfg.DistanceDefault + Vector3.up;
+            TrackerSettings tracker = TrackerSettings.Default;
+            tracker.BindingMode = Unity.Cinemachine.TargetTracking.BindingMode.WorldSpace;
+            tracker.PositionDamping = Vector3.one * (float)cfg.FollowSmoothTime;
+            body.TrackerSettings = tracker;
+            follow.transform.position = target + body.FollowOffset;
+            camera.transform.SetPositionAndRotation(follow.transform.position, follow.transform.rotation);
+            return (camera, follow);
+        }
+    }
+}

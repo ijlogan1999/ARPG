@@ -14,8 +14,9 @@
 | 18 | Character art (rig, 3 heroes, NPCs, weapons) | agent | done (placeholder-plus quality) | Assets/Art/Characters |
 | 18b | Creature art (20 enemies, boss phases) | agent | done | Assets/Art/Creatures |
 | 19 | Environment kit (160 pieces, 18 textures) | agent | done | Assets/Art/Environment |
-| G | Push art to GitHub | Lead | blocked | lfs.github.com blocked from cloud; push from Ian's PC (bundle in project files ARPG/transfer) |
-| 11b | Unity project, HDRP, packages, importers | Tech Lead | blocked | needs Ian's PC path |
-| 20 | Animator | — | todo | after rig import check in Unity |
-| 16,17,21,22 | UI, Level Builder, VFX, Audio | — | todo | need Unity |
+| G | Push art to GitHub | Lead | done on `claude/project-thread-uonrbv` | 490 LFS objects; `main` not pushed yet (needs Ian) |
+| 11b | Unity project, HDRP, packages, importers | Tech Lead | done | 215 materials, 207 models, 0 import problems; EditMode 2/2 |
+| A | Milestone A grey-box playable | Tech Lead | done | `Assets/Scenes/Greybox.unity`; PlayMode loop test 1/1; gaps in D186 |
+| 20 | Animator | — | todo | rigs import; only idle and walk clips exist |
+| 16,17,21,22 | UI, Level Builder, VFX, Audio | — | todo | unblocked |
 | 23–26 | QA, Balance, Perf, Release | — | todo | Balance can start in cloud |

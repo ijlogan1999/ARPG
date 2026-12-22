@@ -8,4 +8,14 @@
 - Network: GitHub, NuGet, PyPI reachable; Poly Haven / ambientCG not yet tested.
 
 ## Ian's PC (CustomPC, Windows) — target for all Unity/Blender work
-- To be filled in by the first Remote Control session (see HUMAN_TODO.md): Unity Hub path, editor path (`C:\Program Files\Unity\Hub\Editor\6000.3.x\Editor\Unity.exe`), Blender path, git/git-lfs versions.
+- Repo: `C:\Users\ijlog\Documents\ARPG` (outside OneDrive).
+- Unity **6000.3.29f1**: `C:\Program Files\Unity\Hub\Editor\6000.3.29f1\Editor\Unity.exe`. Batch mode works with the existing licence.
+- Blender **5.3.1**: `C:\Program Files\Blender Foundation\Blender 5.3\blender.exe` (runs headless). Blender 4.5 is also installed, but starting it from the shell gives "Permission denied"; use 5.3.
+- .NET SDK 9.0.321 and 11.0.101; git-lfs 3.6.1.
+- Batch entry points (always with `-batchmode -projectPath <repo> -logFile Logs/<name>.log`; only one Unity may have the project open):
+  - `-executeMethod DrownedStar.Editor.ProjectSetup.Apply -quit`: project, HDRP and input settings
+  - `-executeMethod DrownedStar.Editor.Art.ArtPipeline.BuildAll -quit`: materials, avatars, LODs, prefabs from the manifests
+  - `-executeMethod DrownedStar.Editor.Art.ArtPreview.Render -quit`: preview PNGs in `Logs/previews` (not with `-nographics`)
+  - `-executeMethod DrownedStar.Editor.Levels.GreyboxBuilder.Build -quit`: grey-box scene
+  - `-runTests -testPlatform EditMode|PlayMode -testResults Logs/<name>.xml` (no `-quit`)
+- The log always contains three `[Licensing::…]` error lines, also in successful runs.

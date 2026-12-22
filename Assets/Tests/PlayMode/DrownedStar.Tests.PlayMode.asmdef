@@ -1,0 +1,14 @@
+{
+    "name": "DrownedStar.Tests.PlayMode",
+    "rootNamespace": "DrownedStar.Tests",
+    "references": ["DrownedStar.Core", "DrownedStar.Game", "Unity.InputSystem", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "includePlatforms": [],
+    "excludePlatforms": [],
+    "allowUnsafeCode": false,
+    "overrideReferences": true,
+    "precompiledReferences": ["nunit.framework.dll", "Newtonsoft.Json.dll"],
+    "autoReferenced": false,
+    "defineConstraints": ["UNITY_INCLUDE_TESTS"],
+    "versionDefines": [],
+    "noEngineReferences": false
+}
