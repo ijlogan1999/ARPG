@@ -58,6 +58,7 @@ namespace DrownedStar.Game.Animation
             if (now == null) return;
             if (_made.TryGetValue(side + now, out GameObject go)) { go.SetActive(true); return; }
             go = Object.Instantiate(_views.PropPrefab(now), socket, false);
+            go.transform.localRotation = Quaternion.identity; // weapons are modelled in the frame of the hand; the model file adds a turn of its own
             if (side == "l" && now == "brass_knuckles") go.transform.localScale = new Vector3(-1, 1, 1);
             Layers.Set(go, Layers.Actors);
             _made[side + now] = go;

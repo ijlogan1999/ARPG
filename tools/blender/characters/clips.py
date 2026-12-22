@@ -46,8 +46,8 @@ action("cast_forward",  # the hand lifts a page from the book in a wide arc past
 
 action("cast_ground",
        (0.34, "s", pose(BOOK, rh_r=0.28, rh_u=1.86, rh_f=0.12, re_r=0.8, re_u=0.2, re_f=-0.2, spi_y=2, spi_p=-8, hip_u=-0.02, rg=0.1, head_p=2)),
-       (0.50, "i", pose(BOOK, rh_r=0.16, rh_u=0.78, rh_f=0.60, re_r=0.9, re_u=0.2, re_f=-0.2, spi_y=-10, spi_p=30, pel_p=12, hip_u=-0.20, hip_f=0.05, rg=0.0, rw=-45, head_p=-14, lf_f=0.28, rf_f=-0.22)),
-       (0.66, "o", pose(BOOK, rh_r=0.17, rh_u=0.72, rh_f=0.58, re_r=0.9, re_u=0.2, re_f=-0.2, spi_y=-10, spi_p=33, pel_p=13, hip_u=-0.22, hip_f=0.05, rg=0.0, rw=-45, head_p=-14, lf_f=0.28, rf_f=-0.22)))
+       (0.50, "i", pose(BOOK, lc=1, rh_r=0.16, rh_u=0.78, rh_f=0.60, re_r=0.9, re_u=0.2, re_f=-0.2, spi_y=-10, spi_p=30, pel_p=12, hip_u=-0.20, hip_f=0.05, rg=0.0, rw=-45, head_p=-14, lf_f=0.28, rf_f=-0.22)),
+       (0.66, "o", pose(BOOK, lc=1, rh_r=0.17, rh_u=0.72, rh_f=0.58, re_r=0.9, re_u=0.2, re_f=-0.2, spi_y=-10, spi_p=33, pel_p=13, hip_u=-0.22, hip_f=0.05, rg=0.0, rw=-45, head_p=-14, lf_f=0.28, rf_f=-0.22)))
 
 action("cast_point",
        (0.18, "s", pose(BOOK, rh_r=0.18, rh_u=1.44, rh_f=0.34, re_r=0.9, re_u=-0.4, re_f=-0.1, spi_y=8, rg=0.7)),
@@ -71,7 +71,7 @@ action("cast_skyward",
        (0.50, "i", SKY),
        (0.80, "s", pose(SKY, rh_u=1.86, lh_u=1.88, head_p=-22)))
 
-SHOOT = pose(rh_r=0.10, rh_u=1.42, rh_f=0.74, re_r=0.7, re_u=-0.7, re_f=0, rg=0.75, spi_y=14, pel_y=22, head_y=-26, spi_p=2, head_p=0,
+SHOOT = pose(rh_r=0.10, rh_u=1.42, rh_f=0.74, re_r=0.25, re_u=-1, re_f=0, rg=0.75, spi_y=14, pel_y=22, head_y=-26, spi_p=2, head_p=0,
              rf_f=0.10, rf_r=0.14, rf_y=-4, lf_f=-0.18, lf_r=-0.12, lf_y=42, lh_r=-0.24, lh_u=0.98, lh_f=-0.08, le_f=-1)
 SHOOT_KICK = pose(SHOOT, rh_u=1.72, rh_f=0.52, rw=-30, spi_p=-8, spi_y=6, hip_f=-0.05, head_p=4)
 SHOOT_END = pose(S, rh_r=0.26, rh_u=1.02, rh_f=0.34, rg=0.75)
@@ -146,7 +146,7 @@ DOWN = pose(rh_r=0.06, rh_u=0.34, rh_f=0.62, re_r=0.8, re_u=0.2, re_f=-0.2, rg=1
             spi_p=46, pel_p=28, head_p=-30, hip_u=-0.34, hip_f=0.06, rf_f=-0.28, rf_p=25, rf_u=0.03, lf_f=0.30)
 action("melee_slam", (0.34, "s", OVERHEAD), (0.40, "l", pose(OVERHEAD, spi_p=-21)), (0.50, "i", DOWN), (0.68, "o", pose(DOWN, hip_u=-0.36, rh_u=0.31, lh_u=0.33)))
 action("leap_slam",
-       (0.14, "s", pose(OVERHEAD, hip_u=-0.26, spi_p=22, rh_u=1.0, lh_u=1.0, rh_f=-0.2, lh_f=-0.2)),
+       (0.14, "s", pose(OVERHEAD, hip_u=-0.26, spi_p=22, rh_u=0.92, lh_u=0.92, rh_f=0.34, lh_f=0.34, rh_r=0.16, lh_r=-0.14, re_f=0, le_f=0)),
        (0.32, "o", pose(OVERHEAD, hip_u=0.04, rf_f=-0.34, rf_u=0.34, rf_p=50, lf_f=0.16, lf_u=0.42, lf_p=25)),
        (0.44, "s", pose(OVERHEAD, spi_p=-10, hip_u=0.04, rf_f=-0.20, rf_u=0.30, rf_p=30, lf_f=0.28, lf_u=0.30, lf_p=10)),
        (0.50, "i", pose(DOWN, hip_u=-0.40)),
@@ -183,12 +183,6 @@ action("dash",
        (0.80, "s", pose(hip_u=-0.24, spi_p=24, rf_f=-0.30, lf_f=0.30)))
 
 # ---------------------------------------------------------------- being hit
-action("dodge_roll",
-       (0.12, "s", pose(hip_u=-0.40, spi_p=52, pel_p=20, head_p=30, body_p=25, rh_f=0.40, rh_u=0.55, lh_f=0.40, lh_u=0.55, rf_u=0.02, lf_f=0.16)),
-       (0.38, "l", pose(hip_u=-0.62, spi_p=80, pel_p=30, head_p=40, body_p=165, rh_r=0.18, rh_f=0.36, rh_u=0.62, lh_r=-0.18, lh_f=0.36, lh_u=0.62, rf_f=0.22, rf_u=0.18, lf_f=0.28, lf_u=0.18)),
-       (0.64, "l", pose(hip_u=-0.58, spi_p=70, pel_p=24, head_p=30, body_p=305, rh_r=0.20, rh_f=0.36, rh_u=0.60, lh_r=-0.20, lh_f=0.36, lh_u=0.60, rf_f=0.10, rf_u=0.10, lf_f=0.24, lf_u=0.08)),
-       (0.80, "o", pose(hip_u=-0.36, spi_p=38, pel_p=14, head_p=-6, body_p=360, rf_f=-0.18, lf_f=0.26, rh_f=0.30, lh_f=0.34)),
-       end=pose(body_p=360))
 FLINCH = pose(spi_p=-14, head_p=-12, hip_f=-0.08, hip_u=-0.07, spi_y=-10, rh_u=1.08, rh_f=0.20, lh_u=1.14, lh_f=0.26, rs=10, ls=10)
 ACTIONS["hit_light"] = [(0.0, "s", S), (0.25, "o", FLINCH), (1.0, "s", S)]
 ACTIONS["stagger"] = [
@@ -365,21 +359,24 @@ for _c, _base, _speed, _period, _kw in (
 
 
 def roll(tuck, start=0.12, stand=0.80, end=S, high=0.0):
-    """A forward roll with the hands held at `tuck`."""
+    """A forward roll with the hands held at `tuck`, measured on the upright chest."""
+    tuck = pose(tuck, rc=1, lc=1)
     return [(0.0, "s", S),
             (start, "s", pose(tuck, hip_u=-0.40 + high, spi_p=52, pel_p=20, head_p=30, body_p=25, rf_u=0.02, lf_f=0.16)),
             (0.38, "l", pose(tuck, hip_u=-0.62 + high, spi_p=80, pel_p=30, head_p=40, body_p=165, rf_f=0.22, rf_u=0.18, lf_f=0.28, lf_u=0.18)),
             (0.62, "l", pose(tuck, hip_u=-0.58 + high, spi_p=70, pel_p=24, head_p=30, body_p=305, rf_f=0.10, rf_u=0.10, lf_f=0.24, lf_u=0.08)),
-            (stand, "o", pose(end, body_p=360, hip_u=end["hip_u"] - 0.20, spi_p=end["spi_p"] + 14)),
+            (stand, "o", pose(end, rc=1, lc=1, body_p=360, hip_u=end["hip_u"] - 0.20, spi_p=end["spi_p"] + 14)),
             (1.0, "s", pose(end, body_p=360))]
 
+
+ACTIONS["dodge_roll"] = roll(pose(rh_r=0.16, rh_u=1.02, rh_f=0.38, re_r=0.8, re_u=-0.5, re_f=-0.3, rg=0.8, lh_r=-0.16, lh_u=1.02, lh_f=0.38, le_r=-0.8, le_u=-0.5, le_f=-0.3, lg=0.8))
 
 # Scholar: a stumble with the book clutched to the chest. Gunfighter: a fast roll that comes up crouched and aiming.
 # Zealot: one heavy shoulder drop, fists in, straight back on guard.
 CLUTCH = pose(lh_r=0.02, lh_u=1.20, lh_f=0.20, le_r=-0.9, le_u=-0.5, le_f=0, lg=0.8, rh_r=0.0, rh_u=1.12, rh_f=0.24, re_r=0.9, re_u=-0.5, re_f=0, rg=0.8)
 ACTIONS["occult_scholar_dodge_roll"] = roll(CLUTCH, 0.18, 0.84, pose(SCHOLAR, spi_p=16, hip_f=0.05, rh_r=0.46, rh_u=1.10, rh_f=0.16))
 ACTIONS["gunfighter_dodge_roll"] = roll(pose(rh_r=0.16, rh_u=0.80, rh_f=0.40, rg=0.8, lh_r=-0.18, lh_u=0.62, lh_f=0.36), 0.09, 0.72, pose(SHOOT, hip_u=-0.26, spi_p=14, rh_u=1.20, rf_f=-0.24, lf_f=0.26, lf_y=10))
-ACTIONS["zealot_dodge_roll"] = roll(pose(GUARD, rh_u=1.20, lh_u=1.20, rh_f=0.24, lh_f=0.26), 0.14, 0.78, BOXER)
+ACTIONS["zealot_dodge_roll"] = roll(pose(BOXER, rh_u=1.20, lh_u=1.20, rh_f=0.24, lh_f=0.26), 0.14, 0.78, BOXER)
 
 ACTIONS["occult_scholar_hit_light"] = [(0.0, "s", SCHOLAR), (0.25, "o", pose(SCHOLAR, spi_p=-16, spi_r=8, head_p=8, head_r=14, hip_f=-0.12, hip_u=-0.07, rh_r=0.13, rh_u=1.60, rh_f=0.16, re_r=1, re_u=0, re_f=0.1, rg=0.2)),
                                        (0.55, "s", pose(SCHOLAR, spi_p=6, head_p=20, head_r=8, rh_r=0.13, rh_u=1.60, rh_f=0.16, re_r=1, re_u=0, re_f=0.1, rg=0.2)), (1.0, "s", SCHOLAR)]

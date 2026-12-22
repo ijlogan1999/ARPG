@@ -23,4 +23,4 @@
 | 16 | UI | Tech Lead | done | HUD, inventory, stash, shop, Rites, Constellation, character, journal, papers, dialogue, menu, creation, load, settings, pause, death, save files; map screens come with the zones (D204–D210) |
 | 17 | Level Builder | Tech Lead | in progress | z01 and z00 playable: first quest runs from the train to Mrs. Rook's reward (tested); about 6 to 7 ms per frame in z01 at 1080p on an RTX 4070 Ti SUPER without monsters; z02, z02b, z03, z04, z05 to do; bosses, stairs, ways back and waypoint travel not wired; Core 728/728, PlayMode 34/34 |
 | 21,22 | VFX, Audio | — | todo | unblocked |
-| 23–26 | QA, Balance, Perf, Release | — | todo | Balance can start in cloud |
+| 23–26 | QA, Balance, Perf, Release | — | todo | Balance can start in cloud. From Ian's playtest: the wall-rat swarm in z01 felt harder than it should, with little damage taken; check swarm size, surround and hit rate at levels 1-2 for each class. Not changed yet. |

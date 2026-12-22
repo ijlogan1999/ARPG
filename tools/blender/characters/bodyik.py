@@ -18,8 +18,8 @@ STANCE = dict(
     # hands: target, elbow direction, extra wrist bend (+ = towards the palm), finger curl 0..1
     rh_r=0.30, rh_u=0.95, rh_f=0.05, re_r=0.45, re_u=-0.2, re_f=-0.9, rw=8.0, rg=0.45,
     lh_r=-0.29, lh_u=0.96, lh_f=0.10, le_r=-0.45, le_u=-0.2, le_f=-0.9, lw=8.0, lg=0.45,
-    # shoulders lift
-    rs=0.0, ls=0.0,
+    # shoulders lift; c = 1: the hand target is measured on the upright chest and moves with it (tucks, deep bows)
+    rs=0.0, ls=0.0, rc=0.0, lc=0.0,
     # feet: ankle position on the floor, lift, toe direction (+ = to the left), pitch (+ = toes down)
     rf_r=0.13, rf_f=-0.14, rf_u=0.0, rf_y=-22.0, rf_p=0.0,
     lf_r=-0.12, lf_f=0.12, lf_u=0.0, lf_y=8.0, lf_p=0.0,
@@ -120,8 +120,14 @@ class Body:
         for side, s, sx in (("Left", "l", 1), ("Right", "r", -1)):
             sh = side + "Shoulder"
             M[sh] = self._spin(self._child(M, sh), Matrix.Rotation(math.radians(-sx * p[s + "s"]), 3, "Y"))
-            self._limb(M, side + "UpperArm", side + "LowerArm", bl_vec(p[s + "h_r"], p[s + "h_u"], p[s + "h_f"]),
-                       bl_vec(p[s + "e_r"], p[s + "e_u"], p[s + "e_f"]).normalized(), sx)
+            target, pole = bl_vec(p[s + "h_r"], p[s + "h_u"], p[s + "h_f"]), bl_vec(p[s + "e_r"], p[s + "e_u"], p[s + "e_f"])
+            if p[s + "c"]:
+                chest = M["UpperChest"] @ self.rest["UpperChest"].inverted()
+                target = target.lerp(chest @ target, p[s + "c"])
+                pole = pole.lerp(chest.to_3x3() @ pole, p[s + "c"])
+            # The sign must follow the rest rolls of the arm: with the wrong one both bones are rolled by 180 degrees,
+            # which Unity cannot tell from -180, and blended clips throw the arms around.
+            self._limb(M, side + "UpperArm", side + "LowerArm", target, pole.normalized(), -sx)
             hand = self._child(M, side + "Hand")
             ax = (hand.to_3x3() @ Vector((1, 0, 0))).normalized()
             M[side + "Hand"] = self._spin(hand, Matrix.Rotation(math.radians(self.finger[side] * p[s + "w"]), 3, ax))

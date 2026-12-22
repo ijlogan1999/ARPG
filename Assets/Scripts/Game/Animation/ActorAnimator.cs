@@ -26,7 +26,7 @@ namespace DrownedStar.Game.Animation
     public sealed class ActorAnimator : IDisposable
     {
         private const int Idle = 0, Walk = 1, Run = 2, Back = 3, Left = 4, Right = 5, Gaits = 6;
-        private const float BlendIn = 0.07f, BlendOut = 0.16f, FlinchSeconds = 0.35f, MaxFlinch = 0.75f, CatchUp = 4;
+        private const float BlendIn = 0.07f, BlendOut = 0.16f, FlinchSeconds = 0.35f, MaxFlinch = 0.75f, CatchUp = 4, GaitBlend = 0.16f;
         private static readonly string[] GaitNames = { "idle", "walk", "run", "run_back", "strafe_l", "strafe_r" };
 
         // One clip on the full-body layer and again on the upper-body layer, so the legs can be released smoothly.
@@ -54,7 +54,8 @@ namespace DrownedStar.Game.Animation
         private int _key;
         private string _clip;
         private float _phase, _idleTime, _layer, _swap = 1, _feet, _flinchLeft;
-        private Vector2 _move;
+        private float _moving, _running;
+        private Vector2 _move, _direction = Vector2.up;
 
         /// <summary>Creates the graph. <paramref name="sets"/> are searched in order for each clip.</summary>
         public ActorAnimator(Animator animator, ClipLibrary library, params string[] sets)
@@ -134,10 +135,13 @@ namespace DrownedStar.Game.Animation
             _move = Vector2.MoveTowards(_move, wanted, 40 * dt);
             float speed = _move.magnitude, walk = SpeedOf(Walk), run = SpeedOf(Run);
             Array.Clear(_weights, 0, Gaits);
-            float moving = Mathf.Clamp01(speed / Mathf.Max(0.1f, walk * 0.6f));
+            // The body reaches full speed in a tenth of a second; arms that followed at once would snap from pose to pose.
+            float moving = _moving = Mathf.MoveTowards(_moving, Mathf.Clamp01(speed / Mathf.Max(0.1f, walk * 0.6f)), dt / GaitBlend);
+            float running = _running = Mathf.MoveTowards(_running, run > walk ? Mathf.Clamp01((speed - walk) / (run - walk)) : 0, dt / GaitBlend);
+            moving = moving * moving * (3 - 2 * moving);
             _weights[Idle] = 1 - moving;
-            float running = run > walk ? Mathf.Clamp01((speed - walk) / (run - walk)) : 0;
-            Vector2 direction = speed > 0.01f ? _move / speed : Vector2.up;
+            if (speed > 0.3f) _direction = Vector2.MoveTowards(_direction, _move / speed, dt * 2 / GaitBlend);
+            Vector2 direction = _direction.sqrMagnitude > 1e-4f ? _direction.normalized : Vector2.up;
             float side = Mathf.Abs(direction.x), back = Mathf.Max(0, -direction.y), ahead = Mathf.Max(0, direction.y), sum = side + back + ahead;
             bool turns = _gaits[Back].IsValid() && _gaits[Left].IsValid() && _gaits[Right].IsValid();
             float straight = turns ? ahead / sum : 1;
