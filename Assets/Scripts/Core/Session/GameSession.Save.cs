@@ -65,6 +65,7 @@ namespace DrownedStar.Core.Session
                 CharacterName = save.Character.Name;
                 PlayTimeSeconds = save.PlayTimeSeconds;
                 PassOpening(save);
+                PassMarsh(save);
                 Progression.Restore(save.Character.TotalXp);
                 Player.SetLevel(Progression.Level);
                 Quests.ReadFrom(save);

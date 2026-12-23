@@ -1,0 +1,31 @@
+{
+  "id": "npc_orrin_tuck",
+  "lines": [
+    {
+      "id": "line_tuck_001",
+      "speaker": "npc_orrin_tuck",
+      "text": "You're the one who took hold of my arm. Mrs. Rook found me these boots. They pinch. I am not taking them off again.",
+      "emotion": "wry",
+      "direction": "Looking at the boots, not at the player.",
+      "conditions": {
+        "flag": "flag_woke_tuck"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_tuck_002",
+      "speaker": "npc_orrin_tuck",
+      "text": "Forty years I've mended nets, and I never once wondered what it was like for the fish.",
+      "emotion": "uneasy",
+      "direction": "It has only just occurred to him.",
+      "conditions": {
+        "flag": "flag_woke_tuck"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

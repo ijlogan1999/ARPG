@@ -1,0 +1,31 @@
+{
+  "id": "npc_amory_finch",
+  "lines": [
+    {
+      "id": "line_finch_001",
+      "speaker": "npc_amory_finch",
+      "text": "I sort every letter that comes into Marrow Harbor. Dr. Whitcombe's to you never went through my hands.",
+      "emotion": "uneasy",
+      "direction": "He has checked twice.",
+      "conditions": {
+        "flag": "flag_woke_finch"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_finch_002",
+      "speaker": "npc_amory_finch",
+      "text": "It had our postmark. I have the only stamp.",
+      "emotion": "afraid",
+      "direction": "Lowered voice.",
+      "conditions": {
+        "flag": "flag_woke_finch"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

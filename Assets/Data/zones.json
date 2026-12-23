@@ -927,6 +927,7 @@
       "z00a_museum_ruin": 6,
       "z00m_museum": 3,
       "z01_rail_cut": 7,
+      "z01b_tide_marsh": 6,
       "z00_marrow_harbor": 6,
       "z02_saltworks": 16,
       "z02b_lighthouse": 9,
@@ -934,8 +935,8 @@
       "z04_st_brine": 17,
       "z05_cistern": 14
     },
-    "est_minutes_total_with_optional": 94,
-    "est_minutes_total_without_optional": 85
+    "est_minutes_total_with_optional": 100,
+    "est_minutes_total_without_optional": 91
   },
   "zones": [
     {
@@ -2252,7 +2253,7 @@
       "entry_subtitle": "The Boston & Maine spur, two miles west of Marrow Harbor",
       "entry_text": "The rails run into the fog and the fog does not end. Somewhere ahead an engine still breathes, though no one is left to feed it. On the ridge the old county gibbet creaks, and something on it is humming.",
       "purpose": "Second level, the first with Rites. Teaches the dodge against a lunge grab across the rails, Tonics, ground telegraphs (spitter), the first rare, and Sanity (the gibbet). Linear with a two-route split (north ridge vs. south marsh) to teach that maps branch.",
-      "critical_path": "Wake in the first carriage (<) -> fight along the stalled train (P1, rats in the brakeman's van P2) -> the derailed coal hopper blocks the track: take the north ridge path (P4, gibbet Q1) or the south marsh culvert (P3) -> signal box: Hollis Marsh dies, surgery key (Q2) -> track resumes east -> rare Tidebound guards the level crossing (E1) -> Gallows Cut waypoint (W) -> road into town (>).",
+      "critical_path": "Wake in the first carriage (<) -> fight along the stalled train (P1, rats in the brakeman's van P2) -> the derailed coal hopper blocks the track: take the north ridge path (P4, gibbet Q1) or the south marsh culvert (P3) -> signal box: Hollis Marsh dies, surgery key (Q2) -> track resumes east -> rare Tidebound guards the level crossing (E1) -> Gallows Cut waypoint (W) -> town road to the Tide Marsh (>).",
       "lighting": "Pre-dawn blue-grey; thick Hue-fog in the cutting that thins to the east; the train's lamps flicker and fail one by one; the signal box has one oil lamp (first 'flame is protection' read). Volumetric fog density high in the west, medium in the east.",
       "ambience": "Dripping embankments, ticking cooling engine, wind over the ridge, a distant bell buoy, far-off Hymn on the wind that only becomes audible near the gibbet. Rats in the walls of the brakeman's van.",
       "est_minutes": 7,
@@ -2289,8 +2290,8 @@
       "havens": [],
       "exits": [
         {
-          "to": "z00_marrow_harbor",
-          "label": "Road into town",
+          "to": "z01b_tide_marsh",
+          "label": "Town road, down to the marsh",
           "unlock": null,
           "submap": "z01_rail_cut",
           "cell": [
@@ -2958,6 +2959,754 @@
       "kill_xp_pct": 60
     },
     {
+      "id": "z01b_tide_marsh",
+      "name": "The Tide Marsh",
+      "type": "combat",
+      "level_range": [
+        2,
+        4
+      ],
+      "optional": false,
+      "entry_title": "The Tide Marsh",
+      "entry_subtitle": "Between Gallows Cut and Marrow Harbor",
+      "entry_text": "The town road goes down into black water and does not come up again. Beside it runs a boardwalk, and on the boardwalk, one behind the other, lanterns are moving toward the sea.",
+      "purpose": "Third level: the road to town is under water. Teaches that the ground can change (the tide), and gives the first people to save: sleepwalkers on their way into the sea. Not all of them can be reached on one crossing.",
+      "critical_path": "End of the town road (<) -> boardwalk east, first sleepwalker -> over the first creek -> north around the mud -> ferryman's hut (Q1, waypoint W, the shoes) -> two walkers at once -> over the third creek, two walkers far apart -> the last lantern-bearer (Q2) turns round and leads the way -> last bridge, rare Tidebound (E1) -> into town (>).",
+      "lighting": "Night with a low moon over the sea. Lanterns along the boards are warm; the mud and the water are cold and grey. The lamps of the town show in the east.",
+      "ambience": "Water running in and out of the mud, a bell buoy, boards creaking, far-off Hymn from the sea.",
+      "est_minutes": 6,
+      "magic_pack_chance_pct": 5,
+      "rare_pack_chance_pct": 0,
+      "enemy_pool": [
+        "enemy_tidebound_dockhand",
+        "enemy_brine_spitter"
+      ],
+      "unseen": [],
+      "random_packs": {
+        "count": 3,
+        "pool": [
+          "pk_dockhand_shamble",
+          "pk_dockhand_spitter"
+        ]
+      },
+      "waypoints": [
+        {
+          "id": "wp_tide_marsh",
+          "desc": "wp_tide_marsh (on the ferryman's island)",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            36,
+            12
+          ],
+          "pos_m": [
+            146.0,
+            50.0
+          ]
+        }
+      ],
+      "havens": [],
+      "exits": [
+        {
+          "to": "z00_marrow_harbor",
+          "label": "Boardwalk into town",
+          "unlock": null,
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            75,
+            8
+          ],
+          "pos_m": [
+            302.0,
+            66.0
+          ]
+        }
+      ],
+      "entrances": [
+        {
+          "from": "z01_rail_cut",
+          "label": "Where the town road goes under",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            1,
+            8
+          ],
+          "pos_m": [
+            6.0,
+            66.0
+          ]
+        }
+      ],
+      "submaps": [
+        {
+          "id": "z01b_tide_marsh",
+          "cell_m": 4,
+          "width_cells": 78,
+          "height_cells": 25,
+          "size_m": [
+            312,
+            100
+          ],
+          "note": "",
+          "layout_ascii": [
+            "##############################################################################",
+            "##############################################################################",
+            "#TT#T####T#T##T#T##T##T###T####T####T####TT###T#######T##T####T#T#T##T##T#T#T#",
+            "#..#.#..#.#..#.#~~#.#..#.#..#,~~,#.#..#.#..#.#,~~,#..#.#..#.#.,~~~,.#.#..#.#.#",
+            "#..............,~~,.T......C.,~~,.............,~~,S........T..,~~~,..........#",
+            "#....T........T.,~~,......T...,~~,..........T..,~~,T...........,~~~,.T..o....#",
+            "#...............,~~,..........,~~,.............,~~,............,~~~,.........#",
+            "#...............,~~,...:::::::::::::...........,~~,............,~~~,.........#",
+            "#<::::::::::....,~~,...:......,~~,.:.........P.,~~,.....:::::::::::::::::::>.#",
+            "#..........:....,~~,.P.:......,~~,::::####:....,~~,.....:...P..,~~~,.E.......#",
+            "#..........:...,~~,....:....o,~~,.::::#CQ#:...,~~,......:.....,~~~,..........#",
+            "#.....o....:...,~~,....:.....,~~,.::::::::::::,~~,..T...:.....,~~~,..........#",
+            "#.......P..:...,~~,....:.....,~~,.::W::::L:..:,~~,......Q...T.,~~~,......T...#",
+            "#..........:::::::::::::..P..,~~,.:::::::::..:,~~,......:.....,~~~,..........#",
+            "#..............,~~,..........,~~,............:,~~,..P...:.....,~~~,..........#",
+            "#...............,~~,..........,~~,...........::::::::::::......,~~~,.........#",
+            "#.......T.......,~~,.o.....T..,~~T....T........,~~,............,~~~,..T......#",
+            "#...............,~~,..........,~~,........T....,~~,........o...,~~~,.........#",
+            "#...........S...,~~,..L.......,~~,.............,~~,.o..........,~~~,.C.......#",
+            "#...,,,,,,,,....,~~,,,,,....,,,~~,,,....,,,,,,,,~~,.,,,,,,,,...,~~~,,,,,....,#",
+            "#,,,~~~~~~~~,,,,~~~~~~~~,,,,~~~~~~~~,,,,~~~~~~~~~,,,~~~~~~~~,,,~~~~~~~~~,,,,~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#",
+            "#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#"
+          ]
+        }
+      ],
+      "fixed_packs": [
+        {
+          "id": "z01b_p01",
+          "template": "pk_dockhand_shamble",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            8,
+            12
+          ],
+          "pos_m": [
+            34.0,
+            50.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 5,
+          "rare_chance_pct": 0,
+          "note": "They lie face down in the mud beside the first boards."
+        },
+        {
+          "id": "z01b_p02",
+          "template": "pk_dockhand_spitter",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            21,
+            9
+          ],
+          "pos_m": [
+            86.0,
+            62.0
+          ],
+          "monster_level": 2,
+          "magic_chance_pct": 5,
+          "rare_chance_pct": 0,
+          "note": "Spits across the boardwalk where it turns north."
+        },
+        {
+          "id": "z01b_p03",
+          "template": "pk_dockhand_shamble",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            26,
+            13
+          ],
+          "pos_m": [
+            106.0,
+            46.0
+          ],
+          "monster_level": 3,
+          "magic_chance_pct": 5,
+          "rare_chance_pct": 0,
+          "note": "Beside the way of the second sleepwalker."
+        },
+        {
+          "id": "z01b_p04",
+          "template": "pk_dockhand_spitter",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            45,
+            8
+          ],
+          "pos_m": [
+            182.0,
+            66.0
+          ],
+          "monster_level": 3,
+          "magic_chance_pct": 5,
+          "rare_chance_pct": 0,
+          "note": "North of the island, spits over the planks."
+        },
+        {
+          "id": "z01b_p05",
+          "template": "pk_dockhand_shamble",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            52,
+            14
+          ],
+          "pos_m": [
+            210.0,
+            42.0
+          ],
+          "monster_level": 3,
+          "magic_chance_pct": 5,
+          "rare_chance_pct": 0,
+          "note": "Behind the third creek."
+        },
+        {
+          "id": "z01b_p06",
+          "template": "pk_spitter_nest",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            60,
+            9
+          ],
+          "pos_m": [
+            242.0,
+            62.0
+          ],
+          "monster_level": 3,
+          "magic_chance_pct": 5,
+          "rare_chance_pct": 0,
+          "note": "Covers the last bridge."
+        },
+        {
+          "id": "z01b_f01",
+          "template": "pk_few_dockhands",
+          "monster_level": 2,
+          "magic_chance_pct": 5,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way. Walks about.",
+          "small": true,
+          "roam_m": 12,
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            13,
+            12
+          ],
+          "pos_m": [
+            54.0,
+            50.0
+          ]
+        },
+        {
+          "id": "z01b_f03",
+          "template": "pk_lone_spitter",
+          "monster_level": 2,
+          "magic_chance_pct": 5,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            19,
+            13
+          ],
+          "pos_m": [
+            78.0,
+            46.0
+          ]
+        },
+        {
+          "id": "z01b_f06",
+          "template": "pk_few_dockhands",
+          "monster_level": 3,
+          "magic_chance_pct": 5,
+          "rare_chance_pct": 0,
+          "note": "Small pack on the way.",
+          "small": true,
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            44,
+            14
+          ],
+          "pos_m": [
+            178.0,
+            42.0
+          ]
+        }
+      ],
+      "elite_packs": [
+        {
+          "id": "z01b_e01",
+          "template": "rk_rare_dockhand",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            69,
+            9
+          ],
+          "pos_m": [
+            278.0,
+            62.0
+          ],
+          "monster_level": 4,
+          "note": "Holds the far end of the last bridge."
+        }
+      ],
+      "bosses": [],
+      "chests": [
+        {
+          "id": "z01b_chest_01",
+          "loot_table": "chest_footlocker",
+          "desc": "under the shelf of shoes in the ferryman's hut",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            39,
+            10
+          ],
+          "pos_m": [
+            158.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z01b_chest_02",
+          "loot_table": "chest_footlocker",
+          "desc": "at the foot of the hill, behind the second mud flat",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            27,
+            4
+          ],
+          "pos_m": [
+            110.0,
+            82.0
+          ]
+        },
+        {
+          "id": "z01b_chest_03",
+          "loot_table": "chest_footlocker",
+          "desc": "on the last mud flat, at the edge of the sea",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            69,
+            18
+          ],
+          "pos_m": [
+            278.0,
+            26.0
+          ]
+        }
+      ],
+      "secrets": [
+        {
+          "id": "z01b_secret_01",
+          "loot_table": "chest_footlocker",
+          "desc": "half sunk at the shore, south of the first boards",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            12,
+            18
+          ],
+          "pos_m": [
+            50.0,
+            26.0
+          ]
+        },
+        {
+          "id": "z01b_secret_02",
+          "loot_table": "chest_footlocker",
+          "desc": "behind the third creek, under the hill",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            50,
+            4
+          ],
+          "pos_m": [
+            202.0,
+            82.0
+          ]
+        }
+      ],
+      "lore": [
+        {
+          "id": "lore_z01b_01",
+          "lore_id": "lore_ferrymans_book",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            41,
+            12
+          ],
+          "pos_m": [
+            166.0,
+            50.0
+          ]
+        },
+        {
+          "id": "lore_z01b_02",
+          "lore_id": "lore_road_notice",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            22,
+            18
+          ],
+          "pos_m": [
+            90.0,
+            26.0
+          ]
+        }
+      ],
+      "quest_markers": [
+        {
+          "id": "z01b_q01",
+          "objectives": [
+            "obj_m01_follow_lanterns"
+          ],
+          "desc": "the ferryman's hut and the shoes",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            40,
+            10
+          ],
+          "pos_m": [
+            162.0,
+            58.0
+          ]
+        },
+        {
+          "id": "z01b_q02",
+          "objectives": [
+            "obj_m01_lantern_bearer"
+          ],
+          "desc": "Enoch Gage, last of the lantern-bearers",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            56,
+            12
+          ],
+          "pos_m": [
+            226.0,
+            50.0
+          ]
+        }
+      ],
+      "unseen_points": [],
+      "stairs": [],
+      "breakables": [
+        {
+          "id": "z01b_f02_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            30,
+            6
+          ],
+          "pos_m": [
+            122.0,
+            74.0
+          ]
+        },
+        {
+          "id": "z01b_f04_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            62,
+            9
+          ],
+          "pos_m": [
+            250.0,
+            62.0
+          ]
+        },
+        {
+          "id": "z01b_f05_crates",
+          "count": 3,
+          "loot_table": "chest_crate",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            33,
+            9
+          ],
+          "pos_m": [
+            134.0,
+            62.0
+          ]
+        },
+        {
+          "id": "z01b_f07_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            46,
+            14
+          ],
+          "pos_m": [
+            186.0,
+            42.0
+          ]
+        },
+        {
+          "id": "z01b_f08_crates",
+          "count": 2,
+          "loot_table": "chest_crate",
+          "submap": "z01b_tide_marsh",
+          "cell": [
+            57,
+            10
+          ],
+          "pos_m": [
+            230.0,
+            58.0
+          ]
+        }
+      ],
+      "kill_xp_pct": 60,
+      "tide": {
+        "low_s": 38,
+        "turn_s": 7,
+        "high_s": 24,
+        "speed_pct": -30,
+        "lightning_taken_pct": 15,
+        "dry_symbols": ":<>WHQ",
+        "warning": "The water is coming in over the mud. The boards stay dry."
+      },
+      "walkers": [
+        {
+          "npc": "npc_orrin_tuck",
+          "flag": "flag_woke_tuck",
+          "start_within_m": 30,
+          "speed_mps": 1.5,
+          "xp_pct_of_level": 5,
+          "wake_line": "What... where are my shoes? There was singing. Lord, that's the sea.",
+          "submap": "z01b_tide_marsh",
+          "path": [
+            {
+              "cell": [
+                7,
+                9
+              ],
+              "pos_m": [
+                30.0,
+                62.0
+              ]
+            },
+            {
+              "cell": [
+                7,
+                19
+              ],
+              "pos_m": [
+                30.0,
+                22.0
+              ]
+            }
+          ]
+        },
+        {
+          "npc": "npc_lettie_vane",
+          "flag": "flag_woke_vane",
+          "start_within_m": 24,
+          "speed_mps": 1.5,
+          "xp_pct_of_level": 5,
+          "wake_line": "I was calling the register. They were all answering from down there.",
+          "submap": "z01b_tide_marsh",
+          "path": [
+            {
+              "cell": [
+                25,
+                9
+              ],
+              "pos_m": [
+                102.0,
+                62.0
+              ]
+            },
+            {
+              "cell": [
+                25,
+                20
+              ],
+              "pos_m": [
+                102.0,
+                18.0
+              ]
+            }
+          ]
+        },
+        {
+          "npc": "npc_caleb_stroud",
+          "flag": "flag_woke_stroud",
+          "start_within_m": 24,
+          "speed_mps": 1.3,
+          "xp_pct_of_level": 5,
+          "wake_line": "Nan! Nan Purdy was right beside me. Where is she?",
+          "submap": "z01b_tide_marsh",
+          "path": [
+            {
+              "cell": [
+                34,
+                14
+              ],
+              "pos_m": [
+                138.0,
+                42.0
+              ]
+            },
+            {
+              "cell": [
+                34,
+                19
+              ],
+              "pos_m": [
+                138.0,
+                22.0
+              ]
+            }
+          ]
+        },
+        {
+          "npc": "npc_nan_purdy",
+          "flag": "flag_woke_purdy",
+          "starts_with": "npc_caleb_stroud",
+          "start_within_m": 24,
+          "speed_mps": 1.3,
+          "xp_pct_of_level": 5,
+          "wake_line": "Cold. Oh, that is cold. Thank you. I'm awake. I'm awake.",
+          "submap": "z01b_tide_marsh",
+          "path": [
+            {
+              "cell": [
+                43,
+                14
+              ],
+              "pos_m": [
+                174.0,
+                42.0
+              ]
+            },
+            {
+              "cell": [
+                43,
+                19
+              ],
+              "pos_m": [
+                174.0,
+                22.0
+              ]
+            }
+          ]
+        },
+        {
+          "npc": "npc_amory_finch",
+          "flag": "flag_woke_finch",
+          "start_within_m": 26,
+          "speed_mps": 1.7,
+          "xp_pct_of_level": 5,
+          "wake_line": "I had a letter to deliver. It had no address, only... down.",
+          "submap": "z01b_tide_marsh",
+          "path": [
+            {
+              "cell": [
+                51,
+                9
+              ],
+              "pos_m": [
+                206.0,
+                62.0
+              ]
+            },
+            {
+              "cell": [
+                51,
+                19
+              ],
+              "pos_m": [
+                206.0,
+                22.0
+              ]
+            }
+          ]
+        },
+        {
+          "npc": "npc_edith_sayle",
+          "flag": "flag_woke_sayle",
+          "starts_with": "npc_amory_finch",
+          "start_within_m": 24,
+          "speed_mps": 1.5,
+          "xp_pct_of_level": 5,
+          "wake_line": "My husband was calling. He drowned in March. He was calling me in to supper.",
+          "submap": "z01b_tide_marsh",
+          "path": [
+            {
+              "cell": [
+                69,
+                12
+              ],
+              "pos_m": [
+                278.0,
+                50.0
+              ]
+            },
+            {
+              "cell": [
+                69,
+                19
+              ],
+              "pos_m": [
+                278.0,
+                22.0
+              ]
+            }
+          ]
+        },
+        {
+          "npc": "npc_enoch_gage",
+          "flag": "flag_woke_gage",
+          "guide": true,
+          "start_within_m": 8,
+          "speed_mps": 3.6,
+          "xp_pct_of_level": 0,
+          "wake_line": "",
+          "submap": "z01b_tide_marsh",
+          "path": [
+            {
+              "cell": [
+                56,
+                12
+              ],
+              "pos_m": [
+                226.0,
+                50.0
+              ]
+            },
+            {
+              "cell": [
+                56,
+                8
+              ],
+              "pos_m": [
+                226.0,
+                66.0
+              ]
+            },
+            {
+              "cell": [
+                74,
+                8
+              ],
+              "pos_m": [
+                298.0,
+                66.0
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
       "id": "z00_marrow_harbor",
       "name": "Marrow Harbor",
       "type": "hub",
@@ -2970,7 +3719,7 @@
       "entry_subtitle": "Essex County, Massachusetts. Population: uncertain.",
       "entry_text": "Every window on Front Street holds a lamp, and every threshold a line of salt. The people who are left watch the harbour the way you watch a dog that has bitten once. Above the rooftops the stars are in the wrong places, and everyone has stopped mentioning it.",
       "purpose": "Hub town: waypoint obelisk, vendor (Pell's Chandlery), stash (hotel strongbox), safe haven (the Lamplight Hotel), quest givers. Compact: every service within 25 m of the waypoint. Gates to the three combat routes.",
-      "critical_path": "Arrive from Gallows Cut (<, west road past the station) -> Water Street -> Lamplight Hotel (Rook, quest_m01 turn-in, Ingersoll) -> waypoint obelisk in the square -> gates: wharf stair (SE) to z02, ridge road (N) to z03 after quest_m02, bluff road (E) to z04 after quest_m03.",
+      "critical_path": "Arrive from the Tide Marsh (<, west road past the station) -> Water Street -> Lamplight Hotel (Rook, quest_m01 turn-in, Ingersoll) -> waypoint obelisk in the square -> gates: wharf stair (SE) to z02, ridge road (N) to z03 after quest_m02, bluff road (E) to z04 after quest_m03.",
       "lighting": "Overcast late afternoon through the act, getting darker each return (time-of-day step per main quest). Every window has a lamp in it; the hotel is the warmest light in the game. Harbour water faintly Hue-lit at night.",
       "ambience": "Gulls (fewer than there should be), rigging creak, the hotel's phonograph, low town murmur, distant Hymn from the sea that fades inside the hotel. No combat music.",
       "est_minutes": 6,
@@ -3063,8 +3812,8 @@
       ],
       "entrances": [
         {
-          "from": "z01_rail_cut",
-          "label": "West road from Gallows Cut",
+          "from": "z01b_tide_marsh",
+          "label": "Boardwalk from the Tide Marsh",
           "submap": "z00_marrow_harbor",
           "cell": [
             0,
@@ -3256,6 +4005,118 @@
             146.0,
             50.0
           ]
+        },
+        {
+          "npc": "npc_orrin_tuck",
+          "role": "woken in the Tide Marsh",
+          "place": "Hotel front hall",
+          "marker": "-",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            15,
+            12
+          ],
+          "pos_m": [
+            62.0,
+            46.0
+          ],
+          "needs_flag": "flag_woke_tuck"
+        },
+        {
+          "npc": "npc_lettie_vane",
+          "role": "woken in the Tide Marsh",
+          "place": "Hotel parlour",
+          "marker": "-",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            17,
+            12
+          ],
+          "pos_m": [
+            70.0,
+            46.0
+          ],
+          "needs_flag": "flag_woke_vane"
+        },
+        {
+          "npc": "npc_caleb_stroud",
+          "role": "woken in the Tide Marsh",
+          "place": "Hotel parlour",
+          "marker": "-",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            16,
+            14
+          ],
+          "pos_m": [
+            66.0,
+            38.0
+          ],
+          "needs_flag": "flag_woke_stroud"
+        },
+        {
+          "npc": "npc_nan_purdy",
+          "role": "woken in the Tide Marsh",
+          "place": "Hotel parlour, by the window",
+          "marker": "-",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            18,
+            15
+          ],
+          "pos_m": [
+            74.0,
+            34.0
+          ],
+          "needs_flag": "flag_woke_purdy"
+        },
+        {
+          "npc": "npc_amory_finch",
+          "role": "woken in the Tide Marsh",
+          "place": "Hotel front hall",
+          "marker": "-",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            13,
+            13
+          ],
+          "pos_m": [
+            54.0,
+            42.0
+          ],
+          "needs_flag": "flag_woke_finch"
+        },
+        {
+          "npc": "npc_edith_sayle",
+          "role": "woken in the Tide Marsh",
+          "place": "Hotel parlour, far end",
+          "marker": "-",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            22,
+            14
+          ],
+          "pos_m": [
+            90.0,
+            38.0
+          ],
+          "needs_flag": "flag_woke_sayle"
+        },
+        {
+          "npc": "npc_enoch_gage",
+          "role": "woken in the Tide Marsh",
+          "place": "The quay",
+          "marker": "-",
+          "submap": "z00_marrow_harbor",
+          "cell": [
+            21,
+            17
+          ],
+          "pos_m": [
+            86.0,
+            26.0
+          ],
+          "needs_flag": "flag_woke_gage"
         }
       ],
       "stash": {

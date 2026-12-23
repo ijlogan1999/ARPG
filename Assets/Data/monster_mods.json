@@ -2,6 +2,7 @@
   "version": 1,
   "zone_order": [
     "z01_rail_cut",
+    "z01b_tide_marsh",
     "z02_saltworks",
     "z02b_lighthouse",
     "z03_hollow_fields",

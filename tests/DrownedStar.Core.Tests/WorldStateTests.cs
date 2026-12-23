@@ -55,13 +55,15 @@ namespace DrownedStar.Core.Tests
             Assert.False(r.W.IsExitOpen("z01_rail_cut", "z00m_museum"), "the train does not go back");
             Assert.Throws<InvalidOperationException>(() => r.W.StartNewGame());
             Assert.False(r.W.IsInTown);
+            Assert.Equal(new[] { "z01b_tide_marsh" }, r.W.OpenExits());
+            Assert.True(r.W.TryEnterZone("z01b_tide_marsh"));
             Assert.Equal(new[] { "z00_marrow_harbor" }, r.W.OpenExits());
             Assert.True(r.W.TryEnterZone("z00_marrow_harbor"));
             Assert.True(r.W.IsInTown);
             Assert.True(r.W.IsHavenLit("haven_lamplight_hotel"));
-            Assert.Equal(4, entered.Count);
-            Assert.True(entered[3].FirstVisit);
-            Assert.Equal("z01_rail_cut", entered[3].FromZoneId);
+            Assert.Equal(5, entered.Count);
+            Assert.True(entered[4].FirstVisit);
+            Assert.Equal("z01b_tide_marsh", entered[4].FromZoneId);
             Assert.Equal("zone_entry", r.W.Checkpoint.Kind);
         }
 
@@ -107,7 +109,8 @@ namespace DrownedStar.Core.Tests
             Assert.False(r.W.DiscoverWaypoint("wp_gallows_cut"));
             Assert.Equal("waypoint", r.W.Checkpoint.Kind);
             Assert.Throws<KeyNotFoundException>(() => r.W.DiscoverWaypoint("wp_nope"));
-            r.W.TryEnterZone("z00_marrow_harbor");
+            Assert.True(r.W.TryEnterZone("z01b_tide_marsh"));
+            Assert.True(r.W.TryEnterZone("z00_marrow_harbor"));
             Assert.True(r.W.TryTravelToWaypoint("wp_gallows_cut"));
             Assert.Equal("z01_rail_cut", r.W.CurrentZone);
             Assert.Equal("wp_gallows_cut", r.W.Checkpoint.Id);
@@ -186,7 +189,8 @@ namespace DrownedStar.Core.Tests
             r.W.StartNewGame();
             r.W.PlaceIn("z01_rail_cut");
             r.W.DiscoverWaypoint("wp_gallows_cut");
-            r.W.TryEnterZone("z00_marrow_harbor");
+            Assert.True(r.W.TryEnterZone("z01b_tide_marsh"));
+            Assert.True(r.W.TryEnterZone("z00_marrow_harbor"));
             r.Force("quest_m01_dead_mans_letter");
             r.W.LightHaven("haven_harbourmaster_office");
             r.W.ReadLore("lore_lowe_journal");

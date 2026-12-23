@@ -1,0 +1,130 @@
+{
+  "id": "npc_enoch_gage",
+  "lines": [
+    {
+      "id": "line_gage_001",
+      "speaker": "npc_enoch_gage",
+      "text": "Mind the edge, now. Single file. It isn't far.",
+      "emotion": "neutral",
+      "direction": "Asleep. A ferryman to his passengers.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_lantern_bearer"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_gage_002",
+      "speaker": "player",
+      "text": "Wake up. There is nothing out there but water.",
+      "emotion": "urgent",
+      "direction": "A hand on his arm. Any class.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_lantern_bearer"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_gage_003",
+      "speaker": "npc_enoch_gage",
+      "text": "There's nobody... I had them all in line behind me. No. In front. I was last.",
+      "emotion": "shaken",
+      "direction": "Waking in the middle of the sentence.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_lantern_bearer"
+      },
+      "choices": [
+        {
+          "text": "The shoes in your hut. Whose are they?",
+          "next": "line_gage_004"
+        },
+        {
+          "text": "I need to get to Marrow Harbor.",
+          "next": "line_gage_006"
+        }
+      ],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_gage_004",
+      "speaker": "npc_enoch_gage",
+      "text": "Theirs. They leave them on my step before they go in. Every night since August. I write the names inside, so I'll know who to give them back to.",
+      "emotion": "sad",
+      "direction": "He has not given any back.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_lantern_bearer"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_gage_005",
+      "speaker": "npc_enoch_gage",
+      "text": "There's a pair with my name in. I wrote it myself. I don't remember doing it.",
+      "emotion": "afraid",
+      "direction": "Very plain.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_lantern_bearer"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_gage_006",
+      "speaker": "npc_enoch_gage",
+      "text": "Town's over the last bridge. I've walked it blind drunk and I can walk it now. Stay on the boards and stay by my lantern.",
+      "emotion": "grim",
+      "direction": "Pulling himself together by having a job.",
+      "conditions": {
+        "quest": "quest_m01_dead_mans_letter",
+        "state": "active",
+        "objective": "obj_m01_lantern_bearer"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    },
+    {
+      "id": "line_gage_007",
+      "speaker": "npc_enoch_gage",
+      "text": "I moved the shoes. They're in the hotel cellar now, on a dry shelf. Somebody may want them.",
+      "emotion": "weary",
+      "direction": "Watching the water.",
+      "conditions": {
+        "flag": "flag_woke_gage"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_gage_008",
+      "speaker": "npc_enoch_gage",
+      "text": "I count lanterns from here of a night. If you're out that way again and see one, you know what to do.",
+      "emotion": "grim",
+      "direction": "A request, not an order.",
+      "conditions": {
+        "flag": "flag_woke_gage"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

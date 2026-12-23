@@ -1,0 +1,31 @@
+{
+  "id": "npc_edith_sayle",
+  "lines": [
+    {
+      "id": "line_sayle_001",
+      "speaker": "npc_edith_sayle",
+      "text": "You meant it kindly. I know you did.",
+      "emotion": "sad",
+      "direction": "After a pause.",
+      "conditions": {
+        "flag": "flag_woke_sayle"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_sayle_002",
+      "speaker": "npc_edith_sayle",
+      "text": "It was his voice, but Will never called me Edith in his life. I think about that. It helps.",
+      "emotion": "grim",
+      "direction": "Steady again by the end.",
+      "conditions": {
+        "flag": "flag_woke_sayle"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

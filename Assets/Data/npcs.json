@@ -194,6 +194,90 @@
       "role": "Scripted non-hostile Tidebound in the front pew; holds the Sexton's Key (quest_m04)",
       "enemy": null,
       "voice": "Elderly North Shore man under the Hymn; few words."
+    },
+    {
+      "id": "npc_orrin_tuck",
+      "name": "Orrin Tuck",
+      "title": "Net-mender",
+      "zones": [
+        "z01b_tide_marsh",
+        "z00_marrow_harbor"
+      ],
+      "role": "walks into the sea in the Tide Marsh unless woken; then a guest of the hotel",
+      "enemy": null,
+      "voice": "an old bass, embarrassed. **Direction:** he would rather talk about his shoes than about where he was going."
+    },
+    {
+      "id": "npc_lettie_vane",
+      "name": "Lettie Vane",
+      "title": "Schoolteacher",
+      "zones": [
+        "z01b_tide_marsh",
+        "z00_marrow_harbor"
+      ],
+      "role": "walks into the sea in the Tide Marsh unless woken; then a guest of the hotel",
+      "enemy": null,
+      "voice": "a clear classroom voice with the certainty gone out of it. **Direction:** she is taking attendance in her head."
+    },
+    {
+      "id": "npc_caleb_stroud",
+      "name": "Caleb Stroud",
+      "title": "Cooper",
+      "zones": [
+        "z01b_tide_marsh",
+        "z00_marrow_harbor"
+      ],
+      "role": "walks into the sea in the Tide Marsh unless woken; then a guest of the hotel",
+      "enemy": null,
+      "voice": "a big man speaking softly. **Direction:** asks after others before himself."
+    },
+    {
+      "id": "npc_nan_purdy",
+      "name": "Nan Purdy",
+      "title": "Laundress",
+      "zones": [
+        "z01b_tide_marsh",
+        "z00_marrow_harbor"
+      ],
+      "role": "walks into the sea in the Tide Marsh unless woken; then a guest of the hotel",
+      "enemy": null,
+      "voice": "quick and warm. **Direction:** talks so that it will not be quiet."
+    },
+    {
+      "id": "npc_amory_finch",
+      "name": "Amory Finch",
+      "title": "Postal clerk",
+      "zones": [
+        "z01b_tide_marsh",
+        "z00_marrow_harbor"
+      ],
+      "role": "walks into the sea in the Tide Marsh unless woken; then a guest of the hotel",
+      "enemy": null,
+      "voice": "a light tenor, precise. **Direction:** the letter bothers him more than the sea does."
+    },
+    {
+      "id": "npc_edith_sayle",
+      "name": "Edith Sayle",
+      "title": "Widow of a trawlerman",
+      "zones": [
+        "z01b_tide_marsh",
+        "z00_marrow_harbor"
+      ],
+      "role": "walks into the sea in the Tide Marsh unless woken; then a guest of the hotel",
+      "enemy": null,
+      "voice": "low and steady. **Direction:** she is not sure she is grateful, and she is too honest to hide it."
+    },
+    {
+      "id": "npc_enoch_gage",
+      "name": "Enoch Gage",
+      "title": "Ferryman of the Tide Marsh",
+      "zones": [
+        "z01b_tide_marsh",
+        "z00_marrow_harbor"
+      ],
+      "role": "last of the lantern-bearers; keeps the shoes of those who walked; leads the player into town (quest_m01)",
+      "enemy": null,
+      "voice": "gravel and salt. **Direction:** he has watched this for weeks, and tonight it was his turn."
     }
   ]
 }

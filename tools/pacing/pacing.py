@@ -17,6 +17,8 @@ ROUTES = {
                          {'reading room': [(1, 70, 50), (1, 70, 34), (1, 78, 18)], 'antiquities corner': [(0, 22, 38), (0, 14, 22)]}),
     'z01_rail_cut': ([(0, 18, 54), (0, 98, 42), (0, 146, 70), (0, 158, 42), (0, 246, 46), (0, 258, 46)],
                      {'culvert': [(0, 98, 42), (0, 134, 26), (0, 158, 42)], 'south ditch': [(0, 62, 42), (0, 70, 18)], 'marsh': [(0, 198, 42), (0, 238, 26)]}),
+    'z01b_tide_marsh': ([(0, 6, 66), (0, 50, 46), (0, 94, 66), (0, 134, 66), (0, 162, 50), (0, 186, 38), (0, 226, 50), (0, 226, 66), (0, 302, 66)],
+                        {'south shore': [(0, 46, 46), (0, 50, 26)], 'under the hill': [(0, 98, 70), (0, 110, 82)], 'third creek': [(0, 202, 38), (0, 202, 82)], 'last flat': [(0, 278, 66), (0, 278, 26)]}),
     'z02_saltworks': ([(0, 30, 102), (0, 30, 94), (0, 58, 94), (0, 102, 78), (0, 142, 78), (0, 202, 74), (0, 254, 46)],
                       {'net-loft': [(0, 30, 94), (0, 26, 50), (0, 86, 38)], 'causeway': [(0, 214, 70), (0, 170, 54), (0, 154, 30), (0, 234, 6)], 'gunmen': [(0, 142, 78), (0, 142, 90), (0, 206, 94)]}),
     'z02b_lighthouse': ([(0, 34, 6), (0, 62, 14), (0, 78, 26), (0, 110, 34), (0, 118, 50)], {'east shore': [(0, 110, 34), (0, 134, 26), (0, 142, 22)]}),
@@ -84,6 +86,7 @@ class Zone:
         add('fixed_packs', PACK, 'id'); add('elite_packs', PACK, 'id'); add('bosses', PACK, 'enemy')
         for k in ('chests', 'secrets', 'lore', 'waypoints', 'havens', 'quest_markers', 'stairs', 'exits', 'breakables'): add(k, THING, 'id')
         add('hub_npcs', THING, 'npc')
+        for w in z.get('walkers') or []: out.append((self.ids.index(w['submap']), *w['path'][0]['pos_m'], THING, w['npc']))
         return out
 
     def random_packs(self, rng):

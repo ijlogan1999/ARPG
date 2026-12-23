@@ -53,6 +53,7 @@
       "role": "Melee fodder / shambler. The tutorial enemy; teaches attacks, dodge and the first grab.",
       "zones": [
         "z01_rail_cut",
+        "z01b_tide_marsh",
         "z02_saltworks",
         "z02b_lighthouse",
         "z05_cistern"
@@ -364,6 +365,7 @@
       "role": "Ranged artillery. Lobbed area attacks behind melee lines; teaches reading ground decals.",
       "zones": [
         "z01_rail_cut",
+        "z01b_tide_marsh",
         "z02_saltworks",
         "z02b_lighthouse",
         "z05_cistern"

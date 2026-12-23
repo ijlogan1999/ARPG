@@ -11,11 +11,12 @@ PATH = os.path.join(ROOT, 'Assets/Data/zones.json')
 MAIN, SIDE = 5.6, 8.0          # longest stretch in seconds at walking speed
 SPEED = 5.0
 PACK_CLEAR, SAFE_CLEAR = 15.0, 18.0
-CRATES = {'z01_rail_cut': 10, 'z02_saltworks': 20, 'z02b_lighthouse': 8, 'z03_hollow_fields': 20, 'z04_st_brine': 18, 'z05_cistern': 10}
+CRATES = {'z01_rail_cut': 10, 'z01b_tide_marsh': 12, 'z02_saltworks': 20, 'z02b_lighthouse': 8, 'z03_hollow_fields': 20, 'z04_st_brine': 18, 'z05_cistern': 10}
 CHESTS = {'z02_saltworks': 1, 'z05_cistern': 2}
 # Small packs per zone: (template, walks about). Ambushers lie in wait and never walk.
 SMALL = {
     'z01_rail_cut': [('pk_few_dockhands', True), ('pk_lone_spitter', False), ('pk_few_dockhands', False)],
+    'z01b_tide_marsh': [('pk_few_dockhands', True), ('pk_lone_spitter', False), ('pk_few_dockhands', False)],
     'z02_saltworks': [('pk_few_gutters', True), ('pk_few_dockhands', False), ('pk_gunman_patrol', True), ('pk_lone_crawlers', False)],
     'z02b_lighthouse': [('pk_few_gutters', True), ('pk_few_dockhands', False)],
     'z03_hollow_fields': [('pk_few_husks', True), ('pk_lone_scarecrow', False), ('pk_stray_heifer', True), ('pk_few_husks', False), ('pk_lone_moths', True)],

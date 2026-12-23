@@ -40,6 +40,34 @@
       "quest": "quest_m01_dead_mans_letter"
     },
     {
+      "id": "flag_woke_tuck",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "flag_woke_vane",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "flag_woke_stroud",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "flag_woke_purdy",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "flag_woke_finch",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "flag_woke_sayle",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
+      "id": "flag_woke_gage",
+      "quest": "quest_m01_dead_mans_letter"
+    },
+    {
       "id": "flag_hub_unlocked",
       "quest": "quest_m01_dead_mans_letter"
     },
@@ -334,6 +362,7 @@
       "zones": [
         "z00m_museum",
         "z01_rail_cut",
+        "z01b_tide_marsh",
         "z00_marrow_harbor"
       ],
       "requires_complete": [
@@ -370,6 +399,35 @@
             "flag_marsh_dead",
             "flag_has_surgery_key"
           ]
+        },
+        {
+          "id": "obj_m01_follow_lanterns",
+          "text": "The town road is under water. Follow the lanterns across the marsh.",
+          "optional": false,
+          "type": "reach",
+          "target": "z01b_q01",
+          "count": 1,
+          "zone": "z01b_tide_marsh",
+          "alternative": {
+            "type": "reach",
+            "target": "z00_marrow_harbor"
+          }
+        },
+        {
+          "id": "obj_m01_lantern_bearer",
+          "text": "Stop the last lantern-bearer before he walks into the sea.",
+          "optional": false,
+          "type": "talk",
+          "target": "npc_enoch_gage",
+          "count": 1,
+          "zone": "z01b_tide_marsh",
+          "flags_on_complete": [
+            "flag_woke_gage"
+          ],
+          "alternative": {
+            "type": "reach",
+            "target": "z00_marrow_harbor"
+          }
         },
         {
           "id": "obj_m01_reach_town",
@@ -413,6 +471,13 @@
         "flag_has_letter",
         "flag_marsh_dead",
         "flag_has_surgery_key",
+        "flag_woke_tuck",
+        "flag_woke_vane",
+        "flag_woke_stroud",
+        "flag_woke_purdy",
+        "flag_woke_finch",
+        "flag_woke_sayle",
+        "flag_woke_gage",
         "flag_hub_unlocked",
         "quest_m01_complete"
       ],

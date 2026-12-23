@@ -2114,6 +2114,8 @@ namespace DrownedStar.Core.Data
             Walk(o.Services, p + ".services", w);
             if (o.Breakables != null) for (int i = 0; i < o.Breakables.Count; i++) { Walk(o.Breakables[i], p + ".breakables" + "[" + i + "]", w); }
             if (o.OozePools != null) for (int i = 0; i < o.OozePools.Count; i++) { Walk(o.OozePools[i], p + ".ooze_pools" + "[" + i + "]", w); }
+            Walk(o.Tide, p + ".tide", w);
+            if (o.Walkers != null) for (int i = 0; i < o.Walkers.Count; i++) { Walk(o.Walkers[i], p + ".walkers" + "[" + i + "]", w); }
         }
 
         internal static void Walk(ZoneRandomPacks o, string p, DataWalker w)
@@ -2243,6 +2245,7 @@ namespace DrownedStar.Core.Data
             if (o == null) return;
             w.Ref("npc", o.Npc, p + ".npc");
             w.Ref("submap", o.Submap, p + ".submap");
+            w.Ref("flag", o.NeedsFlag, p + ".needs_flag");
         }
 
         internal static void Walk(ZoneStash o, string p, DataWalker w)
@@ -2268,6 +2271,26 @@ namespace DrownedStar.Core.Data
         {
             if (o == null) return;
             w.Ref("submap", o.Submap, p + ".submap");
+        }
+
+        internal static void Walk(ZoneTide o, string p, DataWalker w)
+        {
+            if (o == null) return;
+        }
+
+        internal static void Walk(ZoneWalker o, string p, DataWalker w)
+        {
+            if (o == null) return;
+            w.Ref("npc", o.Npc, p + ".npc");
+            w.Ref("flag", o.Flag, p + ".flag");
+            w.Ref("npc", o.StartsWith, p + ".starts_with");
+            w.Ref("submap", o.Submap, p + ".submap");
+            if (o.Path != null) for (int i = 0; i < o.Path.Count; i++) { Walk(o.Path[i], p + ".path" + "[" + i + "]", w); }
+        }
+
+        internal static void Walk(ZoneWalkerPath o, string p, DataWalker w)
+        {
+            if (o == null) return;
         }
     }
 }

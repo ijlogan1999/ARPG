@@ -1,0 +1,31 @@
+{
+  "id": "npc_caleb_stroud",
+  "lines": [
+    {
+      "id": "line_stroud_001",
+      "speaker": "npc_caleb_stroud",
+      "text": "I've put a bar across every door on this floor. On the outside. Folk asked me to.",
+      "emotion": "grim",
+      "direction": "Quietly proud of the work.",
+      "conditions": {
+        "flag": "flag_woke_stroud"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_stroud_002",
+      "speaker": "npc_caleb_stroud",
+      "text": "If you hear me trying mine tonight, leave it shut.",
+      "emotion": "weary",
+      "direction": "He means it.",
+      "conditions": {
+        "flag": "flag_woke_stroud"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

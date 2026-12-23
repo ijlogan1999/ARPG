@@ -196,12 +196,16 @@
             },
             "z05_cistern": {
               "type": "number"
+            },
+            "z01b_tide_marsh": {
+              "type": "number"
             }
           },
           "required": [
             "z00a_museum_ruin",
             "z00m_museum",
             "z01_rail_cut",
+            "z01b_tide_marsh",
             "z00_marrow_harbor",
             "z02_saltworks",
             "z02b_lighthouse",
@@ -988,6 +992,11 @@
                 },
                 "pos_m": {
                   "$ref": "common.schema.json#/definitions/vec2"
+                },
+                "needs_flag": {
+                  "type": "string",
+                  "x-ref": "flag",
+                  "description": "Only there once this world flag is set."
                 }
               },
               "required": [
@@ -1125,6 +1134,137 @@
                 "submap",
                 "cell",
                 "pos_m"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "tide": {
+            "type": "object",
+            "description": "The sea comes and goes: at high tide everything but the dry symbols is under water, which slows the player and conducts.",
+            "properties": {
+              "low_s": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Seconds the ground stays dry."
+              },
+              "turn_s": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Seconds the water takes to rise or to fall."
+              },
+              "high_s": {
+                "type": "number",
+                "exclusiveMinimum": 0,
+                "description": "Seconds it stays."
+              },
+              "speed_pct": {
+                "type": "number",
+                "minimum": -100,
+                "maximum": 0,
+                "description": "Movement speed of a player who stands in it."
+              },
+              "lightning_taken_pct": {
+                "type": "number",
+                "minimum": 0,
+                "description": "More lightning damage for everything that stands in it."
+              },
+              "dry_symbols": {
+                "type": "string",
+                "minLength": 1,
+                "description": "Map symbols that are never flooded."
+              },
+              "warning": {
+                "type": "string",
+                "description": "Said the first time the water rises."
+              }
+            },
+            "required": [
+              "low_s",
+              "turn_s",
+              "high_s",
+              "speed_pct",
+              "lightning_taken_pct",
+              "dry_symbols",
+              "warning"
+            ],
+            "additionalProperties": false
+          },
+          "walkers": {
+            "type": "array",
+            "description": "People who walk into the sea in their sleep unless the player reaches them.",
+            "items": {
+              "type": "object",
+              "properties": {
+                "npc": {
+                  "type": "string",
+                  "x-ref": "npc"
+                },
+                "flag": {
+                  "type": "string",
+                  "x-ref": "flag",
+                  "description": "Set when they are woken; they are not here again after that."
+                },
+                "guide": {
+                  "type": "boolean",
+                  "description": "Leads the player along the path once the flag is set, instead of walking into the sea."
+                },
+                "starts_with": {
+                  "type": "string",
+                  "x-ref": "npc",
+                  "description": "Sets off together with this walker."
+                },
+                "start_within_m": {
+                  "type": "number",
+                  "exclusiveMinimum": 0,
+                  "description": "Sets off when the player is this close to where they stand."
+                },
+                "speed_mps": {
+                  "type": "number",
+                  "exclusiveMinimum": 0
+                },
+                "xp_pct_of_level": {
+                  "type": "number",
+                  "minimum": 0,
+                  "description": "XP for waking them, in percent of what the level needs."
+                },
+                "wake_line": {
+                  "type": "string",
+                  "description": "What they say when they wake."
+                },
+                "submap": {
+                  "type": "string",
+                  "x-ref": "submap"
+                },
+                "path": {
+                  "type": "array",
+                  "minItems": 2,
+                  "items": {
+                    "type": "object",
+                    "properties": {
+                      "cell": {
+                        "$ref": "common.schema.json#/definitions/cell"
+                      },
+                      "pos_m": {
+                        "$ref": "common.schema.json#/definitions/vec2"
+                      }
+                    },
+                    "required": [
+                      "cell",
+                      "pos_m"
+                    ],
+                    "additionalProperties": false
+                  }
+                }
+              },
+              "required": [
+                "npc",
+                "flag",
+                "start_within_m",
+                "speed_mps",
+                "xp_pct_of_level",
+                "wake_line",
+                "submap",
+                "path"
               ],
               "additionalProperties": false
             }

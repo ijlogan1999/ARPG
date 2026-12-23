@@ -37,6 +37,28 @@
       "quest_item": null
     },
     {
+      "id": "lore_ferrymans_book",
+      "title": "Ferryman's passenger book",
+      "zone": "z01b_tide_marsh",
+      "spot": "ferryman's hut, beside the shoes",
+      "sanity_cost": 0,
+      "text": "Aug. 30. Three over, two back.\nSept. 9. Five over. None back. Shoes left on the step, neat as church.\nSept. 10. I called to them. They thanked me and went on.\nSept. 21. Nine. The Averill boy among them. I got him by the collar and he woke and cried. So it can be done.\nOct. 2. Eleven, on both sides of the creek at once. I am one man.\nOct. 15. Wrote up the shoes. One pair over. They are my size.",
+      "placement": "slot",
+      "slot": "lore_z01b_01",
+      "quest_item": null
+    },
+    {
+      "id": "lore_road_notice",
+      "title": "Notice from the Town Selectmen, water-stained",
+      "zone": "z01b_tide_marsh",
+      "spot": "nailed to a post on the second mud flat",
+      "sanity_cost": 0,
+      "text": "TOWN ROAD CLOSED\nfrom the marsh gate to Station Street, by reason of WATER.\n\nThe Selectmen have asked the County for a surveyor. The surveyor reports that the road has not sunk and the sea has not risen.\n\nTravellers will use the ferryman's boards, by DAYLIGHT.\n\n<i>Below, in pencil:</i> what daylight",
+      "placement": "slot",
+      "slot": "lore_z01b_02",
+      "quest_item": null
+    },
+    {
       "id": "lore_rook_ledger",
       "title": "The Lamplight Hotel guest ledger",
       "zone": "z00_marrow_harbor",

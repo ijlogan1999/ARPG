@@ -291,7 +291,7 @@ namespace DrownedStar.Game.Audio
             _walked += moved.magnitude;
             if (_walked < PlayerStride) return;
             _walked = 0;
-            Player.Play(_session.InArenaWater ? "sfx_player_footstep_water" : zone != null && zone.Submap > 0 ? _zone.StepBelow ?? _zone.Step : _zone.Step, _body.position);
+            Player.Play(_session.InArenaWater || _session.InTide ? "sfx_player_footstep_water" : zone != null && zone.Submap > 0 ? _zone.StepBelow ?? _zone.Step : _zone.Step, _body.position);
         }
 
         private void Reload()

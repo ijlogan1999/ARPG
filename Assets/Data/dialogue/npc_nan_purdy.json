@@ -1,0 +1,31 @@
+{
+  "id": "npc_nan_purdy",
+  "lines": [
+    {
+      "id": "line_purdy_001",
+      "speaker": "npc_nan_purdy",
+      "text": "There you are! Sit, you're soaked. I'm doing the sheets. All of them. I find I don't care to lie down.",
+      "emotion": "warm",
+      "direction": "Too fast.",
+      "conditions": {
+        "flag": "flag_woke_purdy"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_purdy_002",
+      "speaker": "npc_nan_purdy",
+      "text": "It wasn't frightening, you know. That's what frightens me. It was like being called in for the night.",
+      "emotion": "shaken",
+      "direction": "The speed goes out of her.",
+      "conditions": {
+        "flag": "flag_woke_purdy"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

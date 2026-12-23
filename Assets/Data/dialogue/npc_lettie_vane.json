@@ -1,0 +1,31 @@
+{
+  "id": "npc_lettie_vane",
+  "lines": [
+    {
+      "id": "line_vane_001",
+      "speaker": "npc_lettie_vane",
+      "text": "I have eleven pupils. I counted them this morning. I shall count them again at noon.",
+      "emotion": "tense",
+      "direction": "Hands folded.",
+      "conditions": {
+        "flag": "flag_woke_vane"
+      },
+      "choices": [],
+      "end": false,
+      "sets_flags": []
+    },
+    {
+      "id": "line_vane_002",
+      "speaker": "npc_lettie_vane",
+      "text": "In the dream everyone was walking. All but you. You were lying quite still in the middle of it, and we were all being so careful not to wake you.",
+      "emotion": "uneasy",
+      "direction": "Puzzled, a little apologetic. Do not underline it.",
+      "conditions": {
+        "flag": "flag_woke_vane"
+      },
+      "choices": [],
+      "end": true,
+      "sets_flags": []
+    }
+  ]
+}

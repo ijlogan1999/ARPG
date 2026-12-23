@@ -210,6 +210,10 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>z05_cistern</c>.</summary>
         [JsonProperty("z05_cistern", Required = Required.Always)]
         public double Z05Cistern { get; set; }
+
+        /// <summary>JSON key <c>z01b_tide_marsh</c>.</summary>
+        [JsonProperty("z01b_tide_marsh", Required = Required.Always)]
+        public double Z01bTideMarsh { get; set; }
     }
 
     /// <summary>Model for <c>zones.json zones[]</c>.</summary>
@@ -366,6 +370,14 @@ namespace DrownedStar.Core.Data
         /// <summary>Black ooze on the floor: slows and hurts (constants.hazards). Optional.</summary>
         [JsonProperty("ooze_pools", Required = Required.DisallowNull)]
         public List<ZoneOozePool> OozePools { get; set; } = new List<ZoneOozePool>();
+
+        /// <summary>The sea comes and goes: at high tide everything but the dry symbols is under water, which slows the player and conducts. Optional.</summary>
+        [JsonProperty("tide", Required = Required.DisallowNull)]
+        public ZoneTide Tide { get; set; }
+
+        /// <summary>People who walk into the sea in their sleep unless the player reaches them. Optional.</summary>
+        [JsonProperty("walkers", Required = Required.DisallowNull)]
+        public List<ZoneWalker> Walkers { get; set; } = new List<ZoneWalker>();
     }
 
     /// <summary>Model for <c>zones.json zones[].random_packs</c>.</summary>
@@ -838,6 +850,10 @@ namespace DrownedStar.Core.Data
         /// <summary>JSON key <c>pos_m</c>.</summary>
         [JsonProperty("pos_m", Required = Required.Always)]
         public Vec2 PosM { get; set; }
+
+        /// <summary>Only there once this world flag is set. References a <c>flag</c> id. Optional.</summary>
+        [JsonProperty("needs_flag", Required = Required.DisallowNull)]
+        public string NeedsFlag { get; set; }
     }
 
     /// <summary>Model for <c>zones.json zones[].stash</c>.</summary>
@@ -919,6 +935,94 @@ namespace DrownedStar.Core.Data
         [JsonProperty("submap", Required = Required.Always)]
         public string Submap { get; set; }
 
+        /// <summary>JSON key <c>cell</c>.</summary>
+        [JsonProperty("cell", Required = Required.Always)]
+        public Cell Cell { get; set; }
+
+        /// <summary>JSON key <c>pos_m</c>.</summary>
+        [JsonProperty("pos_m", Required = Required.Always)]
+        public Vec2 PosM { get; set; }
+    }
+
+    /// <summary>Model for <c>zones.json zones[].tide</c>. The sea comes and goes: at high tide everything but the dry symbols is under water, which slows the player and conducts.</summary>
+    public sealed partial class ZoneTide
+    {
+        /// <summary>Seconds the ground stays dry.</summary>
+        [JsonProperty("low_s", Required = Required.Always)]
+        public double LowS { get; set; }
+
+        /// <summary>Seconds the water takes to rise or to fall.</summary>
+        [JsonProperty("turn_s", Required = Required.Always)]
+        public double TurnS { get; set; }
+
+        /// <summary>Seconds it stays.</summary>
+        [JsonProperty("high_s", Required = Required.Always)]
+        public double HighS { get; set; }
+
+        /// <summary>Movement speed of a player who stands in it.</summary>
+        [JsonProperty("speed_pct", Required = Required.Always)]
+        public double SpeedPct { get; set; }
+
+        /// <summary>More lightning damage for everything that stands in it.</summary>
+        [JsonProperty("lightning_taken_pct", Required = Required.Always)]
+        public double LightningTakenPct { get; set; }
+
+        /// <summary>Map symbols that are never flooded.</summary>
+        [JsonProperty("dry_symbols", Required = Required.Always)]
+        public string DrySymbols { get; set; }
+
+        /// <summary>Said the first time the water rises.</summary>
+        [JsonProperty("warning", Required = Required.Always)]
+        public string Warning { get; set; }
+    }
+
+    /// <summary>Model for <c>zones.json zones[].walkers[]</c>.</summary>
+    public sealed partial class ZoneWalker
+    {
+        /// <summary>JSON key <c>npc</c>. References a <c>npc</c> id.</summary>
+        [JsonProperty("npc", Required = Required.Always)]
+        public string Npc { get; set; }
+
+        /// <summary>Set when they are woken; they are not here again after that. References a <c>flag</c> id.</summary>
+        [JsonProperty("flag", Required = Required.Always)]
+        public string Flag { get; set; }
+
+        /// <summary>Leads the player along the path once the flag is set, instead of walking into the sea. Optional.</summary>
+        [JsonProperty("guide", Required = Required.DisallowNull)]
+        public bool? Guide { get; set; }
+
+        /// <summary>Sets off together with this walker. References a <c>npc</c> id. Optional.</summary>
+        [JsonProperty("starts_with", Required = Required.DisallowNull)]
+        public string StartsWith { get; set; }
+
+        /// <summary>Sets off when the player is this close to where they stand.</summary>
+        [JsonProperty("start_within_m", Required = Required.Always)]
+        public double StartWithinM { get; set; }
+
+        /// <summary>JSON key <c>speed_mps</c>.</summary>
+        [JsonProperty("speed_mps", Required = Required.Always)]
+        public double SpeedMps { get; set; }
+
+        /// <summary>XP for waking them, in percent of what the level needs.</summary>
+        [JsonProperty("xp_pct_of_level", Required = Required.Always)]
+        public double XpPctOfLevel { get; set; }
+
+        /// <summary>What they say when they wake.</summary>
+        [JsonProperty("wake_line", Required = Required.Always)]
+        public string WakeLine { get; set; }
+
+        /// <summary>JSON key <c>submap</c>. References a <c>submap</c> id.</summary>
+        [JsonProperty("submap", Required = Required.Always)]
+        public string Submap { get; set; }
+
+        /// <summary>JSON key <c>path</c>.</summary>
+        [JsonProperty("path", Required = Required.Always)]
+        public List<ZoneWalkerPath> Path { get; set; }
+    }
+
+    /// <summary>Model for <c>zones.json zones[].walkers[].path[]</c>.</summary>
+    public sealed partial class ZoneWalkerPath
+    {
         /// <summary>JSON key <c>cell</c>.</summary>
         [JsonProperty("cell", Required = Required.Always)]
         public Cell Cell { get; set; }

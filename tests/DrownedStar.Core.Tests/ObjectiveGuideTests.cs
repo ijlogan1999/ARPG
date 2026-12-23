@@ -55,9 +55,18 @@ namespace DrownedStar.Core.Tests
             s.Quests.CompleteObjective("obj_m01_find_marsh");
             var guide = new ObjectiveGuide(s);
             GuidePoint p = guide.Main();
-            Assert.Equal("Road into town", p.Via);
+            Assert.Equal("obj_m01_follow_lanterns", p.ObjectiveId);
+            Assert.Equal("Town road, down to the marsh", p.Via);
             Assert.Null(p.Blocked);
             Assert.Equal(258, p.Position.X, 3);
+            Assert.True(s.World.TryEnterZone(GameSession.MarshZone));
+            p = guide.Main();
+            Assert.Null(p.Via);
+            Assert.Equal(162, p.Position.X, 3); // the ferryman's hut
+            s.World.ReachLocation("z01b_q01");
+            Assert.Equal(226, guide.Main().Position.X, 3); // the last lantern-bearer
+            s.Quests.NotifyTalkedTo("npc_enoch_gage");
+            Assert.Equal("Boardwalk into town", guide.Main().Via);
             Assert.True(s.World.TryEnterZone("z00_marrow_harbor"));
             p = guide.Main();
             Assert.Equal("obj_m01_speak_rook", p.ObjectiveId);

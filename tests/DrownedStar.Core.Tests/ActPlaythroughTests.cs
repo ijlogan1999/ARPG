@@ -65,6 +65,15 @@ namespace DrownedStar.Core.Tests
             bot.ReadAllLore("z01_rail_cut");
             Checkpoint();
 
+            // ---- the Tide Marsh ----------------------------------------------------------------------------------
+            bot.Enter("z01b_tide_marsh");
+            bot.ClearZone("z01b_tide_marsh");
+            bot.Reach("z01b_q01");
+            Assert.True(bot.Quests.IsObjectiveComplete("obj_m01_follow_lanterns"));
+            bot.Talk("npc_enoch_gage");
+            Assert.True(bot.Quests.HasFlag("flag_woke_gage"));
+            bot.ReadAllLore("z01b_tide_marsh");
+
             // ---- Marrow Harbor ---------------------------------------------------------------------------------
             bot.Enter("z00_marrow_harbor");
             Assert.True(bot.Quests.HasFlag("flag_hub_unlocked"));
