@@ -305,7 +305,7 @@ Every human-shaped enemy is a person from Marrow Harbor or a visitor changed by 
 | Family | Regular enemies | Role |
 |---|---|---|
 | Tidebound | Dockhand, Gill-Touched Gutter, Brine Spitter, Drowned Diver | Fodder, flanker, artillery, heavy |
-| Congregation | Congregation Gunman, Hearer of the Congregation | Cover-using gunner; caster/support |
+| Congregation | Congregation Gunman, Hearer of the Congregation | Gunner that stands its ground; caster/support |
 | Hue | Hue-Touched Scarecrow, Blighted Heifer, Grey Husk, Hue-Moth Swarm | Ambusher, charger, horde, swarm |
 | Under-Hunger | Wall-Rats, Lath-Crawler | Swarm from cracks; wall ambusher |
 

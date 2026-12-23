@@ -23,12 +23,8 @@ namespace DrownedStar.Core.AI
         Alert,
         /// <summary>Moving toward the player.</summary>
         Chase,
-        /// <summary>Moving to a better position (cover, side-step, orbit).</summary>
+        /// <summary>Moving to a better position (circling in, lured by a light).</summary>
         Reposition,
-        /// <summary>Backing away from the player (ranged).</summary>
-        Kite,
-        /// <summary>Running away (low life, scatter).</summary>
-        Flee,
         /// <summary>Attack wind-up: the telegraph is filling.</summary>
         WindUp,
         /// <summary>Channelling (interruptible by stagger).</summary>
@@ -380,7 +376,7 @@ namespace DrownedStar.Core.AI
     {
         /// <summary>Coarse state.</summary>
         public AiState State;
-        /// <summary>ENEMIES.md behaviour state name (e.g. <c>circle_flank</c>, <c>take_cover</c>).</summary>
+        /// <summary>ENEMIES.md behaviour state name (e.g. <c>circle_flank</c>, <c>hold</c>).</summary>
         public string Behaviour;
         /// <summary>True when the agent wants to move.</summary>
         public bool HasMoveTarget;

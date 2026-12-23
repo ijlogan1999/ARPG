@@ -83,29 +83,6 @@ namespace DrownedStar.Core.AI
 
         /// <summary>Engaged logic (alert finished, player alive).</summary>
         protected abstract void Engaged(AiAgent a, double dt);
-
-        // Whoever is in close combat stays in it until the player is this much further away again.
-        private const double MeleeLeaveM = 2;
-
-        /// <summary>
-        /// Enemies with ranged attacks never back away (Ian's playtest): they hold their place and shoot, and once the
-        /// player is within <c>melee_within_m</c> they fight hand to hand. True while they do.
-        /// </summary>
-        protected static bool UpdateMelee(AiAgent a, ref bool inMelee)
-        {
-            double within = AiProfile.Or(a.Profile.Ai.MeleeWithinM, 0);
-            return inMelee = a.DistToPlayer <= (inMelee ? within + MeleeLeaveM : within);
-        }
-
-        /// <summary>Shoots from where it stands; walks closer only when the player is out of range or out of sight.</summary>
-        protected static void HoldAndShoot(AiAgent a, string holdName)
-        {
-            AiAttack atk = a.SelectAttack();
-            if (atk != null) { a.StartAttack(atk, a.World.PlayerPosition); return; }
-            bool closer = a.DistToPlayer > a.Profile.PreferredMax || !a.World.HasLineOfSight(a.Position, a.World.PlayerPosition);
-            a.SetState(AiState.Chase, closer ? "chase" : holdName);
-            if (closer) a.Move(a.World.PlayerPosition, a.Profile.ChaseSpeed, Locomotion.Run);
-        }
     }
 
     /// <summary>Tidebound Dockhand: dormant face-down, rises in 1.4 s, gurgling call, lurching chase, gaff/lunge.</summary>
@@ -116,8 +93,8 @@ namespace DrownedStar.Core.AI
     }
 
     /// <summary>
-    /// Gill-Touched Gutter: orbits the player at <c>orbit_m</c>, prefers attacking from the player's back arc,
-    /// never circles outwards, and once the player is inside the orbit it stays and fights.
+    /// Gill-Touched Gutter: circles toward the player's back while closing in from <c>orbit_m</c>, prefers attacking from
+    /// the back arc, and presses the attack once inside the orbit. Never widens the circle and never flees.
     /// </summary>
     public sealed class FlankerBehaviour : RegularBehaviour
     {
@@ -127,9 +104,9 @@ namespace DrownedStar.Core.AI
             public bool Rushing;
         }
 
-        // Circling is chasing a point this far ahead; its radius is stretched so the path itself winds slowly inwards.
+        // Circling is chasing a point this far ahead; its radius is stretched so the path keeps the orbit, but never beyond where it already is.
         private const double LeadDeg = 40, PatienceS = 4;
-        private static readonly double Stretch = 0.92 / Math.Cos(LeadDeg * Math.PI / 180);
+        private static readonly double Stretch = 1 / Math.Cos(LeadDeg * Math.PI / 180);
 
         /// <summary>True when the agent stands in the player's back arc.</summary>
         public static bool IsBehindPlayer(AiAgent a)
@@ -151,9 +128,9 @@ namespace DrownedStar.Core.AI
             double d = a.DistToPlayer;
             double lo = 4, hi = 6;
             if (a.Profile.Ai.OrbitM != null && a.Profile.Ai.OrbitM.Count == 2) { lo = a.Profile.Ai.OrbitM[0]; hi = a.Profile.Ai.OrbitM[1]; }
-            // A player who never turns away is rushed from the front once patience runs out.
-            if (a.State == AiState.Reposition && a.TimeInState > PatienceS) m.Rushing = true;
-            if (behind || m.Rushing || d < lo)
+            // Close up it stays on the player. A player who never turns away is rushed from the front once patience runs out.
+            if (d <= lo || (a.State == AiState.Reposition && a.TimeInState > PatienceS)) m.Rushing = true;
+            if (behind || m.Rushing)
             {
                 AiAttack atk = a.SelectAttack();
                 if (atk != null) { m.Rushing = false; a.StartAttack(atk, a.World.PlayerPosition); return; }
@@ -164,40 +141,91 @@ namespace DrownedStar.Core.AI
             // Leap from the orbit when it fits; otherwise circle toward the player's back.
             AiAttack leap = a.SelectAttack();
             if (leap != null && leap.MinRange > 0) { a.StartAttack(leap, a.World.PlayerPosition); return; }
-            double r = Math.Min(d, (lo + hi) / 2);
+            double r = (lo + hi) / 2;
             Position3 fromPlayer = AiMath.Dir(a.World.PlayerPosition, a.Position);
             Position3 back = new Position3(-a.World.PlayerForward.X, 0, -a.World.PlayerForward.Z);
             double cross = fromPlayer.X * back.Z - fromPlayer.Z * back.X;
             m.OrbitSign = cross >= 0 ? 1 : -1;
             Position3 next = AiMath.Rotate(fromPlayer, LeadDeg * m.OrbitSign);
-            Position3 target = AiMath.Offset(a.World.PlayerPosition, next, d > hi + 2 ? Math.Max(r, d - 3) : r * Stretch);
+            Position3 target = AiMath.Offset(a.World.PlayerPosition, next, d > hi + 2 ? Math.Max(r, d - 3) : Math.Min(r * Stretch, d));
             if (a.State != AiState.Reposition || a.BehaviourState != "circle_flank") a.SetState(AiState.Reposition, "circle_flank");
             a.Move(target, a.Profile.ChaseSpeed, Locomotion.Run);
         }
     }
 
-    /// <summary>Brine Spitter: stands at <c>preferred_range_m</c> and lobs globs; sprays and slams when the player is close. Never backs away.</summary>
-    public sealed class KiterBehaviour : RegularBehaviour
+    /// <summary>
+    /// Shared rules of every ranged enemy: walk up to <c>preferred_range_m</c>, stand there and shoot. When the player comes
+    /// within <c>melee_within_m</c> it switches to its melee attacks and goes after them; it shoots again once they are
+    /// clearly out of reach. It never backs away, side-steps or runs for cover.
+    /// </summary>
+    public abstract class RangedBehaviour : RegularBehaviour
     {
-        private sealed class M
+        /// <summary>Memory of a ranged enemy.</summary>
+        protected class RangedMemory
         {
-            public bool InMelee;
+            /// <summary>Fighting hand to hand.</summary>
+            public bool Melee;
+            /// <summary>Seconds spent in melee without reaching the player.</summary>
+            public double OutOfReach;
         }
+
+        // The player must step this far past melee_within_m before it shoots again, so it does not flicker between the two.
+        private const double LeaveMargin = 2;
+        // A player it cannot reach on foot (a ledge, or circling it) is shot at after this long.
+        private const double GiveUpS = 2.5;
 
         /// <inheritdoc/>
         public override bool AllowAttack(AiAgent a, AiAttack attack, double distance) =>
-            !(attack.IsProjectile && Mem<M>(a).InMelee) && base.AllowAttack(a, attack, distance);
+            attack.Range <= MeleeWithin(a) == Mem<RangedMemory>(a).Melee && base.AllowAttack(a, attack, distance);
+
+        /// <summary>Casts on allies before shooting; true when it started one.</summary>
+        protected virtual bool TrySupport(AiAgent a) => false;
 
         /// <inheritdoc/>
         protected override void Engaged(AiAgent a, double dt)
         {
-            if (UpdateMelee(a, ref Mem<M>(a).InMelee)) { a.ChaseAndAttack(a.MeleeReach()); return; }
-            if (!a.TryForcedAttack()) HoldAndShoot(a, "hold");
+            RangedMemory m = Mem<RangedMemory>(a);
+            if (a.TryForcedAttack()) return;
+            double d = a.DistToPlayer, within = MeleeWithin(a);
+            if (m.Melee)
+            {
+                m.OutOfReach = d > a.MeleeReach() ? m.OutOfReach + dt : 0;
+                if (d > within + LeaveMargin) m.Melee = false;
+                else if (m.OutOfReach < GiveUpS) { a.ChaseAndAttack(a.MeleeReach(), "melee"); return; }
+                else m.Melee = false; // one shot from here, then it tries again
+            }
+            else if (d <= within && m.OutOfReach < GiveUpS)
+            {
+                m.Melee = true;
+                m.OutOfReach = 0;
+                a.ChaseAndAttack(a.MeleeReach(), "melee");
+                return;
+            }
+            if (TrySupport(a)) return;
+            AiAttack shot = a.SelectAttack();
+            if (shot != null)
+            {
+                m.OutOfReach = 0;
+                a.StartAttack(shot, a.World.PlayerPosition);
+                return;
+            }
+            if (d > a.Profile.PreferredMax || !a.World.HasLineOfSight(a.Position, a.World.PlayerPosition))
+            {
+                a.SetState(AiState.Chase, "chase");
+                a.Move(a.World.PlayerPosition, a.Profile.ChaseSpeed, Locomotion.Run);
+                return;
+            }
+            a.SetState(AiState.Chase, "hold");
         }
+
+        private static double MeleeWithin(AiAgent a) => AiProfile.Or(a.Profile.Ai.MeleeWithinM, 0);
     }
 
+    /// <summary>Brine Spitter: lobs globs from range; claws and sprays when the player closes in.</summary>
+    public sealed class SpitterBehaviour : RangedBehaviour { }
+
     /// <summary>
-    /// Wall-Rats: wait in the crack until the pack releases them, swarm (boids-like offsets) and nip to the last one;
+    /// Wall-Rats: wait in the crack until the pack releases them, swarm (boids-like offsets) and nip;
     /// Swarm Climb when enough members touch the player.
     /// </summary>
     public sealed class SwarmBehaviour : RegularBehaviour
@@ -277,7 +305,7 @@ namespace DrownedStar.Core.AI
 
     /// <summary>
     /// Lath-Crawler: hidden in a wall anchor (scratching) until the player passes within <c>wake_radius_m</c>, then
-    /// Wall Burst; from then on it fights in the open and does not go back into the wall. Pin only on a disabled player.
+    /// Wall Burst; once out it stays out and fights. Pin only on a disabled player.
     /// </summary>
     public sealed class AmbusherBehaviour : RegularBehaviour
     {
@@ -332,21 +360,11 @@ namespace DrownedStar.Core.AI
     }
 
     /// <summary>
-    /// Congregation Gunman: guards, shouts (20 m call), takes cover within <c>cover_search_m</c> that sees the player,
-    /// suppresses with the Tommy gun, reloads exposed, looks for new cover every <c>reposition_every_s</c>; the second
-    /// gunman of a pack flanks. Cover is never further from the player than the gunman already is. Within
-    /// <c>melee_within_m</c> he drops all that and swings the pistol. He never flees.
+    /// Congregation Gunman: guards, shouts (20 m call), stands and fires the Tommy gun, reloads exposed; pistol-whips when
+    /// the player is within <c>melee_within_m</c>.
     /// </summary>
-    public sealed class GunnerBehaviour : RegularBehaviour
+    public sealed class GunnerBehaviour : RangedBehaviour
     {
-        private sealed class M
-        {
-            public bool HasCover;
-            public Position3 Cover;
-            public double CoverAge;
-            public bool InMelee;
-        }
-
         /// <inheritdoc/>
         protected override void TickIdle(AiAgent a, double dt)
         {
@@ -355,83 +373,19 @@ namespace DrownedStar.Core.AI
         }
 
         /// <inheritdoc/>
-        public override bool AllowAttack(AiAgent a, AiAttack attack, double distance) =>
-            !(attack.IsProjectile && Mem<M>(a).InMelee) && base.AllowAttack(a, attack, distance);
-
-        /// <inheritdoc/>
         public override string RecoveryName(AiAgent a, AiAttack attack) => attack.ExtraHits > 0 ? "reload" : "recovery";
-
-        /// <inheritdoc/>
-        protected override void Engaged(AiAgent a, double dt)
-        {
-            M m = Mem<M>(a);
-            m.CoverAge += dt;
-            double d = a.DistToPlayer;
-            if (UpdateMelee(a, ref m.InMelee))
-            {
-                m.HasCover = false;
-                a.ChaseAndAttack(a.MeleeReach());
-                return;
-            }
-            if (a.TryForcedAttack()) return;
-            double every = AiProfile.Or(a.Profile.Ai.RepositionEveryS, double.MaxValue);
-            if (!m.HasCover || m.CoverAge >= every)
-            {
-                m.CoverAge = 0;
-                Position3 near = a.Position;
-                string name = "take_cover";
-                if (IsFlanker(a))
-                {
-                    near = AiMath.Offset(a.World.PlayerPosition, AiMath.Perp(AiMath.Dir(a.World.PlayerPosition, a.Position)), 8);
-                    name = "flank";
-                }
-                m.HasCover = a.World.TryFindCover(near, a.World.PlayerPosition, AiProfile.Or(a.Profile.Ai.CoverSearchM, 8), out m.Cover)
-                    && AiMath.Dist(m.Cover, a.World.PlayerPosition) <= d;
-                if (m.HasCover) a.SetState(AiState.Reposition, name);
-            }
-            if (m.HasCover && AiMath.Dist(a.Position, m.Cover) > 0.5)
-            {
-                a.SetState(AiState.Reposition, a.BehaviourState == "flank" ? "flank" : "take_cover");
-                a.Move(m.Cover, a.Profile.ChaseSpeed, Locomotion.Run);
-                return;
-            }
-            AiAttack atk = a.SelectAttack();
-            if (atk != null) { a.StartAttack(atk, a.World.PlayerPosition); return; }
-            if (!a.World.HasLineOfSight(a.Position, a.World.PlayerPosition) || d > a.Profile.PreferredMax)
-            {
-                m.HasCover = false;
-                a.SetState(AiState.Chase, "chase");
-                a.Move(a.World.PlayerPosition, a.Profile.ChaseSpeed, Locomotion.Run);
-                return;
-            }
-            a.SetState(AiState.Chase, "suppress");
-        }
-
-        private static bool IsFlanker(AiAgent a)
-        {
-            if (a.Pack == null) return false;
-            int gunmen = 0;
-            foreach (AiAgent o in a.Pack.Members)
-            {
-                if (o.Profile.Archetype != AiArchetype.Gunner || !o.Monster.IsAlive) continue;
-                if (o == a) return gunmen % 2 == 1;
-                gunmen++;
-            }
-            return false;
-        }
     }
 
     /// <summary>
-    /// Hearer (and Nell Greeley): kneels (passive in z05: only provoked) or prays, stands at <c>preferred_range_m</c>,
-    /// claws at a player within <c>melee_within_m</c> instead of casting (and never moves away), sings Hymn of the Deep when
+    /// Hearer (and Nell Greeley): kneels (passive in z05: only provoked) or prays, keeps <c>preferred_range_m</c>,
+    /// strikes with its hands when the player closes within <c>melee_within_m</c>, sings Hymn of the Deep when
     /// enough allies are engaged (channel, staggered = cancelled), wards hurt allies (ward pops on its death),
     /// Drowning Word otherwise. Add waves (Nell's gutters) run from data.
     /// </summary>
-    public sealed class CasterBehaviour : RegularBehaviour
+    public sealed class CasterBehaviour : RangedBehaviour
     {
-        private sealed class M
+        private sealed class M : RangedMemory
         {
-            public bool InMelee;
             public AiAgent WardTarget;
             public readonly List<AiAgent> Warded = new List<AiAgent>();
             public WaveRunner Waves;
@@ -442,7 +396,8 @@ namespace DrownedStar.Core.AI
         public override void OnSpawn(AiAgent a)
         {
             base.OnSpawn(a);
-            if (a.Profile.Enemy.AddWaves != null && a.Profile.Enemy.AddWaves.Count > 0) Mem<M>(a).Waves = new WaveRunner(a);
+            M m = Mem<M>(a);
+            if (a.Profile.Enemy.AddWaves != null && a.Profile.Enemy.AddWaves.Count > 0) m.Waves = new WaveRunner(a);
         }
 
         /// <inheritdoc/>
@@ -461,15 +416,12 @@ namespace DrownedStar.Core.AI
 
         /// <inheritdoc/>
         public override bool AllowAttack(AiAgent a, AiAttack attack, double distance) =>
-            attack.Trigger != AttackTrigger.SupportBuff && attack.Trigger != AttackTrigger.SupportWard
-            && !(attack.IsProjectile && Mem<M>(a).InMelee) && base.AllowAttack(a, attack, distance);
+            attack.Trigger != AttackTrigger.SupportBuff && attack.Trigger != AttackTrigger.SupportWard && base.AllowAttack(a, attack, distance);
 
         /// <inheritdoc/>
-        protected override void Engaged(AiAgent a, double dt)
+        protected override bool TrySupport(AiAgent a)
         {
             M m = Mem<M>(a);
-            if (UpdateMelee(a, ref m.InMelee)) { a.ChaseAndAttack(a.MeleeReach()); return; }
-            if (a.TryForcedAttack()) return;
             foreach (AiAttack atk in a.Profile.Attacks)
             {
                 if (!a.IsAvailable(atk)) continue;
@@ -477,7 +429,7 @@ namespace DrownedStar.Core.AI
                     && a.Director.FindAllies(a, atk.TelegraphOf(0).Radius > 0 ? atk.TelegraphOf(0).Radius : atk.Range, m.Allies, true) >= atk.TriggerValues[0])
                 {
                     a.StartAttack(atk, a.Position);
-                    return;
+                    return true;
                 }
                 if (atk.Trigger == AttackTrigger.SupportWard && atk.TriggerValues.Length > 0)
                 {
@@ -487,11 +439,11 @@ namespace DrownedStar.Core.AI
                         if (ally.Behaviour is EncounterBehaviour || ally.LifeFraction * 100 >= atk.TriggerValues[0] || ally.Monster.Ward.Current > 0) continue;
                         m.WardTarget = ally;
                         a.StartAttack(atk, ally.Position);
-                        return;
+                        return true;
                     }
                 }
             }
-            HoldAndShoot(a, "keep_range");
+            return false;
         }
 
         /// <inheritdoc/>

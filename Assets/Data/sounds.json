@@ -541,9 +541,9 @@
           "impact": "sfx_spitter_spray"
         },
         {
-          "attack": "atk_spitter_sac_slam",
-          "windup": "sfx_dockhand_gaff_whoosh",
-          "impact": "sfx_dockhand_gaff_impact"
+          "attack": "atk_spitter_webbed_claw",
+          "windup": "sfx_gutter_gill_flutter",
+          "impact": "sfx_gutter_slash"
         }
       ]
     },
@@ -666,9 +666,9 @@
           "impact": null
         },
         {
-          "attack": "atk_hearer_drowned_claw",
-          "windup": "sfx_dockhand_gaff_whoosh",
-          "impact": "sfx_dockhand_gaff_impact"
+          "attack": "atk_hearer_cold_hands",
+          "windup": "sfx_hearer_word_cast",
+          "impact": "sfx_gunman_whip"
         }
       ]
     },
@@ -843,11 +843,6 @@
           "attack": "atk_whelp_bite",
           "windup": "sfx_whelp_snap_turn",
           "impact": "sfx_whelp_bite"
-        },
-        {
-          "attack": "atk_whelp_recede",
-          "windup": "sfx_whelp_recede",
-          "impact": null
         }
       ]
     },

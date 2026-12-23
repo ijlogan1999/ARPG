@@ -1253,33 +1253,11 @@ Final monster stats = progression.monster_scaling[level] x progression.monster_r
 | `enemies[].ai.wake_s` | number | no | >= 0 | Seconds to rise/awaken. |
 | `enemies[].ai.alert_s` | number | no | >= 0 | Alert (head-snap/shout) duration before engaging. |
 | `enemies[].ai.call_radius_m` | number | no | >= 0 | Alerts packmates within this radius. |
-| `enemies[].ai.flee_below_pct` | number | no | >= 0 | Flees below this life %. |
-| `enemies[].ai.return_above_pct` | number | no | >= 0 | Returns above this life % (flanker). |
-| `enemies[].ai.flee_search_m` | number | no | >= 0 | Search radius for water/exit when fleeing. |
-| `enemies[].ai.flee_return_s` | number | no | >= 0 | Seconds fleeing before returning. |
-| `enemies[].ai.regen_pct_per_s` | number | no | >= 0 | Life %/s regenerated while fleeing in water. |
 | `enemies[].ai.behind_arc_deg` | number | no | >= 0 | Flanker: arc behind the player it prefers. |
-| `enemies[].ai.kite_within_m` | number | no | >= 0 | Kiter: backpedal when the player is closer. |
-| `enemies[].ai.kite_backpedals` | number | no | >= 0 | Kiter: backpedals before spraying. |
-| `enemies[].ai.backpedal_mps` | number | no | >= 0 | Kiter backpedal speed. |
-| `enemies[].ai.reposition_m` | number | no | >= 0 | Side-step distance after a ranged attack. |
 | `enemies[].ai.emit_count` | number | no | >= 0 | Swarm spawner: members per emission. |
 | `enemies[].ai.emit_interval_s` | number | no | >= 0 | Swarm spawner: seconds between emissions. |
-| `enemies[].ai.scatter_dead_pct` | number | no | >= 0 | Swarm scatters when this % of the stream is dead. |
-| `enemies[].ai.scatter_s` | number | no | >= 0 | Seconds scattered. |
-| `enemies[].ai.retreat_after_s` | number | no | >= 0 | Ambusher: seconds of combat before retreating. |
-| `enemies[].ai.retreat_below_pct` | number | no | >= 0 | Ambusher: retreats below this life %. |
-| `enemies[].ai.retreats_max` | number | no | >= 0 | Ambusher: max retreats. |
-| `enemies[].ai.retreat_s` | number | no | >= 0 | Seconds to sink into the wall (interruptible). |
-| `enemies[].ai.reemerge_s` | number | no | >= 0 | Seconds hidden before re-emerging. |
-| `enemies[].ai.reemerge_radius_m` | number | no | >= 0 | Re-emerges at an anchor within this radius. |
-| `enemies[].ai.cover_search_m` | number | no | >= 0 | Gunner: cover search radius. |
-| `enemies[].ai.reposition_every_s` | number | no | >= 0 | Gunner: reposition interval. |
-| `enemies[].ai.melee_within_m` | number | no | >= 0 | Gunner: melee when the player is closer. |
+| `enemies[].ai.melee_within_m` | number | no | >= 0 | Ranged enemies: switches to melee when the player is closer. |
 | `enemies[].ai.reload_s` | number | no | >= 0 | Gunner: exposed reload after a burst. |
-| `enemies[].ai.blink_m` | number | no | >= 0 | Caster: blink distance. |
-| `enemies[].ai.blink_cooldown_s` | number | no | >= 0 | Caster: blink cooldown. |
-| `enemies[].ai.blink_trigger_m` | number | no | >= 0 | Caster: blinks when the player is closer. |
 | `enemies[].ai.provoke_radius_m` | number | no | >= 0 | kneel_passive: aggro when a packmate is hit within this radius. |
 | `enemies[].ai.kill_sanity_loss` | number | no | >= 0 | Sanity the player loses for killing it while passive. |
 | `enemies[].ai.awaken_sanity_loss` | number | no | >= 0 | Sanity lost the first time it awakens. |
@@ -1294,7 +1272,6 @@ Final monster stats = progression.monster_scaling[level] x progression.monster_r
 | `enemies[].ai.stagger_s` | number | no | >= 0 | Stagger duration override (AI hold). |
 | `enemies[].ai.enrage_below_pct` | number | no | >= 0 | Enrages below this life %. |
 | `enemies[].ai.enrage_attack_speed_pct` | number | no | >= 0 | Attack speed while enraged. |
-| `enemies[].ai.attacks_before_recede` | number | no | >= 0 | Angle hunter: attacks before receding. |
 | `enemies[].ai.drain_heal_pct` | number | no | >= 0 | Drifter: life % healed per light drained. |
 | `enemies[].ai.projectile_count` | number | no | >= 0 | Projectiles per cast (fan). |
 | `enemies[].ai.projectile_fan_deg` | number | no | >= 0 | Fan arc for projectile_count. |
@@ -1341,7 +1318,7 @@ The AI layer reads enemies.json directly; these fields exist for it.
   - `sanity_loss_on_hit`: flat Sanity lost when the hit lands (`AttackRequest.SanityLossOnHit`).
   - `leaves_hazard {id, radius_m, duration_s}`: a ground hazard emitted as an `AiEvent` Hazard.
 - **`ai`**: required on every enemy.
-  - `archetype` picks the behaviour class: `brute`, `flanker`, `kiter`, `swarm`, `ambusher`, `gunner`, `caster`, `disguised`, `charger`, `horde`, `moth`, `heavy`, `stalker`, `angle_hunter`, `drifter`, `wreck_captain`, `orchard_father`, `lantern_deacon`, `tide_bishop`.
+  - `archetype` picks the behaviour class: `brute`, `flanker`, `spitter`, `swarm`, `ambusher`, `gunner`, `caster`, `disguised`, `charger`, `horde`, `moth`, `heavy`, `stalker`, `angle_hunter`, `drifter`, `wreck_captain`, `orchard_father`, `lantern_deacon`, `tide_bishop`.
   - The other keys are tuning numbers from ENEMIES.md and are only read by the archetypes named in their notes above.
   - Speeds, aggro radius and leash come from the existing `move_speed_mps`, `aggro_radius_m` and `leash_m` fields.
 - **`phases[]`** gains `attack_speed_pct`, `ambient_sanity_per_s`, `water_level` (an id in `arena.water_levels`), `rooted` and `transition_s`.

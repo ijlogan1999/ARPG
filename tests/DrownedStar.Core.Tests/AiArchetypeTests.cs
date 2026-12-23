@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using DrownedStar.Core.AI;
+using DrownedStar.Core.Data;
 using DrownedStar.Core.Entities;
 using Xunit;
 
@@ -40,16 +41,16 @@ namespace DrownedStar.Core.Tests
         }
 
         [Fact]
-        public void FlankerGutterCirclesAndFightsOnWhenNearlyDead()
+        public void FlankerGutterStaysInTheFightWhenHurt()
         {
             var k = new AiTestKit();
             k.World.Water.Add(new SimpleAiWorld.Circle(P(12, 0), 2));
             AiAgent a = k.Spawn("enemy_gill_gutter", 0, 9, new AiSpawnOptions { Aggro = true });
             k.Until(() => a.BehaviourState == "circle_flank" || a.State == AiState.WindUp, 3, "circle or leap");
             AiTestKit.SetLifePct(a, 20);
-            k.Until(() => !a.IsAttacking, 5, "attack done");
-            k.Until(() => a.IsAttacking, 8, "attack at 20% life");
-            Assert.True(a.LifeFraction < 0.25, "it healed itself");
+            k.Run(8);
+            Assert.True(a.DistToPlayer < 4, "still on the player, at " + a.DistToPlayer);
+            Assert.True(a.LifeFraction < 0.3, "it does not go off to heal");
         }
 
         [Theory]
@@ -73,65 +74,94 @@ namespace DrownedStar.Core.Tests
         }
 
         [Theory]
-        [InlineData("enemy_brine_spitter")]
-        [InlineData("enemy_congregation_gunman")]
-        [InlineData("enemy_hearer")]
-        [InlineData("enemy_named_nell_greeley")]
-        public void RangedEnemiesShootFromWhereTheyStandAndFightHandToHandUpClose(string id)
+        [InlineData("enemy_brine_spitter", 12)]
+        [InlineData("enemy_congregation_gunman", 12)]
+        [InlineData("enemy_hearer", 12)]
+        [InlineData("enemy_named_nell_greeley", 12)]
+        [InlineData("enemy_brine_spitter", 6)]
+        [InlineData("enemy_congregation_gunman", 6)]
+        [InlineData("enemy_hearer", 6)]
+        public void RangedEnemiesShootFromWhereTheyStandAndFightHandToHandUpClose(string id, float distance)
         {
             var k = new AiTestKit();
-            AiAgent a = k.Spawn(id, 0, 11, new AiSpawnOptions { Aggro = true });
-            k.Until(() => a.CurrentAttack != null && a.CurrentAttack.IsProjectile, 8, "shot from a distance");
-            Assert.True(a.DistToPlayer > 8, "came closer than it needs to");
-            k.Until(() => !a.IsAttacking, 8, "shot done");
-            k.World.PlayerPosition = AiMath.Offset(a.Position, new Position3(1, 0, 0), 4);
-            k.Run(0.2);
-            double t = 0;
-            for (; t < 10 && !(a.CurrentAttack != null && a.CurrentAttack.Def.Tags.Contains("melee")); t += 0.05)
-            {
-                Assert.False(a.CurrentAttack != null && a.CurrentAttack.IsProjectile, "shoots at somebody beside it");
-                k.Run(0.05);
-            }
-            Assert.True(t < 10, "no melee attack up close, state " + a.BehaviourState);
-            k.Until(() => !a.IsAttacking, 5, "blow done");
+            AiAgent a = k.Spawn(id, 0, distance, new AiSpawnOptions { Aggro = true });
+            Position3 stand = a.Position;
+            double within = a.Profile.Ai.MeleeWithinM.Value;
+            int shots = Attacks(k, a, 15, atk => Assert.True(atk.Range > within, id + " used " + atk.Id + " at range"));
+            Assert.True(shots >= 3, "shots in 15 s: " + shots);
+            Assert.True(AiMath.Dist(stand, a.Position) < 0.05, id + " left its place");
+
+            k.Until(() => !a.IsAttacking, 6, "shot done");
+            k.World.PlayerPosition = AiMath.Offset(a.Position, new Position3(1, 0, 0), 3.5);
+            int blows = Attacks(k, a, 10, atk => Assert.True(atk.Range <= within, id + " used " + atk.Id + " up close"));
+            Assert.True(blows >= 3, "blows in 10 s: " + blows);
+            Assert.True(a.DistToPlayer <= 2.3, id + " goes at the player, now at " + a.DistToPlayer);
+
             k.World.PlayerPosition = AiMath.Offset(a.Position, new Position3(1, 0, 0), 11);
-            k.Until(() => a.CurrentAttack != null && a.CurrentAttack.IsProjectile, 10, "shoots again when the player has gone");
-        }
-
-        /// <summary>Everything that fights, except the Unseen: they are visions that step through corners.</summary>
-        public static IEnumerable<object[]> Fighters()
-        {
-            foreach (var e in TestData.Db.Enemies)
-                if (!e.Id.StartsWith("enemy_unseen_"))
-                    foreach (int life in new[] { 100, 15 }) yield return new object[] { e.Id, life };
-        }
-
-        // Ian: "No enemies run away." Water, cover, wall anchors and allies are all there to tempt it.
-        [Theory]
-        [MemberData(nameof(Fighters))]
-        public void NobodyEverMovesAwayFromThePlayer(string id, int lifePct)
-        {
-            foreach (float start in new[] { 2f, 4.5f, 6f, 8f, 12f })
-            {
-                var k = new AiTestKit();
-                k.World.Water.Add(new SimpleAiWorld.Circle(P(0, start + 10), 3));
-                k.World.WallAnchors.Add(P(4, start + 8));
-                k.World.CoverPoints.Add(P(3, start + 5));
-                AiAgent a = k.Spawn(id, 0, start, new AiSpawnOptions { Aggro = true });
-                AiTestKit.SetLifePct(a, lifePct);
-                double near = a.DistToPlayer;
-                for (int i = 0; i < 240 && a.Monster.IsAlive && !a.IsDespawned; i++)
-                {
-                    k.World.PlayerForward = AiMath.Dir(k.World.PlayerPosition, a.Position);
-                    k.Run(0.1);
-                    Assert.True(a.IsAttacking || a.DistToPlayer <= near + 0.35, id + " went from " + near.ToString("0.0") + " to " + a.DistToPlayer.ToString("0.0") + " m, state " + a.BehaviourState + ", start " + start);
-                    near = a.IsAttacking ? Math.Max(near, a.DistToPlayer) : Math.Min(near, a.DistToPlayer);
-                }
-            }
+            k.Until(() => a.CurrentAttack != null && a.CurrentAttack.Range > within, 6, "shoots again when the player leaves");
         }
 
         [Fact]
-        public void SwarmRatsHideInTheCrackEmergeAndFightToTheLast()
+        public void ARangedEnemyThatCannotReachThePlayerShootsAgain()
+        {
+            var k = new AiTestKit();
+            AiAgent a = k.Spawn("enemy_brine_spitter", 0, 4.6f, new AiSpawnOptions { Aggro = true });
+            a.Rooted = true;
+            int globs = Attacks(k, a, 20, null, "atk_spitter_brine_glob");
+            Assert.True(globs >= 2, "globs in 20 s: " + globs);
+        }
+
+        public static IEnumerable<object[]> EveryEnemy()
+        {
+            foreach (EnemyDef e in TestData.Db.Enemies) yield return new object[] { e.Id };
+        }
+
+        [Theory]
+        [MemberData(nameof(EveryEnemy))]
+        public void NoEnemyEverRunsAway(string id)
+        {
+            foreach (float distance in new[] { 1.5f, 3, 5, 8, 12 })
+                foreach (double lifePct in new[] { 100.0, 35, 15 })
+                {
+                    var k = new AiTestKit();
+                    k.World.PlayerSanityState = SanityState.Mad;
+                    k.World.Water.Add(new SimpleAiWorld.Circle(P(0, distance + 6), 2));
+                    k.World.WallAnchors.Add(P(0, distance + 5));
+                    k.World.Corners.Add(P(0, distance + 5));
+                    AiAgent a = k.Spawn(id, 0, distance, new AiSpawnOptions { Aggro = true });
+                    AiTestKit.SetLifePct(a, lifePct);
+                    double last = a.DistToPlayer;
+                    bool engaged = false;
+                    for (int i = 0; i < 20 * 15 && a.Monster.IsAlive && !a.IsDespawned; i++)
+                    {
+                        bool attacking = a.IsAttacking;
+                        k.Run(0.05);
+                        // An attack may carry it past the player (a charge); walking may not.
+                        if (!attacking && !a.IsAttacking && engaged)
+                            Assert.True(a.DistToPlayer <= Math.Max(last, 0.6) + 0.02, id + " went from " + last + " to " + a.DistToPlayer + " m in state " + a.BehaviourState + " (start " + distance + " m, life " + lifePct + "%)");
+                        if (engaged) Assert.True(a.State != AiState.Hidden, id + " hid again");
+                        engaged |= a.IsAttacking || a.State == AiState.Chase;
+                        last = a.DistToPlayer;
+                    }
+                }
+        }
+
+        private static int Attacks(AiTestKit k, AiAgent a, double seconds, Action<AiAttack> each, string only = null)
+        {
+            int n = 0;
+            AiAttack was = a.CurrentAttack;
+            for (double t = 0; t < seconds; t += 0.05)
+            {
+                k.Run(0.05);
+                AiAttack now = a.CurrentAttack;
+                if (now != null && was == null) { each?.Invoke(now); if (only == null || now.Id == only) n++; }
+                was = now;
+            }
+            return n;
+        }
+
+        [Fact]
+        public void SwarmRatsHideInTheCrackEmergeAndKeepComing()
         {
             var k = new AiTestKit();
             PackPlan plan = k.Director.Packs.Plan("pk_rat_crack", "z01_rail_cut", 5, 0, 0, new Rng.Pcg32(1, 1));
@@ -143,11 +173,10 @@ namespace DrownedStar.Core.Tests
             k.Run(3);
             int alive = pack.Members.Count;
             for (int i = 0; i < alive / 2 + 1; i++) pack.Members[i].Monster.Die(default);
-            AiAgent survivor = null;
-            foreach (AiAgent r in pack.Members) if (r.Monster.IsAlive && r.State != AiState.Hidden) survivor = r;
-            Assert.NotNull(survivor);
-            k.World.PlayerPosition = AiMath.Offset(survivor.Position, new Position3(0, 0, 1), 3);
-            k.Until(() => survivor.IsAttacking, 5, "nip after half the stream is dead");
+            AiAgent survivor = pack.Members[pack.Members.Count - 1];
+            k.Until(() => survivor.State != AiState.Hidden, 10, "the last rat comes out");
+            k.Run(8);
+            Assert.True(survivor.DistToPlayer < 1.5, "survivors stay on the player, at " + survivor.DistToPlayer);
         }
 
         [Fact]
@@ -164,7 +193,7 @@ namespace DrownedStar.Core.Tests
             k.World.PlayerPosition = P(0, 0);
             k.Until(() => a.CurrentAttack?.Id == "atk_crawler_wall_burst", 3, "wall burst opener");
             AiTestKit.SetLifePct(a, 20);
-            for (int i = 0; i < 200; i++) { k.Run(0.1); Assert.NotEqual(AiState.Hidden, a.State); Assert.True(a.Intent.Visible); }
+            for (int i = 0; i < 150; i++) { k.Run(0.1); Assert.True(a.State != AiState.Hidden && a.Intent.Visible, "back in the wall"); }
         }
 
         [Fact]
@@ -180,16 +209,17 @@ namespace DrownedStar.Core.Tests
             k.Until(() => a.CurrentAttack != null && a.CurrentAttack.Id != "atk_gunman_pistol_whip", 6, "ranged attack");
             k.Until(() => !a.IsAttacking, 6, "attack done");
             k.World.PlayerPosition = AiMath.Offset(a.Position, new Position3(1, 0, 0), 1.5);
-            k.Until(() => a.CurrentAttack?.Id == "atk_gunman_pistol_whip", 10, "pistol whip up close");
+            k.Until(() => a.CurrentAttack?.Id == "atk_gunman_pistol_whip", 4, "pistol whip up close");
         }
 
         [Fact]
-        public void CasterHearerBuffsAlliesFromADistance()
+        public void CasterHearerStaysPutAndBuffsAllies()
         {
             var k = new AiTestKit();
-            AiAgent h = k.Spawn("enemy_hearer", 0, 11, new AiSpawnOptions { Aggro = true });
+            AiAgent h = k.Spawn("enemy_hearer", 0, 9, new AiSpawnOptions { Aggro = true });
             for (int i = 0; i < 3; i++) k.Spawn("enemy_tidebound_dockhand", 3 + i, 8, new AiSpawnOptions { Aggro = true });
             k.Until(() => k.HasEvent(AiEventKind.Buff), 30, "hymn or ward on allies");
+            Assert.False(k.HasEvent(AiEventKind.Teleported));
         }
 
         [Fact]
@@ -301,7 +331,7 @@ namespace DrownedStar.Core.Tests
         }
 
         [Fact]
-        public void AngleHunterLungesFromACornerRecedesAfterThreeAttacksAndReemerges()
+        public void AngleHunterLungesFromACornerAndStaysOut()
         {
             var k = new AiTestKit();
             k.World.PlayerSanityState = SanityState.Mad;
@@ -309,9 +339,7 @@ namespace DrownedStar.Core.Tests
             k.World.Corners.Add(P(-6, 6));
             AiAgent a = k.Spawn("enemy_unseen_angle_whelp", 6, 6);
             k.Until(() => a.CurrentAttack?.Id == "atk_whelp_corner_lunge", 8, "corner lunge opener");
-            k.Until(() => a.CurrentAttack?.Id == "atk_whelp_recede", 30, "recede after 3 attacks");
-            k.Until(() => a.State == AiState.Hidden, 6, "hidden in the angles");
-            k.Until(() => a.State != AiState.Hidden, 6, "re-emerge");
+            for (int i = 0; i < 150 && !a.IsDespawned; i++) { k.Run(0.1); Assert.True(a.State != AiState.Hidden, "back in the corner"); }
         }
 
         [Fact]

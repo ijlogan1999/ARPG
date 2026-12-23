@@ -138,7 +138,7 @@ namespace DrownedStar.Core.AI
     {
         private static readonly AiBehaviour[] Shared =
         {
-            new BruteBehaviour(), new FlankerBehaviour(), new KiterBehaviour(), new SwarmBehaviour(), new AmbusherBehaviour(),
+            new BruteBehaviour(), new FlankerBehaviour(), new SpitterBehaviour(), new SwarmBehaviour(), new AmbusherBehaviour(),
             new GunnerBehaviour(), new CasterBehaviour(), new DisguisedBehaviour(), new ChargerBehaviour(), new HordeBehaviour(),
             new MothBehaviour(), new HeavyBehaviour(), new StalkerBehaviour(), new AngleHunterBehaviour(), new DrifterBehaviour(),
         };

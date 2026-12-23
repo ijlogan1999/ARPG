@@ -990,7 +990,7 @@
                 "enum": [
                   "brute",
                   "flanker",
-                  "kiter",
+                  "spitter",
                   "swarm",
                   "ambusher",
                   "gunner",
@@ -1052,55 +1052,10 @@
                 "minimum": 0,
                 "description": "Alerts packmates within this radius."
               },
-              "flee_below_pct": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Flees below this life %."
-              },
-              "return_above_pct": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Returns above this life % (flanker)."
-              },
-              "flee_search_m": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Search radius for water/exit when fleeing."
-              },
-              "flee_return_s": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Seconds fleeing before returning."
-              },
-              "regen_pct_per_s": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Life %/s regenerated while fleeing in water."
-              },
               "behind_arc_deg": {
                 "type": "number",
                 "minimum": 0,
                 "description": "Flanker: arc behind the player it prefers."
-              },
-              "kite_within_m": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Kiter: backpedal when the player is closer."
-              },
-              "kite_backpedals": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Kiter: backpedals before spraying."
-              },
-              "backpedal_mps": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Kiter backpedal speed."
-              },
-              "reposition_m": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Side-step distance after a ranged attack."
               },
               "emit_count": {
                 "type": "number",
@@ -1112,80 +1067,15 @@
                 "minimum": 0,
                 "description": "Swarm spawner: seconds between emissions."
               },
-              "scatter_dead_pct": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Swarm scatters when this % of the stream is dead."
-              },
-              "scatter_s": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Seconds scattered."
-              },
-              "retreat_after_s": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Ambusher: seconds of combat before retreating."
-              },
-              "retreat_below_pct": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Ambusher: retreats below this life %."
-              },
-              "retreats_max": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Ambusher: max retreats."
-              },
-              "retreat_s": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Seconds to sink into the wall (interruptible)."
-              },
-              "reemerge_s": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Seconds hidden before re-emerging."
-              },
-              "reemerge_radius_m": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Re-emerges at an anchor within this radius."
-              },
-              "cover_search_m": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Gunner: cover search radius."
-              },
-              "reposition_every_s": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Gunner: reposition interval."
-              },
               "melee_within_m": {
                 "type": "number",
                 "minimum": 0,
-                "description": "Gunner: melee when the player is closer."
+                "description": "Ranged enemies: switches to melee when the player is closer."
               },
               "reload_s": {
                 "type": "number",
                 "minimum": 0,
                 "description": "Gunner: exposed reload after a burst."
-              },
-              "blink_m": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Caster: blink distance."
-              },
-              "blink_cooldown_s": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Caster: blink cooldown."
-              },
-              "blink_trigger_m": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Caster: blinks when the player is closer."
               },
               "provoke_radius_m": {
                 "type": "number",
@@ -1256,11 +1146,6 @@
                 "type": "number",
                 "minimum": 0,
                 "description": "Attack speed while enraged."
-              },
-              "attacks_before_recede": {
-                "type": "number",
-                "minimum": 0,
-                "description": "Angle hunter: attacks before receding."
               },
               "drain_heal_pct": {
                 "type": "number",

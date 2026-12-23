@@ -45,7 +45,7 @@ Binding canon: `design/CANON.md`. Lore names (factions, the Orchard-Father, the 
 | `enemy_brine_spitter` | Brine Spitter | regular | Ranged artillery | z01, z02, z02b, z05 | 0.6 | 1.1 | 0.5 |
 | `enemy_wall_rats` | Wall-Rats | regular | Swarm | z01, z02, z04, z05 | 0.12 | 0.25 | 0.0 |
 | `enemy_lath_crawler` | Lath-Crawler | regular | Ambusher from the walls | z02, z04, z05 | 0.9 | 1.2 | 0.8 |
-| `enemy_congregation_gunman` | Congregation Gunman | regular | Ranged suppressor with a Thompson gun; uses cover | z02, z04, z05 | 0.9 | 1.0 | 0.8 |
+| `enemy_congregation_gunman` | Congregation Gunman | regular | Ranged suppressor with a Thompson gun; stands its ground | z02, z04, z05 | 0.9 | 1.0 | 0.8 |
 | `enemy_hearer` | Hearer of the Congregation | regular | Caster and support ('choir acolyte') | z02, z03, z04, z05 | 0.8 | 1.1 | 0.5 |
 | `enemy_hue_scarecrow` | Hue-Touched Scarecrow | regular | Disguised ambusher; wide melee arcs; tests spatial awareness in the fields | z03 | 1.2 | 1.1 | 1.2 |
 | `enemy_blighted_heifer` | Blighted Heifer | regular | Charger | z03 | 2.0 | 1.4 | 1.5 |
@@ -109,6 +109,8 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 
 ## 4. Regular enemies
 
+**No enemy runs away (Ian, 2026-12-23).** Nothing flees, backs off, side-steps, runs for cover or hides again once it has engaged. Ranged enemies walk up to their range, stand there and shoot, and switch to melee when the player comes within `melee_within_m`. Every ranged enemy therefore has a melee attack. Going home after the player has left the leash distance is not running away.
+
 ### Tidebound Dockhand — `enemy_tidebound_dockhand`
 
 *Melee fodder / shambler. The tutorial enemy; teaches attacks, dodge and the first grab.*
@@ -166,13 +168,13 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Fillet Flurry** `atk_gutter_fillet_flurry` | 2.0 | 0.45 | tell only: knives flash amber; 3 quick slashes, small cone 70 deg 2 m decal on final slash | physical | physical | 0.45 ×3 hits | bleed 25% | Roll away after the first flash; each hit is weak alone. |
 | **Leap Slash** `atk_gutter_leap_slash` | 9 | 0.8 | circle 1.5 m at landing point | physical | physical | 1.2 | bleed 40% | Move off the landing circle; it lands helpless for 0.9 s. |
 
-**Behaviour** — states: idle → alert → circle_flank → attack → stagger → dead. Idle: hunched over a gutting table, working at nothing. Alert: hiss. Circle_flank: orbits the player at 4-6 m and prefers to attack from the player's back 120 deg arc (AI gets a 'behind' bonus score). Attack, then re-circle. Once the player is inside the orbit it stays and fights. Never flees.
+**Behaviour** — states: idle → alert → circle_flank → attack → stagger → dead. Idle: hunched over a gutting table, working at nothing. Alert: hiss. Circle_flank: circles toward the player's back 120 deg arc while closing in from 4-6 m (AI gets a 'behind' bonus score). Inside 4 m it stays on the player and attacks. Never flees.
 
 **Packs:** 4–8; typical: 5 gutters, or 3 gutters + 2 spitters.
 
 **Look.** *Silhouette:* Thin, hunched cannery worker in a rubber apron and long gloves, two fillet knives, moves low. *What is wrong:* Ruffled gill slits run from jaw to collarbone and open and close out of rhythm with each other. When it runs it drops to all fours for a few strides, then rises without slowing. Eyes wide-set and unblinking. Apron stained with old scales. Cannery number tag still pinned to the chest.
 
-**Animations:** `idle_gutting`, `alert_hiss`, `run_low`, `run_allfours_transition`, `circle_strafe_l`, `circle_strafe_r`, `attack_flurry_3hit`, `attack_leap_windup`, `attack_leap_air`, `attack_leap_land`, `flee_skulk`, `regen_in_water_loop`, `hit_react_light`, `stagger`, `death_twitch`
+**Animations:** `idle_gutting`, `alert_hiss`, `run_low`, `run_allfours_transition`, `circle_strafe_l`, `circle_strafe_r`, `attack_flurry_3hit`, `attack_leap_windup`, `attack_leap_air`, `attack_leap_land`, `hit_react_light`, `stagger`, `death_twitch`
 
 **SFX:** `sfx_gutter_idle_scrape`, `sfx_gutter_hiss`, `sfx_gutter_footstep_slap`, `sfx_gutter_knife_flash`, `sfx_gutter_slash`, `sfx_gutter_leap`, `sfx_gutter_land`, `sfx_gutter_gill_flutter`, `sfx_gutter_hit`, `sfx_gutter_death`
 
@@ -197,16 +199,17 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 
 | Attack | Range m | Wind-up s | Telegraph | Colour | Damage | ×hit | Ailment | Counterplay / notes |
 |---|---|---|---|---|---|---|---|---|
-| **Brine Glob** `atk_spitter_brine_glob` | 16 | 1.1 | circle 2 m at the target point, drawn at wind-up start; throat sac glows cyan; projectile flight 0.9 s (decal stays until impact) | cold | cold | 1.1 | chill 60% | Leaves a 2 m brine puddle for 3 s (chill ground, -15% move speed). Aims at the player's position at wind-up start, so moving always dodges it. Keep moving; close in, it is fragile. |
+| **Brine Glob** `atk_spitter_brine_glob` | 16 | 1.1 | circle 2 m at the target point, drawn at wind-up start; throat sac glows cyan; projectile flight 0.9 s (decal stays until impact) | cold | cold | 1.1 | chill 60% | Leaves a 2 m brine puddle for 3 s (chill ground, -15% move speed). Aims at the player's position at wind-up start, so moving always dodges it. Keep moving; close in and it has to fight hand to hand. |
 | **Bile Spray** `atk_spitter_bile_spray` | 4 | 0.6 | cone 60 deg, 4 m | cold | cold | 0.9 | chill 100% | Approach from the side or wait for the spray before closing. |
+| **Webbed Claw** `atk_spitter_webbed_claw` | 2.2 | 0.6 | cone 80 deg, 2.4 m | physical | physical | 0.8 | bleed 15% | Step out of the cone; it is slow to turn. |
 
-**Behaviour** — states: idle → alert → hold → melee → attack → stagger → dead. Stands at 9-14 m and lobs globs; walks closer only without range or sight. When the player is within 5 m it fights hand to hand (Bile Spray, Sac Slam) and shoots again once they are more than 7 m away. Never backs away.
+**Behaviour** — states: idle → alert → chase → hold → attack → melee → stagger → dead. Chase: walks up until it is within range and sees the player. Hold: stands still and lobs globs. Melee: when the player is within 5 m it comes at them with Webbed Claw and Bile Spray; it lobs again once they are more than 7 m away or it cannot reach them for 2.5 s. It never backs away.
 
 **Packs:** 1–3; typical: support: 1-2 per melee pack; spitter nest of 3 on rooftops/ledges.
 
 **Look.** *Silhouette:* Bloated, waddling figure with a huge pouched throat like a pelican's, slung low to the chest. *What is wrong:* The throat sac is translucent and lit faint cyan from inside; small things swim in it. When it spits, the sac empties and refills from nowhere. Fishwife's shawl or sailor's jersey stretched over a swollen body. Cheeks split back toward the ears.
 
-**Animations:** `idle_breathe_sac`, `alert`, `walk_waddle`, `backpedal`, `attack_glob_windup`, `attack_glob_spit`, `attack_spray`, `sidestep_l`, `sidestep_r`, `hit_react_light`, `stagger`, `death_sac_burst`
+**Animations:** `idle_breathe_sac`, `alert`, `walk_waddle`, `attack_glob_windup`, `attack_glob_spit`, `attack_claw`, `attack_spray`, `hit_react_light`, `stagger`, `death_sac_burst`
 
 **SFX:** `sfx_spitter_slosh_idle`, `sfx_spitter_alert`, `sfx_spitter_sac_fill`, `sfx_spitter_spit`, `sfx_spitter_glob_impact`, `sfx_spitter_puddle_hiss`, `sfx_spitter_spray`, `sfx_spitter_hit`, `sfx_spitter_death_burst`
 
@@ -236,20 +239,20 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Nip** `atk_rats_nip` | 0.8 | 0.25 | none (tell: squeal) | physical | physical | 1.0 | bleed 10% | Area damage; destroy the crack. |
 | **Swarm Climb** `atk_rats_swarm_climb` | 0.5 | 1.5 | rats visibly climbing the player's legs; HUD buff icon | physical | physical | 0.5 | none | If 6+ rats touch the player for 1.5 s: -20% movement speed until shaken. A dodge roll shakes all of them off and kills 2. Dodge roll. |
 
-**Behaviour** — states: emerge → swarm → attack → dead. Boids flocking. They fight to the last one. In z04 undercroft they belong to the Gnawing Mother, not the Star: they shy away from the Hue (avoid eldritch ground) and swarm toward Tidebound too (they will bite enemies at 25% rate).
+**Behaviour** — states: emerge → swarm → attack → dead. Boids flocking. They keep coming until all are dead. In z04 undercroft they belong to the Gnawing Mother, not the Star: they shy away from the Hue (avoid eldritch ground) and swarm toward Tidebound too (they will bite enemies at 25% rate).
 
 **Packs:** 12–18; typical: 1 Gnawed Crack, sometimes with a Lath-Crawler.
 
-**Look.** *Silhouette:* Rats, many, moving as a carpet. *What is wrong:* They move in synchronised waves like one animal; tails have too many joints, some feet are like tiny human hands. When they scatter, they scatter in a perfect geometric spiral. Brown-grey, gnawed ears. In the undercroft their eyes reflect no light at all.
+**Look.** *Silhouette:* Rats, many, moving as a carpet. *What is wrong:* They move in synchronised waves like one animal; tails have too many joints, some feet are like tiny human hands. When they turn, they turn in a perfect geometric spiral. Brown-grey, gnawed ears. In the undercroft their eyes reflect no light at all.
 
-**Animations:** `emerge_from_crack`, `run_loop`, `attack_nip`, `climb_player`, `scatter`, `death_flip`
+**Animations:** `emerge_from_crack`, `run_loop`, `attack_nip`, `climb_player`, `death_flip`
 
 **SFX:** `sfx_rats_crack_scratch_loop`, `sfx_rats_emerge_pour`, `sfx_rats_squeal`, `sfx_rats_swarm_loop`, `sfx_rats_nip`, `sfx_rats_shake_off`, `sfx_rats_death_squeak`, `sfx_rats_crack_destroyed`
 
 
 ### Lath-Crawler — `enemy_lath_crawler`
 
-*Ambusher from the walls. Bursts out of plaster with a knockback, then fights in the open.*
+*Ambusher from the walls. Bursts out of plaster with a knockback, then stays out and fights.*
 
 | Stat | Value |
 |---|---|
@@ -271,20 +274,20 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Rake** `atk_crawler_rake` | 2.5 | 0.55 | cone 100 deg, 2.5 m | physical | physical | 1.0 | bleed 20% | Back off; it has short reach. |
 | **Pin** `atk_crawler_pin` | 1.5 | 1.0 | circle 1.2 m on the player; only used on a knocked-down or rooted target | physical | physical | 1.8 | bleed 50% | Roll as soon as you stand up. |
 
-**Behaviour** — states: hidden_in_wall → burst → chase → attack → stagger → dead. Placed at wall anchor sockets (Level Builder: 'crawler_wall' markers on interior walls). Hidden: invisible, scratching sound within 10 m. Burst when the player passes within 6 m. From then on it fights in the open and does not go back into the wall.
+**Behaviour** — states: hidden_in_wall → burst → chase → attack → stagger → dead. Placed at wall anchor sockets (Level Builder: 'crawler_wall' markers on interior walls). Hidden: invisible, scratching sound within 10 m. Burst when the player passes within 6 m. Once out it stays out and fights; it never goes back into the wall.
 
 **Packs:** 1–3; typical: 2 crawlers + 1 Gnawed Crack of Wall-Rats.
 
 **Look.** *Silhouette:* Long, flat, ladder-like body, limbs with extra elbows, scuttles on walls and ceilings. *What is wrong:* Its face is on its underside; when it rears up to attack, the face looks up at you from its belly. Plaster and horsehair are stuck in its joints, as if it grew inside the wall. Grey-white, bony, lath strips fused into its ribs. In the undercroft it is pinker and gnawed: Gnawing Mother, not the Star.
 
-**Animations:** `hidden_idle (none)`, `burst_from_wall`, `crawl_floor`, `crawl_wall`, `crawl_ceiling`, `rear_up`, `attack_rake`, `attack_pin`, `retreat_into_wall`, `hit_react`, `stagger_flip`, `death_curl`
+**Animations:** `hidden_idle (none)`, `burst_from_wall`, `crawl_floor`, `crawl_wall`, `crawl_ceiling`, `rear_up`, `attack_rake`, `attack_pin`, `hit_react`, `stagger_flip`, `death_curl`, `awaken (off a museum stand)`
 
 **SFX:** `sfx_crawler_scratch_loop`, `sfx_crawler_plaster_crack`, `sfx_crawler_burst`, `sfx_crawler_skitter`, `sfx_crawler_rake`, `sfx_crawler_pin`, `sfx_crawler_retreat`, `sfx_crawler_hit`, `sfx_crawler_death`
 
 
 ### Congregation Gunman — `enemy_congregation_gunman`
 
-*Ranged suppressor with a Thompson gun; uses cover. Human Hearer recruited from Hurd's cannery men. Teaches breaking line of sight.*
+*Ranged suppressor with a Thompson gun; stands its ground. Human Hearer recruited from Hurd's cannery men. Teaches breaking line of sight.*
 
 | Stat | Value |
 |---|---|
@@ -306,13 +309,13 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Pistol Whip** `atk_gunman_pistol_whip` | 2.0 | 0.5 | tell only | physical | physical | 0.7 | none | Weak; punishable. |
 | **Bottle Bomb** `atk_gunman_bottle_bomb` | 12 | 1.0 | circle 2.5 m at target point | fire | fire | 0.8 | burn 80% | Only z04+ (or rare gunmen anywhere). Leaves burning ground 4 s. Leave the circle; don't fight in the fire. |
 
-**Behaviour** — states: guard → alert → take_cover → suppress → reload → reposition → flank → melee → stagger → dead. Guard: stands at post, smoking. Alert: shouts, alerts all packmates within 20 m. Take_cover: moves to nearest cover node (o) within 8 m that has line of sight. Suppress: Tommy Burst. Reload 1.0 s (exposed). Reposition every 6 s or when flanked. Flank: if 2+ gunmen, one tries to reach the player's side. If the player is within 5 m: goes for them with the pistol, and shoots again once they are more than 7 m away. Never flees, and never takes cover further from the player than he already is.
+**Behaviour** — states: guard → alert → chase → hold → attack → reload → melee → stagger → dead. Guard: stands at post, smoking. Alert: shouts, alerts all packmates within 20 m. Chase: walks up until it is within 16 m and sees the player. Hold: stands and fires Tommy Burst, or throws a Bottle Bomb. Reload 1.0 s (exposed). Melee: when the player is within 4 m it goes at them with Pistol Whip; it fires again once they are more than 6 m away or it cannot reach them for 2.5 s. It never backs away.
 
 **Packs:** 2–4; typical: 2-3 gunmen; or 2 gunmen + 1 Hearer + 2 gutters (a Congregation cell).
 
 **Look.** *Silhouette:* Man in a three-piece suit under an oilskin coat, fedora, Thompson with drum magazine. Normal human proportions. *What is wrong:* Wears a pale fish-scale mask made in the cannery. The mask breathes: its gill-slits flutter when he's still. Up close his own breathing is perfectly in time with all the other gunmen's. Seaweed-green stole of the Congregation over the suit. Ordinary men from town; some wear wedding rings.
 
-**Animations:** `idle_smoke`, `alert_shout`, `run_rifle`, `crouch_cover_enter`, `crouch_cover_idle`, `fire_burst_loop`, `reload`, `throw_bottle`, `pistol_whip`, `strafe_l`, `strafe_r`, `hit_react`, `stagger`, `flee_run`, `death_fall_back`
+**Animations:** `idle_smoke`, `alert_shout`, `run_rifle`, `fire_burst_loop`, `reload`, `throw_bottle`, `pistol_whip`, `strafe_l`, `strafe_r`, `hit_react`, `stagger`, `death_fall_back`
 
 **SFX:** `sfx_gunman_alert_shout`, `sfx_gunman_footstep`, `sfx_gunman_tommy_spinup`, `sfx_gunman_tommy_loop`, `sfx_gunman_tommy_tail`, `sfx_gunman_reload`, `sfx_gunman_bullet_impact_wood`, `sfx_gunman_bullet_impact_stone`, `sfx_gunman_bottle_throw`, `sfx_gunman_bottle_shatter_fire`, `sfx_gunman_whip`, `sfx_gunman_mask_breathe`, `sfx_gunman_hit`, `sfx_gunman_death`
 
@@ -340,14 +343,15 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Drowning Word** `atk_hearer_drowning_word` | 18 | 0.8 | glowing Hue orb in the mouth; slow projectile (9 m/s), slight homing (25 deg/s) | eldritch | eldritch | 1.0 | dread 30% | Sidestep late; it turns slowly. |
 | **Hymn of the Deep** `atk_hearer_hymn_of_the_deep` | 12 | 0.5; channel 3.0 s | Hue ring 12 m around the Hearer, notes of light rising | eldritch | none | 0 | none | Allies in range gain +25% attack speed and 1% life regen/s for 8 s. Cancelled if the Hearer is staggered during the channel (its low poise_mult makes this easy). Hit it hard while it sings, or kill it first. |
 | **Tide Ward** `atk_hearer_tide_ward` | 14 | 1.2 | a thin water thread to the ally | cold | none | 0 | none | Ally gains a ward equal to 30% of its max life for 6 s (visible water bubble). Kill the Hearer; the ward pops on its death. |
+| **Cold Hands** `atk_hearer_cold_hands` | 2.2 | 0.7 | cone 80 deg, 2.4 m; the hands glow the Hue | eldritch | eldritch | 0.8 | dread 15% | Step out of the cone and hit back; it is easily staggered. |
 
-**Behaviour** — states: kneel_passive → idle_pray → alert → keep_range → buff → melee → attack → stagger → dead. Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. When the player is within 5 m it claws at them (Drowned Claw) instead of casting. Never moves away. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore).
+**Behaviour** — states: kneel_passive → idle_pray → alert → chase → hold → buff → attack → melee → stagger → dead. Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. Melee: when the player is within 4 m it goes at them with Cold Hands; it casts again once they are more than 6 m away or it cannot reach them for 2.5 s. It never backs away. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore).
 
 **Packs:** 1–3; typical: 1-2 Hearers supporting dockhands, gutters or gunmen.
 
 **Look.** *Silhouette:* Townsperson in a salt-stiffened surplice over everyday clothes, wet hair, hands open. *What is wrong:* Their mouths are sewn shut with fishing line, yet they sing; the voice comes from their chests. When they die, the singing goes on for three seconds. Pearly, cold skin; some still carry hymnals; a few wear the green stole. Victims, not villains: men and women of all ages.
 
-**Animations:** `kneel_sing_loop`, `kneel_to_stand`, `idle_pray`, `walk`, `cast_word`, `channel_hymn_loop`, `cast_ward`, `blink_out`, `blink_in`, `hit_react`, `stagger`, `death_kneel_forward`
+**Animations:** `kneel_sing_loop`, `kneel_to_stand`, `idle_pray`, `walk`, `cast_word`, `channel_hymn_loop`, `cast_ward`, `attack_hands`, `hit_react`, `stagger`, `death_kneel_forward`
 
 **SFX:** `sfx_hearer_hum_loop`, `sfx_hearer_alert_chord`, `sfx_hearer_word_cast`, `sfx_hearer_word_travel`, `sfx_hearer_word_impact`, `sfx_hearer_hymn_channel`, `sfx_hearer_ward_cast`, `sfx_hearer_ward_pop`, `sfx_hearer_blink`, `sfx_hearer_hit`, `sfx_hearer_death_song_tail`
 
@@ -615,13 +619,12 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 |---|---|---|---|---|---|---|---|---|
 | **Corner Lunge** `atk_whelp_corner_lunge` | 12 | 0.8 | line 12 m x 1.5 m from the corner; corner geometry smokes blue-grey | eldritch | eldritch | 1.3 | bleed 40% | Also applies dread. Watch corners; step out of the line. |
 | **Bite** `atk_whelp_bite` | 2.0 | 0.4 | tell only | eldritch | eldritch | 0.9 | dread 20% | Kite in curves; it can only turn in 90 deg steps. |
-| **Recede** `atk_whelp_recede` | 15 | 1.0 | none | eldritch | none | 0 | none | After 3 attacks it dissolves into the nearest corner and re-emerges from another corner within 15 m 2 s later with Corner Lunge. Move away from corners while it is gone. |
 
-**Behaviour** — states: emerge → hunt → attack → recede → reemerge → dead. Moves only in straight lines with instant 90-degree turns (no curves). Circling the player in a curve makes it overshoot.
+**Behaviour** — states: emerge → hunt → attack → dead. Moves only in straight lines with instant 90-degree turns (no curves). Circling the player in a curve makes it overshoot. Stays out once it has emerged.
 
 **Look.** *Silhouette:* Lean hound made of folded planes, like a paper dog with knife edges. *What is wrong:* It is never seen in a curve: it moves in straight segments and snaps 90 degrees. A blue-grey fluid drips upward from it. Surfaces are matte and seem to have no thickness when seen edge-on.
 
-**Animations:** `emerge_from_corner`, `run_straight`, `snap_turn_90`, `attack_lunge`, `attack_bite`, `recede_into_corner`, `hit_react`, `death_unfold`
+**Animations:** `emerge_from_corner`, `run_straight`, `snap_turn_90`, `attack_lunge`, `attack_bite`, `hit_react`, `death_unfold`
 
 **SFX:** `sfx_whelp_corner_hiss`, `sfx_whelp_emerge`, `sfx_whelp_run_tick`, `sfx_whelp_snap_turn`, `sfx_whelp_lunge`, `sfx_whelp_bite`, `sfx_whelp_recede`, `sfx_whelp_hit`, `sfx_whelp_death`
 
@@ -946,7 +949,7 @@ Final class-specific line (Lore). The fragment cracks and goes dark. Water rushe
 - **Mechanics:** this doc was aligned to `mechanics.json` (rarity tiers, stagger, hallucinations, Unseen, XP). Still to confirm: grab/hold rules (mash to escape), drowning damage in the boss flood, and the Tidal Surge crest (0.5 s to pass) against the dodge i-frames (0.05–0.35 s = 0.30 s). Rolling through the crest needs a well-timed roll, and that is intended; the pillar lanes are the safe answer. TTK: the elites target 45–80 s, longer than Mechanics' `unique_elite` 20–30 s, because they have scripted phases; they sit in Mechanics' `mini_boss` band (40–60 s). The boss targets 180–270 s, close to Mechanics' 150–240 s plus 11 s of invulnerable transitions.
 - **Items:** unique ids for the elite and boss tables (Lore suggests `uniq_keepers_prism` (quest reward), `uniq_lantern_of_the_low_mass` / `uniq_st_brendans_drowned_medal`, `uniq_the_tide_bishops_thurible`).
 - **Lore:** the narrative name for the Wreck-Captain (suggested Skipper Amos Teague of Dutch's boats), and bark lines for the Orchard-Father and Lantern-Deacon phase changes. Nell's encounter follows quest_s02 exactly.
-- **AI programmer:** behaviour states are listed per enemy. Needed shared systems: cover nodes, wall anchors (crawlers), corner anchors (Angle-Whelp U points), a water-cell query (gutter flee, Tidewalking mod), light-source registry (moths, Lamp-Eater, Colour), and the boss water-level controller.
+- **AI programmer:** behaviour states are listed per enemy. Needed shared systems: wall anchors (crawlers), corner anchors (Angle-Whelp U points), a water-cell query (Tidewalking mod), light-source registry (moths, Lamp-Eater, Colour), and the boss water-level controller.
 
 ## Objections to canon
 

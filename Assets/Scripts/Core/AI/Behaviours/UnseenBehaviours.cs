@@ -113,17 +113,13 @@ namespace DrownedStar.Core.AI
     }
 
     /// <summary>
-    /// Angle-Whelp: emerges from a sharp corner with Corner Lunge, hunts in straight lines with 90° turns, bites;
-    /// after <c>attacks_before_recede</c> attacks it recedes into a corner and re-emerges from another within
-    /// <c>reemerge_radius_m</c> after <c>reemerge_s</c>.
+    /// Angle-Whelp: emerges from a sharp corner with Corner Lunge, hunts in straight lines with 90° turns, bites.
+    /// Once out it stays out.
     /// </summary>
     public sealed class AngleHunterBehaviour : UnseenBehaviour
     {
         private sealed class M : UnseenMemory
         {
-            public bool Hidden;
-            public double HiddenLeft;
-            public Position3 Corner;
             public bool Emerged;
         }
 
@@ -131,29 +127,9 @@ namespace DrownedStar.Core.AI
         protected override UnseenMemory NewMemory() => new M();
 
         /// <inheritdoc/>
-        public override void OnSpawn(AiAgent a)
-        {
-            base.OnSpawn(a);
-            ((M)U(a)).Corner = a.Position;
-        }
-
-        /// <inheritdoc/>
         protected override void Hunt(AiAgent a, double dt)
         {
             var m = (M)U(a);
-            if (m.Hidden)
-            {
-                m.HiddenLeft -= dt;
-                if (m.HiddenLeft > 0) return;
-                m.Hidden = false;
-                if (a.World.TryFindCorner(a.World.PlayerPosition, AiProfile.Or(a.Profile.Ai.ReemergeRadiusM, 15), m.Corner, out Position3 c))
-                {
-                    m.Corner = c;
-                    a.Teleport(c);
-                }
-                Emerge(a);
-                return;
-            }
             if (!m.Emerged) { Emerge(a); return; }
             if (a.TryForcedAttack()) return;
             AiAttack atk = a.SelectAttack();
@@ -170,22 +146,9 @@ namespace DrownedStar.Core.AI
             var m = (M)a.Memory;
             m.Emerged = true;
             a.Visible = true;
-            a.AttacksDone = 0;
             a.SetState(AiState.Chase, "emerge");
             foreach (AiAttack atk in a.Profile.Attacks)
                 if (atk.Trigger == AttackTrigger.Opener && a.IsAvailable(atk)) { a.StartAttack(atk, a.World.PlayerPosition); return; }
-        }
-
-        /// <inheritdoc/>
-        public override void OnAttackFinished(AiAgent a, AiAttack attack, bool interrupted)
-        {
-            if (attack.Trigger != AttackTrigger.AfterAttacks || interrupted || !a.Monster.IsAlive) return;
-            var m = (M)U(a);
-            m.Hidden = true;
-            m.HiddenLeft = AiProfile.Or(a.Profile.Ai.ReemergeS, 2);
-            a.AttacksDone = 0;
-            a.Visible = false;
-            a.SetState(AiState.Hidden, "recede");
         }
     }
 

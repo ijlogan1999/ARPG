@@ -835,7 +835,7 @@ namespace DrownedStar.Core.Data
     /// <summary>Model for <c>enemies.json enemies[].ai</c>. Core/AI tuning (archetype and behaviour numbers from ENEMIES.md).</summary>
     public sealed partial class EnemyAi
     {
-        /// <summary>Core/AI behaviour class. One of: <c>brute</c>, <c>flanker</c>, <c>kiter</c>, <c>swarm</c>, <c>ambusher</c>, <c>gunner</c>, <c>caster</c>, <c>disguised</c>, <c>charger</c>, <c>horde</c>, <c>moth</c>, <c>heavy</c>, <c>stalker</c>, <c>angle_hunter</c>, <c>drifter</c>, <c>wreck_captain</c>, <c>orchard_father</c>, <c>lantern_deacon</c>, <c>tide_bishop</c>, <c>great_skeleton</c>.</summary>
+        /// <summary>Core/AI behaviour class. One of: <c>brute</c>, <c>flanker</c>, <c>spitter</c>, <c>swarm</c>, <c>ambusher</c>, <c>gunner</c>, <c>caster</c>, <c>disguised</c>, <c>charger</c>, <c>horde</c>, <c>moth</c>, <c>heavy</c>, <c>stalker</c>, <c>angle_hunter</c>, <c>drifter</c>, <c>wreck_captain</c>, <c>orchard_father</c>, <c>lantern_deacon</c>, <c>tide_bishop</c>, <c>great_skeleton</c>.</summary>
         [JsonProperty("archetype", Required = Required.Always)]
         public string Archetype { get; set; }
 
@@ -863,45 +863,9 @@ namespace DrownedStar.Core.Data
         [JsonProperty("call_radius_m", Required = Required.DisallowNull)]
         public double? CallRadiusM { get; set; }
 
-        /// <summary>Flees below this life %. Optional.</summary>
-        [JsonProperty("flee_below_pct", Required = Required.DisallowNull)]
-        public double? FleeBelowPct { get; set; }
-
-        /// <summary>Returns above this life % (flanker). Optional.</summary>
-        [JsonProperty("return_above_pct", Required = Required.DisallowNull)]
-        public double? ReturnAbovePct { get; set; }
-
-        /// <summary>Search radius for water/exit when fleeing. Optional.</summary>
-        [JsonProperty("flee_search_m", Required = Required.DisallowNull)]
-        public double? FleeSearchM { get; set; }
-
-        /// <summary>Seconds fleeing before returning. Optional.</summary>
-        [JsonProperty("flee_return_s", Required = Required.DisallowNull)]
-        public double? FleeReturnS { get; set; }
-
-        /// <summary>Life %/s regenerated while fleeing in water. Optional.</summary>
-        [JsonProperty("regen_pct_per_s", Required = Required.DisallowNull)]
-        public double? RegenPctPerS { get; set; }
-
         /// <summary>Flanker: arc behind the player it prefers. Optional.</summary>
         [JsonProperty("behind_arc_deg", Required = Required.DisallowNull)]
         public double? BehindArcDeg { get; set; }
-
-        /// <summary>Kiter: backpedal when the player is closer. Optional.</summary>
-        [JsonProperty("kite_within_m", Required = Required.DisallowNull)]
-        public double? KiteWithinM { get; set; }
-
-        /// <summary>Kiter: backpedals before spraying. Optional.</summary>
-        [JsonProperty("kite_backpedals", Required = Required.DisallowNull)]
-        public double? KiteBackpedals { get; set; }
-
-        /// <summary>Kiter backpedal speed. Optional.</summary>
-        [JsonProperty("backpedal_mps", Required = Required.DisallowNull)]
-        public double? BackpedalMps { get; set; }
-
-        /// <summary>Side-step distance after a ranged attack. Optional.</summary>
-        [JsonProperty("reposition_m", Required = Required.DisallowNull)]
-        public double? RepositionM { get; set; }
 
         /// <summary>Swarm spawner: members per emission. Optional.</summary>
         [JsonProperty("emit_count", Required = Required.DisallowNull)]
@@ -911,65 +875,13 @@ namespace DrownedStar.Core.Data
         [JsonProperty("emit_interval_s", Required = Required.DisallowNull)]
         public double? EmitIntervalS { get; set; }
 
-        /// <summary>Swarm scatters when this % of the stream is dead. Optional.</summary>
-        [JsonProperty("scatter_dead_pct", Required = Required.DisallowNull)]
-        public double? ScatterDeadPct { get; set; }
-
-        /// <summary>Seconds scattered. Optional.</summary>
-        [JsonProperty("scatter_s", Required = Required.DisallowNull)]
-        public double? ScatterS { get; set; }
-
-        /// <summary>Ambusher: seconds of combat before retreating. Optional.</summary>
-        [JsonProperty("retreat_after_s", Required = Required.DisallowNull)]
-        public double? RetreatAfterS { get; set; }
-
-        /// <summary>Ambusher: retreats below this life %. Optional.</summary>
-        [JsonProperty("retreat_below_pct", Required = Required.DisallowNull)]
-        public double? RetreatBelowPct { get; set; }
-
-        /// <summary>Ambusher: max retreats. Optional.</summary>
-        [JsonProperty("retreats_max", Required = Required.DisallowNull)]
-        public double? RetreatsMax { get; set; }
-
-        /// <summary>Seconds to sink into the wall (interruptible). Optional.</summary>
-        [JsonProperty("retreat_s", Required = Required.DisallowNull)]
-        public double? RetreatS { get; set; }
-
-        /// <summary>Seconds hidden before re-emerging. Optional.</summary>
-        [JsonProperty("reemerge_s", Required = Required.DisallowNull)]
-        public double? ReemergeS { get; set; }
-
-        /// <summary>Re-emerges at an anchor within this radius. Optional.</summary>
-        [JsonProperty("reemerge_radius_m", Required = Required.DisallowNull)]
-        public double? ReemergeRadiusM { get; set; }
-
-        /// <summary>Gunner: cover search radius. Optional.</summary>
-        [JsonProperty("cover_search_m", Required = Required.DisallowNull)]
-        public double? CoverSearchM { get; set; }
-
-        /// <summary>Gunner: reposition interval. Optional.</summary>
-        [JsonProperty("reposition_every_s", Required = Required.DisallowNull)]
-        public double? RepositionEveryS { get; set; }
-
-        /// <summary>Gunner: melee when the player is closer. Optional.</summary>
+        /// <summary>Ranged enemies: switches to melee when the player is closer. Optional.</summary>
         [JsonProperty("melee_within_m", Required = Required.DisallowNull)]
         public double? MeleeWithinM { get; set; }
 
         /// <summary>Gunner: exposed reload after a burst. Optional.</summary>
         [JsonProperty("reload_s", Required = Required.DisallowNull)]
         public double? ReloadS { get; set; }
-
-        /// <summary>Caster: blink distance. Optional.</summary>
-        [JsonProperty("blink_m", Required = Required.DisallowNull)]
-        public double? BlinkM { get; set; }
-
-        /// <summary>Caster: blink cooldown. Optional.</summary>
-        [JsonProperty("blink_cooldown_s", Required = Required.DisallowNull)]
-        public double? BlinkCooldownS { get; set; }
-
-        /// <summary>Caster: blinks when the player is closer. Optional.</summary>
-        [JsonProperty("blink_trigger_m", Required = Required.DisallowNull)]
-        public double? BlinkTriggerM { get; set; }
 
         /// <summary>kneel_passive: aggro when a packmate is hit within this radius. Optional.</summary>
         [JsonProperty("provoke_radius_m", Required = Required.DisallowNull)]
@@ -1026,10 +938,6 @@ namespace DrownedStar.Core.Data
         /// <summary>Attack speed while enraged. Optional.</summary>
         [JsonProperty("enrage_attack_speed_pct", Required = Required.DisallowNull)]
         public double? EnrageAttackSpeedPct { get; set; }
-
-        /// <summary>Angle hunter: attacks before receding. Optional.</summary>
-        [JsonProperty("attacks_before_recede", Required = Required.DisallowNull)]
-        public double? AttacksBeforeRecede { get; set; }
 
         /// <summary>Drifter: life % healed per light drained. Optional.</summary>
         [JsonProperty("drain_heal_pct", Required = Required.DisallowNull)]
