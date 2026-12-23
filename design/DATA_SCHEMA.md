@@ -1539,6 +1539,7 @@ Positions: `pos_m` = [x, z] metres from the submap's south-west corner (x east, 
 | `zones[].hub_npcs[].submap` | string | yes | **ref** -> submap |  |
 | `zones[].hub_npcs[].cell` | `cell` | yes |  |  |
 | `zones[].hub_npcs[].pos_m` | `vec2` | yes |  |  |
+| `zones[].hub_npcs[].needs_flag` | string | no | **ref** -> flag | Only there once this world flag is set. |
 | `zones[].stash` | object | no |  |  |
 | `zones[].stash.marker` | string | yes |  |  |
 | `zones[].stash.submap` | string | yes | **ref** -> submap |  |
@@ -1548,6 +1549,21 @@ Positions: `pos_m` = [x, z] metres from the submap's south-west corner (x east, 
 | `zones[].services.waypoint` | string | yes |  |  |
 | `zones[].services.haven` | string | yes |  |  |
 | `zones[].services.train_station` | string | yes |  |  |
+| `zones[].tide` | object | no |  | The sea comes and goes: at high tide everything but the dry symbols is under water. |
+| `zones[].tide.low_s` / `.turn_s` / `.high_s` | number | yes | > 0 | Seconds dry, seconds to rise or fall, seconds at high water. |
+| `zones[].tide.speed_pct` | number | yes | -100..0 | Movement speed of a player who stands in it. |
+| `zones[].tide.lightning_taken_pct` | number | yes | >= 0 | More lightning damage for everything that stands in it. |
+| `zones[].tide.dry_symbols` | string | yes |  | Map symbols that are never flooded. |
+| `zones[].tide.warning` | string | yes |  | Said the first time the water rises. |
+| `zones[].walkers` | array of object | no |  | People who walk into the sea in their sleep unless the player reaches them. |
+| `zones[].walkers[].npc` | string | yes | **ref** -> npc |  |
+| `zones[].walkers[].flag` | string | yes | **ref** -> flag | Set when they are woken; they are not here again after that. |
+| `zones[].walkers[].guide` | boolean | no |  | Leads the player along the path once the flag is set. |
+| `zones[].walkers[].starts_with` | string | no | **ref** -> npc | Sets off together with this walker. |
+| `zones[].walkers[].start_within_m` / `.speed_mps` | number | yes | > 0 |  |
+| `zones[].walkers[].xp_pct_of_level` | number | yes | >= 0 | XP for waking them, in percent of what the level needs. |
+| `zones[].walkers[].wake_line` | string | yes |  |  |
+| `zones[].walkers[].submap` / `.path[]` | string / {cell, pos_m} | yes | min 2 points |  |
 
 ### `npcs.json` — Story characters
 

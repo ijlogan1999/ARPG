@@ -227,3 +227,11 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D298 Numbers after the bot runs: life 1.0, then 1.3, now 1.5, damage 0.8 to 1.0, sweep every 2.5 s instead of 3.5 and 1.0 s of warning instead of 1.2. Last run, weapon only, three fights per class: 9 of 9 won in 41 to 69 s. As the end of nine full runs through the ruin: 9 of 9 won in 53 to 80 s, 27 to 58 % of the player's life lost.
 - D299 The whole ruin takes the bot 3.4 to 4.1 min (2.3 to 3.2 before). The longest quiet stretch on the main route is now 6.7 s, on the way into the great skeleton's room, on purpose.
 - D300 After reaching the upper floor, a player who dies in the ruin starts again upstairs instead of at the front door.
+
+## Tide Marsh (approved by Ian, 2026-12-23: this one area, on its own branch)
+- D301 The marsh lies between Gallows Cut and Marrow Harbor; the old direct road is gone. Both new quest steps also count as done on reaching town, and characters who were in town before it existed have crossed it.
+- D302 The mud lies 0.22 m under the boards and the tide only moves a sheet of water; what is dry is decided by the map symbol, so rules and picture cannot disagree.
+- D303 Of the last pair only one sleepwalker can be reached on foot in one crossing: whoever the player runs to first. Measured with the best route at travel speed, without a fight.
+- D304 Lost sleepwalkers come back on the next visit, so nobody is lost for good.
+- D305 No new models and no new monsters; the walkers borrow the townsfolk bodies.
+- D306 No change to kill XP: the playing bot is at level 14.2 before the Tide-Bishop with the marsh, inside the 13 to 15 the tests ask for.

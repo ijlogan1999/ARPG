@@ -12,6 +12,7 @@ Every design agent must use these exactly. If you think one is wrong, use it any
 | `z00a_museum_ruin` | **The Miskatonic Museum, After Hours** — the ruined museum in Arkham (opening, weapon only) | combat | 1 |
 | `z00m_museum` | **The Miskatonic Museum** — the same building made whole: home base (waypoint, shared stash, main shop, haven) | hub | — |
 | `z01_rail_cut` | **Gallows Cut** — the rail cutting and stalled train outside town (second level) | combat | 1–2 |
+| `z01b_tide_marsh` | **The Tide Marsh** — the flooded town road and the ferryman's boardwalk over the flats (third level) | combat | 2–4 |
 | `z00_marrow_harbor` | **Marrow Harbor** — hub town (waypoint, vendor, stash, safe haven "The Lamplight Hotel") | hub | — |
 | `z02_saltworks` | **The Saltworks Wharf** — docks, canneries, fish-houses, flooded streets | combat | 3–6 |
 | `z03_hollow_fields` | **Thessaly Farm & The Hollow Fields** — Colour-touched farmland and orchard; mini-boss | combat | 6–9 |

@@ -128,6 +128,7 @@ A vast, slow coral mind on the deep slope beyond Grey Rock. It was here first an
 - **Pell's Dry Goods & Chandlery** (vendor), across the square from the hotel.
 - **Founders' Square and the waypoint**, a cracked granite obelisk to the town's founders. Its brass compass rose now points to the sea no matter how you stand.
 - **Gallows Cut** (`z01_rail_cut`). The rail cutting west of town, where the player's train stalls in a Hue-fog. The ridge-top gibbet still stands.
+- **The Tide Marsh** (`z01b_tide_marsh`). The flats between the rail cutting and the town. The road there is under water though neither road nor sea has moved. At night people walk out along the ferryman's boards with lanterns, asleep, and leave their shoes on his step.
 - **The Saltworks Wharf** (`z02_saltworks`). Canneries, fish-houses, the Coffin & Sons cold-house, the Harbourmaster's office and streets now flooded at every tide.
 - **Grey Rock Light** (`z02b_lighthouse`). A lighthouse on a tidal islet reached by a causeway off the Saltworks, now burning the Hue.
 - **Thessaly Farm and the Hollow Fields** (`z03_hollow_fields`). An apple orchard and dairy inland, on the ridge road, where the burning flake fell. The Merrimack camp is in the barn.
