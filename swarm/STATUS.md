@@ -31,19 +31,24 @@
 ## Hero model: how to continue
 
 Type "continue" in the art thread, or give this section to a new one. The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).
+**Ian's rule since 2026-12-23: classes differ in body and movement, items change the look** (D336 to D341, art bible section 9).
 
 | Step | State |
 |---|---|
 | 1 Art bible | done: `ART_BIBLE.md` |
-| 2 Concepts | done: `concepts/00` to `09` |
-| 3 Blockout and review | next |
-| 4 High poly, game mesh, bakes | open |
+| 2 Concepts | done: `concepts/00` to `10` (10 = three class bodies in the same clothes) |
+| 3 Blockout and review | rounds 1 and 2 not passed, all faults worked on; round 3 in `reviews/step3_round3` (order for the reviewer: `ORDER.md` there) |
+| 4 High poly, game mesh, bakes | next: fine cloth, patches with pattern UVs, one mesh per item |
 | 5 Textures and materials | open |
-| 6 Rig, weights, deformation tests | open |
+| 6 Rig, weights, deformation tests | open: one skeleton layout for all classes |
 | 7 Seven clips | open |
-| 8 Unity scene and final renders | open |
+| 8 Unity scene and final renders | open: scene with keys that swap each slot |
 
-How it is built: `tools/blender/hero/`. `python extract_base.py`, `body.py`, `head.py` make her body from the free base meshes;
-`python hero.py lucid` dresses her (about 70 s, `hero.py a` in rest pose); `python stages.py fray lost`, `variants.py slung gown` and
-`classes.py gun zealot` make the other figures; `bash passes.sh` renders and `python concept.py ...` lays out the sheets.
-`hero/work/` holds temporary files and is not in git.
+How it is built: `tools/blender/hero/`, results in `hero/work/fig/*.npz` (temporary, not in git).
+
+* `python extract_base.py`, `body.py`, `head.py` make her body from the free base meshes.
+* `python hero.py a` dresses her in her own set (rest pose, about 55 s; 10 s when the cloth is cached), `python gear.py under` makes the plain
+  layer, `python gear.py tweed` the starting gear.
+* `bash review.sh ../../../hero/work/fig/hero_a.npz <folder>` renders the full review set, `bash rev2.sh hero_tweed <folder> set2 angles,sil game,close`
+  chosen sets of another outfit, `bash shot.sh hero_a <name> color 620 "x,y,z,width,yaw,pitch"` single looks.
+* `classes.py`, `plain.py`, `bodies.sh`, `trio.sh`, `stages.py`, `variants.py`, `concept.py` made the concept sheets.

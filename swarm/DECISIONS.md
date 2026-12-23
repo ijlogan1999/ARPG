@@ -253,3 +253,7 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D339 The Scholar's changed right arm counts as body: every right sleeve on her ends above the elbow. Reason: it is the first read of the class and where her Hue lives. Open to Ian's veto.
 - D340 The hero gets a second set, her starting gear from `classes.json` (tweed jacket, worn oxfords, satchel strap), to prove the swapping in the test scene.
 - D341 Heights as they stand: Gunfighter 1.88 m, Scholar 1.83 m, Zealot 1.64 m. Reason: height is what still shows under any coat, so no two classes share one.
+- D342 The covers of the folio are sawn off at the foot and end at ear height. Reason: at full height they hid her head from the front of the game camera.
+- D343 The greatcoat is cut level at the hip on the right, with one long blade behind the leg. Reason: closed all round it read as a gown.
+- D344 The satchel hangs at the right hip, the folio at the left. Reason: both can be worn together, and she hides the changed arm behind the bag.
+- D345 With no boots equipped she wears plain low shoes instead of bare feet. Reason: all shoes share one heel height, so the legs never change length.

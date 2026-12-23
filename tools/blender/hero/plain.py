@@ -110,7 +110,8 @@ class Scholar(Plain, Hero):
         super().rsleeve(); X, F, *a = s.P["rsleeve"]; q = np.asarray(X).reshape(-1, 72, 3); n = 12; s.P["rsleeve"] = (q[n:].reshape(-1, 3), T.grid_faces(len(q) - n, 72) if False else np.asarray(F)[np.asarray(F).min(1) >= n * 72] - n * 72, SHIRT, *a[1:])
 
     def skin(s):
-        super().skin(); b = f.rest("L3")[0]; k = b.bone(("LeftLowerArm", "LeftHand", "LeftThumb", "LeftIndex", "LeftMiddle", "LeftRing", "LeftLittle")) > .5; F = b.F[k[b.F].all(1)]; u = np.unique(F); m = np.full(len(k), -1); m[u] = np.arange(len(u)); s.P.put("lhand", rig.skin(b.V, b.W, s.M, b.names)[u], m[F], "#a28b79", 0, 0, .5)
+        super().skin(); b = f.rest("L3")[0]; k = b.bone(("LeftLowerArm", "LeftHand", "LeftThumb", "LeftIndex", "LeftMiddle", "LeftRing", "LeftLittle")) > .5; F = b.F[k[b.F].all(1)]; X = rig.skin(b.V, b.W, s.M, b.names); have = cKDTree(s.P["body"][0]).query(X)[0] < 1e-5; F = F[~have[F].all(1)]; u = np.unique(F)  # the wrist belongs to the body already
+        m = np.full(len(k), -1); m[u] = np.arange(len(u)); s.P.put("lhand", X[u], m[F], "#a28b79", 0, 0, .5)
 
     def hairdo(s): s.hair()
 

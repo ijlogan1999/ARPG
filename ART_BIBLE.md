@@ -205,18 +205,29 @@ waistcoat (body), the glove (hands), the boots (feet), belt and cross strap (bel
 |---|---|---|
 | Greatcoat | her brother's, US Army 1918, issued at Camp Devens where influenza killed him in the same month | too wide in the shoulder, dyed black in a bathtub; olive at the seams, inside, and in the turned-back cuff |
 | Shoulder straps, pocket flaps, brass buttons | came with the coat | it was a uniform once. The right strap holds the cross strap in place |
-| Right sleeve and right front | cut off with bookbinder's shears, the front at the hip | the arm no longer bears cloth and the leg needs room; the back runs out in one long blade |
+| Right sleeve and right front | cut off with bookbinder's shears, in short bites: the sleeve at the shoulder, the front level at the hip | the arm no longer bears cloth and the leg needs room; behind the right leg one long blade of the back is left |
 | Lead in the left hem | type from the university press | the long side hangs straight in wind |
-| Back seam | opened and laced over five cords, like the spine of a book | the coat was cut for a man |
-| Collar | the folio's own covers: calf over oak board, marbled paper inside, brass on the corners. They stand open in a V, so head and covers stay two shapes from the game camera. The spine tore off at half height, three raised bands are left | whip-stitched to what is left of the coat collar, a strip that is still olive because it was folded under in the dye bath; left board whole, right one broken when she fell on it |
+| Back seam | opened over a strip of the olive lining and held by five bands, cut from the book's own spine and sewn on with bookbinder's thread | the coat was cut for a man; she took it in the way a spine is built |
+| Collar | the folio's own covers: calf over oak board, marbled paper inside, brass on the corners. Sawn off at the foot to sit on her shoulders, they reach to the ear and stand open in a V, so head and covers stay two shapes from the game camera. The spine is torn open between them, down to a low V of leather | whip-stitched to what is left of the coat collar, a strip that is still olive where it was folded under in the dye bath; left board whole, right one broken along the grain when she fell on it |
 | Stubs behind the neck | what stays in a binding when the pages are cut out | she did it herself, and in a hurry |
 | Belt and cross strap | an officer's, pawn shop, never asked whose | carries the book, holds up the shoulder that has no sleeve |
 | Waistcoat, tobacco wool | her own, from the good years | gapes at the top: she has lost eleven kilos |
 | Shirt, linen, collar open | her own, turned once | right sleeve rolled above the elbow and held by a brass garter |
 | Grey glove, left hand | handling glove from the reading room | the right one does not fit any more |
 | Tall boots | her own, resoled twice | one lace is binder's cord |
-| The folio | carried as a girdle book, the way monks carried theirs: wrapped in her sleeve, gathered, whipped with cord, hung in a leather frog on the belt | the cuff on top still has its two buttons; the fore edge is swollen with damp, slips mark the places she must not read again |
+| The folio | carried as a girdle book, the way monks carried theirs: wrapped in her sleeve, gathered, whipped with cord, hung in a leather frog on the belt. It lies against the thigh and dents the coat | the empty cuff hangs over the strap and still has its two buttons; the fore edge is swollen with damp, slips mark the places she must not read again |
 | Chain | a reading room chain, cut from the desk | the book is not chained so that nobody steals it |
+
+**The same woman in her starting gear.** What she wore when she still taught, and what a new Scholar wears in the game. It has none
+of the coat's shapes, and she is still recognizable: height, neck, arm, face.
+
+| Item | Where it is from | What it shows |
+|---|---|---|
+| Tweed jacket (body) | bought in 1911 for a taller man, because it was half the price | shoulders a little too wide, leather on the left elbow from twenty years of lecterns. She unpicked the right sleeve above the elbow, neatly, along the thread: then she still believed it would be sewn on again |
+| One brass button among horn ones | from her brother's coat | she carried it before she wore the coat |
+| Knitted tie | the reading room asked for one | pulled loose and never tied again |
+| Oxfords (feet) | resoled twice | the left lace is binder's cord |
+| Satchel (belt) | canvas and calf, twelve years of lecture notes | hangs on the right, under the arm that changed, so that nobody asks to see it |
 
 **First read: the right forearm.** From four fingers above the elbow down, her skin has turned to vellum: thin, translucent, ruled
 with faint lines, pricked along both edges by a scribe who was not there. Three holes have opened the way holes open in stretched
