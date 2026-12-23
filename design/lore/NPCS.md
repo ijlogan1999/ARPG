@@ -82,6 +82,16 @@ General VO direction: this is 1928 coastal Massachusetts. Use non-rhotic, clippe
 
 ---
 
+## The sleepwalkers of the Tide Marsh
+
+- **Orrin Tuck** (`npc_orrin_tuck`), net-mender. Voice: an old bass, embarrassed. **Direction:** he would rather talk about his shoes than about where he was going.
+- **Lettie Vane** (`npc_lettie_vane`), schoolteacher. Voice: a clear classroom voice with the certainty gone out of it. **Direction:** she is taking attendance in her head.
+- **Caleb Stroud** (`npc_caleb_stroud`), cooper. Voice: a big man speaking softly. **Direction:** asks after others before himself.
+- **Nan Purdy** (`npc_nan_purdy`), laundress. Voice: quick and warm. **Direction:** talks so that it will not be quiet.
+- **Amory Finch** (`npc_amory_finch`), postal clerk. Voice: a light tenor, precise. **Direction:** the letter bothers him more than the sea does.
+- **Edith Sayle** (`npc_edith_sayle`), widow of a trawlerman. Voice: low and steady. **Direction:** she is not sure she is grateful, and she is too honest to hide it.
+- **Enoch Gage** (`npc_enoch_gage`), ferryman of the tide marsh. Voice: gravel and salt. **Direction:** he has watched this for weeks, and tonight it was his turn.
+
 ## Unnamed / supporting voices (narrative suggestions; Enemies agent owns final ids)
 - **narrator**: the intro and epilogue cards. A neutral older voice, like a radio serial announcer playing it straight.
 - **Lyle Haskett**: Voss's surviving assistant, who is mentioned and does not speak in this slice.

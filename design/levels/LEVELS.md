@@ -185,6 +185,53 @@ Random packs: **4** drawn from `pk_dockhand_shamble`, `pk_rat_crack`, placed by 
 
 **Tutorial beats in order:** (1) the carriage fight with 3 dormant dockhands; the first Rite ignites (class bark). (2) A lunge grab across the rails, with a dodge prompt. (3) The Tonic prompt after the rats in the brakeman's van. (4) The route split at the derailed hopper. (5) North: the ridge gibbet, the first whisper and the Sanity tutorial (-8 Sanity, then a prompt pointing to the safe haven in town). South: spitter decals over the marsh. (6) Hollis Marsh at the signal box. (7) The first rare at the crossing. (8) The waypoint.
 
+### 4.1b The Tide Marsh — `z01b_tide_marsh`
+
+Added after Ian approved it on 2026-12-23. Positions of packs, chests and markers are in zones.json.
+
+- **Size:** 312 m × 100 m (78 × 25 cells of 4 m). **Monster levels:** 2–4. **Est. time:** 6 min
+- **Critical path:** End of the town road (<) -> boardwalk east, first sleepwalker -> over the first creek -> north around the mud -> ferryman's hut (Q1, waypoint W, the shoes) -> two walkers at once -> over the third creek, two walkers far apart -> the last lantern-bearer (Q2) turns round and leads the way -> last bridge, rare Tidebound (E1) -> into town (>).
+- **Tide:** dry for 38 s, 7 s to rise, 24 s high, 7 s to fall. At high water everything but the boards (`: < > W H Q`) slows the player by 30 % and conducts (15 % more lightning damage for all who stand in it).
+- **Sleepwalkers:** they set off when the player comes near and are woken by coming within 2.5 m. Who reaches the sea is lost until the next visit and costs 4 Sanity. Those woken live in the Lamplight Hotel afterwards.
+
+- `npc_orrin_tuck`: cell [7, 9] to [7, 19] at 1.5 m/s
+- `npc_lettie_vane`: cell [25, 9] to [25, 20] at 1.5 m/s
+- `npc_caleb_stroud`: cell [34, 14] to [34, 19] at 1.3 m/s
+- `npc_nan_purdy`: cell [43, 14] to [43, 19] at 1.3 m/s, sets off with `npc_caleb_stroud`
+- `npc_amory_finch`: cell [51, 9] to [51, 19] at 1.7 m/s
+- `npc_edith_sayle`: cell [69, 12] to [69, 19] at 1.5 m/s, sets off with `npc_amory_finch`
+- `npc_enoch_gage`: cell [56, 12] to [74, 8] at 3.6 m/s, leads the player once awake
+
+Caleb Stroud and Nan Purdy can both be reached at a run. Of Amory Finch and Edith Sayle only one can, on foot and without speed bonuses (`MarshTests`).
+
+```
+##############################################################################
+##############################################################################
+#TT#T####T#T##T#T##T##T###T####T####T####TT###T#######T##T####T#T#T##T##T#T#T#
+#..#.#..#.#..#.#~~#.#..#.#..#,~~,#.#..#.#..#.#,~~,#..#.#..#.#.,~~~,.#.#..#.#.#
+#..............,~~,.T......C.,~~,.............,~~,S........T..,~~~,..........#
+#....T........T.,~~,......T...,~~,..........T..,~~,T...........,~~~,.T..o....#
+#...............,~~,..........,~~,.............,~~,............,~~~,.........#
+#...............,~~,...:::::::::::::...........,~~,............,~~~,.........#
+#<::::::::::....,~~,...:......,~~,.:.........P.,~~,.....:::::::::::::::::::>.#
+#..........:....,~~,.P.:......,~~,::::####:....,~~,.....:...P..,~~~,.E.......#
+#..........:...,~~,....:....o,~~,.::::#:Q#:...,~~,......:.....,~~~,..........#
+#.....o....:...,~~,....:.....,~~,.::::::::::::,~~,..T...:.....,~~~,..........#
+#.......P..:...,~~,....:.....,~~,.::W::::::..:,~~,......Q...T.,~~~,......T...#
+#..........:::::::::::::..P..,~~,.:::::::::..:,~~,......:.....,~~~,..........#
+#..............,~~,..........,~~,............:,~~,..P...:.....,~~~,..........#
+#...............,~~,..........,~~,...........::::::::::::......,~~~,.........#
+#.......T.......,~~,.o.....T..,~~T....T........,~~,............,~~~,..T......#
+#...............,~~,..........,~~,........T....,~~,........o...,~~~,.........#
+#...........S...,~~,..L.......,~~,.............,~~,.o..........,~~~,.C.......#
+#...,,,,,,,,....,~~,,,,,....,,,~~,,,....,,,,,,,,~~,.,,,,,,,,...,~~~,,,,,....,#
+#,,,~~~~~~~~,,,,~~~~~~~~,,,,~~~~~~~~,,,,~~~~~~~~~,,,~~~~~~~~,,,~~~~~~~~~,,,,~#
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~#
+```
+
 ### 4.2 Marrow Harbor (hub) — `z00_marrow_harbor`
 
 - **Id:** `z00_marrow_harbor`  **Type:** hub  **Monster levels:** —  **Est. time:** 6 min (4 min first visit + ~0.5 min per return (4 returns))

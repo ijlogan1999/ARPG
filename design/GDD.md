@@ -88,6 +88,7 @@ Levels are LEVELS §3 pacing results (full route). "Unlocks" are gates opened by
 |---|---|---|---|---|---|---|---|
 | 0 | **Miskatonic Museum** `z00a_museum_ruin` → `z00m_museum` | 1 | 6 | m00 *After Hours*: Tilley, the stone, Miss Wainwright and the letter | Small groups, weapon only; skeletons that look like exhibits until you are close; the great skeleton (boss) | First weapon, all magic, home base | 1 → 2.4 |
 | 1 | **Gallows Cut** `z01_rail_cut` | 1–2 | 7 | m01: Hollis Marsh, the gibbet | Dockhands, rats, spitters; first rare | Waypoint, road to town | 1 → 3.3 |
+| 1b | **The Tide Marsh** `z01b_tide_marsh` | 2–4 | 6 | m01: follow the lanterns, the ferryman | Dockhands, spitters; the tide; six sleepwalkers to wake | Waypoint, boardwalk to town | 3.8 → 4.5 |
 | 2 | **Marrow Harbor** (hub) | — | 6 | Quest givers in and around the hotel | none | Stash (m01); gates open on m01 (z02), m02 (z03), m03 (z04) | — |
 | 3 | **The Saltworks Wharf** `z02_saltworks` | 3–6 | 16 | m02 *Salt and Silence*: relight the Harbourmaster's lamp, cold-house surgery, **Whitcombe's Casebook**; side s02 (Nell) | Tidebound and Congregation packs, wall ambushes; first Unseen | 1 of 3 rares; level-4 or level-5 Rite (DN26); s01, s02 | 3.3 → 6.6 |
 | 3b | **Grey Rock Light** `z02b_lighthouse` (optional) | 5–7 | 9 | s01 *The Dark Lamp*: Abijah Lowe; clean flame or the Hue | Elite **Wreck-Captain** (D70) | **+1 passive point**; Keeper's Prism; $150/$75 | 6.6 → 8.2 |
@@ -338,6 +339,7 @@ Invulnerable transitions at 65% (5 s) and 30% (6 s). Soft enrage at 7:00, hard e
 | Miskatonic Museum, After Hours | `z00a_museum_ruin` | combat (opening) | 1 | 136 × 96 + upper floor 124 × 76 | 6 | — | — |
 | Miskatonic Museum | `z00m_museum` | hub (home base) | — | same floor plan | 2 | `wp_museum` | `haven_museum` |
 | Gallows Cut | `z01_rail_cut` | combat | 1–2 | 264 × 80 | 7 | `wp_gallows_cut` | — |
+| The Tide Marsh | `z01b_tide_marsh` | combat | 2–4 | 312 × 100 | 6 | `wp_tide_marsh` | — |
 | Marrow Harbor | `z00_marrow_harbor` | hub | — | 196 × 96 | 6 | `wp_marrow_harbor` | Lamplight Hotel |
 | The Saltworks Wharf | `z02_saltworks` | combat | 3–6 | 288 × 108 | 16 | entrance + Harbourmaster's | Harbourmaster's Office |
 | Grey Rock Light | `z02b_lighthouse` | combat (optional) | 5–7 | 176 × 88 | 9 | causeway landing | — |
