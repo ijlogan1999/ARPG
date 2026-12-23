@@ -247,7 +247,7 @@
           }
         }
       ],
-      "text": "Every 6 s, if standing in water or a puddle, blinks up to 8 m to another water cell near the player (0.5 s ripple tell at the destination).",
+      "text": "Every 6 s, if standing in water or a puddle, blinks up to 8 m to a water cell closer to the player (0.5 s ripple tell at the destination).",
       "visual": "water ripples follow its feet even on dry ground",
       "zones": [
         "z02_saltworks",

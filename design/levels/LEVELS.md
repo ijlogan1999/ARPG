@@ -379,7 +379,7 @@ Caleb Stroud and Nan Purdy can both be reached at a run. Of Amory Finch and Edit
 | `z02_p03` | 21,17 | `pk_gutter_gang` | 4-6 gill_gutter | 4 |  |
 | `z02_p04` | 25,7 | `pk_crawler_ambush` | 2 lath_crawler + 8-12 wall_rats | 4 | Fish-house interior; crawlers use the walls. |
 | `z02_p05` | 26,12 | `pk_rat_crack` | 12-18 wall_rats | 4 |  |
-| `z02_p06` | 35,4 | `pk_gunman_post` | 2-3 congregation_gunman | 4 | Gunmen behind crate cover (o) in the cannery yard: first cover lesson. |
+| `z02_p06` | 35,4 | `pk_gunman_post` | 2-3 congregation_gunman | 4 | Gunmen among crates (o) in the cannery yard: the player learns to use cover; the gunmen do not. |
 | `z02_p07` | 38,19 | `pk_spitter_nest` | 2-3 brine_spitter | 5 | Spitters on the shore flats across shallow water. |
 | `z02_p08` | 42,13 | `pk_gutter_spitter` | 3 gill_gutter + 2 brine_spitter | 5 |  |
 | `z02_p09` | 51,3 | `pk_congregation_cell` | 2 congregation_gunman + 1 hearer + 2 gill_gutter | 5 |  |

@@ -11,17 +11,17 @@ namespace DrownedStar.Core.AI
     {
         /// <summary>Dockhand: dormant → chase → melee.</summary>
         Brute,
-        /// <summary>Gutter: orbits and attacks from behind, flees to water.</summary>
+        /// <summary>Gutter: circles in and attacks from behind.</summary>
         Flanker,
-        /// <summary>Spitter: keeps range, backpedals, side-steps.</summary>
-        Kiter,
-        /// <summary>Wall-Rats: stream from a crack, swarm, scatter.</summary>
+        /// <summary>Spitter: shoots from range, claws up close.</summary>
+        Spitter,
+        /// <summary>Wall-Rats: stream from a crack and swarm.</summary>
         Swarm,
-        /// <summary>Lath-Crawler: hides in walls, bursts out, retreats.</summary>
+        /// <summary>Lath-Crawler: hides in walls, bursts out.</summary>
         Ambusher,
-        /// <summary>Gunman: cover, suppress, reload, flank, flee.</summary>
+        /// <summary>Gunman: shoots from range, reloads, pistol-whips up close.</summary>
         Gunner,
-        /// <summary>Hearer: keeps range, buffs/wards allies, blinks away.</summary>
+        /// <summary>Hearer: casts from range, buffs/wards allies, strikes up close.</summary>
         Caster,
         /// <summary>Scarecrow: disguised until close or hit.</summary>
         Disguised,
@@ -35,7 +35,7 @@ namespace DrownedStar.Core.AI
         Heavy,
         /// <summary>Pale Usher: stalks, steps behind the player.</summary>
         Stalker,
-        /// <summary>Angle-Whelp: 90° movement, recedes into corners.</summary>
+        /// <summary>Angle-Whelp: comes out of a corner, 90° movement.</summary>
         AngleHunter,
         /// <summary>The Colour That Walks: drifts through walls, drains lights.</summary>
         Drifter,
@@ -408,7 +408,7 @@ namespace DrownedStar.Core.AI
             {
                 case "brute": return AiArchetype.Brute;
                 case "flanker": return AiArchetype.Flanker;
-                case "kiter": return AiArchetype.Kiter;
+                case "spitter": return AiArchetype.Spitter;
                 case "swarm": return AiArchetype.Swarm;
                 case "ambusher": return AiArchetype.Ambusher;
                 case "gunner": return AiArchetype.Gunner;

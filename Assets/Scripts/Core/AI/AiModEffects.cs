@@ -98,6 +98,7 @@ namespace DrownedStar.Core.AI
             if (!w.IsInWater(_agent.Position)) return;
             if (!w.TryFindWater(w.PlayerPosition, BlinkDistance, out Position3 dest) || AiMath.Dist(dest, _agent.Position) < 1.0) return;
             if (AiMath.Dist(dest, _agent.Position) > BlinkDistance) dest = AiMath.MoveToward(_agent.Position, dest, BlinkDistance);
+            if (AiMath.Dist(dest, w.PlayerPosition) >= _agent.DistToPlayer) return; // only ever toward the player
             _blinkPending = true;
             _blinkTell = BlinkTellS;
             _blinkTo = dest;

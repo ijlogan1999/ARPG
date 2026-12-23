@@ -295,11 +295,10 @@
           "alert",
           "circle_flank",
           "attack",
-          "skulk_flee",
           "stagger",
           "dead"
         ],
-        "notes": "Idle: hunched over a gutting table, working at nothing. Alert: hiss. Circle_flank: orbits the player at 4-6 m and prefers to attack from the player's back 120 deg arc (AI gets a 'behind' bonus score). Attack, then re-circle. At <25% life: skulk_flee toward the nearest water within 15 m, regenerates 3%/s in water, returns when >60%. Breaking line of sight with water ends regeneration."
+        "notes": "Idle: hunched over a gutting table, working at nothing. Alert: hiss. Circle_flank: circles toward the player's back 120 deg arc while closing in from 4-6 m (AI gets a 'behind' bonus score). Inside 4 m it stays on the player and attacks. Never flees."
       },
       "pack": {
         "min": 4,
@@ -322,8 +321,6 @@
         "attack_leap_windup",
         "attack_leap_air",
         "attack_leap_land",
-        "flee_skulk",
-        "regen_in_water_loop",
         "hit_react_light",
         "stagger",
         "death_twitch"
@@ -348,11 +345,7 @@
           4,
           6
         ],
-        "behind_arc_deg": 120,
-        "flee_below_pct": 25,
-        "return_above_pct": 60,
-        "flee_search_m": 15,
-        "regen_pct_per_s": 3
+        "behind_arc_deg": 120
       },
       "anim_set": "drowned"
     },
@@ -410,7 +403,7 @@
           "ailment": "chill",
           "ailment_chance_pct": 60,
           "notes": "Leaves a 2 m brine puddle for 3 s (chill ground, -15% move speed). Aims at the player's position at wind-up start, so moving always dodges it.",
-          "counterplay": "Keep moving; close in, it is fragile.",
+          "counterplay": "Keep moving; close in and it has to fight hand to hand.",
           "telegraphs": [
             {
               "shape": "circle",
@@ -419,7 +412,7 @@
               "travel_s": 0.9
             }
           ],
-          "min_range_m": 5,
+          "min_range_m": 2,
           "leaves_hazard": {
             "id": "brine_puddle",
             "radius_m": 2,
@@ -455,19 +448,48 @@
             }
           ],
           "anim": "enemy_spit"
+        },
+        {
+          "id": "atk_spitter_webbed_claw",
+          "name": "Webbed Claw",
+          "tags": [
+            "attack",
+            "melee"
+          ],
+          "range_m": 2.2,
+          "windup_s": 0.6,
+          "recovery_s": 0.6,
+          "cooldown_s": 1.8,
+          "telegraph": "cone 80 deg, 2.4 m",
+          "colour": "physical",
+          "damage_type": "physical",
+          "damage_mult": 0.8,
+          "ailment": "bleed",
+          "ailment_chance_pct": 15,
+          "counterplay": "Step out of the cone; it is slow to turn.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 2.4,
+              "angle_deg": 80
+            }
+          ],
+          "anim": "enemy_swing"
         }
       ],
       "behaviour": {
         "states": [
           "idle",
           "alert",
-          "kite",
+          "chase",
+          "hold",
           "attack",
-          "reposition",
+          "melee",
           "stagger",
           "dead"
         ],
-        "notes": "Kite: if player within 7 m, backpedal (1.4 m/s) up to 2 times, then use Bile Spray. Reposition: after each glob, side-steps 3 m to find line of sight. Prefers elevated cells or the far side of water. Does not flee."
+        "notes": "Chase: walks up until it is within range and sees the player. Hold: stands still and lobs globs. Melee: when the player is within 5 m it comes at them with Webbed Claw and Bile Spray; it lobs again once they are more than 7 m away or it cannot reach them for 2.5 s. It never backs away."
       },
       "pack": {
         "min": 1,
@@ -487,12 +509,10 @@
         "idle_breathe_sac",
         "alert",
         "walk_waddle",
-        "backpedal",
         "attack_glob_windup",
         "attack_glob_spit",
+        "attack_claw",
         "attack_spray",
-        "sidestep_l",
-        "sidestep_r",
         "hit_react_light",
         "stagger",
         "death_sac_burst"
@@ -509,13 +529,10 @@
         "sfx_spitter_death_burst"
       ],
       "ai": {
-        "archetype": "kiter",
+        "archetype": "spitter",
         "alert_s": 0.5,
         "call_radius_m": 10,
-        "kite_within_m": 7,
-        "kite_backpedals": 2,
-        "backpedal_mps": 1.4,
-        "reposition_m": 3
+        "melee_within_m": 5
       },
       "anim_set": "drowned"
     },
@@ -617,11 +634,9 @@
           "emerge",
           "swarm",
           "attack",
-          "scatter",
-          "return",
           "dead"
         ],
-        "notes": "Boids flocking. Scatter: when 50% of a stream is dead, survivors flee to the nearest wall for 3 s then return. In z04 undercroft they belong to the Gnawing Mother, not the Star: they shy away from the Hue (avoid eldritch ground) and swarm toward Tidebound too (they will bite enemies at 25% rate)."
+        "notes": "Boids flocking. They keep coming until all are dead. In z04 undercroft they belong to the Gnawing Mother, not the Star: they shy away from the Hue (avoid eldritch ground) and swarm toward Tidebound too (they will bite enemies at 25% rate)."
       },
       "pack": {
         "min": 12,
@@ -640,7 +655,7 @@
       },
       "visual": {
         "silhouette": "Rats, many, moving as a carpet.",
-        "wrong": "They move in synchronised waves like one animal; tails have too many joints, some feet are like tiny human hands. When they scatter, they scatter in a perfect geometric spiral.",
+        "wrong": "They move in synchronised waves like one animal; tails have too many joints, some feet are like tiny human hands. When they turn, they turn in a perfect geometric spiral.",
         "description": "Brown-grey, gnawed ears. In the undercroft their eyes reflect no light at all."
       },
       "animations": [
@@ -648,7 +663,6 @@
         "run_loop",
         "attack_nip",
         "climb_player",
-        "scatter",
         "death_flip"
       ],
       "sfx": [
@@ -666,9 +680,7 @@
         "start_state": "hidden",
         "wake_radius_m": 14,
         "emit_count": 4,
-        "emit_interval_s": 1.2,
-        "scatter_dead_pct": 50,
-        "scatter_s": 3
+        "emit_interval_s": 1.2
       },
       "anim_set": "own"
     },
@@ -678,7 +690,7 @@
       "tier": "regular",
       "fixed_rarity": null,
       "faction": "under_hunger",
-      "role": "Ambusher from the walls. Bursts out of plaster with a knockback, then fights and retreats into walls.",
+      "role": "Ambusher from the walls. Bursts out of plaster with a knockback, then stays out and fights.",
       "zones": [
         "z00a_museum_ruin",
         "z02_saltworks",
@@ -802,12 +814,10 @@
           "burst",
           "chase",
           "attack",
-          "retreat_into_wall",
-          "reemerge",
           "stagger",
           "dead"
         ],
-        "notes": "Placed at wall anchor sockets (Level Builder: 'crawler_wall' markers on interior walls). Hidden: invisible, scratching sound within 10 m. Burst when the player passes within 6 m. After 6 s of combat or at <40% life, retreats into the nearest wall (1.0 s, interruptible by stagger) and re-emerges at another wall anchor within 12 m after 1.5 s with Wall Burst. Max 2 retreats."
+        "notes": "Placed at wall anchor sockets (Level Builder: 'crawler_wall' markers on interior walls). Hidden: invisible, scratching sound within 10 m. Burst when the player passes within 6 m. Once out it stays out and fights; it never goes back into the wall."
       },
       "pack": {
         "min": 1,
@@ -830,7 +840,6 @@
         "rear_up",
         "attack_rake",
         "attack_pin",
-        "retreat_into_wall",
         "hit_react",
         "stagger_flip",
         "death_curl",
@@ -851,12 +860,6 @@
         "archetype": "ambusher",
         "start_state": "hidden",
         "wake_radius_m": 6,
-        "retreat_after_s": 6,
-        "retreat_below_pct": 40,
-        "retreats_max": 2,
-        "retreat_s": 1.0,
-        "reemerge_s": 1.5,
-        "reemerge_radius_m": 12,
         "exhibit_radius_m": 3,
         "exhibit_wake_s": 1.1
       },
@@ -868,7 +871,7 @@
       "tier": "regular",
       "fixed_rarity": null,
       "faction": "congregation",
-      "role": "Ranged suppressor with a Thompson gun; uses cover. Human Hearer recruited from Hurd's cannery men. Teaches breaking line of sight.",
+      "role": "Ranged suppressor with a Thompson gun; stands its ground. Human Hearer recruited from Hurd's cannery men. Teaches breaking line of sight.",
       "zones": [
         "z02_saltworks",
         "z04_st_brine",
@@ -925,7 +928,7 @@
             }
           ],
           "hit_interval_s": 0.1,
-          "min_range_m": 3,
+          "min_range_m": 2,
           "anim": "enemy_shoot"
         },
         {
@@ -998,17 +1001,15 @@
         "states": [
           "guard",
           "alert",
-          "take_cover",
-          "suppress",
+          "chase",
+          "hold",
+          "attack",
           "reload",
-          "reposition",
-          "flank",
           "melee",
-          "flee",
           "stagger",
           "dead"
         ],
-        "notes": "Guard: stands at post, smoking. Alert: shouts, alerts all packmates within 20 m. Take_cover: moves to nearest cover node (o) within 8 m that has line of sight. Suppress: Tommy Burst. Reload 1.0 s (exposed). Reposition every 6 s or when flanked. Flank: if 2+ gunmen, one tries to reach the player's side. If player within 3 m: pistol whip and back off. Flee: when alone and <30% life, runs toward the nearest exit/door; returns after 6 s."
+        "notes": "Guard: stands at post, smoking. Alert: shouts, alerts all packmates within 20 m. Chase: walks up until it is within 16 m and sees the player. Hold: stands and fires Tommy Burst, or throws a Bottle Bomb. Reload 1.0 s (exposed). Melee: when the player is within 4 m it goes at them with Pistol Whip; it fires again once they are more than 6 m away or it cannot reach them for 2.5 s. It never backs away."
       },
       "pack": {
         "min": 2,
@@ -1028,8 +1029,6 @@
         "idle_smoke",
         "alert_shout",
         "run_rifle",
-        "crouch_cover_enter",
-        "crouch_cover_idle",
         "fire_burst_loop",
         "reload",
         "throw_bottle",
@@ -1038,7 +1037,6 @@
         "strafe_r",
         "hit_react",
         "stagger",
-        "flee_run",
         "death_fall_back"
       ],
       "sfx": [
@@ -1062,11 +1060,7 @@
         "start_state": "guard",
         "alert_s": 0.6,
         "call_radius_m": 20,
-        "cover_search_m": 8,
-        "reposition_every_s": 6,
-        "melee_within_m": 3,
-        "flee_below_pct": 30,
-        "flee_return_s": 6,
+        "melee_within_m": 4,
         "reload_s": 1.0
       },
       "anim_set": "human"
@@ -1197,6 +1191,34 @@
             ]
           },
           "anim": "cast_summon"
+        },
+        {
+          "id": "atk_hearer_cold_hands",
+          "name": "Cold Hands",
+          "tags": [
+            "attack",
+            "melee"
+          ],
+          "range_m": 2.2,
+          "windup_s": 0.7,
+          "recovery_s": 0.6,
+          "cooldown_s": 2,
+          "telegraph": "cone 80 deg, 2.4 m; the hands glow the Hue",
+          "colour": "eldritch",
+          "damage_type": "eldritch",
+          "damage_mult": 0.8,
+          "ailment": "dread",
+          "ailment_chance_pct": 15,
+          "counterplay": "Step out of the cone and hit back; it is easily staggered.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 2.4,
+              "angle_deg": 80
+            }
+          ],
+          "anim": "enemy_swing"
         }
       ],
       "behaviour": {
@@ -1204,14 +1226,15 @@
           "kneel_passive",
           "idle_pray",
           "alert",
-          "keep_range",
+          "chase",
+          "hold",
           "buff",
           "attack",
-          "blink_away",
+          "melee",
           "stagger",
           "dead"
         ],
-        "notes": "Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. Blink_away (8 s cooldown) 6 m away when the player is within 3 m. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore)."
+        "notes": "Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. Melee: when the player is within 4 m it goes at them with Cold Hands; it casts again once they are more than 6 m away or it cannot reach them for 2.5 s. It never backs away. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore)."
       },
       "pack": {
         "min": 1,
@@ -1235,8 +1258,7 @@
         "cast_word",
         "channel_hymn_loop",
         "cast_ward",
-        "blink_out",
-        "blink_in",
+        "attack_hands",
         "hit_react",
         "stagger",
         "death_kneel_forward"
@@ -1258,16 +1280,14 @@
         "archetype": "caster",
         "alert_s": 0.6,
         "call_radius_m": 15,
-        "blink_m": 6,
-        "blink_cooldown_s": 12,
-        "blink_trigger_m": 3,
         "provoke_radius_m": 8,
         "kill_sanity_loss": 2,
         "buff_attack_speed_pct": 25,
         "buff_regen_pct_per_s": 1,
         "buff_s": 8,
         "ward_pct": 30,
-        "ward_s": 6
+        "ward_s": 6,
+        "melee_within_m": 4
       },
       "anim_set": "human"
     },
@@ -2158,6 +2178,10 @@
         "lightning": 0,
         "eldritch": 40
       },
+      "preferred_range_m": [
+        10,
+        14
+      ],
       "attacks": [],
       "loot_table": "lt_enc_nell_greeley",
       "behaviour": {
@@ -2165,14 +2189,15 @@
           "kneel_passive",
           "idle_pray",
           "alert",
-          "keep_range",
+          "chase",
+          "hold",
           "buff",
           "attack",
-          "blink_away",
+          "melee",
           "stagger",
           "dead"
         ],
-        "notes": "Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. Blink_away (8 s cooldown) 6 m away when the player is within 3 m. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore)."
+        "notes": "Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. Melee: when the player is within 4 m it goes at them with Cold Hands; it casts again once they are more than 6 m away or it cannot reach them for 2.5 s. It never backs away. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore)."
       },
       "attacks_note": "Uses the Hearer attacks; Drowning Word fires 3 projectiles in a 30 deg fan. Once, at 50% life, she sings 3 Gill-Touched Gutters up through the net-loft floor.",
       "drop_notes": "Nell's ring (quest item) always.",
@@ -2188,8 +2213,7 @@
         "cast_word",
         "channel_hymn_loop",
         "cast_ward",
-        "blink_out",
-        "blink_in",
+        "attack_hands",
         "hit_react",
         "stagger",
         "death_kneel_forward"
@@ -2211,16 +2235,14 @@
         "archetype": "caster",
         "alert_s": 0.6,
         "call_radius_m": 15,
-        "blink_m": 6,
-        "blink_cooldown_s": 8,
-        "blink_trigger_m": 3,
         "projectile_count": 3,
         "projectile_fan_deg": 30,
         "buff_attack_speed_pct": 25,
         "buff_regen_pct_per_s": 1,
         "buff_s": 8,
         "ward_pct": 30,
-        "ward_s": 6
+        "ward_s": 6,
+        "melee_within_m": 4
       },
       "add_waves": [
         {
@@ -2484,38 +2506,6 @@
             }
           ],
           "anim": "attack"
-        },
-        {
-          "id": "atk_whelp_recede",
-          "name": "Recede",
-          "tags": [
-            "spell",
-            "area"
-          ],
-          "range_m": 15,
-          "windup_s": 1.0,
-          "recovery_s": 0,
-          "cooldown_s": 0,
-          "telegraph": "none",
-          "colour": "eldritch",
-          "damage_type": null,
-          "damage_mult": 0,
-          "ailment": null,
-          "notes": "After 3 attacks it dissolves into the nearest corner and re-emerges from another corner within 15 m 2 s later with Corner Lunge.",
-          "counterplay": "Move away from corners while it is gone.",
-          "telegraphs": [
-            {
-              "shape": "none",
-              "anchor": "self"
-            }
-          ],
-          "use": {
-            "trigger": "after_attacks",
-            "values": [
-              3
-            ]
-          },
-          "anim": "cast"
         }
       ],
       "behaviour": {
@@ -2523,11 +2513,9 @@
           "emerge",
           "hunt",
           "attack",
-          "recede",
-          "reemerge",
           "dead"
         ],
-        "notes": "Moves only in straight lines with instant 90-degree turns (no curves). Circling the player in a curve makes it overshoot."
+        "notes": "Moves only in straight lines with instant 90-degree turns (no curves). Circling the player in a curve makes it overshoot. Stays out once it has emerged."
       },
       "size_note": "1.2 m at the shoulder, 2.2 m long",
       "spawn_note": "Spawns only at U points placed at sharp (<=90 deg) wall corners.",
@@ -2542,7 +2530,6 @@
         "snap_turn_90",
         "attack_lunge",
         "attack_bite",
-        "recede_into_corner",
         "hit_react",
         "death_unfold"
       ],
@@ -2558,10 +2545,7 @@
         "sfx_whelp_death"
       ],
       "ai": {
-        "archetype": "angle_hunter",
-        "attacks_before_recede": 3,
-        "reemerge_s": 2,
-        "reemerge_radius_m": 15
+        "archetype": "angle_hunter"
       },
       "anim_set": "own"
     },

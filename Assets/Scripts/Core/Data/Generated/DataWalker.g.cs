@@ -62,7 +62,7 @@ namespace DrownedStar.Core.Data
         private static readonly string[] E19 = { "cone", "circle", "line", "ring", "band", "safe_ring", "tell", "none" };
         private static readonly string[] E20 = { "self", "target", "landing", "behind_target", "wall", "corner", "corpse", "arena", "ally", "ahead" };
         private static readonly string[] E21 = { "default", "opener", "on_death", "hp_threshold", "interval", "life_below_pct", "after_attacks", "swarm", "target_disabled", "support_buff", "support_ward", "lights_nearby", "continuous", "teleport", "charge" };
-        private static readonly string[] E22 = { "brute", "flanker", "kiter", "swarm", "ambusher", "gunner", "caster", "disguised", "charger", "horde", "moth", "heavy", "stalker", "angle_hunter", "drifter", "wreck_captain", "orchard_father", "lantern_deacon", "tide_bishop", "great_skeleton" };
+        private static readonly string[] E22 = { "brute", "flanker", "spitter", "swarm", "ambusher", "gunner", "caster", "disguised", "charger", "horde", "moth", "heavy", "stalker", "angle_hunter", "drifter", "wreck_captain", "orchard_father", "lantern_deacon", "tide_bishop", "great_skeleton" };
         private static readonly string[] E23 = { "idle", "dormant", "hidden", "disguised", "guard", "kneel_passive" };
         private static readonly string[] E24 = { "weapon", "off_hand", "armour", "accessory" };
         private static readonly string[] E25 = { "weapon", "firearm", "tome", "armour", "off_hand", "jewellery", "charm" };
