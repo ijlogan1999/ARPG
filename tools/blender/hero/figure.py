@@ -1,0 +1,178 @@
+"""Dresses a posed body from a design description. Normal Python; the cloth runs in Blender (drape.py).
+
+figure.build(name, spec) -> hero/work/fig/<name>.npz with every part as V, F, colour, thickness.
+"""
+import os, subprocess, sys, time
+import numpy as np
+from scipy.spatial import cKDTree
+import rig, tailor as T, coat as C, boots
+from sculpt import smoothstep, spline
+BL = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
+HERE = os.path.dirname(os.path.abspath(__file__)); FIG = os.path.join(T.WORK, "fig"); os.makedirs(FIG, exist_ok=True)
+REST = {}
+
+
+def rest(level="L2"):
+    if level not in REST:
+        b, J, Tp = T.load_body(level=level); REST[level] = (b, J, Tp)
+    return REST[level]
+
+
+POSES = {
+    "a": dict(),
+    "lucid": dict(root=(.012, .0, -.012), G={
+        "Hips": [(rig.Y, -2.5), (rig.Z, 6)], "Spine": [(rig.Y, 2.0), (rig.X, -1)], "Chest": [(rig.Y, 2.0), (rig.Z, -3)], "UpperChest": [(rig.Y, -1.0), (rig.Z, -4), (rig.X, 2)],
+        "Neck": [(rig.X, 5), (rig.Z, -4)], "Head": [(rig.X, -2), (rig.Z, -10), (rig.Y, -2)],
+        "LeftShoulder": [(rig.Y, 3)], "LeftUpperArm": [(rig.Y, 13), (rig.X, 5)], "RightShoulder": [(rig.Y, 2)], "RightUpperArm": [(rig.Y, -1), (rig.X, -7), (rig.Z, 10)]},
+        L={"LeftLowerArm": [("x", 10)], "RightLowerArm": [("x", 46)], "RightHand": [("x", 6)]},
+        feet={"Left": (.0, .02, 4), "Right": (-.035, -.10, -12)}),
+}
+
+
+def under(V, N, W, names, J, torso=.010, pad=.020, arm=.006):
+    """Collider for the coat: skin plus shirt, waistcoat and the coat's own shoulder pads."""
+    w = lambda *p: sum(W[:, k] for k, n in enumerate(names) if any(q in n for q in p))
+    tr, ar = w("Hips", "Spine", "Chest", "Shoulder"), w("UpperArm", "LowerArm"); off = torso * tr + arm * ar + .012 * w("UpperLeg", "LowerLeg")
+    V = V + N * off[:, None]
+    for s, S in ((1, "Left"), (-1, "Right")):
+        c = J[S + "UpperArm"] + np.array([.018 * s, 0, .040]); d = np.linalg.norm((V - c) / [1.25, 1.2, .9], axis=1); k = np.clip(1 - d / .085, 0, 1); k = k * k * (3 - 2 * k)
+        V = V + k[:, None] * np.array([.55 * s, 0, .85]) * pad
+    return V
+
+
+def fingers(L, side, curl, spread=0.0, thumb=10):
+    """curl: degrees for index..little"""
+    for k, f in enumerate(("Index", "Middle", "Ring", "Little")):
+        c = curl[k]
+        L[side + f + "Proximal"] = [("x", c * .8)]; L[side + f + "Intermediate"] = [("x", c * 1.1)]; L[side + f + "Distal"] = [("x", c * .7)]
+    L[side + "ThumbProximal"] = [("x", thumb * .5)]; L[side + "ThumbIntermediate"] = [("x", thumb)]; L[side + "ThumbDistal"] = [("x", thumb)]
+    return L
+
+
+def posed(pose="lucid", level="L2"):
+    b, J, Tp = rest(level); P = POSES[pose] if isinstance(pose, str) else pose
+    M, J2, T2 = rig.stand(J, Tp, P.get("G"), P.get("L"), P.get("root", (0, 0, 0)), P.get("feet"))
+    V = rig.skin(b.V, b.W, M, b.names)
+    return T.Body(V, b.F, b.W, b.names, J2), J2, T2, M
+
+
+def follow(X, M, k=8, smooth=None):
+    """Carry points drafted in the rest pose into the pose with the weights of the nearest skin."""
+    b = rest()[0]; sh = X.shape; q = X.reshape(-1, 3); d, i = b.t.query(q, k=k); w = 1 / (d + .004) ** 2; w /= w.sum(1, keepdims=True)
+    W = (b.W[i] * w[..., None]).sum(1)
+    if smooth is not None: W = smooth(W)
+    return rig.skin(q, W, M, b.names).reshape(sh)
+
+
+def grid_smooth(g, it=30):
+    """Weight smoothing over the garment's own grid, across seams."""
+    from scipy.sparse import coo_matrix, diags
+    D = g.pack(); F = D["F"]; e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]] + ([D["sew"]] * 3 if len(D["sew"]) else []))
+    n = g.n; A = coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)); A = (A + A.T).tocsr(); A = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
+    def f(W):
+        for _ in range(it): W = .4 * W + .6 * (A @ W)
+        return W
+    return f
+
+
+def blender(script, *a):
+    r = subprocess.run([BL, "-b", "--factory-startup", "-noaudio", "-P", os.path.join(HERE, script), "--", *map(str, a)], capture_output=True, text=True)
+    out = r.stdout + r.stderr
+    if "Traceback" in out or "Error:" in out: print(out[-3000:])
+    return out
+
+
+def drape(name, g, M, colliders, **kw):
+    """Simulate a drafted garment in the pose M. Returns the packed garment and the final points."""
+    D = g.pack(); X = follow(D["X"], M, smooth=grid_smooth(g)); D["X"] = X
+    for i, (V, F) in enumerate(colliders): D[f"C{i}_V"], D[f"C{i}_F"] = V, F
+    a, b = os.path.join(FIG, name + "_in.npz"), os.path.join(FIG, name + "_out.npz"); np.savez(a, **D)
+    out = blender("drape.py", a, b, *[f"{k}={v}" for k, v in kw.items()])
+    print(name, [l for l in out.splitlines() if "DRAPE" in l][-1:], flush=True)
+    return D, np.load(b)["V"]
+
+
+def weld(D, V):
+    """One mesh without the sewing: seam points averaged and merged."""
+    n = len(V); p = np.arange(n)
+    def find(i):
+        while p[i] != i: p[i] = p[p[i]]; i = p[i]
+        return i
+    for a, b in D["sew"]:
+        a, b = find(a), find(b)
+        if a != b: p[max(a, b)] = min(a, b)
+    r = np.array([find(i) for i in range(n)]); used = np.zeros(n, bool); used[D["F"].ravel()] = True
+    keep = np.unique(r[used]); m = np.full(n, -1); m[keep] = np.arange(len(keep))
+    W = np.zeros((n, 3)); c = np.zeros(n); np.add.at(W, r[used], V[used]); np.add.at(c, r[used], 1)
+    return W[keep] / c[keep, None], m[r[D["F"]]]
+
+
+class Parts(dict):
+    def put(s, name, V, F, color, thick=0.0, sub=0, rough=.8, metal=0.0, smooth=1):
+        s[name] = (np.asarray(V, np.float32), F, color, thick, sub, rough, metal, smooth)
+
+    def save(s, path):
+        o = {"names": np.array(list(s))}
+        for k, (V, F, c, t, sub, r, m, sm) in s.items():
+            F = list(F) if not isinstance(F, np.ndarray) else F
+            if isinstance(F, np.ndarray): o[k + "|F"], o[k + "|S"] = F.reshape(-1), np.full(len(F), F.shape[1])
+            else: o[k + "|F"], o[k + "|S"] = np.concatenate([np.asarray(f) for f in F]), np.array([len(f) for f in F])
+            o[k + "|V"] = V; o[k + "|P"] = np.array([t, sub, r, m, sm], float); o[k + "|C"] = np.array(c)
+        np.savez(path, **o)
+
+
+def tube(P, r, n=8, closed=False):
+    """Round tube along points P with radius r (number or array)."""
+    P = np.asarray(P, float); m = len(P); t = np.gradient(P, axis=0) if not closed else np.roll(P, -1, 0) - np.roll(P, 1, 0)
+    t /= np.linalg.norm(t, axis=1)[:, None]; a = np.cross(t[0], [0.3, .2, 1.0]); a /= np.linalg.norm(a); A = []
+    for q in t:
+        a = a - q * (a @ q); a /= np.linalg.norm(a); A.append(a)
+    A = np.array(A); B = np.cross(t, A); th = np.linspace(0, 2 * np.pi, n, endpoint=False); r = np.broadcast_to(r, (m,))
+    V = (P[:, None] + r[:, None, None] * (np.cos(th)[None, :, None] * A[:, None] + np.sin(th)[None, :, None] * B[:, None])).reshape(-1, 3)
+    F = []
+    for k in range(m if closed else m - 1):
+        i = np.arange(n); j = (i + 1) % n; k2 = (k + 1) % m; F.append(np.stack([k * n + i, k * n + j, k2 * n + j, k2 * n + i], 1))
+    F = np.concatenate(F)
+    if not closed: return V, [*F.tolist(), list(range(n))[::-1], list(range((m - 1) * n, m * n))]
+    return V, F
+
+
+def join(L):
+    V, F, n = [], [], 0
+    for v, f in L:
+        V.append(v); F += [[int(i) + n for i in q] for q in f]; n += len(v)
+    return np.concatenate(V), F
+
+
+def chain(P, link=.030, wire=.0032, wide=.62):
+    """Oval links along a path; every second link is turned by 90 degrees."""
+    P = np.asarray(P, float); L = np.append(0, np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1))); step = link - 2.6 * wire
+    n = max(2, int(L[-1] / step)); out = []; prev = np.array([0, 0, 1.0])
+    for k in range(n):
+        s = (k + .5) * L[-1] / n; c = np.array([np.interp(s, L, P[:, a]) for a in range(3)]); e = np.array([np.interp(min(s + .004, L[-1]), L, P[:, a]) - np.interp(max(s - .004, 0), L, P[:, a]) for a in range(3)]); e /= np.linalg.norm(e)
+        a = prev - e * (prev @ e); a /= np.linalg.norm(a); prev = a; b = np.cross(e, a)
+        if k % 2: a, b = b, -a
+        th = np.linspace(0, 2 * np.pi, 16, endpoint=False); hl, hw = link / 2 - wire, link * wide / 2 - wire
+        x = np.clip(np.cos(th) * 1.25, -1, 1) * hl; y = np.sin(th) * hw
+        out.append(tube(c + x[:, None] * e + y[:, None] * a, wire, 6, True))
+    return join(out)
+
+
+def box(size, r=.006, n=4):
+    """Rounded box centred at the origin."""
+    x, y, z = np.asarray(size) / 2; r = min(r, x * .99, y * .99, z * .99); V, F = [], []
+    th = np.linspace(0, np.pi / 2, n + 1)
+    ring = []
+    for q, (sx, sy) in enumerate(((1, 1), (-1, 1), (-1, -1), (1, -1))):
+        for t in th: a = t + q * np.pi / 2; ring.append((sx * (x - r) + r * np.cos(a), sy * (y - r) + r * np.sin(a), sx * (x - r), sy * (y - r)))
+    ring = np.array(ring); m = len(ring); L = []
+    for t in th[::-1]: L.append(np.stack([ring[:, 2] + (ring[:, 0] - ring[:, 2]) * np.cos(t), ring[:, 3] + (ring[:, 1] - ring[:, 3]) * np.cos(t), np.full(m, -(z - r) - r * np.sin(t))], 1))
+    for t in th: L.append(np.stack([ring[:, 2] + (ring[:, 0] - ring[:, 2]) * np.cos(t), ring[:, 3] + (ring[:, 1] - ring[:, 3]) * np.cos(t), np.full(m, (z - r) + r * np.sin(t))], 1))
+    V = np.concatenate(L); i = np.arange(m); j = (i + 1) % m
+    for k in range(len(L) - 1): F += np.stack([k * m + i, k * m + j, (k + 1) * m + j, (k + 1) * m + i], 1).tolist()
+    F += [list(range(m))[::-1], list(range((len(L) - 1) * m, len(L) * m))]
+    return V, F
+
+
+def place(V, R, t):
+    return np.asarray(V) @ np.asarray(R).T + np.asarray(t)

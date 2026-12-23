@@ -51,3 +51,7 @@ __pycache__/
 # ---------------------------------------------------------------- Blender
 *.blend1
 *.blend2
+
+# ---------------------------------------------------------------- Hero art (tools/blender/hero)
+# Downloads, simulation caches and test renders. Sources are listed in ASSET_LICENSES.md.
+/hero/work/
