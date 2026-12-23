@@ -8,7 +8,7 @@ namespace DrownedStar.Core.AI
     /// <summary>
     /// A group of agents spawned together: group aggro (members within the caller's <c>call_radius_m</c> wake),
     /// rare escorts that stay within <c>pack_rules.rare_escort_leash_m</c> of their leader, the Kindred ally aura,
-    /// and Wall-Rat streams (release from the crack, scatter when half the stream is dead, swarm-climb counts).
+    /// and Wall-Rat streams (release from the crack, swarm-climb counts).
     /// </summary>
     public sealed class AiPack
     {
@@ -16,7 +16,6 @@ namespace DrownedStar.Core.AI
         private readonly HashSet<AiAgent> _kindredApplied = new HashSet<AiAgent>();
         private readonly List<AiAgent> _hiddenSwarm = new List<AiAgent>();
         private double _releaseTimer, _roamLeft;
-        private bool _scattered;
         private int _swarmTotal;
 
         internal AiPack(AiDirector director, string id, PackPlan plan)
@@ -42,10 +41,6 @@ namespace DrownedStar.Core.AI
         public bool Aggroed { get; private set; }
         /// <summary>Escort leash around the leader (metres).</summary>
         public double EscortLeash { get; set; }
-        /// <summary>True while the Wall-Rat stream is scattered.</summary>
-        public bool Scattered { get; private set; }
-        /// <summary>Seconds left in the current scatter.</summary>
-        public double ScatterLeft { get; private set; }
         /// <summary>True when the crack spawner was destroyed (no more releases).</summary>
         public bool SpawnerDestroyed { get; private set; }
         /// <summary>Living swarm members within 0.8 m of the player (Swarm Climb).</summary>
@@ -182,13 +177,13 @@ namespace DrownedStar.Core.AI
         private void TickSwarm(double dt)
         {
             IAiWorld w = Director.World;
-            int dead = 0, touching = 0;
+            int touching = 0;
             AiAgent sample = null;
             foreach (AiAgent m in _members)
             {
                 if (m.Profile.Archetype != AiArchetype.Swarm) continue;
                 sample = sample ?? m;
-                if (!m.Monster.IsAlive) { dead++; continue; }
+                if (!m.Monster.IsAlive) continue;
                 if (m.State != AiState.Hidden && AiMath.Dist(m.Position, w.PlayerPosition) <= 0.8) touching++;
             }
             SwarmTouching = touching;
@@ -212,32 +207,17 @@ namespace DrownedStar.Core.AI
                 }
             }
             for (int i = _hiddenSwarm.Count - 1; i >= 0; i--) if (!_hiddenSwarm[i].Monster.IsAlive) _hiddenSwarm.RemoveAt(i);
-
-            // Scatter once when half the stream is dead.
-            if (!_scattered && _swarmTotal > 0 && dead * 100.0 / _swarmTotal >= ai.ScatterDeadPct)
-            {
-                _scattered = true;
-                Scattered = true;
-                ScatterLeft = ai.ScatterS;
-            }
-            if (Scattered)
-            {
-                ScatterLeft -= dt;
-                if (ScatterLeft <= 0) Scattered = false;
-            }
         }
 
         private readonly struct EnemyAiView
         {
-            public readonly double WakeRadius, EmitCount, EmitInterval, ScatterDeadPct, ScatterS;
+            public readonly double WakeRadius, EmitCount, EmitInterval;
 
             public EnemyAiView(AiProfile p)
             {
                 WakeRadius = p.Need(p.Ai.WakeRadiusM, "wake_radius_m");
                 EmitCount = p.Need(p.Ai.EmitCount, "emit_count");
                 EmitInterval = p.Need(p.Ai.EmitIntervalS, "emit_interval_s");
-                ScatterDeadPct = p.Need(p.Ai.ScatterDeadPct, "scatter_dead_pct");
-                ScatterS = p.Need(p.Ai.ScatterS, "scatter_s");
             }
         }
     }

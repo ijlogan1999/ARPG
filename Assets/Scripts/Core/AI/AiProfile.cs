@@ -11,17 +11,17 @@ namespace DrownedStar.Core.AI
     {
         /// <summary>Dockhand: dormant → chase → melee.</summary>
         Brute,
-        /// <summary>Gutter: orbits and attacks from behind, flees to water.</summary>
+        /// <summary>Gutter: orbits and attacks from behind.</summary>
         Flanker,
-        /// <summary>Spitter: keeps range, backpedals, side-steps.</summary>
+        /// <summary>Spitter: holds its distance and lobs, fights hand to hand up close.</summary>
         Kiter,
         /// <summary>Wall-Rats: stream from a crack, swarm, scatter.</summary>
         Swarm,
-        /// <summary>Lath-Crawler: hides in walls, bursts out, retreats.</summary>
+        /// <summary>Lath-Crawler: hides in walls, bursts out.</summary>
         Ambusher,
-        /// <summary>Gunman: cover, suppress, reload, flank, flee.</summary>
+        /// <summary>Gunman: cover, suppress, reload, flank, pistol up close.</summary>
         Gunner,
-        /// <summary>Hearer: keeps range, buffs/wards allies, blinks away.</summary>
+        /// <summary>Hearer: holds its distance, buffs/wards allies, claws up close.</summary>
         Caster,
         /// <summary>Scarecrow: disguised until close or hit.</summary>
         Disguised,

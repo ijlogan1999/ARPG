@@ -295,11 +295,10 @@
           "alert",
           "circle_flank",
           "attack",
-          "skulk_flee",
           "stagger",
           "dead"
         ],
-        "notes": "Idle: hunched over a gutting table, working at nothing. Alert: hiss. Circle_flank: orbits the player at 4-6 m and prefers to attack from the player's back 120 deg arc (AI gets a 'behind' bonus score). Attack, then re-circle. At <25% life: skulk_flee toward the nearest water within 15 m, regenerates 3%/s in water, returns when >60%. Breaking line of sight with water ends regeneration."
+        "notes": "Idle: hunched over a gutting table, working at nothing. Alert: hiss. Circle_flank: orbits the player at 4-6 m and prefers to attack from the player's back 120 deg arc (AI gets a 'behind' bonus score). Attack, then re-circle. Once the player is inside the orbit it stays and fights. Never flees."
       },
       "pack": {
         "min": 4,
@@ -348,11 +347,7 @@
           4,
           6
         ],
-        "behind_arc_deg": 120,
-        "flee_below_pct": 25,
-        "return_above_pct": 60,
-        "flee_search_m": 15,
-        "regen_pct_per_s": 3
+        "behind_arc_deg": 120
       },
       "anim_set": "drowned"
     },
@@ -455,19 +450,46 @@
             }
           ],
           "anim": "enemy_spit"
+        },
+        {
+          "id": "atk_spitter_sac_slam",
+          "name": "Sac Slam",
+          "tags": [
+            "attack",
+            "melee"
+          ],
+          "range_m": 2.2,
+          "windup_s": 0.6,
+          "recovery_s": 0.6,
+          "cooldown_s": 1.8,
+          "telegraph": "cone 90 deg, 2.5 m",
+          "colour": "physical",
+          "damage_type": "physical",
+          "damage_mult": 0.8,
+          "ailment": null,
+          "counterplay": "Step out of the cone; it is slow to turn.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 2.5,
+              "angle_deg": 90
+            }
+          ],
+          "anim": "enemy_swing"
         }
       ],
       "behaviour": {
         "states": [
           "idle",
           "alert",
-          "kite",
+          "hold",
+          "melee",
           "attack",
-          "reposition",
           "stagger",
           "dead"
         ],
-        "notes": "Kite: if player within 7 m, backpedal (1.4 m/s) up to 2 times, then use Bile Spray. Reposition: after each glob, side-steps 3 m to find line of sight. Prefers elevated cells or the far side of water. Does not flee."
+        "notes": "Stands at 9-14 m and lobs globs; walks closer only without range or sight. When the player is within 5 m it fights hand to hand (Bile Spray, Sac Slam) and shoots again once they are more than 7 m away. Never backs away."
       },
       "pack": {
         "min": 1,
@@ -512,10 +534,7 @@
         "archetype": "kiter",
         "alert_s": 0.5,
         "call_radius_m": 10,
-        "kite_within_m": 7,
-        "kite_backpedals": 2,
-        "backpedal_mps": 1.4,
-        "reposition_m": 3
+        "melee_within_m": 5
       },
       "anim_set": "drowned"
     },
@@ -617,11 +636,9 @@
           "emerge",
           "swarm",
           "attack",
-          "scatter",
-          "return",
           "dead"
         ],
-        "notes": "Boids flocking. Scatter: when 50% of a stream is dead, survivors flee to the nearest wall for 3 s then return. In z04 undercroft they belong to the Gnawing Mother, not the Star: they shy away from the Hue (avoid eldritch ground) and swarm toward Tidebound too (they will bite enemies at 25% rate)."
+        "notes": "Boids flocking. They fight to the last one. In z04 undercroft they belong to the Gnawing Mother, not the Star: they shy away from the Hue (avoid eldritch ground) and swarm toward Tidebound too (they will bite enemies at 25% rate)."
       },
       "pack": {
         "min": 12,
@@ -666,9 +683,7 @@
         "start_state": "hidden",
         "wake_radius_m": 14,
         "emit_count": 4,
-        "emit_interval_s": 1.2,
-        "scatter_dead_pct": 50,
-        "scatter_s": 3
+        "emit_interval_s": 1.2
       },
       "anim_set": "own"
     },
@@ -678,7 +693,7 @@
       "tier": "regular",
       "fixed_rarity": null,
       "faction": "under_hunger",
-      "role": "Ambusher from the walls. Bursts out of plaster with a knockback, then fights and retreats into walls.",
+      "role": "Ambusher from the walls. Bursts out of plaster with a knockback, then fights in the open.",
       "zones": [
         "z00a_museum_ruin",
         "z02_saltworks",
@@ -802,12 +817,10 @@
           "burst",
           "chase",
           "attack",
-          "retreat_into_wall",
-          "reemerge",
           "stagger",
           "dead"
         ],
-        "notes": "Placed at wall anchor sockets (Level Builder: 'crawler_wall' markers on interior walls). Hidden: invisible, scratching sound within 10 m. Burst when the player passes within 6 m. After 6 s of combat or at <40% life, retreats into the nearest wall (1.0 s, interruptible by stagger) and re-emerges at another wall anchor within 12 m after 1.5 s with Wall Burst. Max 2 retreats."
+        "notes": "Placed at wall anchor sockets (Level Builder: 'crawler_wall' markers on interior walls). Hidden: invisible, scratching sound within 10 m. Burst when the player passes within 6 m. From then on it fights in the open and does not go back into the wall."
       },
       "pack": {
         "min": 1,
@@ -851,12 +864,6 @@
         "archetype": "ambusher",
         "start_state": "hidden",
         "wake_radius_m": 6,
-        "retreat_after_s": 6,
-        "retreat_below_pct": 40,
-        "retreats_max": 2,
-        "retreat_s": 1.0,
-        "reemerge_s": 1.5,
-        "reemerge_radius_m": 12,
         "exhibit_radius_m": 3,
         "exhibit_wake_s": 1.1
       },
@@ -1004,11 +1011,10 @@
           "reposition",
           "flank",
           "melee",
-          "flee",
           "stagger",
           "dead"
         ],
-        "notes": "Guard: stands at post, smoking. Alert: shouts, alerts all packmates within 20 m. Take_cover: moves to nearest cover node (o) within 8 m that has line of sight. Suppress: Tommy Burst. Reload 1.0 s (exposed). Reposition every 6 s or when flanked. Flank: if 2+ gunmen, one tries to reach the player's side. If player within 3 m: pistol whip and back off. Flee: when alone and <30% life, runs toward the nearest exit/door; returns after 6 s."
+        "notes": "Guard: stands at post, smoking. Alert: shouts, alerts all packmates within 20 m. Take_cover: moves to nearest cover node (o) within 8 m that has line of sight. Suppress: Tommy Burst. Reload 1.0 s (exposed). Reposition every 6 s or when flanked. Flank: if 2+ gunmen, one tries to reach the player's side. If the player is within 5 m: goes for them with the pistol, and shoots again once they are more than 7 m away. Never flees, and never takes cover further from the player than he already is."
       },
       "pack": {
         "min": 2,
@@ -1064,9 +1070,7 @@
         "call_radius_m": 20,
         "cover_search_m": 8,
         "reposition_every_s": 6,
-        "melee_within_m": 3,
-        "flee_below_pct": 30,
-        "flee_return_s": 6,
+        "melee_within_m": 5,
         "reload_s": 1.0
       },
       "anim_set": "human"
@@ -1197,6 +1201,33 @@
             ]
           },
           "anim": "cast_summon"
+        },
+        {
+          "id": "atk_hearer_drowned_claw",
+          "name": "Drowned Claw",
+          "tags": [
+            "attack",
+            "melee"
+          ],
+          "range_m": 2.2,
+          "windup_s": 0.6,
+          "recovery_s": 0.6,
+          "cooldown_s": 1.8,
+          "telegraph": "cone 90 deg, 2.5 m",
+          "colour": "physical",
+          "damage_type": "physical",
+          "damage_mult": 0.8,
+          "ailment": null,
+          "counterplay": "Weak; while it claws at you it neither casts nor sings.",
+          "telegraphs": [
+            {
+              "shape": "cone",
+              "anchor": "self",
+              "radius_m": 2.5,
+              "angle_deg": 90
+            }
+          ],
+          "anim": "enemy_swing"
         }
       ],
       "behaviour": {
@@ -1206,12 +1237,12 @@
           "alert",
           "keep_range",
           "buff",
+          "melee",
           "attack",
-          "blink_away",
           "stagger",
           "dead"
         ],
-        "notes": "Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. Blink_away (8 s cooldown) 6 m away when the player is within 3 m. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore)."
+        "notes": "Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. When the player is within 5 m it claws at them (Drowned Claw) instead of casting. Never moves away. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore)."
       },
       "pack": {
         "min": 1,
@@ -1258,16 +1289,14 @@
         "archetype": "caster",
         "alert_s": 0.6,
         "call_radius_m": 15,
-        "blink_m": 6,
-        "blink_cooldown_s": 12,
-        "blink_trigger_m": 3,
         "provoke_radius_m": 8,
         "kill_sanity_loss": 2,
         "buff_attack_speed_pct": 25,
         "buff_regen_pct_per_s": 1,
         "buff_s": 8,
         "ward_pct": 30,
-        "ward_s": 6
+        "ward_s": 6,
+        "melee_within_m": 5
       },
       "anim_set": "human"
     },
@@ -2167,15 +2196,19 @@
           "alert",
           "keep_range",
           "buff",
+          "melee",
           "attack",
-          "blink_away",
           "stagger",
           "dead"
         ],
-        "notes": "Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. Blink_away (8 s cooldown) 6 m away when the player is within 3 m. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore)."
+        "notes": "Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. When the player is within 5 m it claws at them (Drowned Claw) instead of casting. Never moves away. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore)."
       },
       "attacks_note": "Uses the Hearer attacks; Drowning Word fires 3 projectiles in a 30 deg fan. Once, at 50% life, she sings 3 Gill-Touched Gutters up through the net-loft floor.",
       "drop_notes": "Nell's ring (quest item) always.",
+      "preferred_range_m": [
+        10,
+        14
+      ],
       "visual": {
         "silhouette": "Woman in a net-mender's smock rocking an empty cradle.",
         "wrong": "The cradle rocks on its own after she stands up."
@@ -2211,16 +2244,14 @@
         "archetype": "caster",
         "alert_s": 0.6,
         "call_radius_m": 15,
-        "blink_m": 6,
-        "blink_cooldown_s": 8,
-        "blink_trigger_m": 3,
         "projectile_count": 3,
         "projectile_fan_deg": 30,
         "buff_attack_speed_pct": 25,
         "buff_regen_pct_per_s": 1,
         "buff_s": 8,
         "ward_pct": 30,
-        "ward_s": 6
+        "ward_s": 6,
+        "melee_within_m": 5
       },
       "add_waves": [
         {

@@ -235,3 +235,9 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D304 Lost sleepwalkers come back on the next visit, so nobody is lost for good.
 - D305 No new models and no new monsters; the walkers borrow the townsfolk bodies.
 - D306 No change to kill XP: the playing bot is at level 14.2 before the Tide-Bishop with the marsh, inside the 13 to 15 the tests ask for.
+
+## Nobody runs away (Ian, 2026-12-23, after playing the marsh)
+- D307 No enemy flees, backs off, blinks away, scatters or hides again, at any life. A test walks every enemy but the Unseen through it at full and at 15 % life.
+- D308 Ranged enemies hold their place and shoot. Within 5 m they fight hand to hand, and shoot again once the player is more than 7 m away. For that the Brine Spitter got Sac Slam and the Hearer (and Nell) Drowned Claw, both with the existing swing.
+- D309 Gutters no longer heal in water, rats no longer scatter, crawlers stay out of the wall, gunmen only take cover that is not further from the player.
+- D310 The Angle-Whelp still steps into a corner after three attacks and lunges out of another: it is a vision that attacks that way, not a retreat.

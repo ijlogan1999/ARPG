@@ -539,6 +539,11 @@
           "attack": "atk_spitter_bile_spray",
           "windup": "sfx_spitter_sac_fill",
           "impact": "sfx_spitter_spray"
+        },
+        {
+          "attack": "atk_spitter_sac_slam",
+          "windup": "sfx_dockhand_gaff_whoosh",
+          "impact": "sfx_dockhand_gaff_impact"
         }
       ]
     },
@@ -659,6 +664,11 @@
           "attack": "atk_hearer_tide_ward",
           "windup": "sfx_hearer_ward_cast",
           "impact": null
+        },
+        {
+          "attack": "atk_hearer_drowned_claw",
+          "windup": "sfx_dockhand_gaff_whoosh",
+          "impact": "sfx_dockhand_gaff_impact"
         }
       ]
     },

@@ -166,7 +166,7 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Fillet Flurry** `atk_gutter_fillet_flurry` | 2.0 | 0.45 | tell only: knives flash amber; 3 quick slashes, small cone 70 deg 2 m decal on final slash | physical | physical | 0.45 ×3 hits | bleed 25% | Roll away after the first flash; each hit is weak alone. |
 | **Leap Slash** `atk_gutter_leap_slash` | 9 | 0.8 | circle 1.5 m at landing point | physical | physical | 1.2 | bleed 40% | Move off the landing circle; it lands helpless for 0.9 s. |
 
-**Behaviour** — states: idle → alert → circle_flank → attack → skulk_flee → stagger → dead. Idle: hunched over a gutting table, working at nothing. Alert: hiss. Circle_flank: orbits the player at 4-6 m and prefers to attack from the player's back 120 deg arc (AI gets a 'behind' bonus score). Attack, then re-circle. At <25% life: skulk_flee toward the nearest water within 15 m, regenerates 3%/s in water, returns when >60%. Breaking line of sight with water ends regeneration.
+**Behaviour** — states: idle → alert → circle_flank → attack → stagger → dead. Idle: hunched over a gutting table, working at nothing. Alert: hiss. Circle_flank: orbits the player at 4-6 m and prefers to attack from the player's back 120 deg arc (AI gets a 'behind' bonus score). Attack, then re-circle. Once the player is inside the orbit it stays and fights. Never flees.
 
 **Packs:** 4–8; typical: 5 gutters, or 3 gutters + 2 spitters.
 
@@ -200,7 +200,7 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Brine Glob** `atk_spitter_brine_glob` | 16 | 1.1 | circle 2 m at the target point, drawn at wind-up start; throat sac glows cyan; projectile flight 0.9 s (decal stays until impact) | cold | cold | 1.1 | chill 60% | Leaves a 2 m brine puddle for 3 s (chill ground, -15% move speed). Aims at the player's position at wind-up start, so moving always dodges it. Keep moving; close in, it is fragile. |
 | **Bile Spray** `atk_spitter_bile_spray` | 4 | 0.6 | cone 60 deg, 4 m | cold | cold | 0.9 | chill 100% | Approach from the side or wait for the spray before closing. |
 
-**Behaviour** — states: idle → alert → kite → attack → reposition → stagger → dead. Kite: if player within 7 m, backpedal (1.4 m/s) up to 2 times, then use Bile Spray. Reposition: after each glob, side-steps 3 m to find line of sight. Prefers elevated cells or the far side of water. Does not flee.
+**Behaviour** — states: idle → alert → hold → melee → attack → stagger → dead. Stands at 9-14 m and lobs globs; walks closer only without range or sight. When the player is within 5 m it fights hand to hand (Bile Spray, Sac Slam) and shoots again once they are more than 7 m away. Never backs away.
 
 **Packs:** 1–3; typical: support: 1-2 per melee pack; spitter nest of 3 on rooftops/ledges.
 
@@ -236,7 +236,7 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Nip** `atk_rats_nip` | 0.8 | 0.25 | none (tell: squeal) | physical | physical | 1.0 | bleed 10% | Area damage; destroy the crack. |
 | **Swarm Climb** `atk_rats_swarm_climb` | 0.5 | 1.5 | rats visibly climbing the player's legs; HUD buff icon | physical | physical | 0.5 | none | If 6+ rats touch the player for 1.5 s: -20% movement speed until shaken. A dodge roll shakes all of them off and kills 2. Dodge roll. |
 
-**Behaviour** — states: emerge → swarm → attack → scatter → return → dead. Boids flocking. Scatter: when 50% of a stream is dead, survivors flee to the nearest wall for 3 s then return. In z04 undercroft they belong to the Gnawing Mother, not the Star: they shy away from the Hue (avoid eldritch ground) and swarm toward Tidebound too (they will bite enemies at 25% rate).
+**Behaviour** — states: emerge → swarm → attack → dead. Boids flocking. They fight to the last one. In z04 undercroft they belong to the Gnawing Mother, not the Star: they shy away from the Hue (avoid eldritch ground) and swarm toward Tidebound too (they will bite enemies at 25% rate).
 
 **Packs:** 12–18; typical: 1 Gnawed Crack, sometimes with a Lath-Crawler.
 
@@ -249,7 +249,7 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 
 ### Lath-Crawler — `enemy_lath_crawler`
 
-*Ambusher from the walls. Bursts out of plaster with a knockback, then fights and retreats into walls.*
+*Ambusher from the walls. Bursts out of plaster with a knockback, then fights in the open.*
 
 | Stat | Value |
 |---|---|
@@ -271,7 +271,7 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Rake** `atk_crawler_rake` | 2.5 | 0.55 | cone 100 deg, 2.5 m | physical | physical | 1.0 | bleed 20% | Back off; it has short reach. |
 | **Pin** `atk_crawler_pin` | 1.5 | 1.0 | circle 1.2 m on the player; only used on a knocked-down or rooted target | physical | physical | 1.8 | bleed 50% | Roll as soon as you stand up. |
 
-**Behaviour** — states: hidden_in_wall → burst → chase → attack → retreat_into_wall → reemerge → stagger → dead. Placed at wall anchor sockets (Level Builder: 'crawler_wall' markers on interior walls). Hidden: invisible, scratching sound within 10 m. Burst when the player passes within 6 m. After 6 s of combat or at <40% life, retreats into the nearest wall (1.0 s, interruptible by stagger) and re-emerges at another wall anchor within 12 m after 1.5 s with Wall Burst. Max 2 retreats.
+**Behaviour** — states: hidden_in_wall → burst → chase → attack → stagger → dead. Placed at wall anchor sockets (Level Builder: 'crawler_wall' markers on interior walls). Hidden: invisible, scratching sound within 10 m. Burst when the player passes within 6 m. From then on it fights in the open and does not go back into the wall.
 
 **Packs:** 1–3; typical: 2 crawlers + 1 Gnawed Crack of Wall-Rats.
 
@@ -306,7 +306,7 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Pistol Whip** `atk_gunman_pistol_whip` | 2.0 | 0.5 | tell only | physical | physical | 0.7 | none | Weak; punishable. |
 | **Bottle Bomb** `atk_gunman_bottle_bomb` | 12 | 1.0 | circle 2.5 m at target point | fire | fire | 0.8 | burn 80% | Only z04+ (or rare gunmen anywhere). Leaves burning ground 4 s. Leave the circle; don't fight in the fire. |
 
-**Behaviour** — states: guard → alert → take_cover → suppress → reload → reposition → flank → melee → flee → stagger → dead. Guard: stands at post, smoking. Alert: shouts, alerts all packmates within 20 m. Take_cover: moves to nearest cover node (o) within 8 m that has line of sight. Suppress: Tommy Burst. Reload 1.0 s (exposed). Reposition every 6 s or when flanked. Flank: if 2+ gunmen, one tries to reach the player's side. If player within 3 m: pistol whip and back off. Flee: when alone and <30% life, runs toward the nearest exit/door; returns after 6 s.
+**Behaviour** — states: guard → alert → take_cover → suppress → reload → reposition → flank → melee → stagger → dead. Guard: stands at post, smoking. Alert: shouts, alerts all packmates within 20 m. Take_cover: moves to nearest cover node (o) within 8 m that has line of sight. Suppress: Tommy Burst. Reload 1.0 s (exposed). Reposition every 6 s or when flanked. Flank: if 2+ gunmen, one tries to reach the player's side. If the player is within 5 m: goes for them with the pistol, and shoots again once they are more than 7 m away. Never flees, and never takes cover further from the player than he already is.
 
 **Packs:** 2–4; typical: 2-3 gunmen; or 2 gunmen + 1 Hearer + 2 gutters (a Congregation cell).
 
@@ -341,7 +341,7 @@ Life, damage, XP, stagger and Tonic charges per tier come from Mechanics (`monst
 | **Hymn of the Deep** `atk_hearer_hymn_of_the_deep` | 12 | 0.5; channel 3.0 s | Hue ring 12 m around the Hearer, notes of light rising | eldritch | none | 0 | none | Allies in range gain +25% attack speed and 1% life regen/s for 8 s. Cancelled if the Hearer is staggered during the channel (its low poise_mult makes this easy). Hit it hard while it sings, or kill it first. |
 | **Tide Ward** `atk_hearer_tide_ward` | 14 | 1.2 | a thin water thread to the ally | cold | none | 0 | none | Ally gains a ward equal to 30% of its max life for 6 s (visible water bubble). Kill the Hearer; the ward pops on its death. |
 
-**Behaviour** — states: kneel_passive → idle_pray → alert → keep_range → buff → attack → blink_away → stagger → dead. Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. Blink_away (8 s cooldown) 6 m away when the player is within 3 m. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore).
+**Behaviour** — states: kneel_passive → idle_pray → alert → keep_range → buff → melee → attack → stagger → dead. Idle: kneels, singing. Alert: stands and sings louder (alerts within 15 m). Buff when 3+ allies are engaged. When the player is within 5 m it claws at them (Drowned Claw) instead of casting. Never moves away. In z05 the 'kneel_passive' state is used: kneeling Hearers do NOT aggro unless hit or a packmate is hit within 8 m; killing a passive Hearer costs the player 2 Sanity (story choice from Lore).
 
 **Packs:** 1–3; typical: 1-2 Hearers supporting dockhands, gutters or gunmen.
 
