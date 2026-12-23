@@ -246,3 +246,10 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D332 Concept sheets are ink-and-wash drawings made from the real 3D parts, so what was approved on paper is what gets built.
 - D333 Gunfighter and Zealot follow the canon backstories (Montfaucon 1918; Father Crane and the South Boston rings). Sheets only, no models, as asked.
 - D334 Result folders are in the project root under the names Ian gave them. The logs stay in `swarm/`, where this project already keeps them.
+- D335 The two book covers open in a V and the spine is torn off at half height. Reason: from the game camera head and closed covers melted into one lump.
+- D336 **Ian, 2026-12-23: items change how a character looks; classes differ in body and movement (gait, height, build).** This replaces the "signature element" rule in ART_DIRECTION section 6 and the outfit-based class table in the art bible.
+- D337 Every worn piece is its own model for the canon slots head, body, hands, feet, belt, main hand, off hand. Under it is a complete body in a plain shirt and trousers. Reason: D336, and taking an item off must never leave a hole.
+- D338 One skeleton layout for all classes, each with its own bone lengths; items are cut once and fitted to each body. Coat tails, chain and book bring their own bones. Reason: any class can wear any item (items are limited by stats, not by class).
+- D339 The Scholar's changed right arm counts as body: every right sleeve on her ends above the elbow. Reason: it is the first read of the class and where her Hue lives. Open to Ian's veto.
+- D340 The hero gets a second set, her starting gear from `classes.json` (tweed jacket, worn oxfords, satchel strap), to prove the swapping in the test scene.
+- D341 Heights as they stand: Gunfighter 1.88 m, Scholar 1.83 m, Zealot 1.64 m. Reason: height is what still shows under any coat, so no two classes share one.

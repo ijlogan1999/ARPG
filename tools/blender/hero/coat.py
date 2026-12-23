@@ -13,7 +13,7 @@ def mirror(P, s):
 
 def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=20, nl=74, zk=None, nf=26, nb=20, ns=46,
          overlap=(.07, .07), neck_open=.0, hem=None, flare=None, ease_waist=.016, ease_hip=.040, ease_above=.040, zh=.96, zwaist=1.135, belt=True,
-         sleeve=(1.0, 1.0), sleeve_ease=.030, cuff_ease=.034, sleeves=True, vent=None, neck=(.078, .018, 1.518), folds=(6.5, .0085, .036), fold_phase=(0.0, 0.0), side_slit=0.0, sweep=(0.0, 0.0), vopen=(None, None), zbreak=1.180, ease_free=.035, st=(.205, .012, 1.480), short=(None, None), split=None, spread=0.0, fine=1, gape=None, taper=(None, None)):
+         sleeve=(1.0, 1.0), sleeve_ease=.030, cuff_ease=.034, sleeves=True, vent=None, neck=(.078, .018, 1.518), folds=(6.5, .0085, .036), fold_phase=(0.0, 0.0), side_slit=0.0, sweep=(0.0, 0.0), vopen=(None, None), zbreak=1.180, ease_free=.035, st=(.205, .012, 1.480), short=(None, None), throat=None, split=None, spread=0.0, fine=1, gape=None, taper=(None, None)):
     st2 = st if isinstance(st[0], tuple) else (st, st); pd2 = pad if isinstance(pad, tuple) else (pad, pad); wd2 = wide if isinstance(wide, tuple) else (wide, wide)
     pair = lambda f, d: f if isinstance(f, tuple) else (f or (lambda a: np.full_like(a, d)),) * 2
     hem, flare = pair(hem, .30), pair(flare, .12)  # functions of the angle from the front, 0..180 degrees, (left, right)
@@ -71,6 +71,9 @@ def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=2
         mid = mirror((.058 + neck_open * .02, -.062, 1.455 + o), s)
         NL = body.push(spline([NP, mid, lerp(mid, FE, .5) + [0, -.012, 0], FE], 60), d); NL[0], NL[-1] = NP, FE
         NL = resample(NL, va + 1)
+        if throat:  # closed to the neck: along the neck to the pit of the throat, then straight down the middle
+            t0 = body.drop(np.array([[-s * .010, -.080, throat + o]]), d)[0]; t0[0] = FE[0]; a_ = body.drop(spline([NP, lerp(NP, t0, .5) + [s * .020, -.030, -.004], t0], 30), d); a_[0], a_[-1] = NP, t0; b_ = body.push(np.stack([lerp(t0, FE, t) for t in np.linspace(0, 1, 30)]), d); b_[:, 0] = FE[0]; b_[-1] = FE
+            n_ = int(round(va * .42)); g.nt = n_; NL = np.concatenate([resample(a_, n_ + 1), resample(b_, va - n_ + 1)[1:]])
         up = coons(SH, low[0], NL, AF); up[1:-1, 1:-1] = body.push(up, d)[1:-1, 1:-1]
         X = np.concatenate([up, low[1:]])
         ids[S + "F"] = g.add(S + "Front", X)
@@ -116,6 +119,7 @@ def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=2
     g.ids = ids; g.va = va
     pin = np.concatenate([ids[S + "F"][0, :2 * fine + 1] for S in ("Left", "Right")] + [ids[S + "B"][0, :ids[S + "nk"] + fine + 1] for S in ("Left", "Right")])
     g.pin["neck"] = (pin, 1.0)
+    if throat: g.pin["throat"] = (np.concatenate([ids[S + "F"][:g.nt + 1, :1 + fine].ravel() for S in ("Left", "Right")]), 1.0)
     for S in ("Left", "Right"):  # a padded shoulder does not slide: seam, sleeve head and the upper armhole stay where the tailor put them
         f_, b_ = ids[S + "F"], ids[S + "B"]; g.pin[S + "sh"] = (np.concatenate([f_[0], b_[0]]), 1.0); m = fine * (max(3, va // fine // 3) - 1) + 1; w = 3 * fine + 1; g.pin[S + "ah"] = (np.concatenate([f_[1:m, -w:].ravel(), b_[1:m, -w:].ravel()]), .85)
         if sleeves: q = ids[S + "S"]; k = q.shape[1]; g.pin[S + "sl"] = (q[:2 * fine + 1, k // 4 + 1:-(k // 4) - 1].ravel(), .85)

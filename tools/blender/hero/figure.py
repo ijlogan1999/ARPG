@@ -10,6 +10,7 @@ from sculpt import smoothstep, spline
 BL = r"C:\Program Files\Blender Foundation\Blender 5.3\blender.exe"
 HERE = os.path.dirname(os.path.abspath(__file__)); FIG = os.path.join(T.WORK, "fig"); os.makedirs(FIG, exist_ok=True)
 REST = {}
+FIT = None  # (M, J, Tp): carries what was drafted on the drafting body to a class's own bone lengths; None = same body
 
 
 def rest(level="L2"):
@@ -54,19 +55,34 @@ def fingers(L, side, curl, spread=0.0, thumb=10):
     return L
 
 
+def fit(length):
+    """Give the body its own bone lengths ({bone: factor along the bone}, sides together) without touching what was drafted for it."""
+    global FIT
+    if not length: FIT = None; return
+    b, J, Tp = rest("L1"); s = {k: (1, length.get(k, length.get(k.replace("Left", "").replace("Right", ""), 1.0)), 1) for k in rig.BONES}; M, J1, T1 = rig.pose(scale=s, J=J, T=Tp); dz = np.array([0, 0, J["LeftFoot"][2] - J1["LeftFoot"][2]])
+    FIT = ({k: (A, t + dz) for k, (A, t) in M.items()}, {k: q + dz for k, q in J1.items()}, {k: q + dz for k, q in T1.items()})
+
+
 def posed(pose="lucid", level="L2"):
     b, J, Tp = rest(level); P = POSES[pose] if isinstance(pose, str) else pose
     L = dict(P.get("L") or {})
     for side, c in (P.get("hands") or {}).items(): fingers(L, side, c[:4], thumb=c[4])
-    M, J2, T2 = rig.stand(J, Tp, P.get("G"), L, P.get("root", (0, 0, 0)), P.get("feet"), arms=P.get("arms"))
+    M0, J1, T1 = FIT or (None, J, Tp); M, J2, T2 = rig.stand(J1, T1, P.get("G"), L, P.get("root", (0, 0, 0)), P.get("feet"), arms=P.get("arms"))
+    if M0: M = {k: (M[k][0] @ M0[k][0], M[k][0] @ M0[k][1] + M[k][1]) for k in M}
     V = rig.skin(b.V, b.W, M, b.names)
     return T.Body(V, b.F, b.W, b.names, J2), J2, T2, M
 
 
-def follow(X, M, k=8, smooth=None, legs=1.0):
+OWN = (("LeftSleeve", ("LeftUpperArm", "LeftLowerArm", "LeftHand", "LeftShoulder")), ("RightSleeve", ("RightUpperArm", "RightLowerArm", "RightHand", "RightShoulder")), ("LeftLeg", ("LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "Hips")), ("RightLeg", ("RightUpperLeg", "RightLowerLeg", "RightFoot", "Hips")))
+
+
+def follow(X, M, k=8, smooth=None, legs=1.0, g=None):
     """Carry points drafted in the rest pose into the pose with the weights of the nearest skin."""
     b = rest()[0]; sh = X.shape; q = X.reshape(-1, 3); d, i = b.t.query(q, k=k); w = 1 / (d + .004) ** 2; w /= w.sum(1, keepdims=True)
     W = (b.W[i] * w[..., None]).sum(1)
+    for n, pre in OWN if g is not None else ():  # a sleeve listens to its own arm only, a trouser leg to its own leg
+        if n in g.panels:
+            u = np.nonzero(b.bone(pre) > .55)[0]; j = g.panels[n]["id"].ravel(); d1, i1 = cKDTree(b.V[u]).query(q[j], k=k); w1 = 1 / (d1 + .004) ** 2; w1 /= w1.sum(1, keepdims=True); W[j] = (b.W[u[i1]] * w1[..., None]).sum(1)
     if legs < 1:  # skirts hang from the hips, they do not walk with the legs
         l = [i for i, n in enumerate(b.names) if any(q in n for q in ("UpperLeg", "LowerLeg", "Foot", "Toes"))]; W = W.copy(); m = W[:, l].sum(1); W[:, l] *= legs; W[:, b.names.index("Hips")] += m * (1 - legs)
     if smooth is not None: W = smooth(W)
@@ -93,8 +109,15 @@ def blender(script, *a):
 
 def drape(name, g, M, colliders, legs=1.0, start=None, flat=None, **kw):
     """Simulate a drafted garment in the pose M. Returns the packed garment and the final points."""
-    D = g.pack(); X = follow(D["X"], M, smooth=grid_smooth(g), legs=legs) if M is not None else D["X"]; X = X if start is None else start; D["X"] = X; D["R"] = D["R"] if flat is None else flat
-    for i, (V, F) in enumerate(colliders): D[f"C{i}_V"], D[f"C{i}_F"] = V, F
+    if FIT and flat is None:  # the pattern is cut for the body that wears it
+        X1 = follow(g.pack()["X"], FIT[0], smooth=grid_smooth(g), g=g)
+        for p in g.panels.values(): p["P"] = T.flatten(X1[p["id"]]) * [p["ease"][0], p["ease"][1]]
+    D = g.pack(); X = follow(D["X"], M, smooth=grid_smooth(g), legs=legs, g=g) if M is not None else D["X"]; X = X if start is None else start; D["X"] = X; D["R"] = D["R"] if flat is None else flat
+    for i, (V, F, *V0) in enumerate(colliders):
+        D[f"C{i}_V"], D[f"C{i}_F"] = V, F
+        if V0: D[f"C{i}_V0"] = V0[0]
+    if colliders and len(colliders[0]) > 2:  # dress the body at rest, then let it step into the pose
+        X0 = np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()]); D["X0"] = X0 if FIT is None else follow(X0, FIT[0], smooth=grid_smooth(g), g=g)
     a, b = os.path.join(FIG, name + "_in.npz"), os.path.join(FIG, name + "_out.npz")
     import hashlib  # the same cloth in the same pose is not simulated twice
     hs = hashlib.md5(repr(sorted(kw.items())).encode())

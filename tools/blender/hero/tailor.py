@@ -265,7 +265,7 @@ class Garment:
             P = flatten(X)
         if wide is not None and not (np.isscalar(wide) and wide == 1.0 and long == 1.0):
             P = P * [wide, long]
-        s.panels[name] = dict(X=X, P=P, id=np.arange(s.n, s.n + nv * nu).reshape(nv, nu), mask=mask)
+        s.panels[name] = dict(X=X, P=P, ease=(wide, long), id=np.arange(s.n, s.n + nv * nu).reshape(nv, nu), mask=mask)
         s.n += nv * nu
         return s.panels[name]["id"]
 

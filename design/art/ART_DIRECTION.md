@@ -290,6 +290,10 @@ Ground truth for all modellers. No anachronisms after 1929; nothing earlier than
 
 ## 6. Character silhouette rules (3 classes)
 
+> **Changed by Ian on 2026-12-23:** "different items should change appearance of characters. Physicality should be what changes between
+> classes (their gait, height, build, etc)". The signature elements below (book, hat and duster, wrapped fists) are items or example
+> outfits, not part of the class body. The class is told by body and movement: see `ART_BIBLE.md` section 9.
+
 All player characters: realistic proportions, 1.75–1.85 m, 7.5 heads tall. Silhouette must be identifiable **in solid black at 64 px tall**. Each class owns a **shape language** and a **signature silhouette element**. Gear swaps may change detail but never remove the signature element (it is part of the base body mesh / class "frame").
 
 | | Occult Scholar (`occult_scholar`) | Gunfighter (`gunfighter`) | Zealot (`zealot`) |

@@ -164,5 +164,48 @@ def details():
     im.save(os.path.join(CON, "06_details.png")); print("details", im.size)
 
 
+BOD = [("scholar", "Occult Scholar", "1.83 m, narrow", [
+            ("Build", "A long upright stroke. Narrow shoulders, long shins and forearms, nothing on her that is not needed. The right arm is longer and thinner than the left."),
+            ("Stands", "very straight, head pushed forward as if over a desk. The right arm hangs away from her, because it hurts to be touched."),
+            ("Walks", "in long steps on a narrow line. Head level, no bounce, the changed hand leads and the other arm keeps still.")]),
+       ("gun", "Gunfighter", "1.88 m, a wedge", [
+            ("Build", "The tallest. Wide shoulders, narrow hips, long legs. Everything runs to a point at the floor."),
+            ("Stands", "with the weight on the right leg and the left foot out. He keeps the wounded left side turned away."),
+            ("Walks", "loose, from the hips, shoulders swinging against them. The left leg comes round a little late. The right hand never swings far.")]),
+       ("zealot", "Brawler / Zealot", "1.64 m as he stands, a block", [
+            ("Build", "As wide as a door and a head shorter. Neck, shoulders and upper arms are one mass, forearms and fists too big for him."),
+            ("Stands", "low, knees bent, feet wider than the shoulders. He waits for the ground to move, like a man on a deck."),
+            ("Walks", "from side to side. Short wide steps, the whole trunk goes with each foot, fists in front of the thighs.")])]
+
+
+def shape(im, prefix, xy, h):
+    """The figure of an ink pass as solid black."""
+    a = Image.open(prefix + "_c.png").convert("RGBA").split()[3]; a = a.resize((int(a.width * h / a.height), h), Image.LANCZOS).point(lambda v: 255 - v); return S.multiply(im, Image.merge("RGB", (a, a, a)), xy)
+
+
+def bodies():
+    """Three classes in the same plain clothes and in the same coat: told apart by body and walk alone."""
+    w, h = 3500, 2560; im = paper(w, h, 17); d = ImageDraw.Draw(im); title(d, w, "Three bodies, one wardrobe", "The class is the body and the way it moves. Clothes are items: any of these three can wear any of it, and you still know who it is"); cw = (w - 120) / 3; sc = .76; pm = 1400 / (2 * 8 * np.tan(np.radians(7.3))) * sc; g0 = 1230  # pixels per metre, ground line
+    top = int(g0 - (1400 * sc / 2 + .96 * pm)); fx = lambda k: int(60 + k * cw)
+    for m in (.5, 1.0, 1.5, 1.8):
+        y = g0 - m * pm; [d.line((fx(k), y, fx(k) + 610, y), fill=(178, 170, 154), width=2) for k in range(3)]; text(d, (64, y - 26), f"{m:.1f} m", 20, "i", GREY)
+    d.line((60, g0, w - 60, g0), fill=GREY, width=2)
+    for k, (c, head, size, T) in enumerate(BOD):
+        x = fx(k); fw = int(1400 * .86 * sc); im = ink.lay(im, f"{W}/inkb_{c}_s_-20", (x - 150, top), sc, shadow=(x - 150 + fw // 2, g0 + 6, 300, 26), crease=.5); d = ImageDraw.Draw(im); tx, y = x + 640, 200
+        y = text(d, (tx, y), head, 38, "b", RED); y = text(d, (tx, y), size, 25, "i", GREY) + 14
+        for a, b in T: y = block(d, tx, y, a, b, int(cw - 670), 24) - 2
+    y1 = 1310; d.line((60, y1 - 26, w - 60, y1 - 26), fill=INK, width=2); text(d, (60, y1 - 12), "Walking, same shirt and trousers", 27, "b", RED); hh = 560
+    for k, (c, *_r) in enumerate(BOD):
+        x = fx(k)
+        for q, (p, dx) in enumerate((("w1_-90", -70), ("w2_-90", 270))): im = ink.lay(im, f"{W}/inkb_{c}_{p}", (x + dx, y1 + 10), hh / 900, shadow=(x + dx + hh // 2, y1 + 10 + int(hh * .965), 150, 13), crease=.5)
+        im = shape(im, f"{W}/inkb_{c}_wg_45", (x + 690, y1 + 90), 440)
+    d = ImageDraw.Draw(im); [text(d, (fx(k) + 690 + 190, y1 + hh - 14), "game camera", 21, "i", GREY, "ma") for k in range(3)]
+    y2 = y1 + hh + 50; d.line((60, y2 - 26, w - 60, y2 - 26), fill=INK, width=2); text(d, (60, y2 - 12), "Standing, the same army greatcoat on all three", 27, "b", RED); hh = 560
+    for k, (c, *_r) in enumerate(BOD):
+        x = fx(k); im = ink.lay(im, f"{W}/inkb_{c}_c_-20", (x - 20, y2 + 10), hh / 1000, shadow=(x - 20 + int(hh * .43), y2 + 10 + int(hh * .965), 170, 13), crease=.5); im = shape(im, f"{W}/inkb_{c}_c_-20", (x + 350, y2 + 20), int(hh * .97)); im = shape(im, f"{W}/inkb_{c}_cg_45", (x + 700, y2 + 90), 440)
+    d = ImageDraw.Draw(im); [text(d, (fx(k) + 700 + 190, y2 + hh - 14), "game camera", 21, "i", GREY, "ma") for k in range(3)]
+    im.save(os.path.join(CON, "10_class_bodies.png")); print("bodies", im.size)
+
+
 if __name__ == "__main__":
     for q in sys.argv[1:]: globals()[q]()

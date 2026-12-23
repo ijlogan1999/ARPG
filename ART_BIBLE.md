@@ -37,7 +37,7 @@ bill is always visible.
 
 | Rule | Number |
 |---|---|
-| Height of a player character | 8 heads, about 1.80 m |
+| Height of a player character | every class its own, in shoes and in its stance: Gunfighter 1.88 m, Scholar 1.83 m, Zealot 1.64 m |
 | Shoulders to waist, dressed | at least 1.7 : 1 |
 | A hem is a blade | it runs at 20 to 45 degrees and ends in a point; a level hem means a uniform, a servant or a corpse |
 | Big, medium, small shapes | about 70 : 25 : 5 of the surface |
@@ -49,7 +49,8 @@ bill is always visible.
 **Symmetry is a lie people tell with uniforms.** Faces, clothes, wear and repairs are never mirrored.
 
 **How it is drawn from above.** The game camera looks down at 50 degrees and shows a figure about 150 pixels tall. From there a
-player sees, in this order: head and collar, shoulders, hands, hem. Each class gets one clear shape in each of those four places.
+player sees, in this order: head and collar, shoulders, hands, hem. The body decides shoulders, stance and hands. What is worn decides
+head, collar and hem, and may change with every item. So a class has to be readable from its shoulders, its stance and its hands alone.
 
 ## 4. Colour
 
@@ -127,6 +128,10 @@ Sanity is read from posture and outline first, from skin second. From the game c
 The stages are built from the same model: a second set of shapes on the same mesh, a second set of masks on the same textures, and
 different idle and walk clips. Nothing pops in.
 
+**Sanity belongs to the body, not to the outfit.** Posture, gait, hands, skin, hair and eyes carry the three stages, so they read in any
+gear. Clothes only answer: straps slip, edges open, what grows out of her comes out between the buttons of whatever she has on. The
+sheet below shows the stages in her own coat.
+
 ![Three stages of sanity](concepts/07_sanity_stages.png)
 
 All three stages can be told apart in the small game camera pictures: upright, tilted, spread. The build plan for the later two is on
@@ -134,22 +139,43 @@ the sheet.
 
 ## 9. The three classes
 
-They are one family: a real profession, one heavy side, one exchange, one place where the Hue lives.
+**A class is a body and the way it moves. Everything worn is an item.** Any class can put on any coat, hat, glove or boot, and it shows.
+So the class must still be recognizable when all three wear the same plain shirt and trousers, or the same coat.
 
-| | Occult Scholar | Gunfighter | Zealot |
+| The body | Occult Scholar | Gunfighter | Zealot |
 |---|---|---|---|
-| Shape | open book on a narrow spine, blades for hems | wedge, wide above and narrow below | bollard, one thick block |
-| Head from above | two boards standing like an open book | wide brim, one side burned away | bare skull, wool collar |
-| Heavy side | her left: the chained folio | right hip: one long gun | both fists, more on the left |
-| The exchange | took the covers off the book, gave it her sleeve and her skin | had the steel cut out of his side, had it forged into the gun | gave the collar back, got breath from somewhere else |
-| Where the Hue lives | holes in the vellum of her right forearm | the old wound in his flank and the hammer of the gun | slits at the side of the neck, seen when he breathes |
-| Moves like | someone carrying a full glass | someone who counts exits | someone walking into the sea |
+| Height, build | 1.83 m and the narrowest: long bones, long neck, no spare flesh | 1.88 m, the tallest, a wedge: wide flat shoulders, no hips, long legs | 1.64 m as he stands and by far the widest: barrel chest, thick neck, forearms like a docker |
+| Outline from above | a thin upright stroke, one arm away from it | a triangle standing on its point, turned to one side | a block |
+| Stands like | straight spine, head pushed forward, right arm carried away from her like something wet | weight on one leg, one hip out, chin down, gun hand loose and low | feet wide, knees bent, chest over the toes, hands half closed |
+| Moves like | someone carrying a full glass: long even steps, the head stays level, the right arm does not swing | someone who counts exits: the hips lead, the shoulders roll, light feet, the head turns first | someone walking into the sea: short heavy steps, the whole block sways, the entire foot lands at once |
+| The exchange, on the body | skin turned to vellum, three holes in the right forearm | steel cut out of his flank, the wound never closed; half the face burned | slits at the side of the neck |
+| Where the Hue lives | behind the holes in the forearm | in the wound | in the slits, seen when he breathes |
+
+![Three bodies in the same clothes](concepts/10_class_bodies.png)
+
+### Gear
+
+Every item is its own model on the shared skeleton, for the slots in the canon: head, body, hands, feet, belt, main hand, off hand.
+Amulets, rings and charms are too small to read from the game camera and are shown in close-ups only.
+
+* **Under everything** there is a complete body in a plain shirt and plain trousers. Taking an item off never leaves a hole.
+* **One item, three fits.** An item is cut once and fitted to each body, the way a tailor would do it. It keeps its design; the body
+  changes how it hangs.
+* **An item brings its own weight.** Coat tails, chains and a hanging book have their own bones, which arrive with the item.
+* **An item may hide what it covers** (a boot hides the foot, a tall boot takes in the trouser leg), never what the class lives from:
+  the Scholar's right forearm, the Gunfighter's flank, the Zealot's neck. On the Scholar every right sleeve therefore ends above the
+  elbow, whatever she wears.
+* **Every item obeys this bible**: a reason, an owner before you, one heavy side, a hem like a blade if it has one.
+
+### Example outfits
+
+These two sheets show the class in one possible outfit. The clothes on them are items; the bodies under them are the class.
 
 ![Gunfighter](concepts/08_gunfighter.png)
 
 ![Brawler / Zealot](concepts/09_zealot.png)
 
-The Gunfighter and the Zealot exist as silhouette and colour sheets only. When they are built, these sheets are the brief.
+The Gunfighter and the Zealot exist as sheets only. When they are built, the bodies above and these sheets are the brief.
 
 ## 10. The Occult Scholar
 
@@ -169,7 +195,11 @@ for thirty years. She read the folio to the end, because she always reads to the
 cannot be opened either. That was her theory. The covers stand round her head now, spine at the nape. The folio was cold without
 them, so it wears the sleeve she cut from her own coat. Both of them are worse off.
 
-**What she wears and why.**
+**Her body** is the class: 1.83 m as she stands, gaunt, long forearms, long neck, the right arm changed from above the elbow down, the face
+below. That stays, whatever she puts on.
+
+**Her own things, and why.** This is her signature set, not her skin. Each block is an item for one slot: the coat with collar and
+waistcoat (body), the glove (hands), the boots (feet), belt and cross strap (belt), the folio on its chain (off hand).
 
 | Item | Where it is from | What it shows |
 |---|---|---|
@@ -178,7 +208,7 @@ them, so it wears the sleeve she cut from her own coat. Both of them are worse o
 | Right sleeve and right front | cut off with bookbinder's shears, the front at the hip | the arm no longer bears cloth and the leg needs room; the back runs out in one long blade |
 | Lead in the left hem | type from the university press | the long side hangs straight in wind |
 | Back seam | opened and laced over five cords, like the spine of a book | the coat was cut for a man |
-| Collar | the folio's own covers: calf over oak board, hollow spine with five raised bands, marbled paper inside, brass on the corners | whip-stitched to what is left of the coat collar; left board whole, right one broken when she fell on it |
+| Collar | the folio's own covers: calf over oak board, marbled paper inside, brass on the corners. They stand open in a V, so head and covers stay two shapes from the game camera. The spine tore off at half height, three raised bands are left | whip-stitched to what is left of the coat collar, a strip that is still olive because it was folded under in the dye bath; left board whole, right one broken when she fell on it |
 | Stubs behind the neck | what stays in a binding when the pages are cut out | she did it herself, and in a hurry |
 | Belt and cross strap | an officer's, pawn shop, never asked whose | carries the book, holds up the shoulder that has no sleeve |
 | Waistcoat, tobacco wool | her own, from the good years | gapes at the top: she has lost eleven kilos |
@@ -196,8 +226,8 @@ wash off.
 
 **Second read: the face.** Long, bony, no longer kind. The nose was broken on the ninth of August and she set it herself, to the
 left. The right eyelid hangs and the right pupil is small, because the same nerve runs up from that arm. The mouth is uneven: one
-half still says "please". Grown-out cropped hair, cut by herself without a mirror, grey at the temples. No hat: the wide brim belongs
-to the Gunfighter.
+half still says "please". Grown-out cropped hair, cut by herself without a mirror, grey at the temples. In her own set she wears no
+hat, because the covers already frame the head.
 
 ![Details](concepts/06_details.png)
 
@@ -207,6 +237,7 @@ coat, like a surgeon who has washed.
 ## 11. Never do this
 
 * No belt, pouch, strap, buckle, chain, rune, skull, spike or tentacle without a job.
+* No class that can only be told by its clothes.
 * No perfect symmetry. No mirrored textures on faces, coats or wear.
 * No detail spread evenly. Noise is not richness.
 * No generic handsome face. No face without a history.
@@ -224,7 +255,8 @@ coat, like a surgeon who has washed.
 ## 12. How a picture gets approved
 
 1. Black: is it still somebody?
-2. Game camera, 150 pixels tall: which class, which way is it facing, where are the hands?
+2. Game camera, 150 pixels tall: which class, which way is it facing, where are the hands? For a class body: ask it again with all
+   three in the same clothes.
 3. Grey clay: do the big shapes work without any texture?
 4. Close: face, both hands, boots, collar, every place two materials meet.
 5. Ask for the reason of three random details. One missing answer sends it back.

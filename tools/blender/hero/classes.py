@@ -38,6 +38,7 @@ def spiral(b, J, S, t0, t1, turns, off=.006, ridge=.0042, n=64, m=90):
 
 class Man(Hero):
     SK = "#9c7f6b"
+    WALK = False; LETGO = ("none",)  # bones that do not touch the coat while it is hung
 
     def skin(s, keep_z=1.36, fore=("LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little")):
         b, J = s.b, s.J; V = b.V.copy(); n = len(V); rgb = np.tile(hexc(s.SK), (n, 1)) * (1 + .07 * noise(V, .05, 1) + .03 * noise(V, .012, 2))[:, None]; glow = np.zeros(n); rough = np.full(n, .5); q = V - J["Head"]
@@ -52,7 +53,7 @@ class Man(Hero):
         super().shirt(); [s.P.pop(k, None) for k in ("rsleeve", "garter")]
 
     def coat_(s, base, inside, mudc="#4b4134", frames=60, zmud=.42, **kw):
-        m2, m1 = s.mannequin("L2"), s.mannequin("L1"); g = C.coat(m2, T.Trunk(m2), s.J, **{**s.COAT, **kw}); D, V = f.drape("h_coat_" + s.pose, g, s.M, [(rig.skin(m1.V, m1.W, s.M, m1.names), m1.F)], legs=.15, frames=frames, quality=7); s.g, s.V, s.D = g, V, D; D["F"] = f.outward(D, V, g, s.J2); W, F = f.weld(D, V); s.W, s.F = W, F; s.P.put("coat", W, F, base, .0038, 1, .9); s.P.inside("coat", inside)
+        m2, m1 = s.mannequin("L2"), s.mannequin("L1"); g = C.coat(m2, T.Trunk(m2), s.J, **{**s.COAT, **kw}); D, V = f.drape("h_coat_" + s.pose, g, s.M, [(rig.skin(m1.V, m1.W, s.M, m1.names), m1.F[(m1.bone(s.LETGO) < .4)[m1.F].all(1)], *([m1.V if f.FIT is None else rig.skin(m1.V, m1.W, f.FIT[0], m1.names)] if s.WALK else []))], legs=.15, frames=frames, quality=7); s.g, s.V, s.D = g, V, D; D["F"] = f.outward(D, V, g, s.J2); W, F = f.weld(D, V); s.W, s.F = W, F; s.P.put("coat", W, F, base, .0038, 1, .9); s.P.inside("coat", inside)
         z = W[:, 2]; n1, n2 = noise(W, .22, 41), noise(W, .05, 42); rgb = np.tile(hexc(base), (len(W), 1)) * (1 + .13 * n1 + .07 * n2)[:, None]; b = T.Body(W, F); fade = smoothstep((b.N[:, 2] - .2) / .5) * smoothstep((z - 1.36) / .14); rgb = rgb * (1 + .45 * fade[:, None]); mud = smoothstep((zmud + .12 * n1 + .05 * n2 - z) / .34); rgb = rgb * (1 - .6 * mud[:, None]) + hexc(mudc) * .6 * mud[:, None]; t = T.cKDTree(s.V[D["sew"][:, 0]]); d, _i = t.query(W); seam = np.exp(-(d / .008) ** 2); rgb *= (1 - .25 * seam)[:, None]; s.P.paint("coat", np.clip(rgb, 0, 1))
 
 

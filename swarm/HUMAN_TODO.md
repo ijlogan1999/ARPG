@@ -6,7 +6,9 @@ Things only you can do. Everything else keeps moving without them. Unity, Blende
 1. **Fonts.** May the planned fonts be downloaded from the official Google Fonts repository into the project folder? Their licence
    (OFL) is free. Until then the text uses Unity's default font.
 2. **Old copies.** May the `_transfer` folder (280 MB of leftover copies) be deleted? It is not in git and nothing uses it.
-3. **main.** May the newest work go to the `main` branch? Each push so far was approved one at a time.
+3. **A stray folder.** A render of mine wrote to `C:\hero` by mistake. It holds only 63 test pictures of tonight. I am not allowed to
+   remove folders at the top of the drive, so please delete it by hand.
+4. **main.** May the newest work go to the `main` branch? Each push so far was approved one at a time.
 
 ## Worth a try when you have time
 - **Look at `ART_BIBLE.md`** and the pictures in `concepts/`. It decides how the whole game looks from now on, so a "no" is cheapest now.

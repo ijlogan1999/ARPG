@@ -7,7 +7,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hl, bpy, numpy as np
 
 DEF = dict(frames=60, quality=8, cquality=3, gsm=0.55, tension=40, compression=40, shear=12, bend=0.06, damp=12, bdamp=0.5, air=0.12,
-           dist=0.003, friction=18, selfc=1, sdist=0.003, sfric=8, sewf=0, shrink=0.0, pinstiff=1.0, cthick=0.003, wind=0.0, windx=0.0, windy=-1.0, every=0, gravity=1.0, timescale=1.0)
+           dist=0.003, friction=18, selfc=1, sdist=0.003, sfric=8, sewf=0, shrink=0.0, pinstiff=1.0, cthick=0.003, wind=0.0, windx=0.0, windy=-1.0, every=0, move=24, gravity=1.0, timescale=1.0)
 
 
 def run(inp, out, **kw):
@@ -17,19 +17,26 @@ def run(inp, out, **kw):
     sc.gravity = (0, 0, -9.81 * P["gravity"])
     used = D["used"]; m = np.full(len(used), -1); m[used] = np.arange(used.sum())
     X, R, F, sew = D["X"][used], D["R"][used], m[D["F"]], m[D["sew"]]
-    o = hl.fast_mesh("cloth", X, F)
+    walk = "X0" in D; X0 = D["X0"][used] if walk else X  # X0: cloth on the body at rest; body and pins then move into the pose, the cloth follows
+    o = hl.fast_mesh("cloth", X0, F)
     if len(sew):
         me = o.data; e0 = len(me.edges); me.edges.add(len(sew)); E = np.empty(len(me.edges) * 2, np.int32); me.edges.foreach_get("vertices", E)
         E[e0 * 2:] = sew.reshape(-1); me.edges.foreach_set("vertices", E); me.update()
     o.shape_key_add(name="Basis"); k = o.shape_key_add(name="rest")
     k.data.foreach_set("co", np.concatenate([R, np.zeros((len(R), 1))], 1).astype(np.float32).reshape(-1)); k.value = 0
+    def travel(ob, V1):
+        if ob.data.shape_keys is None: ob.shape_key_add(name="Basis")
+        q = ob.shape_key_add(name="pose"); q.data.foreach_set("co", np.asarray(V1, np.float32).reshape(-1)); q.value = 0; q.keyframe_insert("value", frame=2); q.value = 1; q.keyframe_insert("value", frame=int(P["move"]))
+    if walk: travel(o, X)
     for n in ("pin", "shrink"):
         g = o.vertex_groups.new(name=n); w = D[n][used]
         for v in np.unique(w):
             if v > 0: g.add(np.nonzero(w == v)[0].tolist(), float(v), "REPLACE")
     i = 0
     while f"C{i}_V" in D:
-        c = hl.fast_mesh(f"col{i}", D[f"C{i}_V"], D[f"C{i}_F"]); c.modifiers.new("c", "COLLISION")
+        c = hl.fast_mesh(f"col{i}", D[f"C{i}_V0"] if walk else D[f"C{i}_V"], D[f"C{i}_F"])
+        if walk: travel(c, D[f"C{i}_V"])
+        c.modifiers.new("c", "COLLISION")
         c.collision.thickness_outer = P["cthick"]; c.collision.cloth_friction = P["friction"]; c.collision.damping = 0.2; i += 1
     md = o.modifiers.new("cloth", "CLOTH"); s, cs = md.settings, md.collision_settings
     a = np.linalg.norm(np.cross(R[F[:, 2]] - R[F[:, 0]], R[F[:, 3]] - R[F[:, 1]]).reshape(-1, 1), axis=1).sum() / 2
