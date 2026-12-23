@@ -55,10 +55,13 @@ def bones(M, name, X):
     A, t = M[name]; return np.asarray(X) @ A.T + t
 
 
+BREAK = ([0, .10, .16, .34, .40, .58, .66, .84, .90, 1], [.80, .795, .74, .70, .60, .555, .47, .43, .36, .34])  # where the right cover broke when she fell on it
+
+
 def board_shape(w, h, broken=False, th=.0052, warp=.010, nu=26, nv=30):
     """A book cover as a closed slab: x from the spine, y up. Warped by damp; the broken one has lost its outer corner."""
     u = np.linspace(0, 1, nu + 1); top = np.full(nu + 1, h)
-    if broken: top = np.interp(u, [0, .30, .36, .52, .60, .80, .86, 1], [h, h * .985, h * .93, h * .86, h * .74, h * .62, h * .53, h * .47])
+    if broken: top = h * np.interp(u, *BREAK)
     X = np.stack([np.stack([w * u, top * v, warp * ((u - .5) ** 2 * 1.2 + (v - .5) ** 2 * .8 + .5 * u * v)], 1) for v in np.linspace(0, 1, nv + 1)])
     A = X + [0, 0, th / 2]; B = X - [0, 0, th / 2]; m = (nv + 1) * (nu + 1); V = np.concatenate([A.reshape(-1, 3), B.reshape(-1, 3)]); F0 = T.grid_faces(nv + 1, nu + 1); i = np.arange(m).reshape(nv + 1, nu + 1)
     rim = np.concatenate([i[0, :-1], i[:-1, -1], i[-1, :0:-1], i[:0:-1, 0]]); r2 = np.roll(rim, -1); return V, np.concatenate([F0[:, ::-1], F0 + m, np.stack([rim, r2, r2 + m, rim + m], 1)])
@@ -114,9 +117,8 @@ def strap(P, name, pts, w, th=.004, col="#33211a", body=None, off=.006, up=None)
     else: N = np.broadcast_to(np.asarray(up, float), Q.shape).copy()
     for _ in range(6): N[1:-1] = .25 * N[:-2] + .5 * N[1:-1] + .25 * N[2:]
     t = np.gradient(Q, axis=0); t /= np.linalg.norm(t, axis=1)[:, None]; B = np.cross(N, t); B /= np.linalg.norm(B, axis=1)[:, None]; N = np.cross(t, B)
-    R = np.stack([Q + B * w / 2, Q + B * w / 2 + N * th, Q - B * w / 2 + N * th, Q - B * w / 2], 1); m = len(Q); V = R.reshape(-1, 3); F = []
-    for k in range(m - 1): F += [[k * 4 + i, k * 4 + (i + 1) % 4, (k + 1) * 4 + (i + 1) % 4, (k + 1) * 4 + i] for i in range(4)]
-    P.put(name, V, F + [[3, 2, 1, 0], [(m - 1) * 4 + i for i in range(4)]], col, 0, 0, .92 if col == WOOL else .5, 0, 0); return Q
+    e = min(.0012, w * .08); R = np.stack([Q + B * a * w + N * h for a, h in ((-.5, -.0008), (-.5, th - e), (-.5 + e / w, th), (.5 - e / w, th), (.5, th - e), (.5, -.0008))], 1); m = len(Q); V = R.reshape(-1, 3); q = (m - 1) * 6; F = np.concatenate([T.grid_faces(m, 6)[:, ::-1], [[q, q + 1, q + 4, q + 5], [q + 1, q + 2, q + 3, q + 4], [5, 4, 1, 0], [4, 3, 2, 1]]])
+    P.put(name, V, F, col, 0, 0, .92 if col == WOOL else .5, 0, 1); return Q
 
 
 def belt_loop(g, V, zwaist=1.135):

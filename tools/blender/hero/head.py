@@ -33,8 +33,8 @@ def sculpt(V, F):
     m = Face(V, F); v = m.V
     # ---- proportions: a long face with little flesh on it
     z = v[:, Z]; hd = smoothstep((z - 1.585) / .05); low = np.where(z < 1.745, (z - 1.745) * .075, 0) * smoothstep((z - 1.545) / .085); v[:, Z] += low
-    z = v[:, Z]; jaw = smoothstep((1.715 - z) / .055) * smoothstep((z - 1.585) / .03) * smoothstep((.030 - v[:, Y]) / .05); v[:, X] *= 1 - .150 * jaw
-    z = v[:, Z]; nk = smoothstep((1.665 - z) / .05) * smoothstep((z - 1.535) / .045); v[:, X] *= 1 - .115 * nk; v[:, Y] += (.012 - v[:, Y]) * .10 * nk * smoothstep((.012 - v[:, Y]) / .02) * smoothstep((1.625 - z) / .02); ch = smoothstep((1.652 - z) / .02) * smoothstep((-.095 - v[:, Y]) / .02); v[:, X] *= 1 - .13 * ch
+    z = v[:, Z]; jaw = smoothstep((1.715 - z) / .055) * smoothstep((z - 1.585) / .03) * smoothstep((.030 - v[:, Y]) / .05); v[:, X] *= 1 - .150 * jaw * (.10 + .90 * smoothstep((-.040 - v[:, Y]) / .050))
+    z = v[:, Z]; nk = smoothstep((1.665 - z) / .05) * smoothstep((z - 1.535) / .045); v[:, X] *= 1 - .150 * nk; v[:, Y] += (.012 - v[:, Y]) * .10 * nk * smoothstep((.012 - v[:, Y]) / .02) * smoothstep((1.625 - z) / .02); ch = smoothstep((1.652 - z) / .02) * smoothstep((-.095 - v[:, Y]) / .02); v[:, X] *= 1 - .13 * ch
     m.refresh()
     for s in (1, -1):
         m.grab((.060 * s, -.092, 1.727), .030, (.0040 * s, -.0025, .0008), (1, 1.2, .72))       # cheekbone
@@ -42,7 +42,8 @@ def sculpt(V, F):
         m.push((.066 * s, -.084, 1.786), .030, -.0052, (1, 1, 1.1))                               # temple
         m.grab((.032 * s, -.140, 1.752), .030, (0, .0042, 0), (1.1, 1, .85))                      # deep set
         m.grab((.032 * s, -.152, 1.7715), .017, (.0008 * s, -.0012, .0002), (1.7, 1.2, .62))     # brow bone above it
-        m.push((.040 * s, -.075, 1.632), .026, -.0050, (1.2, 1.3, .8))                            # under the jaw
+        m.grab((.0560 * s, -.022, 1.676), .048, (.0046 * s + .0004, .0010, -.0020), (.9, 1.0, .95))  # corner of the jaw, below and in front of the ear
+        m.push((.056 * s, -.064, 1.690), .026, -.0022, (1, 1.0, 1.1))                             # hollow between it and the cheekbone
     m.smooth(fall(np.linalg.norm((v - [0, -.07, 1.72]) / [1, 1, 1.4], axis=1), .12) * .35, 6); m.refresh()
     # ---- nose: broken on the ninth of August, set by herself
     x, y, z = v.T; nose = smoothstep((.0215 - np.abs(x)) / .007) * smoothstep((-.128 - y) / .012) * smoothstep((z - 1.7015) / .006) * smoothstep((1.768 - z) / .010)
@@ -53,7 +54,7 @@ def sculpt(V, F):
     # ---- eyes
     def lid(s, up, low=0.0, r=.0105):  # lids slide on the eyeball: the distance from its centre never shrinks
         c = EYE * [s, 1, 1]; q = m.V - c; d0 = np.linalg.norm(q, axis=1); near = (d0 < .024) & (q[:, 1] < .004); m.grab((.0322 * s, -.1350, 1.7560), r, (0, 0, up), (1.55, 1.3, .95)); m.grab((.0322 * s, -.1335, 1.7425), r * .9, (0, 0, low), (1.55, 1.3, .8)); q = m.V - c; d1 = np.linalg.norm(q, axis=1); k = near & (d1 < d0); m.V[k] = c + q[k] * (d0[k] / d1[k])[:, None]
-    lid(-1, -.0052, .0008); lid(1, -.0018, .0004)
+    lid(-1, -.0052, .0008); lid(1, .0002, .0002)
     m.grab((-.034, -.151, 1.7755), .020, (-.001, -.0006, .0046), (1.6, 1, .75)); m.grab((.027, -.152, 1.7730), .018, (-.0010, -.0012, -.0026), (1.4, 1, .7)); m.refresh()   # she lifts the right brow to see under the lid
     for s, k in ((1, 1.0), (-1, 1.15)):
         m.line([(.0195 * s, 1.7600), (.0300 * s, 1.7645 - .0012 * (s < 0)), (.0410 * s, 1.7618), (.0480 * s, 1.7560)], .0013, .0011 * k, .5)                                       # fold of the upper lid
@@ -78,17 +79,26 @@ def sculpt(V, F):
         k = fr & (np.abs(x - x0) < .0022); ys = y[k].min(); k &= y < ys + .0045; zz = np.sort(z[k]); d = np.diff(zz); i = np.argmax(d * (np.abs(zz[:-1] + d / 2 - ml) < .005)); g.append((zz[i], zz[i + 1]))
     g = np.array(g); lo, up = np.interp(x, xs, g[:, 0]), np.interp(x, xs, g[:, 1]); mid = (lo + up) / 2; w = smoothstep((.0275 - np.abs(x)) / .004) * smoothstep((-.120 - y) / .010); u = np.where(z > mid, 1, -1); h = np.where(z > mid, up - mid, mid - lo) - .00012; f = np.exp(-((z - np.where(z > mid, up, lo)) / .0055) ** 2); m.V[:, Z] -= u * h * f * w; print("mouth gap mm", ((g[:, 1] - g[:, 0]) * 1000).round(2))
     m.push((0, -.142, 1.6560), .0130, -.0020, (1.6, 1, .6)); m.grab((.0012, -.142, 1.6335), .017, (.0012, -.0030, -.0022), (.95, 1, .9)); m.line([(.0008, 1.6400), (.0014, 1.6310)], .0020, .0004, .3)
-    # ---- neck: cords, hollows, a windpipe
+    # ---- jaw: a clear edge from the ear to the chin, hollow below it
+    m.refresh()
     def cord(pts, w0, h, k=1.0): d, u = m.curve_dist(pts); f = np.exp(-(d / w0) ** 2) * np.sin(np.pi * np.clip(u, 0, 1)) ** .5; f[~np.isfinite(d)] = 0; i = np.nonzero(f > 1e-3)[0]; N = m.normals(); m.V[i] += N[i] * (f[i] * h)[:, None]
     for s in (1, -1):
-        cord([(.060 * s, .004, 1.685), (.050 * s, -.022, 1.640), (.034 * s, -.044, 1.580), (.012 * s, -.062, 1.528)], .0085, .0042); cord([(.013 * s, -.088, 1.618), (.0165 * s, -.074, 1.590), (.021 * s, -.063, 1.553)], .0032, .0020 + .0005 * s); cord([(.010 * s, -.066, 1.520), (.045 * s, -.060, 1.530), (.095 * s, -.035, 1.548)], .0075, .0038)
-        m.push((.050 * s, -.040, 1.552), .026, -.0070, (1.3, 1, .7)); m.push((.040 * s, -.080, 1.500), .024, -.0022, (1.3, 1, .7))
-    m.push((0, -.066, 1.527), .013, -.0055); m.push((0, -.080, 1.592), .013, .0024, (.8, 1, 1.2))
-    for z0, d in ((1.603, .0009), (1.582, .0012), (1.566, .0008)): m.line([(x0, z0 + .10 * abs(x0) + .001 * np.sin(x0 * 130)) for x0 in np.linspace(-.036, .036, 7)], .0011, d, .5)
+        J_ = [(.062 * s, -.012, 1.690), (.0585 * s, -.026, 1.668), (.0505 * s, -.058, 1.650), (.0375 * s, -.092, 1.637), (.020 * s, -.120, 1.628), (.004 * s, -.131, 1.624)]; cord(J_, .0070, .0029 + .0003 * s)
+        for c, r_, a in (((.050 * s, -.034, 1.638), .026, -.0036), ((.037 * s, -.066, 1.622), .026, -.0084), ((.018 * s, -.096, 1.611), .022, -.0040)): m.push(c, r_, a, (1.1, 1.2, .8))
+    # ---- neck: cords, hollows, a windpipe
+    for s in (1, -1):
+        cord([(.060 * s, .004, 1.685), (.050 * s, -.022, 1.640), (.034 * s, -.044, 1.580), (.012 * s, -.062, 1.528)], .0085, .0048 + .0006 * s); m.push((.027 * s, -.066, 1.572), .020, -.0036, (.8, 1, 1.6)); m.push((.056 * s, -.014, 1.590), .026, -.0036, (1, 1, 1.5)); cord([(.013 * s, -.088, 1.618), (.0165 * s, -.074, 1.590), (.021 * s, -.063, 1.553)], .0032, .0020 + .0005 * s); cord([(.012 * s, -.066, 1.518), (.042 * s, -.062, 1.526), (.075 * s, -.048, 1.538), (.115 * s, -.022, 1.552)], .0072, .0078 + .0005 * s)
+        m.push((.052 * s, -.040, 1.553), .028, -.0105, (1.4, 1, .62)); m.push((.048 * s, -.074, 1.500), .026, -.0044, (1.5, 1, .62))
+    m.push((0, -.066, 1.527), .014, -.0085); m.push((0, -.080, 1.592), .013, .0024, (.8, 1, 1.2))
+    for z0, d in ((1.603, .0004), (1.582, .0006), (1.566, .0004)): m.line([(x0, z0 + .10 * abs(x0) + .001 * np.sin(x0 * 130)) for x0 in np.linspace(-.036, .036, 7)], .0011, d, .5)
     for k in range(4): m.line([(.0055 * (1 if k % 2 else -1), 1.500 - .022 * k), (.030, 1.492 - .022 * k), (.052, 1.496 - .022 * k)], .006, .0007, .2); m.line([(-.0055, 1.500 - .022 * k), (-.030, 1.492 - .022 * k), (-.052, 1.496 - .022 * k)], .006, .0007, .2)
     # ---- ears: age makes them bigger; the left one stands off
     for s, a in ((1, 11), (-1, 5)):
         c = np.array([.0655 * s, -.004, 1.722]); w = smoothstep((np.abs(m.V[:, X]) - .0660) / .006) * smoothstep((m.V[:, Y] + .024) / .012) * smoothstep((.050 - m.V[:, Y]) / .02) * smoothstep((m.V[:, Z] - 1.678) / .008) * smoothstep((1.768 - m.V[:, Z]) / .010) * (np.sign(m.V[:, X]) == s); q = (m.V - c) @ (rig.rot([0, 0, 1], a * s) * 1.0).T * [1.05, 1.10, 1.12 + .02 * (s > 0)]; m.V += w[:, None] * (q + c - m.V)
+    # ---- the lobe grows out of the cheek without a crack
+    for _ in range(3):
+        N_ = m.normals(); a_, b_ = m.E[:, 0], m.E[:, 1]; dv = 1 - (N_[a_] * N_[b_]).sum(1); c_ = np.zeros(len(m.V)); np.maximum.at(c_, a_, dv); np.maximum.at(c_, b_, dv); box = (np.abs(m.V[:, X]) > .052) & (np.abs(m.V[:, X]) < .080) & (m.V[:, Z] > 1.680) & (m.V[:, Z] < 1.708) & (m.V[:, Y] > -.075) & (m.V[:, Y] < -.030)
+        k_ = np.clip(m.diffuse((c_ > .35) * box * 1.0, 14) * 8, 0, 1); m.smooth(k_, 60)
     # ---- nothing alive is smooth
     r = np.random.default_rng(8); P = m.V; nn = np.zeros(len(P))
     for sc, am in ((.030, .00022), (.013, .00012), (.006, .00006)):
@@ -106,7 +116,7 @@ def eyeballs():
 
 if __name__ == "__main__":
     t = time.time(); D = np.load(os.path.join(WORK, "base.npz")); B = dict(np.load(os.path.join(WORK, "body0.npz"))); V, F = B["V"].astype(float), D["F"]; H = np.load(os.path.join(WORK, "t", "head0.npz")); i = H["idx"]; f = H["F"]
-    P = V[i].copy(); Q = sculpt(P, f); w = smoothstep((P[:, 2] - 1.455) / .03) * smoothstep((.17 - np.abs(P[:, 0])) / .05); V[i] = P + (Q - P) * w[:, None]; B["V"] = V.astype(np.float32); np.savez(os.path.join(WORK, "body1.npz"), **B)
+    P = V[i].copy(); Q = sculpt(P, f); w = smoothstep((P[:, 2] - 1.455) / .03) * smoothstep((.17 - np.abs(P[:, 0])) / .05); V[i] = P + (Q - P) * w[:, None]; k = smoothstep((V[:, 1] - .015) / .05) * np.exp(-((V[:, 2] - .995) / .075) ** 2) * (np.abs(V[:, 0]) < .20); V[:, 1] -= .024 * k; B["V"] = V.astype(np.float32); np.savez(os.path.join(WORK, "body1.npz"), **B)
     from hero import uvsphere
     EV, EF, IV, IF, n, n2 = [], [], [], [], 0, 0
     for s, (c, r) in eyeballs().items():

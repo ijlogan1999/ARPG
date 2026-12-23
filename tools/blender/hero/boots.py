@@ -87,8 +87,9 @@ class Boot:
         return P
 
     def grid(s, nu=48, nv=90, off=0.0):
-        u, v = np.meshgrid(np.linspace(-1, 1, nu + 1), np.linspace(0, 1, nv + 1))
-        return s.p(u, v, off)
+        u, v = np.meshgrid(np.linspace(-1, 1, nu + 1), np.linspace(0, 1, nv + 1)); G = s.p(u, v, off)
+        for k, h in ((1, .55), (0, 0.0)): c = G[k + 1].mean(0); G[k] = c + (G[k + 1] - c) * h + s.f * (.0018 if k else .0026)  # the toe closes in a point
+        return G
 
     def outline(s, n=80, out=.004):
         """Feather line: where the upper meets the sole, as a closed loop seen from above, pushed out by `out`."""
@@ -135,12 +136,16 @@ def sole(b, n=96):
     spring = np.clip((d - .15) / .06, 0, 1) ** 2 * .006
     R = [b.world(shrink(o, .012), top + spring), b.world(shrink(o, .0008), top + spring), b.world(o, top + spring - .001), b.world(o, top + spring - th + .001), b.world(shrink(o, .001), top + spring - th), b.world(shrink(o, .02), top + spring - th)]
     out.append(slab(R))
-    # heel: back third of the outline, closed by a curved breast
+    # heel: back third of the outline, closed by a curved breast, stacked in lifts and drawn in toward the ground
     m = d < .028; h = o[m]; k = np.argsort(np.arctan2(h[:, 1] - h[:, 1].mean(), -(h[:, 0] - .0))); h = h[k]
     a, c = h[0], h[-1]; br = np.array([a * (1 - t) + c * t + [-.006 * np.sin(np.pi * t), 0] for t in np.linspace(0, 1, 14)[1:-1]])[::-1]
-    H = np.concatenate([h, br]); ht = b.floor(H[:, 0]) - th + .001
-    rings = []
-    for t, e in ((0, .0), (.0, .0), (.33, .0010), (.66, .0022), (.93, .0034), (1.0, .0040), (1.0, .02)):
-        rings.append(b.world(shrink(H, e), ht * (1 - t)))
+    H = np.concatenate([h, br]); H = T.resample(np.vstack([H, H[:1]]), 73)[:-1]
+    for _ in range(3): H = .25 * np.roll(H, 1, 0) + .5 * H + .25 * np.roll(H, -1, 0)  # no knife edge at the breast corners
+    ht = b.floor(H[:, 0]) - th + .001; c0 = np.array([H[:, 0].max() - .012, H[:, 1].mean()]); half = np.abs(H - c0).max(0); rings = []
+    lev = [(0, 0), (0, 0)]
+    for q in (.27, .52, .77): lev += [(q - .012, 0), (q, .0007), (q + .012, 0)]  # joints between the lifts of leather
+    lev += [(.985, 0), (1.0, .0008), (1.0, .012)]
+    for t, e in lev:
+        sh = 1 - (np.array([.0105, .0075]) * (t * .55 + .45 * t * t) + e) / half; rings.append(b.world(c0 + (H - c0) * sh, ht * (1 - t)))
     out.append(slab(rings))
     return out

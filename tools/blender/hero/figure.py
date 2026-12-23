@@ -33,13 +33,14 @@ POSES = {
 }
 
 
-def under(V, N, W, names, J, torso=.010, pad=.020, arm=.006, wide=.0):
+def under(V, N, W, names, J, torso=.010, pad=.020, arm=.006, wide=.0):  # pad and wide may differ (left, right)
     """Collider for the coat: skin plus shirt, waistcoat and the coat's own shoulder pads."""
     w = lambda *p: sum(W[:, k] for k, n in enumerate(names) if any(q in n for q in p))
     tr, ar = w("Hips", "Spine", "Chest", "Shoulder"), w("UpperArm", "LowerArm"); off = torso * tr + arm * ar + .012 * w("UpperLeg", "LowerLeg")
     V = V + N * off[:, None]
+    pads, wides = pad if isinstance(pad, tuple) else (pad, pad), wide if isinstance(wide, tuple) else (wide, wide)
     for s, S in ((1, "Left"), (-1, "Right")):
-        c = J[S + "UpperArm"] + np.array([.018 * s, 0, .040]); d = np.linalg.norm((V - c) / [1.25, 1.2, .9], axis=1); k = np.clip(1 - d / (.085 + wide * .5), 0, 1); k = k * k * (3 - 2 * k)
+        pad, wide = pads[s < 0], wides[s < 0]; c = J[S + "UpperArm"] + np.array([.018 * s, 0, .040]); d = np.linalg.norm((V - c) / [1.25, 1.2, .9], axis=1); k = np.clip(1 - d / (.085 + wide * .5), 0, 1); k = k * k * (3 - 2 * k)
         V = V + k[:, None] * (np.array([.55 * s, 0, .85]) * pad + np.array([s * wide, 0, 0]))
     return V
 
@@ -90,9 +91,9 @@ def blender(script, *a):
     return out
 
 
-def drape(name, g, M, colliders, legs=1.0, **kw):
+def drape(name, g, M, colliders, legs=1.0, start=None, flat=None, **kw):
     """Simulate a drafted garment in the pose M. Returns the packed garment and the final points."""
-    D = g.pack(); X = follow(D["X"], M, smooth=grid_smooth(g), legs=legs) if M is not None else D["X"]; D["X"] = X
+    D = g.pack(); X = follow(D["X"], M, smooth=grid_smooth(g), legs=legs) if M is not None else D["X"]; X = X if start is None else start; D["X"] = X; D["R"] = D["R"] if flat is None else flat
     for i, (V, F) in enumerate(colliders): D[f"C{i}_V"], D[f"C{i}_F"] = V, F
     a, b = os.path.join(FIG, name + "_in.npz"), os.path.join(FIG, name + "_out.npz")
     import hashlib  # the same cloth in the same pose is not simulated twice
@@ -107,12 +108,23 @@ def drape(name, g, M, colliders, legs=1.0, **kw):
     return D, np.load(b)["V"]
 
 
+def finer(g, V, G, k=2):
+    """Coarse result V of garment g on the k times finer grid of the same garment G: smooth surface through the same corners."""
+    from scipy.ndimage import map_coordinates
+    X = np.zeros((G.n, V.shape[1]))
+    for n, p in G.panels.items():
+        a = V[g.panels[n]["id"]]; nv, nu = p["id"].shape; assert (nv - 1, nu - 1) == ((a.shape[0] - 1) * k, (a.shape[1] - 1) * k), (n, a.shape, p["id"].shape)
+        a = np.concatenate([2 * a[:1] - a[1:2], a, 2 * a[-1:] - a[-2:-1]]); a = np.concatenate([2 * a[:, :1] - a[:, 1:2], a, 2 * a[:, -1:] - a[:, -2:-1]], 1); i, j = np.meshgrid(np.arange(nv) / k + 1, np.arange(nu) / k + 1, indexing="ij")
+        for c in range(V.shape[1]): X[p["id"], c] = map_coordinates(a[..., c], [i, j], order=3, mode="nearest")
+    return X
+
+
 def outward(D, V, g, J2):
     """Turn the faces of every panel so that they look away from the body (or from the arm, for sleeves)."""
     F = D["F"].copy(); p0 = np.append(D["pstart"], 1 << 40); own = np.searchsorted(p0, F[:, 0], "right") - 1; c = V[F].mean(1); n = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]])
     for k, name in enumerate(g.panels):
         m = own == k
-        if "Sleeve" in name: q = V[g.panels[name]["id"]].mean(1); o = c[m] - q[cKDTree(q).query(c[m])[1]]
+        if "Sleeve" in name or "Leg" in name: q = V[g.panels[name]["id"]].mean(1); o = c[m] - q[cKDTree(q).query(c[m])[1]]
         else: o = (c[m] - J2["Spine"]) * [1, 1, 0]
         if (n[m] * o).sum() < 0: F[m] = F[m][:, ::-1]
     return F

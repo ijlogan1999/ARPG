@@ -5,7 +5,7 @@ Everything in `hero/`, `concepts/`, `renders/` and `Assets/Art/Characters/occult
 
 | Material | Used for | Source | Licence | Checked |
 |---|---|---|---|---|
-| Human Base Meshes 1.4.1, Blender Studio (woman and man, realistic) | anatomy under everything: the two bodies are blended, given new proportions, a new face and new hands | download.blender.org/demo/asset-bundles/human-base-meshes | CC0 | [CG Channel, 28 June 2023](https://www.cgchannel.com/2023/06/download-blender-studios-free-human-base-meshes) says CC0. The official page (blender.org/download/demo-files) does not answer scripts, so one look by a person is on the to-do list |
+| Human Base Meshes 1.4.1, Blender Studio: "Body Female - Realistic" and "Body Male - Realistic" by Dan Ulrich | anatomy under everything: the two bodies are blended, given new proportions, a new face and new hands | download.blender.org/demo/asset-bundles/human-base-meshes | CC0 | the licence field inside the file says CC0 for every mesh, read on 23 December 2026 |
 | 100STYLE motion capture, Ian Mason, Sebastian Starke, Taku Komura | source for idle, walk and run | [zenodo.org/records/8127870](https://zenodo.org/records/8127870), DOI 10.1145/3522618 | **CC BY 4.0: the credit below must be in the game's credits** | licence field of the record, 23 December 2026 |
 
 ## Credit line the game has to show

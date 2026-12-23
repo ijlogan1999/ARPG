@@ -10,8 +10,6 @@ Things only you can do. Everything else keeps moving without them. Unity, Blende
 
 ## Worth a try when you have time
 - **Look at `ART_BIBLE.md`** and the pictures in `concepts/`. It decides how the whole game looks from now on, so a "no" is cheapest now.
-- **One licence look.** Open blender.org/download/demo-files and check that "Human Base Meshes" says CC0. A magazine says so, but the
-  official page does not answer scripts.
 0. **Play the new opening.** Make a new character and go from the museum door to the train. Is the ruin creepy enough, does the
    change at the stone feel big enough, and should it be longer or harder?
 1. **Play the Windows version from start to end.** Only tests and a playing bot have done parts of it. What feels too hard, too

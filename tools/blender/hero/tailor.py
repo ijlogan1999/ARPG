@@ -295,7 +295,7 @@ class Garment:
 
 def load_body(which="body1.npz", level="L2", pose=None):
     D = np.load(os.path.join(WORK, "base.npz")); B = np.load(os.path.join(WORK, which)); W = np.load(os.path.join(WORK, "w3.npy"), mmap_mode="r")
-    idx = D[level]; F = D["F" + level[1]].reshape(-1, 4)
+    idx, F = (slice(None), D["F"]) if level == "L3" else (D[level], D["F" + level[1]].reshape(-1, 4))
     names = [str(n) for n in B["names"]]
     J = {n: j for n, j in zip(names, B["J"])}; T = {str(n): t for n, t in zip(B["Tn"], B["T"])}
     return Body(B["V"][idx], F, np.asarray(W[idx]), names, J), J, T
