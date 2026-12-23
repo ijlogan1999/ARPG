@@ -38,5 +38,8 @@ EditorBuildSettings:
   - enabled: 1
     path: Assets/Scenes/Zones/z00m_museum.unity
     guid: 60977f4a8e44a0c4ca4594a83df53080
+  - enabled: 1
+    path: Assets/Scenes/Zones/z01b_tide_marsh.unity
+    guid: 645a983417b89744d961b5cceedeb6f6
   m_configObjects: {}
   m_UseUCBPForAssetBundles: 0

@@ -126,6 +126,20 @@ MonoBehaviour:
     prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
   - id: npc_eben_coffin
     prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
+  - id: npc_orrin_tuck
+    prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
+  - id: npc_lettie_vane
+    prefab: {fileID: 2606457895721695599, guid: becf857fc1e60de4f9bcdf8ed3bdcef7, type: 3}
+  - id: npc_caleb_stroud
+    prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
+  - id: npc_nan_purdy
+    prefab: {fileID: 2606457895721695599, guid: becf857fc1e60de4f9bcdf8ed3bdcef7, type: 3}
+  - id: npc_amory_finch
+    prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
+  - id: npc_edith_sayle
+    prefab: {fileID: 2606457895721695599, guid: becf857fc1e60de4f9bcdf8ed3bdcef7, type: 3}
+  - id: npc_enoch_gage
+    prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
   - id: npc_townsfolk_male
     prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
   - id: npc_townsfolk_female
