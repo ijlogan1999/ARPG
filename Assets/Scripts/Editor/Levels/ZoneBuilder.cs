@@ -398,12 +398,12 @@ namespace DrownedStar.Editor.Levels
         }
 
         /// <summary>A low platform that bodies walk up onto; its look is a kit piece.</summary>
-        public void Platform(float x, float z, float width, float depth, float height)
+        public void Platform(float x, float z, float width, float depth, float height, float bottom = 0)
         {
             var box = new GameObject("Platform").AddComponent<BoxCollider>();
             box.transform.SetParent(_root);
-            box.transform.position = new Vector3(x, height / 2, z);
-            box.size = new Vector3(width, height, depth);
+            box.transform.position = new Vector3(x, (height + bottom) / 2, z);
+            box.size = new Vector3(width, height - bottom, depth);
             box.gameObject.isStatic = true;
         }
 

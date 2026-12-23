@@ -15,7 +15,7 @@ namespace DrownedStar.Game.UI
         private static readonly Dictionary<string, Vector2> Places = new Dictionary<string, Vector2>
         {
             { "z00a_museum_ruin", new Vector2(0.02f, 0.74f) }, { "z00m_museum", new Vector2(0.02f, 0.74f) },
-            { "z01_rail_cut", new Vector2(0.02f, 0.38f) }, { "z00_marrow_harbor", new Vector2(0.34f, 0.38f) },
+            { "z01_rail_cut", new Vector2(0.02f, 0.38f) }, { "z01b_tide_marsh", new Vector2(0.18f, 0.56f) }, { "z00_marrow_harbor", new Vector2(0.34f, 0.38f) },
             { "z02_saltworks", new Vector2(0.62f, 0.62f) }, { "z02b_lighthouse", new Vector2(0.36f, 0.86f) },
             { "z03_hollow_fields", new Vector2(0.2f, 0.04f) }, { "z04_st_brine", new Vector2(0.62f, 0.2f) }, { "z05_cistern", new Vector2(0.76f, 0.02f) },
         };

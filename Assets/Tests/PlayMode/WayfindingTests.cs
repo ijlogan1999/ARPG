@@ -86,10 +86,10 @@ namespace DrownedStar.Tests
         {
             yield return SkipTalk();
             Clear();
-            Finish("quest_m01_dead_mans_letter", "obj_m01_reach_town");
+            Finish("quest_m01_dead_mans_letter", "obj_m01_follow_lanterns");
             _game.PlayerBody.Warp(new Vector3(246, 0, 46));
             yield return Frames(90);
-            Assert.AreEqual("Road into town", Goal.Via);
+            Assert.AreEqual("Town road, down to the marsh", Goal.Via);
             yield return Capture("way_waystone");
             yield return FollowTheArrow(2, 20);
             yield return Capture("way_exit");
@@ -97,7 +97,26 @@ namespace DrownedStar.Tests
             yield return Frames(30);
             _game = Object.FindFirstObjectByType<GameBootstrap>();
             Use(_game.Screens);
-            Assert.AreEqual("z00_marrow_harbor", _game.Session.World.CurrentZone, "[G] at the end of the road did nothing");
+            Assert.AreEqual("z01b_tide_marsh", _game.Session.World.CurrentZone, "[G] at the end of the road did nothing");
+            yield return SkipTalk();
+            Clear();
+            yield return FollowTheArrow(4, 60); // the ferryman's hut
+            yield return Frames(10);
+            Assert.AreEqual("obj_m01_lantern_bearer", Goal.ObjectiveId);
+            yield return FollowTheArrow(2.4f, 60);
+            yield return Press(Key.G);
+            yield return Frames(10);
+            Assert.IsNotNull(_game.Screens.Find<DialogueScreen>(), "[G] beside the ferryman did nothing");
+            yield return SkipTalk();
+            yield return Frames(20);
+            Assert.AreEqual("Boardwalk into town", Goal.Via);
+            yield return FollowTheArrow(2, 60);
+            yield return Capture("way_marsh_end");
+            yield return Press(Key.G);
+            yield return Frames(30);
+            _game = Object.FindFirstObjectByType<GameBootstrap>();
+            Use(_game.Screens);
+            Assert.AreEqual("z00_marrow_harbor", _game.Session.World.CurrentZone, "[G] at the end of the boards did nothing");
             yield return SkipTalk();
             yield return Frames(60);
             Assert.AreEqual("obj_m01_speak_rook", Goal.ObjectiveId);

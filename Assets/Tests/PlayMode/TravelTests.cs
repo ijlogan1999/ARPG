@@ -38,9 +38,14 @@ namespace DrownedStar.Tests
             Assert.IsFalse(Root.Q<Button>("stone-wp_gallows_cut").enabledSelf, "an unknown stone can be used");
             _game.Screens.CloseAll();
 
+            _game.Use(Thing(InteractKind.Exit, "z01b_tide_marsh"));
+            yield return Loaded("z01b_tide_marsh");
+            Vector3 exit = Thing(InteractKind.Exit, "z00_marrow_harbor").transform.position;
+            Assert.Less(Flat(exit - _game.PlayerBody.transform.position).magnitude, 5, "not at the gate one came through");
+
             _game.Use(Thing(InteractKind.Exit, "z01_rail_cut"));
             yield return Loaded("z01_rail_cut");
-            Vector3 exit = Thing(InteractKind.Exit, "z00_marrow_harbor").transform.position;
+            exit = Thing(InteractKind.Exit, "z01b_tide_marsh").transform.position;
             Assert.Less(Flat(exit - _game.PlayerBody.transform.position).magnitude, 5, "not at the gate one came through");
 
             _game.Use(Thing(InteractKind.Waypoint, "wp_gallows_cut"));

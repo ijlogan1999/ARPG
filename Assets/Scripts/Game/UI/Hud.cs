@@ -270,7 +270,7 @@ namespace DrownedStar.Game.UI
             _subtitle.Show(_said.Count > 0);
             if (_said.Count == 0) return;
             (string who, string text) = _said.Dequeue();
-            _subtitle.text = "<color=#D9B26A>" + who + "</color>\n" + text;
+            _subtitle.text = who.Length == 0 ? text : "<color=#D9B26A>" + who + "</color>\n" + text; // nobody says what one only sees
             _subtitleUntil = Time.unscaledTime + Mathf.Max(3, text.Length / 14f);
         }
 

@@ -134,7 +134,12 @@ namespace DrownedStar.Game.World
             return at;
         }
 
-        private Vector3 At(string submap, Vec2 pos) => ZoneMap.Place(Zone, submap, pos).ToUnity();
+        // Where the tide comes in the ground lies lower than the boards, so things are put on whatever is there.
+        private Vector3 At(string submap, Vec2 pos)
+        {
+            Vector3 at = ZoneMap.Place(Zone, submap, pos).ToUnity();
+            return Zone.Tide != null && NavMesh.SamplePosition(at, out NavMeshHit ground, 1, NavMesh.AllAreas) ? new Vector3(at.x, ground.position.y, at.z) : at;
+        }
 
         // ------------------------------------------------------------------ people and things
 
@@ -163,7 +168,7 @@ namespace DrownedStar.Game.World
                 Add(InteractKind.Stairs, i.ToString(), At(Zone.Stairs[i].Submap, Zone.Stairs[i].PosM), 0, 3.4f).Label = Zone.Stairs[i].Dir == "up" ? "Climb the stairs" : "Go down the stairs";
             foreach (Interactable i in Interactables) if (i.Kind == InteractKind.Exit || i.Kind == InteractKind.Stairs) { Ways.Add(i); Lantern(i); }
             for (int i = 0; i < Braziers.Count; i++) _brazierUse.Add(Add(InteractKind.Brazier, i.ToString(), Braziers[i].transform.position, 0, 2.8f));
-            foreach (ZoneHubNpc n in Zone.HubNpcs) Add(InteractKind.Npc, n.Npc, At(n.Submap, n.PosM), 200);
+            foreach (ZoneHubNpc n in Zone.HubNpcs) if (n.NeedsFlag == null || _session.Quests.HasFlag(n.NeedsFlag)) Add(InteractKind.Npc, n.Npc, At(n.Submap, n.PosM), 200);
             if (Zone.Stash != null) Solid("set_chest", Add(InteractKind.Stash, "", At(Zone.Stash.Submap, Zone.Stash.PosM), 180));
 
             // A quest marker is a place to reach; the last one of an objective also holds what it asks for.
@@ -416,7 +421,7 @@ namespace DrownedStar.Game.World
             foreach (ZoneHaven h in Zone.Havens) keep.Add(ZoneMap.Place(Zone, h.Submap, h.PosM));
             foreach (ZoneEntrance e in Zone.Entrances) keep.Add(ZoneMap.Place(Zone, e.Submap, e.PosM));
             foreach (ZoneBoss b in Zone.Bosses) if (!_session.IsBossGone(b)) keep.Add(_session.SpawnBoss(b).Position);
-            foreach (ArenaPoint p in _arena) if (p.Kind != "escape") keep.Add(p.transform.position.ToCore()); // nobody else in a boss's arena
+            foreach (ArenaPoint p in _arena) if (p.Kind != "escape" && p.Kind != "tide") keep.Add(p.transform.position.ToCore()); // nobody else in a boss's arena
             if (Zone.RandomPacks.Count == 0 || Zone.RandomPacks.Pool.Count == 0) return;
             // Shared out over the submaps by their size.
             int cells = 0, left = Zone.RandomPacks.Count;

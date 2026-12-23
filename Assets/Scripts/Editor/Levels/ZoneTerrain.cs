@@ -21,6 +21,10 @@ namespace DrownedStar.Editor.Levels
         public string Water = "M_water_harbour";
         /// <summary>Greatest height of the impassable ground in metres.</summary>
         public float CliffHeight = 7;
+        /// <summary>How far the ground lies below the boards that lead over it, and where the water stands, in metres.</summary>
+        public float Sunk, WaterLevel = -0.05f;
+        /// <summary>True for a second sheet of water over the whole map, which the tide moves (arena part "tide").</summary>
+        public bool Tide;
         /// <summary>Texture repeats per metre.</summary>
         public float Scale = 0.3f;
     }
@@ -32,7 +36,7 @@ namespace DrownedStar.Editor.Levels
     public sealed class ZoneTerrain
     {
         private const int Border = 28, Chunk = 32; // metres
-        private const float ShallowDepth = 0.25f, DeepDepth = 2.5f, WaterLevel = -0.05f;
+        private const float ShallowDepth = 0.25f, DeepDepth = 2.5f;
         // The camera looks 50 degrees down along +x +z: land may rise this much per metre in front of walkable ground.
         private const float SightSlope = 0.95f;
 
@@ -100,6 +104,7 @@ namespace DrownedStar.Editor.Levels
                         float signed = fromDry1[i, j] - fromWater[i, j] + (Mathf.PerlinNoise(x * 0.3f + 90, z * 0.3f + 90) - 0.5f) * 2.4f;
                         h[i, j] = -ShallowDepth * Mathf.SmoothStep(0, 1, (signed + 0.4f) / 1.8f) - Mathf.Min(DeepDepth, fromDry[i, j] * 0.7f);
                     }
+                    h[i, j] -= _look.Sunk;
                 }
             return h;
         }
@@ -177,6 +182,20 @@ namespace DrownedStar.Editor.Levels
             for (int ci = 0; ci < _nx; ci += Chunk)
                 for (int cj = 0; cj < _nz; cj += Chunk) BuildChunk(root, ci, cj);
             BuildWater(root);
+            if (_look.Tide) BuildTide(root);
+        }
+
+        // One sheet from border to border; where land is higher it is under the ground.
+        private void BuildTide(Transform root)
+        {
+            float x0 = -Border, x1 = _nx - Border, z0 = _map.OffsetZ - Border, z1 = _map.OffsetZ + _nz - Border;
+            var vertices = new List<Vector3> { new Vector3(x0, 0, z0), new Vector3(x0, 0, z1), new Vector3(x1, 0, z0), new Vector3(x1, 0, z1) };
+            var normals = new List<Vector3> { Vector3.up, Vector3.up, Vector3.up, Vector3.up };
+            GameObject go = Show(root, Finish(vertices, normals, null, new List<int> { 0, 1, 2, 2, 1, 3 }, "Tide_" + _map.Id), WaterMaterial(_look.Water));
+            go.isStatic = false;
+            go.GetComponent<Renderer>().shadowCastingMode = ShadowCastingMode.Off;
+            go.AddComponent<DrownedStar.Game.World.ArenaPoint>().Kind = "tide";
+            go.transform.position = new Vector3(0, _look.WaterLevel - 0.05f, 0);
         }
 
         private void BuildChunk(Transform root, int ci, int cj)
@@ -225,7 +244,7 @@ namespace DrownedStar.Editor.Levels
                     int n = vertices.Count;
                     foreach ((float x, float z) in new[] { (-s / 2, -s / 2), (-s / 2, s / 2), (s / 2, -s / 2), (s / 2, s / 2) })
                     {
-                        vertices.Add(new Vector3(at.X + x, WaterLevel, at.Z + z));
+                        vertices.Add(new Vector3(at.X + x, _look.WaterLevel, at.Z + z));
                         normals.Add(Vector3.up);
                     }
                     t.AddRange(new[] { n, n + 1, n + 2, n + 2, n + 1, n + 3 });

@@ -118,6 +118,8 @@ namespace DrownedStar.Editor.Levels
                 ["npc_eben_coffin"] = "npc_townsfolk_male", ["npc_miriam_coffin"] = "npc_townsfolk_female", ["npc_ada_thessaly"] = "npc_townsfolk_female",
                 ["npc_amos_tilley"] = "npc_townsfolk_male", ["npc_silas_penhallow"] = "npc_townsfolk_male",
                 ["npc_constance_wainwright"] = "npc_townsfolk_female", ["npc_winifred_oakes"] = "npc_townsfolk_female",
+                ["npc_orrin_tuck"] = "npc_townsfolk_male", ["npc_caleb_stroud"] = "npc_townsfolk_male", ["npc_amory_finch"] = "npc_townsfolk_male", ["npc_enoch_gage"] = "npc_townsfolk_male",
+                ["npc_lettie_vane"] = "npc_townsfolk_female", ["npc_nan_purdy"] = "npc_townsfolk_female", ["npc_edith_sayle"] = "npc_townsfolk_female",
             };
             var npcs = new List<ViewCatalog.Entry>();
             foreach (NpcDef n in db.NpcsData.Npcs)

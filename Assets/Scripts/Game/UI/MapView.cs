@@ -133,7 +133,7 @@ namespace DrownedStar.Game.UI
             foreach (ZoneStair s in z.Stairs) Put(Shape.Stairs, s.Submap, s.PosM, s.Dir == "up" ? "Stairs up" : "Stairs down", !_s.IsStairOpen(s));
             foreach (var w in z.Waypoints) Put(Shape.Waystone, w.Submap, w.PosM, "Waystone", !_s.World.HasWaypoint(w.Id));
             foreach (ZoneHaven h in z.Havens) Put(Shape.Lamp, h.Submap, h.PosM, null, !_s.World.IsHavenLit(h.Id));
-            foreach (ZoneHubNpc n in z.HubNpcs) Put(Shape.Person, n.Submap, n.PosM, _s.Db.Npcs.Get(n.Npc).Name);
+            foreach (ZoneHubNpc n in z.HubNpcs) if (n.NeedsFlag == null || _s.Quests.HasFlag(n.NeedsFlag)) Put(Shape.Person, n.Submap, n.PosM, _s.Db.Npcs.Get(n.Npc).Name);
             if (Side != null) foreach (GuidePoint p in Side) Aim(Shape.Side, p);
             if (Goal != null) Aim(Shape.Goal, Goal);
             for (int i = _used; i < _labels.Count; i++) _labels[i].Show(false);

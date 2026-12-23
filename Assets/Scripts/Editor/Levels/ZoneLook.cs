@@ -42,6 +42,7 @@ namespace DrownedStar.Editor.Levels
                 case "z00a_museum_ruin": return Museum(true);
                 case "z00m_museum": return Museum(false);
                 case "z01_rail_cut": return RailCut();
+                case "z01b_tide_marsh": return TideMarsh();
                 case "z00_marrow_harbor": return MarrowHarbor();
                 case "z02_saltworks": return Saltworks();
                 case "z02b_lighthouse": return Lighthouse();

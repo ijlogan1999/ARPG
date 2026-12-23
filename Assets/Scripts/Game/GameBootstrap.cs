@@ -51,6 +51,7 @@ namespace DrownedStar.Game
         private Particles _particles;
         private SanityVision _vision;
         private BossEffects _bossEffects;
+        private MarshView _marsh;
         private PlayerView _playerView;
         private LootView _walkTo;
         private float _walkLeft;
@@ -194,6 +195,7 @@ namespace DrownedStar.Game
             {
                 Zone = new ZoneRuntime(Session, views, transform);
                 _interactables.AddRange(Zone.Interactables);
+                _marsh = new MarshView(Session, views, Zone, _particles, transform, ui.Say);
                 ui.Say(Session.Db.Zones.Get(zoneId).EntryTitle);
                 if (newGame && zoneId == GameSession.RuinZone) PlayScene("intro_museum");
                 else if (zoneId == "z01_rail_cut" && !Session.Quests.HasMet("intro_arrival")) PlayScene("intro_arrival");
@@ -250,6 +252,7 @@ namespace DrownedStar.Game
             _effects.Tick(dt);
             _classEffects.Tick(dt);
             _bossEffects.Tick(Zone);
+            _marsh?.Tick(dt, _audio.Player);
             _vision.Tick(dt);
             Feedback.Tick(dt);
             _audio.Tick(dt, false, Zone);
@@ -277,6 +280,7 @@ namespace DrownedStar.Game
             Feedback?.Dispose();
             _audio?.Dispose();
             _effects?.Dispose();
+            _marsh?.Dispose();
             _vision?.Dispose();
             _input?.Dispose();
             Session?.Dispose();

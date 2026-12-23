@@ -166,6 +166,77 @@ namespace DrownedStar.Tests
         protected override (string, float, float)[] Spots => new[] { ("ridge", 110f, 66f), ("east", 214f, 42f) };
     }
 
+    /// <summary>The Tide Marsh: boards that stay dry, a tide that is seen, and people who walk into the sea.</summary>
+    public sealed class TideMarshTests : ZoneSceneTests
+    {
+        protected override string Zone => "z01b_tide_marsh";
+        protected override (string, float, float)[] Spots => new[]
+        {
+            ("arrival", 8f, 66f), ("boards", 50f, 48f), ("second_flat", 94f, 60f), ("hut", 160f, 52f), ("flats", 206f, 40f), ("bearer", 226f, 48f), ("last_bridge", 258f, 66f), ("town", 296f, 66f),
+        };
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator TheTideRisesOverTheMudAndNotTheBoards()
+        {
+            yield return SkipTalk();
+            foreach (AiAgent a in _game.Session.Director.Agents.ToList()) a.Despawn("test");
+            var s = _game.Session;
+            NavMesh.SamplePosition(new Vector3(18, 0, 50), out NavMeshHit mud, 2, NavMesh.AllAreas);
+            NavMesh.SamplePosition(new Vector3(18, 0, 66), out NavMeshHit boards, 2, NavMesh.AllAreas);
+            Assert.Less(mud.position.y, boards.position.y - 0.12f, "the mud does not lie lower");
+            Transform sheet = _game.Zone.Parts("tide").Single().transform;
+            _game.PlayerBody.Warp(mud.position);
+            yield return Frames(30);
+            Assert.Less(sheet.position.y, mud.position.y, "water on the mud at low tide");
+            yield return Capture("z01b_low_tide");
+            for (int i = 0; i < 1200 && s.TideShare < 1; i++) { s.TickSystems(0.05); if (i % 20 == 0) yield return null; }
+            yield return Frames(30);
+            Assert.IsTrue(s.InTide);
+            Assert.Greater(sheet.position.y, mud.position.y + 0.1f);
+            Assert.Less(sheet.position.y, boards.position.y);
+            yield return Capture("z01b_high_tide");
+            // Up onto the boards on foot.
+            float left = 6;
+            while (_game.PlayerBody.transform.position.z < 66 && (left -= Time.deltaTime) > 0) { Send(Vector3.forward, false); yield return null; }
+            Send(Vector3.zero, false);
+            yield return Frames(5);
+            Assert.GreaterOrEqual(_game.PlayerBody.transform.position.z, 65, "cannot climb onto the boards");
+            Assert.IsFalse(s.InTide);
+        }
+
+        [UnityTest, Timeout(600000)]
+        public IEnumerator SleepwalkersAreSeenWakenAndSink()
+        {
+            yield return SkipTalk();
+            foreach (AiAgent a in _game.Session.Director.Agents.ToList()) a.Despawn("test");
+            var s = _game.Session;
+            GameObject Seen(string npc) => GameObject.Find("Sleepwalker " + npc);
+            yield return Frames(5);
+            Assert.IsNotNull(Seen("npc_orrin_tuck"));
+            Assert.IsNotNull(Seen("npc_edith_sayle"));
+            var tuck = s.Sleepwalkers.First(w => w.Data.Npc == "npc_orrin_tuck");
+            NavMesh.SamplePosition(new Vector3(38, 0, 50), out NavMeshHit beside, 3, NavMesh.AllAreas);
+            _game.PlayerBody.Warp(beside.position);
+            yield return Frames(90);
+            Assert.AreEqual(DrownedStar.Core.Session.SleepwalkerState.Walking, tuck.State);
+            yield return Capture("z01b_sleepwalker");
+            _game.PlayerBody.Warp(Seen("npc_orrin_tuck").transform.position);
+            yield return Frames(20);
+            Assert.AreEqual(DrownedStar.Core.Session.SleepwalkerState.Woken, tuck.State);
+            yield return Capture("z01b_woken");
+            // Nobody comes for the next one.
+            var vane = s.Sleepwalkers.First(w => w.Data.Npc == "npc_lettie_vane");
+            NavMesh.SamplePosition(new Vector3(90, 0, 42), out beside, 3, NavMesh.AllAreas);
+            _game.PlayerBody.Warp(beside.position);
+            for (int i = 0; i < 3600 && vane.State != DrownedStar.Core.Session.SleepwalkerState.Lost; i++) { s.Player.Life.Fill(); yield return null; }
+            Assert.AreEqual(DrownedStar.Core.Session.SleepwalkerState.Lost, vane.State);
+            yield return Frames(60);
+            yield return Capture("z01b_lost");
+            yield return Frames(200);
+            Assert.IsNull(Seen("npc_lettie_vane"), "still seen after sinking");
+        }
+    }
+
     /// <summary>The Saltworks Wharf.</summary>
     public sealed class SaltworksTests : ZoneSceneTests
     {
