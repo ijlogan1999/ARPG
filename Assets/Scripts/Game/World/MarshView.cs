@@ -107,12 +107,12 @@ namespace DrownedStar.Game.World
             }
             var l = new GameObject("Lantern light").AddComponent<Light>();
             l.transform.SetParent(of, false);
-            l.transform.localPosition = hand + new Vector3(0.1f, 0.4f, 0.3f);
+            l.transform.localPosition = hand + new Vector3(0.2f, 0.7f, 0.8f); // far enough from the coat not to burn it out
             l.type = LightType.Point;
             l.gameObject.AddComponent<HDAdditionalLightData>();
             l.useColorTemperature = true;
             l.colorTemperature = 1900;
-            l.intensity = 5200 / (4 * Mathf.PI);
+            l.intensity = 3600 / (4 * Mathf.PI);
             l.range = 11;
             return l;
         }

@@ -18,7 +18,7 @@ namespace DrownedStar.Editor.Levels
                 Ground = "M_mud", Patch = "M_grass_grey", Road = "M_mud", Cliff = "M_rock_wet", RoadSymbols = "", CliffHeight = 3.5f,
                 Sunk = MudDepth, WaterLevel = LowWater, Tide = true,
             },
-            Exposure = 3.6f, SunLux = 24, SunKelvin = 4100, SunFilter = Hex("9DB4D6"), SunElevation = 34, SunAzimuth = 165,
+            Exposure = 3.1f, SunLux = 30, SunKelvin = 4100, SunFilter = Hex("9DB4D6"), SunElevation = 42, SunAzimuth = 165,
             SkyTop = new Color(0.09f, 0.14f, 0.22f), SkyMiddle = new Color(0.17f, 0.24f, 0.29f), SkyBottom = new Color(0.05f, 0.07f, 0.08f), SkyExposure = 6.2f,
             FogDistance = 75, FogHeight = 8, FogColor = Hex("738A8C"),
             Buildings = new[]
@@ -32,7 +32,7 @@ namespace DrownedStar.Editor.Levels
             CoverCell = (s, map, c, r) =>
             {
                 Position3 p = map.Center(c, r);
-                s.Put((c + r) % 2 == 0 ? "Props/PR_Crate_Stack" : "Props/PR_NetPile", (float)p.X, -MudDepth, (float)p.Z, c * 37, 1.25f, false);
+                s.Put((c + r) % 2 == 0 ? "Props/PR_Crate_Stack" : "Props/PR_Rowboat", (float)p.X, -MudDepth, (float)p.Z, c * 37, 1.25f, false);
             },
             FloorCell = (s, map, c, r, rng) =>
             {
@@ -67,13 +67,13 @@ namespace DrownedStar.Editor.Levels
                     s.Put("Props/PR_Rowboat", x, -0.4f, z, yaw, 1.2f, false);
                 s.Put("Dock/EN_Harbor_NetRack_4m", 174, BoardTop, 43.4f, 180, 1, false);
 
-                // The hut: a stove light, a bench, and the shoes of everyone who walked, in pairs, toes to the wall.
+                // The hut: a stove light, a bench, and the shoes of everyone who walked, in pairs, toes to the wall. The chest stands where the front row begins.
                 s.Lamp(160, 2.2f, 58, 2000, 5200, 11, 0.08f, true);
                 s.Put("Props/PR_Lantern_Kerosene", 164.6f, 0.52f, 59.2f, 20, 1, false);
                 s.Box("M_wood_floor", 164.6f, 59.2f, 1.2f, 0.45f, 0.5f);
                 s.Put("Props/PR_RopeCoil", 155.6f, BoardTop, 59.2f, 0, 1, false);
                 for (int row = 0; row < 2; row++)
-                    for (int i = 0; i < 9; i++) Shoes(s, 157.4f + i * 0.62f, 59.4f - row * 0.62f, i + row * 9);
+                    for (int i = row == 0 ? 0 : 3; i < 9; i++) Shoes(s, 157.4f + i * 0.62f, 59.4f - row * 0.62f, i + row * 9);
                 for (int i = 0; i < 11; i++) { Shoes(s, 148.6f + i * 0.62f, 55.4f, i); Shoes(s, 165.4f + i * 0.62f, 55.4f, i + 5); }
 
                 // The first lamps of the town behind the last boards.

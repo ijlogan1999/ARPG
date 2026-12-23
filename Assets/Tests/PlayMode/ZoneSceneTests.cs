@@ -228,6 +228,11 @@ namespace DrownedStar.Tests
             var vane = s.Sleepwalkers.First(w => w.Data.Npc == "npc_lettie_vane");
             NavMesh.SamplePosition(new Vector3(90, 0, 42), out beside, 3, NavMesh.AllAreas);
             _game.PlayerBody.Warp(beside.position);
+            yield return Frames(30);
+            Assert.AreEqual(DrownedStar.Core.Session.SleepwalkerState.Walking, vane.State);
+            // On to the shore, near enough to see it and too far away to wake her.
+            NavMesh.SamplePosition(new Vector3(96, 0, 24), out beside, 3, NavMesh.AllAreas);
+            _game.PlayerBody.Warp(beside.position);
             for (int i = 0; i < 3600 && vane.State != DrownedStar.Core.Session.SleepwalkerState.Lost; i++) { s.Player.Life.Fill(); yield return null; }
             Assert.AreEqual(DrownedStar.Core.Session.SleepwalkerState.Lost, vane.State);
             yield return Frames(60);
