@@ -54,9 +54,27 @@ namespace DrownedStar.Tests
             Assert.Greater(_game.GroundLoot.Count, before);
             Assert.IsTrue(_game.Session.World.IsOpened(chest.Id));
 
-            // Down the road into town: the character, the bag and the quest come along.
+            // Down the road to the marsh and over the boards into town: the character, the bag and the quest come along.
             int bag = _game.Session.Items.Inventory.Items.Count;
             _game.Use(_game.Zone.Interactables.Single(i => i.Kind == InteractKind.Exit));
+            yield return Frames(30);
+            _game = Object.FindFirstObjectByType<GameBootstrap>();
+            Use(_game.Screens);
+            Assert.AreEqual("z01b_tide_marsh", _game.Session.World.CurrentZone);
+            Assert.AreEqual(bag, _game.Session.Items.Inventory.Items.Count);
+            yield return SkipTalk();
+            foreach (AiAgent a in _game.Session.Director.Agents.ToList()) a.Despawn("test");
+            _game.PlayerBody.Warp(new Vector3(162, 0.03f, 56)); // the ferryman's hut and the shoes
+            yield return Frames(30);
+            Assert.IsTrue(_game.Session.Quests.IsObjectiveComplete("obj_m01_follow_lanterns"), "the hut was not noticed");
+            Interactable gage = _game.Zone.Interactables.Single(i => i.Id == "npc_enoch_gage");
+            _game.PlayerBody.Warp(gage.transform.position + Vector3.back * 2);
+            yield return Frames(30);
+            _game.Use(gage);
+            yield return Frames(20);
+            yield return SkipTalk();
+            Assert.IsTrue(_game.Session.Quests.HasFlag("flag_woke_gage"));
+            _game.Use(_game.Zone.Interactables.Single(i => i.Kind == InteractKind.Exit && i.Id == "z00_marrow_harbor"));
             yield return Frames(30);
             _game = Object.FindFirstObjectByType<GameBootstrap>();
             Assert.AreEqual("z00_marrow_harbor", _game.Session.World.CurrentZone);
