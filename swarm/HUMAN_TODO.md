@@ -9,6 +9,9 @@ Things only you can do. Everything else keeps moving without them. Unity, Blende
 3. **main.** May the newest work go to the `main` branch? Each push so far was approved one at a time.
 
 ## Worth a try when you have time
+- **Look at `ART_BIBLE.md`** and the pictures in `concepts/`. It decides how the whole game looks from now on, so a "no" is cheapest now.
+- **One licence look.** Open blender.org/download/demo-files and check that "Human Base Meshes" says CC0. A magazine says so, but the
+  official page does not answer scripts.
 0. **Play the new opening.** Make a new character and go from the museum door to the train. Is the ruin creepy enough, does the
    change at the stone feel big enough, and should it be longer or harder?
 1. **Play the Windows version from start to end.** Only tests and a playing bot have done parts of it. What feels too hard, too
@@ -17,5 +20,6 @@ Things only you can do. Everything else keeps moving without them. Unity, Blende
 3. **Look at the arms and faces up close.** All models and animations are made by scripts and stand in for final work.
 
 ## Later, only if you want it
+- Mixamo has more fight and dodge animations, free for games, but needs your Adobe login. The hero's clips come from other sources.
 - Better animations or recorded voices would need outside material. You would get the exact source, licence and size first.
 - Another PC: the game was only measured on yours. A try on a weaker one would show what the lower settings need.

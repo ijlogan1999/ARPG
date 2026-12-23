@@ -56,23 +56,21 @@ class Boot:
         for j in range(NT):
             R[:, j] = np.interp(np.arange(len(R)), np.nonzero(good)[0], R[good, j])
         dd = np.array([(o - an) @ f for o in O]); ft = (k == 0)
-        top_ = np.clip(np.cos(TH), 0, 1) ** .7
-        for i in np.nonzero(ft)[0]:  # a high round toe box, not a sock
-            R[i] += top_ * .010 * smoothstep((dd[i] - .085) / .05) + .0025 * smoothstep((dd[i] - .10) / .05)
-        toe0 = int(np.nonzero(dd < s.tip - s.dome)[0][0])
-        for _ in range(5):
-            R[toe0:-1] = .25 * R[toe0 - 1:-2] + .5 * R[toe0:-1] + .25 * R[toe0 + 1:]
-        for i in range(toe0):
-            x = np.clip((s.tip - dd[i]) / s.dome, 0, 1); R[i] = R[toe0] * (1 - (1 - x) ** 2.5) ** (1 / 2.5)
+        # floor under the foot, needed for the last
+        st = np.linspace(s.heel, s.toe, 24); fz = np.array([V[(np.abs((V - an) @ f - x) < .006)][:, 2].min() for x in st]); heelz = np.sort(fz[st < .01])[:3].mean(); ball = .0125
+        s.floor = lambda d: interp(d, [s.heel, .012, .088, .13, s.tip], [heelz + .002, heelz - .001, .019, ball, ball + .006])
+        X_ = [0, .004, .010, .02, .04, .07, .085, .12, .16, .21]; HW = [.004, .017, .026, .034, .0415, .0465, .0475, .043, .0365, .034]; HT = [.010, .022, .031, .037, .0425, .0475, .053, .070, .090, .115]
+        for i in np.nonzero(ft)[0]:
+            x = s.tip - dd[i]; hw, ht = np.interp(x, X_, HW), np.interp(x, X_, HT); fl = float(s.floor(np.array(dd[i]))); zc = O[i, 2]; rr = np.arange(0, .16, .0006); yy = rr[:, None] * np.sin(TH)[None]; zz = zc - fl + rr[:, None] * np.cos(TH)[None]
+            wide = 1 - .10 * np.clip(zz / ht, 0, 1); inside = (np.abs(yy) / (hw * wide)) ** 2.5 + np.where(zz > ht * .38, (zz - ht * .38) / (ht * .62), (ht * .38 - zz) / (ht * .38 + .001) * .92) ** np.where(zz > ht * .38, 2.1, 5.0) < 1
+            Rn = np.where(inside.any(0), rr[len(rr) - 1 - np.argmax(inside[::-1], 0)], 0); w = smoothstep((x - .115) / .05); R[i] = Rn * (1 - w) + R[i] * w
+        for _ in range(3):
+            R[1:-1] = .25 * R[:-2] + .5 * R[1:-1] + .25 * R[2:]
         for _ in range(3):
             R = .25 * np.roll(R, 1, 1) + .5 * R + .25 * np.roll(R, -1, 1)
         s.O, s.A, s.R, s.k = O, A, np.concatenate([R, R[:, :1]], 1), k
         s.n = len(O); s.an, s.up = an, up
-        # floor under the foot: ball flat at 14 mm, heel seat higher
-        st = np.linspace(s.heel, s.toe, 24); fz = np.array([V[(np.abs((V - an) @ f - x) < .006)][:, 2].min() for x in st])
-        heelz = np.sort(fz[st < .01])[:3].mean(); ball = .0125
         s.heelz = heelz
-        s.floor = lambda d: interp(d, [s.heel, .012, .088, .13, s.tip], [heelz + .002, heelz - .001, .019, ball, ball + .006])
 
     def p(s, u, v, off=0.0):
         """u -1..1: 0 front, +-1 back/sole."""

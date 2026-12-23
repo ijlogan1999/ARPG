@@ -63,7 +63,7 @@ def frames(J=JOINTS, T=TIPS):
             x = np.cross(a, c)
         elif "Hand" in b or any(f in b for f in ("Index", "Middle", "Ring", "Little")):
             # knuckle line from little to index
-            x = (J[s + "IndexProximal"] - J[s + "LittleProximal"]) * -1.0
+            x = (J[s + "IndexProximal"] - J[s + "LittleProximal"]) * -sx  # turning about +x closes the hand on both sides
         elif "Thumb" in b:
             a, c = J[s + "ThumbIntermediate"] - J[s + "ThumbProximal"], T[s + "ThumbDistal"] - J[s + "ThumbIntermediate"]
             x = np.cross(a, c)
@@ -139,14 +139,16 @@ def frame(a, hint):
     return np.stack([a, h, np.cross(a, h)], 1)
 
 
-def ik(J, up, lo, end, target, bend, R0=np.eye(3)):
-    """World rotations of two bones so that the end joint lands on target; bend = direction the middle joint points to."""
-    A, B, Cc = J[up], J[lo], J[end]
-    return A, B, Cc
+def two_bone(A, a, b, target, hint):
+    """Middle and end point of a two bone chain from A with lengths a, b reaching for target, bending toward hint."""
+    v = np.asarray(target, float) - A; d = np.clip(np.linalg.norm(v), abs(a - b) * 1.01, (a + b) * .9995); u = v / np.linalg.norm(v)
+    x = (a * a - b * b + d * d) / (2 * d); h = np.sqrt(max(a * a - x * x, 0)); w = np.asarray(hint, float); w = w - u * (w @ u); w = w / np.linalg.norm(w)
+    return A + u * x + w * h, A + u * d
 
 
-def stand(J, T, G=None, L=None, root=(0, 0, 0), feet=None, flat=True):
-    """Pose with both feet planted. feet: {side: (dx, dy, yaw)} moves the ankle from its rest place; legs are solved by IK."""
+def stand(J, T, G=None, L=None, root=(0, 0, 0), feet=None, flat=True, arms=None):
+    """Pose with both feet planted. feet: {side: (dx, dy, yaw)} moves the ankle from its rest place; legs are solved by IK.
+    arms: {side: dict(to=wrist position, elbow=direction, twist=forearm roll, hand=[(bone axis, degrees)])}"""
     G, L = dict(G or {}), dict(L or {}); feet = feet or {}
     def mat(g):
         if isinstance(g, np.ndarray): return g
@@ -170,4 +172,17 @@ def stand(J, T, G=None, L=None, root=(0, 0, 0), feet=None, flat=True):
         G[s + "UpperLeg"] = Rh.T @ R1; G[s + "LowerLeg"] = R1.T @ R2
         if flat:
             pit = feet.get(s + "Pitch", 0.0); G[s + "Foot"] = R2.T @ (rot(Z, yaw) @ rot(X, pit)); G[s + "Toes"] = [(X, -pit)] if pit else []
+    if arms:
+        M, NJ, _t = pose(G=G, L=L, root=root, J=J, T=T); F = frames(J, T)
+        for s, q in arms.items():
+            up, lo, ha = s + "UpperArm", s + "LowerArm", s + "Hand"; Rs = M[s + "Shoulder"][0]; A = NJ[up]
+            a, b = np.linalg.norm(J[lo] - J[up]), np.linalg.norm(J[ha] - J[lo]); hint = np.asarray(q.get("elbow", (0, 1, -.2)), float)
+            K, E = two_bone(A, a, b, q["to"], hint)
+            bend = lambda k, p, e: (lambda c: k - (p + e) / 2 if np.linalg.norm(k - (p + e) / 2) > 1e-4 else hint)(0)
+            r0 = bend(J[lo], J[up], J[ha]); r1 = K - (A + E) / 2 if np.linalg.norm(K - (A + E) / 2) > 1e-3 else hint
+            R1 = frame(K - A, r1) @ frame(J[lo] - J[up], r0).T; R2 = frame(E - K, r1) @ frame(J[ha] - J[lo], r0).T
+            tw = q.get("twist", 0.0); ax = (E - K) / np.linalg.norm(E - K); R1 = rot((K - A) / np.linalg.norm(K - A), q.get("roll", 0.0)) @ R1
+            R2 = rot(ax, tw) @ R2
+            G[up] = Rs.T @ R1; G[lo] = R1.T @ R2
+            if "hand" in q: L[ha] = q["hand"]
     return pose(G=G, L=L, root=root, J=J, T=T)

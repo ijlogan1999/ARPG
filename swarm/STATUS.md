@@ -26,3 +26,24 @@
 | 23–26 | QA, Balance, Perf, Release | Tech Lead | in progress | Balance: rats (D263), z02–z05 measured with a playing bot and evened out (D264–D266). Bosses measured: 35 of 36 fights won over 3 classes (D274-D276). Rat nests can be closed (D269). Combat log, screenshot and hide-display keys work (D272). FINAL_REPORT.md written. Windows version made and toured: menu and 7 areas, 0 errors, 224-369 fps standing still at 1920x1080 on an RTX 4070 Ti SUPER; busy fights 9-12 ms in the editor. README.md and KNOWN_ISSUES.md written. Open: a play-through of the Windows version from start to end, a mid-range PC. |
 | 27 | Museum opening (Ian's idea) | Tech Lead | done | `z00a_museum_ruin` and `z00m_museum`: start without a weapon, dying watchman, broken stair, great skeleton, stone, flip, home base with shop, stash and train. Bot with weapon only: 9 of 9 rounds, 0 deaths, 2.3 to 3.2 min. Level 2.5 after the museum, 14.0 before the last boss. Copies of old characters load and can travel there (D277-D291). Pictures in docs/museum |
 | 28 | Skeletons that come to life (Ian's idea) | Tech Lead | done | Crawlers of the ruin stand as exhibits until 3 m; The Unclassified, a 7.6 m skeleton, is the first boss, alone behind gates before the research room. Bot with weapon only: 18 of 18 boss fights won in 41 to 80 s; whole ruin 9 of 9 rounds, 0 deaths, 3.4 to 4.1 min (D292-D300) |
+| 29 | Art bible and the hero model (`ARPG_ART_PROMPT.md`) | Art thread | in progress | Branch `claude/project-thread-6jb06u`. See "Hero model: how to continue" below |
+
+## Hero model: how to continue
+
+Type "continue" in the art thread, or give this section to a new one. The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).
+
+| Step | State |
+|---|---|
+| 1 Art bible | done: `ART_BIBLE.md` |
+| 2 Concepts | done: `concepts/00` to `09` |
+| 3 Blockout and review | next |
+| 4 High poly, game mesh, bakes | open |
+| 5 Textures and materials | open |
+| 6 Rig, weights, deformation tests | open |
+| 7 Seven clips | open |
+| 8 Unity scene and final renders | open |
+
+How it is built: `tools/blender/hero/`. `python extract_base.py`, `body.py`, `head.py` make her body from the free base meshes;
+`python hero.py lucid` dresses her (about 70 s, `hero.py a` in rest pose); `python stages.py fray lost`, `variants.py slung gown` and
+`classes.py gun zealot` make the other figures; `bash passes.sh` renders and `python concept.py ...` lays out the sheets.
+`hero/work/` holds temporary files and is not in git.

@@ -293,7 +293,7 @@ class Garment:
                     pname=np.array(list(s.panels)), pshape=np.array([p["id"].shape for p in s.panels.values()]), pstart=np.array([p["id"][0, 0] for p in s.panels.values()]))
 
 
-def load_body(which="body0.npz", level="L2", pose=None):
+def load_body(which="body1.npz", level="L2", pose=None):
     D = np.load(os.path.join(WORK, "base.npz")); B = np.load(os.path.join(WORK, which)); W = np.load(os.path.join(WORK, "w3.npy"), mmap_mode="r")
     idx = D[level]; F = D["F" + level[1]].reshape(-1, 4)
     names = [str(n) for n in B["names"]]

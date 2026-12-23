@@ -1,5 +1,9 @@
 # ART DIRECTION — Project Drowned Star
 
+> **Since 23 December 2026 `ART_BIBLE.md` in the project root decides how things look** (shapes, palette, the Hue, the three classes).
+> This file stays valid for the technical parts: light units, file names, bone names, budgets, zones.
+
+
 Owner: Art Director (merged role: Art / UI-UX / Audio). Binding inputs: `design/CANON.md`, `swarm/ARPG_SWARM_PROMPT.md` §1, §3, §4, §12.
 Consumers: 3D Character Artist, Environment & Props Artist, Animator, VFX & Shaders, Level Builder, UI Programmer, Performance.
 

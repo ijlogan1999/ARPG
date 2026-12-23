@@ -1,0 +1,114 @@
+"""Her face, sculpted by numbers on the level 3 body: fifty-two, broken nose, one tired eyelid, one half of the mouth still polite.
+
+python head.py            -> hero/work/body1.npz (V level 3 with the new head) and hero/work/t/head1.npz for a look
+"""
+import os, sys, time
+import numpy as np
+from scipy.spatial import cKDTree
+import rig, body as BD
+from sculpt import Mesh, fall, smoothstep, spline
+from tailor import WORK
+X, Y, Z = 0, 1, 2
+EYE = np.array([.0320, -.1219, 1.7486])
+
+
+class Face(Mesh):
+    def refresh(s):
+        N = s.normals(); m = (N[:, 1] < -.05) & (s.V[:, 1] < .02) & (s.V[:, 2] > 1.50); s.fi = np.nonzero(m)[0]; s.t2 = cKDTree(s.V[s.fi][:, [0, 2]])
+
+    def on(s, x, z):
+        """Point on the front of the face at (x, z)."""
+        d, i = s.t2.query([x, z], k=24); q = s.V[s.fi[i]]; k = q[:, 1] < q[:, 1].min() + .006; w = 1 / (d[k] + 2e-4); return np.array([x, (q[k, 1] * w).sum() / w.sum(), z])
+
+    def line(s, pts, width, depth, bulge=.35, taper=True, mask=None, n=24, wide=2.6):
+        """Wrinkle through (x, z) points on the front of the face."""
+        P = spline(np.array([[x, 0, z] for x, z in pts], float), n); s.crease(np.array([s.on(p[0], p[2]) for p in P]), width, depth, taper, bulge, mask, wide)
+
+    def push(s, c, r, amt, scale=(1, 1, 1), p=1.0):
+        """Along the surface normal; negative goes in."""
+        s.inflate(c, r, amt, scale, p)
+
+
+def sculpt(V, F):
+    m = Face(V, F); v = m.V
+    # ---- proportions: a long face with little flesh on it
+    z = v[:, Z]; hd = smoothstep((z - 1.585) / .05); low = np.where(z < 1.745, (z - 1.745) * .075, 0) * smoothstep((z - 1.545) / .085); v[:, Z] += low
+    z = v[:, Z]; jaw = smoothstep((1.715 - z) / .055) * smoothstep((z - 1.585) / .03) * smoothstep((.030 - v[:, Y]) / .05); v[:, X] *= 1 - .150 * jaw
+    z = v[:, Z]; nk = smoothstep((1.665 - z) / .05) * smoothstep((z - 1.535) / .045); v[:, X] *= 1 - .115 * nk; v[:, Y] += (.012 - v[:, Y]) * .10 * nk * smoothstep((.012 - v[:, Y]) / .02) * smoothstep((1.625 - z) / .02); ch = smoothstep((1.652 - z) / .02) * smoothstep((-.095 - v[:, Y]) / .02); v[:, X] *= 1 - .13 * ch
+    m.refresh()
+    for s in (1, -1):
+        m.grab((.060 * s, -.092, 1.727), .030, (.0040 * s, -.0025, .0008), (1, 1.2, .72))       # cheekbone
+        m.push((.053 * s, -.100, 1.690), .036, -.0088 - .0008 * s, (.85, 1.0, 1.1)); m.push((.060 * s, -.066, 1.684), .032, -.0050, (1, 1.1, 1.2))  # hollow under it
+        m.push((.066 * s, -.084, 1.786), .030, -.0052, (1, 1, 1.1))                               # temple
+        m.grab((.032 * s, -.140, 1.752), .030, (0, .0042, 0), (1.1, 1, .85))                      # deep set
+        m.grab((.032 * s, -.152, 1.7715), .017, (.0008 * s, -.0012, .0002), (1.7, 1.2, .62))     # brow bone above it
+        m.push((.040 * s, -.075, 1.632), .026, -.0050, (1.2, 1.3, .8))                            # under the jaw
+    m.smooth(fall(np.linalg.norm((v - [0, -.07, 1.72]) / [1, 1, 1.4], axis=1), .12) * .35, 6); m.refresh()
+    # ---- nose: broken on the ninth of August, set by herself
+    x, y, z = v.T; nose = smoothstep((.0215 - np.abs(x)) / .007) * smoothstep((-.128 - y) / .012) * smoothstep((z - 1.7015) / .006) * smoothstep((1.768 - z) / .010)
+    bend = np.interp(z, [1.700, 1.712, 1.722, 1.733, 1.742, 1.752, 1.765], [.0034, .0044, .0052, .0068, .0050, .0010, 0]); v[:, X] += bend * nose
+    m.grab((.0025, -.160, 1.7415), .0150, (.0010, -.0060, 0), (.78, 1.6, .80)); m.push((.0060, -.154, 1.7395), .0080, .0016, (1, 1.2, 1.1)); m.push((-.0060, -.152, 1.7345), .0070, -.0011, (1, 1.2, 1.3))  # bone, with the step where it healed
+    tip = fall(np.linalg.norm((v - [.005, -.166, 1.7165]) / [1, 1.2, 1], axis=1), .017); v[:, Z] -= .0052 * tip; v[:, Y] -= .0028 * tip; v[:, X] = .0050 + (v[:, X] - .0050) * (1 - .22 * tip)
+    m.grab((.019, -.146, 1.7120), .0085, (-.0022, .0010, .0016)); m.grab((-.0130, -.146, 1.7110), .0090, (.0022, 0, -.0006)); m.refresh()
+    # ---- eyes
+    def lid(s, up, low=0.0, r=.0105):  # lids slide on the eyeball: the distance from its centre never shrinks
+        c = EYE * [s, 1, 1]; q = m.V - c; d0 = np.linalg.norm(q, axis=1); near = (d0 < .024) & (q[:, 1] < .004); m.grab((.0322 * s, -.1350, 1.7560), r, (0, 0, up), (1.55, 1.3, .95)); m.grab((.0322 * s, -.1335, 1.7425), r * .9, (0, 0, low), (1.55, 1.3, .8)); q = m.V - c; d1 = np.linalg.norm(q, axis=1); k = near & (d1 < d0); m.V[k] = c + q[k] * (d0[k] / d1[k])[:, None]
+    lid(-1, -.0052, .0008); lid(1, -.0018, .0004)
+    m.grab((-.034, -.151, 1.7755), .020, (-.001, -.0006, .0046), (1.6, 1, .75)); m.grab((.027, -.152, 1.7730), .018, (-.0010, -.0012, -.0026), (1.4, 1, .7)); m.refresh()   # she lifts the right brow to see under the lid
+    for s, k in ((1, 1.0), (-1, 1.15)):
+        m.line([(.0195 * s, 1.7600), (.0300 * s, 1.7645 - .0012 * (s < 0)), (.0410 * s, 1.7618), (.0480 * s, 1.7560)], .0013, .0011 * k, .5)                                       # fold of the upper lid
+        m.push((.0310 * s, -.146, 1.7372), .0105, .0026 * k, (1.55, 1, .62)); m.refresh()                                                                             # bag
+        m.line([(.0170 * s, 1.7440), (.0215 * s, 1.7345), (.0310 * s, 1.7297 - .0010 * k), (.0415 * s, 1.7330), (.0475 * s, 1.7400)], .0022, .0013 * k, .30)
+        m.line([(.0195 * s, 1.7418), (.0290 * s, 1.7382), (.0400 * s, 1.7400)], .0011, .0004, .4)
+        m.line([(.0205 * s, 1.7335), (.0300 * s, 1.7235), (.0415 * s, 1.7205)], .0034, .0012 * k, .2)                                                                  # tear trough runs into the cheek
+        for a, b, c, d in ((.0480, 1.7535, .0600, 1.7590), (.0485, 1.7500, .0620, 1.7500), (.0475, 1.7460, .0590, 1.7405), (.0470, 1.7425, .0545, 1.7345)): m.line([(a * s, b), ((a + c) / 2 * s, (b + d) / 2 + .0006), (c * s, d)], .0009, .00035 * k, .4)
+    # ---- forehead: the lines sit higher on the right, where the brow works
+    for z0, a, d in ((1.7905, .0013, .00035), (1.8005, .0022, .0006), (1.8110, .0030, .0004)): m.line([(x0, z0 + a * np.cos((x0 + .030) * 55) - .02 * abs(x0) ** 1.2 + .0007 * np.sin(x0 * 190 + z0 * 900)) for x0 in np.linspace(-.047, .036, 9)], .0016, d, .55)
+    m.line([(-.0055, 1.7630), (-.0072, 1.7720), (-.0060, 1.7815)], .0019, .0008, .5); m.line([(.0078, 1.7620), (.0088, 1.7700), (.0074, 1.7775)], .0019, .0011, .5); m.line([(-.011, 1.7585), (.0, 1.7560), (.011, 1.7588)], .0010, .0008, .4)
+    # ---- mouth
+    ml = 1.6752; m.refresh(); x, y, z = v.T; w = smoothstep((.030 - np.abs(x)) / .010) * smoothstep((-.118 - y) / .012); q = z - ml; band = np.exp(-(q / .0125) ** 4) * w; v[:, Z] = ml + q * (1 - .36 * band); v[:, Y] += .0026 * np.exp(-(q / .0085) ** 2) * w
+    v[:, X] *= 1 + .05 * np.exp(-(q / .012) ** 2) * w; m.grab((.0255, -.132, ml - .0005), .0135, (.0008, .0012, -.0034)); m.grab((-.0255, -.132, ml), .0120, (-.0010, .0010, .0011)); m.grab((-.012, -.146, ml + .004), .012, (0, 0, .0008)); m.refresh()
+    for s, k in ((1, 1.2), (-1, .9)):
+        m.line([(.0175 * s, 1.7170), (.0255 * s, 1.7060), (.0325 * s, 1.6910), (.0352 * s, 1.6770), (.0335 * s, 1.6660)], .0036, .0019 * k, .50, wide=3.0)               # from the nostril past the mouth
+        m.line([(.0268 * s, 1.6735 - .002 * (s > 0)), (.0292 * s, 1.6650), (.0285 * s, 1.6530), (.0262 * s, 1.6440)], .0028, .0010 * k, .35)                            # from the corner to the jaw
+        m.line([(.0400 * s, 1.7060), (.0445 * s, 1.6890), (.0435 * s, 1.6700)], .0040, .0007 * k, .2)
+    x, y, z = m.V.T; fr = (np.abs(x) < .027) & (y < -.128) & (np.abs(z - ml) < .010); g = []  # close the mouth: measure the slit column by column and meet in the middle
+    xs = np.linspace(-.024, .024, 13)
+    for x0 in xs:
+        k = fr & (np.abs(x - x0) < .0022); ys = y[k].min(); k &= y < ys + .0045; zz = np.sort(z[k]); d = np.diff(zz); i = np.argmax(d * (np.abs(zz[:-1] + d / 2 - ml) < .005)); g.append((zz[i], zz[i + 1]))
+    g = np.array(g); lo, up = np.interp(x, xs, g[:, 0]), np.interp(x, xs, g[:, 1]); mid = (lo + up) / 2; w = smoothstep((.0275 - np.abs(x)) / .004) * smoothstep((-.120 - y) / .010); u = np.where(z > mid, 1, -1); h = np.where(z > mid, up - mid, mid - lo) - .00012; f = np.exp(-((z - np.where(z > mid, up, lo)) / .0055) ** 2); m.V[:, Z] -= u * h * f * w; print("mouth gap mm", ((g[:, 1] - g[:, 0]) * 1000).round(2))
+    m.push((0, -.142, 1.6560), .0130, -.0020, (1.6, 1, .6)); m.grab((.0012, -.142, 1.6335), .017, (.0012, -.0030, -.0022), (.95, 1, .9)); m.line([(.0008, 1.6400), (.0014, 1.6310)], .0020, .0004, .3)
+    # ---- neck: cords, hollows, a windpipe
+    def cord(pts, w0, h, k=1.0): d, u = m.curve_dist(pts); f = np.exp(-(d / w0) ** 2) * np.sin(np.pi * np.clip(u, 0, 1)) ** .5; f[~np.isfinite(d)] = 0; i = np.nonzero(f > 1e-3)[0]; N = m.normals(); m.V[i] += N[i] * (f[i] * h)[:, None]
+    for s in (1, -1):
+        cord([(.060 * s, .004, 1.685), (.050 * s, -.022, 1.640), (.034 * s, -.044, 1.580), (.012 * s, -.062, 1.528)], .0085, .0042); cord([(.013 * s, -.088, 1.618), (.0165 * s, -.074, 1.590), (.021 * s, -.063, 1.553)], .0032, .0020 + .0005 * s); cord([(.010 * s, -.066, 1.520), (.045 * s, -.060, 1.530), (.095 * s, -.035, 1.548)], .0075, .0038)
+        m.push((.050 * s, -.040, 1.552), .026, -.0070, (1.3, 1, .7)); m.push((.040 * s, -.080, 1.500), .024, -.0022, (1.3, 1, .7))
+    m.push((0, -.066, 1.527), .013, -.0055); m.push((0, -.080, 1.592), .013, .0024, (.8, 1, 1.2))
+    for z0, d in ((1.603, .0009), (1.582, .0012), (1.566, .0008)): m.line([(x0, z0 + .10 * abs(x0) + .001 * np.sin(x0 * 130)) for x0 in np.linspace(-.036, .036, 7)], .0011, d, .5)
+    for k in range(4): m.line([(.0055 * (1 if k % 2 else -1), 1.500 - .022 * k), (.030, 1.492 - .022 * k), (.052, 1.496 - .022 * k)], .006, .0007, .2); m.line([(-.0055, 1.500 - .022 * k), (-.030, 1.492 - .022 * k), (-.052, 1.496 - .022 * k)], .006, .0007, .2)
+    # ---- ears: age makes them bigger; the left one stands off
+    for s, a in ((1, 11), (-1, 5)):
+        c = np.array([.0655 * s, -.004, 1.722]); w = smoothstep((np.abs(m.V[:, X]) - .0660) / .006) * smoothstep((m.V[:, Y] + .024) / .012) * smoothstep((.050 - m.V[:, Y]) / .02) * smoothstep((m.V[:, Z] - 1.678) / .008) * smoothstep((1.768 - m.V[:, Z]) / .010) * (np.sign(m.V[:, X]) == s); q = (m.V - c) @ (rig.rot([0, 0, 1], a * s) * 1.0).T * [1.05, 1.10, 1.12 + .02 * (s > 0)]; m.V += w[:, None] * (q + c - m.V)
+    # ---- nothing alive is smooth
+    r = np.random.default_rng(8); P = m.V; nn = np.zeros(len(P))
+    for sc, am in ((.030, .00022), (.013, .00012), (.006, .00006)):
+        k = r.normal(0, 1, (8, 3)); k /= np.linalg.norm(k, axis=1)[:, None]; nn += am * np.sin((P @ k.T) * (2 * np.pi / (sc * r.uniform(.7, 1.4, 8))) + r.uniform(0, 6.28, 8)).sum(1) / 2.6
+    a = fall(np.linalg.norm((P - [0, -.09, 1.70]) / [1, 1, 1.4], axis=1), .11); m.V += m.normals() * (nn * a)[:, None]; return m.V
+
+
+def eyeballs():
+    """The base's own eyes carried through the same reshaping: centre and radius per side."""
+    D = np.load(os.path.join(WORK, "base.npz")); B = np.load(os.path.join(WORK, "body0.npz")); M, J, T = rig.pose(G=BD.REST, L=BD.RESTL, scale=BD.proportions()); nm = [str(n) for n in B["names"]]; dz = B["J"][nm.index("Head")][2] - J["Head"][2]; out = {}
+    for s in "LR":
+        E = D[f"E_female_eye_{s}_v"]; A, t = M["Head"]; P = E @ A.T + t + [0, 0, dz]; c = P[P[:, 1] > np.quantile(P[:, 1], .3)]; q = np.linalg.lstsq(np.c_[2 * c, np.ones(len(c))], (c ** 2).sum(1), rcond=None)[0]; out[s] = (q[:3], np.sqrt(q[3] + (q[:3] ** 2).sum()))
+    return out
+
+
+if __name__ == "__main__":
+    t = time.time(); D = np.load(os.path.join(WORK, "base.npz")); B = dict(np.load(os.path.join(WORK, "body0.npz"))); V, F = B["V"].astype(float), D["F"]; H = np.load(os.path.join(WORK, "t", "head0.npz")); i = H["idx"]; f = H["F"]
+    P = V[i].copy(); Q = sculpt(P, f); w = smoothstep((P[:, 2] - 1.455) / .03) * smoothstep((.17 - np.abs(P[:, 0])) / .05); V[i] = P + (Q - P) * w[:, None]; B["V"] = V.astype(np.float32); np.savez(os.path.join(WORK, "body1.npz"), **B)
+    from hero import uvsphere
+    EV, EF, IV, IF, n, n2 = [], [], [], [], 0, 0
+    for s, (c, r) in eyeballs().items():
+        c = c + [0, .0040, 0]; print(s, c.round(4), round(r, 5)); v, q = uvsphere(r); EV.append(v + c); EF.append(q + n); n += len(v); k = v[:, 1] < -r * .87; v2 = v * 1.01 + c; ff = q[k[q].all(1)]; IV.append(v2); IF.append(ff + n2); n2 += len(v2)
+    np.savez(os.path.join(WORK, "t", "head1.npz"), V=V[i], F=f, EV=np.concatenate(EV), EF=np.concatenate(EF), IV=np.concatenate(IV), IF=np.concatenate(IF)); print("%.1fs" % (time.time() - t))

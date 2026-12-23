@@ -227,3 +227,22 @@ One line per non-obvious choice, with the reason. Newest at the bottom.
 - D298 Numbers after the bot runs: life 1.0, then 1.3, now 1.5, damage 0.8 to 1.0, sweep every 2.5 s instead of 3.5 and 1.0 s of warning instead of 1.2. Last run, weapon only, three fights per class: 9 of 9 won in 41 to 69 s. As the end of nine full runs through the ruin: 9 of 9 won in 53 to 80 s, 27 to 58 % of the player's life lost.
 - D299 The whole ruin takes the bot 3.4 to 4.1 min (2.3 to 3.2 before). The longest quiet stretch on the main route is now 6.7 s, on the way into the great skeleton's room, on purpose.
 - D300 After reaching the upper floor, a player who dies in the ruin starts again upstairs instead of at the front door.
+## Art direction and the hero model (23 December 2026)
+
+Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the Tide Marsh branch.
+
+- D320 `ART_BIBLE.md` decides how things look, `ART_DIRECTION.md` stays for technical rules. One voice needs one file.
+- D321 The three classes share one idea, *the exchange*: where Outside gave a person something, something of theirs is missing and the hole shows. It gives every design choice a reason to be there.
+- D322 The Occult Scholar is a woman of 52, a dismissed lecturer. A face with a history is rarer in this genre than a handsome one. The game's other models are untouched.
+- D323 She wears the covers of the folio as a collar and the folio wears the sleeve she cut off. The outline alone tells what happened, which none of the other eleven did.
+- D324 The folio hangs as a girdle book, wrapped and chained, not strapped flat. That is how books were really carried on a belt, and it swings.
+- D325 The right coat front is cut off at the hip. The long side stays one uninterrupted blade and the casting side stays free.
+- D326 No hat on her. The wide brim is the Gunfighter's outline.
+- D327 The Hue runs only from sick green to magenta. The older cyan stop is dropped, because Ian's text names these two.
+- D328 Three designs were built fully before one was chosen: Bound, Slung, Gown. The two that lost are kept in `concepts/` with the reason.
+- D329 The body starts from Blender Studio's Human Base Meshes, not from MPFB: better hands and feet, and free for commercial use.
+- D330 Clothes are drafted as flat pattern pieces by own scripts and draped with Blender's cloth simulation. The flat pieces are also the texture layout, so weave and stitches never stretch.
+- D331 No image generator was used. Codex is not installed, so the prompt's fallback applies: free scans plus own procedural textures.
+- D332 Concept sheets are ink-and-wash drawings made from the real 3D parts, so what was approved on paper is what gets built.
+- D333 Gunfighter and Zealot follow the canon backstories (Montfaucon 1918; Father Crane and the South Boston rings). Sheets only, no models, as asked.
+- D334 Result folders are in the project root under the names Ian gave them. The logs stay in `swarm/`, where this project already keeps them.

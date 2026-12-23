@@ -1,0 +1,230 @@
+# Art bible: Project Drowned Star
+
+This file decides how everything in the game looks. Names, story, engine and folders come from `design/CANON.md`. Where the older
+`design/art/ART_DIRECTION.md` says something different about looks, this file wins; its technical parts (light units, file names,
+bone names, budgets per zone) still apply.
+
+## 1. The one question
+
+Look at a finished picture and ask what a stranger would say.
+
+* "**Who** made this?" Good. Somebody chose that hem.
+* "**What** made this?" Start again. Nobody chose anything.
+
+Every shape in the game answers a second question: **what did it cost, and who paid?** In this world magic is never free, and the
+bill is always visible.
+
+## 2. Pillars
+
+1. **Designed silhouettes.** A figure works as solid black first. Slightly heroic, slightly wrong. If two characters can be mixed
+   up in black, one of them is redesigned.
+2. **Costume as biography.** Everything worn was bought, issued, stolen, repaired or inherited, and you can say when. An item
+   without an answer comes off.
+3. **The exchange.** Nothing from Outside is a gift. Where a person gained something, something of theirs is missing, and the hole
+   is in plain sight. This is the idea that ties the three classes together.
+4. **Oppressive industry.** Canneries, gasworks, foundries, church iron, wet brick. Machines built like altars, altars built like
+   machines. Iron is always too heavy for its job.
+5. **Murk with one colour that lies.** The whole world lives between tar and bone. One colour does not belong, and it is not
+   willing to say which colour it is.
+6. **Realistic surfaces on designed forms.** The wool is real wool, the leather is real leather. The coat they are cut into was
+   drawn by somebody with an opinion.
+
+![Palette](concepts/00_palette.png)
+
+## 3. Shape language
+
+**Long verticals, sharp tapers.** Weight sits at the shoulders and at the hem, never at the waist.
+
+| Rule | Number |
+|---|---|
+| Height of a player character | 8 heads, about 1.80 m |
+| Shoulders to waist, dressed | at least 1.7 : 1 |
+| A hem is a blade | it runs at 20 to 45 degrees and ends in a point; a level hem means a uniform, a servant or a corpse |
+| Big, medium, small shapes | about 70 : 25 : 5 of the surface |
+| Calm area | at least half the figure carries nothing smaller than a hand |
+| Focal points | one first read, one second read, nothing else competes |
+| One side is heavier | always, and the figure stands as if it knows |
+| Straight lines | allowed on anything made by a machine or a carpenter; never on cloth or skin |
+
+**Symmetry is a lie people tell with uniforms.** Faces, clothes, wear and repairs are never mirrored.
+
+**How it is drawn from above.** The game camera looks down at 50 degrees and shows a figure about 150 pixels tall. From there a
+player sees, in this order: head and collar, shoulders, hands, hem. Each class gets one clear shape in each of those four places.
+
+## 4. Colour
+
+| Name | Hex | Where | Share of a figure |
+|---|---|---|---|
+| Tar black | `#1E1F21` | dyed wool, iron, wet hair | 35 to 50 % |
+| Wet slate | `#3A4147` | trousers, roofs, sea, stone | 10 to 20 % |
+| Tobacco brown | `#4A382A` | waistcoats, straps, timber, old blood | 10 to 20 % |
+| Bone | `#B9AD92` | linen, paper, vellum, skin in cold light | 5 to 15 % |
+| Oxidised brass | `#8A7440`, green in the creases `#4F6B5C` | buckles, studs, fittings | under 3 % |
+| Oxblood calf | `#4A261C` | book leather only | under 5 % |
+| **The Hue** | from `#B8FF2E` to `#E040FF` | only where Outside has touched | under 1 % of a figure, under 3 % of a picture |
+
+No albedo darker than `#1C1C1C` or brighter than `#D8CDB4`. "Black" clothes are dark grey clothes that are wet.
+
+**The Hue.**
+* Seen straight on it is sick green. Seen at a grazing angle it is magenta. It never rests between them on a flat surface; it
+  slides as you walk around it.
+* It is always *inside* something: under skin, in a crack, behind a stitch. It is never painted on, never a glowing outline, never
+  a rune floating in the air.
+* The light it throws has the wrong colour, violet `#7B3CFF`, and it is weak. It cannot light a room.
+* It ignores fog and dirt. Everything else in the picture gets duller with distance; the Hue does not.
+* If a picture works without it, take it out.
+
+## 5. Materials
+
+Each material has a story of use. Wear appears where hands, straps, weather and furniture touch, and nowhere else.
+
+| Material | Look | Roughness | Wears by |
+|---|---|---|---|
+| Greatcoat wool (melton) | dense, matt, short nap; soaks water from the hem upward | 0.80 to 0.95, wet 0.45 | nap rubbed flat and shiny at elbows, cuffs, seat, under straps |
+| Dye | home-dyed black over olive; uneven, olive shows at seams, under flaps, in folds | as the cloth | fades on shoulders first |
+| Linen | thin, yellowed, soft creases that stay | 0.70 to 0.85 | grey at collar and cuff |
+| Strap leather | hard, cracked across the bend, dark at the holes | 0.35 to 0.60 | pale edges, buckle scars |
+| Book calf | thin, scuffed to red suede at corners, traces of gold | 0.40 to 0.65 | corners bump and open like cardboard |
+| Brass | brown, bright only where a thumb goes every day | 0.25 to 0.55 | green in the creases |
+| Iron | brown-black, pitted, oiled by somebody who cares | 0.45 to 0.75 | orange only where it is wet daily |
+| Skin | pores, veins, uneven redness, dry lips, wet eyes | 0.35 to 0.60, varied | |
+| Vellum skin | translucent, faint follicle dots, yellowing to the edges, no redness | 0.30 to 0.45 | cockles near heat, tears along the grain |
+
+* Seams, hems and stitches are real: cloth has thickness, a turned edge and a lining.
+* Two different materials never meet without a reason that holds them together: a stitch, a rivet, a buckle, a knot.
+* Hand repairs are visible and slightly wrong. The person who did them was good with books, not with coats.
+
+## 6. Light
+
+* The base is overcast or night: soft, cold, from above. One warm lamp gives the shape. The Hue is third and smallest.
+* Lamps are safety. A figure turns its human side to the lamp and its changed side to the dark.
+* Side light from low and behind. Never flat light from the camera.
+* Wet ground carries the reflections; that is where the picture gets its brightness, not from the sky.
+* The darkest third of the picture still has shapes in it.
+* No light without a source you could switch off, blow out or bury.
+
+## 7. Horror
+
+1. **Specific beats much.** A wedding ring sunk into swollen flesh is worth more than a bucket of blood.
+2. **Corruption follows anatomy.** Gills open where the neck allows them. An extra joint has muscles that pull it. Ask a doctor,
+   then ask a tailor how the person dresses around it.
+3. **It is somebody's.** Every change happened to a person who hides it, treats it or has got used to it: a bandage, a longer
+   sleeve, a cushion on the chair.
+4. **Restraint first.** One wrong thing per figure while the player is calm. The second one appears later and means something.
+5. **Pain has a history.** Old wounds are healed badly, new ones are dressed. Fresh blood means something happened in the last hour.
+6. **It is never decoration.** No tentacle, eye or tooth as an ornament.
+
+## 8. Sanity on the body
+
+Sanity is read from posture and outline first, from skin second. From the game camera a player must know the stage without an icon.
+
+| Stage | One phrase | Outline from above | Body | Colour |
+|---|---|---|---|---|
+| Lucid | the closed book | narrow, upright, weight on one side | holds the change away from herself, controls it | a few points of the Hue |
+| Fraying | the binding comes loose | tilted, straps hang, edges open | the changed part leads, the person follows | a line of it |
+| Lost | the open book | wide, spread, off the ground at the heels | the changed part carries the person | surfaces of it, still under 5 % |
+
+The stages are built from the same model: a second set of shapes on the same mesh, a second set of masks on the same textures, and
+different idle and walk clips. Nothing pops in.
+
+![Three stages of sanity](concepts/07_sanity_stages.png)
+
+All three stages can be told apart in the small game camera pictures: upright, tilted, spread. The build plan for the later two is on
+the sheet.
+
+## 9. The three classes
+
+They are one family: a real profession, one heavy side, one exchange, one place where the Hue lives.
+
+| | Occult Scholar | Gunfighter | Zealot |
+|---|---|---|---|
+| Shape | open book on a narrow spine, blades for hems | wedge, wide above and narrow below | bollard, one thick block |
+| Head from above | two boards standing like an open book | wide brim, one side burned away | bare skull, wool collar |
+| Heavy side | her left: the chained folio | right hip: one long gun | both fists, more on the left |
+| The exchange | took the covers off the book, gave it her sleeve and her skin | had the steel cut out of his side, had it forged into the gun | gave the collar back, got breath from somewhere else |
+| Where the Hue lives | holes in the vellum of her right forearm | the old wound in his flank and the hammer of the gun | slits at the side of the neck, seen when he breathes |
+| Moves like | someone carrying a full glass | someone who counts exits | someone walking into the sea |
+
+![Gunfighter](concepts/08_gunfighter.png)
+
+![Brawler / Zealot](concepts/09_zealot.png)
+
+The Gunfighter and the Zealot exist as silhouette and colour sheets only. When they are built, these sheets are the brief.
+
+## 10. The Occult Scholar
+
+*She has bound herself like a book, to keep what she read from getting out.*
+
+![Twelve silhouettes](concepts/01_silhouettes.png)
+
+Twelve outlines were tried. Three went to full design: [Bound](concepts/02_design_bound.png), [Slung](concepts/03_design_slung.png)
+and [Gown](concepts/04_design_gown.png). Bound won, because it is the only one whose outline tells what happened without any colour.
+
+![Turnaround](concepts/05_turnaround.png)
+
+**Who.** Fifty-two. Lecturer in comparative antiquities until the university asked her to leave, then a dealer in rare books. Polite
+for thirty years. She read the folio to the end, because she always reads to the end. She has not slept through a night since 1925.
+
+**The exchange.** She cut the covers off the folio, because a book without covers cannot be closed and a thing that cannot be closed
+cannot be opened either. That was her theory. The covers stand round her head now, spine at the nape. The folio was cold without
+them, so it wears the sleeve she cut from her own coat. Both of them are worse off.
+
+**What she wears and why.**
+
+| Item | Where it is from | What it shows |
+|---|---|---|
+| Greatcoat | her brother's, US Army 1918, issued at Camp Devens where influenza killed him in the same month | too wide in the shoulder, dyed black in a bathtub; olive at the seams, inside, and in the turned-back cuff |
+| Shoulder straps, pocket flaps, brass buttons | came with the coat | it was a uniform once. The right strap holds the cross strap in place |
+| Right sleeve and right front | cut off with bookbinder's shears, the front at the hip | the arm no longer bears cloth and the leg needs room; the back runs out in one long blade |
+| Lead in the left hem | type from the university press | the long side hangs straight in wind |
+| Back seam | opened and laced over five cords, like the spine of a book | the coat was cut for a man |
+| Collar | the folio's own covers: calf over oak board, hollow spine with five raised bands, marbled paper inside, brass on the corners | whip-stitched to what is left of the coat collar; left board whole, right one broken when she fell on it |
+| Stubs behind the neck | what stays in a binding when the pages are cut out | she did it herself, and in a hurry |
+| Belt and cross strap | an officer's, pawn shop, never asked whose | carries the book, holds up the shoulder that has no sleeve |
+| Waistcoat, tobacco wool | her own, from the good years | gapes at the top: she has lost eleven kilos |
+| Shirt, linen, collar open | her own, turned once | right sleeve rolled above the elbow and held by a brass garter |
+| Grey glove, left hand | handling glove from the reading room | the right one does not fit any more |
+| Tall boots | her own, resoled twice | one lace is binder's cord |
+| The folio | carried as a girdle book, the way monks carried theirs: wrapped in her sleeve, gathered, whipped with cord, hung in a leather frog on the belt | the cuff on top still has its two buttons; the fore edge is swollen with damp, slips mark the places she must not read again |
+| Chain | a reading room chain, cut from the desk | the book is not chained so that nobody steals it |
+
+**First read: the right forearm.** From four fingers above the elbow down, her skin has turned to vellum: thin, translucent, ruled
+with faint lines, pricked along both edges by a scribe who was not there. Three holes have opened the way holes open in stretched
+parchment, oval, with thick rims. She has stitched the edges so they do not run. Behind them are tendons, and behind the tendons is
+the Hue. The nail and tip of the index finger have split like the nib of a pen, and the fingertips are black with ink that does not
+wash off.
+
+**Second read: the face.** Long, bony, no longer kind. The nose was broken on the ninth of August and she set it herself, to the
+left. The right eyelid hangs and the right pupil is small, because the same nerve runs up from that arm. The mouth is uneven: one
+half still says "please". Grown-out cropped hair, cut by herself without a mirror, grey at the temples. No hat: the wide brim belongs
+to the Gunfighter.
+
+![Details](concepts/06_details.png)
+
+**How she stands.** Straight, because the book pulls her to the left and she does not allow it. The right arm is held away from the
+coat, like a surgeon who has washed.
+
+## 11. Never do this
+
+* No belt, pouch, strap, buckle, chain, rune, skull, spike or tentacle without a job.
+* No perfect symmetry. No mirrored textures on faces, coats or wear.
+* No detail spread evenly. Noise is not richness.
+* No generic handsome face. No face without a history.
+* No glow outlines, floating runes, magic circles or coloured smoke.
+* No purple night, no orange-and-teal. The world is slate and tobacco.
+* No clean metal, no plastic shine, no leather that never bent.
+* No cloth without thickness, no hem without a turn, no strap that ends in nothing.
+* No armour on people who would be arrested for wearing it.
+* No tricorn, no short shoulder cape, no top hat with goggles, no plague mask. Other games own those pictures.
+* Nothing taken from *Blood Omen 2* or any other game: no character, costume, symbol or name. We share a love of long coats and heavy
+  shoulders, not a wardrobe.
+* No monster that is only wet.
+* No gore as a substitute for an idea.
+
+## 12. How a picture gets approved
+
+1. Black: is it still somebody?
+2. Game camera, 150 pixels tall: which class, which way is it facing, where are the hands?
+3. Grey clay: do the big shapes work without any texture?
+4. Close: face, both hands, boots, collar, every place two materials meet.
+5. Ask for the reason of three random details. One missing answer sends it back.

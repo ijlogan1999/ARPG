@@ -20,23 +20,27 @@ def rest(level="L2"):
 
 POSES = {
     "a": dict(),
-    "lucid": dict(root=(.012, .0, -.012), G={
-        "Hips": [(rig.Y, -2.5), (rig.Z, 6)], "Spine": [(rig.Y, 2.0), (rig.X, -1)], "Chest": [(rig.Y, 2.0), (rig.Z, -3)], "UpperChest": [(rig.Y, -1.0), (rig.Z, -4), (rig.X, 2)],
-        "Neck": [(rig.X, 5), (rig.Z, -4)], "Head": [(rig.X, -2), (rig.Z, -10), (rig.Y, -2)],
-        "LeftShoulder": [(rig.Y, 3)], "LeftUpperArm": [(rig.Y, 13), (rig.X, 5)], "RightShoulder": [(rig.Y, 2)], "RightUpperArm": [(rig.Y, -1), (rig.X, -7), (rig.Z, 10)]},
-        L={"LeftLowerArm": [("x", 10)], "RightLowerArm": [("x", 46)], "RightHand": [("x", 6)]},
-        feet={"Left": (.0, .02, 4), "Right": (-.035, -.10, -12)}),
+    # weight on the left leg under the book, right arm carried away from the coat like a surgeon's
+    "lucid": dict(root=(.014, .0, -.014), G={
+        "Hips": [(rig.Y, -3), (rig.Z, 7)], "Spine": [(rig.Y, 2.5), (rig.X, 1)], "Chest": [(rig.Y, 2.5), (rig.Z, -3)], "UpperChest": [(rig.Y, -.5), (rig.Z, -5), (rig.X, 3)],
+        "Neck": [(rig.X, 7), (rig.Z, -5)], "Head": [(rig.X, 1), (rig.Z, -10), (rig.Y, -3)], "LeftShoulder": [(rig.Y, 4)], "RightShoulder": [(rig.Y, 2)]},
+        arms={"Left": dict(to=(.292, -.060, 1.066), elbow=(.38, .95, 0), twist=-10, hand=[("x", 14)]),
+              "Right": dict(to=(-.352, -.190, 1.050), elbow=(-.42, .90, -.1), twist=34, hand=[("x", -8)])},
+        feet={"Left": (.0, .025, 6), "Right": (-.030, -.105, -16)}, hands={"Left": (30, 34, 36, 40, 14), "Right": (2, 20, 30, 38, 10)}),
+    "still": dict(root=(.0, .0, -.008), G={"Hips": [(rig.Z, 3)], "Neck": [(rig.X, 6)], "Head": [(rig.X, 2), (rig.Z, -5)], "UpperChest": [(rig.X, 2)], "LeftShoulder": [(rig.Y, 3)], "RightShoulder": [(rig.Y, -3)]},
+        arms={"Left": dict(to=(.285, -.03, .955), elbow=(.4, .9, 0), twist=-5, hand=[("x", 5)]), "Right": dict(to=(-.290, -.07, .955), elbow=(-.4, .9, 0), twist=5, hand=[("x", 5)])},
+        feet={"Left": (-.005, .02, 5), "Right": (.0, -.06, -10)}, hands={"Left": (20, 24, 28, 32, 10), "Right": (16, 22, 28, 34, 10)}),
 }
 
 
-def under(V, N, W, names, J, torso=.010, pad=.020, arm=.006):
+def under(V, N, W, names, J, torso=.010, pad=.020, arm=.006, wide=.0):
     """Collider for the coat: skin plus shirt, waistcoat and the coat's own shoulder pads."""
     w = lambda *p: sum(W[:, k] for k, n in enumerate(names) if any(q in n for q in p))
     tr, ar = w("Hips", "Spine", "Chest", "Shoulder"), w("UpperArm", "LowerArm"); off = torso * tr + arm * ar + .012 * w("UpperLeg", "LowerLeg")
     V = V + N * off[:, None]
     for s, S in ((1, "Left"), (-1, "Right")):
-        c = J[S + "UpperArm"] + np.array([.018 * s, 0, .040]); d = np.linalg.norm((V - c) / [1.25, 1.2, .9], axis=1); k = np.clip(1 - d / .085, 0, 1); k = k * k * (3 - 2 * k)
-        V = V + k[:, None] * np.array([.55 * s, 0, .85]) * pad
+        c = J[S + "UpperArm"] + np.array([.018 * s, 0, .040]); d = np.linalg.norm((V - c) / [1.25, 1.2, .9], axis=1); k = np.clip(1 - d / (.085 + wide * .5), 0, 1); k = k * k * (3 - 2 * k)
+        V = V + k[:, None] * (np.array([.55 * s, 0, .85]) * pad + np.array([s * wide, 0, 0]))
     return V
 
 
@@ -51,15 +55,19 @@ def fingers(L, side, curl, spread=0.0, thumb=10):
 
 def posed(pose="lucid", level="L2"):
     b, J, Tp = rest(level); P = POSES[pose] if isinstance(pose, str) else pose
-    M, J2, T2 = rig.stand(J, Tp, P.get("G"), P.get("L"), P.get("root", (0, 0, 0)), P.get("feet"))
+    L = dict(P.get("L") or {})
+    for side, c in (P.get("hands") or {}).items(): fingers(L, side, c[:4], thumb=c[4])
+    M, J2, T2 = rig.stand(J, Tp, P.get("G"), L, P.get("root", (0, 0, 0)), P.get("feet"), arms=P.get("arms"))
     V = rig.skin(b.V, b.W, M, b.names)
     return T.Body(V, b.F, b.W, b.names, J2), J2, T2, M
 
 
-def follow(X, M, k=8, smooth=None):
+def follow(X, M, k=8, smooth=None, legs=1.0):
     """Carry points drafted in the rest pose into the pose with the weights of the nearest skin."""
     b = rest()[0]; sh = X.shape; q = X.reshape(-1, 3); d, i = b.t.query(q, k=k); w = 1 / (d + .004) ** 2; w /= w.sum(1, keepdims=True)
     W = (b.W[i] * w[..., None]).sum(1)
+    if legs < 1:  # skirts hang from the hips, they do not walk with the legs
+        l = [i for i, n in enumerate(b.names) if any(q in n for q in ("UpperLeg", "LowerLeg", "Foot", "Toes"))]; W = W.copy(); m = W[:, l].sum(1); W[:, l] *= legs; W[:, b.names.index("Hips")] += m * (1 - legs)
     if smooth is not None: W = smooth(W)
     return rig.skin(q, W, M, b.names).reshape(sh)
 
@@ -82,14 +90,32 @@ def blender(script, *a):
     return out
 
 
-def drape(name, g, M, colliders, **kw):
+def drape(name, g, M, colliders, legs=1.0, **kw):
     """Simulate a drafted garment in the pose M. Returns the packed garment and the final points."""
-    D = g.pack(); X = follow(D["X"], M, smooth=grid_smooth(g)); D["X"] = X
+    D = g.pack(); X = follow(D["X"], M, smooth=grid_smooth(g), legs=legs) if M is not None else D["X"]; D["X"] = X
     for i, (V, F) in enumerate(colliders): D[f"C{i}_V"], D[f"C{i}_F"] = V, F
-    a, b = os.path.join(FIG, name + "_in.npz"), os.path.join(FIG, name + "_out.npz"); np.savez(a, **D)
+    a, b = os.path.join(FIG, name + "_in.npz"), os.path.join(FIG, name + "_out.npz")
+    import hashlib  # the same cloth in the same pose is not simulated twice
+    hs = hashlib.md5(repr(sorted(kw.items())).encode())
+    for k in sorted(D): hs.update(k.encode()); hs.update(np.round(D[k], 5).tobytes() if D[k].dtype.kind == "f" else np.asarray(D[k]).tobytes())
+    tag = os.path.join(FIG, name + "_tag.txt")
+    if os.path.exists(b) and os.path.exists(tag) and open(tag).read() == hs.hexdigest(): return D, np.load(b)["V"]
+    np.savez(a, **D)
+    if os.path.exists(tag): os.remove(tag)
     out = blender("drape.py", a, b, *[f"{k}={v}" for k, v in kw.items()])
-    print(name, [l for l in out.splitlines() if "DRAPE" in l][-1:], flush=True)
+    print(name, [l for l in out.splitlines() if "DRAPE" in l][-1:], flush=True); open(tag, "w").write(hs.hexdigest())
     return D, np.load(b)["V"]
+
+
+def outward(D, V, g, J2):
+    """Turn the faces of every panel so that they look away from the body (or from the arm, for sleeves)."""
+    F = D["F"].copy(); p0 = np.append(D["pstart"], 1 << 40); own = np.searchsorted(p0, F[:, 0], "right") - 1; c = V[F].mean(1); n = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]])
+    for k, name in enumerate(g.panels):
+        m = own == k
+        if "Sleeve" in name: q = V[g.panels[name]["id"]].mean(1); o = c[m] - q[cKDTree(q).query(c[m])[1]]
+        else: o = (c[m] - J2["Spine"]) * [1, 1, 0]
+        if (n[m] * o).sum() < 0: F[m] = F[m][:, ::-1]
+    return F
 
 
 def weld(D, V):
@@ -108,6 +134,14 @@ def weld(D, V):
 
 
 class Parts(dict):
+    def paint(s, name, rgb=None, glow=None, rough=None):
+        """Per vertex colour (sRGB 0..1), glow strength and roughness for concept renders."""
+        s.__dict__.setdefault("vc", {})[name] = (rgb, glow, rough)
+
+    def inside(s, name, color):
+        """Second colour for the inner side of a thick sheet."""
+        s.__dict__.setdefault("ins", {})[name] = color
+
     def put(s, name, V, F, color, thick=0.0, sub=0, rough=.8, metal=0.0, smooth=1):
         s[name] = (np.asarray(V, np.float32), F, color, thick, sub, rough, metal, smooth)
 
@@ -117,6 +151,11 @@ class Parts(dict):
             F = list(F) if not isinstance(F, np.ndarray) else F
             if isinstance(F, np.ndarray): o[k + "|F"], o[k + "|S"] = F.reshape(-1), np.full(len(F), F.shape[1])
             else: o[k + "|F"], o[k + "|S"] = np.concatenate([np.asarray(f) for f in F]), np.array([len(f) for f in F])
+            c3 = s.__dict__.get("vc", {}).get(k)
+            if c3:
+                for q, a in zip(("VC", "VE", "VR"), c3):
+                    if a is not None: o[k + "|" + q] = np.asarray(a, np.float32)
+            if k in s.__dict__.get("ins", {}): o[k + "|I"] = np.array(s.ins[k])
             o[k + "|V"] = V; o[k + "|P"] = np.array([t, sub, r, m, sm], float); o[k + "|C"] = np.array(c)
         np.savez(path, **o)
 
