@@ -131,6 +131,21 @@ def hers(V, F):
     m.push((.0, -.146, 1.6843), .0105, .0013, (2.0, 1, .50)); m.push((.0, -.144, 1.6752), .0105, .0017, (1.8, 1, .55)); return m.V
 
 
+def jawline(m):
+    """Round 7 said: as soon as she turns her head the jaw runs into the neck. One edge from below the ear to the chin, one long hollow in front of the chewing muscle, no small lumps beside it."""
+    def onto(pts, s, n=40):
+        P = spline(np.array(pts, float) * [s, 1, 1], n); vi = np.nonzero(m.V[:, 0] * s > -.002)[0]; P = m.V[vi][cKDTree(m.V[vi]).query(P)[1]]
+        for _ in range(8): P[1:-1] = .25 * P[:-2] + .5 * P[1:-1] + .25 * P[2:]
+        return P
+    for s in (1, -1):
+        v = m.V; ax = v[:, 0] * s; free = (1 - smoothstep((ax - .0550) / .0035) * smoothstep((v[:, 1] + .062) / .010) * smoothstep((v[:, 2] - 1.676) / .006)) * smoothstep((1.6880 - v[:, 2]) / .008); w = (1 - smoothstep((v[:, 2] - 1.668) / .010) * smoothstep((v[:, 1] + .070) / .014)) * smoothstep((ax - .028) / .010) * smoothstep((v[:, 2] - 1.646) / .010) * smoothstep((1.710 - v[:, 2]) / .012) * smoothstep((v[:, 1] + .104) / .016) * smoothstep((-.020 - v[:, 1]) / .012); m.smooth(w * .85, 46)
+        P = onto([(.0560, -.0150, 1.6800), (.0545, -.0230, 1.6660), (.0500, -.0400, 1.6530), (.0410, -.0680, 1.6420), (.0300, -.0930, 1.6335), (.0160, -.1150, 1.6280), (.0040, -.1240, 1.6260)], s); d, u = m.curve_dist(P); near = P[cKDTree(P).query(m.V)[1]]; e = (m.V - near) @ np.array([.60 * s, 0, .80]); ok = np.isfinite(d); d = np.where(ok, d, 1.0); a = np.interp(u, [0, .06, .26, .78, .95, 1], [0, 0, 1, .85, 0, 0]) * ok * (ax > 0) * free
+        lo = smoothstep((d - .0015) / .0060) * np.exp(-(np.maximum(d - .0080, 0) / .0130) ** 2) * (e < 0) * a; up = np.exp(-((d * np.sign(e) - .0020) / .0050) ** 2) * a; n = m.normals(); m.V += n * (.0013 * up - .0050 * lo)[:, None]; m.smooth(np.exp(-((d - .012) / .008) ** 2) * (e < 0) * a * .6, 4)
+        C = onto([(.0590, -.0500, 1.7060), (.0545, -.0600, 1.6900), (.0480, -.0670, 1.6720), (.0425, -.0720, 1.6560)], s); d, u = m.curve_dist(C); f = np.where(np.isfinite(d), np.exp(-(np.where(np.isfinite(d), d, 1) / .0100) ** 2) * np.sin(np.pi * np.clip(u * .86 + .10, 0, 1)) ** .7, 0) * (ax > 0); m.V -= m.normals() * (f * (.0040 + .0004 * s))[:, None]
+        q = onto([(.0565, -.0340, 1.6800), (.0545, -.0390, 1.6710), (.0510, -.0440, 1.6600)], s); d, u = m.curve_dist(q); f = np.where(np.isfinite(d), np.exp(-(np.where(np.isfinite(d), d, 1) / .0085) ** 2) * np.sin(np.pi * np.clip(u, 0, 1)) ** .6, 0) * (ax > 0) * free; m.V += m.normals() * (f * .0012)[:, None]  # the muscle itself, behind the hollow
+    m.refresh()
+
+
 def last(V, F):
     """Round 4 said: ear lobes like a shelf, a box in the throat. Lobes end round and close to the jaw, the jaw starts lower, the windpipe is a soft tube between the cords."""
     m = Face(V, F); v = m.V; z, y = v[:, Z].copy(), v[:, Y].copy(); ax = np.abs(v[:, X]); sd = np.sign(v[:, X])
@@ -139,7 +154,7 @@ def last(V, F):
     for s in (1, -1): m.grab((.0505 * s, -.041, 1.660), .034, (-.0004 * s, .0014, -.0034), (1, 1.15, .95))
     c = np.exp(-(((v[:, Y] + .036) / .024) ** 2 + ((v[:, Z] - 1.655) / .016) ** 2)) * smoothstep((np.abs(v[:, X]) - .030) / .012); v[:, X] -= sd * .0022 * c; m.smooth(c * .7, 30)  # the corner is a curve, not an edge
     w = np.exp(-(((np.abs(v[:, X]) - .057) / .009) ** 2 + ((v[:, Z] - 1.692) / .009) ** 2)) * smoothstep((.004 - v[:, Y]) / .01) * smoothstep((v[:, Y] + .080) / .015); m.smooth(w * .55, 10)
-    w = np.exp(-((v[:, X] / .021) ** 2 + ((v[:, Z] - 1.586) / .030) ** 2)) * smoothstep((-.028 - v[:, Y]) / .015); m.smooth(w * .65, 26); m.refresh(); m.push((0, -.068, 1.590), .0150, .0013, (.9, 1.2, 2.3)); return m.V
+    w = np.exp(-((v[:, X] / .021) ** 2 + ((v[:, Z] - 1.586) / .030) ** 2)) * smoothstep((-.028 - v[:, Y]) / .015); m.smooth(w * .65, 26); m.refresh(); m.push((0, -.068, 1.590), .0150, .0013, (.9, 1.2, 2.3)); jawline(m); return m.V
 
 
 def longer(V, W, names, J, T, dl=.024, hand=1.05, thin=.075):

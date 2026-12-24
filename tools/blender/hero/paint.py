@@ -70,7 +70,7 @@ class Piece:
             v = np.array(s.sh.m[dict(P="pos", N="wn", ao="ao", cv="cv")[a]][s.b], np.float32); v[~s.m] = 0 if a != "ao" else 1; setattr(s, a, v); return v
         raise AttributeError(a)
 
-    def n(s, size, seed=0, kind="fbm"): return noise(s.P, size, seed, kind)
+    def n(s, size, seed=0, kind="fbm"): o = np.zeros(s.m.shape, np.float32); o[s.m] = noise(s.P[s.m], size, seed, kind); return o
 
     def edge(s, *kinds, sides=None, where=None, reach=.05):
         """(distance inwards from the nearest such edge, length along it, total length). Outside of the edge, on the turned rim, the distance is negative. where: test on (u, v, ...) rows."""

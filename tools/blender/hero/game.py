@@ -117,6 +117,17 @@ def up(a, cr=False, cc=False):
     q = np.meshgrid(np.arange(2 * nr if cr else 2 * nr - 1) / 2 + o0, np.arange(2 * nc if cc else 2 * nc - 1) / 2 + o1, indexing="ij"); return np.stack([map_coordinates(a[..., k], q, order=3, mode="nearest") for k in range(a.shape[2])], -1)
 
 
+def bitten(E, Q, out, seed):
+    """A cut edge as shears leave it: the points of the edge move along it so that two of them stand close together wherever the shears were set again. E: points, Q: the same points on the flat cloth."""
+    from hero import bites
+    l = np.append(0, np.cumsum(np.linalg.norm(np.diff(E, axis=0), axis=1))); k, a, b = bites(l[-1], seed); n = len(E); k = k[k < l[-1] - .012]; k = k[:n // 2] if len(k) > n // 2 else k; T_, h = [0.0], [a[0]]
+    for j in range(1, len(k)): T_ += [k[j] - .0005, k[j] + .0005]; h += [b[j - 1], a[j]]
+    T_.append(l[-1]); h.append(a[0]); i = []
+    for t in T_: i.append(max(int(np.abs(l - t).argmin()), i[-1] + 1 if i else 0))
+    for j in range(len(i)): i[j] = min(i[j], n - len(i) + j)
+    i[0], i[-1] = 0, n - 1; s = np.interp(np.arange(n), i, T_); d = np.interp(np.arange(n), i, h); at = lambda A: np.stack([np.interp(s, l, A[:, c]) for c in range(A.shape[1])], 1); return at(E) + np.asarray(out, float) * d[:, None], at(Q)
+
+
 def calm(X, cr=False, cc=False):
     """The points of a grid taken onto the smooth surface that Catmull-Clark makes of it: what every review picture shows. Edges only move along themselves."""
     X = np.array(X, float)
@@ -256,7 +267,7 @@ class Kit:
                 allV.append(V); allU.append(U); allI.append(np.full(len(V), I)); allW.append(W); allF.append(F + n0); n0 += len(V)
             V, F, W = np.concatenate(allV), np.concatenate(allF), np.unique(np.concatenate(allW), return_inverse=True)[1]; M.add(V, normals(V, F, W), np.concatenate(allU), np.concatenate(allI), F, W)
 
-    def garment(s, name, g, V, D, t, L, H, cul=None, step=1, inner=None, rim=True, dens=1.0, idens=.42, welded=None, faces=None, alias=None, soft=None):
+    def garment(s, name, g, V, D, t, L, H, cul=None, step=1, inner=None, rim=True, dens=1.0, idens=.42, welded=None, faces=None, alias=None, soft=None, cuts=None):
         """A simulated garment. V: its final points before welding (or welded: after), cul: what cull() left of it, faces: the welded faces that exist, alias: uses the layout of that part."""
         n4 = int(max(D["F"].max(), 0)) + 2; key = lambda q: (np.sort(q, 1).astype(np.int64) @ np.array([1, n4, n4 ** 2, n4 ** 3], np.int64)); isl = lambda n: next(k for k, z in enumerate(s.isl) if z[0] == n)
         wm = weldmap(D, len(V)); X = V.copy(); ok = wm >= 0
@@ -265,7 +276,8 @@ class Kit:
         else:
             if welded is None: w = np.zeros((wm.max() + 1, 3)); c = np.zeros(wm.max() + 1); np.add.at(w, wm[ok], V[ok]); np.add.at(c, wm[ok], 1); X[ok] = (w / c[:, None])[wm[ok]]
         for p in g.panels.values(): X[p["id"]] = calm(X[p["id"]])
-        X = mean(X, wm)
+        X = mean(X, wm); lin = lambda a: np.stack([np.interp(np.arange(2 * len(a) - 1) / 2, np.arange(len(a)), a[:, k]) for k in range(a.shape[1])], 1); cut = {}
+        for n, (out, seed) in (cuts or {}).items(): p = g.panels[n]; i = p["id"][-1]; cut[n] = bitten(X[i], np.asarray(p["P"][-1], float), out, seed)
         Gf, V2, W0 = g.fine; Gh = f.refine(Gf); Xf = np.zeros((Gf.n, 3)); Xh = np.zeros((Gh.n, 3))
         for n, p in g.panels.items():
             i = Gf.panels[n]["id"]; Xf[i] = V2[i] + f.up2(X[p["id"]] - W0[p["id"]])
@@ -273,11 +285,13 @@ class Kit:
                 base = f.up2(X[p["id"]]); d = Xf[i] - base
                 for _ in range(soft[1]): d[1:-1] = .25 * d[:-2] + .5 * d[1:-1] + .25 * d[2:]; d[:, 1:-1] = .25 * d[:, :-2] + .5 * d[:, 1:-1] + .25 * d[:, 2:]
                 Xf[i] = base + soft[0] * d
+        for n, (E, Q) in cut.items(): X[g.panels[n]["id"][-1]] = E; g.panels[n]["P"][-1] = Q; Xf[Gf.panels[n]["id"][-1]] = lin(E); Gf.panels[n]["P"][-1] = lin(Q); Gh.panels[n]["P"][-1] = lin(lin(Q))
         wf = weldmap(Gf.pack(), Gf.n); Xf = mean(Xf, wf)
         for n in g.panels: Xh[Gh.panels[n]["id"]] = f.up2(Xf[Gf.panels[n]["id"]])
+        for n, (E, Q) in cut.items(): Xh[Gh.panels[n]["id"][-1]] = lin(lin(E))
         Dh = Gh.pack(); wh = weldmap(Dh, Gh.n); Xh = mean(Xh, wh); own = np.zeros(len(V), int); Il = np.zeros(len(V), int); Ih = np.zeros(Gh.n, int); Ul, Uh = np.zeros((len(V), 2)), np.zeros((Gh.n, 2)); Fl, Fh, Kl, Kh, side = [], [], [], [], []; F0 = D["F"]; st = {n: p["id"][0, 0] for n, p in g.panels.items()}; J = {}
         for n, p in g.panels.items():
-            i, h = p["id"], Gh.panels[n]["id"]; I = s.island(name + "." + n, dens) if alias is None else isl(alias + "." + n); Il[i] = I; Ih[h] = I; Ul[i] = p["P"]; Uh[h] = Gh.panels[n]["P"]; nr, nc = i.shape; m = F0[(F0 >= i[0, 0]).all(1) & (F0 <= i[-1, -1]).all(1)]; g0 = T.grid_faces(nr, nc) + i[0, 0]; flip = m[0].tolist() in [np.roll(q, k).tolist() for q in g0[(np.sort(g0, 1) == np.sort(m[0])).all(1)][:, ::-1] for k in range(4)]; there = np.isin(key(g0), key(m)).reshape(nr - 1, nc - 1)
+            i, h = p["id"], Gh.panels[n]["id"]; I = s.island(name + "." + n, dens) if alias is None else isl(alias + "." + n); Il[i] = I; Ih[h] = I; Ul[i] = p["P"]; Uh[h] = Gh.panels[n]["P"]; nr, nc = i.shape; m = F0[(F0 >= i[0, 0]).all(1) & (F0 <= i[-1, -1]).all(1)]; g0 = T.grid_faces(nr, nc) + i[0, 0]; flip = len(m) > 0 and m[0].tolist() in [np.roll(q, k).tolist() for q in g0[(np.sort(g0, 1) == np.sort(m[0])).all(1)][:, ::-1] for k in range(4)]; there = np.isin(key(g0), key(m)).reshape(nr - 1, nc - 1)
             R = np.unique(np.append(np.arange(0, nr, step), nr - 1)); C = np.unique(np.append(np.arange(0, nc, step), nc - 1)); kp = there.copy()
             if cul is not None: go = np.append(cul[1], True)[wm[i]]; kp &= ~(go[:-1, :-1] & go[1:, :-1] & go[1:, 1:] & go[:-1, 1:])
             if faces is not None: kp &= np.isin(key(wm[g0] + 1), key(np.asarray(faces) + 1)).reshape(nr - 1, nc - 1)

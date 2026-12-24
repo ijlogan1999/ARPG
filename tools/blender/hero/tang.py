@@ -7,8 +7,8 @@ import sys, os, time
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hl, bpy, numpy as np
 G = os.path.join(hl.WORK, "game"); BODY = ("head", "arm", "lhand", "nib", "tendons", "armstitch")
-COATSET = ("coat", "lapelLeft", "lapelRight", "turnback", "gusset", "bands", "lacing", "buttons", "bthreads", "cuff", "flapRight", "flapbRight", "flapLeft", "flapbLeft", "epauletteLeft", "epbLeft", "epauletteRight", "epbRight", "stand", "whip", "waistcoat", "wbuttons", "shirt", "scollar", "rsleeve", "garter", "boardL", "shoeL", "shoepinL", "boardR", "calfR", "calfT", "stumps", "spine", "stubs")
-FOLIO = ("pages", "leaf", "slips", "wrap", "whipping", "frog", "frogstrap", "cuffbuttons", "bookchain", "swag"); BELT = ("belt", "belttail", "buckle", "prongs", "keeper", "chainring", "deeloop0", "deeloop1", "cross", "crossend0", "crossend1", "dees", "studs")
+COATSET = ("coat", "lapelLeft", "lapelRight", "turnback", "gusset", "bands", "lacing", "buttons", "bthreads", "cuff", "flapRight", "flapbRight", "flapLeft", "flapbLeft", "epauletteLeft", "epbLeft", "epauletteRight", "epbRight", "stand", "whip", "welt", "waistcoat", "wbuttons", "shirt", "scollar", "lcuff", "lcuffb", "sbuttons", "rsleeve", "garter", "boardL", "shoeL", "shoepinL", "boardR", "calfR", "turnL", "turnR", "stumps", "spine", "stubs")
+FOLIO = ("pages", "leaf", "slips", "wrap", "whipping", "frog", "frogrivets", "frogstrap", "cuffbuttons", "bookchain", "swag"); BELT = ("belt", "belttail", "buckle", "prongs", "keeper", "chainring", "deeloop0", "deeloop1", "cross", "crossend0", "crossend1", "dees", "studs")
 # item: (its parts, does her body darken it, how far the shade reaches)
 ITEMS = [(BODY, False, .060), (COATSET, True, .100), (FOLIO, False, .060), (BELT, False, .030), (("glove", "glovebutton"), False, .040), (("LeftBoot", "LeftSole0", "LeftSole1", "LeftLaces", "RightBoot", "RightSole0", "RightSole1", "RightLaces", "trousers"), False, .080)]
 PLAIN = [(("LeftBoot", "LeftSole0", "LeftSole1", "RightBoot", "RightSole0", "RightSole1", "LeftSock", "RightSock"), False, .060)]

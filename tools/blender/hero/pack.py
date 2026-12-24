@@ -11,14 +11,14 @@ import tailor as T
 OUT = os.path.join(T.WORK, "game"); GRID = 512
 
 BODY = ("head", "arm", "lhand", "nib", "tendons", "armstitch")
-COAT = ("coat", "lapelLeft", "lapelRight", "turnback", "gusset", "bands", "lacing", "buttons", "bthreads", "cuff", "flapRight", "flapbRight", "flapLeft", "flapbLeft", "epauletteLeft", "epbLeft", "epauletteRight", "epbRight", "stand", "whip")
-KIT = ("waistcoat", "wbuttons", "shirt", "scollar", "rsleeve", "garter", "trousers", "belt", "belttail", "buckle", "prongs", "keeper", "chainring", "deeloop0", "deeloop1", "cross", "crossend0", "crossend1", "dees", "studs", "glove", "glovebutton", "LeftBoot", "LeftSole0", "LeftSole1", "LeftLaces", "RightBoot", "RightSole0", "RightSole1", "RightLaces")
-BOOK = ("boardL", "shoeL", "shoepinL", "boardR", "calfR", "calfT", "stumps", "spine", "stubs", "pages", "slips", "leaf", "wrap", "whipping", "frog", "frogstrap", "cuffbuttons", "bookchain", "swag")
+COAT = ("coat", "lapelLeft", "lapelRight", "turnback", "gusset", "bands", "lacing", "buttons", "bthreads", "cuff", "flapRight", "flapbRight", "flapLeft", "flapbLeft", "epauletteLeft", "epbLeft", "epauletteRight", "epbRight", "stand", "whip", "welt")
+KIT = ("waistcoat", "wbuttons", "shirt", "scollar", "lcuff", "lcuffb", "sbuttons", "rsleeve", "garter", "trousers", "belt", "belttail", "buckle", "prongs", "keeper", "chainring", "deeloop0", "deeloop1", "cross", "crossend0", "crossend1", "dees", "studs", "glove", "glovebutton", "LeftBoot", "LeftSole0", "LeftSole1", "LeftLaces", "RightBoot", "RightSole0", "RightSole1", "RightLaces")
+BOOK = ("boardL", "shoeL", "shoepinL", "boardR", "calfR", "turnL", "turnR", "stumps", "spine", "stubs", "pages", "slips", "leaf", "wrap", "whipping", "frog", "frogrivets", "frogstrap", "cuffbuttons", "bookchain", "swag")
 SHEETS = dict(Skin=("under", ("head",)), Arm=("under", ("arm", "lhand", "nib", "tendons", "armstitch")), Coat=("a", COAT), Kit=("a", KIT), Book=("a", BOOK), Plain=("under", None), Tweed=("tweed", None))
 SIZE = dict(Skin=4096, Arm=4096, Coat=4096, Kit=4096, Book=4096, Plain=4096, Tweed=4096)
-CLOTH = ("coat", "lapel", "turnback", "gusset", "cuff", "flap", "epaulette", "stand", "waistcoat", "shirt", "scollar", "rsleeve", "trousers", "pshirt", "ptrousers", "turnup", "waistband", "jacket", "jlapel", "jcollar", "jpocket", "jflap", "jbreast", "jtuck", "jshirt", "jlining", "wrap", "LeftSock", "RightSock", "satchel")
+CLOTH = ("coat", "lapel", "turnback", "gusset", "cuff", "flap", "epaulette", "stand", "welt", "waistcoat", "shirt", "scollar", "lcuff", "rsleeve", "trousers", "pshirt", "ptrousers", "turnup", "waistband", "jacket", "jlapel", "jcollar", "jpocket", "jflap", "jbreast", "jtuck", "jturn", "jseam", "jshirt", "jlining", "wrap", "LeftSock", "RightSock", "satchel")
 # how fine a piece is drawn compared with the rest of its sheet
-DENS = dict(LeftSole0=.55, LeftSole1=.7, RightSole0=.55, RightSole1=.7, LeftOxSole0=.55, RightOxSole0=.55, LeftOxSole1=.7, RightOxSole1=.7, buckle=1.5, prongs=1.4, buttons=1.7, wbuttons=1.7, cuffbuttons=1.7, bookchain=1.6, swag=1.6, dees=1.4, studs=1.6, jbuttons=1.7, jbutton1=1.7, glovebutton=1.6, chainring=1.4, shoepinL=1.6, epbLeft=1.5, epbRight=1.5, flapbLeft=1.5, flapbRight=1.5, satchel=.85, satrings=1.3, pen=1.8, penclip=1.8, trousers=.9, bthreads=1.5, nib=1.6)
+DENS = dict(LeftSole0=.55, LeftSole1=.7, RightSole0=.55, RightSole1=.7, LeftOxSole0=.55, RightOxSole0=.55, LeftOxSole1=.7, RightOxSole1=.7, buckle=1.5, prongs=1.4, buttons=1.7, wbuttons=1.7, sbuttons=1.7, lcuffb=1.7, cuffbuttons=1.7, bookchain=1.6, swag=1.6, dees=1.4, studs=1.6, frogrivets=1.6, jbuttons=1.7, jbutton1=1.7, glovebutton=1.6, chainring=1.4, shoepinL=1.6, epbLeft=1.5, epbRight=1.5, flapbLeft=1.5, flapbRight=1.5, satchel=.85, satrings=1.3, pen=1.8, penclip=1.8, trousers=.9, bthreads=1.5, nib=1.6)
 
 
 def load(sheet):

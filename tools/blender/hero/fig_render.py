@@ -24,8 +24,10 @@ def load(path, mode="color", skip=()):
                 if dim == 3:
                     a = np.where(a <= .04045, a / 12.92, ((np.maximum(a, 0) + .055) / 1.055) ** 2.4); at = o.data.attributes.new(q, "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.concatenate([a, np.ones((len(a), 1))], 1).astype(np.float32).reshape(-1))
                 else: at = o.data.attributes.new(q, "FLOAT", "POINT"); at.data.foreach_set("value", a.astype(np.float32).reshape(-1))
+        if mode == "color" and k + "|VM" in D:
+            a = D[k + "|VM"]; at = o.data.attributes.new("VM", "FLOAT_VECTOR", "POINT"); at.data.foreach_set("vector", a.astype(np.float32).reshape(-1))
         if t:
-            q = o.modifiers.new("s", "SOLIDIFY"); q.thickness = float(t); q.offset = 0
+            q = o.modifiers.new("s", "SOLIDIFY"); q.thickness = float(t); q.offset = 0; q.edge_crease_inner = q.edge_crease_outer = .85 if k == "coat" else 0
             if mode == "color" and k + "|I" in D: o.data.materials.append(hl.principled(k + "_in", hl.srgb(str(D[k + "|I"])), float(r), float(m))); q.material_offset = 1; q.material_offset_rim = 0
         if sub: hl.subsurf(o, int(sub))
         O[k] = o
@@ -38,6 +40,13 @@ def painted(name, col, rough, metal, D):
     def attr(n):
         q = nt.nodes.new("ShaderNodeAttribute"); q.attribute_name = n; return q
     if name + "|VC" in D: nt.links.new(attr("VC").outputs["Color"], b.inputs["Base Color"])
+    if name + "|VM" in D:  # marbled endpaper: too fine for the corners of the mesh
+        new = nt.nodes.new; ln = nt.links.new; v = attr("VM"); nz = new("ShaderNodeTexNoise"); nz.inputs["Scale"].default_value = 48; ln(v.outputs["Vector"], nz.inputs["Vector"]); sb = new("ShaderNodeVectorMath"); sb.operation = "MULTIPLY_ADD"; sb.inputs[1].default_value = (.034, .034, 0); ln(nz.outputs["Color"], sb.inputs[0]); ln(v.outputs["Vector"], sb.inputs[2]); vo, ve = new("ShaderNodeTexVoronoi"), new("ShaderNodeTexVoronoi")
+        for q in (vo, ve): q.voronoi_dimensions = "2D"; q.inputs["Scale"].default_value = 80; ln(sb.outputs[0], q.inputs["Vector"])
+        ve.feature = "DISTANCE_TO_EDGE"; sp = new("ShaderNodeSeparateColor"); ln(vo.outputs["Color"], sp.inputs[0]); r = new("ShaderNodeValToRGB"); r.color_ramp.interpolation = "CONSTANT"; el = r.color_ramp.elements; pal = ((0, "#b3a88f"), (.40, "#aa9e83"), (.72, "#a09175"), (.92, "#8f7d60"))
+        while len(el) < len(pal): el.new(.5)
+        for e_, (x, h) in zip(el, pal): e_.position = x; e_.color = (*hl.srgb(h), 1)
+        ln(sp.outputs[0], r.inputs[0]); th = new("ShaderNodeMapRange"); th.inputs[1].default_value = .02; th.inputs[2].default_value = .11; th.inputs[3].default_value = .30; th.inputs[4].default_value = 1; ln(ve.outputs["Distance"], th.inputs[0]); mu = new("ShaderNodeMix"); mu.data_type = "RGBA"; ln(th.outputs[0], mu.inputs[0]); mu.inputs[6].default_value = (*hl.srgb("#54362a"), 1); vb = new("ShaderNodeTexVoronoi"); vb.voronoi_dimensions = "2D"; vb.feature = "DISTANCE_TO_EDGE"; vb.inputs["Scale"].default_value = 31; ln(sb.outputs[0], vb.inputs["Vector"]); tb = new("ShaderNodeMapRange"); tb.inputs[1].default_value = .01; tb.inputs[2].default_value = .10; tb.inputs[3].default_value = .25; tb.inputs[4].default_value = 1; ln(vb.outputs["Distance"], tb.inputs[0]); m0 = new("ShaderNodeMix"); m0.data_type = "RGBA"; ln(tb.outputs[0], m0.inputs[0]); m0.inputs[6].default_value = (*hl.srgb("#4d5656"), 1); ln(r.outputs[0], m0.inputs[7]); ln(m0.outputs[2], mu.inputs[7]); sx = new("ShaderNodeSeparateXYZ"); ln(v.outputs["Vector"], sx.inputs[0]); mx = new("ShaderNodeMix"); mx.data_type = "RGBA"; ln(sx.outputs[2], mx.inputs[0]); src = b.inputs["Base Color"].links[0].from_socket; ln(src, mx.inputs[6]); ln(mu.outputs[2], mx.inputs[7]); ln(mx.outputs[2], b.inputs["Base Color"])
     if name + "|VR" in D: nt.links.new(attr("VR").outputs["Fac"], b.inputs["Roughness"])
     if name + "|VE" in D:
         lw = nt.nodes.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .45; r = nt.nodes.new("ShaderNodeValToRGB"); r.color_ramp.interpolation = "EASE"

@@ -131,7 +131,7 @@ def refine(g, hold=lambda n, X: 0.0):
         nv, nu = p["id"].shape; X, P = (up2(np.asarray(p[q], float)) for q in "XP"); i = np.arange(G.n, G.n + X.shape[0] * X.shape[1]).reshape(X.shape[:2]); G.panels[n] = dict(X=X, P=P, ease=p["ease"], id=i, mask=None); G.n += i.size
         c2f[p["id"]] = i[::2, ::2]; pan[p["id"]] = k; rc[p["id"]] = np.stack(np.mgrid[:nv, :nu], -1); wp = up2(w[p["id"]][..., None], 1)[..., 0]; h = np.broadcast_to(hold(n, X), wp.shape); G.pin[n] = (i.ravel(), np.round(np.maximum(np.clip(wp, 0, 1), h), 2).ravel())
     for s in g.sews:
-        a, b = s[:, 0], s[:, 1]; L = [np.stack([c2f[a], c2f[b]], 1)]; near = lambda q: (pan[q[1:]] == pan[q[:-1]]) & (np.abs(rc[q[1:]] - rc[q[:-1]]).sum(1) <= 1); m = near(a) & near(b); L.append(np.stack([(c2f[a[1:]] + c2f[a[:-1]]) // 2, (c2f[b[1:]] + c2f[b[:-1]]) // 2], 1)[m]); G.sews.append(np.concatenate(L))
+        a, b = s[:, 0], s[:, 1]; L = [np.stack([c2f[a], c2f[b]], 1)]; o = [np.arange(len(a)) * 2]; near = lambda q: (pan[q[1:]] == pan[q[:-1]]) & (np.abs(rc[q[1:]] - rc[q[:-1]]).sum(1) <= 1); m = near(a) & near(b); L.append(np.stack([(c2f[a[1:]] + c2f[a[:-1]]) // 2, (c2f[b[1:]] + c2f[b[:-1]]) // 2], 1)[m]); o.append(np.arange(len(m))[m] * 2 + 1); G.sews.append(np.concatenate(L)[np.argsort(np.concatenate(o), kind="stable")])  # in order along the seam, so that it can be refined again
     G.ids = {k: None for k in getattr(g, "ids", {})}; return G
 
 
@@ -256,6 +256,7 @@ class Parts(dict):
             if c3:
                 for q, a in zip(("VC", "VE", "VR"), c3):
                     if a is not None: o[k + "|" + q] = np.asarray(a, np.float32)
+            if k in s.__dict__.get("mar", {}): o[k + "|VM"] = np.asarray(s.mar[k], np.float32)
             if k in s.__dict__.get("ins", {}): o[k + "|I"] = np.array(s.ins[k])
             o[k + "|V"] = V; o[k + "|P"] = np.array([t, sub, r, m, sm], float); o[k + "|C"] = np.array(c)
         np.savez(path, **o)

@@ -19,7 +19,7 @@ def regrid(g, V, name, k0, G, Pn):
         a = k == name; X0, X, P = (np.concatenate([p["X"][:k0 + 1], G]), np.concatenate([V[p["id"][:k0 + 1]], G]), np.concatenate([p["P"][:k0 + 1], Pn])) if a else (p["X"], V[p["id"]], p["P"])
         i = n.add(k, X0, P, None, mask=p["mask"]); m = k0 + 1 if a else len(i); mp[p["id"][:m]] = i[:m]; n.panels[k]["ease"] = p["ease"]; W.append(X.reshape(-1, 3))
     for q in g.sews: q = mp[q]; n.sews.append(q[(q >= 0).all(1)])
-    i = n.panels[name]["id"]; n.sew(i[k0 + 1:, 0], i[k0 + 1:, -1]); n.ids = {k: mp[v] if isinstance(v, np.ndarray) else v for k, v in g.ids.items()}; n.ids[name.replace("Sleeve", "S")] = i
+    i = n.panels[name]["id"]; n.sew(i[k0:, 0], i[k0:, -1]); n.ids = {k: mp[v] if isinstance(v, np.ndarray) else v for k, v in g.ids.items()}; n.ids[name.replace("Sleeve", "S")] = i
     for k, v in g.__dict__.items(): n.__dict__.setdefault(k, v)
     return n, np.concatenate(W)
 
@@ -106,7 +106,8 @@ class Plain:
         for e in (0, -1): g.sew(ids["Left"][up, e], ids["Right"][up, e])
         for S in ids: g.pin[S] = (ids[S][:2].ravel(), 1.0)
         g.ids = ids; col = [s.seat()]
-        D, V = f.drape("p_trousers_" + s.tag, g, s.M, col, frames=frames, quality=7, bend=.06, gsm=.36); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); s.gt, s.Vt, s.Dt = g, V, D; D["F"] = f.outward(D, V, g, s.J2); W, F = f.weld(D, V); s.P.put("ptrousers", W, F, CLOTHC, .0016, 1, .9)
+        D, V = f.drape("p_trousers_" + s.tag, g, s.M, col, frames=frames, quality=7, bend=.06, gsm=.36); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); s.gt, s.Vt, s.Dt = g, V, D; j = int(np.argmax(low)); q = np.array([[ids["Left"][j, 0], ids["Right"][j, 0]]]); g.sews.append(q); D["sew"] = np.concatenate([D["sew"], q])  # the point where the four seams meet
+        D["F"] = f.outward(D, V, g, s.J2); W, F = f.weld(D, V); s.P.put("ptrousers", W, F, CLOTHC, .0016, 1, .9)
 
     def seat(s):
         """Body for the trousers to hang on: linen drawers bridge every dip between the hips."""
