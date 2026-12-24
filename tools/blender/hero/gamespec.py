@@ -72,10 +72,21 @@ def bodyparts(K, Vf):
         if part == "arm": K.lo[part] = lookin(K.lo[part], e, ax, ln, A, Bx)
 
 
+def peek(V, F, i, n, rays=160):
+    """Which of the faces i show their back to somebody outside. From just behind each of them rays go out all round; one that meets no skin has found the open air. The open end under the sleeve gets a lid first."""
+    T3 = F if F.shape[1] == 3 else np.concatenate([F[:, :3], F[:, [0, 2, 3]]]); key = np.unique(np.round(V / 2e-6).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); G = key[T3]; e = np.concatenate([G[:, [0, 1]], G[:, [1, 2]], G[:, [2, 0]]]); _u, k, c = np.unique(np.sort(e, 1), axis=0, return_index=True, return_counts=True); X = np.zeros((key.max() + 1, 3)); X[key] = V; rim = e[k[c == 1]]; X = X.astype(np.float64)
+    Q = np.concatenate([V[T3], np.stack([X[rim[:, 0]], X[rim[:, 1]], np.broadcast_to(X[rim].mean((0, 1)), (len(rim), 3))], 1)]); a, e1, e2 = Q[:, 0], Q[:, 1] - Q[:, 0], Q[:, 2] - Q[:, 0]; C = Q.mean(1); rad = np.linalg.norm(Q - C[:, None], axis=2).max(1); g = np.random.default_rng(5).normal(size=(rays, 3)); g /= np.linalg.norm(g, axis=1)[:, None]; o = np.zeros(len(i), bool)
+    for j, f_ in enumerate(i):
+        m = n[f_]; q = V[F[f_]].mean(0) - 2e-5 * m; d = g[g @ m < -.08]; v = C - q; L = np.linalg.norm(v, axis=1); cs = np.where(rad >= L * .999, -2, np.sqrt(np.maximum(1 - (rad / np.maximum(L, 1e-9)) ** 2, 0))); r_, t_ = np.nonzero(d @ (v / np.maximum(L, 1e-9)[:, None]).T > cs - 1e-6)
+        h = np.cross(d[r_], e2[t_]); det = (e1[t_] * h).sum(1); ok = np.abs(det) > 1e-14; det = np.where(ok, det, 1); s = q - a[t_]; u = (s * h).sum(1) / det; z = np.cross(s, e1[t_]); w = (d[r_] * z).sum(1) / det; t = (e2[t_] * z).sum(1) / det; hit = ok & (u >= -1e-5) & (w >= -1e-5) & (u + w <= 1 + 1e-5) & (t > 0); free = np.ones(len(d), bool); free[r_[hit]] = False; o[j] = free.any()
+    return o
+
+
 def lookin(D, e, ax, ln, A, Bx):
     """In the holes of the arm the floor folds under the edge here and there: such faces get a second one that looks the other way. X marks the copies, nothing is baked from them."""
     V, F = D["V"], D["F"]; c = V[F].mean(1); n = un(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])); t = (c - e) @ ax / ln; r = c - e - ax * (t * ln)[:, None]; rr = np.linalg.norm(r, axis=1); ph = np.arctan2(r @ Bx, r @ A); bad = np.zeros(len(F), bool)
     for t0, p0, la, lb, tilt in hero.Hero.HOLES: o = np.cos(p0) * A + np.sin(p0) * Bx; du = (t - t0) * ln; dv = ((ph - p0 + np.pi) % (2 * np.pi) - np.pi) * .030; q_ = np.radians(tilt); x, y = du * np.cos(q_) + dv * np.sin(q_), -du * np.sin(q_) + dv * np.cos(q_); bad |= ((x / (la + .004)) ** 2 + (y / (lb + .012)) ** 2 < 1) & (n @ o < .12) & (r @ o > -.006) & (rr < .06)
+    j = np.nonzero(bad)[0]; bad[j] = peek(V, F, j, n)
     if not bad.any(): return D
     u = np.unique(F[bad]); m = np.full(len(V), -1); m[u] = len(V) + np.arange(len(u)); F = np.concatenate([F, m[F[bad]][:, ::-1]]); o = {k: np.concatenate([D[k], D[k][u]]) for k in "VUI"}; o["N"] = np.concatenate([D["N"], -D["N"][u]]); o["W"] = np.concatenate([D["W"], D["W"].max() + 1 + np.arange(len(u))]); o["F"] = F; o["X"] = np.arange(len(F)) >= len(D["F"]); print("arm: seen from behind", int(bad.sum()), "of", len(D["F"])); return o
 
@@ -160,7 +171,7 @@ def run(a):
             L, H = Mesh(), Mesh(); K.garment("pshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=np.asarray(h.P["pshirt"][0], float), faces=h.P["pshirt"][1], inner=neck); K.close("pshirt", L, H)
             L, H = Mesh(), Mesh(); K.garment("ptrousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, welded=np.asarray(h.P["ptrousers"][0], float), faces=h.P["ptrousers"][1], step=2, inner=lambda c: c[:, 2] < .34); K.close("ptrousers", L, H); np.savez(os.path.join(OUT, "vf.npz"), V=Vf.astype(np.float32)); convert(h.P, K, SPEC=SPEC)
         else:
-            L, H = Mesh(), Mesh(); K.garment("jacket", *trip(h.g, h.V, h.D), .0032, L, H, welded=np.asarray(h.P["jacket"][0], float), inner=lambda c: (c[:, 2] < .97) | ((c[:, 0] > .30) & (c[:, 2] < 1.15))); K.close("jacket", L, H); W, F, *r = h.P["pshirt"]; F = np.asarray(F); W = np.asarray(W, float)  # what shows of the shirt
+            L, H = Mesh(), Mesh(); K.garment("jacket", *trip(h.g, h.V, h.D), .0032, L, H, welded=np.asarray(h.P["jacket"][0], float), inner=lambda c: (c[:, 2] < 1.105) | ((c[:, 0] > .30) & (c[:, 2] < 1.15))); K.close("jacket", L, H); W, F, *r = h.P["pshirt"]; F = np.asarray(F); W = np.asarray(W, float)  # what shows of the shirt
             N = T.Body(W, F).N; sg = np.sign((N * (W - [0, 0, 1.2]) * [1, 1, 0]).sum()); cov = covered(W, N * sg, np.concatenate([np.asarray(h.P[k][0], float) for k in ("jacket", "jlapelLeft", "jlapelRight", "jcollar", "satband")])); arm = W[:, 0] > .24; hid = cov | arm
             for _ in range(3): vis = np.zeros(len(W), bool); vis[F[(~hid)[F].any(1)].ravel()] = True; hid = ~vis
             np.savez(os.path.join(OUT, "jshirt.npz"), V=W.astype(np.float32), F=F[~hid[F].all(1)]); h.jshirt = (W, F[~hid[F].all(1)])

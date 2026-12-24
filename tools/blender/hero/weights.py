@@ -21,7 +21,7 @@ near = lambda a, b: np.abs((a - b + 180) % 360 - 180)
 # ------------------------------------------------------------------------------------------------ bones
 # chain of the coat: angle, panels it carries, heights of its joints (the last one is the hem, measured)
 COAT = dict(Coat_F=(-9, "Left"), Coat_LF=(27, "Left"), Coat_L=(62, "Left"), Coat_LS=(98, "Left"), Coat_LB=(133, "Left"), Coat_B=(166, "Left"), Coat_E=(190, "Left"), Coat_RB=(-152, "RightBack"), Coat_RS=(-114, "RightBack"), Coat_RF=(-48, "RightFront"), Coat_RG=(-12, "RightFront"))
-LEVELS = (1.11, .86, .60, .36); HANG = (1.145, 1.05)  # above the first height the coat goes with the body, below the second one with its chains. They turn just below the belt: a thigh that comes up high must lift the cloth from there
+LEGS, HANGJ, FRONTJ = 1.0, (1.06, .92), (17, 38); LEVELS = (1.11, .86, .60, .36); HANG = (1.145, 1.05); SHORT = dict(leg=0.0, turn=(1.16, 1.09), hang=(1.06, .92), front=(17, 38), back=(-135, -105))  # above the first height the coat goes with the body, below the second one with its chains. They turn just below the belt: a thigh that comes up high must lift the cloth from there
 
 
 def bone(n, p, h, t, x=(1, 0, 0)):
@@ -133,7 +133,7 @@ class Rig:
         """What hangs from the waist does not walk with the legs."""
         W = W.copy()
         for n, i in s.ix.items():
-            if any(q in n for q in ("UpperLeg", "LowerLeg", "Foot", "Toes")): W[:, s.ix["Hips"]] += W[:, i] * share; W[:, i] *= 1 - share
+            if any(q in n for q in ("UpperLeg", "LowerLeg", "Foot", "Toes")): W[:, s.ix["Hips"]] += W[:, i] * share; W[:, i] = W[:, i] * (1 - share)
         return W
 
     def skirt(s, V, isl):
@@ -152,13 +152,13 @@ class Rig:
         """First weights of a piece of cloth, before they are evened out."""
         W = np.zeros((len(V), len(s.skin.names))); own = np.array([whose(part, k) for k in isl])
         for o in np.unique(own): m = own == o; W[m] = s.skin.at(V[m], o)
-        W = s.wide(W)
-        if part in ("coat", "waistcoat", "jacket", "belt", "pshirt", "shirt", "jshirt", "satband", "cross"): W = s.noleg(W)
+        W = s.wide(W); short = step(*SHORT["front"], -ang(V)) * step(*SHORT["back"], ang(V))
+        if part in ("coat", "waistcoat", "jacket", "belt", "pshirt", "shirt", "jshirt", "satband", "cross"): W = s.noleg(W, 1 - LEGS * step(1.17, 1.10, V[:, 2]) * step(*FRONTJ, np.abs(ang(V))) if part == "jacket" else 1 - SHORT["leg"] * step(*SHORT["turn"], V[:, 2]) * short if part == "coat" else 1.0)  # the jacket has no belt: where it lies on the hip it goes with the thigh, or a deep crouch comes through it. The same for the short right side of the coat
         if zone in ("Bound_Coat", "Bound_Under") and part in ("coat", "waistcoat", "shirt"):  # over the shoulder blades it hangs from the yoke, under the book covers, and does not ride up with the arm
             k = step(.285, .195, np.abs(V[:, 0])) * step(1.30, 1.42, V[:, 2]) * step(.03, .07, V[:, 1]) * np.array([.15 if "RightSleeve" in q else 1.0 for q in isl])  # the stump of the cut-off sleeve goes with the arm, or its torn edge stands up in spikes behind a raised arm
             for n, i in s.ix.items():
                 if "UpperArm" in n or "Shoulder" in n: g = W[:, i] * k * (1.0 if "UpperArm" in n else .88); W[:, i] -= g; W[:, s.ix["UpperChest"]] += g
-        if part in ("coat", "jacket"): t = (step(*HANG, V[:, 2]) * np.array(["Sleeve" not in k for k in isl]))[:, None]; W = W * (1 - t) + s.skirt(V, isl) * t
+        if part in ("coat", "jacket"): hang = step(*HANGJ, V[:, 2]) if part == "jacket" else step(*HANG, V[:, 2]) if not SHORT["leg"] else step(*HANG, V[:, 2]) * (1 - short) + step(*SHORT["hang"], V[:, 2]) * short; t = (hang * np.array(["Sleeve" not in k for k in isl]))[:, None]; W = W * (1 - t) + s.skirt(V, isl) * t
         return W
 
     def zone(s, z, D, full=None):

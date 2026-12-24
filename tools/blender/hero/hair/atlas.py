@@ -26,7 +26,7 @@ CARDS = dict(
     lock_b=(108, .0090, .30, dict(n=80, clumps=2, pinch=.14, short=.30, enter=.44)),
     lock_g=(100, .0085, .52, dict(n=76, clumps=1, pinch=.18, short=.26, enter=.40)),
     thin_a=(80, .0065, .10, dict(n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
-    thin_g=(68, .0058, .86, dict(old=1, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
+    thin_g=(68, .0058, .62, dict(old=1, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .10, dict(n=3)),
     baby=(52, .0060, .16, dict(n=(8, 6, 4, 2), wide=1.7, lo=.25, white=0, light=1.0)))  # baby0 stands in the hair line, baby3 farthest out
 PARTS = dict(fly=2, baby=4)  # these columns hold several short cards one above the other: fly0, fly1, baby0 ...
@@ -68,7 +68,7 @@ class Sheet:
 def color(r, grey, z, root=.52, tone=1.0, old=0):
     """Colour along one strand: dark and a little uneven, dry and browner to the tip, darker where it lies deep and near the root."""
     if r.random() < grey:  # a hair that went grey: from the root on, unevenly, and only the few centimetres that have grown since. Further out it is as dark as the others
-        b = DARK + (GREY + (WHITE - GREY) * r.uniform(0, 1) ** 1.4 - DARK) * (r.uniform(.80, 1.30) if old else r.uniform(.45, 1)); d = DARK + (WARM - DARK) * r.uniform(0, .7); t0, t1 = (r.uniform(.70, 1.0) if old else r.uniform(.22, .40)), r.uniform(.12, .30); f, p, k = r.uniform(5, 14), r.uniform(0, 6.28), r.uniform(.06, .20); b, d = b * r.uniform(.84, 1.02) * tone, d * tone; deep = .62 + .38 * z
+        b = DARK + (GREY + (WHITE - GREY) * r.uniform(0, 1) ** 1.4 - DARK) * (r.uniform(.70, 1.05) if old else r.uniform(.45, 1)); d = DARK + (WARM - DARK) * r.uniform(0, .7); t0, t1 = (r.uniform(.70, 1.0) if old else r.uniform(.22, .40)), r.uniform(.12, .30); f, p, k = r.uniform(5, 14), r.uniform(0, 6.28), r.uniform(.06, .20); b, d = b * r.uniform(.84, 1.02) * tone, d * tone; deep = .62 + .38 * z
         return lambda t: np.maximum((d + (b - d) * ((1 - ss((t - t0) / t1)) * (1 - k + k * np.sin(f * t * 6.28 + p)))[:, None]) * (.86 + .14 * ss(t / .20))[:, None] * deep, .110)
     else: b = DARK + (WARM - DARK) * r.uniform(0, .7) ** 1.5; b = b * r.uniform(.92, 1.08) * tone; tip = b * 1.08 + (WARM - DARK) * r.uniform(.1, 1.1)
     deep = .50 + .50 * z

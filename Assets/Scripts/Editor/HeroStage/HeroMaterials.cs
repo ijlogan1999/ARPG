@@ -34,16 +34,17 @@ namespace DrownedStar.Editor.HeroStage
         // Size of one tile of the detail map in metres (as in hero/work/tex/detail.json), strength of its relief, smoothness range, sheen (above 0.1 the folds of dark wet wool begin to show).
         private static readonly Look[] Stuff =
         {
-            new() { slot = "Wool", tile = 0.11f, detailNormal = 0.9f, detailColor = 0.7f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.7f, sheen = 0.055f, fuzz = 0.08f },
+            new() { slot = "Wool", tile = 0.11f, detailNormal = 0.9f, detailColor = 0.7f, detailSmooth = 0.15f, smoothMin = 0, smoothMax = 0.5f, sheen = 0.03f, fuzz = 0.08f },
             new() { slot = "Lining", tile = 0.05f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 1, sheen = 0.09f, fuzz = 0 },
             new() { slot = "Linen", tile = 0.20f, detailNormal = 1.1f, detailColor = 1.0f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.9f, sheen = 0.08f, fuzz = 0.03f },
             new() { slot = "Tweed", tile = 0.048f, detailNormal = 1.0f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.08f, fuzz = 0.10f },
             new() { slot = "Knit", tile = 0.06f, detailNormal = 1.1f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.12f },
             new() { slot = "Suede", tile = 0.16f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.10f },
-            new() { slot = "Leather", tile = 0.28f, detailNormal = 0.5f, detailColor = 0.4f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.68f }, // smoother, and the light behind her burns white patches on the straps
+            new() { slot = "Leather", tile = 0.28f, detailNormal = 0.5f, detailColor = 0.4f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.68f },
+            new() { slot = "Strap", tile = 0.28f, detailNormal = 0.4f, detailColor = 0.4f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.5f }, // flat and dry: smoother, and the light behind her burns white patches where it goes over the shoulder
             new() { slot = "Calf", tile = 0.22f, detailNormal = 0.9f, detailColor = 0.5f, detailSmooth = 0.5f },
             new() { slot = "Twill", tile = 0.13f, detailNormal = 0.5f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.07f, fuzz = 0.04f },
-            new() { slot = "Canvas", tile = 0.16f, detailNormal = 0.8f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.85f, sheen = 0.06f, fuzz = 0.03f },
+            new() { slot = "Canvas", tile = 0.16f, detailNormal = 1.1f, detailColor = 1.0f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.85f, sheen = 0.06f, fuzz = 0.03f },
             new() { slot = "Eye", tint = new[] { 0.94f, 0.87f, 0.81f } }, // tired: neither white nor blue
             new() { slot = "Skin", tile = 0.032f, detailNormal = 0.75f, detailColor = 0.6f, detailSmooth = 0.5f },
             new() { slot = "Vellum", tile = 0.05f, detailNormal = 0.6f, detailColor = 0.6f, detailSmooth = 0.5f },
@@ -87,13 +88,13 @@ namespace DrownedStar.Editor.HeroStage
             return kind switch
             {
                 "Hair" => Hair(sheet),
-                "Hue" => new Material(Shader.Find("DrownedStar/Hero Hue")),
+                "Hue" => Hue(sheet),
                 "Cornea" => Clear(0.985f, 0.02f),
                 "Tear" => Clear(0.78f, 0.04f),
                 "Eye" => Eye(sheet),
                 "Shadow" => Shade(sheet),
                 "Skin" => Flesh(sheet, l, 0.75f, 6, false),
-                "Vellum" => Flesh(sheet, l, 1, 2.2f, true),
+                "Vellum" => Shining(Flesh(sheet, l, 1, 2.2f, true), sheet),
                 _ => Lit(sheet, kind, l)
             };
         }
@@ -107,10 +108,32 @@ namespace DrownedStar.Editor.HeroStage
             if (slot.EndsWith("_Vellum")) HDMaterial.SetDiffusionProfile(m, Profile("HeroVellum", new Color(0.72f, 0.42f, 0.20f), 1.6f, new Color(1, 0.62f, 0.32f)));
         }
 
+        // The floor of the holes in the arm. The painted sheet says where it shines.
+        private static Material Hue(string sheet)
+        {
+            var m = new Material(Shader.Find("DrownedStar/Hero Hue"));
+            m.SetTexture("_Mask", Map(sheet, "Emissive"));
+            return m;
+        }
+
+        // And what of that light reaches the walls of the holes and comes through their thin rims. Weight 0: as bright by day as by night, like the floor.
+        private static Material Shining(Material m, string sheet)
+        {
+            Texture e = Map(sheet, "Emissive");
+            if (e == null) return m;
+            m.SetTexture("_EmissiveColorMap", e);
+            m.SetFloat("_UseEmissiveIntensity", 0);
+            m.SetColor("_EmissiveColor", new Color(0.479f, 1, 0.027f) * 1.3f); // #B8FF2E
+            m.SetFloat("_EmissiveExposureWeight", 0);
+            m.SetFloat("_AlbedoAffectEmissive", 0);
+            m.EnableKeyword("_EMISSIVE_COLOR_MAP");
+            return m;
+        }
+
         private static Material Lit(string sheet, string kind, Look l)
         {
             Material m = Base(sheet, l);
-            if (kind is "Leather" or "Calf") Detail(m, kind, l);
+            if (kind is "Leather" or "Calf" or "Strap") Detail(m, kind == "Strap" ? "Leather" : kind, l);
             if (kind is "Paper") DoubleSided(m); // a page is one sheet; everything thicker has an inner side of its own
             if (kind is "Horn") m.SetFloat("_CoatMask", 0.25f);
             return m;

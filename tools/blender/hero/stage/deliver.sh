@@ -16,6 +16,11 @@ PY
 mkdir -p "$T" "$W/stage/logs"
 for s in Skin Arm Coat Kit Book Plain Tweed; do for k in C:BaseColor N:Normal M:MaskMap; do cp "$W/tex/${s}_${k%%:*}.png" "$T/T_Hero_${s}_${k##*:}.png"; done; done
 for s in Skin Arm; do cp "$W/tex/${s}_E.png" "$T/T_Hero_${s}_Extra.png"; done
+python - "$W/tex/Arm_E.png" "$T/T_Hero_Arm_Emissive.png" <<'PY'
+# where the arm shines, as a picture of its own: the importer keeps only the green of the extra map. Written the way a colour is, so that faint light keeps its steps
+import sys, numpy as np; from PIL import Image
+e = np.asarray(Image.open(sys.argv[1]).split()[0].resize((2048, 2048), Image.BOX), np.float32) / 255; e = np.where(e < .0031308, e * 12.92, 1.055 * np.maximum(e, 1e-6) ** (1 / 2.4) - .055); Image.fromarray((np.clip(e, 0, 1) * 255 + .5).astype(np.uint8)).convert("RGB").save(sys.argv[2])
+PY
 for f in "$W"/tex/D_*.png; do n=$(basename "$f"); cp "$f" "$T/T_Detail_${n#D_}"; done
 cp "$W"/hair/tex/T_*.png "$T/"
 python "$S/hair_zones.py" --hair "$W/hair/hair.npz" --out "$Z"

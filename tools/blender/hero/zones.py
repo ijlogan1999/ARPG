@@ -21,19 +21,19 @@ LOOKS = dict(a=("Body_Head", "Body_ArmR", "Bound_Coat", "Bound_Covers", "Bound_U
 CUTS = dict(Plain_Waist=(("ptrousers", 1.100, 1),), Plain_Hips=(("ptrousers", .920, 1), ("ptrousers", 1.114, -1, 1.100, .00003)), Plain_Trousers=(("ptrousers", .935, -1, .920, .00003),), Bound_Boots=(("trousers", .998, -1, .925, .0015),), Bound_Under=(("trousers", .920, 1),))
 # what a part is made of, first match counts
 KIND = dict(
-    Skin=(("Skin", ("*",)),), Arm=(("Skin", ("lhand",)), ("Hue", ("tendons",)), ("Vellum", ("*",))),
+    Skin=(("Skin", ("*",)),), Arm=(("Skin", ("lhand",)), ("Vellum", ("*",))),
     Coat=(("Calf", ("bands",)), ("Metal", ("buttons", "flapb*", "epb*", "lacing", "whip", "bthreads")), ("Wool", ("*",))),
-    Kit=(("Metal", ("buckle", "prongs", "chainring", "dees", "studs", "wbuttons", "lcuffb", "sbuttons", "garter", "glovebutton", "*Laces")), ("Wool", ("waistcoat",)), ("Twill", ("trousers",)), ("Linen", ("shirt", "scollar", "lcuff", "rsleeve")), ("Suede", ("glove",)), ("Leather", ("*",))),
-    Book=(("Metal", ("shoe*", "frogrivets", "cuffbuttons", "bookchain", "swag", "stumps", "whipping")), ("Paper", ("stubs", "pages", "slips", "leaf")), ("Wool", ("wrap",)), ("Leather", ("frog", "frogstrap")), ("Calf", ("*",))),
+    Kit=(("Metal", ("buckle", "prongs", "chainring", "dees", "studs", "wbuttons", "lcuffb", "sbuttons", "garter", "glovebutton", "*Laces")), ("Twill", ("trousers", "waistcoat")), ("Linen", ("shirt", "scollar", "lcuff", "rsleeve")), ("Suede", ("glove",)), ("Strap", ("belt", "belttail", "keeper", "cross*", "deeloop*")), ("Leather", ("*",))),
+    Book=(("Metal", ("shoe*", "frogrivets", "cuffbuttons", "bookchain", "swag", "stumps", "whipping")), ("Paper", ("stubs", "pages", "slips", "leaf")), ("Wool", ("wrap",)), ("Strap", ("frog", "frogstrap")), ("Calf", ("*",))),
     Plain=(("Metal", ("bracebutton*", "lcuffb", "sbuttons", "garter", "*Laces")), ("Linen", ("pshirt", "scollar", "lcuff", "rsleeve")), ("Twill", ("ptrousers", "turnup*", "waistband", "bandend")), ("Leather", ("*Boot", "*Sole?", "bracetab*")), ("Knit", ("*",))),
-    Tweed=(("Metal", ("jbutton*", "pen", "penclip", "jthreads", "jtuckst", "lcuffb", "sbuttons", "satbuckle*", "satrings", "*OxLaces")), ("Tweed", ("jacket", "jlapel*", "jcollar", "jpocket*", "jflap*", "jbreast", "jtuck", "jseam", "jturn")), ("Lining", ("jlining",)), ("Linen", ("jshirt", "scollar", "rsleeve", "lcuff")), ("Knit", ("tie*", "*Sock")), ("Canvas", ("satchel",)), ("Leather", ("*",))))
+    Tweed=(("Metal", ("jbutton*", "pen", "penclip", "jthreads", "jtuckst", "lcuffb", "sbuttons", "satbuckle*", "satrings", "*OxLaces")), ("Tweed", ("jacket", "jlapel*", "jcollar", "jpocket*", "jflap*", "jbreast", "jtuck", "jseam", "jturn")), ("Lining", ("jlining",)), ("Linen", ("jshirt", "scollar", "rsleeve", "lcuff")), ("Knit", ("tie*", "*Sock")), ("Canvas", ("satchel",)), ("Strap", ("satstrap*", "satband", "sattab*")), ("Leather", ("*",))))
 hit = lambda n, pats: any(fnmatch.fnmatchcase(n, p) for p in pats)
 kind = lambda sheet, part: next(k for k, p in KIND[sheet] if hit(part, p))
 _S = {}
 
 
 def sheet(name):
-    if name not in _S: D = np.load(os.path.join(G, "sheet_%s.npz" % name)); _S[name] = {k: D[k] for k in ("LT", "LV", "LN", "LI", "LF", "LP", "LW", "names", "cell", "dens", "isl")}
+    if name not in _S: D = np.load(os.path.join(G, "sheet_%s.npz" % name)); _S[name] = {k: D[k] for k in ("LT", "LV", "LN", "LI", "LF", "LP", "LW", "LX", "names", "cell", "dens", "isl")}
     return _S[name]
 
 
@@ -178,6 +178,15 @@ def core(D, sides=12, t=(.24, .33, .42, .50, .58, .66, .75, .86)):
     D.update(V=np.concatenate([D["V"], X.astype(D["V"].dtype)]), N=np.concatenate([D["N"], N.astype(D["N"].dtype)]), F=np.concatenate([D["F"], (F + v0).astype(D["F"].dtype)]), UV0=np.concatenate([D["UV0"], U.astype(D["UV0"].dtype)]), UV1=np.concatenate([D["UV1"], (U * .5).astype(D["UV1"].dtype)]), weld=np.concatenate([D["weld"], D["weld"].max() + 1 + np.arange(len(X), dtype=D["weld"].dtype)]), isl=np.concatenate([D["isl"], np.full(len(X), isl, D["isl"].dtype)]), mat=np.concatenate([D["mat"], np.full(len(F), [str(q) for q in D["mats"]].index("Arm_Vellum"), D["mat"].dtype)]), part=np.concatenate([D["part"], np.full(len(F), P.index("arm"), D["part"].dtype)])); return D
 
 
+def shining(D, twin):
+    """The bottom of the three holes becomes a material of its own, the one that shines; the painted sheet says how strongly. twin: faces that lie on others and look the other way. They get a hair's breadth of room, or whoever draws them has to guess which of the two is meant."""
+    import skin, hero
+    if twin.any(): c = np.unique(D["F"][twin]); D["V"] = D["V"].copy(); D["V"][c] += (D["N"][c] * .00015).astype(D["V"].dtype)
+    m = D["V"][D["F"]].mean(1).astype(np.float32); t, r, ph, _up, (_e, _ax, L, _a, _b) = skin.limb(m, "Right"); on = np.zeros(len(m), bool)
+    for hi in range(len(hero.Hero.HOLES)): on |= (skin.athole(hero, hi, t, r, ph, L)[3] < .80) & (t > .1) & (t < .95)
+    on &= D["part"] == [str(p) for p in D["parts"]].index("arm"); mats = [str(q) for q in D["mats"]] + ["Arm_Hue"]; mat = np.where(on, len(mats) - 1, D["mat"]).astype(D["mat"].dtype); o = np.argsort(mat, kind="stable"); D.update(mats=np.array(mats), mat=mat[o], F=D["F"][o], part=D["part"][o]); print("holes of the arm: %d faces shine, %d have a twin" % (on.sum(), twin.sum())); return D
+
+
 def turned(D, seed=31):
     """All buttons of a kind share one drawing on the sheet. Here each one turns on its thread: first upright, then by its own angle; and some of the six in front wear the drawing of a smaller one that is rubbed differently."""
     P = [str(p) for p in D["parts"]]; r = np.random.default_rng(seed); own = lambda n: next((i for i, k in enumerate(D["isls"]) if str(k) == n), None); box = {}
@@ -198,7 +207,7 @@ def zone(name):
     """One zone as arrays; its points are split wherever the layout or the normal breaks."""
     sh, pats = ZONES[name]; S = sheet(sh); names = [str(n) for n in S["names"]]; on = np.array([hit(n, pats) for n in names]); P = S["LP"][S["LF"][:, 0]]; f = np.nonzero(on[P])[0]; F = S["LF"][f]; u, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 3)
     kinds = [kind(sh, n) for n in names]; mats = sorted({kinds[p] for p in np.unique(P[f])}); mat = np.array([mats.index(kinds[p]) for p in P[f]], np.int32); o = np.argsort(mat, kind="stable")
-    D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = hidden(D) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else D; D = turned(D) if name in ("Bound_Coat", "Bound_Folio", "Tweed_Jacket") else tuck(D, "satchel", "satflap", .0036, .955) if name == "Tweed_Satchel" else core(D) if name == "Body_ArmR" else D
+    D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = hidden(D) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else D; D = turned(D) if name in ("Bound_Coat", "Bound_Folio", "Tweed_Jacket") else tuck(D, "satchel", "satflap", .0036, .955) if name == "Tweed_Satchel" else core(shining(D, S["LX"][f][o])) if name == "Body_ArmR" else D
     for c in CUTS.get(name, ()): D = cut(D, *c)
     D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(D) if name == "Bound_Folio" else D
 
