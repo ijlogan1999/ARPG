@@ -323,10 +323,10 @@ def weldmap(D, n):
 
 
 # ------------------------------------------------------------------------------------------------ which part is what
-THREAD = ("lacing", "whip", "armstitch", "jthreads", "jtuckst", "LeftLaces", "RightLaces", "LeftOxLaces", "RightOxLaces")
+THREAD = ("lacing", "whip", "armstitch", "jthreads", "jtuckst", "LeftLaces", "RightLaces", "LeftOxLaces", "RightOxLaces", "bthreads")
 DECAL = dict(beltholes="belttail", LeftEyelets="LeftBoot", RightEyelets="RightBoot", gloveslit="glove", LeftOxEyelets="LeftOxford", RightOxEyelets="RightOxford", satrivets="satband", jholes="jacket")
 DECAL.update({"%sFacing%d" % (S, k): S + "Boot" for S in ("Left", "Right") for k in (-1, 1)})
-SKIP = ("hair", "brow", "eyeLeft", "eyeRight", "body", "glove", "shoeL", "lhand")
+SKIP = ("hair", "brow", "eyeLeft", "eyeRight", "body", "glove", "lhand")
 low = lambda c: c[:, 2] < 1.055
 
 
@@ -351,6 +351,7 @@ def convert(P, K, only=None, SPEC={}):
             for i, cr, cc, rest in g_:
                 if len(i) == 6: wedge(K, k, V[i], [[int(np.nonzero(i == a)[0][0]) for a in z] for z in rest], L, H)
             K.close(k, L, H); continue
+        if k == "nib": nib(K, k, V, L, H); K.close(k, L, H); continue
         g_ = grids(V, F); first = None
         for i, cr, cc, rest in g_:
             if cr is None: print("  no grid:", k, len(i)); wedge(K, k, V[i], [[int(np.nonzero(i == a)[0][0]) for a in z] for z in rest], L, H); continue
@@ -367,8 +368,15 @@ def convert(P, K, only=None, SPEC={}):
             else:
                 if cr: X = X.transpose(1, 0, 2); cr, cc = cc, cr
                 if sub: X = calm(X, False, cc)
+                if q.pop("own", 0) or q.get("sign"): a_ = i[0, 0]; w_ = next(z for z in F if set(map(int, z)) == {int(i[0, 0]), int(i[1, 0]), int(i[1, 1]), int(i[0, 1])}); w_ = [int(z) for z in w_]; q["sign"] = 1 if w_[(w_.index(int(a_)) + 1) % 4] == int(T.grid_faces(nr, nc)[0][(list(T.grid_faces(nr, nc)[0]).index(0) + 1) % 4] + a_) else -1  # the builder's own winding
                 K.grid(k, X, t, L, H, cc=cc, **{a: v for a, v in q.items() if a not in ("kind",)})
         K.close(k, L, H)
+
+
+def nib(K, k, V, L, H, n=8):
+    """The pen nib: two leaves of horn, thin, seen from both sides."""
+    m = len(V) // 2
+    for v in (V[:m], V[m:]): A, B = v[:m // 2].reshape(-1, n, 3), v[m // 2:].reshape(-1, n, 3); X = (A + B) / 2; F = T.grid_faces(*X.shape[:2]); Y = X.reshape(-1, 3); s = np.sign((np.cross(Y[F[:, 2]] - Y[F[:, 0]], Y[F[:, 3]] - Y[F[:, 1]]).sum(0)) @ (A - B).reshape(-1, 3).mean(0)); K.grid(k, X, .0006, L, H, b=.0003, sign=int(s), both=True, tol=.00022, ups=1, dens=2.0, idens=1.0)
 
 
 def split_board(K, k, GO, GI, GM, q, L, H, tol=.0009):
@@ -410,6 +418,7 @@ def save(K, name):
             if D is None: continue
             for a in "VNU": o[f"{k}|{q}{a}"] = D[a].astype(np.float32)
             for a in "IWF": o[f"{k}|{q}{a}"] = D[a].astype(np.int32)
+            if "X" in D: o[f"{k}|{q}X"] = D["X"]
         nl += len(K.lo[k]["F"]); nh += len(K.hi[k]["F"]) if K.hi[k] else 0
     np.savez(os.path.join(OUT, name + ".npz"), **o); print(name, "parts", len(K.parts), "islands", len(K.isl), "LOD0", nl, "HI", nh)
 

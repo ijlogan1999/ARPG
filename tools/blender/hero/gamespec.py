@@ -10,8 +10,8 @@ SPEC = dict(
     coat={}, lapelLeft=dict(tol=.0007), lapelRight=dict(tol=.0007), turnback=dict(tol=.0010), gusset=dict(rim=False, tol=.0018), cuff=dict(tol=.0010), flapLeft=dict(tol=.0008), flapRight=dict(tol=.0008), epauletteLeft=dict(tol=.0008), epauletteRight=dict(tol=.0008), stand=dict(tol=.0014),
     bands=dict(kind="tube", ring=7, tol=.0009, ups=2), lacing=dict(ring=3, rows=4), whip=dict(ring=3), buttons=dict(rings=4, ring=12),
     shirt=dict(tol=.0020), scollar=dict(tol=.0008), rsleeve=dict(tol=.0020, ups=1), garter=dict(ring=4, tol=.0009), waistband=dict(tol=.0010, ups=1),
-    calfR=dict(tol=.0014, ups=1), spine=dict(tol=.0012), stubs=dict(rim=False, tol=.0030, ups=1, lo=(2, 1)), pages=dict(rim=False, tol=.0016, ups=1), slips=dict(rim=False, tol=.002, ups=1), leaf=dict(rim=False, tol=.0012, ups=1), wrap=dict(tol=.0022, ups=1),
-    whipping=dict(share=1, ring=4, tol=.0009), bookchain=dict(share=1, ring=4, rows=8), swag=dict(share=1, ring=4, rows=10), cuffbuttons=dict(ring=10),
+    calfR=dict(tol=.0014, ups=1), spine=dict(tol=.0012), shoeL=dict(tol=.0004, ups=1, own=True, both=True, idens=.6), shoepinL=dict(ring=8, rings=3), stumps=dict(ring=7, tol=.0007), stubs=dict(rim=False, tol=.0030, ups=1, lo=(2, 1)), pages=dict(rim=False, tol=.0016, ups=1), slips=dict(rim=False, tol=.002, ups=1), leaf=dict(rim=False, tol=.0012, ups=1), wrap=dict(tol=.0022, ups=1),
+    whipping=dict(share=1, ring=4, tol=.0009), bookchain=dict(share=1, ring=3, rows=8), swag=dict(share=1, ring=4, rows=8), cuffbuttons=dict(ring=10),
     belt=dict(tol=.0009, ups=1), belttail=dict(tol=.0008), buckle=dict(ring=6, tol=.0009), prongs=dict(ring=5, tol=.0008), keeper=dict(tol=.0010), chainring=dict(ring=5, rows=12), deeloop=dict(tol=.0010), cross=dict(tol=.0010), crossend=dict(tol=.0008), dees=dict(ring=5, tol=.0009, share=1), studs=dict(ring=8, rings=3), frog=dict(tol=.0010, both=True), frogstrap=dict(tol=.0010, both=True), calfT=dict(tol=.0009, both=True, ups=1),
     LeftSole0=SOLE, RightSole0=SOLE, LeftSole1=SOLE, RightSole1=SOLE, LeftOxSole0=SOLE, RightOxSole0=SOLE, LeftOxSole1=SOLE, RightOxSole1=SOLE, LeftBoot=dict(tol=.0013), RightBoot=dict(tol=.0013), LeftOxford=dict(tol=.0013), RightOxford=dict(tol=.0013),
     LeftSock=dict(tol=.0016, rim=False, ups=1), RightSock=dict(tol=.0016, rim=False, ups=1), turnupLeft=dict(tol=.0009, ups=1, probe=(4, 9)), turnupRight=dict(tol=.0009, ups=1, probe=(4, 9)), tendons=dict(kind="tube", ring=6, tol=.0007, cap=False), armstitch=dict(ring=3, rows=0, tol=.0006),
@@ -33,7 +33,7 @@ def bodyparts(K, Vf):
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
     nx = np.arange(len(F0)) + 1; nx[st[1:] - 1] = st[:-1]; k = np.sort(np.stack([F0, F0[nx]], 1), 1); o = np.lexsort((k[:, 1], k[:, 0])); q = k[o]; m = (q[1:] == q[:-1]).all(1); i, j = o[:-1][m], o[1:][m]; uv = U["UV0"]; near = lambda a, b: np.abs(uv[a] - uv[b]).max(1) < 1e-5; same = F0[i] != F0[j]; joined = np.where(same, near(i, nx[j]) & near(nx[i], j), near(i, j) & near(nx[i], nx[j])) & see[own0[i]] & see[own0[j]]
     isl = cc(coo_matrix((np.ones(joined.sum()), (own0[i][joined], own0[j][joined])), (n0, n0)), False)[1]; on = see[own0[i]] & see[own0[j]]; comp = cc(coo_matrix((np.ones(on.sum()), (own0[i][on], own0[j][on])), (n0, n0)), False)[1]
-    fb = K.fine; P3 = fb.F; L = {l: (P3 if l == 3 else B["L%d" % l][B["F%d" % l].reshape(-1, 4)]) for l in (1, 2, 3)}; ids, cn = np.unique(comp[see], return_counts=True); big = ids[cn > 100]; names = {}
+    fb = K.fine; P3 = fb.F; NV = normals(Vf, np.asarray(P3), np.arange(len(Vf))); L = {l: (P3 if l == 3 else B["L%d" % l][B["F%d" % l].reshape(-1, 4)]) for l in (1, 2, 3)}; ids, cn = np.unique(comp[see], return_counts=True); big = ids[cn > 100]; names = {}
     for q in big: x = c[(comp == q) & see].mean(0); names["head" if x[2] > 1.5 else "arm" if x[0] < 0 else "lhand"] = q
     print("body", {k: int(((comp == v) & see).sum()) for k, v in names.items()}); J = rig_joints(); e, w = J["RightLowerArm"], J["RightHand"]; ax = un(w - e); ln = np.linalg.norm(w - e); A = np.array([0, -1.0, 0]); A = un(A - ax * (A @ ax)); Bx = np.cross(ax, A); holes = [e + ax * t * ln + (np.cos(p) * A + np.sin(p) * Bx) * .030 for t, p, *_ in hero.Hero.HOLES]
     for part, dens in (("head", 1.25), ("arm", 1.0), ("lhand", 1.0)):
@@ -44,7 +44,7 @@ def bodyparts(K, Vf):
             if l < 3: return L[l][fa], U["UV%d" % l][fa].astype(float), isl[U["own%d" % l][fa]]
             ch = np.nonzero(pick[fb.par])[0]; u4 = U["UV3"][fb.par[ch]].astype(float); a, b = fb.pc[ch][..., :1], fb.pc[ch][..., 1:]; u4 = u4[:, None, 0] * (1 - a) * (1 - b) + u4[:, None, 1] * a * (1 - b) + u4[:, None, 2] * a * b + u4[:, None, 3] * (1 - a) * b; return L[3][ch], u4, isl[U["own3"][fb.par[ch]]]
         def emit(M, Fv, uv_, ii, V):
-            Fv = np.asarray(Fv); k3 = np.concatenate([Fv.reshape(-1, 1).astype(np.float64), np.round(uv_.reshape(-1, 2) * sc[ii].repeat(4)[:, None], 6)], 1); u_, inv = np.unique(k3, axis=0, return_inverse=True); inv = inv.ravel(); v = u_[:, 0].astype(int); W = np.unique(v, return_inverse=True)[1]; I = np.zeros(len(u_), int); I[inv] = np.array([key[z] for z in ii]).repeat(4) if len(ii) < 50 else np.vectorize(key.get)(ii).repeat(4); F = inv.reshape(-1, 4); X = V[v]; M.add(X, normals(X, F, W), u_[:, 1:], I, F, W)
+            Fv = np.asarray(Fv); k3 = np.concatenate([Fv.reshape(-1, 1).astype(np.float64), np.round(uv_.reshape(-1, 2) * sc[ii].repeat(4)[:, None], 6)], 1); u_, inv = np.unique(k3, axis=0, return_inverse=True); inv = inv.ravel(); v = u_[:, 0].astype(int); W = np.unique(v, return_inverse=True)[1]; I = np.zeros(len(u_), int); I[inv] = np.array([key[z] for z in ii]).repeat(4) if len(ii) < 50 else np.vectorize(key.get)(ii).repeat(4); F = inv.reshape(-1, 4); X = V[v]; M.add(X, NV[v], u_[:, 1:], I, F, W)
         sc = np.ones(n0); F3, U3, I3 = level(3, fs[U["own3"]]); P = Vf[F3]; a3 = np.linalg.norm(np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]), axis=1) / 2; D1, D2 = U3[:, 2] - U3[:, 0], U3[:, 3] - U3[:, 1]; a2 = np.abs(D1[:, 0] * D2[:, 1] - D1[:, 1] * D2[:, 0]) / 2
         for z in np.unique(isl[fs]): m = I3 == z; sc[z] = np.sqrt(a3[m].sum() / a2[m].sum())
         Lo, Hi = Mesh(), Mesh(); emit(Hi, F3, U3, I3, Vf)
@@ -56,10 +56,25 @@ def bodyparts(K, Vf):
                     x = Vf0[Q].mean(1); t_ = (x - e) @ ax / ln; r_ = x - e - ax * (t_ * ln)[:, None]; rr = np.linalg.norm(r_, axis=1); ph = np.arctan2(r_ @ Bx, r_ @ A); o_ = np.zeros(len(Q), bool)
                     for t0, p0, la, lb, tilt in hero.Hero.HOLES: du = (t_ - t0) * ln; dv = ((ph - p0 + np.pi) % (2 * np.pi) - np.pi) * rr; q_ = np.radians(tilt); x_, y_ = du * np.cos(q_) + dv * np.sin(q_), -du * np.sin(q_) + dv * np.cos(q_); o_ |= ((x_ / (la + g)) ** 2 + (y_ / (lb + g)) ** 2 < 1) & (rr < .07) & (t_ > 0) & (t_ < 1)
                     return o_
-                Vf0 = f.rest("L3")[0].V; n2 = np.nonzero(f1)[0][oval(L[1][f1], .0125)]; k1 = f1.copy(); k1[n2] = False; o2 = np.arange(len(U["own2"])) // 4; assert (U["own1"][o2] == U["own2"]).all(); o3 = np.arange(len(U["own3"])); o3 = o3 // 16 * 4 + o3 % 16 // 8 * 2 + o3 % 4 // 2; assert (B["F"][:, :, None] == L[2][o3][:, None]).any((1, 2)).all()  # the finest faces lie in rows of four
+                Vf0 = f.rest("L3")[0].V; n2 = np.nonzero(f1)[0][oval(L[1][f1], .0125)]; k1 = f1.copy(); k1[n2] = False; nv_ = len(B["VF"]); o2 = parents(L[1], L[2], B["L1"], nv_); o3 = parents(L[2], B["F"], B["L2"], nv_)
                 k2 = np.isin(o2, n2); n3 = np.nonzero(k2)[0][oval(L[2][k2], .0050)]; k2[n3] = False; k3 = np.isin(o3, n3); L3 = B["F"]; A1, A2 = level(1, k1), level(2, k2); f3 = np.nonzero(k3)[0]; A3 = (L3[f3], U["UV3"][f3].astype(float), isl[U["own3"][f3]]); polys = [conform(A1, A2[0], Vf), conform(A2, A3[0], Vf), A3]; print("arm: faces per level", [len(p[0]) for p in polys])
             for p in polys: emit(Lo, *p, Vf)
         K.close(part, Lo, Hi)
+        if part == "arm": K.lo[part] = lookin(K.lo[part], e, ax, ln, A, Bx)
+
+
+def lookin(D, e, ax, ln, A, Bx):
+    """In the holes of the arm the floor folds under the edge here and there: such faces get a second one that looks the other way. X marks the copies, nothing is baked from them."""
+    V, F = D["V"], D["F"]; c = V[F].mean(1); n = un(np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])); t = (c - e) @ ax / ln; r = c - e - ax * (t * ln)[:, None]; rr = np.linalg.norm(r, axis=1); ph = np.arctan2(r @ Bx, r @ A); bad = np.zeros(len(F), bool)
+    for t0, p0, la, lb, tilt in hero.Hero.HOLES: o = np.cos(p0) * A + np.sin(p0) * Bx; du = (t - t0) * ln; dv = ((ph - p0 + np.pi) % (2 * np.pi) - np.pi) * .030; q_ = np.radians(tilt); x, y = du * np.cos(q_) + dv * np.sin(q_), -du * np.sin(q_) + dv * np.cos(q_); bad |= ((x / (la + .004)) ** 2 + (y / (lb + .012)) ** 2 < 1) & (n @ o < .12) & (r @ o > -.006) & (rr < .06)
+    if not bad.any(): return D
+    u = np.unique(F[bad]); m = np.full(len(V), -1); m[u] = len(V) + np.arange(len(u)); F = np.concatenate([F, m[F[bad]][:, ::-1]]); o = {k: np.concatenate([D[k], D[k][u]]) for k in "VUI"}; o["N"] = np.concatenate([D["N"], -D["N"][u]]); o["W"] = np.concatenate([D["W"], D["W"].max() + 1 + np.arange(len(u))]); o["F"] = F; o["X"] = np.arange(len(F)) >= len(D["F"]); print("arm: seen from behind", int(bad.sum()), "of", len(D["F"])); return o
+
+
+def parents(C, F, vc, n):
+    """Coarse face of every fine face. C, F: quads of a level and of the next finer one, vc: the points of the coarse level. Every fine face has one corner that is a coarse point; opposite lies the middle of the coarse face."""
+    is_ = np.zeros(n, bool); is_[vc] = True; m = is_[F]; assert (m.sum(1) == 1).all(); k = m.argmax(1); a = np.arange(len(F)); own, mid = F[a, k], F[a, (k + 2) % 4]; o = np.argsort(mid, kind="stable"); assert (mid[o].reshape(-1, 4) == mid[o].reshape(-1, 4)[:, :1]).all()
+    d = {tuple(q): i for i, q in enumerate(np.sort(C, 1).tolist())}; p = np.empty(len(F), int); p[o] = np.repeat([d[tuple(q)] for q in np.sort(own[o].reshape(-1, 4), 1).tolist()], 4); return p
 
 
 def conform(A, fine, V):
@@ -84,14 +99,18 @@ def rig_joints(): return f.rest("L2")[1]
 
 def glove(K, h):
     """The glove: hand from the layout of her own hand, cuff as a strip. The light version is made by Blender (decimate) later."""
-    V, F, *_ = h.P["glove"]; V = np.asarray(V, float); F = np.asarray(F); U = np.load(os.path.join(OUT, "unwrap.npz")); nf = len(h.glovef); uv = U["UV2"][h.glovef].astype(float); P = V[F[:nf]]; a3 = np.linalg.norm(np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]), axis=1).sum(); D1, D2 = uv[:, 2] - uv[:, 0], uv[:, 3] - uv[:, 1]; uv *= np.sqrt(a3 / np.abs(D1[:, 0] * D2[:, 1] - D1[:, 1] * D2[:, 0]).sum()); L, H = Mesh(), Mesh(); W_ = np.arange(len(V)); Nn = normals(V, F, W_)
+    V, F, *_ = h.P["glove"]; V = np.asarray(V, float); F = np.asarray(F); U = np.load(os.path.join(OUT, "unwrap.npz")); nf = len(h.glovef); uv = U["UV2"][h.glovef].astype(float); P = V[F[:nf]]; a3 = np.linalg.norm(np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]), axis=1).sum(); D1, D2 = uv[:, 2] - uv[:, 0], uv[:, 3] - uv[:, 1]; a2_ = np.abs(D1[:, 0] * D2[:, 1] - D1[:, 1] * D2[:, 0]).sum(); uv *= np.sqrt(a3 / a2_); L, H = Mesh(), Mesh(); W_ = np.arange(len(V)); Nn = normals(V, F, W_)
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
     k = np.concatenate([F[:nf].reshape(-1, 1).astype(float), np.round(uv.reshape(-1, 2), 6)], 1); u, inv = np.unique(k, axis=0, return_inverse=True); inv = inv.ravel().reshape(-1, 4); lab = cc(coo_matrix((np.ones(3 * nf), (np.repeat(inv[:, 0], 3), inv[:, 1:].ravel())), (len(u), len(u))), False)[1]; ids = {z: K.island("glove.%d" % z, 1.0) for z in np.unique(lab)}; v = u[:, 0].astype(int); I = np.vectorize(ids.get)(lab)
     rest = F[nf:]; n = (len(rest)) // ((len(rest)) // max(1, len(np.unique(rest)) - 0)) if 0 else None; n = int(np.abs(np.diff(np.sort(np.unique(rest)))).size); rows = []; r = rest; m = next(z for z in range(20, 400) if len(rest) % z == 0 and len(np.unique(rest[:z])) == 2 * z); nr = len(rest) // m; q0 = rest[:m]; nxt = {}
     side = np.isin(q0, F[:nf]); a = [q[s] for q, s in zip(q0, side)]; first = np.array([q0[i][0] if side[i][0] and side[i][1] else q0[i][3] for i in range(m)]); G = [first]
     for z in range(nr): qz = rest[z * m:(z + 1) * m]; G.append(np.array([qz[i][3] if qz[i][0] == G[-1][i] else qz[i][0] for i in range(m)]))
     G = np.array(G); X = V[G]; X1 = np.concatenate([X, X[:, :1]], 1); Pc = T.flatten(X1); Ic = K.island("glove.cuff", 1.0); W2 = np.concatenate([G, G[:, :1]], 1).ravel(); Q = T.grid_faces(*X1.shape[:2]); nn = np.cross(X1.reshape(-1, 3)[Q[:, 2]] - X1.reshape(-1, 3)[Q[:, 0]], X1.reshape(-1, 3)[Q[:, 3]] - X1.reshape(-1, 3)[Q[:, 1]]); Q = Q if (nn * Nn[W2[Q[:, 0]]]).sum() > 0 else Q[:, ::-1]
-    VV, NN, UU, II, WW, FF = np.concatenate([V[v], V[W2]]), np.concatenate([Nn[v], Nn[W2]]), np.concatenate([u[:, 1:], Pc.reshape(-1, 2)]), np.concatenate([I, np.full(len(W2), Ic)]), np.concatenate([v, W2]), np.concatenate([inv, Q + len(v)]); H.add(VV, NN, UU, II, FF, WW); K.close("glove", H, H)
+    VV, NN, UU, II, WW, FF = np.concatenate([V[v], V[W2]]), np.concatenate([Nn[v], Nn[W2]]), np.concatenate([u[:, 1:], Pc.reshape(-1, 2)]), np.concatenate([I, np.full(len(W2), Ic)]), np.concatenate([v, W2]), np.concatenate([inv, Q + len(v)]); H.add(VV, NN, UU, II, FF, WW)
+    B = np.load(os.path.join(T.WORK, "base.npz")); n3 = len(B["VF"]); C1, C2 = (B["L%d" % l][B["F%d" % l].reshape(-1, 4)] for l in (1, 2)); pa = parents(C1, C2, B["L1"], n3)[h.glovef]; g2 = C2[h.glovef]; to = np.full(n3, -1); to[g2.ravel()] = F[:nf].ravel(); assert (to[g2] == F[:nf]).all()
+    u, cn = np.unique(pa, return_counts=True); full = u[cn == 4]; big = np.isin(pa, full); uv1 = U["UV1"][full].astype(float) * np.sqrt(a3 / a2_); i2 = I[inv]; one = np.zeros(len(C1), int); one[pa] = i2[:, 0]; A1 = (to[C1[full]], uv1, one[full]); fine = np.concatenate([F[:nf][~big], F[nf:]]); parts = [conform(A1, fine, V), (F[:nf][~big], uv[~big], i2[~big, 0])]
+    for Q_, u_, i_ in parts: k = np.concatenate([Q_.reshape(-1, 1).astype(float), np.round(u_.reshape(-1, 2), 6)], 1); q, iv = np.unique(k, axis=0, return_inverse=True); iv = iv.ravel(); vi = q[:, 0].astype(int); ii = np.zeros(len(q), int); ii[iv] = np.repeat(i_, 4); L.add(V[vi], Nn[vi], q[:, 1:], ii, iv.reshape(-1, 4), vi)
+    r_ = [0, *range(2, nr, 3), nr]; X3 = X1[r_]; W3 = np.concatenate([G, G[:, :1]], 1)[r_].ravel(); Q3 = T.grid_faces(*X3.shape[:2]); Q3 = Q3 if (np.cross(X3.reshape(-1, 3)[Q3[:, 2]] - X3.reshape(-1, 3)[Q3[:, 0]], X3.reshape(-1, 3)[Q3[:, 3]] - X3.reshape(-1, 3)[Q3[:, 1]]) * Nn[W3[Q3[:, 0]]]).sum() > 0 else Q3[:, ::-1]; L.add(V[W3], Nn[W3], Pc[r_].reshape(-1, 2), Ic, Q3, W3); K.close("glove", L, H)
 
 
 # ------------------------------------------------------------------------------------------------ the three looks
@@ -121,7 +140,7 @@ def run(a):
             for _ in range(3): vis = np.zeros(len(W), bool); vis[F[(~hid)[F].any(1)].ravel()] = True; hid = ~vis
             np.savez(os.path.join(OUT, "jshirt.npz"), V=W.astype(np.float32), F=F[~hid[F].all(1)]); h.jshirt = (W, F[~hid[F].all(1)])
             L, H = Mesh(), Mesh(); convert(h.P, K, SPEC=SPEC, only=[k for k in h.P if k not in ("pshirt", "ptrousers", "rsleeve", "waistband", "scollar") and not k.startswith(("brac", "turnup"))])
-            for k in ("pshirt",): L, H = Mesh(), Mesh(); K2 = K; [K.island("pshirt." + n) for n in h.gs.panels]; K.garment("jshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=W, faces=h.jshirt[1], alias="pshirt"); K.close("jshirt", L, H)
+            for k in ("pshirt",): L, H = Mesh(), Mesh(); K.garment("jshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=W, faces=h.jshirt[1]); K.close("jshirt", L, H)
             convert({"scollar": h.P["scollar"], "rsleeve": h.P["rsleeve"]}, K, SPEC=SPEC) if 0 else convert(P2(h.P, ("scollar", "rsleeve")), K, SPEC=SPEC)
     K.P = h.P; save(K, "parts_" + a); print(a, "%.0fs" % (time.time() - t0), json.dumps(K.sums())); return K, h
 
