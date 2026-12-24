@@ -199,6 +199,19 @@ def outward(D, V, g, J2):
     return F
 
 
+def despike(D, V, far=.0100, n=60):
+    """A point of the cloth that was caught and pulled out of its neighbours goes back among them."""
+    from scipy.sparse import csr_matrix; from scipy.sparse.csgraph import connected_components
+    F, sw, m = np.asarray(D["F"]), np.asarray(D["sew"]), len(V); lab = connected_components(csr_matrix((np.ones(len(sw)), (sw[:, 0], sw[:, 1])), (m, m)), directed=False)[1]; k = lab.max() + 1; cnt = np.bincount(lab, minlength=k)[:, None]; Q = np.stack([np.bincount(lab, V[:, j], k) for j in range(3)], 1) / cnt
+    E = lab[np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]])]; A = csr_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (k, k)); A.data[:] = 1; dg = np.maximum(np.asarray(A.sum(1)).ravel(), 1)[:, None]; hit = np.zeros(k, bool); e_, c_ = np.unique(np.sort(E, 1), axis=0, return_counts=True); rim = np.ones(k, bool); rim[np.unique(E)] = False; rim[np.unique(e_[c_ == 1])] = True
+    for i in range(n):
+        L = A @ Q / dg - Q; b = (np.linalg.norm(L, axis=1) > far) & ~rim
+        if not b.any(): break
+        hit |= b; b = (A @ b.astype(float) > 0) | b; Q[b] += .6 * L[b]
+    if hit.any(): print("despike: %d points" % hit.sum()); w = hit[lab] | ((A @ hit.astype(float)) > 0)[lab]; V = np.where(w[:, None], Q[lab], V)
+    return V
+
+
 def weld(D, V):
     """One mesh without the sewing: seam points averaged and merged."""
     n = len(V); p = np.arange(n)

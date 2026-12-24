@@ -18,10 +18,10 @@ class Plain:
               overlap=(.0, .0), sleeve=(1.0, 1.0), sleeve_ease=.017, cuff_ease=.009, vent=None, nl=30, va=20)
     BELT, SHOE = .016, .150
     OPEN = 2  # rows of the front left unbuttoned
-    TR = (1.0, .070)  # looseness of the leg, half width of the hem opening
+    TR = (1.0, .070); HEM = .116; LOW = .0; TILT = .030; DEEP = False  # looseness of the leg, half width of the hem opening; height of the hem
 
     def plain_shirt(s, **kw):
-        g = C.coat(s.b, s.tr, s.J, **{**s.SH, **kw}); a, b = (g.ids[S + "F"][:, 0] for S in ("Left", "Right")); g.sew(a[s.OPEN:], b[s.OPEN:]); D, V = f.drape("p_shirt_" + s.tag, g, s.M, [(s.b1.V, s.b1.F)], frames=36, quality=6, bend=.03, gsm=.18); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); D["F"] = f.outward(D, V, g, s.J2); tuck = np.concatenate([(p["X"][..., 2] > (0 if "Sleeve" in k else 1.200)).ravel() for k, p in g.panels.items()]); D["F"] = D["F"][tuck[D["F"]].all(1)]; W, F = f.weld(D, V)  # the rest is inside the trousers
+        g = C.coat(s.b, s.tr, s.J, **{**s.SH, **kw}); a, b = (g.ids[S + "F"][:, 0] for S in ("Left", "Right")); o_ = s.OPEN + (g.nt if s.DEEP else 0); g.sew(a[o_:], b[o_:]); D, V = f.drape("p_shirt_" + s.tag, g, s.M, [(s.b1.V, s.b1.F)], frames=36, quality=6, bend=.03, gsm=.18); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); V = f.despike(D, V); D["F"] = f.outward(D, V, g, s.J2); tuck = np.concatenate([(p["X"][..., 2] > (0 if "Sleeve" in k else 1.200)).ravel() for k, p in g.panels.items()]); D["F"] = D["F"][tuck[D["F"]].all(1)]; W, F = f.weld(D, V)  # the rest is inside the trousers
         s.P.put("pshirt", W, F, SHIRT, .0012, 1, .85); s.gs, s.Vs, s.Ds = g, V, D
 
     def shirt(s):
@@ -41,7 +41,7 @@ class Plain:
 
     def trousers(s, frames=40):
         """Straight wool trousers down to the shoe: the front breaks once over the instep."""
-        b, J = s.b, s.J; g = T.Garment("ptrousers"); V = b.V; zc = V[(np.abs(V[:, 0]) < .004) & (b.bone(("Hips", "UpperLeg")) > .5)][:, 2].min(); s.zc = zc; ids = {}; loose, hw = s.TR; HZ = .116
+        b, J = s.b, s.J; g = T.Garment("ptrousers"); V = b.V; zc = V[(np.abs(V[:, 0]) < .004) & (b.bone(("Hips", "UpperLeg")) > .5)][:, 2].min(); s.zc = zc; ids = {}; loose, hw = s.TR; HZ = s.HEM
         nl, nc = 76, 44; zs = np.concatenate([np.linspace(1.235, zc + .012, 22), np.linspace(zc - .004, HZ, nl - 21)]); u = np.linspace(0, 1, nc + 1)
         for q, S in ((1, "Left"), (-1, "Right")):
             sel = (b.bone((S + "UpperLeg", S + "LowerLeg", S + "Foot")) + .5 * b.bone(("Hips",)) > .45) & (V[:, 0] * q > -.004); VV = V[sel]; X = []; zz = np.arange(.16, zc + .001, .012); C0, R0 = [], []
@@ -51,7 +51,7 @@ class Plain:
                 zq = np.clip(z, .17, zc - .004); i = np.clip((zq - zz[0]) / .012, 0, len(zz) - 1.001); k = int(i); w = i - k; c = C0[k] * (1 - w) + C0[k + 1] * w; R = R0[k] * (1 - w) + R0[k + 1] * w
                 off = lin(z, [.06, .40, .56, .70, .93, 1.10, 1.24], np.array([.004, .012, .020, .024, .021, .014, .009]) * np.array([1, loose, loose, loose, loose, 1, 1])); ph = q * (-np.pi / 2 + 2 * np.pi * u); th = (ph + np.pi) % (2 * np.pi) - np.pi
                 rad = np.interp(th, np.append(T.TH, np.pi), R) + off; k_ = smoothstep((.52 - z) / .30); rad = rad * (1 - k_) + np.maximum(hw * (1 + .12 * np.cos(ph)), rad) * k_; c = c + np.array([0, -.004]) * k_
-                leg = np.stack([c[0] + rad * np.sin(ph), c[1] - rad * np.cos(ph), np.full(nc + 1, z)], 1); leg[:, 2] += .030 * np.cos(ph) * smoothstep((.24 - z) / .12)
+                leg = np.stack([c[0] + rad * np.sin(ph), c[1] - rad * np.cos(ph), np.full(nc + 1, z)], 1); leg[:, 2] += s.TILT * np.cos(ph) * smoothstep((.24 - z) / .12)
                 if z > zc: tr = s.tr.p(q * np.pi * u, z, off); w = smoothstep((z - zc) / .125); p = leg * (1 - w) + tr * w; p[[0, -1], 0] = 0
                 else: p = leg
                 X.append(p)
@@ -76,7 +76,7 @@ class Plain:
     def boots(s):
         """Low shoes: the same last as the boots, cut below the ankle."""
         for S in ("Left", "Right"):
-            B = boots.Boot(s.b, s.J, s.Tp, S, top=.205); vt = boots.topline(B, [0, .2, .45, .8, 1], [.146, .140, .118, .118, .126]); u, v = np.meshgrid(np.linspace(-1, 1, 45), np.linspace(0, 1, 101)); G = B.p(u, vt(u, v))
+            B = boots.Boot(s.b, s.J, s.Tp, S, top=.205, low=s.LOW); vt = boots.topline(B, [0, .2, .45, .8, 1], [.146, .140, .118, .118, .126]); u, v = np.meshgrid(np.linspace(-1, 1, 45), np.linspace(0, 1, 101)); G = B.p(u, vt(u, v))
             for k, h in ((1, .55), (0, 0.0)): c = G[k + 1].mean(0); G[k] = c + (G[k + 1] - c) * h + B.f * (.0018 if k else .0026)
             X, Fb = closed(boots.toe(G)); s.put(S + "Boot", X, Fb, "#1f1712", .002, 1, .42)
             for i, (V, F, n) in enumerate(boots.sole(B)): s.put(f"{S}Sole{i}", V, F.tolist() + [list(range(n))[::-1], list(range(len(V) - n, len(V)))], "#15110e", 0, 0, .7, 0, 0)
