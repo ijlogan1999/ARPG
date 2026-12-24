@@ -1,6 +1,6 @@
 # ART DIRECTION — Project Drowned Star
 
-> **Since 23 December 2026 `ART_BIBLE.md` in the project root decides how things look** (shapes, palette, the Hue, the three classes).
+> **Since 23 December 2026 `ART_BIBLE.md` in the project root decides how things look** (shapes, palette, the Hue, bodies, classes and gear).
 > This file stays valid for the technical parts: light units, file names, bone names, budgets, zones.
 
 
@@ -292,7 +292,10 @@ Ground truth for all modellers. No anachronisms after 1929; nothing earlier than
 
 > **Changed by Ian on 2026-12-23:** "different items should change appearance of characters. Physicality should be what changes between
 > classes (their gait, height, build, etc)". The signature elements below (book, hat and duster, wrapped fists) are items or example
-> outfits, not part of the class body. The class is told by body and movement: see `ART_BIBLE.md` section 9.
+> outfits.
+>
+> **Changed again by Ian on 2026-12-23, later that evening:** the player chooses a body at the start and keeps its height, build and gait
+> for the whole game. The class does not decide the body. See `ART_BIBLE.md` section 9.
 
 All player characters: realistic proportions, 1.75–1.85 m, 7.5 heads tall. Silhouette must be identifiable **in solid black at 64 px tall**. Each class owns a **shape language** and a **signature silhouette element**. Gear swaps may change detail but never remove the signature element (it is part of the base body mesh / class "frame").
 

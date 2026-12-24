@@ -257,3 +257,6 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D343 The greatcoat is cut level at the hip on the right, with one long blade behind the leg. Reason: closed all round it read as a gown.
 - D344 The satchel hangs at the right hip, the folio at the left. Reason: both can be worn together, and she hides the changed arm behind the bag.
 - D345 With no boots equipped she wears plain low shoes instead of bare feet. Reason: all shoes share one heel height, so the legs never change length.
+- D346 **Ian, 2026-12-23, 9:55 PM: the player chooses the body, the class no longer decides it.** Height, build and gait stay the same for the whole game; what the game does to a person may mark the body, on the same bones. Replaces the class half of D336; items still change the look. Changed in the art bible sections 2, 3, 9, 10, 11, 12.
+- D347 D338 and D341 stay valid for bodies instead of classes: one skeleton layout, own bone lengths, own heights. Reason: any body can wear any item in any class.
+- D348 The hero is finished as planned, as one of the bodies a player can choose. Her changed right arm is built as its own piece. Reason: Ian has not decided yet whether such a mark is there from the start or comes later, and both must stay possible.

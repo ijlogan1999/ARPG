@@ -21,7 +21,7 @@ bill is always visible.
 2. **Costume as biography.** Everything worn was bought, issued, stolen, repaired or inherited, and you can say when. An item
    without an answer comes off.
 3. **The exchange.** Nothing from Outside is a gift. Where a person gained something, something of theirs is missing, and the hole
-   is in plain sight. This is the idea that ties the three classes together.
+   is in plain sight. This is the idea that ties every player character together.
 4. **Oppressive industry.** Canneries, gasworks, foundries, church iron, wet brick. Machines built like altars, altars built like
    machines. Iron is always too heavy for its job.
 5. **Murk with one colour that lies.** The whole world lives between tar and bone. One colour does not belong, and it is not
@@ -37,7 +37,7 @@ bill is always visible.
 
 | Rule | Number |
 |---|---|
-| Height of a player character | every class its own, in shoes and in its stance: Gunfighter 1.88 m, Scholar 1.83 m, Zealot 1.64 m |
+| Height of a player character | every body its own, in shoes and in its stance: 1.88 m, 1.83 m and 1.64 m for the three drawn so far |
 | Shoulders to waist, dressed | at least 1.7 : 1 |
 | A hem is a blade | it runs at 20 to 45 degrees and ends in a point; a level hem means a uniform, a servant or a corpse |
 | Big, medium, small shapes | about 70 : 25 : 5 of the surface |
@@ -50,7 +50,7 @@ bill is always visible.
 
 **How it is drawn from above.** The game camera looks down at 50 degrees and shows a figure about 150 pixels tall. From there a
 player sees, in this order: head and collar, shoulders, hands, hem. The body decides shoulders, stance and hands. What is worn decides
-head, collar and hem, and may change with every item. So a class has to be readable from its shoulders, its stance and its hands alone.
+head, collar and hem, and may change with every item. So a body has to be readable from its shoulders, its stance and its hands alone, in any class and any gear.
 
 ## 4. Colour
 
@@ -137,21 +137,29 @@ sheet below shows the stages in her own coat.
 All three stages can be told apart in the small game camera pictures: upright, tilted, spread. The build plan for the later two is on
 the sheet.
 
-## 9. The three classes
+## 9. Bodies, classes and gear
 
-**A class is a body and the way it moves. Everything worn is an item.** Any class can put on any coat, hat, glove or boot, and it shows.
-So the class must still be recognizable when all three wear the same plain shirt and trousers, or the same coat.
+**The player chooses a body at the start and keeps it for the whole game.** Its height, its build and the way it moves never change.
+A class does not decide any of that: every body can grow into every class. **Everything worn is an item**, fits every body, and shows.
+What the game does to a person may mark the body, but on the same bones and with the same walk. (Ian's decision of 23 December 2026. It
+replaces the earlier rule that a class is a body.)
 
-| The body | Occult Scholar | Gunfighter | Zealot |
+So the bodies must still be told apart when all of them wear the same plain shirt and trousers, or the same coat. Three are drawn so
+far. They were made for the first three classes and carry their old names only until they get their own:
+
+| The body | The narrow one (Occult Scholar) | The wedge (Gunfighter) | The block (Zealot) |
 |---|---|---|---|
 | Height, build | 1.83 m and the narrowest: long bones, long neck, no spare flesh | 1.88 m, the tallest, a wedge: wide flat shoulders, no hips, long legs | 1.64 m as he stands and by far the widest: barrel chest, thick neck, forearms like a docker |
 | Outline from above | a thin upright stroke, one arm away from it | a triangle standing on its point, turned to one side | a block |
 | Stands like | straight spine, head pushed forward, right arm carried away from her like something wet | weight on one leg, one hip out, chin down, gun hand loose and low | feet wide, knees bent, chest over the toes, hands half closed |
 | Moves like | someone carrying a full glass: long even steps, the head stays level, the right arm does not swing | someone who counts exits: the hips lead, the shoulders roll, light feet, the head turns first | someone walking into the sea: short heavy steps, the whole block sways, the entire foot lands at once |
-| The exchange, on the body | skin turned to vellum, three holes in the right forearm | steel cut out of his flank, the wound never closed; half the face burned | slits at the side of the neck |
+| The mark it is drawn with | skin turned to vellum, three holes in the right forearm | steel cut out of his flank, the wound never closed; half the face burned | slits at the side of the neck |
 | Where the Hue lives | behind the holes in the forearm | in the wound | in the slits, seen when he breathes |
 
 ![Three bodies in the same clothes](concepts/10_class_bodies.png)
+
+Not decided yet: how many bodies there will be, and whether a mark like the changed arm is there from the start or comes later. Until
+then every mark is built as its own piece, so that the same body can be shown with it and without it.
 
 ### Gear
 
@@ -159,23 +167,23 @@ Every item is its own model on the shared skeleton, for the slots in the canon: 
 Amulets, rings and charms are too small to read from the game camera and are shown in close-ups only.
 
 * **Under everything** there is a complete body in a plain shirt and plain trousers. Taking an item off never leaves a hole.
-* **One item, three fits.** An item is cut once and fitted to each body, the way a tailor would do it. It keeps its design; the body
+* **One item, every fit.** An item is cut once and fitted to each body, the way a tailor would do it. It keeps its design; the body
   changes how it hangs.
 * **An item brings its own weight.** Coat tails, chains and a hanging book have their own bones, which arrive with the item.
-* **An item may hide what it covers** (a boot hides the foot, a tall boot takes in the trouser leg), never what the class lives from:
-  the Scholar's right forearm, the Gunfighter's flank, the Zealot's neck. On the Scholar every right sleeve therefore ends above the
-  elbow, whatever she wears.
+* **An item may hide what it covers** (a boot hides the foot, a tall boot takes in the trouser leg), never the mark of the body:
+  the right forearm of the narrow one, the flank of the wedge, the neck of the block. On the narrow body every right sleeve therefore
+  ends above the elbow, whatever is worn.
 * **Every item obeys this bible**: a reason, an owner before you, one heavy side, a hem like a blade if it has one.
 
 ### Example outfits
 
-These two sheets show the class in one possible outfit. The clothes on them are items; the bodies under them are the class.
+These two sheets show two classes in one possible outfit each, on one of the bodies above. Body and outfit are separate choices.
 
 ![Gunfighter](concepts/08_gunfighter.png)
 
 ![Brawler / Zealot](concepts/09_zealot.png)
 
-The Gunfighter and the Zealot exist as sheets only. When they are built, the bodies above and these sheets are the brief.
+Both exist as sheets only. When the bodies are built, the table above is the brief for them, and these sheets are the brief for the clothes.
 
 ## 10. The Occult Scholar
 
@@ -195,7 +203,7 @@ for thirty years. She read the folio to the end, because she always reads to the
 cannot be opened either. That was her theory. The covers stand round her head now, spine at the nape. The folio was cold without
 them, so it wears the sleeve she cut from her own coat. Both of them are worse off.
 
-**Her body** is the class: 1.83 m as she stands, gaunt, long forearms, long neck, the right arm changed from above the elbow down, the face
+**Her body** is one of the bodies a player can choose: 1.83 m as she stands, gaunt, long forearms, long neck, the right arm changed from above the elbow down, the face
 below. That stays, whatever she puts on.
 
 **Her own things, and why.** This is her signature set, not her skin. Each block is an item for one slot: the coat with collar and
@@ -248,7 +256,7 @@ coat, like a surgeon who has washed.
 ## 11. Never do this
 
 * No belt, pouch, strap, buckle, chain, rune, skull, spike or tentacle without a job.
-* No class that can only be told by its clothes.
+* No body that can only be told by its clothes.
 * No perfect symmetry. No mirrored textures on faces, coats or wear.
 * No detail spread evenly. Noise is not richness.
 * No generic handsome face. No face without a history.
@@ -266,8 +274,8 @@ coat, like a surgeon who has washed.
 ## 12. How a picture gets approved
 
 1. Black: is it still somebody?
-2. Game camera, 150 pixels tall: which class, which way is it facing, where are the hands? For a class body: ask it again with all
-   three in the same clothes.
+2. Game camera, 150 pixels tall: which body, what is it wearing, which way is it facing, where are the hands? For a new body: ask it
+   again with all bodies in the same clothes.
 3. Grey clay: do the big shapes work without any texture?
 4. Close: face, both hands, boots, collar, every place two materials meet.
 5. Ask for the reason of three random details. One missing answer sends it back.
