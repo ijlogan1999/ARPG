@@ -317,3 +317,15 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D403 The loop that holds the folio moves exactly as the belt does, over any clothes. Reason: it goes round the belt; one millimetre of difference shows as leather going through leather.
 - D404 The two sides of a seam are one edge before anything is made lighter, and no step may turn a triangle against the directions of its own corners. Reason: each side was slimmed for itself and fine see-through slits opened on cheek, forearm and glove.
 - D405 The folded rims of collars and cuffs are never cut for the sake of a cleaner triangle. Reason: the first repair of the slits took the corners off the shirt collar and left black notches there.
+- D406 The folds of the coat's front are placed by hand after the simulation: four on the right, two on the left, each starting at the top button or standing on the belt, and the cloth swells a little over the belt. Reason: the simulation gave a fan of thin even ridges, and wool as thick as a blanket does not crease like a shirt.
+- D407 The grey glove is built from panels: raised overcast seams along both sides of every finger, a set-in thumb, three points on the back, a turned hem and a buttoned slit; hollows between the knuckles are bridged. Reason: with tendons and knuckles showing it read as a swollen bare hand.
+- D408 Wool has a fine nap and nothing else, the paper inside the covers is flat with a few long shallow cockles, the calf outside has a fine grain. Reason: all three had lumps of the same size, so relief could not tell the materials apart.
+- D409 No line runs right round a finger joint on the inside of the hand; there are short broken creases instead. Reason: the sculpted base had one sharp ring at every joint that looked like tied thread.
+- D410 The cloth round the folio is a soft parcel: rounder corners, folds that come down from the tied neck, dents under the chain, one cut lower edge. Reason: it looked like cardboard.
+- D411 The shears bit unevenly: bites of 1 to 5 cm, some run into the next. Reason: even teeth looked like a saw.
+- D412 The corners of the mouth belong half to the jaw and half to the skull, and the lips part within 17 mm of them. Reason: the skin tore within 2 mm when the mouth opened.
+- D413 She has teeth, gums and a tongue: uneven, stained, one upper front tooth chipped on the side her nose is broken to. Reason: the jaw opens in the game, and the same blow did both.
+- D414 The tweed jacket is taken in with a pointed dart, sewn by hand in nine uneven stitches, one of them torn out. Reason: the long tuck looked like a strip glued on; a dart is what a person without a tailor sews.
+- D415 The left sleeves of both coats are flat on top and carry two diagonal folds that sag underneath. Reason: rolls all round a sleeve make it look inflated.
+- D416 Creases in linen are long and smooth, with no fine detail in the line itself. Reason: with detail they looked like peeling plaster.
+- D417 The row of even lines above the upper lip is gone, seven soft uneven ones remain in the texture. Reason: evenly spaced they read as a shaved moustache.

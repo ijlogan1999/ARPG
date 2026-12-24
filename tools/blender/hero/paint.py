@@ -17,10 +17,10 @@ def bump(x, w): return np.exp(-(x / w) ** 2)
 
 
 def volume(kind):
-    """A cube of noise that repeats without a seam. fbm: clouds with fine detail in them; rough: more detail; spot: blobs of one size."""
+    """A cube of noise that repeats without a seam. fbm: clouds with fine detail in them; rough: more detail; spot: blobs of one size; calm: wide waves without any detail, for creases and folds."""
     f = os.path.join(G, "vol_%s.npy" % kind)
     if not os.path.exists(f):
-        n = 192; r = np.random.default_rng(zlib.crc32(kind.encode())); k = np.fft.fftfreq(n) * n; q = np.sqrt(k[:, None, None] ** 2 + k[None, :, None] ** 2 + np.fft.rfftfreq(n)[None, None] ** 2 * n * n); a = {"fbm": 1 / np.maximum(q, 2.0) ** 2.15, "rough": 1 / np.maximum(q, 3.0) ** 1.65, "spot": np.exp(-((q - 24) / 7) ** 2)}[kind]; a[0, 0, 0] = 0
+        n = 192; r = np.random.default_rng(zlib.crc32(kind.encode())); k = np.fft.fftfreq(n) * n; q = np.sqrt(k[:, None, None] ** 2 + k[None, :, None] ** 2 + np.fft.rfftfreq(n)[None, None] ** 2 * n * n); a = {"fbm": 1 / np.maximum(q, 2.0) ** 2.15, "rough": 1 / np.maximum(q, 3.0) ** 1.65, "spot": np.exp(-((q - 24) / 7) ** 2), "calm": np.exp(-((q - 4.0) / 1.8) ** 2)}[kind]; a[0, 0, 0] = 0
         v = np.fft.irfftn(np.fft.rfftn(r.normal(size=(n, n, n))) * a, (n, n, n)); v = (v / v.std()).astype(np.float32); np.save(f, v)
     return np.load(f, mmap_mode="r")
 

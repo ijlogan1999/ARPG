@@ -17,6 +17,6 @@ P
 }
 [ $M = lods ] && { lods $1; date; exit; }
 bash rev2.sh low_a $1 a angles close $([ $M = clay ] && echo "net,grid" || echo light) sil,game & wait
-bash rev2.sh low_tweed $1 set2 angles close game & bash rev2.sh low_under $1 plain angles & wait
+bash rev2.sh low_tweed $1 set2 angles close game & bash rev2.sh low_under $1 plain angles wear & wait
 [ $M = clay ] && lods $1
 date

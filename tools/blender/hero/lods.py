@@ -12,7 +12,7 @@ WORK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 # how far the surface may move, what is left at least, longest edge at the joints (times), smallest piece that stays, how much a face may turn
 LEVEL = {1: (.0016, .30, 2.0, .007, .25), 2: (.0050, .09, 3.5, .024, .05), 3: (.0140, .02, 9.0, .060, -.2)}
 RIM = {1: 2.0, 2: 6.0, 3: 16.0}  # open edges are kept closer: there one piece meets the next
-FINER = {"Body_Head": .42, "Body_ArmR": .55, "Body_HandL": .55, "Bound_Glove": .55}  # faces and hands turn black in the wrong places first
+FINER = {"Body_Head": .42, "Body_ArmR": .55, "Body_HandL": .55, "Bound_Glove": .55, "Bound_Boots": .55, "Plain_Shoes": .6, "Tweed_Oxfords": .6}  # faces and hands turn black in the wrong places first
 OVER = [("Bound_Belt", ("cross", "crossend", "belt", "belttail"), "Bound_Coat", ("coat", "turnback")), ("Plain_Waist", ("brace0", "brace1", "bracetab"), "Plain_Shirt", ("pshirt",)), ("Tweed_Satchel", ("satstrap", "satband"), "Tweed_Jacket", ("jacket", "jcollar"))]
 
 

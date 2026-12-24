@@ -8,6 +8,7 @@ import numpy as np
 from scipy.sparse import coo_matrix, diags
 from scipy.sparse.csgraph import dijkstra
 
+CORNER = .017  # how far from the corner of the mouth the lips take to part, along the skin
 step = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
 
 
@@ -20,7 +21,10 @@ def headweights(b, log=False):
     d = np.stack([dijkstra(G, directed=False, indices=np.nonzero(s)[0], min_only=True) for s in (skull, jaw, neck)], 1); d = np.where(np.isfinite(d), d, 1.0); w = (1 / (d + .002)) ** 2.6; w /= w.sum(1, keepdims=True)
     A = coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (N, N)).tocsr(); A = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
     for _ in range(24): w = .5 * w + .5 * (A @ w)
-    w /= w.sum(1, keepdims=True); f = step((z - 1.560) / .045)[:, None]; R = np.zeros((N, len(n))); R[:, [n.index("Head"), n.index("Jaw"), n.index("Neck")]] = w; out = W.copy(); out[u] = W[u] * (1 - f) + R * f
+    w /= w.sum(1, keepdims=True); j = w[:, 1] / np.maximum(w[:, 0] + w[:, 1], 1e-9)  # share of the jaw against the skull
+    for c0 in ((.0207, -.1376, 1.6791), (-.0192, -.1399, 1.6768)):  # the corners of the mouth: half jaw, half skull, and from there the lips part slowly. Otherwise the skin tears within two millimetres
+        g = dijkstra(G, directed=False, indices=np.linalg.norm(P - c0, axis=1).argmin()); s_ = step(np.where(np.isfinite(g), g, 1.0) / CORNER) ** .8; j = .44 + (j - .44) * s_
+    hj = w[:, 0] + w[:, 1]; w = np.stack([hj * (1 - j), hj * j, w[:, 2]], 1); f = step((z - 1.560) / .045)[:, None]; R = np.zeros((N, len(n))); R[:, [n.index("Head"), n.index("Jaw"), n.index("Neck")]] = w; out = W.copy(); out[u] = W[u] * (1 - f) + R * f
     if log:
         for nm, c0 in (("chin", (0, -.140, 1.650)), ("lower lip", (0, -.152, 1.671)), ("upper lip", (0, -.153, 1.686)), ("mouth corner", (.026, -.142, 1.678)), ("jaw corner", (.057, -.064, 1.660)), ("under the chin", (0, -.095, 1.632)), ("cheek", (.050, -.105, 1.690)), ("lid", (.032, -.134, 1.752)), ("nape", (0, .045, 1.640)), ("throat", (0, -.045, 1.590))): i = np.linalg.norm(V - c0, axis=1).argmin(); print("%-15s %s" % (nm, "  ".join("%s %.2f" % (n[j], out[i, j]) for j in np.argsort(-out[i])[:4] if out[i, j] > .01)))
     return out

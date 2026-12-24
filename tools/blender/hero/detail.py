@@ -8,7 +8,7 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter as gauss, zoom
 import tailor as T
 PH = os.environ.get("PH", r"C:/Users/ijlog/AppData/Local/Temp/claude/s/358667208288/scratchpad/dl/ph"); OUT = os.path.join(T.WORK, "tex"); N = 1024
-SCAN = dict(Wool=("caban", .22, 1.0, .9), Linen=("rough_linen", .20, .9, .8), Twill=("terlenka", .13, 1.0, .9), Leather=("brown_leather", .28, .9, .7), Suede=("leather_white", .16, .7, .6), Canvas=("hessian_380", .16, 1.0, .9), Calf=("leather_red_02", .22, .8, .6))
+SCAN = dict(Wool=("caban", .22, 1.0, 1.5, 6), Linen=("rough_linen", .20, .9, .8), Twill=("terlenka", .13, 1.0, .9), Leather=("brown_leather", .28, .9, .7), Suede=("leather_white", .16, .7, .6), Canvas=("hessian_380", .16, 1.0, .9), Calf=("leather_red_02", .22, .8, .6))
 SIZE = {k: v[1] for k, v in SCAN.items()}; SIZE.update(Tweed=.096, Skin=.032, Vellum=.050, Knit=.0384, Lining=.0240)
 
 
@@ -28,7 +28,8 @@ def flat(L, s): return L / np.maximum(gauss(L, s, mode="wrap"), 1e-3)
 
 
 def scan(kind):
-    i, size, c, b = SCAN[kind]; d = load(i, "diff"); d = small(load(i, "ao") if d is None else d); n, r = small(load(i, "nor")), small(load(i, "rough")); L = d @ [.3, .59, .11]; o = np.clip(.5 * flat(L, 90) ** c, .15, .85); q = n * 2 - 1; q[..., 2] = np.maximum(q[..., 2], .2); nx, ny = q[..., 0] / q[..., 2], q[..., 1] / q[..., 2]; nx, ny = nx - gauss(nx, 90, mode="wrap"), ny - gauss(ny, 90, mode="wrap")
+    i, size, c, b, *k = SCAN[kind]; k = k[0] if k else 90  # k: nothing longer than about this many pixels stays in the relief (the scan of the wool had lumps as big as a thumbnail);
+    d = load(i, "diff"); d = small(load(i, "ao") if d is None else d); n, r = small(load(i, "nor")), small(load(i, "rough")); L = d @ [.3, .59, .11]; o = np.clip(.5 * flat(L, 90) ** c, .15, .85); q = n * 2 - 1; q[..., 2] = np.maximum(q[..., 2], .2); nx, ny = q[..., 0] / q[..., 2], q[..., 1] / q[..., 2]; nx, ny = nx - gauss(nx, k, mode="wrap"), ny - gauss(ny, k, mode="wrap")
     dp = load(i, "disp")
     if dp is not None: h = small(dp)[..., 0]; gx, gy = np.roll(h, -1, 1) - np.roll(h, 1, 1), np.roll(h, 1, 0) - np.roll(h, -1, 0); print(kind, i, "normal agrees with height: x %.2f y %.2f" % (-np.corrcoef(nx.ravel(), gx.ravel())[0, 1], -np.corrcoef(ny.ravel(), gy.ravel())[0, 1]), "strength %.2f" % np.hypot(nx, ny).std())
     pack(kind, o, np.clip(nx * b, -1, 1), np.clip(ny * b, -1, 1), np.clip(.5 - (r[..., 0] - gauss(r[..., 0], 90, mode="wrap")) * 1.5, .2, .8))

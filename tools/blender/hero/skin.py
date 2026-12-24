@@ -185,7 +185,7 @@ class Head:
         for _ in range(9): x0 = r.normal(.001, .005); z0 = r.uniform(1.763, 1.776); s.fine.append((c([(x0, z0), (x0 + r.normal(0, .0007), z0 + .003), (x0 + r.normal(0, .001), z0 + r.uniform(.005, .009))]), .00015, r.uniform(.00002, .00005)))
         for sg, n in ((-1, 15), (1, 19)):
             for _ in range(n): a = r.uniform(-62, 40); R0, R1 = r.uniform(.0165, .021), r.uniform(.024, .034); s.fine.append((c([(sg * .032 + sg * q * np.cos(np.radians(a + 9 * (k - 1) * .5)), 1.7492 + q * np.sin(np.radians(a + 9 * (k - 1) * .5))) for k, q in enumerate(np.linspace(R0, R1, 4))]), r.uniform(.00012, .0002), r.uniform(.00002, .00005)))
-        for x0 in np.concatenate([np.linspace(-.0225, -.0030, 11), np.linspace(.0040, .0225, 10)]) + r.normal(0, .0006, 21): L = r.uniform(.0040, .0105) * (1 - 9 * abs(abs(x0) - .012)); z0 = np.interp(x0, *LIPUP); s.soft.append((c([(x0 * .99, z0 - .0012), (x0 * 1.04, z0 + L * .45), (x0 * 1.10 + r.normal(0, .0005), z0 + L)]), r.uniform(.00026, .00042), r.uniform(.00002, .00006)))  # from pursing the lips: they start on the lip and fade out above it
+        for x0, L, w_, a_ in ((-.0190, .0052, .00060, .000030), (-.0142, .0098, .00085, .000055), (-.0098, .0064, .00055, .000034), (-.0052, .0040, .00050, .000022), (.0061, .0072, .00070, .000040), (.0118, .0045, .00055, .000026), (.0171, .0088, .00080, .000048)): z0 = np.interp(x0, *LIPUP); s.soft.append((c([(x0 * .99, z0 - .0012), (x0 * 1.04 + r.normal(0, .0004), z0 + L * .45), (x0 * 1.10 + r.normal(0, .0007), z0 + L)]), w_, a_))  # from pursing the lips: they start on the lip and fade out above it
         for _ in range(16): x0 = r.uniform(-.021, .021); L = r.uniform(.002, .005); z0 = np.interp(x0, *LIPLOW) + r.uniform(-.0004, .0006); s.fine.append((c([(x0, z0), (x0 * 1.03, z0 - L * .5), (x0 * 1.05, z0 - L)]), r.uniform(.00015, .00024), r.uniform(.00003, .00007)))
         for q, dx in ((NOSELIP_R, -1), (NOSELIP_L, 1)):  # short lines that run into the fold beside the mouth
             for _ in range(9): p = np.array(q[r.integers(1, len(q))]) + r.normal(0, .0012, 2); s.fine.append((c([p, p + [dx * .003, .0016], p + [dx * r.uniform(.005, .009), r.uniform(.002, .005)]]), .00016, r.uniform(.00002, .00005)))
@@ -355,10 +355,13 @@ class Hand:
         (x0, y0), (x1, y1), hw = NAILS[k]; d, _, F = s.B[k + "Distal"]; q = (s.b.P[i] - d) @ F; ax = np.array([x1 - x0, y1 - y0]); l = np.linalg.norm(ax); ax = ax / l; u = ((q[:, 0] - x0) * ax[0] + (q[:, 1] - y0) * ax[1]) / l; c = ((q[:, 0] - x0) * ax[1] - (q[:, 1] - y0) * ax[0]) / hw; up = ss(.05, .35, -(s.b.N[i] @ F[:, 2])); return i, u.astype(np.float32), c.astype(np.float32), up, l
 
 
-def creases(b, i, J0, a, side, up, offs, w, deep, bow, wide, seed, tone=1.0):
-    """Lines across a finger over a joint. They bow away from the middle of the joint, like the skin that has to stretch there. up: +1 back of the finger, -1 the inside."""
+def creases(b, i, J0, a, side, up, offs, w, deep, bow, wide, seed, tone=1.0, short=False):
+    """Lines across a finger over a joint. They bow away from the middle of the joint, like the skin that has to stretch there. up: +1 back of the finger, -1 the inside. short: lines that begin and end anywhere, none goes right round."""
     q = b.P[i] - J0.astype(np.float32); l, c, h = q @ a, q @ side, q @ up; r = np.random.default_rng(seed); g = ss(-.001, .003, h) * np.exp(-(c / wide) ** 4); wob = soft(b.P[i], .0090, seed + 1) * .00030; tot = np.zeros(len(i), np.float32)
-    for o in offs: o = o + r.normal(0, .0002); ln = o * (1 + .42 * bow * (c / wide) ** 2) + wob * r.uniform(.6, 1.5); d = np.abs(l - ln); k = r.uniform(.65, 1.2) * g * ss(1.15, .75, np.abs(c / wide) + r.uniform(-.25, .25)); tot = np.maximum(tot, b.groove(i, d, np.full(len(i), w, np.float32), deep * k * np.float32(1), valley=1.0))
+    for o in offs:
+        o = o + r.normal(0, .0002); ln = o * (1 + .42 * bow * (c / wide) ** 2) + wob * r.uniform(.6, 1.5); d = np.abs(l - ln); k = r.uniform(.65, 1.2) * g * ss(1.15, .75, np.abs(c / wide) + r.uniform(-.25, .25))
+        if short: m0, h0 = r.uniform(-.40, .40), r.uniform(.30, .62); d = np.abs(l - ln - (c - m0 * wide) * r.uniform(-.16, .16)); k = k * ss(h0 + .22, h0 - .12, np.abs(c / wide - m0))
+        tot = np.maximum(tot, b.groove(i, d, np.full(len(i), w, np.float32), deep * k * np.float32(1), valley=1.0))
     b.add(BROWN, .20 * tone * tot, i); b.add(BLOOD, .12 * tone * tot, i); return tot
 
 
@@ -387,7 +390,7 @@ def left(b):
         g = H.on(f)
         if not len(g): continue
         for jn, offs, wd, dp in ((("Intermediate", (-.0062, -.0042, -.0024, -.0007, .0010, .0028, .0048), .0072, .00011), ("Distal", (-.0026, -.0010, .0006, .0022), .0062, .00008)) if f != "Thumb" else (("Distal", (-.0052, -.0032, -.0014, .0004, .0022, .0042), .0082, .00011),)):
-            J0, a, sd, up = H.frame(f, jn); creases(b, g, J0, a, sd, up, offs, .00024, dp, 1.0, wd, 530 + 7 * k + len(offs)); creases(b, g, J0, a, sd, -up, (-.0012, .0011) if jn == "Intermediate" else (.0002,), .00030, .00012, .3, wd, 580 + 7 * k + len(offs))
+            J0, a, sd, up = H.frame(f, jn); creases(b, g, J0, a, sd, up, offs, .00024, dp, 1.0, wd, 530 + 7 * k + len(offs)); creases(b, g, J0, a, sd, -up, (-.0021, -.0004, .0012, .0028) if jn == "Intermediate" else (-.0008, .0010), .00028, .00010, -.5, wd, 580 + 7 * k + len(offs), .8, True)
             q = np.linalg.norm(P[g] - J0 - up * .006, axis=1); m = np.exp(-(q / .0095) ** 2) * ss(-.1, .5, H.dor[g]); b.add(BLOOD, .19 * m * np.clip(.8 + .4 * n3[g], 0, 2), g); b.add(BROWN, .07 * m, g)  # knuckles go red in the cold
         J0, a, sd, up = H.frame(f, "Proximal"); q = np.linalg.norm(P - J0 - up * .008, axis=1); m = np.exp(-(q / .0110) ** 2) * dor; b.add(BLOOD, (.15 if f != "Thumb" else .06) * m)
         tip = H.B["Left" + f + "Distal"][1]; q = np.linalg.norm(P[g] - tip, axis=1); b.add(BLOOD, .20 * np.exp(-(q / .012) ** 2), g); b.S[g] = np.maximum(b.S[g], .45 * np.exp(-(q / .012) ** 2))
@@ -508,7 +511,7 @@ def fingers(b, H, hand, dor, m2, m3):
         if not len(g): continue
         d, tip, F = H.B["Right" + f + "Distal"]; l = np.linalg.norm(tip - d); fo = np.zeros(len(g), np.float32)
         for jn, offs, wd, dp in ((("Intermediate", (-.0055, -.0032, -.0010, .0012, .0036), .0070, .00012), ("Distal", (-.0024, -.0004, .0018), .0060, .00009)) if f != "Thumb" else (("Distal", (-.0045, -.0022, .0002, .0028), .0080, .00012),)):
-            J0, a, sd, up = H.frame(f, jn); m = creases(b, g, J0, a, sd, up, offs, .00022, dp, .7, wd, 710 + 7 * k + len(offs), 0.); b.to("#6a5030", .50 * m, g); fo = np.maximum(fo, m); q = np.linalg.norm(P[g] - J0 - up * .007, axis=1); b.R[g] -= .07 * np.exp(-(q / .008) ** 2); b.to("#d2c6a8", .30 * np.exp(-(q / .0065) ** 2) * ss(.1, .6, dor[g]), g); m = creases(b, g, J0, a, sd, -up, (-.0011, .0012) if jn == "Intermediate" else (.0002,), .0003, .00012, .3, wd, 760 + 7 * k + len(offs), 0.); b.to("#6a5030", .45 * m, g); fo = np.maximum(fo, m)
+            J0, a, sd, up = H.frame(f, jn); m = creases(b, g, J0, a, sd, up, offs, .00022, dp, .7, wd, 710 + 7 * k + len(offs), 0.); b.to("#6a5030", .50 * m, g); fo = np.maximum(fo, m); q = np.linalg.norm(P[g] - J0 - up * .007, axis=1); b.R[g] -= .07 * np.exp(-(q / .008) ** 2); b.to("#d2c6a8", .30 * np.exp(-(q / .0065) ** 2) * ss(.1, .6, dor[g]), g); m = creases(b, g, J0, a, sd, -up, (-.0021, -.0004, .0012, .0028) if jn == "Intermediate" else (-.0008, .0010), .00028, .00010, -.5, wd, 760 + 7 * k + len(offs), 0., True); b.to("#6a5030", .45 * m, g); fo = np.maximum(fo, m)
         pr = prints(b, g, H, f, .000014); nail(b, H, f, 0, True)
         if f in INKED:
             # first the lines of the skin fill, far ahead of the rest; then the skin between them drowns

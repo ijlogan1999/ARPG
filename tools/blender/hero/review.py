@@ -20,6 +20,10 @@ CLOSE = [("face", (0, -.04, 1.70), 0, 0, .34), ("face34", (0, -.03, 1.70), -48, 
          ("boots", (0, -.03, .17), 0, 8, .56), ("boots_s", (0, -.02, .17), 75, 6, .56), ("hem", (.05, .02, .38), 160, 6, .66), ("lacing", (0, .12, 1.28), 180, 4, .56)]
 
 
+WEAR = [("shirt_f", (0, -.08, 1.40), 0, 2, .56), ("shirt_b", (0, .10, 1.36), 180, 4, .62), ("waist", (0, -.10, 1.10), -14, 4, .50), ("seat", (0, .10, .97), 180, 4, .56),
+        ("cuff", (.42, -.04, 1.08), 40, 4, .30), ("sleeve_r", (-.23, 0, 1.36), -50, 5, .44), ("shoes", (0, -.03, .17), 20, 8, .56), ("shoes_b", (0, .02, .17), -110, 6, .56)]  # the plain clothes under everything
+
+
 def cam(c, w, yaw, pitch, fov=22, only=None):
     d = w / (2 * math.tan(math.radians(fov / 2))); hl.orbit(Vector(c), d, yaw, pitch, fov); bpy.context.scene.camera.data.clip_start = d - only if isinstance(only, float) else .01
     for o in bpy.data.objects:
@@ -110,6 +114,8 @@ for S in SETS:
             hl.lights(k, C, 1.0)
             for y in (-25, 150): cam(C, 2.05, y, 6); ps.append(hl.render(OUT + "_light_%s_%d.png" % (k, y)))
         hl.sheet(ps, OUT + "_light.png", 6); [os.remove(p) for p in ps]
+    elif S == "wear":
+        source("color"); hl.lights("neutral", Vector((0, 0, 1.1)), 1.0); shots("close", [(q[1], q[4], q[2], q[3]) for q in WEAR], 4, (720, 720), 48)
     elif S == "close":
         source("color"); hl.lights("neutral", Vector((0, 0, 1.2)), 1.0)
         for k in range(0, len(CLOSE), 8): shots("close%d" % (k // 8 + 1), [(q[1], q[4], q[2], q[3], *q[5:]) for q in CLOSE[k:k + 8]], 4, (720, 720), 48)

@@ -130,11 +130,11 @@ def settle(V, F, N, U, skip=None, passes=6, low=.15, want=.30, gap=.0004):
     return np.array(Fl, np.int32), n0, sum(1 for i in todo if D[i] < low)
 
 
-def balance(V, F, N, W, P, limit=55.0, gain=4.0):
-    """Directions of the points in the middle of all faces round them. In a tight fold (lid, armpit) the fine model has a direction that belongs to one side only; the other side then turns black further than the relief can make good. Returns N and how many places changed."""
+def balance(V, F, N, W, P, on, limit=55.0, gain=4.0):
+    """Directions of the points (of those that are on) in the middle of all faces round them. In a tight fold (lid, armpit) the fine model has a direction that belongs to one side only; the other side then turns black further than the relief can make good. Only for skin and glove: on straps and cuffs the narrow rim would get its light from the broad face. Returns N and how many places changed."""
     V, N = np.asarray(V, float), np.asarray(N, float).copy(); a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; n = np.cross(b - a, c - a); l = np.linalg.norm(n, axis=1); e = np.sqrt(np.max([((a - b) ** 2).sum(1), ((b - c) ** 2).sum(1), ((c - a) ** 2).sum(1)], 0)); ok = l > 5e-5 * e; n /= np.maximum(l, 1e-18)[:, None]
     g = np.unique(np.column_stack([np.asarray(W), np.asarray(P), np.round(N * 25)]).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); G = np.concatenate([g[F[ok, k]] for k in range(3)]); f = np.tile(np.nonzero(ok)[0], 3); o = np.argsort(G, kind="stable"); G, f = G[o], f[o]; st = np.searchsorted(G, np.arange(g.max() + 2)); first = np.unique(g, return_index=True)[1]; M = N[first] / np.maximum(np.linalg.norm(N[first], axis=1, keepdims=True), 1e-12); w = np.full(len(M), 1.0); np.minimum.at(w, G, (n[f] * M[G]).sum(1)); worst = np.degrees(np.arccos(np.clip(w, -1, 1))); k = 0
-    for j in np.nonzero(worst > limit)[0]:
+    for j in np.nonzero((worst > limit) & on[first])[0]:
         q = n[np.unique(f[st[j]:st[j + 1]])]; m = q.sum(0) + M[j]; m /= max(np.linalg.norm(m), 1e-12)
         for i in range(1, 80): m = m + (q[np.argmin(q @ m)] - m) / (i + 2); m /= max(np.linalg.norm(m), 1e-12)
         if np.degrees(np.arccos(np.clip((q @ m).min(), -1, 1))) < worst[j] - gain: M[j] = m; k += 1; N[g == j] = m
@@ -185,7 +185,7 @@ def slim(path, skeleton, px=4096):
         out.append(f); X.append(x)
     F = np.concatenate(out); X = [np.concatenate(X)]; dead = spare(D["LV"], F, D["LW"], D["LT"], X[0]); F, X = F[~dead], [X[0][~dead]]; F, b0, b1 = settle(D["LV"], F, D["LN"], D["LT"], X[0]); said.append("| slivers %d, now %d, %d taken out" % (b0, b1, dead.sum())); u, inv = np.unique(F, return_inverse=True); n0 = len(D["LF"])
     for k in ("LT", "LV", "LN", "LU", "LI", "LW", "LP"): D[k] = D[k][u]
-    D["LF"] = inv.reshape(-1, 3).astype(np.int32); D["LN"], k = balance(D["LV"], D["LF"], D["LN"], D["LW"], D["LP"]); said.append("%d directions balanced" % k); D["LX"] = np.concatenate(X); np.savez(path, **D); print("SLIM %-6s %6d > %6d  %s" % (os.path.basename(path)[6:-4], n0, len(F), ", ".join(said)))
+    D["LF"] = inv.reshape(-1, 3).astype(np.int32); D["LN"], k = balance(D["LV"], D["LF"], D["LN"], D["LW"], D["LP"], np.isin(D["LP"], [j for j, n in enumerate(names) if n in ("head", "arm", "lhand", "glove")])); said.append("%d directions balanced" % k); D["LX"] = np.concatenate(X); np.savez(path, **D); print("SLIM %-6s %6d > %6d  %s" % (os.path.basename(path)[6:-4], n0, len(F), ", ".join(said)))
 
 
 if __name__ == "__main__":

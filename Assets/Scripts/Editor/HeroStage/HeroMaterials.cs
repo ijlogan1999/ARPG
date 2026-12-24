@@ -41,7 +41,7 @@ namespace DrownedStar.Editor.HeroStage
             new() { slot = "Knit", tile = 0.06f, detailNormal = 1.1f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.12f },
             new() { slot = "Suede", tile = 0.16f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.10f },
             new() { slot = "Leather", tile = 0.28f, detailNormal = 0.7f, detailColor = 0.4f, detailSmooth = 0.6f, smoothMin = 0, smoothMax = 0.72f }, // smoother, and the light behind her burns white patches on the straps
-            new() { slot = "Calf", tile = 0.22f, detailNormal = 0.6f, detailColor = 0.4f, detailSmooth = 0.5f },
+            new() { slot = "Calf", tile = 0.22f, detailNormal = 0.9f, detailColor = 0.5f, detailSmooth = 0.5f },
             new() { slot = "Twill", tile = 0.13f, detailNormal = 0.8f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.07f, fuzz = 0.04f },
             new() { slot = "Canvas", tile = 0.16f, detailNormal = 0.8f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.85f, sheen = 0.06f, fuzz = 0.03f },
             new() { slot = "Eye", tint = new[] { 0.94f, 0.87f, 0.81f } }, // tired: neither white nor blue

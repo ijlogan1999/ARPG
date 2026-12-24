@@ -6,7 +6,7 @@ import os
 import numpy as np
 from PIL import Image
 from scipy.ndimage import gaussian_filter, gaussian_filter1d, map_coordinates
-import atlas, groom as G
+import atlas, groom as G, mouth
 from groom import ss, un
 R = .01165; LIMB = .00570; TH = np.arcsin(LIMB / R)  # ball, edge of the iris
 RC = .0076; APEX = R * np.cos(TH) - np.sqrt(RC ** 2 - LIMB ** 2) + RC  # cornea: its own smaller ball through the edge of the iris
@@ -224,6 +224,7 @@ def build(h, edges):
         a = k if k in slot else k[:-1]; o["W"] = np.ones((len(o["V"]), 1)); bone = ("Head",) if a not in ("Eye", "Cornea") else ("LeftEye" if k[-1] == "L" else "RightEye",)
         if a in ("Eye", "Cornea"): o["centre"], o["radius"], o["gaze"] = MID[k[-1]], np.array(R), -turn(k[-1])[:, 1]
         out[k] = (o, slot[a], bone)
+    for k, (o, bone) in mouth.build().items(): o["W"] = np.ones((len(o["V"]), 1)); out[k] = (o, "Eyes_Eye", (bone,))
     return out
 
 
@@ -283,6 +284,7 @@ def paint_one(side, X, E, N=2048):
     fine = np.maximum(v1, .7 * v2); deep = gaussian_filter(v1, 14 * N / 2048) * 3.2; W = mix(W, hx("#a5705f"), np.clip(deep, 0, 1) * (.26 if side == "L" else .40)); W = mix(W, hx("#85423a"), np.clip(fine * (.62 if side == "L" else .72), 0, 1)); fold = ss((-temple - .600 - .012 * n1 - .10 * b * b) / .085); W = mix(W, hx("#a5786c"), .85 * fold); t = ss((mm - lim + .28) / .62); col = mix(I, W, t); hgt = (Hi - .5) * .050 * ss((mm - pu) / .15) * (1 - t) + t * (.020 * n1 + .010 * n2 + .012 * gaussian_filter(fine, 1.2)); ao = (.42 + .58 * ss(up / 3.0)) * (.72 + .28 * ss(lo / 1.6)); smo = .35 * (1 - t) + .82 * t
     # corner of flesh, in the free corner of the tile
     k = int(N * .140); g = np.s_[N - k:, :k]; u, v = np.meshgrid((np.arange(k) + .5) / k, 1 - (np.arange(k) + .5) / k); c1, c2 = cloud(N, 26, r)[g], cloud(N, 9, r)[g]; rim = np.maximum(np.abs(u - .5), np.abs(v - .5)) * 2; q = mix(np.broadcast_to(hx("#a3756a"), (k, k, 3)), hx("#b8907f"), .5 * ss((.8 - rim) / .6) * (1 + .5 * c1)); q = mix(q, hx("#84493f"), .50 * ss((rim - .60) / .40) * (u < .6) + .14 * np.clip(c2, 0, 1)); q = mix(q, hx("#a5786c"), ss((u - .20 - .10 * c1) / .40)); col[g], hgt[g], ao[g], smo[g] = q * (1 + .06 * c2)[..., None], .030 * c1 + .012 * c2, .55 + .45 * ss((1 - rim) / .5), .74
+    if side == "L": mouth.paint(col, hgt, ao, smo, mix, hx, N)
     return col, hgt, ao, smo
 
 

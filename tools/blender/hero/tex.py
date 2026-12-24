@@ -102,7 +102,7 @@ def folds(p, n=0.0):
 def wool(p, S, tone=None, inside=False, wet=True, fade=1.0, threads=(), rawm=None, olive=None, rub=None, nap=1.0):
     """Greatcoat wool, dyed black over olive in a bathtub. The dye did not reach into seams, folds and under flaps, and it bleaches on the shoulders first.
     The hem drinks water: dark and shiny below, a salt line where it dried, mud where her heels throw it."""
-    P, z = p.P, p.P[..., 2]; n1, n2, n3 = p.n(.55, 41), p.n(.13, 42), p.n(.03, 43, "rough"); p.h += .00010 * nap * p.n(.05, 44, "rough") + .00014 * n2
+    P, z = p.P, p.P[..., 2]; n1, n2, n3 = p.n(.55, 41), p.n(.13, 42), p.n(.03, 43, "rough"); p.h += .00003 * nap * p.n(.05, 44, "rough") + .00010 * n2
     if inside: c = dim(np.broadcast_to(hx("#403f2f"), p.m.shape + (3,)), 1 + .045 * n1 + .03 * n2 + .05 * n3); c = lay(c, hx("#2b2a24"), .22 * ss(.4, 1.6, n1 + .5 * n2)); ri, va = folds(p, n3); c = lay(c, hx("#59573f"), .22 * ri); c = lay(c, hx("#29281f"), .35 * va); R = .93 + .02 * n3
     else:
         c = dim(np.broadcast_to(hx(tone or TAR), p.m.shape + (3,)), 1 + .05 * n1 + .03 * n2 + .06 * n3); c = lay(c, hx("#303130"), .15 * ss(.5, 1.9, n1 * .8 + .6 * n2)); ri, va = folds(p, n3); c = lay(c, hx("#454641"), .34 * ri * np.clip(.75 + .3 * n2, 0, 1)); c = lay(c, hx("#1c1c1c"), .45 * va); f = fade * ss(.2, .8, p.N[..., 2]) * ss(1.34, 1.50, z) * np.clip(.8 + .25 * n1, 0, 1); c = lay(c, hx("#494842"), .45 * f); R = .91 + .02 * n3 - .03 * f
@@ -125,7 +125,7 @@ def pocketmark(p, c0, c1, z0, z1):
 
 def linen(p, S, grime=(), seed=0, top=(), base=LINEN, creases=1.0, topcol="#8f866f"):
     """Linen washed for twenty years. Yellow where it touches her, grey where the world does, sharp little creases that never leave."""
-    n1, n2, n3 = p.n(.35, 61 + seed), p.n(.09, 62 + seed), p.n(.022, 63 + seed, "rough"); r1 = 1 - np.minimum(np.abs(p.n(.16, 64 + seed)), 1); r2 = 1 - np.minimum(np.abs(p.n(.10, 65 + seed)), 1); p.h += creases * (.00055 * r1 ** 5 * ss(-.4, .8, n1) + .00035 * r2 ** 6 * ss(-.2, 1, -n1)) + .00005 * n3
+    n1, n2, n3 = p.n(.35, 61 + seed), p.n(.09, 62 + seed), p.n(.022, 63 + seed, "rough"); r1 = 1 - np.minimum(np.abs(p.n(.30, 64 + seed, "calm")), 1); r2 = 1 - np.minimum(np.abs(p.n(.19, 65 + seed, "calm")), 1); p.h += creases * (.00042 * r1 ** 4 * ss(-.3, 1.0, n1) + .00026 * r2 ** 5 * ss(-.1, 1.1, -n1)) + .00003 * n3
     c = dim(np.broadcast_to(hx(base), p.m.shape + (3,)), 1 + .025 * n1 + .015 * n2 + .03 * n3); c = lay(c, hx("#9d8f73"), .13 * ss(.3, 1.8, n1 - .4 * n2)); ri, va = folds(p, n3); c = lay(c, hx("#c8bfa9"), .25 * ri); c = lay(c, hx("#8f8770"), .30 * va); c = lay(c, hx("#8b8370"), .45 * ss(.80, .35, p.ao))
     for m, col, k in grime: c = lay(c, hx(col), k * np.clip(m * (1 + .35 * n2 + .2 * n3), 0, 1))
     for th in top: c = lay(c, hx(topcol), .55 * th)
@@ -351,20 +351,52 @@ def kit_sheet(S):
 def glove(S):
     """The reading room's handling glove: thin grey leather a size too big. Three raised lines on the back, seams along the fingers, grey-brown at the tips."""
     for p in S.pieces("glove"):
-        P = p.P; n1, n2, n3 = p.n(.10, 311), p.n(.026, 312), p.n(.007, 313, "rough"); d, t, th = seams(p, kinds=(2, 1), allow=.0035, lift=.0003, pucker=.00025, groove=.0004, w=.0008, top=(.0018,), pitch=.0021, high=.0002, wide=.0006); d0, t0, th0 = hem(p, allow=.010, fell=0, lift=.0004, top=(.0085,), pitch=.0022); d1, d2, _ = cells(p.x + .002 * n2, p.y, .0016, 3); p.h += .00005 * ss(0, .5, d2 - d1) + .00018 * (1 - np.minimum(np.abs(p.n(.035, 314)), 1)) ** 6
+        P = p.P; n1, n2, n3 = p.n(.10, 311), p.n(.026, 312), p.n(.007, 313, "rough"); d, t, th = seams(p, kinds=(2, 1), allow=.0035, lift=.0003, pucker=.00025, groove=.0004, w=.0008, top=(.0018,), pitch=.0021, high=.0002, wide=.0006); d0, t0, th0 = hem(p, allow=.0085, fell=0, lift=.0011, top=(.0070,), pitch=.0024); p.h -= .0006 * bump(d0 - .0098, .0009); d1, d2, _ = cells(p.x + .002 * n2, p.y, .0016, 3); p.h += .00005 * ss(0, .5, d2 - d1) + .00018 * (1 - np.minimum(np.abs(p.n(.035, 314)), 1)) ** 6
         c = dim(np.broadcast_to(hx("#565550"), p.m.shape + (3,)), 1 + .035 * n1 + .02 * n2 + .05 * n3); ri, va = folds(p, n3); c = lay(c, hx("#74726a"), .40 * ri); c = lay(c, hx("#34322d"), .45 * va); J = joints(); tip = 0
         for f in ("Thumb", "Index", "Middle", "Ring", "Little"): e = J["Left%sDistal" % f]; k = J["Left%sIntermediate" % f]; tp = e + (e - k) * .85; tip = np.maximum(tip, ss(.030, .008, np.linalg.norm(P - tp, axis=-1)))
         c = lay(c, hx("#2c2822"), .78 * tip * np.clip(.80 + .3 * n2, 0, 1)); c = lay(c, hx("#3a362e"), .55 * ss(.016, .002, np.abs(d0)) * np.clip(.7 + .4 * n2, 0, 1)); H, M_ = J["LeftHand"], J["LeftMiddleProximal"]; ax = un(M_ - H); pn = palm(J); inn = ss(0, .8, p.N @ pn); c = lay(c, hx("#3c3831"), .62 * inn * np.clip(.7 + .3 * n1, 0, 1)); c = lay(c, hx("#2f2c27"), .50 * bump(d, .0011)); back = ss(.35, .7, -(p.N @ pn)); pts = 0
         for f in ("Index", "Middle", "Ring"):  # the three points on the back
-            a = J["Left%sProximal" % f]; b = H + (a - H) * .28; u = un(a - b); q = P - b; l = q @ u; off = np.linalg.norm(q - l[..., None] * u - ((q - l[..., None] * u) @ pn)[..., None] * pn, axis=-1); w = back * ss(0, .006, l) * ss(np.linalg.norm(a - b) * .93, np.linalg.norm(a - b) * .86, l); p.h += w * (.0007 * bump(off, .0010) - .0002 * bump(off - .0022, .0010)); pts = np.maximum(pts, w * bump(off, .0010) * (np.sin(2 * np.pi * l / .0022) > -.2))
+            a = J["Left%sProximal" % f]; b = H + (a - H) * .28; u = un(a - b); q = P - b; l = q @ u; off = np.linalg.norm(q - l[..., None] * u - ((q - l[..., None] * u) @ pn)[..., None] * pn, axis=-1); w = back * ss(0, .006, l) * ss(np.linalg.norm(a - b) * .93, np.linalg.norm(a - b) * .86, l); p.h += w * ((.0011 + .0003 * np.sin(2 * np.pi * l / .0026)) * bump(off, .0011) - .0005 * bump(off - .0025, .0010)); pts = np.maximum(pts, w * bump(off, .0010) * (np.sin(2 * np.pi * l / .0026) > -.2))
+        sew = gloveseams(p, J, -pn); c = lay(c, hx("#2f2d29"), .45 * bump(sew[0], .0030) * sew[2]); pts = np.maximum(pts, sew[1])
         c = lay(c, hx("#403e39"), .5 * pts); c = lay(c, hx("#77746a"), .5 * np.maximum(th, th0)); c = lay(c, hx("#2a2824"), .5 * ss(.7, .3, p.ao)); R = .72 - .24 * tip - .12 * inn - .08 * ri + .03 * n3
         for (e, r) in [(np.array(q[0]), q[1]) for q in comps(S, "gloveslit")] if "gloveslit|DV" in S.Z else []:
-            q = away(p, S.Z["gloveslit|DV"]); m = ss(.0016, .0006, q); c = lay(c, hx("#131210"), .85 * m); p.h -= .0006 * m
+            pass
+        if "gloveslit|DV" in S.Z: c, R = gloveopening(p, S.Z["gloveslit|DV"].astype(float), c, R)
         p.put(c, np.clip(R, .35, 1), 0, .8)
     for p in S.pieces("glovebutton"): c, R = button(p, "#3a3632", 2); p.put(c, R, 0, 0)
 
 
 _J = {}
+def gloveseams(p, J, dors):
+    """The seams of a sewn glove, raised and overcast. Back and palm of each finger are two panels with a strip between them: two seams on both sides of the finger, joined round its tip. The thumb is one piece, set into an oval hole. The long seam runs down the little finger's side to the cuff.
+    Returns the distance to the nearest seam, its stitches, and where there are any."""
+    P = p.P; best, seg_, L = np.full(p.m.shape, 9., np.float32), {}, 0; near = np.full(p.m.shape, 9., np.float32); far, sti, on = np.full(p.m.shape, 9., np.float32), np.zeros(p.m.shape, np.float32), np.zeros(p.m.shape, np.float32); cand = []
+    for f in ("Thumb", "Index", "Middle", "Ring", "Little"):
+        a, b, d = (J["Left%s%s" % (f, k)] for k in ("Proximal", "Intermediate", "Distal")); tp = d + un(d - b) * np.linalg.norm(d - b) * .80; l0 = 0.0; r3, y, t, x, dist = (np.full(p.m.shape, 9., np.float32) for _ in range(5))
+        for i, (q0, q1) in enumerate(((a, b), (b, d), (d, tp))):
+            ax = q1 - q0; le = np.linalg.norm(ax); ax = ax / le; up = un(dors - ax * (dors @ ax)); la = np.cross(ax, up); v = P - q0; l = v @ ax; k = np.clip(l, 0 if i else -.02, le); w = v - k[..., None] * ax; r = np.linalg.norm(w, axis=-1); g = r < dist; dist = np.where(g, r, dist); r3 = np.where(g, r, r3); y = np.where(g, w @ up, y); x = np.where(g, w @ la, x); t = np.where(g, l0 + l + (np.maximum(l - le, 0) if i == 2 else 0), t); l0 += le
+        out_ = (y * (p.N @ dors) + x * (p.N @ un(np.cross(un(tp - a), dors)))) / np.maximum(r3, 1e-5); cand.append((f, dist + .014 * ss(.15, -.45, out_), r3, y, x, t, l0))
+    who = np.argmin(np.stack([q[1] for q in cand]), 0)
+    for i, (f, dist, r3, y, x, t, l0) in enumerate(cand):
+        psi = np.arccos(np.clip(y / np.maximum(r3, 1e-5), -1, 1)); w0 = ss(.017, .023, t) if f != "Thumb" else ss(.024, .029, t); mine = (who == i) & (dist < .024); tipw = ss(l0 - .0130, l0 - .0015, t)
+        for ang, h in ((1.00, .0011), (2.10, .0007)) if f != "Thumb" else ((1.45, .0010),):
+            ang = ang + (1.50 - ang) * tipw; s = r3 * (psi - ang); m = mine * w0 * (1 if h > .0009 else 1 - ss(.55, .95, tipw)); st = np.sin(2 * np.pi * t / .0027 + s / .0011); p.h += m * ((h + .00025 * st) * bump(s, .00095) - .45 * h * bump(np.abs(s) - .0023, .0009)); g = mine & (np.abs(s) < far) & (w0 > .1); far = np.where(g, np.abs(s), far); on = np.where(g, w0, on); sti = np.maximum(sti, m * bump(s, .0009) * (st > -.1) * (1 if h > .0009 else .6))
+    a, b = J["LeftThumbProximal"], J["LeftThumbIntermediate"]; ax = un(b - a); v = P - a; s = v @ ax + .10 * (v @ dors) - .0118; r = np.linalg.norm(v - (v @ ax)[..., None] * ax, axis=-1); la = np.cross(ax, dors); t = r * np.arctan2(v @ un(la), v @ dors); m = ss(.027, .021, r) * (np.abs(s) < .012); st = np.sin(2 * np.pi * t / .0027 + s / .0011); p.h += m * ((.0011 + .00025 * st) * bump(s, .0010) - .0005 * bump(np.abs(s) - .0024, .0009)); g = (np.abs(s) < far) & (m > .1); far = np.where(g, np.abs(s), far); on = np.where(g, m, on); sti = np.maximum(sti, m * bump(s, .0009) * (st > -.1))
+    H, K = J["LeftHand"], J["LeftLittleProximal"]; ax = un(K - H); v = P - H; l = v @ ax; out = K - J["LeftIndexProximal"]; out = un(out - ax * (out @ ax)); nd = p.N @ dors - .10; s = .015 * nd; m = ss(.3, .75, p.N @ out) * ss(-.045, -.038, l) * ss(np.linalg.norm(K - H) + .026, np.linalg.norm(K - H) + .018, l); st = np.sin(2 * np.pi * l / .0027 + s / .0011); p.h += m * ((.0010 + .00025 * st) * bump(s, .00095) - .00045 * bump(np.abs(s) - .0023, .0009)); g = (np.abs(s) < far) & (m > .1); far = np.where(g, np.abs(s), far); on = np.where(g, m, on); sti = np.maximum(sti, m * bump(s, .0009) * (st > -.1))
+    return far, sti, on
+
+
+def gloveopening(p, E, c, R):
+    """The slit on the inside of the wrist: two turned and stitched edges that stand apart towards the rim, a tab with a sewn hole over the gap, and the button in it."""
+    m0 = E.mean(0); u = np.linalg.svd(E - m0, full_matrices=False)[2]; ax, sd = u[0], u[1]; q = p.P - m0; l, x = q @ ax, q @ sd; far = np.abs(q @ u[2]); lo, hi = ((E - m0) @ ax).min(), ((E - m0) @ ax).max(); d0 = p.edge(0)[0]; w = d0  # which end is the rim: where the free edge is near
+    k = (np.abs(x) < .012) & (far < .014) & (l > lo - .012) & (l < hi + .012)
+    if not k.any(): return c, R
+    rim = np.mean(d0[k & (l > (lo + hi) / 2)]) < np.mean(d0[k & (l < (lo + hi) / 2)]); s = (l - lo) / (hi - lo); s = s if rim else 1 - s; near = ss(.016, .011, far) * ss(1.45, 1.30, s); g = .0031 * np.clip(s + .02, 0, 1.3) ** .75 * (s > -.02); a = np.abs(x) - g; body = near * ss(-.10, -.02, s)
+    gap = body * ss(.0003, -.0004, a) * (s > 0); p.h -= .0019 * gap; c = lay(c, hx("#121110"), .92 * gap); edge = body * ss(.0036, .0030, a) * ss(-.0002, .0004, a); p.h += .0008 * edge; t = l / .0025; st = body * bump(a - .0024, .00055) * (np.sin(2 * np.pi * t) > -.25); p.h += .00022 * st - .0002 * body * bump(a - .0024, .0007); c = lay(c, hx("#807c70"), .6 * st); p.h -= .0004 * body * bump(a - .0042, .0007)
+    bl = .5; dl = (s - bl) * (hi - lo); tx = x + .0015; tab = near * ss(.0060, .0054, np.maximum(np.abs(dl), 0)) * ss(.0098, .0092, np.abs(tx)); rnd = near * ss(.0060, .0054, np.hypot(dl, np.maximum(np.abs(tx) - .0040, 0))); tab = np.minimum(tab, rnd); p.h += .0014 * tab + .0019 * gap * tab; c = lay(c, hx("#5b5a54"), .9 * tab); e = np.hypot(dl, np.maximum(np.abs(tx) - .0040, 0)); st = near * bump(e - .0043, .0005) * (np.sin(2 * np.pi * np.arctan2(dl, tx) * 3.4) > -.2); p.h += .0002 * st; c = lay(c, hx("#8a8678"), .6 * st)
+    return c, R
+
+
 def joints():
     if not _J: import json; _J.update({b["name"]: np.array(b["head"]) for b in json.load(open(os.path.join(T.WORK, "rig", "skeleton.json")))})
     return _J
@@ -387,7 +419,7 @@ def shirts(S, look):
         d, t, th = hem(p, allow=.006, fell=0, lift=.0002, top=(.0055,), pitch=.0022); up = ss(.004, .0005, np.abs(d)); inn = ss(.075, .055, np.hypot(p.P[..., 0], p.P[..., 1] - .012)); c, R, D = linen(p, S, [(inn, "#8b7a55", .55), (up, "#8d8672", .5)], top=[th], creases=.5); p.put(c, R, 0, D)
     for p in S.pieces("lcuff"):
         d, t, th = hem(p, allow=.006, fell=0, lift=.0002, top=(.0055,), pitch=.0022); low = ss(1.075, 1.030, p.P[..., 2]); q = splash(p, .007, 318, .10) * low; c, R, D = linen(p, S, [(low, "#7d7665", .50), (q, "#20202a", .8)], top=[th], creases=.5); p.put(c, R, 0, D)
-    for p in S.pieces("rsleeve"): d, t, th = hem(p, allow=.012, fell=0, top=(.011,), pitch=.0024); c, R, D = linen(p, S, [(ss(.012, 0, np.abs(d)), "#8b8370", .35)], top=[th], creases=1.3, seed=4); p.put(c, R, 0, D)
+    for p in S.pieces("rsleeve"): d, t, th = hem(p, allow=.012, fell=0, top=(.011,), pitch=.0024); c, R, D = linen(p, S, [(ss(.012, 0, np.abs(d)), "#8b8370", .35)], top=[th], creases=.55, seed=4); p.put(c, R, 0, D)
     for p in S.pieces("garter"):  # a coiled spring under a brass clip
         a, b = axes(p); q = np.sin(2 * np.pi * a / .0021); p.h += .00035 * q; c, R, M = brass(p, rough=.34); c = dim(c, .85 + .18 * q); p.put(c, R, M, 0)
     for p in S.pieces("sbuttons", "lcuffb"): c, R = button(p, "#cbc2aa", rough=.28, streak=False); p.put(c, R, 0, 0)
@@ -420,9 +452,9 @@ def book_sheet(S):
             if kind == "out":
                 d, t, _ = p.edge(0, 2, 1); cd = p.edge(0)[0]; fr = np.zeros(p.m.shape, np.float32)
                 for o in (.0125, .0150, .0270): fr = np.maximum(fr, bump(d - o, .00055))
-                p.h -= .00055 * fr; c, R, D = hide(p, CALF, worn="#94573c", dark="#1c0e0a", rough=.46, crack=.35, edge=False, seed=7, wear=1.2); gold = fr * ss(.5, 1.3, n1 + .4 * n2); c = lay(c, hx("#a5873f"), .8 * gold); c = lay(c, hx("#20100b"), .55 * fr * (1 - gold)); bruise = ss(.012, .002, np.abs(d)) * ss(-.2, 1.1, n2); c = lay(c, hx("#8e5238"), .55 * bruise); R = R + .22 * bruise; dr = 1 - np.minimum(np.abs(p.n(.30, 416, "rough")), 1); c = lay(c, hx("#8e5a40"), .30 * dr ** 16); p.put(c, np.clip(R, .25, 1), .8 * gold, D * .6)
+                p.h -= .00055 * fr; c, R, D = hide(p, CALF, worn="#94573c", dark="#1c0e0a", rough=.46, crack=.35, edge=False, seed=7, wear=1.2); gold = fr * ss(.5, 1.3, n1 + .4 * n2); c = lay(c, hx("#a5873f"), .8 * gold); c = lay(c, hx("#20100b"), .55 * fr * (1 - gold)); bruise = ss(.012, .002, np.abs(d)) * ss(-.2, 1.1, n2); c = lay(c, hx("#8e5238"), .55 * bruise); R = R + .22 * bruise; dr = 1 - np.minimum(np.abs(p.n(.30, 416, "rough")), 1); c = lay(c, hx("#8e5a40"), .30 * dr ** 16); p.put(c, np.clip(R, .25, 1), .8 * gold, D)
             elif kind == "inside":
-                r, q = np.nonzero(p.m); c = marble(p, p.x, p.y, 3 if S_ == "L" else 8); d = p.edge(0, 1, 2)[0]; fox = ss(1.8, 2.6, p.n(.09, 414, "spot")); c = lay(c, hx("#7b5f38"), .4 * fox); w = ss(.4, 1.6, n1); c = lay(c, hx("#51402d"), .28 * w); rub = 1 - np.minimum(np.abs(p.n(.22, 415, "rough")), 1); c = lay(c, hx("#8d7c5e"), .40 * rub ** 14); c = lay(c, hx("#2a2019"), .45 * ss(.7, .3, p.ao)); p.h += .00012 * n2 + .00025 * (rub ** 14); p.put(c, .72 + .05 * n3, 0, 0)
+                r, q = np.nonzero(p.m); c = marble(p, p.x, p.y, 3 if S_ == "L" else 8); d = p.edge(0, 1, 2)[0]; fox = ss(1.8, 2.6, p.n(.09, 414, "spot")); c = lay(c, hx("#7b5f38"), .4 * fox); w = ss(.4, 1.6, n1); c = lay(c, hx("#51402d"), .28 * w); rub = 1 - np.minimum(np.abs(p.n(.22, 415, "rough")), 1); c = lay(c, hx("#8d7c5e"), .40 * rub ** 14); c = lay(c, hx("#2a2019"), .45 * ss(.7, .3, p.ao)); ck = p.n(.21, 417, "calm", up=.30); p.h += .00030 * np.exp(-(ck / .34) ** 2) * ss(0, 1.1, p.n(.16, 418)) + .00003 * n2 + ss(.0110, .0010, d) * (.00030 * p.n(.0042, 419, "rough") - .00022); p.put(c, .72 + .05 * n3, 0, 0)
             else: c, R = wood(p, p.P[..., 2], p.P[..., 0] + p.P[..., 1], fresh=.9 if kind == "break" else .2); saw = np.sin(2 * np.pi * p.P[..., 2] / .0016) if kind == "saw" else 0; p.h += .0001 * saw; p.put(c, R, 0, 0)
     for p in S.pieces("turnL", "turnR", "calfR"): d, t, _ = p.edge(0); c, R, D = hide(p, CALF, worn="#94573c", dark="#1c0e0a", rough=.50, crack=.5, crease=0, seed=9); sk = ss(.0030, .0004, d) * np.clip(.7 + .4 * p.n(.02, 5), 0, 1); c = lay(c, hx("#8a553c"), .7 * sk); p.put(c, np.clip(R + .25 * sk, .3, 1), 0, D * .5)
     for p in S.pieces("shoeL"): d, t, _ = p.edge(0); p.h -= .0004 * bump(d - .0030, .0006); c, R, M = brass(p, seed=2, rough=.42); p.put(c, R, M, 0)
