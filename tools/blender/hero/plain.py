@@ -8,6 +8,8 @@ import rig, figure as f, tailor as T, coat as C, boots
 from hero import *
 from designs import two, flat, blades, band
 from classes import Man, Gun, Zealot, SPEC, make_body
+from scipy.sparse import csr_matrix
+from scipy.sparse.csgraph import connected_components as components
 Zx, Yx, Xx = rig.Z, rig.Y, rig.X
 SHIRT, CLOTHC = LINEN, "#3a3835"
 
@@ -24,12 +26,33 @@ def regrid(g, V, name, k0, G, Pn):
     return n, np.concatenate(W)
 
 
+def ends(Y, A, c, cs):
+    """First and last row stay as straight between the old columns as the edge they are sewn to."""
+    for r in (0, -1): Y[r] = np.stack([np.interp(cs, c, A[r, :, k]) for k in range(A.shape[2])], 1)
+    return Y
+
+
+def recols(g, V, name, cs):
+    """Panel `name` on the columns cs: every whole one is kept, new ones lie between them. Where the first or last row is sewn to another piece, the new points stay on the old ones: the seam does not change."""
+    n = T.Garment(g.name); mp = np.full(g.n, -1); W = []; q = np.concatenate([np.asarray(z).reshape(-1, 2) for z in g.sews]); lab = components(csr_matrix((np.ones(len(q)), (q[:, 0], q[:, 1])), (g.n, g.n)), directed=False)[1]; w = np.bincount(lab)[lab]; V = np.where((w > 1)[:, None], np.stack([np.bincount(lab, V[:, j])[lab] for j in range(3)], 1) / w[:, None], V); tie = []
+    for k, p in g.panels.items():
+        if k != name: i = n.add(k, p["X"], p["P"], None, mask=p["mask"]); mp[p["id"]] = i; n.panels[k]["ease"] = p["ease"]; W.append(V[p["id"]].reshape(-1, 3)); continue
+        c = np.arange(p["id"].shape[1]); go = lambda A: ends(CubicSpline(c, np.asarray(A, float), axis=1)(cs), np.asarray(A, float), c, cs); i = n.add(k, go(p["X"]), go(p["P"]), None, mask=p["mask"]); mp[p["id"]] = i[:, np.searchsorted(cs, c)]; n.panels[k]["ease"] = p["ease"]; X = go(V[p["id"]]); near = np.minimum(np.floor(cs + .5), c[-1]).astype(int); new = np.nonzero(np.abs(cs - np.round(cs)) > 1e-6)[0]
+        for r in (0, -1):
+            if (w[p["id"][r]] > 1).mean() > .5: X[r] = V[p["id"][r]][near]; tie.append(np.stack([i[r, new], i[r, np.searchsorted(cs, near[new])]], 1))
+        W.append(X.reshape(-1, 3))
+    for q in g.sews: q = mp[q]; n.sews.append(q[(q >= 0).all(1)])
+    n.sews += tie; n.ids = {k: mp[v] if isinstance(v, np.ndarray) else v for k, v in g.ids.items()}
+    for k, v in g.__dict__.items(): n.__dict__.setdefault(k, v)
+    return n, np.concatenate(W)
+
+
 def tucked_in(D, g):
     """Faces of the shirt above the waistband: the rest is inside the trousers."""
     t = np.concatenate([(p["X"][..., 2] > (0 if "Sleeve" in k else 1.200)).ravel() for k, p in g.panels.items()]); return D["F"][t[D["F"]].all(1)]
 
 
-def cuffed(s, u0=.016, u1=.078, split=-2.25, down=0.0, slim=1.0):
+def cuffed(s, u0=.016, u1=.078, split=-2.25, down=0.0, slim=1.0, rows=((.128, 0, .0105, .0030, .15), (.110, 0, .0112, .0045, .45), (.096, .002, .0118, .0060, .85), (.0865, .005, .0112, .0070, 1.0), (.0815, .0075, .0092, .0050, .95), (.0808, .0035, .0068, .0012, .8), (.0785, 0, .0040, 0, .4), (.0680, 0, .0034, 0, .1))):
     """The left sleeve is pleated into a real cuff: a doubled band of linen, buttoned on the outside of the wrist. u counts up the arm from the wrist; down moves cuff and sleeve together towards the hand, slim presses the fullness flat under a heavy coat."""
     u0, u1 = u0 - down, u1 - down
     g, V = s.gs, s.Vs; p = g.panels["LeftSleeve"]; X = V[p["id"]]; e, w = s.J2["LeftLowerArm"], s.J2["LeftHand"]; L = np.linalg.norm(w - e); ax = (w - e) / L; lm = T.Limb(s.b1, [e, e + ax * L * .5, w, w + ax * .02], s.b1.bone(("LeftLowerArm", "LeftHand", "LeftUpperArm")) > .4)
@@ -37,7 +60,7 @@ def cuffed(s, u0=.016, u1=.078, split=-2.25, down=0.0, slim=1.0):
     U = ((w - X) @ ax); k0 = int(np.argmin(np.abs(U.mean(1) - .150 + down))); q = X[k0] - cen(U[k0]); th = np.unwrap(np.arctan2(q @ B, q @ A)); dn = np.array([0, 0, -1.0]); dn -= ax * (dn @ ax); pd = np.arctan2(dn @ B, dn @ A); low = .5 + .5 * np.cos(th - pd)
     pl = (.45 + .95 * np.exp(-(np.angle(np.exp(1j * (th - split - .75))) / .95) ** 2)); fold = lambda sh: 1 - 2.2 * (1 - np.abs(np.sin(3.5 * (th - split) + .5 * np.sin(th + 1) + sh))) ** 1.6; fold0 = fold(0); fold0[-1] = fold0[0]
     R = [X[k0]]; o0 = np.linalg.norm(q, axis=1) - rad(th, U[k0].mean() + 0 * th)
-    for u, ov, off, lo, am in ((.128, 0, .0105, .0030, .15), (.110, 0, .0112, .0045, .45), (.096, .002, .0118, .0060, .85), (.0865, .005, .0112, .0070, 1.0), (.0815, .0075, .0092, .0050, .95), (.0808, .0035, .0068, .0012, .8), (.0785, 0, .0040, 0, .4), (.0680, 0, .0034, 0, .1)):
+    for u, ov, off, lo, am in rows:
         k = smoothstep((.140 - u) / .035); u = u - down; uu = u - ov * slim * low ** 1.5; off = .0040 + (off - .0040) * slim if off > .0040 else off; R.append(ring(th, uu, (o0 * (1 - k) + off * k) + lo * slim * low * k + rnd(th, uu) * k + .0046 * am * (.4 + .6 * slim) * pl * fold0))
     R = np.array(R); R[:, -1] = R[:, 0]; l = np.append(0, np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=2).mean(1))); t0 = X[k0] - X[k0 - 2]; t0 /= np.linalg.norm(t0, axis=1)[:, None]; sp = CubicSpline(l, R, axis=0, bc_type=((1, t0), (2, np.zeros_like(t0)))); G = sp(np.concatenate([np.linspace(l[k], l[k + 1], m + 1)[1:] for k, m in enumerate((2, 2, 2, 2, 2, 2, 2, 1))])); P = p["P"]
     Xn = np.concatenate([X[k0:k0 + 1], G]); arc = np.append(0, np.cumsum(np.linalg.norm(np.diff(Xn, axis=0), axis=2).mean(1)))[1:]; lp = np.append(0, np.cumsum(np.linalg.norm(np.diff(P[k0:], axis=0), axis=2).mean(1))); u = np.interp(arc, lp, np.arange(len(lp))); i = np.minimum(u.astype(int), len(lp) - 2); f_ = (u - i)[:, None, None]; Pn = P[k0:][i] * (1 - f_) + P[k0:][i + 1] * f_; Pn[..., 1] += (np.sign(P[k0 + 1, 0, 1] - P[k0, 0, 1]) * np.maximum(arc - lp[-1], 0))[:, None]

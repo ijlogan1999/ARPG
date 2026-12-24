@@ -158,7 +158,7 @@ def run(a):
         if a == "under":
             K.fine = h.fineb; Vf = h.fineb.V.copy(); Vf[h.bodyidx] = np.asarray(h.P["body"][0], float); Vf = mend(Vf, K.fine.F); bodyparts(K, Vf)
             L, H = Mesh(), Mesh(); K.garment("pshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=np.asarray(h.P["pshirt"][0], float), faces=h.P["pshirt"][1], inner=neck); K.close("pshirt", L, H)
-            L, H = Mesh(), Mesh(); K.garment("ptrousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, welded=np.asarray(h.P["ptrousers"][0], float), faces=h.P["ptrousers"][1], step=2, inner=lambda c: c[:, 2] < .20); K.close("ptrousers", L, H); np.savez(os.path.join(OUT, "vf.npz"), V=Vf.astype(np.float32)); convert(h.P, K, SPEC=SPEC)
+            L, H = Mesh(), Mesh(); K.garment("ptrousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, welded=np.asarray(h.P["ptrousers"][0], float), faces=h.P["ptrousers"][1], step=2, inner=lambda c: c[:, 2] < .34); K.close("ptrousers", L, H); np.savez(os.path.join(OUT, "vf.npz"), V=Vf.astype(np.float32)); convert(h.P, K, SPEC=SPEC)
         else:
             L, H = Mesh(), Mesh(); K.garment("jacket", *trip(h.g, h.V, h.D), .0032, L, H, welded=np.asarray(h.P["jacket"][0], float), inner=lambda c: (c[:, 2] < .97) | ((c[:, 0] > .30) & (c[:, 2] < 1.15))); K.close("jacket", L, H); W, F, *r = h.P["pshirt"]; F = np.asarray(F); W = np.asarray(W, float)  # what shows of the shirt
             N = T.Body(W, F).N; sg = np.sign((N * (W - [0, 0, 1.2]) * [1, 1, 0]).sum()); cov = covered(W, N * sg, np.concatenate([np.asarray(h.P[k][0], float) for k in ("jacket", "jlapelLeft", "jlapelRight", "jcollar", "satband")])); arm = W[:, 0] > .24; hid = cov | arm

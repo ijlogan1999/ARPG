@@ -52,6 +52,14 @@ def seat(SV, SF, V, F, proud, reach=.013, it=14, most=.010):
     x, *_ = hits(P, N, X, G, reach); return X, first, int(((x > 0) & np.isfinite(x)).sum()), np.linalg.norm(X - V, axis=1).max()
 
 
+def skirts(SV, SF, V, F, most):
+    """Moves of the strap's lower corners down into the cloth. Where a light cloth went in under the strap, its side would otherwise end in the air and throw a black line."""
+    P, N = samples(SV, SF, .004); use = np.unique(F); cn = np.zeros_like(V); fc = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]])
+    for c in range(3): np.add.at(cn, F[:, c], fc)
+    g = (un(un(cn)[use[cKDTree(V[use]).query(P, 4)[1]]].mean(1)) * N).sum(1) > .75; P, N = P[g], N[g]; k = cKDTree(P).query(SV, 6)[1]; n = un(N[k].mean(1)); deep = ((P[k] - SV[:, None]) * n[:, None]).sum(2).mean(1); low = deep > .0007
+    x, *_ = hits(SV, n, V, F, .013); go = np.where(low & np.isfinite(x) & (x < .0004) & (x > -most), .0006 - x, 0); return SV - n * go[:, None], int((go > 0).sum()), int(low.sum()), go.max()
+
+
 def pick(D, names): n = [str(q) for q in D["names"]]; return np.isin(D["LP"][D["LF"][:, 0]], [k for k, q in enumerate(n) if any(q == a or (q.startswith(a) and a not in ("belt", "cross", "coat", "jacket")) for a in names)])
 
 
@@ -70,7 +78,7 @@ def run(sheets):
         if a not in D or b not in D: continue
         t = time.time(); ms, mc = pick(D[a], sp) & ~D[a]["LX"], pick(D[b], cp) & ~D[b]["LX"]
         if not ms.any() or not mc.any(): continue
-        SV, SF, *_ = welded(D[a], ms); V, F, u, inv = welded(D[b], mc); X, first, left, far = seat(SV, SF, V, F, proud, most=most[0] if most else .008); D[b]["LV"][u] += (X - V)[inv].astype(D[b]["LV"].dtype); D[b]["|"] = 1; print("SEAT %-34s on %-22s covered %5d of %6d > %4d, cloth in by up to %.1f mm, %.1fs" % (",".join(sp)[:34], ",".join(cp), *first, left, far * 1000, time.time() - t), flush=True)
+        SV, SF, *_ = welded(D[a], ms); V, F, u, inv = welded(D[b], mc); X, first, left, far = seat(SV, SF, V, F, proud, most=most[0] if most else .008); D[b]["LV"][u] += (X - V)[inv].astype(D[b]["LV"].dtype); D[b]["|"] = 1; SV, SF, su, si = welded(D[a], ms); Y, went, low, deep = skirts(SV, SF, X, F, .0050 if "brace0" in sp else .0022); D[a]["LV"][su] += (Y - SV)[si].astype(D[a]["LV"].dtype); D[a]["|"] = 1; print("     lower corners down into the cloth: %d of %d, up to %.1f mm" % (went, low, deep * 1000)); print("SEAT %-34s on %-22s covered %5d of %6d > %4d, cloth in by up to %.1f mm, %.1fs" % (",".join(sp)[:34], ",".join(cp), *first, left, far * 1000, time.time() - t), flush=True)
     for k, d in D.items():
         if d.pop("|", 0): np.savez(os.path.join(OUT, "sheet_%s.npz" % k), **d)
 

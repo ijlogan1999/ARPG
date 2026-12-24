@@ -121,11 +121,35 @@ def hidden(D):
     return {**D, "F": inv.reshape(-1, 3).astype(np.int32), **{k: D[k][m] for k in ("mat", "part")}, **{k: D[k][u] for k in ("V", "N", "UV0", "UV1", "isl")}, "weld": np.unique(D["weld"][u], return_inverse=True)[1].astype(np.int32)}
 
 
+TOPS = dict(Bound_Coat=("coat", ("lapelLeft", "lapelRight", "turnback", "cuff", "flap", "epaulette")), Tweed_Jacket=("jacket", ("jlapelLeft", "jlapelRight", "jcollar", "jflap", "jpocket", "jturn", "jelbow", "jbreast")))
+
+
+def bury(D, low, tops, edge=.014, reach=.025):
+    """The cloth right under a lapel, a flap, a turned corner is left out: nobody sees it, and where a bent coat folds sharply it would come through what lies on it. The lighter versions still start from all faces (F0), their coarser flaps would show the gap."""
+    from scipy.spatial import cKDTree
+    names = [str(q) for q in D["parts"]]; inn = np.array([str(q).endswith(":in") for q in D["isls"]])[D["isl"]]; V, F, P = D["V"].astype(float), D["F"], D["part"]; out = ~inn[F].any(1); lo = np.nonzero(out & (P == names.index(low)))[0]; go = np.zeros(len(F), bool)
+    for t in tops:
+        for k in [i for i, q in enumerate(names) if q.startswith(t)]:
+            j = np.nonzero(out & (P == k))[0]
+            if len(j) < 8: continue
+            T = V[F[j]]; W = D["weld"][F[j]]; E = np.sort(np.concatenate([W[:, [0, 1]], W[:, [1, 2]], W[:, [2, 0]]]), 1); X = np.concatenate([T[:, [0, 1]], T[:, [1, 2]], T[:, [2, 0]]]); _u, inv, c = np.unique(E, axis=0, return_inverse=True, return_counts=True); X = X[c[inv.ravel()] == 1]
+            if not len(X): continue
+            rim = cKDTree(np.concatenate([X[:, 0] * (1 - s) + X[:, 1] * s for s in np.linspace(0, 1, 7)])); ca = lo[cKDTree(T.mean(1)).query(V[F[lo]].mean(1))[0] < .10]
+            if not len(ca): continue
+            A = V[F[ca]]; n = np.cross(A[:, 1] - A[:, 0], A[:, 2] - A[:, 0]); n /= np.maximum(np.linalg.norm(n, axis=1, keepdims=True), 1e-12); B = np.array([[1, 0, 0], [0, 1, 0], [0, 0, 1], [.5, .5, 0], [0, .5, .5], [.5, 0, .5], [1 / 3, 1 / 3, 1 / 3]]); Q = np.einsum("bk,fkc->fbc", B, A).reshape(-1, 3); d = np.repeat(n, len(B), 0); ok = np.zeros(len(Q), bool); e1, e2 = T[:, 1] - T[:, 0], T[:, 2] - T[:, 0]
+            for a in range(0, len(Q), 2000):
+                q, w = Q[a:a + 2000], d[a:a + 2000]; h = np.cross(w[:, None], e2[None]); det = (e1[None] * h).sum(2); det = np.where(np.abs(det) < 1e-14, np.nan, det); s = q[:, None] - T[None, :, 0]; u = (s * h).sum(2) / det; g = np.cross(s, e1[None]); v = (w[:, None] * g).sum(2) / det; r = (e2[None] * g).sum(2) / det
+                with np.errstate(invalid="ignore"): hit = (u > -1e-6) & (v > -1e-6) & (u + v < 1 + 1e-6) & (r > -.003) & (r < reach)
+                i = hit.argmax(1); on = hit.any(1); x = q + w * np.where(on, r[np.arange(len(q)), i], 0)[:, None]; ok[a:a + 2000] = on & (rim.query(x)[0] > edge)
+            go[ca[ok.reshape(-1, len(B)).all(1)]] = True
+    D.update(F0=F, mat0=D["mat"], part0=P, F=F[~go], mat=D["mat"][~go], part=P[~go]); print("buried: %d faces of %s under its flaps and lapels" % (go.sum(), low)); return D
+
+
 def zone(name):
     """One zone as arrays; its points are split wherever the layout or the normal breaks."""
     sh, pats = ZONES[name]; S = sheet(sh); names = [str(n) for n in S["names"]]; on = np.array([hit(n, pats) for n in names]); P = S["LP"][S["LF"][:, 0]]; f = np.nonzero(on[P])[0]; F = S["LF"][f]; u, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 3)
     kinds = [kind(sh, n) for n in names]; mats = sorted({kinds[p] for p in np.unique(P[f])}); mat = np.array([mats.index(kinds[p]) for p in P[f]], np.int32); o = np.argsort(mat, kind="stable")
-    D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = hidden(D) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else cut(D, *CUTS[name]) if name in CUTS else D; return payout(D) if name == "Bound_Folio" else D
+    D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = hidden(D) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else cut(D, *CUTS[name]) if name in CUTS else D; D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(D) if name == "Bound_Folio" else D
 
 
 if __name__ == "__main__":

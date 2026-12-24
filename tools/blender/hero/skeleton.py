@@ -10,7 +10,9 @@ OUT = os.path.join(T.WORK, "rig"); os.makedirs(OUT, exist_ok=True)
 
 def bones():
     """{name: (parent, head, tail, frame)} in an order in which parents come first."""
-    b, J, Tp = f.rest("L2"); F = rig.frames(J, Tp); B = {"Root": (None, np.zeros(3), np.array([0, 0, .1]), np.array([[1., 0, 0], [0, 0, -1], [0, 1, 0]]))}
+    b, J, Tp = f.rest("L2"); J = {k: np.array(v, float) for k, v in J.items()}
+    for s in ("Left", "Right"): J[s + "LittleProximal"] += (J[s + "LittleIntermediate"] - J[s + "LittleProximal"]) * .21  # it sat inside the palm: from the knuckle to the web is about half of the first bone, as with the other fingers
+    F = rig.frames(J, Tp); B = {"Root": (None, np.zeros(3), np.array([0, 0, .1]), np.array([[1., 0, 0], [0, 0, -1], [0, 1, 0]]))}
     for n in rig.BONES: B[n] = (rig.PARENT[n] or "Root", np.asarray(J[n], float), np.asarray(rig.tail(n, J, Tp), float), F[n])
     for s in ("Left", "Right"):
         for a in ("UpperArm", "LowerArm"): p, h, t, m = B[s + a]; B[s + a + "_Twist"] = (s + a, h + (t - h) * .5, t, m)

@@ -158,7 +158,7 @@ class Rig:
             k = step(.285, .195, np.abs(V[:, 0])) * step(1.30, 1.42, V[:, 2]) * step(.03, .07, V[:, 1])
             for n, i in s.ix.items():
                 if "UpperArm" in n or "Shoulder" in n: g = W[:, i] * k * (1.0 if "UpperArm" in n else .88); W[:, i] -= g; W[:, s.ix["UpperChest"]] += g
-        if part in ("coat", "jacket"): t = (step(*(HANG if part == "coat" else (1.03, .93)), V[:, 2]) * np.array(["Sleeve" not in k for k in isl]))[:, None]; W = W * (1 - t) + s.skirt(V, isl) * t
+        if part in ("coat", "jacket"): t = (step(*HANG, V[:, 2]) * np.array(["Sleeve" not in k for k in isl]))[:, None]; W = W * (1 - t) + s.skirt(V, isl) * t
         return W
 
     def zone(s, z, D, full=None):
@@ -203,6 +203,22 @@ class Rig:
         return W
 
 
+def knuckles(D, W, names, B, a=.010, b=.013):
+    """Finger roots. The heat weights rise over five centimetres, so a fist pulled half the palm along; here the hand ends and the finger begins within 2.3 cm round the joint. What lies to the side of a finger (web of the thumb) keeps its share."""
+    V, W = np.asarray(D["V"], float), W.copy(); ss = lambda x: (lambda q: q * q * (3 - 2 * q))(np.clip(x, 0, 1))
+    for S in ("Left", "Right"):
+        if S + "Hand" not in names: continue
+        h = names.index(S + "Hand"); ix = [[names.index(S + f + k) for k in ("Proximal", "Intermediate", "Distal")] for f in ("Index", "Middle", "Ring", "Little")]; wf = np.stack([W[:, i].sum(1) for i in ix], 1); Q = wf.sum(1); m = np.nonzero(Q > .004)[0]
+        if not len(m): continue
+        wf, Q, M = wf[m], Q[m], Q[m] + W[m, h]; g, c = np.zeros(wf.shape), np.zeros(wf.shape); x0 = np.array(B[S + "IndexProximal"]["head"], float) - np.array(B[S + "LittleProximal"]["head"], float); x0 /= np.linalg.norm(x0)
+        for j, f in enumerate(("Index", "Middle", "Ring", "Little")):
+            p, e = (np.array(B[S + f + k]["head"], float) for k in ("Proximal", "Intermediate")); e = (e - p) / np.linalg.norm(e - p); d = V[m] - p; t = d @ e; r = np.linalg.norm(d - t[:, None] * e, axis=1); g[:, j] = ss((t + a) / (a + b)); c[:, j] = 1 - ss((r - .016) / .010)
+            if f == "Index": c[:, j] *= 1 - ss((d @ x0 - .010) / .008)
+        q0 = Q / M; q = (wf * g).sum(1) / Q; k = (wf * c).sum(1) / Q; q = q * k + q0 * (1 - k); W[m, h] = M * (1 - q)
+        for i in ix: W[np.ix_(m, i)] *= (M * q / Q)[:, None]
+    return W
+
+
 def web(D, W, names, S="Left", a=.85, b=.40, thr=.10, turns=8):
     """Glove: the leather between thumb and index finger hangs more on the hand than on the two fingers, or it turns inside out in a fist."""
     from scipy.sparse import coo_matrix; i, t, t2, h = (names.index(S + k) for k in ("IndexProximal", "ThumbProximal", "ThumbIntermediate", "Hand")); W = W.copy(); k = np.clip(np.minimum(W[:, i], W[:, t] + W[:, t2]) / thr, 0, 1); k = k * k * (3 - 2 * k); m1, m2 = W[:, i] * k * a, W[:, t] * k * b; W[:, i] -= m1; W[:, t] -= m2; W[:, h] += m1 + m2
@@ -234,5 +250,5 @@ if __name__ == "__main__":
         if (sys.argv[1:] and z not in sys.argv[1:]) or z == "Bound_Hipstrap" or re.search("_[PTC]$", z): continue
         D = dict(np.load(p))
         if "part" not in D: continue  # hair and eyes bring their own
-        W = R.zone(z, D); assert np.isfinite(W).all(), z; W = web(D, W, R.names) if z == "Bound_Glove" else W; W = limit(W); u = np.nonzero(W.max(0) > 0)[0]; D["W"], D["bones"] = W[:, u].astype(np.float32), np.array([R.names[k] for k in u]); np.savez(p, **D); print("%-20s %6d points, %2d bones" % (os.path.basename(p), len(W), len(u)), flush=True)
+        W = R.zone(z, D); W = knuckles(D, W, R.names, R.S); assert np.isfinite(W).all(), z; W = web(D, W, R.names) if z == "Bound_Glove" else W; W = limit(W); u = np.nonzero(W.max(0) > 0)[0]; D["W"], D["bones"] = W[:, u].astype(np.float32), np.array([R.names[k] for k in u]); np.savez(p, **D); print("%-20s %6d points, %2d bones" % (os.path.basename(p), len(W), len(u)), flush=True)
         if z == "Bound_Coat": hems(D)

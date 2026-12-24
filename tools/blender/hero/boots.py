@@ -183,7 +183,7 @@ def sole(b, n=96):
     for _ in range(3): H = .25 * np.roll(H, 1, 0) + .5 * H + .25 * np.roll(H, -1, 0)  # no knife edge at the breast corners
     ht = b.floor(H[:, 0]) - th + .001; c0 = np.array([H[:, 0].max() - .012, H[:, 1].mean()]); half = np.abs(H - c0).max(0); rings = []
     lev = [(0, 0), (0, 0)]
-    for q in (.27, .52, .77): lev += [(q - .012, 0), (q, .0007), (q + .012, 0)]  # joints between the lifts of leather
+    for q in (.23, .49, .80): lev += [(q - .012, 0), (q, .0001), (q + .012, 0)]  # the joints between the lifts are hair-thin: tex.py draws them
     lev += [(.985, 0), (1.0, .0008), (1.0, .012)]
     for t, e in lev:
         sh = 1 - (np.array([.0105, .0075]) * (t * .55 + .45 * t * t) + e) / half; rings.append(b.world(c0 + (H - c0) * sh, ht * (1 - t)))

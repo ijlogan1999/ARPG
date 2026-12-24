@@ -4,8 +4,8 @@ F4 = ("Index", "Middle", "Ring", "Little")
 
 
 # how far index, middle, ring and little finger bend until their tips press into the palm, measured on the finished hands (the glove is thicker, the bare fingers are longer)
-FIST = dict(Right=((90, 114, 72), (95, 113, 62), (94, 111, 62), (99, 111, 56)), Left=((88, 106, 60), (84, 103, 60), (82, 100, 60), (92, 100, 60)))
-THUMB = dict(Right=(8, 17, -18, 52, 44), Left=(4, -8, 28, 36, 66))  # its root (x, y, z), its middle and its last joint: it lies across index and middle finger from outside
+FIST = dict(Right=((97, 126, 78), (97, 124, 78), (98, 124, 80), (102, 128, 84)), Left=((92, 116, 70), (92, 115, 70), (93, 115, 72), (99, 123, 78)))
+THUMB = dict(Right=(-21, 28, 22, 62, 40), Left=(-21, -30, -25, 63, 42))
 
 
 def fist(S, k=1.0):

@@ -50,7 +50,7 @@ def level(D, k, skeleton, finer=1.0):
 
 def seated(Z, done):
     """Straps lie on the cloth at every distance."""
-    from seat import seat
+    from seat import seat, skirts
     for a, sp, b, cp in OVER:
         if not {a, b} <= set(done): continue
         for k in LEVEL:
@@ -58,11 +58,11 @@ def seated(Z, done):
             for E, names in ((A, sp), (B, cp)):
                 m = np.isin(E["part"], [j for j, q in enumerate(E["parts"]) if any(str(q) == n or (n in ("bracetab", "satstrap", "crossend") and str(q).startswith(n)) for n in names)]); W = np.unique(E["weld"], return_inverse=True)[1].ravel(); P = np.zeros((W.max() + 1, 3)); P[W] = E["V"]; R.append((P, W[E["F"][m]], W))
             if not len(R[0][1]) or not len(R[1][1]): continue
-            X, first, left, far = seat(R[0][0], R[0][1], R[1][0], R[1][1], (.0016, .0022, .0035)[k - 1], (.013, .018, .030)[k - 1], 14, (.008, .012, .020)[k - 1]); B["V"] = (B["V"] + (X - R[1][0])[R[1][2]]).astype(B["V"].dtype); np.savez(p, **shade(B)); print("%-14s LOD%d on %-13s covered %5d of %6d > %4d" % (a, k, b, *first, left))
+            X, first, left, far = seat(R[0][0], R[0][1], R[1][0], R[1][1], (.0016, .0022, .0035)[k - 1], (.013, .018, .030)[k - 1], 14, (.008, .012, .020)[k - 1]); B["V"] = (B["V"] + (X - R[1][0])[R[1][2]]).astype(B["V"].dtype); np.savez(p, **shade(B)); Y, *_ = skirts(R[0][0], R[0][1], X, R[1][1], .008 if "brace0" in sp else .004); A["V"] = (A["V"] + (Y - R[0][0])[R[0][2]]).astype(A["V"].dtype); np.savez(os.path.join(Z, "%s_LOD%d.npz" % (a, k)), **shade(A)); print("%-14s LOD%d on %-13s covered %5d of %6d > %4d" % (a, k, b, *first, left))
 
 
 def zone(a):
-    p, S = a; D = dict(np.load(p, allow_pickle=True)); n = [len(D["F"])]; t = time.time()
+    p, S = a; D = dict(np.load(p, allow_pickle=True)); n = [len(D["F"])]; t = time.time(); D.update({q: D.pop(q + "0") for q in ("F", "mat", "part") if q + "0" in D})  # also the cloth under the lapels
     for k in LEVEL: E = level(D, k, S, FINER.get(os.path.basename(p)[:-9], 1.0)); np.savez(p.replace("_LOD0", "_LOD%d" % k), **E); n.append(len(E["F"]))
     return os.path.basename(p)[:-9], n, time.time() - t
 

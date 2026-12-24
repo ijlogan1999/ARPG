@@ -7,7 +7,7 @@ rimw: how much more an open edge counts than the surface (a sleeve must still me
 import heapq, json, os, sys, numpy as np
 
 
-def simplify(V, F, W, U=None, N=None, target=0, tol=.0005, uvtol=1e9, lock=None, flat=.25, maxlen=None, rimw=1.0):
+def simplify(V, F, W, U=None, N=None, target=0, tol=.0005, uvtol=1e9, lock=None, flat=.25, maxlen=None, rimw=1.0, loose=None):
     V = np.asarray(V, float); F = np.asarray(F, int); W = np.unique(W, return_inverse=True)[1]; m = W.max() + 1; P = np.zeros((m, 3)); P[W] = V; f = W[F]; ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 2] != f[:, 0]); F, f = F[ok], f[ok]; nf = len(F)
     # what kind of place a point is: 0 free, 1 on an open edge or a seam (moves along it only), 2 stays
     e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); n = len(V); k = np.minimum(e[:, 0], e[:, 1]) * n + np.maximum(e[:, 0], e[:, 1]); _u, inv, cn = np.unique(k, return_inverse=True, return_counts=True); single = cn[inv] == 1; se = e[single]
@@ -26,9 +26,11 @@ def simplify(V, F, W, U=None, N=None, target=0, tol=.0005, uvtol=1e9, lock=None,
         for z in t: inc[z].add(i)
     Pl = P.tolist(); ver = [0] * m; gone = [False] * m; heap = []; left = nf; nbr = lambda u: {z for i in inc[u] for z in fl[i]} - {u}; h = np.append(P, np.ones((m, 1)), 1); tol2 = tol ** 2; ml = np.full(m, 1e9)
     if maxlen is not None: np.minimum.at(ml, W, np.asarray(maxlen, float))
+    lo = np.ones(m)
+    if loose is not None: lo[:] = 1e9; np.minimum.at(lo, W, np.asarray(loose, float)); lo = np.where(lo > 1e8, 1.0, lo) ** 2  # how many times the tolerance a point may take
     ml = (ml ** 2).tolist(); NN = None if N is None else np.asarray(N, float).tolist()
 
-    def cost(u, v): q = Q[u] + Q[v]; return max(float(h[v] @ q @ h[v]), 0) / max(Wt[u] + Wt[v], 1e-18)
+    def cost(u, v): q = Q[u] + Q[v]; return max(float(h[v] @ q @ h[v]), 0) / max(Wt[u] + Wt[v], 1e-18) / lo[u]
 
     def push(u):
         if kind[u] == 2: return
@@ -147,7 +149,7 @@ def spare(V, F, W, U, skip):
 
 
 # ------------------------------------------------------------------------------------------------ the light meshes of a sheet
-TOL = dict(head=.00014, arm=.0002, lhand=.0002, glove=.0003, coat=.0005, jacket=.0004, pshirt=.0004, jshirt=.0004, shirt=.0005, waistcoat=.0004, trousers=.0004, ptrousers=.0004, LeftBoot=.0004, RightBoot=.0004, LeftOxford=.0004, RightOxford=.0004, wrap=.0006, scollar=.0003, rsleeve=.0004,
+TOL = dict(head=.00014, arm=.0002, lhand=.0002, glove=.0003, coat=.00056, jacket=.0004, pshirt=.0004, jshirt=.0004, shirt=.0005, waistcoat=.0004, trousers=.0004, ptrousers=.0004, LeftBoot=.0004, RightBoot=.0004, LeftOxford=.0004, RightOxford=.0004, wrap=.0006, scollar=.0003, rsleeve=.0004,
            LeftSole0=.0003, RightSole0=.0003, LeftSole1=.0003, RightSole1=.0003, LeftOxSole0=.0003, RightOxSole0=.0003, LeftOxSole1=.0003, RightOxSole1=.0003, satchel=.0005, lapelLeft=.0004, lapelRight=.0004, jlapelLeft=.0004, jlapelRight=.0004, jcollar=.0004, cuff=.0004, stand=.0004, turnback=.0005, jpocketLeft=.0004, spine=.0004, turnupLeft=.0004, turnupRight=.0004, waistband=.0003, jturn=.0003, boardL=.0004, boardR=.0004)
 FINGERS = ("Thumb", "Index", "Middle", "Ring", "Little")
 # joint: (how far round it, longest edge there)
@@ -177,7 +179,7 @@ def sewn(V, F, W, P, X):
 
 def slim(path, skeleton, px=4096):
     """sheet_<name>.npz: the light mesh with as few triangles as its shape and its joints need."""
-    D = dict(np.load(path)); F, P = D["LF"], D["LP"][D["LF"][:, 0]]; names = [str(n) for n in D["names"]]; out, X = [], []; ml = lengths(D["LV"], skeleton); D["LW"], n1 = sewn(D["LV"], F, D["LW"], D["LP"], D["LX"]); said = ["seams closed along %d edges" % n1]
+    D = dict(np.load(path)); F, P = D["LF"], D["LP"][D["LF"][:, 0]]; names = [str(n) for n in D["names"]]; out, X = [], []; inner = np.array([str(k).endswith(":in") for k in D["isl"]])[D["LI"]]; ml = lengths(D["LV"], skeleton) * np.where(inner, 1.5, 1.0); D["LW"], n1 = sewn(D["LV"], F, D["LW"], D["LP"], D["LX"]); said = ["seams closed along %d edges" % n1]
     for j, n in enumerate(names):
         i = P == j; f, x = F[i], D["LX"][i]
         if n in TOL and len(f):
@@ -186,7 +188,7 @@ def slim(path, skeleton, px=4096):
                 from scipy.spatial import cKDTree
                 b = np.nonzero(np.array([str(k) for k in D["isl"]])[D["LI"]] == n + ":break")[0]; q = np.unique(f); mq = ml.copy(); mq[q] = np.minimum(mq[q] if mq[q].max() > 0 else 1.0, .013 + 1.3 * cKDTree(D["LV"][b]).query(D["LV"][q])[0])
             if x.any(): from scipy.spatial import cKDTree; q = np.unique(f); d = cKDTree(D["LV"][np.unique(f[x])]).query(D["LV"][q])[0]; lock = q[d < 1e-6]
-            g = f[~x]; r = simplify(D["LV"], g, D["LW"], D["LT"].astype(float), D["LN"], 0, TOL[n], .8 / px, lock, .25, mq); said.append("%s %d>%d" % (n, len(g), len(r))); f = np.concatenate([r, f[x]]); x = np.concatenate([np.zeros(len(r), bool), x[x]])
+            g = f[~x]; r = simplify(D["LV"], g, D["LW"], D["LT"].astype(float), D["LN"], 0, TOL[n], .8 / px, lock, .25, mq, loose=np.where(inner, 2.6, 1.0)); said.append("%s %d>%d" % (n, len(g), len(r))); f = np.concatenate([r, f[x]]); x = np.concatenate([np.zeros(len(r), bool), x[x]])
         out.append(f); X.append(x)
     F = np.concatenate(out); X = [np.concatenate(X)]; dead = spare(D["LV"], F, D["LW"], D["LT"], X[0]); F, X = F[~dead], [X[0][~dead]]; F, b0, b1 = settle(D["LV"], F, D["LN"], D["LT"], X[0]); said.append("| slivers %d, now %d, %d taken out" % (b0, b1, dead.sum())); u, inv = np.unique(F, return_inverse=True); n0 = len(D["LF"])
     for k in ("LT", "LV", "LN", "LU", "LI", "LW", "LP"): D[k] = D[k][u]

@@ -27,6 +27,9 @@ namespace DrownedStar.Game.HeroStage
             public float[] Clear;         // how close it may come to each capsule
             public Vector3[] Corners; // of what it carries, in its bone's space: none of them dips into the ground
             public float[] Keep, KeepMid; // cloth with a side: share of the capsule's width it has to stay in front of, 0 for the simple rule
+            public Joint Before, After;   // the same joint of the chains beside it in one cloth, itself where the cloth ends
+            public Vector3 Across;        // from the middle of Before to the middle of After in the bind pose, in its bone's space
+            public Vector3 Mid, Way;
         }
 
         private sealed class Chain
@@ -42,6 +45,7 @@ namespace DrownedStar.Game.HeroStage
             public float Low, High;
             public bool Cloth;
             public Vector3 Side;          // the way out of the body in the bind pose, for cloth that never lets a leg through
+            public Vector3 Out;           // the same, seen from the first joint
         }
 
         private struct Capsule { public Transform Bone; public Vector3 A, B, FromA, FromB, ToA, ToB; public float R; public Quaternion Bind, Turn; }
@@ -107,7 +111,7 @@ namespace DrownedStar.Game.HeroStage
                         j.KeepMid[c] = Share((j.At + j.Bone.position) * 0.5f, _capsules[c], j.Clear[c], side);
                     }
                 }
-                var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side, Cloth = s.over };
+                var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side, Out = Quaternion.Inverse(joints[0].Bone.rotation) * side, Cloth = s.over };
                 if (s.hinge is { Length: 2 }) { chain.Hinged = true; chain.Low = s.hinge[0]; chain.High = s.hinge[1]; }
                 for (int k = 0; k < joints.Count; k++)
                 {
@@ -123,8 +127,20 @@ namespace DrownedStar.Game.HeroStage
             {
                 if (!byName.TryGetValue(l.a, out Chain a) || !byName.TryGetValue(l.b, out Chain b)) continue;
                 for (int i = 0; i < Mathf.Min(a.Joints.Length, b.Joints.Length); i++)
+                {
                     _links.Add(new Link { A = a.Joints[i], B = b.Joints[i], Rest = Vector3.Distance(a.Joints[i].At, b.Joints[i].At), Strength = l.strength });
+                    a.Joints[i].After = b.Joints[i];
+                    b.Joints[i].Before = a.Joints[i];
+                }
             }
+            foreach (Chain c in _chains)
+                foreach (Joint j in c.Joints)
+                {
+                    if (j.Before == null && j.After == null) continue;
+                    j.Before ??= j;
+                    j.After ??= j;
+                    j.Across = Quaternion.Inverse(j.Now) * (j.After.At + j.After.Bone.position - j.Before.At - j.Before.Bone.position);
+                }
         }
 
         /// <summary>Blender's bone space to Unity's: the file format mirrors x.</summary>
@@ -149,7 +165,27 @@ namespace DrownedStar.Game.HeroStage
             float h = steps > 0 ? Mathf.Min(dt / steps, 1f / 60) : 0;
             for (int s = 1; s <= steps; s++) Advance((float)s / steps, h);
             foreach (Chain c in _chains)
-                foreach (Joint j in c.Joints) { j.Bone.localPosition = j.Head; j.Bone.rotation = j.Now; }
+            {
+                Vector3 head = c.ToAt + c.ToTurn * c.Joints[0].Head;
+                foreach (Joint j in c.Joints)
+                {
+                    j.Mid = (head + j.At) * 0.5f;
+                    j.Way = (j.At - head).normalized;
+                    head = j.At;
+                }
+            }
+            foreach (Chain c in _chains)
+                foreach (Joint j in c.Joints) { j.Bone.localPosition = j.Head; j.Bone.rotation = Facing(j) * j.Now; }
+        }
+
+        // Turns a joint about its own length until it faces as the cloth between its neighbours does. Without it a skirt that is spread wide
+        // or pushed into a deep fold keeps the light and the thickness of its resting shape.
+        private static Quaternion Facing(Joint j)
+        {
+            if (j.Before == j.After) return Quaternion.identity;
+            Vector3 across = j.After.Mid - j.Before.Mid, now = Vector3.ProjectOnPlane(across, j.Way), was = Vector3.ProjectOnPlane(j.Now * j.Across, j.Way);
+            float sure = Mathf.Clamp01(now.magnitude / Mathf.Max(across.magnitude, 1e-6f) * 2.5f - 0.5f);
+            return Quaternion.AngleAxis(sure * Vector3.SignedAngle(was, now, j.Way), j.Way);
         }
 
         private void Settle(Chain c)
@@ -251,7 +287,9 @@ namespace DrownedStar.Game.HeroStage
                 return head + Quaternion.AngleAxis(Folded(c, turn, head, axis, Mathf.Clamp(angle, c.Low, c.High)), axis) * rest * j.Length;
             }
             if (way.sqrMagnitude < 1e-9f) return head + rest * j.Length;
-            return head + Vector3.RotateTowards(rest, way.normalized, MaxBend * Mathf.Deg2Rad, 0).normalized * j.Length;
+            float most = MaxBend; // a skirt may rise over a lifted thigh, but not fold through the body
+            if (c.Cloth) most = j != c.Joints[0] ? 105 : MaxBend + 40 * Mathf.Clamp01(Vector3.Dot(Vector3.ProjectOnPlane(way, rest).normalized, turn * c.Out));
+            return head + Vector3.RotateTowards(rest, way.normalized, most * Mathf.Deg2Rad, 0).normalized * j.Length;
         }
 
         // The ground folds a board over: the nearest angle at which none of its corners lies in the floor, or the one at which it lies least deep.
