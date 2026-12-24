@@ -72,7 +72,7 @@ def steps(side, t, path, turn, plan, clear=.0):
     step = height of a plain step that leads to this place instead of the free movement. In between the free movement is moved so that it leaves and meets the planted foot without a jump. Returns the foot control and the contacts (n, 2)."""
     n = len(t); dt = t[1] - t[0]; A, R, toe, con = path.copy(), turn.copy(), np.zeros(n), np.zeros((n, 2), bool); pl = []
     for q in plan:
-        pit = c.curve(t, q["pitch"], "firm"); pl.append(b.foot_flat(side, q["xy"], q["yaw"], pit)); m = (t >= q["t0"] - 1e-9) & (t <= q["t1"] + 1e-9); A[m], R[m], toe[m] = [w[m] for w in pl[-1]]; con[m, 0] = pit[m] >= -.3; con[m, 1] = pit[m] <= .3
+        pit = c.curve(t, q["pitch"], "firm"); pl.append(b.foot_flat(side, q["xy"], q["yaw"], pit)); m = (np.arange(n) >= round(q["t0"] / dt)) & (np.arange(n) <= round(q["t1"] / dt)); A[m], R[m], toe[m] = [w[m] for w in pl[-1]]; con[m, 0] = pit[m] >= -.3; con[m, 1] = pit[m] <= .3
     for k in range(len(plan) + 1):
         i0 = int(round(plan[k - 1]["t1"] / dt)) if k else None; i1 = int(round(plan[k]["t0"] / dt)) if k < len(plan) else None
         if (i1 is not None and i1 <= 0) or (i0 is not None and i0 >= n - 1): continue

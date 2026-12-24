@@ -92,6 +92,17 @@ def arms(bones):
     return L
 
 
+def quat(r):
+    """x, y, z, w of a rotation matrix"""
+    w = np.array([r[2, 1] - r[1, 2], r[0, 2] - r[2, 0], r[1, 0] - r[0, 1]]); n = np.linalg.norm(w); a = np.arctan2(n / 2, (np.trace(r) - 1) / 2); u = w / n if n > 1e-9 else np.array([1.0, 0, 0]); return np.round([*(np.sin(a / 2) * u), np.cos(a / 2)], 6).tolist()
+
+
+def loose():
+    """How the left arm hangs when no book is worn, see posed.Stage._loose. Blender's axes."""
+    F = posed.Stage()._hanging(); n = [f for f in F if f.startswith("Left") and "Arm" not in f and "Hand" not in f]
+    return dict(zone=HANGS["Folio"], upper=quat(F["LeftUpperArm"]), lower=quat(F["LeftLowerArm"]), hand=quat(F["LeftHand"]), bend=np.round(F["bend"], 5).tolist(), swing=posed.Stage.HANG["swing"], fingers=n, turns=[v for f in n for v in quat(F[f])])
+
+
 def ropes():
     """The chain between belt and book, see HeroRopes.cs."""
     f = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--bones"]; B = [b for p in f for b in json.load(open(p))]; c = [b for b in B if b["name"].startswith("Swag")]; S = {b["name"]: b for b in B + json.load(open(os.path.join(ROOT, "hero", "work", "rig", "skeleton.json")))}
@@ -102,5 +113,5 @@ def ropes():
 
 if __name__ == "__main__":
     if os.path.exists(OUT) and "--force" not in sys.argv: sys.exit(OUT + " is there already, --force replaces it")
-    S, L, N = springs(); C = [b for i, a in enumerate(sys.argv) if a == "--bones" for b in json.load(open(sys.argv[i + 1]))]; D = dict(slots=SLOTS, base=BASE, full=FULL, items=ITEMS, variants=VARIANTS, springs=S, links=L, near=N, ropes=ropes(), boxes=boxes(C), arms=arms(C), drives=drives(), colliders=capsules(), lamps=lamps(), eyes=eyes(), lods=[.25, .10, .04, .008])
+    S, L, N = springs(); C = [b for i, a in enumerate(sys.argv) if a == "--bones" for b in json.load(open(sys.argv[i + 1]))]; D = dict(slots=SLOTS, base=BASE, full=FULL, items=ITEMS, variants=VARIANTS, springs=S, links=L, near=N, ropes=ropes(), boxes=boxes(C), loose=loose(), arms=arms(C), drives=drives(), colliders=capsules(), lamps=lamps(), eyes=eyes(), lods=[.25, .10, .04, .008])
     json.dump(D, open(OUT, "w"), indent=1); print("wrote", OUT); print(json.dumps(D["colliders"]))

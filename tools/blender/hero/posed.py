@@ -13,6 +13,7 @@ WORK = os.path.normpath(os.path.join(HERE, "../../../hero/work")); ZON, RIG = os
 import rig
 G9 = np.array([0, 0, -9.81]); STEP = 1 / 120; AIR = 1.5; MAXBEND = np.radians(80)
 # first bone of a chain begins with: swings per second, damping (1 = no swing back), pull of the ground, radius of the cloth
+PRESS = (1.3, .4)  # a hand on the book: so much stiffer and calmer it hangs
 SPRING = dict(Coat=(1.5, .55, .6, .034), Folio=(1.9, .45, .5, .030), Satchel=(1.8, .45, .5, .040), Cover=(4.5, .35, .15, .010), Hair=(2.8, .40, .2, .004))
 HEAVY = dict(Folio=(.2, (24, 26)), Satchel=(.2, (34,)))  # drag of the air instead of AIR, and how many degrees each joint swings at most: the nearer it comes to that, the harder it gets
 HOLD = dict(Coat=.7, Hair=.5)  # how much a joint wants to its own place at the body, the rest follows the joint above it
@@ -28,6 +29,10 @@ NEAR = [(a, b, k % 2) for k, (a, b, q) in enumerate(zip(ROUND, ROUND[1:], TIE)) 
 BETWEEN = (.25, .5, .75)  # places between two linked chains that keep off the legs as well
 LEVEL = .4  # how far cloth keeps hanging straight down when the hips tip, instead of going with them like a board; not any more when she is upside down
 FAST, SUDDEN = 5, 260  # nothing that hangs moves faster beside her body than this (m/s), and no faster does it change its way (m/s2): a push that wants more takes some frames, instead of a jump
+TRAIL = 1.0  # when the hips turn fast, as in the roll, cloth may stay behind in the world by this share of their speed; else the limit above would fling it round with them
+KNEEL = .95  # with the waist lower than this she kneels or rolls: cloth on the ground stays under a leg that comes over it
+LIMP = 1.02  # and with it lower than this, wool that a leg pushes goes where the leg puts it but takes no speed from the push: it is not flung about while she gets up
+WEIGHT = 1.0  # then it also falls by its own weight (g), for down is no longer where her hips have it
 SLIP = .3  # cloth beside a leg that comes forward is taken along by it, or slips off sideways if that is so much shorter than the way ahead
 SOFT = .05  # over this distance the push changes from the thigh to the shin
 CAPS = None
@@ -121,6 +126,7 @@ class Springs:
         for w_, P_ in enumerate((T, mid)):
             for k in range(len(caps)): v = P_ - s._near(P_, s.ca[k], s.ce[k]); so = np.einsum("nmi,ni->nm", v, s.O); l = s._aside(v - so[..., None] * s.O[:, None], s.ca[k], s.ce[k]); g = s._wall(l, s.clear[..., k]); s.keep[w_, ..., k] = np.where(ov[:, None] & s.has & (so > .005) & ("Foot" not in s.cb[k]), np.clip((so - .001) / np.maximum(g, 1e-6), 0, 1), 0)
         ix = {c[0]: i for i, c in enumerate(chains)}; s.lnk = [(ix[a], ix[b], k) for a, b, _q, k in links if a in ix and b in ix]; s.links = [(ix[a], ix[b], j, np.linalg.norm(T[ix[a], j] - T[ix[b], j]), q) for a, b, q, _k in links if a in ix and b in ix for j in range(min(len(chains[ix[a]]), len(chains[ix[b]])))]; s.on = False
+        s.press = np.zeros(n); s.first = [c[0].split("_")[0] for c in chains]  # how much a hand holds a chain still
         s.side = np.repeat(np.arange(n)[:, None], 2, 1); s.mid = mid; s.lk = []
         for odd in (0, 1):  # links that share no chain are handled at once
             K = [(a, b, j) for a, b, j, _r, _q in s.links if ov[a] and ov[b] and s._odd(a, b) == odd] + [(ix[a], ix[b], j) for a, b, o in NEAR if o == odd and a in ix and b in ix for j in range(min(len(chains[ix[a]]), len(chains[ix[b]])))]
@@ -190,6 +196,10 @@ class Springs:
             g = np.linspace(s.lim[c, 0], s.lim[c, 1], 61); z = low(g); ok = z >= s.floor + .002; an[k] = g[ok][np.abs(g[ok] - an[k]).argmin()] if ok.any() else g[z.argmax()]
         return an
 
+    def hold_still(s, on):
+        """on: {box: 0..1}, a hand lies on what hangs there"""
+        s.press = np.array([max([v for k, v in on.items() if k.split("_")[0] == f], default=0.0) for f in s.first])
+
     def _curl(s, i, w, head, j):
         """How far heavy wool bends from one joint to the next: it may always hang straight down, also from a lifted knee, and it may lie flat on the ground, but it does not roll up like a ribbon in the air."""
         L = s.L[i, j]; near = (1.7 * L - head[:, 2] + s.floor) / (.6 * L); hang = (CURL[1] - np.degrees(np.arccos(np.clip(-w[:, 2], -1, 1)))) / CURL[2]; g = np.clip(np.maximum(near, hang), 0, 1); return np.radians(CURL[0] + (105 - CURL[0]) * g * g * (3 - 2 * g))
@@ -203,31 +213,32 @@ class Springs:
         return head + w * s.L[i, j][:, None]
 
     def _step(s, R, t, C, h):
-        pull = G9 - np.einsum("nij,j->ni", R, G9); up = R[:, :, 2]; tip = np.arctan2(np.linalg.norm(up[:, :2], axis=1), up[:, 2]); lev = LEVEL * (1 - np.clip((tip - 1.05) / 1.05, 0, 1) ** 2 * (3 - 2 * np.clip((tip - 1.05) / 1.05, 0, 1))); Rl = np.where(s.cloth[:, None, None], turn(np.stack([up[:, 1], -up[:, 0], 0 * tip + 1e-9], 1), lev * tip) @ R, R); T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t; start = s.At.copy()
+        pull = G9 - np.einsum("nij,j->ni", R, G9); up = R[:, :, 2]; tip = np.arctan2(np.linalg.norm(up[:, :2], axis=1), up[:, 2]); lev = LEVEL * (1 - np.clip((tip - 1.05) / 1.05, 0, 1) ** 2 * (3 - 2 * np.clip((tip - 1.05) / 1.05, 0, 1))); Rl = np.where(s.cloth[:, None, None], turn(np.stack([up[:, 1], -up[:, 0], 0 * tip + 1e-9], 1), lev * tip) @ R, R); T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t; start = s.At.copy(); hit = np.zeros((s.n, s.m), bool)
+        s.under, s.limp = [np.where(s.cloth, np.clip((z_ - head[:, 2]) / w_, 0, 1), 0) for z_, w_ in ((KNEEL, .2), (LIMP, .1))]
         for j in range(s.m):
-            i = np.nonzero(s.has[:, j])[0]; Ti = T[i]; own = np.einsum("nij,nj->ni", Rl[i], s.D[i, j]); q_ = s.hold[i][:, None]; tg = head[i] + un(np.einsum("nij,nj->ni", Ti, s.D[i, j]) * (1 - q_) + own * q_) * s.L[i, j][:, None]; carried = (tg - s.Tg[i, j]) / h; s.Tg[i, j] = tg; k = s.om[i, j][:, None] ** 2; d = 2 * s.da[i, j][:, None] * s.om[i, j][:, None]; air = s.air[i][:, None]; mo = s.most[i, j]
+            i = np.nonzero(s.has[:, j])[0]; Ti = T[i]; own = np.einsum("nij,nj->ni", Rl[i], s.D[i, j]); q_ = s.hold[i][:, None]; tg = head[i] + un(np.einsum("nij,nj->ni", Ti, s.D[i, j]) * (1 - q_) + own * q_) * s.L[i, j][:, None]; carried = (tg - s.Tg[i, j]) / h; s.Tg[i, j] = tg; om = s.om[i, j] * (1 + PRESS[0] * s.press[i]); k = om[:, None] ** 2; d = 2 * (s.da[i, j] + PRESS[1] * s.press[i])[:, None] * om[:, None]; air = s.air[i][:, None]; mo = s.most[i, j]
             if (mo > 0).any(): u0, u1 = un(tg - head[i]), un(s.At[i, j] - head[i]); far = np.clip(np.arccos(np.clip((u0 * u1).sum(1), -1, 1)) / np.where(mo > 0, mo, 9.0) * 2 - 1, 0, 1); far = 1 + 8 * far * far * (3 - 2 * far); k = k * far[:, None]; d = d * np.sqrt(far)[:, None]
-            s.V[i, j] = (s.V[i, j] + h * (k * (tg - s.At[i, j]) + d * carried + s.gr[i, j][:, None] * pull[i])) / (1 + h * (d + air) + h * h * k); at = s._bend(i, Ti, s.At[i, j] + s.V[i, j] * h, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", Ti, s.D[i, j]), at - head[i]) @ Ti; head[i] = at
-        tw0 = s.tw.copy(); s.tw *= np.exp(-8 * h)
+            s.V[i, j] = (s.V[i, j] + h * (k * (tg - s.At[i, j]) + d * carried + s.gr[i, j][:, None] * pull[i] + (WEIGHT * s.limp[i])[:, None] * G9)) / (1 + h * (d + air) + h * h * k); at = s._bend(i, Ti, s.At[i, j] + s.V[i, j] * h, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", Ti, s.D[i, j]), at - head[i]) @ Ti; head[i] = at
+        tw0 = s.tw.copy(); s.tw *= np.exp(-8 * h); free = np.linalg.norm(s.At - start, axis=2) / h
         for _ in range(2):
             for x in s.box: s._box(x, R, t, C)
             for a, b, j, r, q in s.links:
                 w = s.At[b, j] - s.At[a, j]; n = np.linalg.norm(w); g = min(max(n, r * .8), r * 1.15)
                 if n > 1e-5 and abs(n - g) > 1e-7: w = w * (.5 * q * (n - g) / n); s.At[a, j] += w; s.At[b, j] -= w
-            T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t; s._between(R, head, C)
+            T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t; at0 = s.At.copy(); s._between(R, head, C); hit |= np.abs(s.At - at0).max(2) > 1e-4
             for j in range(s.m):
-                i = np.nonzero(s.has[:, j])[0]; at = s.At[i, j].copy()
+                i = np.nonzero(s.has[:, j])[0]; at = s.At[i, j].copy(); was = at.copy()
                 for k in range(len(s.cr)):
-                    o = s._outward(s.O[i] @ s.capR[k].T, np.einsum("nij,nj->ni", R[i], s.O[i])); mt = s._mate(C, k); at = s._push(at, C[k], s.clear[i, j, k], o, s.keep[0, i, j, k], mt); mid = (head[i] + at) / 2; at = at + (s._push(mid, C[k], s.clear[i, j, k], o, s.keep[1, i, j, k], mt) - mid) * 1.6
-                at[:, 2] = np.maximum(at[:, 2], s.floor + np.minimum(s.ra[i, j], .012)); s._tips(i, j, T, head, at); at = s._bend(i, T[i], at, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", T[i], s.D[i, j]), at - head[i]) @ T[i]; s.now[i, j] = T[i]; head[i] = at
+                    o = s._outward(s.O[i] @ s.capR[k].T, np.einsum("nij,nj->ni", R[i], s.O[i])); mt = s._mate(C, k); at = s._push(at, C[k], s.clear[i, j, k], o, s.keep[0, i, j, k], mt, s.under[i]); mid = (head[i] + at) / 2; at = at + (s._push(mid, C[k], s.clear[i, j, k], o, s.keep[1, i, j, k], mt, s.under[i]) - mid) * 1.6
+                hit[i, j] |= np.abs(at - was).max(1) > 1e-4; at[:, 2] = np.maximum(at[:, 2], s.floor + np.minimum(s.ra[i, j], .012)); s._tips(i, j, T, head, at); at = s._bend(i, T[i], at, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", T[i], s.D[i, j]), at - head[i]) @ T[i]; s.now[i, j] = T[i]; head[i] = at
         s.tw = tw0 + np.clip(s.tw - tw0, -7 * h, 7 * h)
-        a = np.einsum("nji,nmj->nmi", s.Rp, start - s.tp[:, None]); b = np.einsum("nji,nmj->nmi", R, s.At - t[:, None]); go = b - a; dv = go - s.go; n = np.linalg.norm(dv, axis=2, keepdims=True); go = s.go + dv * np.minimum(1, SUDDEN * h * h / np.maximum(n, 1e-12)); n = np.linalg.norm(go, axis=2, keepdims=True); go = go * np.minimum(1, FAST * h / np.maximum(n, 1e-12)); b = a + go
+        a = np.einsum("nji,nmj->nmi", s.Rp, start - s.tp[:, None]); b = np.einsum("nji,nmj->nmi", R, s.At - t[:, None]); go = b - a; sw = np.linalg.norm(np.einsum("nij,nmj->nmi", R - s.Rp, a), axis=2, keepdims=True) / h * np.where(s.cloth[:, None, None], TRAIL, 0); dv = go - s.go; n = np.linalg.norm(dv, axis=2, keepdims=True); go = s.go + dv * np.minimum(1, SUDDEN * (1 + sw / FAST) * h * h / np.maximum(n, 1e-12)); n = np.linalg.norm(go, axis=2, keepdims=True); go = go * np.minimum(1, (FAST + sw) * h / np.maximum(n, 1e-12)); b = a + go
         X = np.einsum("nij,nmj->nmi", R, b) + t[:, None]; T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t
-        for j in range(s.m): i = np.nonzero(s.has[:, j])[0]; at = s._bend(i, T[i], X[i, j], head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", T[i], s.D[i, j]), at - head[i]) @ T[i]; s.now[i, j] = T[i]; head[i] = at
+        for j in range(s.m): i = np.nonzero(s.has[:, j])[0]; at = X[i, j]; at[:, 2] = np.maximum(at[:, 2], s.floor + np.minimum(s.ra[i, j], .012)); s._tips(i, j, T, head, at); at = s._bend(i, T[i], at, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", T[i], s.D[i, j]), at - head[i]) @ T[i]; s.now[i, j] = T[i]; head[i] = at
         s.go = np.einsum("nji,nmj->nmi", R, s.At - t[:, None]) - a; s.Rp, s.tp = R, t
         if s.tips and s.At[s.has & s.cloth[:, None], 2].min() < s.floor + .3: s.fa = s.faces(R, t)[1]
         else: s.fa[:] = 0
-        v = (s.At - start) / h; n = np.linalg.norm(v, axis=2, keepdims=True); s.V = v * np.minimum(1, 14 / np.maximum(n, 1e-9))
+        v = (s.At - start) / h; n = np.linalg.norm(v, axis=2); s.V = v * np.minimum(np.minimum(1, 14 / np.maximum(n, 1e-9)), 1 - s.limp[:, None] * hit * (1 - np.minimum(1, free / np.maximum(n, 1e-9))))[..., None]
 
     def _box(s, x, R, t, C):
         """A box at the hip: the legs push its inner side out and turn it about its length, then it holds the cloth between itself and the leg."""
@@ -260,14 +271,15 @@ class Springs:
             ha, hb = (np.where(j[:, None] > 0, s.At[i, j - 1], base[i]) for i in (a, b)); n = len(BETWEEN); r = np.arange(len(a))
             for k in range(len(s.cr)):
                 A, B = s.At[a, j], s.At[b, j]; F = f[None, :, None]; Pa = np.concatenate([np.repeat(A[:, None], n, 1), np.repeat((A + ha)[:, None] / 2, n, 1)], 1); Pb = np.concatenate([np.repeat(B[:, None], n, 1), np.repeat((B + hb)[:, None] / 2, n, 1)], 1); P = Pa * (1 - F) + Pb * F; o = s._outward(O @ s.capR[k].T, np.einsum("nij,nqj->nqi", R[a], O))
-                d = s._push(P.reshape(-1, 3), C[k], c[..., k].ravel(), o.reshape(-1, 3), e[..., k].ravel(), s._mate(C, k)).reshape(P.shape) - P; q = np.linalg.norm(d, axis=2).argmax(1); g = d[r, q] * w[q][:, None]; s.At[a, j] += g * (1 - f[q])[:, None]; s.At[b, j] += g * f[q][:, None]
+                d = s._push(P.reshape(-1, 3), C[k], c[..., k].ravel(), o.reshape(-1, 3), e[..., k].ravel(), s._mate(C, k), np.repeat(s.under[a], P.shape[1])).reshape(P.shape) - P; q = np.linalg.norm(d, axis=2).argmax(1); g = d[r, q] * w[q][:, None]; s.At[a, j] += g * (1 - f[q])[:, None]; s.At[b, j] += g * f[q][:, None]
 
     @staticmethod
-    def _push(p, c, clear, o, keep, mate=None):
+    def _push(p, c, clear, o, keep, mate=None, under=0.0):
         """Out of a leg: the shortest way, or for cloth with a side (keep > 0) towards that side o of the leg. Of thigh and shin only the nearer one does that: the cloth on the thigh of a bent leg lies behind the shin, and belongs there."""
         q = Springs._near(p, c[0], c[1]); w = p - q; d = np.linalg.norm(w, axis=1); m = (d < clear) & (d > 1e-5) & (keep <= 0); so = (w * o).sum(1); v = w - so[:, None] * o; g = keep * Springs._wall(Springs._aside(v, c[0], c[1]), clear)
         near = 1.0 if mate is None else np.clip((Springs._far(p, mate[0], mate[1]) - d) / SOFT + .5, 0, 1); u = un(c[1] - c[0]); x = v @ u; e = v - x[:, None] * u; ln = np.linalg.norm(e, axis=1); fw = g - so; asd = np.where(ln > 1e-4, np.sqrt(np.maximum((WIDE * clear) ** 2 - (WIDE * x) ** 2, 0)) - ln, 9.0); k = np.clip((asd - SLIP * fw) / .02 + .5, 0, 1)  # what hangs beside the leg and is brushed by it slips off sideways
-        return np.where(m[:, None], q + w * (clear / np.maximum(d, 1e-9))[:, None], np.where(((keep > 0) & (g > 0) & (so < g))[:, None], p + (o * (k * fw)[:, None] + e / np.maximum(ln, 1e-9)[:, None] * ((1 - k) * np.minimum(asd, 1.0))[:, None]) * np.reshape(near, (-1, 1)), p))
+        rest = under * np.clip((.75 - np.abs(u[2])) / .25, 0, 1) * np.clip((q[:, 2] - p[:, 2]) / .02, 0, 1) * np.clip((.35 - q[:, 2]) / .1, 0, 1)  # she kneels on it: it stays under the leg
+        return p + (1 - np.reshape(rest, (-1, 1))) * (np.where(m[:, None], q + w * (clear / np.maximum(d, 1e-9))[:, None], np.where(((keep > 0) & (g > 0) & (so < g))[:, None], p + (o * (k * fw)[:, None] + e / np.maximum(ln, 1e-9)[:, None] * ((1 - k) * np.minimum(asd, 1.0))[:, None]) * np.reshape(near, (-1, 1)), p)) - p)
 
     def faces(s, R=None, t=None):
         """Angle by which every joint turns about its own length, so that it faces as the cloth between its neighbours does. Without it a skirt that is spread wide or pushed into a deep fold keeps the light and the thickness of its resting shape."""
@@ -295,6 +307,7 @@ class Springs:
 
 
 class Stage:
+    HANG = dict(upper=(.20, .10, -.97), lower=(.10, -.30, -.95), hand=(10, 5, 30), fingers=((12, 18, 24, 30), 3, (10., 4., 0.)), swing=.8)  # the left arm when no book is worn: ways of upper and lower arm, hand (flex, dev, pron), fingers
     SHARE = .6  # of the roll that the twist bones take
     YOKE = ("Left", "Yoke_L", 1, 1.0), ("Right", "Yoke_R", -1, 1.1)
     GIVE = 1.0  # how far the bone between trunk and arm draws in when the arm goes to the front
@@ -304,13 +317,13 @@ class Stage:
     WEARS = dict(a=("Folio_2",), tweed=("Satchel_1",), under=())
 
     def __init__(s, chains=("chains.json",), hair=True, look="a"):
-        s.worn, s.quick = s.WEARS.get(look, ()), SHORT[look][1] if look in SHORT else 1.0
+        s.arm = None; s.worn, s.quick = s.WEARS.get(look, ()), SHORT[look][1] if look in SHORT else 1.0
         s.B = json.load(open(os.path.join(RIG, "skeleton.json"))); ex = [b for c in chains for b in json.load(open(os.path.join(RIG, c)))]; h = os.path.join(WORK, "hair", "hair_bones.json")
         if hair and os.path.exists(h): ex += json.load(open(h))
         s.S = {b["name"]: b for b in s.B + ex}; g = {}
         for b in ex:
             if not b["name"].startswith(("Swag", "Yoke")) and not b["name"].endswith("_Half"): g.setdefault(b["name"] if b["name"].startswith("Cover") else b["name"].rsplit("_", 1)[0], []).append(b["name"])
-        s.chains = list(g.values()); s.swag = [b["name"] for b in ex if b["name"].startswith("Swag")]; s.links = LINKS; s.caps = capsules(s.S); s.J = {n: np.array(b["head"]) for n, b in s.S.items()}; s.T = {n: np.array(b["tail"]) for n, b in s.S.items()}
+        s.chains = list(g.values()); s.swag = [b["name"] for b in ex if b["name"].startswith("Swag")]; s.links = LINKS; s.caps = capsules(s.S); s.J = {n: np.array(b["head"]) for n, b in s.S.items()}; s.T = {n: np.array(b["tail"]) for n, b in s.S.items()}; s.free = s._hanging()
 
     def _twist(s, M):
         for S in ("Left", "Right"):
@@ -331,20 +344,33 @@ class Stage:
         for f in ("Index", "Middle", "Ring", "Little"): o += [(S + f + "Proximal", J[S + f + "Proximal"], .020), (S + f + "Intermediate", J[S + f + "Intermediate"], .014), (S + f + "Distal", J[S + f + "Distal"], .012), (S + f + "Distal", T[S + f + "Distal"], .010)]
         return o + [(S + "ThumbIntermediate", J[S + "ThumbIntermediate"], .018), (S + "ThumbDistal", J[S + "ThumbDistal"], .014), (S + "ThumbDistal", T[S + "ThumbDistal"], .011)]
 
+    def _near_box(s, M, S, box, sg, far, lean, ys, zs, at=None):
+        """For every ball of an arm: its place in the world, how deep it is in the box, and how much it is beside it (1) or past its edges (0). at: another place of the box than the one in M."""
+        A, t = at or M[box]
+        for b, p, r in s._touch(S):
+            w = M[b][0] @ p + M[b][1]; q = (w - t) @ A; k = 1.0
+            for v, (lo, hi), m in ((q[1], ys, .07), (q[2], zs, .06)):
+                for d in (v - (lo - r - m), hi + r + m - v): e = min(max(d / m, 0), 1); k *= e * e * (3 - 2 * e)
+            yield b, w, far + lean * q[1] + r - sg * q[0], k
+
+    def _on(s, M, worn=None):
+        """0..1 for every box: how much the clip lays the hand on it. Box where it hangs when she stands still."""
+        o = {}
+        for S, box, *r in s.OFF:
+            if box in (worn or s.worn) and box in s.J: o[box] = max((min(max(g / .012, 0), 1) ** 2 * (3 - 2 * min(max(g / .012, 0), 1)) * k for b, _w, g, k in s._near_box(M, S, box, *r, at=M["Hips"]) if "Arm" not in b), default=0.0)
+        return o
+
     def _apart(s, M, share=1.0):
-        """Lifts the arm sideways, just so far that the hand passes outside of what hangs at her hip. share: 0 while a clip leads the hand to it."""
-        for S, box, sg, far, lean, ys, zs in s.OFF:
+        """The hand keeps to the box at her hip as the clip has it when the box hangs still: the whole arm is pushed out when the box swings against it, and follows it back when the hand lies on it. share: 0 while a clip leads the hand to it."""
+        for S, box, sg, *r in s.OFF:
             if box not in s.worn or box not in M: continue
-            A, t = M[box]; c = M[S + "UpperArm"][0] @ s.J[S + "UpperArm"] + M[S + "UpperArm"][1]; out = A @ np.array([sg, 0, 0.0]); most, axis = 0, None
-            for b, p, r in s._touch(S):
-                w = M[b][0] @ p + M[b][1]; q = (w - t) @ A; go = far + lean * q[1] + r - sg * q[0]
-                if go <= 0: continue
-                for v, (lo, hi), m in ((q[1], ys, .07), (q[2], zs, .06)):
-                    for d in (v - (lo - r - m), hi + r + m - v): k = min(max(d / m, 0), 1); go *= k * k * (3 - 2 * k)
-                l = w - c; x = np.cross(l, out); n = np.linalg.norm(x); g = go / max(n, .3 * np.linalg.norm(l))
-                if g > most: most, axis = g, x / n
-            if axis is None or most < 1e-4: continue
-            most = min(most, np.radians(30)) * share; Q, H = turn(axis, most)[0], turn(axis, most / 2)[0]
+            c = M[S + "UpperArm"][0] @ s.J[S + "UpperArm"] + M[S + "UpperArm"][1]; out = M[box][0] @ np.array([sg, 0, 0.0]); most, axis = -9.0, None
+            for (b, w, g, k), (_b, _w, g0, _k) in zip(s._near_box(M, S, box, sg, *r), s._near_box(M, S, box, sg, *r, at=M["Hips"])):
+                go = g - max(g0, 0); l = w - c; x = np.cross(l, out); n = np.linalg.norm(x); go = go * (k if go > 0 else 1) / max(n, .3 * np.linalg.norm(l))
+                if go > most: most, axis = go, x / n
+            most = min(most, np.radians(30)) * share if most > 0 else max(most, -.06) * share * s._on(M).get(box, 0)
+            if abs(most) < 1e-4: continue
+            Q, H = turn(axis, most)[0], turn(axis, most / 2)[0]
             for b in M:
                 if b.startswith(S) and any(k in b[len(S):] for k in ("Arm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little")): q = H if b.endswith("_Half") else Q; a, d = M[b]; M[b] = (q @ a, c + q @ (d - c))
         return M
@@ -363,21 +389,49 @@ class Stage:
             M[b] = (A, X[i] - A @ P[i])
         return M
 
+    def _loose(s, M, on, swing):
+        """The left arm without a book at her hip: as far as the clip lays the hand on the book (on), it hangs from the shoulder instead and swings with the right leg (swing: degrees forward)."""
+        F = s.free; C = M["UpperChest"][0]; up = un(C[:, 2] + np.array([0, 0, 1.0])); x = un(C[:, 0] - up * (C[:, 0] @ up)); B = np.stack([x, np.cross(up, x), up], 1) @ turn(np.array([1.0, 0, 0]), -np.radians(swing))[0]; el = turn(F["bend"], np.radians(.6 * max(swing, 0)))[0]
+        way = lambda A, G: A @ turn(*(lambda w: (un(w[0]) if w[1] > 1e-6 else np.array([1.0, 0, 0]), on * w[1]))(s._axis(A.T @ G)))[0]; at = M["LeftUpperArm"][0] @ s.J["LeftUpperArm"] + M["LeftUpperArm"][1]; old = {b: M[b][0] for b in M if b.startswith("Left")}; new = {}
+        def put(b, A, p): new[b] = A; M[b] = (A, p - A @ s.J[b])
+        U = B @ F["LeftUpperArm"]; put("LeftUpperArm", way(old["LeftUpperArm"], U), at); e = M["LeftUpperArm"][0] @ s.J["LeftLowerArm"] + M["LeftUpperArm"][1]; put("LeftLowerArm", way(old["LeftLowerArm"], U @ F["LeftLowerArm"] @ el), e); w = M["LeftLowerArm"][0] @ s.J["LeftHand"] + M["LeftLowerArm"][1]
+        put("LeftHand", way(old["LeftHand"], U @ F["LeftLowerArm"] @ el @ F["LeftHand"]), w)
+        for f in ("Thumb", "Index", "Middle", "Ring", "Little"):
+            up_ = "LeftHand"
+            for k in ("Proximal", "Intermediate", "Distal"): b = "Left" + f + k; p = M[up_][0] @ s.J[b] + M[up_][1]; put(b, new[up_] @ way(old[up_].T @ old[b], F[b]), p); up_ = b
+
+    @staticmethod
+    def _axis(r): w = np.array([r[2, 1] - r[1, 2], r[0, 2] - r[2, 0], r[1, 0] - r[0, 1]]); n = np.linalg.norm(w); return w, np.arctan2(n / 2, (np.trace(r) - 1) / 2)
+
+    def _hanging(s):
+        """Rotations of the hanging left arm: the upper arm in the upright frame of the chest, everything else in that of the bone before it."""
+        import importlib.util as u; q = u.spec_from_file_location("motion_body", os.path.join(HERE, "motion", "body.py")); b = u.module_from_spec(q); q.loader.exec_module(b)  # there is another body.py beside this file
+        d = lambda a, e: un(s.J[e] - s.J[a]); U = fromto(d("LeftUpperArm", "LeftLowerArm")[None], un(np.array(s.HANG["upper"], float))[None])[0]; L = fromto((U @ d("LeftLowerArm", "LeftHand"))[None], un(np.array(s.HANG["lower"], float))[None])[0] @ U; H = b.hand_from_arm("Left", np.eye(3), *s.HANG["hand"]).reshape(3, 3); F = dict(LeftUpperArm=U, LeftLowerArm=U.T @ L, LeftHand=H, bend=b.F[b.IDX["LeftLowerArm"]][:, 0])
+        F.update({k: v.reshape(3, 3) for k, v in b.curl("Left", *s.HANG["fingers"]).items()}); return F
+
+    def _stride(s, M):
+        """How far the right leg is in front of the left one, half of it, in degrees."""
+        a = {S: M["Hips"][0].T @ M[S + "UpperLeg"][0] @ un(s.J[S + "LowerLeg"] - s.J[S + "UpperLeg"]) for S in ("Left", "Right")}; f = {S: np.degrees(np.arctan2(-v[1], -v[2])) for S, v in a.items()}; return float(np.clip(s.HANG["swing"] * (f["Right"] - f["Left"]) / 2, -30, 30))
+
     def _frame(s, p):
         """Bones of the body from a Posed of motion/clip.py."""
         import clip
-        M = {n: (p.R[i], p.P[i] + p.root - p.R[i] @ clip.J[i]) for i, n in enumerate(clip.NAMES) if not n.endswith("_Twist") and n != "Root"}; return s._twist(M)
+        M = {n: (p.R[i], p.P[i] + p.root - p.R[i] @ clip.J[i]) for i, n in enumerate(clip.NAMES) if not n.endswith("_Twist") and n != "Root"}
+        if "Folio_2" not in s.worn and "Folio_2" in s.J:
+            h = 1 / 60; on, sw = s._on(M, ("Folio_2",))["Folio_2"], s._stride(M); s.arm = (on, sw) if s.arm is None else (s.arm[0] + (on - s.arm[0]) * (1 - np.exp(-h / .05)), s.arm[1] + (sw - s.arm[1]) * (1 - np.exp(-h / .07)))
+            if s.arm[0] > 1e-3: s._loose(M, *s.arm)
+        return s._twist(M)
 
     def play(s, name, times, fps=60, rounds=2, before=1.0):
         """Frames of a clip at the given times (seconds from its start). A loop has run some rounds before, a single clip comes out of standing still."""
         import clip
-        w = clip.load(name); sp = Springs(s.S, s.chains, s.caps, s.links, worn=s.worn, quick=s.quick); out = {}; t0 = -rounds * w.seconds if w.loop else -before; n = int(round((max(times) - t0) * fps)) + 1; tt = sorted(times); k = 0; dt = 1 / fps; sp.floor = 0
+        w = clip.load(name); sp = Springs(s.S, s.chains, s.caps, s.links, worn=s.worn, quick=s.quick); out = {}; s.arm = None; t0 = -rounds * w.seconds if w.loop else -before; n = int(round((max(times) - t0) * fps)) + 1; tt = sorted(times); k = 0; dt = 1 / fps; sp.floor = 0
         for i in range(n + 1):
-            t = t0 + i * dt; q = w.at(t) if w.loop else w.at(max(t, 0)); M = s._frame(q); sp.tick(M, dt)
+            t = t0 + i * dt; q = w.at(t) if w.loop else w.at(max(t, 0)); M = s._frame(q); lead = 1.0 if q.folio is None or t < 0 else float(np.clip(max(1 - t / .1, (t - w.seconds) / .15 + 1), 0, 1)); sp.hold_still({k_: v * lead for k_, v in s._on(M).items()}); sp.tick(M, dt)
             while k < len(tt) and tt[k] <= t + dt / 2:
                 N = dict(M); N.update(sp.bones())
                 if q.folio is not None and t >= 0: s._flying(N, q)
-                s._apart(N, 1.0 if q.folio is None or t < 0 else float(np.clip(max(1 - t / .1, (t - w.seconds) / .15 + 1), 0, 1)))
+                s._apart(N, lead)
                 ev = w.events; gr = float(np.clip((t - ev["grip"]) / .07, 0, 1) * np.clip((ev["let"] - t) / .07, 0, 1)) if "grip" in ev else 0.0; N["root"] = q.root; out[tt[k]] = s._swag(N, gr); k += 1
         return [out[t] for t in times]
 

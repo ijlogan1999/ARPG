@@ -12,17 +12,17 @@ STILLS = {
     "beauty_1_yard": dict(clip="idle", time=.5, yaw=28, pitch=4, distance=4.6, fov=28, target="0.98", width=1800, height=2250, **YARD),
     "beauty_2_lamp": dict(clip="idle", time=2.4, yaw=-32, pitch=2, distance=4.4, fov=28, target="1.0", width=1800, height=2250, **LAMP),
     "beauty_3_back": dict(clip="idle", time=.5, yaw=208, pitch=6, distance=4.5, fov=28, target="1.0", width=1800, height=2250, **YARD),
-    "beauty_4_cast": dict(clip="cast", time=.93, yaw=-20, pitch=3, distance=3.6, fov=30, target="1.15", width=2250, height=1800, **YARD),
+    "beauty_4_cast": dict(clip="cast", time=.95, yaw=-20, pitch=3, distance=3.6, fov=30, target="1.15", width=2250, height=1800, **YARD),
     "beauty_5_bust": dict(clip="idle", time=.5, yaw=20, pitch=2, distance=1.9, fov=28, target="1.52", width=1800, height=2250, look=.6, lids=0, **YARD),
     "close_1_face": dict(clip="idle", time=.5, yaw=14, pitch=1, distance=.95, fov=28, target="Head", up=.03, look=1, lids=0, width=2000, height=2000, **YARD),
-    "close_2_arm": dict(clip="cast", time=.7, yaw=-60, pitch=10, distance=.95, fov=30, target="RightLowerArm", width=2000, height=2000, **YARD),
+    "close_2_arm": dict(clip="cast", time=.95, yaw=-40, pitch=12, distance=1.0, fov=30, target="RightLowerArm", width=2000, height=2000, **YARD),
     "close_3_collar": dict(clip="idle", time=.5, yaw=195, pitch=12, distance=1.6, fov=30, target="1.5", width=2000, height=2000, **YARD),
     "close_4_folio": dict(clip="idle", time=.5, yaw=48, pitch=6, distance=1.5, fov=30, target="0.98", width=2000, height=2000, **YARD),
     "close_5_boots": dict(clip="idle", time=.5, yaw=-20, pitch=14, distance=1.4, fov=30, target="0.22", width=2000, height=2000, **YARD),
     "set_starting_gear": dict(gear=TWEED, clip="idle", time=.5, yaw=-24, pitch=4, distance=4.6, fov=28, target="0.98", width=1800, height=2250, **YARD),
     "set_nothing_equipped": dict(gear="none", clip="idle", time=.5, yaw=-24, pitch=4, distance=4.6, fov=28, target="0.98", width=1800, height=2250, **YARD),
     "set_mixed": dict(gear=MIX, clip="idle", time=.5, yaw=28, pitch=4, distance=4.6, fov=28, target="0.98", width=1800, height=2250, **YARD)}
-GAME = {"game_1_idle": ("idle", .5, YARD), "game_2_cast": ("cast", .95, YARD), "game_3_strike": ("strike", .52, YARD), "game_4_run": ("run", .2, LAMP), "game_5_shade": ("idle", 2.4, SHADE)}
+GAME = {"game_1_idle": ("idle", .5, YARD), "game_2_cast": ("cast", .95, YARD), "game_3_strike": ("strike", .55, YARD), "game_4_run": ("run", .2, LAMP), "game_5_shade": ("idle", 2.4, SHADE)}
 
 
 def shots():

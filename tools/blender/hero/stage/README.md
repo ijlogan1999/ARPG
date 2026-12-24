@@ -79,6 +79,10 @@ The `tint`s in it now only stand in for a repaint of linen, coat wool, paper and
 | `springs[]` | `zone`: runs only while that zone is seen. `chain[]` bones from the body to the end, `stiffness` swings per second, `damping` 1 = no swing back, `gravity` how much of its weight pulls it off its shape, `radius` of the cloth against the capsules, `tip` length of the last bone |
 | `links[]` | `a, b` first bones of two chains sewn to one cloth, `strength` 0..1: joints of equal number keep their distance |
 | `colliders[]` | capsules `bone, a[3], b[3], r` in the space of the bone as Blender sees it (y along the bone); `round`: cloth goes round it the shortest way instead of being pushed ahead (feet) |
+| `boxes[]` | what hangs at her hip outside the cloth: `zone, bone`, inner side, edges and sample points in the space of its bone, `turn` how far it turns about its length, `cloth`, `gap` |
+| `arms[]` | which `arm` keeps to which box (`zone, bone`): its outer side `side[3], far`, its edges, and the balls along forearm and hand |
+| `loose` | the left arm while `zone` is not worn: turns `x y z w` away from the bind pose in Blender's axes for `upper, lower, hand` and `fingers[]` (`turns[]`), `bend[3]` axis of the elbow, `swing` share of the steps it takes |
+| `ropes[]` | the chain between belt and book, see `HeroRopes.cs` |
 | `lamps[]` | small lights: `zone` (on while it is seen), `bone, at[3], color, lumen, range` |
 | `eyes[]` | `bone, centre[3]`: middle of the eyeball in the space of its bone, the eye turns about it; `gaze[3]` (optional): where the eye of the model looks at rest, Blender axes |
 | `lods[]` | share of the picture's height at which the levels change |

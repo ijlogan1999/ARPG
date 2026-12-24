@@ -13,12 +13,13 @@ LAMP, SHADE, YARD = dict(x=-1.2, z=2.0, heroYaw=150), dict(x=.5, z=-3.0, heroYaw
 def shots():
     L = []; add = lambda name, **k: L.append(dict(dict(name=name, kind="still", clip="idle", time=.5, settle=30), **k)); play = lambda name, **k: L.append(dict(dict(name=name, kind="play", every=6, camera="game", width=800, height=600, x=2.4, z=1.0, heroYaw=215), **k))
     add("game_far", camera="game", width=1920, height=1080, **YARD); add("game_lamp", camera="game", width=1920, height=1080, **LAMP)
-    for n, c, t in (("cast", "cast", .95), ("strike", "strike", .52), ("run", "run", .2), ("roll", "roll", .42)): add("act_" + n, clip=c, time=t, camera="orbit", yaw=-10, pitch=50, distance=9, fov=22, target="0.9", width=960, height=720, **YARD)
+    for n, c, t in (("cast", "cast", .95), ("strike", "strike", .55), ("run", "run", .2), ("roll", "roll", .42)): add("act_" + n, clip=c, time=t, camera="orbit", yaw=-10, pitch=50, distance=9, fov=22, target="0.9", width=960, height=720, **YARD)
     for i, g in enumerate(("full", TWEED, "none", MIX, MIX2)): add("set_%d" % i, gear=g, camera="orbit", yaw=-12, pitch=50, distance=9, fov=15, target="0.95", width=640, height=800, **YARD); add("near_%d" % i, gear=g, camera="orbit", yaw=25, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **YARD)
     for n, w, y in (("yard", YARD, 25), ("yardback", YARD, 205), ("lamp", LAMP, -30), ("lampback", LAMP, 200), ("shade", SHADE, 25), ("shadeback", SHADE, 215)): add("light_" + n, camera="orbit", yaw=y, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **w)
     head = dict(camera="orbit", target="Head", pitch=2, distance=.75, fov=30, up=.04, look=1, lids=0, width=800, height=800)
     for n, y in (("front", 5), ("left", 60), ("right", -50)): add("face_" + n, yaw=y, **head, **YARD)
-    add("arm", camera="orbit", target="RightLowerArm", yaw=-60, pitch=10, distance=.95, fov=30, width=800, height=800, clip="cast", time=.7, **YARD); add("boots", camera="orbit", target="0.25", yaw=-20, pitch=15, distance=1.4, fov=30, width=800, height=800, **YARD)
+    near = lambda name, target, yaw, pitch, distance, **k: add(name, camera="orbit", target=target, yaw=yaw, pitch=pitch, distance=distance, fov=30, width=800, height=800, **dict(YARD, **k))
+    near("arm", "RightLowerArm", 10, 5, .85, up=-.08); near("arm_cast", "RightLowerArm", -40, 12, 1.0, clip="cast", time=.95); near("glove", "LeftHand", 50, 10, 1.05, up=-.08); near("collar", "1.52", 195, 14, 1.35); near("belt", "1.10", 5, 5, 1.2); near("boots", "0.25", -20, 15, 1.4)
     play("play_run", seconds=3.4, keys=[dict(key="c", at=.02, until=.08), dict(key="a", at=1.4, until=3.0), dict(key="leftShift", at=1.4, until=3.0)]); play("play_roll", seconds=3.4, keys=[dict(key="c", at=.02, until=.08), dict(key="a", at=1.3, until=3.0), dict(key="space", at=1.9, until=1.96)])  # the camera needs a second to come near
     return L
 
@@ -39,6 +40,6 @@ else:
     D = R + "reviews/%s/" % sys.argv[2]; os.makedirs(D, exist_ok=True)
     for n in ("game_far", "game_lamp"): Image.open(O + n + ".jpg").convert("RGB").save(D + n + ".jpg", quality=92)
     sheet(D + "actions.jpg", [row(["act_cast", "act_strike"], 960, 720), row(["act_run", "act_roll"], 960, 720)]); sheet(D + "sets.jpg", [row(["set_%d" % i for i in range(5)], 480, 600), row(["near_%d" % i for i in range(5)], 480, 600)])
-    sheet(D + "lights.jpg", [row(["light_yard", "light_lamp", "light_shade"], 640, 800), row(["light_yardback", "light_lampback", "light_shadeback"], 640, 800)]); sheet(D + "close.jpg", [row(["face_front", "face_left", "face_right"], 660, 660), row(["arm", "boots"], 660, 660)])
+    sheet(D + "lights.jpg", [row(["light_yard", "light_lamp", "light_shade"], 640, 800), row(["light_yardback", "light_lampback", "light_shadeback"], 640, 800)]); sheet(D + "faces.jpg", [row(["face_front", "face_left", "face_right"], 660, 660)]); sheet(D + "close.jpg", [row(["arm", "arm_cast", "glove"], 660, 660), row(["collar", "belt", "boots"], 660, 660)])
     for n in ("play_run", "play_roll"):
         F = sorted(glob.glob(O + n + "/*.jpg")); F = F[int(len(F) * 1.25 / 3.4):]; pick = [F[int(i * (len(F) - 1) / 11)] for i in range(12)]; I = [Image.open(f).convert("RGB").resize((500, 375), 3) for f in pick]; o = Image.new("RGB", (4 * 506 - 6, 3 * 381 - 6), (12, 12, 12)); [o.paste(i, (k % 4 * 506, k // 4 * 381)) for k, i in enumerate(I)]; o.save(D + n + ".jpg", quality=90); print(n, o.size)
