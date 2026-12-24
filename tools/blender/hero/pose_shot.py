@@ -5,7 +5,7 @@ film=1 writes every picture as a file of its own (out_0000.png ...) for ffmpeg. 
 """
 import sys, os
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-import hl, bpy, math, numpy as np
+import hl, bpy, json, math, numpy as np
 from mathutils import Vector
 import posed, tests
 
@@ -46,9 +46,9 @@ if __name__ == "__main__":
         w = dict(z.split("=", 1) for z in q.split())
         if "clip" in w: F += st.play(w["clip"], [float(t) for t in w["t"].split(",")] if "," in w["t"] or ":" not in w["t"] else np.arange(*[float(t) for t in w["t"].split(":")]).tolist())
         else: F += [tests.pose(st, n) for n in w["test"].split(",")]
-    rows = [[] for _ in views]; film = K.get("film") == "1"; ground = disc(float(K["floor"])) if "floor" in K else None
+    names = [[w["clip"] if "clip" in w else "", t] for q in jobs for w in [dict(z.split("=", 1) for z in q.split())] for t in (w["t"] if "clip" in w else w["test"]).split(",")]; rows = [[] for _ in views]; film = K.get("film") == "1"; ground = disc(float(K["floor"])) if "floor" in K else None
     for i, M in enumerate(F):
         D.move(M); c = Vector((M["root"][0], M["root"][1], 0)) + (Vector((0, 0, 0)))
         if ground: ground.location = c
         for j, (x, y, z, w, yaw, p) in enumerate(views): t = Vector((x, y, z)) + c; hl.lights(K.get("light", "neutral"), t, max(w, .5)); hl.orbit(t, w / (2 * math.tan(math.radians(11))), yaw, p, 22); rows[j].append(hl.render(out.replace(".png", "_%d_%04d.png" % (j, i))))
-    if not film: n = min(len(F), int(K.get("cols", 8))); ps = [p for q in rows for p in q]; hl.sheet(ps, out, n); [os.remove(p) for p in ps]
+    if not film: n = min(len(F), int(K.get("cols", 8))); ps = [p for q in rows for p in q]; hl.sheet(ps, out, n); [os.remove(p) for p in ps]; json.dump(dict(cols=n, names=names * len(views)), open(out.replace(".png", ".json"), "w"))  # what stands in which panel, for run/label.py

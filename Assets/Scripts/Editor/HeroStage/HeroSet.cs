@@ -285,7 +285,7 @@ namespace DrownedStar.Editor.HeroStage
             l.intensity = LightUnitUtils.ConvertIntensity(l, 6300, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
             l.range = 18;
             l.useColorTemperature = true;
-            l.colorTemperature = 2800; // a gas mantle; tobacco, not orange (ART_BIBLE)
+            l.colorTemperature = 3300; // a gas mantle; tobacco, not orange (ART_BIBLE)
             ld.shapeRadius = 0.03f;
             ld.volumetricDimmer = 1.2f;
             ld.useContactShadow.useOverride = true;
@@ -314,7 +314,7 @@ namespace DrownedStar.Editor.HeroStage
             l.intensity = LightUnitUtils.ConvertIntensity(l, 380, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Rectangle));
             l.range = 9;
             l.useColorTemperature = true;
-            l.colorTemperature = 2700;
+            l.colorTemperature = 3100;
             l.color = new Color(1, 0.86f, 0.76f);
             d.affectSpecular = false;
             d.volumetricDimmer = 0;

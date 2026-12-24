@@ -32,18 +32,18 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 4:35 PM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 6:35 PM New York. If the work stops, exactly here it goes on:**
 
-1. Steps 3 to 6 have passed their reviews (table below). The thirteen minor faults of the last skeleton review are in `reviews/step6_round3/REVIEW.md`; those that show in the game's own movements are being corrected on the side.
+1. Steps 3 to 7 have passed their reviews (table below). What is left of the last animation review (four small points) stands in D594.
    After a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm` (looks with commas, sheets with spaces), then `python lods.py`.
    After a change of paint, zones, weights or shapes: `bash run/chain.sh "<sheets to paint>|-"` (paints, zones, hair, weights, fit, correcting shapes, assembles the looks, lighter versions; about four minutes without painting). Both go on when a step fails:
    look for "Error" in the output, in `hero/work/game/log_<look>.txt`, in `hero/work/tex/log_<Sheet>.txt` and in `hero/work/t/shapes.log`.
-2. Now: step 7, the seven clips. `bash run/round7.sh step7_round1` makes the pictures, the order for the reviewer is `reviews/step7_round1/ORDER.md`. At least three rounds, each with a fresh reviewer who sees only the pictures, the art bible, `reviews/REVIEW_BRIEF.md` and the order.
-3. Then step 8, the Unity scene (`run/round8.py write`, then `HeroCapture.Run`, then `run/round8.py sheets <folder>`), also at least three rounds.
+2. Now: step 8, the Unity scene and the final pictures. `python run/round8.py write`, then `HeroCapture.Run` with `review8.json`, then `python run/round8.py sheets step8_round<n>`; the order for the reviewer is `ORDER.md` in that folder. At least three rounds, each with a fresh reviewer who sees only the pictures, the art bible, `reviews/REVIEW_BRIEF.md` and the order. Round 1 is running since 6:33 PM.
+3. After a change of a clip: `python motion/clips.py <clip>`, pictures with `run/round7.sh <folder>`, then a delivery (point 4).
 4. Unity: `bash tools/blender/hero/stage/deliver.sh C:/Users/ijlog/Documents/ARPG/hero/work/zones C:/Users/ijlog/Documents/ARPG/hero/work/rig/chains.json` brings model, clips and textures into the scene and rebuilds it (about 90 seconds, Unity must be closed).
-   `run/final.py` (beauty shots, turntables, film) and `run/hero.py` (fills `/hero`) are ready and have not run yet.
-5. Not in git yet, only on Ian's PC: `Assets/Scenes/HeroStage.unity`, `Assets/Art/HeroStage` (87 MB), `Assets/Art/Characters/occult_scholar_hero` (they go in once, at the end).
-   Not made yet: `/hero`, `/renders`. `MORNING_REPORT.md` is an interim version. The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).
+   After the last round: `python run/final.py write`, `HeroCapture.Run` with `final.json`, `python run/final.py collect` (fills `/renders`), `python run/hero.py` (fills `/hero`, must run again after the last delivery).
+5. Not in git yet, only on Ian's PC: `Assets/Scenes/HeroStage.unity`, `Assets/Art/HeroStage` (87 MB), `Assets/Art/Characters/occult_scholar_hero`, `/hero` (they go in once, at the end).
+   Not made yet: `/renders`. `MORNING_REPORT.md` is an interim version. The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).
 **Ian's rule since 2026-12-23: classes differ in body and movement, items change the look** (D336 to D341, art bible section 9).
 
 | Step | State |
@@ -54,8 +54,8 @@ Type "continue" in the art thread, or give this section to a new one.
 | 4 High poly, game mesh, bakes | game mesh, UVs, bakes and lighter versions work for all pieces; passed in round 7 (`reviews/step4_round7/REVIEW.md`, nothing above minor) |
 | 5 Textures and materials | seven sheets, hair and eyes; passed in round 5 (`reviews/step5_round5/REVIEW.md`, nothing above minor) |
 | 6 Rig, weights, deformation tests | rig, weights, moving cloth, correcting shapes; passed in round 3 (`reviews/step6_round3/REVIEW.md`, nothing above minor) |
-| 7 Seven clips | all seven made (`tools/blender/hero/stage/README.md`), review rounds open |
-| 8 Unity scene and final renders | scene `Assets/Scenes/HeroStage.unity` runs with the finished model and item swapping; light, materials, review rounds, final renders open |
+| 7 Seven clips | idle, restless idle, walk, run, dodge roll, spell, blow; passed in round 3 (`reviews/step7_round3/REVIEW.md`, nothing above minor) |
+| 8 Unity scene and final renders | scene `Assets/Scenes/HeroStage.unity` runs with the finished model, moving cloth and item swapping; review rounds and final renders open |
 
 How it is built: `tools/blender/hero/`, results in `hero/work/fig/*.npz` (temporary, not in git).
 

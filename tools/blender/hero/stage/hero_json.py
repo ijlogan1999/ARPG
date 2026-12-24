@@ -59,7 +59,7 @@ def springs():
     for g, bones in G.items():
         a = g.split("_")[0]
         if a in ("Swag", "Yoke") or bones[0]["name"].endswith("_Half"): continue
-        k, d, gr, r = posed.SPRING[a]; tip = np.linalg.norm(np.array(bones[-1]["tail"]) - bones[-1]["head"]); L.append(dict(zone=HANGS[a], chain=[b["name"] for b in bones], stiffness=k, damping=d, gravity=gr, radius=r, tip=round(float(tip), 4), hold=posed.HOLD.get(a, 0), **({"hinge": list(posed.HINGE[a])} if a in posed.HINGE else {}), **({"over": True, "shortZone": posed.SHORT["tweed"][0], "shortRate": posed.SHORT["tweed"][1]} if a in posed.OVER else {}), **({"drag": posed.HEAVY[a][0], "most": list(posed.HEAVY[a][1])} if a in posed.HEAVY else {}), **corners(bones)))
+        k, d, gr, r = posed.SPRING[a]; tip = np.linalg.norm(np.array(bones[-1]["tail"]) - bones[-1]["head"]); L.append(dict(zone=HANGS[a], chain=[b["name"] for b in bones], stiffness=k, damping=d, gravity=gr, radius=r, tip=round(float(tip), 4), hold=posed.HOLD.get(a, 0), **({"lead": [*posed.LEAD[g], len(bones) // 2]} if g in posed.LEAD else {}), **({"hinge": list(posed.HINGE[a])} if a in posed.HINGE else {}), **({"over": True, "shortZone": posed.SHORT["tweed"][0], "shortRate": posed.SHORT["tweed"][1]} if a in posed.OVER else {}), **({"drag": posed.HEAVY[a][0], "most": list(posed.HEAVY[a][1])} if a in posed.HEAVY else {}), **corners(bones)))
     coat = [l["chain"][0] for l in L if l["zone"] == "Bound_Coat"]; return L, [dict(a=a, b=b, strength=q, group=g) for a, b, q, g in posed.LINKS if a in coat and b in coat], [dict(a=a, b=b, strength=0, group=g) for a, b, g in posed.NEAR if a in coat and b in coat]
 
 

@@ -28,6 +28,7 @@ namespace DrownedStar.Editor.HeroStage
         [Serializable] private sealed class Looks { public Look[] looks; }
 
         private const string Graphs = "Packages/com.unity.render-pipelines.high-definition/Runtime/RenderPipelineResources/ShaderGraph/";
+        private const float Hairs = 0.11f; // metres of one tile of loose hairs: they are half a centimetre long on every cloth. The sample's own size made worms of a finger's breadth of them
         private const float Matte = 1.6f; // HDRP's fabric gives rough cloth only about 0.6 of the light that Lit (and Blender) gives back for the same colour
         private static readonly string[] Cloth = { "Wool", "Twill", "Canvas", "Lining", "Linen", "Tweed", "Knit", "Suede" };
 
@@ -204,7 +205,7 @@ namespace DrownedStar.Editor.HeroStage
             m.SetFloat("_ThreadSmoothnessScale", Or(l.detailSmooth, 0.3f));
             m.SetFloat("_ThreadAOStrength01", 0.35f);
             m.SetFloat("_FuzzStrength", Or(l.fuzz, 0.1f));
-            m.SetFloat("_FuzzMapUVScale", 0.2f);
+            m.SetFloat("_FuzzMapUVScale", Or(l.tile, 0.08f) / Hairs);
             Enum(m, "_BASE_UV_CHANNEL", "UV0");
             Enum(m, "_THREADS_UV_CHANNEL", "UV1");
             // drawn from the front only: the cloth has an inner side of its own, and in a tight fold the two would show through each other

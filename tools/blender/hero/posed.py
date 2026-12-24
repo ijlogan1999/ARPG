@@ -17,6 +17,7 @@ PRESS = (1.3, .4)  # a hand on the book: so much stiffer and calmer it hangs
 SPRING = dict(Coat=(1.5, .55, .6, .034), Folio=(1.9, .45, .5, .030), Satchel=(1.8, .45, .5, .040), Cover=(4.5, .35, .15, .010), Hair=(2.8, .40, .2, .004))
 HEAVY = dict(Folio=(.2, (24, 26)), Satchel=(.2, (34,)))  # drag of the air instead of AIR, and how many degrees each joint swings at most: the nearer it comes to that, the harder it gets
 HOLD = dict(Coat=.7, Hair=.5)  # how much a joint wants to its own place at the body, the rest follows the joint above it
+LEAD = dict(Coat_F=(2.0, .3), Coat_LF=(2.0, .3), Coat_L=(2.0, .3), Coat_RB=(1.0, .2), Coat_RS=(1.0, .2))  # lead type in the left hem of the coat: the lower half of these chains hangs by its own weight as well (g) and swings so much calmer. The torn right tail is only wet wool
 HINGE = dict(Cover=(-14, 165))  # covers turn about their seam only: degrees forward and back
 OVER = ("Coat",)  # cloth that stays on the side of a leg on which it lay at rest: the leg pushes it ahead and never comes through
 SHORT = dict(tweed=("Tweed_Jacket", 1.7))  # the skirt of a jacket is a third as long as the coat's and swings so many times quicker
@@ -120,6 +121,10 @@ class Springs:
             k, d, g, r = spring[c[0].split("_")[0]]; h = c[0].split("_")[0] in HINGE; s.hinge[i] = h
             if h: s.ax[i] = np.array(S[c[0]]["frame"])[:, 0]; s.lim[i] = np.radians(HINGE[c[0].split("_")[0]])
             for j, b in enumerate(c): a, t = np.array(S[b]["head"]), np.array(S[b]["tail"]); s.has[i, j] = True; s.H[i, j], s.L[i, j], s.D[i, j] = a, np.linalg.norm(t - a), un(t - a); s.om[i, j], s.da[i, j], s.gr[i, j], s.ra[i, j] = 2 * np.pi * k * (quick if c[0].split("_")[0] in OVER else 1), d, g, r
+        s.lead, s.slack = z(), G9 - s.D * (s.D @ G9)[..., None]
+        for i, c in enumerate(chains):
+            g, d = LEAD.get(c[0].rsplit("_", 1)[0], (0, 0)) if quick == 1 else (0, 0)  # a jacket has no lead
+            for j in range(len(c) // 2, len(c)): s.lead[i, j] = g; s.da[i, j] += d
         s.cb = [c[0] for c in caps]; s.ca, s.ce, s.cr = np.array([c[1] for c in caps]), np.array([c[2] for c in caps]), np.array([c[3] for c in caps]); T = s.H + s.D * s.L[..., None]; mid = s.H + s.D * s.L[..., None] / 2; s.clear = np.zeros((n, m, len(caps)))
         for k in range(len(caps)): d = np.minimum(s._far(T, s.ca[k], s.ce[k]), s._far(mid, s.ca[k], s.ce[k])); s.clear[..., k] = np.minimum(s.cr[k] + s.ra, d - .001)
         c0 = np.array(S["Hips"]["head"]) if "Hips" in S else np.zeros(3); s.O = un((s.H[:, 0] - c0) * [1, 1, 0]); s.keep = np.zeros((2, n, m, len(caps))); ov = np.array([c[0].split("_")[0] in OVER for c in chains]); s.cloth = ov
@@ -218,7 +223,7 @@ class Springs:
         for j in range(s.m):
             i = np.nonzero(s.has[:, j])[0]; Ti = T[i]; own = np.einsum("nij,nj->ni", Rl[i], s.D[i, j]); q_ = s.hold[i][:, None]; tg = head[i] + un(np.einsum("nij,nj->ni", Ti, s.D[i, j]) * (1 - q_) + own * q_) * s.L[i, j][:, None]; carried = (tg - s.Tg[i, j]) / h; s.Tg[i, j] = tg; om = s.om[i, j] * (1 + PRESS[0] * s.press[i]); k = om[:, None] ** 2; d = 2 * (s.da[i, j] + PRESS[1] * s.press[i])[:, None] * om[:, None]; air = s.air[i][:, None]; mo = s.most[i, j]
             if (mo > 0).any(): u0, u1 = un(tg - head[i]), un(s.At[i, j] - head[i]); far = np.clip(np.arccos(np.clip((u0 * u1).sum(1), -1, 1)) / np.where(mo > 0, mo, 9.0) * 2 - 1, 0, 1); far = 1 + 8 * far * far * (3 - 2 * far); k = k * far[:, None]; d = d * np.sqrt(far)[:, None]
-            s.V[i, j] = (s.V[i, j] + h * (k * (tg - s.At[i, j]) + d * carried + s.gr[i, j][:, None] * pull[i] + (WEIGHT * s.limp[i])[:, None] * G9)) / (1 + h * (d + air) + h * h * k); at = s._bend(i, Ti, s.At[i, j] + s.V[i, j] * h, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", Ti, s.D[i, j]), at - head[i]) @ Ti; head[i] = at
+            s.V[i, j] = (s.V[i, j] + h * (k * (tg - s.At[i, j]) + d * carried + s.gr[i, j][:, None] * pull[i] + (WEIGHT * s.limp[i])[:, None] * G9 + s.lead[i, j][:, None] * (G9 - np.einsum("nij,nj->ni", Rl[i], s.slack[i, j])))) / (1 + h * (d + air) + h * h * k); at = s._bend(i, Ti, s.At[i, j] + s.V[i, j] * h, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", Ti, s.D[i, j]), at - head[i]) @ Ti; head[i] = at
         tw0 = s.tw.copy(); s.tw *= np.exp(-8 * h); free = np.linalg.norm(s.At - start, axis=2) / h
         for _ in range(2):
             for x in s.box: s._box(x, R, t, C)

@@ -76,7 +76,7 @@ The `tint`s in it now only stand in for a repaint of linen, coat wool, paper and
 | `full[]` | items of the whole set (key 9, and at the start) |
 | `items[]` | `id, slot, name`; `show[]` zones the item brings, `hide[]` zones it covers. An item may hide what another one shows |
 | `variants[]` | `zone, with, use`: while item `with` is worn, `use` is shown instead of `zone` |
-| `springs[]` | `zone`: runs only while that zone is seen. `chain[]` bones from the body to the end, `stiffness` swings per second, `damping` 1 = no swing back, `gravity` how much of its weight pulls it off its shape, `radius` of the cloth against the capsules, `tip` length of the last bone |
+| `springs[]` | `zone`: runs only while that zone is seen. `chain[]` bones from the body to the end, `stiffness` swings per second, `damping` 1 = no swing back, `gravity` how much of its weight pulls it off its shape, `radius` of the cloth against the capsules, `tip` length of the last bone. `lead` (optional) three numbers for a hem with something heavy sewn in: extra weight in g, extra damping, first joint that feels it; not used by the short jacket |
 | `links[]` | `a, b` first bones of two chains sewn to one cloth, `strength` 0..1: joints of equal number keep their distance |
 | `colliders[]` | capsules `bone, a[3], b[3], r` in the space of the bone as Blender sees it (y along the bone); `round`: cloth goes round it the shortest way instead of being pushed ahead (feet) |
 | `boxes[]` | what hangs at her hip outside the cloth: `zone, bone`, inner side, edges and sample points in the space of its bone, `turn` how far it turns about its length, `cloth`, `gap` |
@@ -99,6 +99,7 @@ The file: `{"output":"C:/...","width":1600,"height":900,"format":"jpg","shots":[
 | `gear` | `full`, `none`, or item ids with commas |
 | `clip, time, settle` | moment of a clip that is held; frames before the picture |
 | `x, z, heroYaw` | where she stands; without them where she is |
+| `spin` | only `turn`: true lets her turn on the spot while the camera stays, for places where the camera cannot go round |
 | `camera` | `game` or `orbit`; for `play` also `beside`: goes with her at the angle of `orbit` and keeps the direction of the start, to look at legs and cloth; for `orbit`: `yaw` 0 looks into her face, plus is her left side, `pitch, distance, fov, side, up`, `target` a bone or a height |
 | `look, lids` | 0..1 how far she looks into the camera; 0..1 holds the lids |
 | `list` | lays the key list over the picture |

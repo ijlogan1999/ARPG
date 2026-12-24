@@ -205,6 +205,18 @@ def torso(D, sides=12, levels=(1.00, 1.09, 1.18, 1.27, 1.345, 1.405, 1.455), ins
     new = dict(V=X, N=N, F=F + v0, UV0=U, UV1=U * .5, weld=w, isl=np.full(len(X), i), mat=np.full(len(F), D["mat"][D["part"] == P.index("head")][0]), part=np.full(len(F), P.index("head"))); return {**D, **{k: np.concatenate([D[k], np.asarray(q).astype(D[k].dtype)]) for k, q in new.items()}}
 
 
+def sunk(D, deep=.008, near=.014, reach=.024):
+    """Skin that a shirt covers in every look goes a little deeper, the more the further it is from what one sees of it. It lay a millimetre under the linen and came through as soon as a shoulder moved."""
+    from scipy.spatial import cKDTree
+    V, N = D["V"].astype(float), D["N"].astype(float); skin = np.zeros(len(V), bool); skin[D["F"][D["part"] == [str(p) for p in D["parts"]].index("head")]] = True; hid = skin.copy(); r = np.random.default_rng(5)
+    for z, p in (("Bound_Under", "shirt"), ("Plain_Shirt", "pshirt"), ("Tweed_Under", "jshirt")):
+        C = zone(z); f = C["F"][C["part"] == [str(q) for q in C["parts"]].index(p)]; X = C["V"].astype(float); A, B, E = (X[f[:, k]] for k in range(3)); k = np.repeat(np.arange(len(f)), np.maximum(np.ceil(np.linalg.norm(np.cross(B - A, E - A), axis=1) / 2 / .003 ** 2), 1).astype(int)); a, b = np.sqrt(r.random(len(k))), r.random(len(k)); S = A[k] * (1 - a)[:, None] + B[k] * (a * (1 - b))[:, None] + E[k] * (a * b)[:, None]
+        T = cKDTree(S); ok = np.zeros(len(V), bool)
+        for q in (-.003, 0., .003, .006, .009, .012): ok |= T.query(V + N * q)[0] < .0035
+        hid &= ok & (T.query(V)[0] < near)
+    open_ = skin & ~hid & (V[:, 2] > 1.0); d = cKDTree(V[open_]).query(V)[0]; s = deep * np.clip((d - .004) / reach, 0, 1) ** 2 * (3 - 2 * np.clip((d - .004) / reach, 0, 1)) * hid; D["V"] = (V - N * s[:, None]).astype(D["V"].dtype); print("skin under the shirt: %d of %d points hidden, %d deeper than 3 mm" % (hid.sum(), skin.sum(), (s > .003).sum())); return D
+
+
 def shining(D, twin):
     """The bottom of the three holes becomes a material of its own, the one that shines; the painted sheet says how strongly. twin: faces that lie on others and look the other way. They get a hair's breadth of room, or whoever draws them has to guess which of the two is meant."""
     import skin, hero

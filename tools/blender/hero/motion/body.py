@@ -103,13 +103,14 @@ class Body:
     """Collects the controls and builds R, hips."""
     def __init__(s, n):
         s.n = n; s.hips = np.repeat(J[IDX["Hips"]][None], n, 0); s.hipsR = np.repeat(np.eye(3)[None], n, 0); s.chest = np.repeat(np.eye(3)[None], n, 0); s.head = np.repeat(np.eye(3)[None], n, 0)
-        s.poke = np.full(n, 8.0); s.share = (.28, .36, .36); s.neck = .5; s.clav = {a: np.zeros((n, 2)) for a, _ in c.SIDES}; s.auto = 1.0
+        s.poke = np.full(n, 8.0); s.share = (.28, .36, .36); s.neck = .5; s.bow = np.zeros(n); s.clav = {a: np.zeros((n, 2)) for a, _ in c.SIDES}; s.auto = 1.0
         s.arm, s.foot, s.fing, s.eyes, s.jaw, s.extra = {}, {}, {}, np.zeros((n, 2)), np.zeros(n), {}
 
     def torso(s):
         """rotations from the hips to the head, shoulders without arms"""
         L = {"Hips": s.hipsR}; v = log(T_(s.hipsR) @ s.chest)
         for b, w in zip(("Spine", "Chest", "UpperChest"), s.share): L[b] = exp(v * w)
+        if np.any(s.bow): L["Spine"] = c.rot(Y, -s.bow) @ L["Spine"]; L["UpperChest"] = T_(s.hipsR @ L["Spine"] @ L["Chest"]) @ s.chest  # the ribs move sideways over the hips, + to her right, and keep their tilt
         q = log(T_(s.chest) @ s.head); k = c.rot(X, s.poke); L["Neck"] = exp(q * s.neck) @ k; L["Head"] = T_(s.chest @ L["Neck"]) @ s.head
         for a, _ in c.SIDES: L[a + "Shoulder"] = shoulder(a, s.clav[a][:, 0], s.clav[a][:, 1])
         return L

@@ -15,19 +15,25 @@ PLAIN = [(("LeftBoot", "LeftSole0", "LeftSole1", "RightBoot", "RightSole0", "Rig
 TWEED = [(("satchel", "satflap", "satstrap-1", "satstrap1", "satbuckle-1", "satbuckle1", "satband", "satrings", "sattab1", "sattab-1"), False, .050), (("LeftOxford", "LeftOxTongue", "LeftOxSole0", "LeftOxSole1", "LeftOxLaces", "RightOxford", "RightOxTongue", "RightOxSole0", "RightOxSole1", "RightOxLaces", "LeftSock", "RightSock"), False, .050)]
 
 
+FRONT = ("jacket.RightFront", "jacket.LeftFront", 1.12)  # what the first lies under the second only while she stands stiff, below this height: the jacket's fronts part under the last button
+
+
 def hi(D, k): return D[k + "|HV"], D[k + "|HF"]
 
 
 def ao(sheet):
     S = np.load(os.path.join(G, "sheet_%s.npz" % sheet)); names = [str(n) for n in S["names"]]; P = S["HP"]; V, F = S["HV"], S["HF"]; Fp = P[F[:, 0]]; out = np.ones(len(V), np.float32); src = dict(Skin="under", Arm="under", Plain="under", Tweed="tweed").get(sheet, "a"); D = np.load(os.path.join(G, "parts_%s.npz" % src)); B = D if src == "under" else np.load(os.path.join(G, "parts_under.npz")); fig = np.load(os.path.join(hl.WORK, "fig", "hero_under.npz")); items = ITEMS if sheet in ("Skin", "Arm") or src == "a" else PLAIN if sheet == "Plain" else TWEED; used = {n for it in items for n in it[0]}
     rest = [n for n in [str(q) for q in D["parts"]] if n not in used and n not in BODY]; items = items + ([(tuple(rest), True, .080)] if rest and src != "a" else [])
-    for parts, withbody, dist in items:
+    isl = np.array([str(q) for q in S["isl"]])[S["HI"]]; jobs = [(*q, None) for q in items] + ([(*q, FRONT) for q in items if "jacket" in q[0]] if sheet == "Tweed" else [])
+    for parts, withbody, dist, without in jobs:
         mine = [j for j, n in enumerate(names) if n in parts]
         if not mine: continue
-        hl.reset(); f = np.isin(Fp, mine); u = np.unique(F[f]); m = np.full(len(V), -1); m[u] = np.arange(len(u)); ob = hl.fast_mesh("me", V[u], m[F[f]], None, None, True); ob.data.normals_split_custom_set_from_vertices(S["HN"][u].astype(float).tolist())
+        hl.reset(); f = np.isin(Fp, mine) & (True if without is None else ~np.isin(isl[F[:, 0]], (without[1], without[1] + ":in"))); u = np.unique(F[f]); m = np.full(len(V), -1); m[u] = np.arange(len(u)); ob = hl.fast_mesh("me", V[u], m[F[f]], None, None, True); ob.data.normals_split_custom_set_from_vertices(S["HN"][u].astype(float).tolist())
         occ = [hi(D, n) for n in parts if n not in names and n + "|HV" in D] + ([hi(B, n) for n in BODY] if withbody else []) + ([(fig["eye%s_V" % s], None) for s in ("Left", "Right")] if 0 else [])
         if occ: n = np.cumsum([0] + [len(v) for v, _ in occ]); hl.fast_mesh("occ", np.concatenate([v for v, _ in occ]), np.concatenate([q + o for (_v, q), o in zip(occ, n)]), None, None, False)
-        sc = bpy.context.scene; hl.gpu(96, (64, 64)); sc.world = sc.world or bpy.data.worlds.new("w"); sc.world.light_settings.distance = dist; mt = bpy.data.materials.new("m"); mt.use_nodes = True; ob.data.materials.clear(); ob.data.materials.append(mt); at = ob.data.color_attributes.new("AO", "FLOAT_COLOR", "POINT"); ob.data.color_attributes.active_color = at; bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob; sc.render.bake.target = "VERTEX_COLORS"; bpy.ops.object.bake(type="AO"); c = np.zeros(len(u) * 4, np.float32); ob.data.color_attributes["AO"].data.foreach_get("color", c); out[u] = c.reshape(-1, 4)[:, 0]
+        sc = bpy.context.scene; hl.gpu(96, (64, 64)); sc.world = sc.world or bpy.data.worlds.new("w"); sc.world.light_settings.distance = dist; mt = bpy.data.materials.new("m"); mt.use_nodes = True; ob.data.materials.clear(); ob.data.materials.append(mt); at = ob.data.color_attributes.new("AO", "FLOAT_COLOR", "POINT"); ob.data.color_attributes.active_color = at; bpy.ops.object.select_all(action="DESELECT"); ob.select_set(True); bpy.context.view_layer.objects.active = ob; sc.render.bake.target = "VERTEX_COLORS"; bpy.ops.object.bake(type="AO"); c = np.zeros(len(u) * 4, np.float32); ob.data.color_attributes["AO"].data.foreach_get("color", c); new = c.reshape(-1, 4)[:, 0]
+        if without is None: out[u] = new
+        else: w = (isl[u] == without[0]) * np.clip((without[2] - V[u, 2]) / .03, 0, 1); out[u] += np.maximum(new - out[u], 0) * w  # laid bare in every step: no black where the other half lay
         print("  ao", sheet, parts[0], len(u), "mean %.2f" % out[u].mean(), flush=True)
     return out
 

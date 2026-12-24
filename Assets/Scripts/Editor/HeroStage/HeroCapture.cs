@@ -44,6 +44,8 @@ namespace DrownedStar.Editor.HeroStage
             public string target = "1.0";
             public float side, up;
             public float heroYaw = float.NaN, x = float.NaN, z = float.NaN;
+            /// <summary>turn: she turns on the spot and the camera stays, instead of the camera going round her.</summary>
+            public bool spin;
             /// <summary>0..1: how far she looks into the camera.</summary>
             public float look;
             /// <summary>0 (open) to 1 (shut) holds the lids; below 0 they move by themselves.</summary>
@@ -263,13 +265,22 @@ namespace DrownedStar.Editor.HeroStage
                     _stage.Pose(s.clip, s.time, _lens.transform.position, s.look);
                     yield return true;
                 }
+                // A turntable stands still for a moment at every angle, or the ground behind her smears.
+                int stand = total == 1 ? 1 : total >= 60 ? 4 : s.spin ? 48 : 12;
+                if (total > 1) Time.captureDeltaTime = 1f / 24 / stand;
+                float heading = _stage.transform.eulerAngles.y;
                 for (int f = 0; f < total; f++)
                 {
-                    Aim(s, 360f * f / total);
-                    _stage.Pose(s.clip, s.time, _lens.transform.position, s.look);
-                    yield return true; // the player has drawn it; a second picture in the same frame would comb the edges of a skinned body
+                    for (int k = 0; k < stand; k++)
+                    {
+                        if (s.spin) _stage.transform.rotation = Quaternion.Euler(0, heading - 360f * (f - 1 + (k + 1f) / stand) / total, 0);
+                        if (s.spin) Aim(s, 0, heading); else Aim(s, 360f * f / total);
+                        _stage.Pose(s.clip, s.time, _lens.transform.position, s.look);
+                        yield return true; // the player has drawn it; a second picture in the same frame would comb the edges of a skinned body
+                    }
                     Save(rt, read, total == 1 ? s.name : s.name + "/" + f.ToString("0000"));
                 }
+                Time.captureDeltaTime = 1f / 60;
             }
 
             private void Aim(Shot s, float round, float heading = float.NaN)
