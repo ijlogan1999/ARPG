@@ -220,6 +220,8 @@ class Rig:
                 for p in parts:
                     if any(q in p for q in STIFF):
                         for q in np.unique(g[name == p]): m = g == q; W[m] = W[m].mean(0)
+            if z == "Plain_Shirt":  # its tail goes with the trousers it is tucked into
+                fm = S["LP"][S["LF"][:, 0]] == names.index("ptrousers"); u, inv = np.unique(S["LF"][fm], return_inverse=True); X = S["LV"][u].astype(float); c = Cloth(X, inv.reshape(-1, 3), S["LW"][u], base(si[u])); c.even(s.raw("Plain_Hips", "ptrousers", X, si[u]), MAIN["Plain_Hips"]["ptrousers"]); m = np.nonzero((name == "pshirt") & ~np.char.endswith(I.astype(str), "Sleeve") & (V[:, 2] < 1.202))[0]; t = step(1.202, 1.182, V[m, 2])[:, None]; W[m] = W[m] * (1 - t) + c.give(V[m]) * t
             if z == "Bound_Coat":  # the upper edge of the old collar goes with the covers sewn to it, the lower one with the coat
                 from scipy.spatial import cKDTree; m, q = np.nonzero(name == "stand")[0], np.nonzero(name == "whip")[0]; X = V[m]; lo, hi = (np.array([f(X[np.abs(X[:, 0] - x) < .02, 2]) for x in X[:, 0]]) for f in (np.min, np.max)); t = step(.015, .08, np.abs(X[:, 0])) * step(.10, .70, (X[:, 2] - lo) / np.maximum(hi - lo, 1e-4)); u = t[cKDTree(X).query(V[q])[1]]
                 for k in np.unique(g[q]): u[g[q] == k] = u[g[q] == k].mean()

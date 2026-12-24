@@ -465,3 +465,7 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D551. The torn spine of the book hangs on the cords in the middle and bends there when the right cover shuts. Reason: it swung over the collar as a stiff board, and a torn spine of calf is the softest part of a book.
 - D552. Straps keep their straight path over the trunk in every arm pose, cloth slides below them. Reason: a tight leather strap does not wrinkle along with the coat, and a wavy strap was the first thing to look like rubber.
 - D553. The under layer of the hair has eight steps instead of nine. Reason: with the thicker chain links of the book the figure would pass 100,000 triangles, and nobody sees this layer.
+- D554. The tail of the plain shirt moves with the trousers, not with the back. Reason: in the stride and the idle it came out through the cloth at the hip.
+- D555. The end of a sleeve belongs to the forearm even where the hand already moves it. Reason: the left sleeve of the starting jacket tore open at the wrist when the elbow bent.
+- D556. All correcting shapes are stored switched off and the game writes every one of them on its first frame. Reason: in Unity she stood with an open mouth and a wavy strap because new shapes start switched on.
+- D557. The black patch on the coat under the book is weaker and has no edge. Reason: it was meant to be hidden, but in the strike the book swings away and the patch read as a hole.

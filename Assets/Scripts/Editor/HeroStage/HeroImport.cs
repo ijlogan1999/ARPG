@@ -235,6 +235,7 @@ namespace DrownedStar.Editor.HeroStage
                 if (shapes.Count == all) continue;
                 m.ClearBlendShapes();
                 foreach ((string name, Vector3[] place, Vector3[] normal) in shapes) m.AddBlendShapeFrame(name, 100, place, normal, null);
+                for (int k = 0; k < shapes.Count; k++) r.SetBlendShapeWeight(k, 0);
             }
             if (made > 0) Debug.Log("[HeroStage] " + made + " corrective shapes with normals of their own");
         }

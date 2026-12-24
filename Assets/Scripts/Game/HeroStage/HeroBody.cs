@@ -100,6 +100,7 @@ namespace DrownedStar.Game.HeroStage
                 for (int i = 0; i < n - 1; i++)
                 {
                     x.On[i] = new List<(SkinnedMeshRenderer, int)>();
+                    x.Now[i] = -1;
                     foreach (SkinnedMeshRenderer m in meshes)
                     {
                         int k = m.sharedMesh.GetBlendShapeIndex(d.shapes[i]);

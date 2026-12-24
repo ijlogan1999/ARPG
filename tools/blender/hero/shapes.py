@@ -179,7 +179,7 @@ JOBS = dict(
     jacket_elbow=dict(zone="Tweed_Jacket", part="jacket", joint="elbow", rides=("Tweed_Jacket",), **JACKET),
     coat_elbow=dict(zone="Bound_Coat", part="coat", joint="elbow", rides=("Bound_Coat",), **COAT),
     skin_elbow=dict(joint="elbow", rides=("Body_ArmR",)), skin_wrist=dict(joint="wrist", rides=("Body_ArmR", "Body_HandL", "Bound_Glove")),
-    trousers_hip=dict(zone="Plain_Trousers", part="ptrousers", joint="hip", free=(1.105, 1.03), rides=("Plain_Trousers", "Plain_Hips", "Plain_Waist"), **TWILL),
+    trousers_hip=dict(zone="Plain_Trousers", part="ptrousers", joint="hip", free=(1.105, 1.03), rides=("Plain_Trousers", "Plain_Hips", "Plain_Waist"), tucked=("Plain_Shirt",), **TWILL),
     trousers_knee=dict(zone="Plain_Trousers", part="ptrousers", joint="knee", rides=("Plain_Trousers",), **TWILL),
     boots_knee=dict(zone="Bound_Boots", part="trousers", joint="knee", rides=("Bound_Boots",), **TWILL))
 STRAPS = ("satband", "cross", "brace0", "brace1")
@@ -300,7 +300,7 @@ def height(net, x, P, V=None, reach=.075):
 def work(job):
     z, k = job; t = time.time(); spec = JOBS[z]; joint = spec["joint"]; key = posed.JOINTS[joint][2][k]; o = {}
     if z in NETS:
-        net, x, p, M, say = lift(POSER, BODY, NETS[z], RIG.names, spec, key); o = {q: store(load(q), net, x, p, M) for q in spec["rides"]}; s_ = JOBS["shirt_arm"]
+        net, x, p, M, say = lift(POSER, BODY, NETS[z], RIG.names, spec, key); o = {q: store(load(q), net, x, p, M) for q in spec["rides"]}; s_ = JOBS["shirt_arm"]; o.update({q: store(load(q), net, x, p, M, cover=(net, x)) for q in spec.get("tucked", ())})
         if spec.get("under"): b, l, _A = BODY(joint, M); also = lift(POSER, BODY, NETS["shirt_arm"], RIG.names, s_, key)[:3]; o.update({q: store(load(q), BODY.net, b, l, M, cover=(net, x), also=also, J=POSER.J) for q in spec["under"]})
     else: M = POSER(joint, key); x, p, _A = BODY(joint, M); net, say = BODY.net, "skin"; o = {q: store(load(q), net, x, p, M) for q in spec["rides"]}
     if SHOW: b = BODY(joint, M)[0]; np.savez(os.path.join(OUT, "shape_%s_%s.npz" % (z, k)), V=x, F=net.F, bV=b, bF=BODY.net.F)

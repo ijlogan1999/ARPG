@@ -324,7 +324,7 @@ def coat_sheet(S):
         if part in ("LeftFront", "RightFront"): fo = np.maximum(fo, .9 * ss(.013, .004, away(p, cloud("flap" + part[:-5], n=5)) + .002 * p.n(.02, 53, "calm")) * ss(-.9, .7, p.n(.07, 54, "calm")))  # under the flaps of the pockets
         if part in ("LeftBack", "RightBack") and "pleatlow|DV" in S.Z: fo = np.maximum(fo, .8 * ss(.011, .002, away(p, along(S, "pleathigh")) + .002 * p.n(.03, 55, "calm")) * ss(.98, 1.05, z_) * ss(1.16, 1.12, z_))  # and at the top of the pleats
         c, R, D = wool(p, S, threads=ths, rawm=rm, olive=olive, rub=rub, fold=fo)
-        if part in ("LeftFront", "LeftBack"): lie = ss(.034, .006, db); c = dim(c, 1 - .42 * lie); R = np.minimum(R + .05 * lie, 1)  # and under the book, where no light ever comes and the wool is always damp, it stays black
+        if part in ("LeftFront", "LeftBack"): lie = ss(.062, .002, db + .016 * p.n(.09, 71, "calm")); c = dim(c, 1 - .17 * lie); R = np.minimum(R + .03 * lie, 1)  # and under the book, where no light ever comes and the wool is always damp, it stays black
         if part == "LeftSleeve": c, R, D = patch(p, c, R, D, (.2335, .003, 1.424))
         if part in ("LeftFront",):  # rust from the reading room chain
             dr = away(p, chain); st = ss(.006, .0005, dr) * np.clip(.5 + .6 * p.n(.04, 9), 0, 1); c = lay(c, hx("#5a3a24"), .55 * st)
