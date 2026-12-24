@@ -21,7 +21,7 @@ POSES = dict(
     front=dict(G={"LeftShoulder": [("Z", -14)], "RightShoulder": [("Z", 14)], "LeftUpperArm": [("Y", 27), ("X", -90)], "RightUpperArm": [("Y", -27), ("X", -90)]}),
     crouch=dict(root=(0, .10, -.52), feet={"Left": (.05, -.05, 14), "Right": (-.05, .02, -14)}, G={"Hips": [("X", 22)], "Spine": [("X", 16)], "Chest": [("X", 14)], "Neck": [("X", -18)], "Head": [("X", -20)], "LeftUpperArm": [("Y", 14), ("X", -42)], "RightUpperArm": [("Y", -14), ("X", -42)], "LeftLowerArm": [("X", -62)], "RightLowerArm": [("X", -62)]}),
     twist=dict(G={"Spine": [("Z", 14)], "Chest": [("Z", 16)], "UpperChest": [("Z", 16)], "Neck": [("Z", 22)], "Head": [("Z", 30)], "LeftUpperArm": [("Y", 10), ("X", 28)], "RightUpperArm": [("Y", -10), ("X", -34)]}),
-    fists=dict(L={**fist("Left"), **fist("Right")}, G={"LeftLowerArm": [("X", -70)], "RightLowerArm": [("X", -70)]}),
+    fists=dict(L={**fist("Left"), **fist("Right")}),
     elbows=dict(G={"LeftUpperArm": [("Y", 12)], "RightUpperArm": [("Y", -12)], "LeftLowerArm": [("X", -128)], "RightLowerArm": [("X", -128)]}),
     stride=dict(root=(0, 0, -.16), feet={"Left": (.0, -.48, 4), "Right": (.0, .46, -6), "RightPitch": 42, "RightLift": .07}, G={"Hips": [("Z", -8), ("X", 3)], "Chest": [("Z", 10)], "LeftUpperArm": [("Y", 14), ("X", 30)], "RightUpperArm": [("Y", -14), ("X", -30)]}),
     knee=dict(root=(0, 0, 0), G={"LeftUpperLeg": [("X", -92)], "LeftLowerLeg": [("X", 100)], "LeftFoot": [("X", 20)]}),

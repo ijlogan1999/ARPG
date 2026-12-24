@@ -329,3 +329,17 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D415 The left sleeves of both coats are flat on top and carry two diagonal folds that sag underneath. Reason: rolls all round a sleeve make it look inflated.
 - D416 Creases in linen are long and smooth, with no fine detail in the line itself. Reason: with detail they looked like peeling plaster.
 - D417 The row of even lines above the upper lip is gone, seven soft uneven ones remain in the texture. Reason: evenly spaced they read as a shaved moustache.
+- D418 The trouser leg has one real fold behind each knee, breaks once over the left shoe and hardly over the right, and two loose folds under the seat. Reason: many small dents looked like tubes that had been knocked about, and the trousers were bought eleven kilos ago.
+- D419 Trouser side seam, slanted pocket mouth and one back pocket exist only in the texture. Reason: they lie flat, and triangles are worth more in the hands and the collar.
+- D420 The waistband closes with a buttoned tongue. Reason: a band that simply met itself in front had no closure at all.
+- D421 The tweed jacket hangs from its causes: pull folds to the book in the left pocket and from the top button, crossing folds at both sides, slow waves in the hem. Reason: without them it read as a moulded shell.
+- D422 Tweed is woven half as coarse (ribs 1.3 mm) and half as deep, and flat where straps rub. Reason: the first weave read as corduroy and hid the folds.
+- D423 The torn wood of the book cover ends in short blunt bundles. Reason: long splinters read as thorns.
+- D424 The cross strap goes round the bar of its ring and is held by two studs. Reason: every strap must show what holds it.
+- D425 The crease across the root of the nose is two short uneven lines, the lines of the face are softer and the pores deeper. Reason: one straight line read as a seam, and only skin shows pores.
+- D426 Lead type in the left hem is soft lumps in uneven groups, not one per centimetre. Reason: an even row read as a bar code.
+- D427 Every inner side that can be seen has its own surface: the gauze and glue inside the torn spine, the old collar, the jacket's tweed hem and alpaca lining, cuff ends, satchel flap. Reason: the game draws only one side of a sheet, so these places were holes.
+- D428 The elbow patch is sewn on by hand with light thread in uneven stitches. Reason: it is her own repair and may be seen.
+- D429 The water line on the coat runs level round the hem, and brass is browner. Reason: water stands level, and new brass drew the eye away from the arm.
+- D430 The glow in the forearm is about three times stronger in pictures from Blender. Reason: the arm must be the first thing seen, also in the dark mood light.
+- D431 The coat's back hangs from the yoke and does not follow the arms fully; the lining follows only the panel it is sewn to; the jacket's skirt gives way to the legs. Reason: the shoulder came through the book cover, the lining through the vent, the thigh through the jacket.

@@ -37,15 +37,15 @@ namespace DrownedStar.Editor.HeroStage
             new() { slot = "Wool", tile = 0.22f, detailNormal = 0.8f, detailColor = 0.6f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.055f, fuzz = 0.04f },
             new() { slot = "Lining", tile = 0.05f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 1, sheen = 0.09f, fuzz = 0 },
             new() { slot = "Linen", tile = 0.20f, detailNormal = 0.8f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.9f, sheen = 0.08f, fuzz = 0.03f },
-            new() { slot = "Tweed", tile = 0.096f, detailNormal = 1, detailColor = 0.9f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.08f, fuzz = 0.10f },
+            new() { slot = "Tweed", tile = 0.048f, detailNormal = 0.65f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.08f, fuzz = 0.10f },
             new() { slot = "Knit", tile = 0.06f, detailNormal = 1.1f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.12f },
             new() { slot = "Suede", tile = 0.16f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.10f },
             new() { slot = "Leather", tile = 0.28f, detailNormal = 0.7f, detailColor = 0.4f, detailSmooth = 0.6f, smoothMin = 0, smoothMax = 0.72f }, // smoother, and the light behind her burns white patches on the straps
             new() { slot = "Calf", tile = 0.22f, detailNormal = 0.9f, detailColor = 0.5f, detailSmooth = 0.5f },
-            new() { slot = "Twill", tile = 0.13f, detailNormal = 0.8f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.07f, fuzz = 0.04f },
+            new() { slot = "Twill", tile = 0.13f, detailNormal = 0.5f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.07f, fuzz = 0.04f },
             new() { slot = "Canvas", tile = 0.16f, detailNormal = 0.8f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.85f, sheen = 0.06f, fuzz = 0.03f },
             new() { slot = "Eye", tint = new[] { 0.94f, 0.87f, 0.81f } }, // tired: neither white nor blue
-            new() { slot = "Skin", tile = 0.032f, detailNormal = 0.6f, detailColor = 0.6f, detailSmooth = 0.5f },
+            new() { slot = "Skin", tile = 0.032f, detailNormal = 0.75f, detailColor = 0.6f, detailSmooth = 0.5f },
             new() { slot = "Vellum", tile = 0.05f, detailNormal = 0.6f, detailColor = 0.6f, detailSmooth = 0.5f },
         };
 

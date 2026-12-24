@@ -32,14 +32,14 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 5:20 AM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 6:15 AM New York. If the work stops, exactly here it goes on:**
 
-1. Step 4, the fine model. Review round 2 (`reviews/step4_round2/REVIEW.md`) found 4 major and 10 minor faults; all are corrected in the scripts (D406 to D417). The whole chain
-   after a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm` (looks and sheets with commas or spaces exactly
+1. Step 4, the fine model. Review round 3 (`reviews/step4_round3/REVIEW.md`) found 2 major and 11 minor faults, all corrected in the scripts (D418 to D428). The whole chain
+   after a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm` (looks with commas, sheets with spaces, exactly
    like this), then `python lods.py`. After a change of `reduce.py` only: copy `hero/work/game/full/sheet_*.npz` to `hero/work/game/`, `python reduce.py <sheets>`, then
    `bash run/after.sh "Coat Kit Book Plain Tweed Skin Arm" <review folder>` (bakes, paints, rebuilds the looks, renders the review pictures, about 6 minutes).
-2. Next: `bash run/round4.sh step4_round3`, look at every picture, fresh reviewer with `reviews/step4_round3/ORDER.md`. At least three rounds, each with a reviewer who sees only
-   pictures, art bible, brief and order.
+2. Next: `bash run/round4.sh step4_round4`, look at every picture, fresh reviewer with `reviews/step4_round4/ORDER.md` (sees only pictures, art bible, brief and order).
+   If that passes: `bash run/round4.sh step5_round1 color` and `reviews/step5_round1/ORDER.md`.
 3. The mouth has teeth, gums and a tongue (`hair/mouth.py`), and its corners part slowly (`headw.py`); look at the test pose `jaw` again.
 4. Unity: scripts are committed, among them the new rule that covers and coat hem fold over on the ground. It compiles but has not run in the scene yet: `stage/deliver.sh` is next.
    Prepared for later steps: `run/round4.sh <folder> color` (step 5), `run/round6.sh` (test poses), `run/round7.sh` (frames of every clip), `run/round8.py` (scene),
@@ -53,7 +53,7 @@ Type "continue" in the art thread, or give this section to a new one.
 | 1 Art bible | done: `ART_BIBLE.md` |
 | 2 Concepts | done: `concepts/00` to `10` (10 = three class bodies in the same clothes) |
 | 3 Blockout and review | passed in round 10 (`reviews/step3_round10/REVIEW.md`, nothing above minor) |
-| 4 High poly, game mesh, bakes | game mesh, UVs, bakes and lighter versions work for all pieces; review rounds 1 and 2 done and corrected, round 3 next |
+| 4 High poly, game mesh, bakes | game mesh, UVs, bakes and lighter versions work for all pieces; review rounds 1 to 3 done and corrected, round 4 next |
 | 5 Textures and materials | first complete set painted, review rounds open |
 | 6 Rig, weights, deformation tests | rig, weights, moving cloth and test poses work, review rounds open |
 | 7 Seven clips | all seven made (`tools/blender/hero/stage/README.md`), review rounds open |

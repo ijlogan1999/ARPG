@@ -11,7 +11,7 @@ from scipy.sparse.linalg import splu
 from scipy.sparse.csgraph import connected_components
 import rig, figure as f, tailor as T
 from zones import rope, park, CHAIN
-from headw import headweights
+from headw import headweights, lips
 WORK = os.path.normpath(T.WORK); ZON, RIG, GAME = (os.path.join(WORK, k) for k in ("zones", "rig", "game")); C0 = np.array([0, .012])
 un = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
@@ -35,7 +35,7 @@ def sheet(name, full=True):
 def chains():
     D = sheet("Coat"); isl = np.array([str(k) for k in D["isl"]]); I = isl[D["LI"]]; B = []
     for n, (a, own) in COAT.items():
-        V = D["LV"][[k.startswith("coat." + own) and "Sleeve" not in k for k in I]].astype(float); m = near(ang(V), a) < 11; low = V[m, 2].min(); z = ([q for q in LEVELS if q > low + .07] or [low + .10]) + [low]; P = []
+        V = D["LV"][[k.startswith("coat." + own) and "Sleeve" not in k for k in I]].astype(float); m = near(ang(V), a) < 11; low = V[m, 2].min() if n != "Coat_RF" else .80; z = ([q for q in LEVELS if q > low + .07] or [low + .10]) + [low]; P = []
         for q in z: w = np.exp(-((V[:, 2] - q) / .02) ** 2 - (near(ang(V), a) / 7) ** 2) + 1e-12; r = (np.hypot(V[:, 0], V[:, 1] - C0[1]) * w).sum() / w.sum(); P.append([np.sin(np.radians(a)) * r, C0[1] - np.cos(np.radians(a)) * r, q])
         out = np.array([np.sin(np.radians(a)), -np.cos(np.radians(a)), 0]); B += [bone("%s_%d" % (n, i + 1), "Hips" if i == 0 else "%s_%d" % (n, i), P[i], P[i + 1], np.cross([0, 0, 1.0], out)) for i in range(len(P) - 1)]
     D = sheet("Book"); isl = [str(k) for k in D["names"]]; part = lambda n: D["LV"][D["LP"] == isl.index(n)].astype(float)
@@ -67,8 +67,8 @@ class Skin:
 
 class Cloth:
     """One piece of cloth as a surface: evens weights out along it and gives them on to what is sewn to it."""
-    def __init__(s, V, F, weld):
-        w = np.unique(weld, return_inverse=True)[1]; m = w.max() + 1; s.w, s.V = w, np.zeros((m, 3)); s.V[w] = V; G = w[F]; s.F = G[(G[:, 0] != G[:, 1]) & (G[:, 1] != G[:, 2]) & (G[:, 2] != G[:, 0])]; x = s.V[s.F]; s.M = np.zeros(m); ar = np.linalg.norm(np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]), axis=1) / 2
+    def __init__(s, V, F, weld, panel=None):
+        w = np.unique(weld, return_inverse=True)[1]; m = w.max() + 1; s.w, s.V = w, np.zeros((m, 3)); s.V[w] = V; G = w[F]; ok = (G[:, 0] != G[:, 1]) & (G[:, 1] != G[:, 2]) & (G[:, 2] != G[:, 0]); s.F = G[ok]; s.panel = None if panel is None else np.asarray(panel)[F[:, 0]][ok]; x = s.V[s.F]; s.M = np.zeros(m); ar = np.linalg.norm(np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]), axis=1) / 2
         for k in range(3): np.add.at(s.M, s.F[:, k], ar / 3)
         r, c, v = [], [], []
         for k in range(3):
@@ -81,9 +81,17 @@ class Cloth:
         if len(W) != len(s.V): X = np.zeros((len(s.V), W.shape[1])); n = np.bincount(s.w, minlength=len(s.V))[:, None]; np.add.at(X, s.w, W); W = X / np.maximum(n, 1)
         u = np.nonzero(W.max(0) > 1e-4)[0]; lu = splu((diags(s.M) + r * r / 2 * s.L).tocsc()); o = np.zeros_like(W); o[:, u] = lu.solve(s.M[:, None] * W[:, u]); o = np.clip(o, 0, None); s.W = o / np.maximum(o.sum(1, keepdims=True), 1e-9); return s.W
 
-    def give(s, P, k=14):
-        """Weights of the cloth where it is nearest to the points P."""
-        d, i = s.t.query(P, k=min(k, len(s.F)), workers=-1); best = np.full(len(P), 1e9); T_, B_ = np.zeros(len(P), int), np.zeros((len(P), 3))
+    def give(s, P, k=14, panel=None):
+        """Weights of the cloth where it is nearest to the points P. panel: of which panel each point is a part; where two panels lie on each other a lining must not listen to the wrong one."""
+        if panel is not None and s.panel is not None:
+            o = np.zeros((len(P), s.W.shape[1]))
+            for q in np.unique(panel): m = panel == q; j = np.nonzero(s.panel == q)[0]; o[m] = s.near(P[m], k, j if len(j) else np.arange(len(s.F)))
+            return o
+        return s.near(P, k, np.arange(len(s.F)))
+
+    def near(s, P, k, own):
+        if not len(P): return np.zeros((0, s.W.shape[1]))
+        d, i = cKDTree(s.V[s.F[own]].mean(1)).query(P, k=min(k, len(own)), workers=-1); i = own[i].reshape(len(P), -1); best = np.full(len(P), 1e9); T_, B_ = np.zeros(len(P), int), np.zeros((len(P), 3))
         for j in range(i.shape[1]): f_ = s.F[i[:, j]]; bc, q = closest(P, *(s.V[f_[:, z]] for z in range(3))); e = ((q - P) ** 2).sum(1); m = e < best; best[m] = e[m]; T_[m] = i[m, j]; B_[m] = bc[m]
         return np.einsum("nk,nkb->nb", B_, s.W[s.F[T_]])
 
@@ -146,13 +154,17 @@ class Rig:
         for o in np.unique(own): m = own == o; W[m] = s.skin.at(V[m], o)
         W = s.wide(W)
         if part in ("coat", "waistcoat", "jacket", "belt", "pshirt", "shirt", "jshirt", "satband", "cross"): W = s.noleg(W)
-        if part == "coat": t = (step(*HANG, V[:, 2]) * np.array(["Sleeve" not in k for k in isl]))[:, None]; W = W * (1 - t) + s.skirt(V, isl) * t
+        if part == "coat":  # over the shoulder blades it hangs from the yoke, under the book covers, and does not ride up with the arm
+            k = step(.215, .135, np.abs(V[:, 0])) * step(1.30, 1.42, V[:, 2]) * step(.03, .07, V[:, 1])
+            for n, i in s.ix.items():
+                if "UpperArm" in n or "Shoulder" in n: g = W[:, i] * k * (.85 if "UpperArm" in n else .55); W[:, i] -= g; W[:, s.ix["UpperChest"]] += g
+        if part in ("coat", "jacket"): t = (step(*(HANG if part == "coat" else (1.03, .93)), V[:, 2]) * np.array(["Sleeve" not in k for k in isl]))[:, None]; W = W * (1 - t) + s.skirt(V, isl) * t
         return W
 
     def zone(s, z, D, full=None):
         V, F, P = D["V"].astype(float), D["F"], D["part"]; parts = [str(k) for k in D["parts"]]; isls = np.array([str(k) for k in D["isls"]]); I = isls[D["isl"]]; pv = np.zeros(len(V), int); pv[F.ravel()] = np.repeat(P, 3); W = np.full((len(V), len(s.names)), np.nan); name = np.array(parts)[pv]
         if z in ("Body_Head", "Body_ArmR", "Body_HandL"):
-            q, d = s.skin.exact(V); W[:] = s.wide(q); print("   skin off by %.2f mm at most, mean %.3f" % (1e3 * d.max(), 1e3 * d.mean()))
+            q, d = s.skin.exact(V); q = lips(V, F, q, s.skin.names) if z == "Body_Head" else q; W[:] = s.wide(q); print("   skin off by %.2f mm at most, mean %.3f" % (1e3 * d.max(), 1e3 * d.mean()))
         elif z == "Bound_Glove": m = name == "glove"; W[:] = s.wide(s.skin.exact(V)[0])
         elif z == "Bound_Covers":
             for p, b in (("boardL", "Cover_L"), ("shoe", "Cover_L"), ("turnL", "Cover_L"), ("boardR", "Cover_R"), ("calfR", "Cover_R"), ("turnR", "Cover_R"), ("spine", "Cover_R"), ("stumps", "Cover_M"), ("stubs", "Cover_M")):
@@ -167,7 +179,7 @@ class Rig:
             for p, r in MAIN[z].items():
                 fm = S["LP"][S["LF"][:, 0]] == names.index(p)
                 if not fm.any(): continue
-                u, inv = np.unique(S["LF"][fm], return_inverse=True); X = S["LV"][u].astype(float); c = Cloth(X, inv.reshape(-1, 3), S["LW"][u]); c.even(s.raw(z, p, X, si[u]), r); C.append((p, c)); m = name == p; W[m] = c.give(V[m])
+                u, inv = np.unique(S["LF"][fm], return_inverse=True); X = S["LV"][u].astype(float); base = lambda q: np.array([k.split(":")[0] for k in q]); c = Cloth(X, inv.reshape(-1, 3), S["LW"][u], base(si[u])); c.even(s.raw(z, p, X, si[u]), r); C.append((p, c)); m = name == p; W[m] = c.give(V[m], panel=base(I[m]))
             todo = np.isnan(W[:, 0]); g = pieces(F, len(V))
             if todo.any():
                 X = V[todo]; best = np.full(len(X), 1e9); w = np.zeros((len(X), len(s.names)))

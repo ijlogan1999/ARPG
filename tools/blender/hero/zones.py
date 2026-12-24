@@ -8,7 +8,7 @@ WORK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 BRACES = ("brace*",)
 ZONES = dict(
     Body_Head=("Skin", ("head",)), Body_ArmR=("Arm", ("arm", "nib", "tendons", "armstitch")), Body_HandL=("Arm", ("lhand",)),
-    Plain_Shirt=("Plain", ("pshirt", "scollar", "lcuff", "lcuffb", "sbuttons", "rsleeve", "garter") + BRACES), Plain_Waist=("Plain", ("ptrousers", "waistband")), Plain_Trousers=("Plain", ("ptrousers", "turnup*")), Plain_Shoes=("Plain", ("*Boot", "*Sole?", "*Sock", "*Laces")),
+    Plain_Shirt=("Plain", ("pshirt", "scollar", "lcuff", "lcuffb", "sbuttons", "rsleeve", "garter") + BRACES), Plain_Waist=("Plain", ("ptrousers", "waistband", "bandend")), Plain_Trousers=("Plain", ("ptrousers", "turnup*")), Plain_Shoes=("Plain", ("*Boot", "*Sole?", "*Sock", "*Laces")),
     Bound_Coat=("Coat", ("*",)), Bound_Covers=("Book", ("board?", "shoeL", "shoepinL", "calfR", "turn?", "stumps", "spine", "stubs")), Bound_Under=("Kit", ("waistcoat", "wbuttons", "shirt", "scollar", "lcuff", "lcuffb", "sbuttons", "rsleeve", "garter")),
     Bound_Glove=("Kit", ("glove", "glovebutton")), Bound_Boots=("Kit", ("*Boot", "*Sole?", "*Laces", "trousers")), Bound_Belt=("Kit", ("belt", "belttail", "buckle", "prongs", "keeper", "chainring", "deeloop?", "cross", "crossend?", "dees", "studs")),
     Bound_Folio=("Book", ("pages", "leaf", "slips", "wrap", "whipping", "frog", "frogrivets", "frogstrap", "cuffbuttons", "bookchain", "swag")),
@@ -25,7 +25,7 @@ KIND = dict(
     Coat=(("Calf", ("bands",)), ("Metal", ("buttons", "flapb*", "epb*", "lacing", "whip", "bthreads")), ("Wool", ("*",))),
     Kit=(("Metal", ("buckle", "prongs", "chainring", "dees", "studs", "wbuttons", "lcuffb", "sbuttons", "garter", "glovebutton", "*Laces")), ("Wool", ("waistcoat",)), ("Twill", ("trousers",)), ("Linen", ("shirt", "scollar", "lcuff", "rsleeve")), ("Suede", ("glove",)), ("Leather", ("*",))),
     Book=(("Metal", ("shoe*", "frogrivets", "cuffbuttons", "bookchain", "swag", "stumps", "whipping")), ("Paper", ("stubs", "pages", "slips", "leaf")), ("Wool", ("wrap",)), ("Leather", ("frog", "frogstrap")), ("Calf", ("*",))),
-    Plain=(("Metal", ("bracebutton*", "lcuffb", "sbuttons", "garter", "*Laces")), ("Linen", ("pshirt", "scollar", "lcuff", "rsleeve")), ("Twill", ("ptrousers", "turnup*", "waistband")), ("Leather", ("*Boot", "*Sole?", "bracetab*")), ("Knit", ("*",))),
+    Plain=(("Metal", ("bracebutton*", "lcuffb", "sbuttons", "garter", "*Laces")), ("Linen", ("pshirt", "scollar", "lcuff", "rsleeve")), ("Twill", ("ptrousers", "turnup*", "waistband", "bandend")), ("Leather", ("*Boot", "*Sole?", "bracetab*")), ("Knit", ("*",))),
     Tweed=(("Metal", ("jbutton*", "pen", "penclip", "jthreads", "jtuckst", "lcuffb", "sbuttons", "satbuckle*", "satrings", "*OxLaces")), ("Tweed", ("jacket", "jlapel*", "jcollar", "jpocket*", "jflap*", "jbreast", "jtuck", "jseam")), ("Lining", ("jlining", "jturn")), ("Linen", ("jshirt", "scollar", "rsleeve", "lcuff")), ("Knit", ("tie*", "*Sock")), ("Canvas", ("satchel",)), ("Leather", ("*",))))
 hit = lambda n, pats: any(fnmatch.fnmatchcase(n, p) for p in pats)
 kind = lambda sheet, part: next(k for k, p in KIND[sheet] if hit(part, p))

@@ -17,11 +17,15 @@ shoulder); do belt, straps, chain and collar stay where they are fastened; jaw, 
 
 **The pictures** (every row one camera, every column one pose, in this order)
 
-* `a_poses`: her own set; arms overhead, deep crouch, full twist, wide stride, arms to the front. First row from her front right, second from behind left
-* `a_poses2`: arms out to the sides, arms down, elbows bent hard, one knee up, curled up as in the dodge roll
+* `a_arms`: her own set; arms overhead, arms out to the sides. First two pictures from her front right, the next two from behind left
+* `a_poses`: deep crouch, full twist, wide stride, arms to the front. First row from her front right, second from behind left
+* `a_poses2`: arms down, elbows bent hard, one knee up, curled up as in the dodge roll. Rows as before
+* `a_shoulders`: arms overhead, arms to the front, elbows bent, twist, close to the shoulders. Rows: right shoulder from the front, left shoulder from behind
+* `a_legs`: crouch, stride, knee up, close to hips and legs. Rows: from her front right, from behind left
 * `a_hands`: rest, clenched fists, bent wrists. Rows: right hand from outside, right hand from the front, left hand in its glove
 * `a_face`: rest, jaw open, head down, head up, head to the side. Rows: three-quarter view and side
-* `set2_poses`, `plain_poses`: the starting gear and the plain clothes; overhead, crouch, twist, stride, elbows
+* `set2_arms`, `plain_arms`: the starting gear and the plain clothes, arms overhead and to the sides
+* `set2_poses`, `plain_poses`: the same; crouch, twist, stride, elbows bent
 
 **Belongs to other steps:** colour (hair and eyes keep theirs), the clips themselves, wind. The hanging parts are shown where they come to rest in the pose.
 

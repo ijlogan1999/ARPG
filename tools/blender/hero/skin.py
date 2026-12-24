@@ -104,7 +104,7 @@ def dropper(P):
 # ------------------------------------------------------------------------------------------------ the face
 # Where the shape already has a fold, the paint gives it the sharp bottom that no sculpting brush leaves. (x, z), seen from the front.
 BROWLINES = ([(-.044, 1.7917), (-.034, 1.7921), (-.021, 1.7915), (-.006, 1.7919), (.001, 1.7908), (.010, 1.7895), (.021, 1.7896), (.031, 1.7899)], [(-.045, 1.8008), (-.035, 1.8021), (-.024, 1.8031), (-.012, 1.8018), (-.004, 1.8004), (.006, 1.7996), (.016, 1.7984), (.025, 1.7974), (.034, 1.7977)], [(-.042, 1.8139), (-.034, 1.8143), (-.022, 1.8129), (-.007, 1.8127), (.002, 1.8108), (.011, 1.8086), (.022, 1.8086), (.032, 1.8084)])
-FROWN = ([(-.0056, 1.7806), (-.0070, 1.7770), (-.0075, 1.7732), (-.0067, 1.7692), (-.0056, 1.7645)], [(.0076, 1.7772), (.0087, 1.7742), (.0088, 1.7700), (.0084, 1.7660), (.0075, 1.7628)], [(-.0105, 1.7585), (-.0040, 1.7561), (.0010, 1.7558), (.0055, 1.7565), (.0100, 1.7580)])
+FROWN = ([(-.0056, 1.7806), (-.0070, 1.7770), (-.0075, 1.7732), (-.0067, 1.7692), (-.0056, 1.7645)], [(.0076, 1.7772), (.0087, 1.7742), (.0088, 1.7700), (.0084, 1.7660), (.0075, 1.7628)], [(-.0070, 1.7594), (-.0034, 1.7573), (.0008, 1.7571)], [(.0020, 1.7534), (.0052, 1.7543), (.0080, 1.7563)])
 CROW_R = ([(-.0485, 1.7540), (-.0525, 1.7562), (-.0600, 1.7598)], [(-.0480, 1.7503), (-.0540, 1.7507), (-.0615, 1.7512)], [(-.0478, 1.7461), (-.0520, 1.7444), (-.0590, 1.7408)], [(-.0472, 1.7420), (-.0505, 1.7388), (-.0542, 1.7345)])
 CROW_L = ([(.0492, 1.7558), (.0540, 1.7578), (.0600, 1.7592)], [(.0487, 1.7505), (.0550, 1.7505), (.0620, 1.7512)], [(.0480, 1.7462), (.0535, 1.7437), (.0595, 1.7407)], [(.0470, 1.7425), (.0510, 1.7389), (.0553, 1.7345)], [(.0500, 1.7535), (.0550, 1.7541), (.0610, 1.7555)], [(.0490, 1.7484), (.0545, 1.7470), (.0605, 1.7452)])
 BAG_R = [(-.0475, 1.7392), (-.0435, 1.7345), (-.0385, 1.7308), (-.0335, 1.7285), (-.0300, 1.7283), (-.0255, 1.7303), (-.0210, 1.7345), (-.0180, 1.7390)]
@@ -156,7 +156,7 @@ def walks(starts, seed, step=.00035):
 
 def hairline(P):
     """How much hair grows here, the same line the hair stands on, and how much of it is grey."""
-    q = P - joints()["Head"].astype(np.float32); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; front = .112 - .5 * np.maximum(.030 - np.abs(x - .045), 0); line = np.where(y < -.040, front, .112 - .070 * ss(0, 1, (y + .040) / .035) - .076 * ss(0, 1, y / .055)); ear = ss(.054, .060, x) * ss(.030, .020, np.abs(y - .012)) * ss(.070, .058, z)
+    q = P - joints()["Head"].astype(np.float32); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; front = .112 - .20 * np.maximum(.030 - np.abs(x - .045), 0); line = np.where(y < -.040, front, .112 - .070 * ss(0, 1, (y + .040) / .035) - .076 * ss(0, 1, y / .055)); ear = ss(.054, .060, x) * ss(.030, .020, np.abs(y - .012)) * ss(.070, .058, z)
     return z - line, np.maximum(ear, y < -.108), ss(0, 1, (x - .052) / .02) * ss(0, 1, (1.80 - P[:, 2]) / .05)
 
 
@@ -169,7 +169,7 @@ class Head:
             C = c(q); n = len(C); k = 0
             while k < n - 25: m = int(r.uniform(*long) * n) + 25; to.append((C[k:min(k + m, n)], w * r.uniform(.8, 1.2), a * r.uniform(.7, 1.15))); k += int(m * r.uniform(1 - gaps * .4, 1 + gaps * .4))
         for q, a, x0, x1 in zip(BROWLINES, (.00009, .00013, .00010), (-.010, .013, -.020), (-.016, .003, -.026)): cut([p for p in q if p[0] < x0], .00046, a * .55, s.sharp, .1, (.55, 1.)); cut([p for p in q if p[0] > x1], .00050, a * .95, s.sharp, .1, (.55, 1.))  # she lifts the left brow; soft folds, not cuts
-        cut(FROWN[0], .00026, .00009, s.sharp); cut(FROWN[1], .00032, .00015, s.sharp); cut(FROWN[2], .00026, .00010, s.sharp)
+        cut(FROWN[0], .00026, .00009, s.sharp); cut(FROWN[1], .00032, .00015, s.sharp); cut(FROWN[2], .00026, .00006, s.sharp); cut(FROWN[3], .00024, .00004, s.sharp)
         for q in CROW_R: cut(q, .00024, .00009, s.pale)
         for q in CROW_L: cut(q, .00022, .00008, s.pale)
         for q, a in ((BAG_R, .00007), (BAG_L, .00006), (FOLD_R, .00007), (FOLD_L, .00006), (NOSELIP_R, .00012), (NOSELIP_L, .00014), (SAD_R, .00009), (SAD_L, .00011), (CHEEK_R, .00004), (CHEEK_L, .00004)): cut(q, .00026, a, s.sharp)
@@ -218,7 +218,7 @@ def face(b, H):
     neck = ss(1.655, 1.625, z + .25 * (y + .10)) * (1 - body); b.to("#b29a86", .6 * neck); side = neck * ss(.022, .050, np.abs(x)) * ss(.35, -.35, N[:, 1]); side *= ss(1.535, 1.560, z); b.to("#a9836f", .45 * side * np.clip(.75 + .30 * n2, 0, 1)); mot += .35 * side; b.R += .08 * neck  # the sides of the neck redden in the sun, the shadow of the chin keeps its own skin white
     f = np.nonzero((z > 1.615) & (y < .035))[0]; Q = P[f] + W[f]
     for col, c, r, k in PATCHES: b.to(col, k * blob(Q, c, r), f)
-    b.to("#b08775", .70 * b.ear); mot = mot * (1 - .5 * b.ear)
+    b.to("#ad8274", .70 * b.ear); mot = mot * (1 - .5 * b.ear)
     for v, c, r, k in SHINE: t = k * blob(Q, c, r); b.R[f] += (v - b.R[f]) * t
     ck = blob(Q, (-.043, -.12, 1.724), (.020, .035, .020)) + blob(Q, (.045, -.12, 1.724), (.021, .035, .020)); nose = blob(Q, (.004, -.158, 1.722), (.013, .030, .021)); chin = blob(Q, (.001, -.14, 1.650), (.017, .03, .012)); fore = ss(1.772, 1.785, z[f]); mot[f] += .65 * ck + .5 * nose - .35 * fore
     blood(b, (n1, n2, n3, n4), mot)
@@ -245,8 +245,8 @@ def face(b, H):
     nos = np.maximum(blob(Pf, (-.0040, -.150, 1.7100), (.0060, .014, .0062)), blob(Pf, (.0112, -.150, 1.7095), (.0060, .014, .0062))); hole = ss(.25, .6, nos) * ss(.48, .20, b.ao[f]); b.to("#6a3a30", .75 * ss(.3, .7, nos) * ss(.85, .5, b.ao[f]), f); b.to("#120b0a", .93 * hole, f); b.low[f] = np.maximum(b.low[f], hole); b.S[f] = np.maximum(b.S[f], .55 * np.minimum(1, blob(Pf, (-.0095, -.148, 1.7105), (.0055, .014, .0055)) + blob(Pf, (.0175, -.148, 1.7100), (.0055, .014, .0060))))
     # ---- lines
     skin = (1 - lid) * (1 - lip) * (1 - rim) * (1 - lash)
-    d, w, a, _, _ = b.strokes(f, H.sharp, .0050); m = b.groove(f, d, w, a, valley=1.5); v = np.exp(-(d / (4 * w)) ** 2) * np.minimum(1, a / 1e-4); b.add(BROWN, .24 * m + .05 * v, f); b.add(BLOOD, .06 * m + .05 * v, f); b.R[f] += .05 * m
-    d, w, a, _, _ = b.strokes(f, H.pale, .0040); m = b.groove(f, d, w, a, valley=1.3); b.to("#bda792", .34 * m, f)  # she squints into the wind: the sun never reached the bottom of these lines
+    d, w, a, _, _ = b.strokes(f, H.sharp, .0050); m = b.groove(f, d, w, a * .72, valley=3.4); v = np.exp(-(d / (4 * w)) ** 2) * np.minimum(1, a / 1e-4); b.add(BROWN, .20 * m + .06 * v, f); b.add(BLOOD, .06 * m + .05 * v, f); b.R[f] += .05 * m
+    d, w, a, _, _ = b.strokes(f, H.pale, .0040); m = b.groove(f, d, w, a * .8, valley=2.6); b.to("#bda792", .28 * m, f)  # she squints into the wind: the sun never reached the bottom of these lines
     d, w, a, _, _ = b.strokes(f, H.fine, .0014); m = b.groove(f, d, w, a * (1 - lip)); b.add(BROWN, .34 * m, f); b.add(BLOOD, .13 * m, f)
     d, w, a, _, _ = b.strokes(f, H.soft, .0040); m = b.groove(f, d, w, a * (1 - .6 * lip), lip=.15, valley=2.2); b.add(BROWN, .30 * m, f); b.add(BLOOD, .16 * m, f)
     # cheeks: a fine net, one set of lines runs with the smile, one across it
@@ -255,8 +255,9 @@ def face(b, H):
     b.h[f] += .000030 * chin * noise(Pf, .052, 443, "spot") * skin  # the chin puckers when she presses her lips together
     # ---- pores: points on the skin. Large and stretched downwards beside the nose, large and round on the tip, small on the forehead
     nl = nose + .8 * blob(Q, (.006, -.168, 1.712), (.012, .02, .010)); ic = np.clip(blob(Q, (-.028, -.14, 1.713), (.013, .035, .013)) + blob(Q, (.032, -.14, 1.712), (.014, .035, .014)), 0, 1); rest = np.clip(1 - nl - ic - fore, 0, 1) * front; q = []
-    for reg, step, rad, dep, lng, sd in ((np.clip(nl * 1.3, 0, 1), .00078, .000215, .000105, 1.0, 451), (np.clip(ic * 1.2, 0, 1), .00098, .000235, .000100, 1.55, 452), (chin, .00090, .00019, .000070, 1.1, 453), (fore * front, .00088, .00014, .000040, 1.0, 454), (rest, .00125, .00017, .000045, 1.3, 455)):
+    for reg, step, rad, dep, lng, sd in ((np.clip(nl * 1.3, 0, 1), .00078, .000265, .000170, 1.0, 451), (np.clip(ic * 1.2, 0, 1), .00098, .000290, .000160, 1.55, 452), (chin, .00090, .00024, .000110, 1.1, 453), (fore * front, .00088, .00018, .000062, 1.0, 454), (rest, .00125, .00021, .000070, 1.3, 455)):
         C = b.scatter(f, step, sd, reg * skin); r = np.random.default_rng(sd + 9); q.append(np.column_stack([C, rad * r.lognormal(0, .28, len(C)), dep * r.lognormal(0, .35, len(C)), np.full(len(C), lng)]))
+    b.h[f] += (.000050 * noise(Pf, .0085, 481) + .000024 * noise(Pf, .0036, 482, "rough")) * skin * front * np.clip(.35 + .9 * nl + .5 * ic + .35 * fore + .4 * chin, 0, 1.3)  # skin of fifty-two years is not a balloon
     q = np.concatenate(q).astype(np.float32)
     if len(q):
         d, j = cKDTree(q[:, :3]).query(Pf, k=2, distance_upper_bound=.0011, workers=4); por = np.zeros(len(f), np.float32); dn = un(np.stack([.35 * sg, 0 * xf, -np.ones_like(xf)], 1))
@@ -288,7 +289,7 @@ def face(b, H):
         C = b.scatter(k, .0085, 485, .7 * V[k] + .25 * t); r = np.random.default_rng(486); rd = r.uniform(.0004, .0014, max(len(C), 1)); kk = r.beta(1.4, 3, max(len(C), 1)) * .5
         if len(C): d, j = cKDTree(C).query(Pk, distance_upper_bound=.004, workers=4); g = np.isfinite(d); b.add(BROWN, ss(1.4, .5, d[g] * (1 + .3 * n3[k[g]]) / rd[j[g]]) * kk[j[g]], k[g])
     # ---- ears: thin, cold, red at the rim; light passes through
-    er = b.ear * ss(20, 160, b.cv); b.add(BLOOD, .22 * er + .05 * b.ear * n2); b.S = np.maximum(b.S, .85 * b.ear); b.R += (.48 - b.R) * .6 * b.ear; b.to("#5f3c33", .60 * b.ear * ss(.40, .12, b.ao))
+    er = b.ear * ss(20, 160, b.cv); b.add(BLOOD, .22 * er + .05 * b.ear * n2); b.S = np.maximum(b.S, .30 * b.ear); b.R += (.48 - b.R) * .6 * b.ear; b.to("#5f3c33", .60 * b.ear * ss(.40, .12, b.ao))
     # ---- scalp: full of dark roots, so the parting is no chalk line; along the hair line the short hairs that do not reach the knot, grey at the temples
     hl, no, grey = hairline(P); on = ss(-.006, .022, hl + .003 * n2) * (1 - no) * (z > 1.60); b.to("#75665a", .70 * on); b.R += (.63 - b.R) * .8 * on; hl = hl + .0022 * n2 + .0016 * n3; near = ss(-.0070, .006, hl) * (1 - no) * (z > 1.60) * ss(.095, .045, y); g = np.nonzero(near > .02)[0]
     if len(g):

@@ -19,7 +19,7 @@ eyes; seams of the layout, stretched or blurry places next to sharp ones; the fi
 
 * `a_angles`, `a_close1..3`, `a_sil`, `a_game`: her own set, the black coat (`a_game` is the real game camera, figure about 150 pixels tall, enlarged twice)
 * `a_light`: the same figure in three lights: neutral, harsh from the side, and the dark wet mood of the game
-* `set2_`: the starting gear, tweed jacket, tie, oxfords, satchel. `plain_angles`: nothing equipped, the shirt and trousers that are always underneath
+* `set2_`: the starting gear, tweed jacket, tie, oxfords, satchel. `plain_angles`, `plain_close`: nothing equipped, the shirt, trousers and plain shoes that are always underneath
 
 **Belongs to other steps:** the shape of the model (passed in step 4), the rig and every pose, the real rain, fog and lamps of the scene. She stands in
 the rest pose, arms away from the body, straight face.

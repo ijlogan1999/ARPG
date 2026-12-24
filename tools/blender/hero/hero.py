@@ -72,7 +72,7 @@ class Hero:
         for k, a0 in (("Index", 1.0), ("Middle", .8), ("Thumb", .7), ("Ring", .35)):
             d = J["Right" + k + "Distal"]; tip = s.Tp["Right" + k + "Distal"]; m = b.bone(("Right" + k,)); u = (V - d) @ (tip - d) / ((tip - d) @ (tip - d)) + .42 * noise(V, .020, 11) + .12 * noise(V, .006, 12); ink = np.maximum(ink, m * a0 * (.70 * smoothstep((u - .02) / .50) + .30 * smoothstep((u + .95) / .9)))
         rgb = rgb * (1 - .88 * ink[:, None]) + hexc("#231f22") * .88 * ink[:, None]
-        V = s.nib(b, s.lips_(b, s.joints_(b, V)))
+        V = s.nib(b, s.lips_(b, s.root_(b, s.joints_(b, V))))
         # three holes, the way they open in stretched parchment: steep walls, a rolled rim, the skin pulled toward them
         s.holes = []; A = np.array([0, -1.0, 0]); A -= ax * (A @ ax); A /= np.linalg.norm(A); B = np.cross(ax, A); glow = np.zeros(n); C0 = e + ax * (t * L)[:, None]; rad = V - C0; r = np.linalg.norm(rad, axis=1); ph = np.arctan2(rad @ B, rad @ A); dep = np.zeros(n)
         for hi, (t0, p0, la, lb, tilt) in enumerate(s.HOLES):
@@ -105,6 +105,18 @@ class Hero:
                 an = np.arctan2(pr[k, 1] / lb, pr[k, 0] / la); an2 = an + (.10 + .05 * rn.random()); w1, w2 = holewob(an, hi), holewob(an2, hi); e1 = np.array([la * np.cos(an) * w1, lb * np.sin(an) * w1]); e2 = np.array([la * np.cos(an2) * w2, lb * np.sin(an2) * w2]); nx = pr[k] - e1; dq = np.linalg.norm(nx); nx /= dq; qs = np.linspace(0, 1, 13); d = np.interp(qs, [0, .08, .62, .82, 1], [dq, dq - .0002, .0012, -.0004, -.0016]); P_ = e1 + (e2 - e1) * smoothstep(qs)[:, None] + nx * d[:, None]; h = np.interp(qs, [0, .08, .16, .62, .80, .90, 1], [-.0022, -.0004, .0004, .0005, .0002, -.0014, -.0046]) + np.where(d > -.0002, holelip(d, an, hi), 0); Lt.append(tube(hole(s.holes[hi], P_[:, 0], P_[:, 1], h), .00062, 5))
         v_, F_ = join(Ld); s.put("tendons", v_, F_, "#8d7f6a", 0, 0, .35); v_, F_ = join(Lt); s.put("armstitch", v_, F_, "#2c2622", 0, 0, .6)
 
+    ROOT = (((-.0070, 1.7594), (-.0034, 1.7573), (.0008, 1.7571)), .00056, .0011), (((.0020, 1.7534), (.0052, 1.7543), (.0080, 1.7563)), .00036, .0009)
+
+    def root_(s, b, V):
+        """One groove ran from eye to eye like the bridge of a pair of glasses. A frown leaves two short creases at the root of the nose, never level, each with a soft swelling above it."""
+        from scipy.sparse import coo_matrix, diags
+        V = V.copy(); x, z = V[:, 0], V[:, 2]; on = (np.abs(x) < .030) & (z > 1.738) & (z < 1.778) & (V[:, 1] < -.118); F = b.F[on[b.F].all(1)]; u = np.unique(F); m = np.full(len(V), -1); m[u] = np.arange(len(u)); F = m[F]; e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); A = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (len(u),) * 2).tocsr(); A = diags(1 / np.asarray(A.sum(1)).ravel()) @ A; P, N = V[u].copy(), b.N[u]; h = np.median(np.linalg.norm(P[e[:, 0]] - P[e[:, 1]], axis=1))
+        w = smoothstep((.0172 - np.abs(x[u])) / .0045) * smoothstep((z[u] - 1.7505) / .0035) * smoothstep((1.7650 - z[u]) / .0035); it = int(np.clip(round((.0030 / h) ** 2 / .3), 12, 260))
+        for _ in range(it): P += (.6 * w)[:, None] * (A @ P - P)
+        for q, dep, wd in s.ROOT:
+            C = spline(np.array([(a, 0, c) for a, c in q], float), 60)[:, [0, 2]]; d, j = cKDTree(C).query(P[:, [0, 2]]); t = j / 59.0; up = np.sign(P[:, 2] - C[j, 1]); k = np.sin(np.pi * np.clip(t, .02, .98)) ** .8; P += N * (dep * k * (-np.exp(-(d / wd) ** 1.6) + np.where(up > 0, .55, .20) * np.exp(-((d - 2.4 * wd) / (1.5 * wd)) ** 2)))[:, None]
+        V[u] = P; return V
+
     def lips_(s, b, V):
         """Above the upper lip the head was sculpted with a row of even upright lines, which reads as a shaved moustache. They go, the groove under the nose stays; the few uneven lines of her age come with the skin's texture."""
         from scipy.sparse import coo_matrix, diags
@@ -114,8 +126,8 @@ class Hero:
         d = ((P0 - P) * N).sum(1); g = d.copy()
         for _ in range(2 * it): g = .3 * g + .7 * (A @ g)
         q = np.clip(d - g, -.0010, .0010) * np.minimum(w * 1.4, 1) * .88; V = V.copy(); P = P0 - N * q[:, None]
-        w2 = sum(np.exp(-(np.linalg.norm(P0 - c, axis=1) / .0034) ** 2) for c in ((.0215, -.1376, 1.6791), (-.0200, -.1399, 1.6768))) * out  # and the corners of the mouth lose their notch
-        for _ in range(26): P += (.6 * np.minimum(w2, 1))[:, None] * (A @ P - P)
+        w2 = sum(np.exp(-(np.linalg.norm((P0 - c) * [1, 1, .8], axis=1) / .0050) ** 2) for c in ((.0222, -.1370, 1.6802), (-.0207, -.1394, 1.6779))) * out  # and the corners of the mouth lose their notch
+        for _ in range(90): P += (.6 * np.minimum(1.3 * w2, 1))[:, None] * (A @ P - P)
         V[u] = P; print("upper lip calmed: %d points, %.2f mm mesh, up to %.2f mm" % ((w > .1).sum(), h * 1e3, np.abs(q).max() * 1e3)); return V
 
     def joints_(s, b, V):
@@ -572,8 +584,12 @@ class Hero:
         if s.pose == "a": from gear import Tweed; Q = Tweed.press(s, ("coat", "lapelRight", "lapelLeft"), s.surface("coat", "lapelRight", "lapelLeft"), Q, N, B_, .0155, .0020, depth=.0042)
         s.ribbon("cross", Q, N, .031, .0038); s.crossQ, s.crossN = Q, N; Ld, Ls = [], []
         for k, (q1, t) in enumerate(ends):  # brass dee held by the loop, strap end folded over it and closed with a stud
-            P0, d = (Q[0], Q[6] - Q[0]) if k == 0 else (Q[-1], Q[-7] - Q[-1]); d = d / np.linalg.norm(d); n0 = N[0] if k == 0 else N[-1]; b = np.cross(n0, d); b /= np.linalg.norm(b); base = s.bp(q1, w / 2 + .0035, th + .0032); e = np.linspace(0, np.pi, 15); D = [base + b * .0142 * np.cos(x) + (P0 - base + d * .004) * np.sin(x) for x in e] + [base + b * x for x in np.linspace(-.0142, .0142, 8)[1:-1]]; Ld.append(tube(np.array(D), .0016, 6, True))
-            m = np.arange(1, 13) if k == 0 else np.arange(len(Q) - 2, len(Q) - 14, -1); s.ribbon("crossend%d" % k, Q[m] + N[m] * .0036, N[m], .029 * np.sqrt(np.clip(1 - (np.arange(12) / 11.2) ** 4, .05, 1)), .0034); j = m[7]; Ls.append(button(Q[j] + N[j] * .0070, N[j], .0058))
+            m = np.arange(24) if k == 0 else np.arange(len(Q) - 1, len(Q) - 25, -1); c_, n_, b_ = Q[m], N[m], B_[m]; al = np.append(0, np.cumsum(np.linalg.norm(np.diff(c_, axis=0), axis=1))); d = (c_[3] - c_[0]) / np.linalg.norm(c_[3] - c_[0]); wire, ts, turn = .0018, .0034, .058; R_ = wire + ts; on = lambda A, q: np.stack([np.interp(q, al, A[:, j]) for j in range(3)], -1)
+            q = np.linspace(turn, .001, 13); gap = np.interp(q, [0, .012, turn], [2 * wire, .0008, .0004]); up_ = on(c_, q) + on(n_, q) * (ts + .0038 + gap)[:, None]; cb = c_[0] + n_[0] * (R_ + .0004) - d * .0006; an = np.linspace(90, -90, 9)[1:-1] * DEG; lp = cb - d * (np.cos(an) * R_)[:, None] + n_[0] * (np.sin(an) * R_)[:, None]; nl = (lp - cb) / R_; C_ = np.concatenate([up_, lp]); Nn = np.concatenate([on(n_, q), nl]); ww = np.full(len(C_), .0305); ww[:3] = [.0190, .0262, .0298]  # C_: middle of the strip's inner side
+            s.ribbon("crossend%d" % k, C_ - Nn * ts * 0, Nn, ww, ts, up=np.concatenate([on(b_, q), np.repeat(b_[:1], 7, 0)])); [Ls.append(button(on(c_, z) + on(n_, z) * (2 * ts + .0038 + .0008 + .0004), on(n_, z), .0052)) for z in (.022, .043)]
+            t_ = t / np.linalg.norm(t) * np.sign(t @ b_[0]); base = s.bp(q1, w / 2 + .0035, th + .0032); K = np.array([base - t_ * .0125, base + t_ * .0125, cb + b_[0] * .0188, cb - b_[0] * .0188]); D = np.concatenate([K[i] + (K[(i + 1) % 4] - K[i]) * np.linspace(0, 1, 13)[:-1, None] for i in range(4)])
+            for _ in range(5): D = .25 * np.roll(D, 1, 0) + .5 * D + .25 * np.roll(D, -1, 0)
+            Ld.append(tube(D, wire, 7, True))
         v, F = join(Ld); s.P.put("dees", v, F, BRASS, 0, 0, .35, 1.0); v, F = join(Ls); s.P.put("studs", v, F, BRASS, 0, 0, .35, 1.0); s.L0 = s.L; s.L = s.L + o * th
 
     def back(s):
@@ -1068,10 +1084,23 @@ class Hero:
 
 
 OAK = np.array([(0, .235), (.052, .252), (.056, .238), (.118, .262), (.122, .330), (.136, .338), (.140, .270), (.205, .292), (.209, .312), (.262, .330), (.266, .420), (.284, .432), (.288, .388), (.296, .392), (.300, .345), (.372, .386), (.376, .402), (.410, .432), (.414, .560), (.424, .572), (.428, .505), (.440, .520), (.444, .468), (.475, .505), (.479, .640), (.498, .815), (.503, .810), (.515, .645), (.519, .610), (.535, .650), (.539, .765), (.556, .805), (.560, .905), (.578, .950), (.582, 1.10), (1.0, 1.30)])  # it broke when she tore the spine out: one steep edge along the grain with short fibres, and a single sliver that still clings to the board
-SPLINT = ((.476, .518, .02, .05),)  # from, to, how far it leans along the board and out of it
+SPLINT = ()
 TORN = np.array([(0, .100), (.0400, .120), (.0440, .180), (.1000, .165), (.1040, .215), (.1700, .235), (.1740, .160), (.2500, .175), (.2540, .250), (.3300, .300), (.3600, .380), (.3680, .360), (.3900, .270), (.3940, .240), (.4100, .250), (.4140, .400), (.4300, .440), (.4330, .620), (.4460, .660), (.4490, .850), (.4620, .905), (.4660, 1.10), (1.0, 1.30)])  # the left board split clean along the grain, a hand's breadth from the spine
 
 
+
+
+def fibres(K, seed, wide=.0125, long=.026):
+    """Oak does not break into thorns. Along the grain it leaves bundles of short blunt splinters, some a millimetre, some a few, all standing one way. K: the line of the break itself, going up; wide and long: a splinter in parts of the board's width and height."""
+    r = np.random.default_rng(seed); x, o = 0.0, []; tuft = 0.0
+    while x < K[:-1, 0].max():
+        if r.random() < .30: tuft = r.uniform(.15, 1.0) ** 1.3
+        w = wide * r.uniform(.55, 1.5); h = np.interp(x + w / 2, *K.T) + long * tuft * r.uniform(.25, 1.0); o += [(x + w * .12, h + long * .10 * r.uniform(-1, 1)), (x + w * .88, h)]; x += w
+    return np.array([(0, K[0, 1]), *o, (max(x, K[-2, 0]) + .004, K[-2, 1]), (1.0, K[-1, 1])])
+
+
+OAK = fibres(np.array([(0, .235), (.060, .240), (.125, .262), (.200, .285), (.262, .322), (.310, .348), (.370, .385), (.414, .430), (.440, .500), (.476, .520), (.492, .620), (.520, .655), (.536, .760), (.558, .810), (.566, .930), (.582, 1.10), (1.0, 1.30)]), 11)
+TORN = fibres(np.array([(0, .100), (.040, .120), (.100, .160), (.170, .190), (.250, .215), (.330, .290), (.380, .315), (.410, .345), (.430, .440), (.436, .620), (.446, .670), (.452, .860), (.466, 1.10), (1.0, 1.30)]), 12, .020, .030)
 KL, KR = .33, .86; OAK, TORN = (np.stack([np.where(K[:, 0] < .9999, K[:, 0] * k, K[:, 0]), K[:, 1]], 1) for K, k in ((OAK, KR), (TORN, KL))); SPLINT = tuple((a * KR, b * KR, c, d) for a, b, c, d in SPLINT)  # how much of its width each board lost
 
 
@@ -1103,8 +1132,8 @@ def shears(W, F, V, cuts):
     return np.concatenate(W), F, mix
 
 
-def leanx(U, q): return sum(np.where((U > a) & (U < b), lx, 0) for a, b, lx, lz in SPLINT) if q < 0 else 0 * U
-def leanz(U, q): return sum(np.where((U > a) & (U < b), lz, 0) for a, b, lx, lz in SPLINT) if q < 0 else 0 * U
+def leanx(U, q): return 0 * U + sum(np.where((U > a) & (U < b), lx, 0) for a, b, lx, lz in SPLINT) if q < 0 else 0 * U
+def leanz(U, q): return 0 * U + sum(np.where((U > a) & (U < b), lz, 0) for a, b, lx, lz in SPLINT) if q < 0 else 0 * U
 
 
 def broken(h, width, a, b, K, fr, cap=9.0):
@@ -1115,8 +1144,8 @@ def broken(h, width, a, b, K, fr, cap=9.0):
     return (U, lin + Hs * lo, lin + Hs * np.maximum(p - dO, lo) + fib, lin + Hs * np.maximum(p - dI, lo) + np.roll(fib, 5)) if cap > 5 else (U, lid(lin + Hs * lo), lid(lin + Hs * np.maximum(p - dO, lo) + fib), lid(lin + Hs * np.maximum(p - dI, lo) + np.roll(fib, 5)))
 
 
-def brokenoak(h, width, a, b): return broken(h, width, a, b, OAK, .028, 1.0)  # the right cover broke over the edge of a lectern
-def torncorner(h, width, a, b): return broken(h, width, a, b, TORN, .040, 1.0)  # the left one lost the corner by the spine when the spine was ripped off
+def brokenoak(h, width, a, b): return broken(h, width, a, b, OAK, .016, 1.0)  # the right cover broke over the edge of a lectern
+def torncorner(h, width, a, b): return broken(h, width, a, b, TORN, .020, 1.0)  # the left one lost the corner by the spine when the spine was ripped off
 
 
 def stub(P, r, rag, seed, n=14):

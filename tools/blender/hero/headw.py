@@ -28,3 +28,19 @@ def headweights(b, log=False):
     if log:
         for nm, c0 in (("chin", (0, -.140, 1.650)), ("lower lip", (0, -.152, 1.671)), ("upper lip", (0, -.153, 1.686)), ("mouth corner", (.026, -.142, 1.678)), ("jaw corner", (.057, -.064, 1.660)), ("under the chin", (0, -.095, 1.632)), ("cheek", (.050, -.105, 1.690)), ("lid", (.032, -.134, 1.752)), ("nape", (0, .045, 1.640)), ("throat", (0, -.045, 1.590))): i = np.linalg.norm(V - c0, axis=1).argmin(); print("%-15s %s" % (nm, "  ".join("%s %.2f" % (n[j], out[i, j]) for j in np.argsort(-out[i])[:4] if out[i, j] > .01)))
     return out
+
+
+def lips(V, F, W, names, log=True):
+    """The game mesh takes its weights from the nearest point of the fine body. Where the lips lie on each other that is the wrong lip every second time, and the open mouth is hung with curtains.
+    So here the share of the jaw is measured again along this mesh: how much further is it to the upper lip than to the lower one? At the corner both are equally far, inside the cheek too."""
+    V, F = np.asarray(V, float), np.asarray(F); key = np.unique(np.round(V, 5), axis=0, return_inverse=True)[1].ravel(); n = key.max() + 1; P = np.zeros((n, 3)); P[key] = V; G = key[F]; N = np.zeros((n, 3)); fn = np.cross(P[G[:, 1]] - P[G[:, 0]], P[G[:, 2]] - P[G[:, 0]])
+    for k in range(3): np.add.at(N, G[:, k], fn)
+    N /= np.maximum(np.linalg.norm(N, axis=1), 1e-12)[:, None]; near = (np.abs(P[:, 0]) < .05) & (P[:, 1] < -.05) & (P[:, 2] > 1.625) & (P[:, 2] < 1.725); E = np.concatenate([G[:, [0, 1]], G[:, [1, 2]], G[:, [2, 0]]]); E = np.unique(np.sort(E[near[E].all(1)], 1), axis=0); E = E[E[:, 0] != E[:, 1]]
+    D = coo_matrix((np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1) + 1e-7, (E[:, 0], E[:, 1])), (n, n)).tocsr(); x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]; out = near & (N[:, 1] < -.35) & (x < .0185) & (y < -.141); up, lo = out & (z > 1.6825) & (z < 1.691), out & (z > 1.665) & (z < 1.6745)
+    dU, dL = (np.minimum(dijkstra(D, directed=False, indices=np.nonzero(s)[0], min_only=True), .2) for s in (up, lo)); t = (dU - dL) / (2 * CORNER); j = np.where(t > 0, .44 + .56 * step(np.abs(t)), .44 - .44 * step(np.abs(t))); A = coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (n, n)).tocsr(); A = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
+    for _ in range(3): j = np.where(near, .6 * j + .4 * (A @ j), j)
+    m = np.minimum(dU, dL); inside = near & ((N * (P - [0, -.105, 1.680])).sum(1) < 0) & (x < .040) & (y > -.150); on = np.where(near, np.maximum(1 - step((m - .016) / .016), inside), 0)  # on the skin it fades out, inside the mouth it holds everywhere
+    for _ in range(4): on = np.where(near, .5 * on + .5 * (A @ on), on)
+    h, w = names.index("Head"), names.index("Jaw"); W = np.array(W, float); s = W[:, h] + W[:, w]; old = W[:, w] / np.maximum(s, 1e-9); new = old + (j[key] - old) * on[key]; W[:, h], W[:, w] = s * (1 - new), s * new
+    if log: print("   lips: %d points, %d of them had hung on the wrong lip" % ((on[key] > .5).sum(), ((np.abs(new - old) > .35) & (on[key] > .5)).sum()))
+    return W

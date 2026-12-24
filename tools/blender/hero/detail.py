@@ -9,7 +9,7 @@ from scipy.ndimage import gaussian_filter as gauss, zoom
 import tailor as T
 PH = os.environ.get("PH", r"C:/Users/ijlog/AppData/Local/Temp/claude/s/358667208288/scratchpad/dl/ph"); OUT = os.path.join(T.WORK, "tex"); N = 1024
 SCAN = dict(Wool=("caban", .22, 1.0, 1.5, 6), Linen=("rough_linen", .20, .9, .8), Twill=("terlenka", .13, 1.0, .9), Leather=("brown_leather", .28, .9, .7), Suede=("leather_white", .16, .7, .6), Canvas=("hessian_380", .16, 1.0, .9), Calf=("leather_red_02", .22, .8, .6))
-SIZE = {k: v[1] for k, v in SCAN.items()}; SIZE.update(Tweed=.096, Skin=.032, Vellum=.050, Knit=.0384, Lining=.0240)
+SIZE = {k: v[1] for k, v in SCAN.items()}; SIZE.update(Tweed=.048, Skin=.032, Vellum=.050, Knit=.0384, Lining=.0240)
 
 
 def load(i, k):
@@ -43,7 +43,7 @@ def from_height(kind, h, over, sm, size, gain=1.0): m = size / N; gx, gy = (np.r
 
 def tweed():
     from tex import herring
-    s = SIZE["Tweed"]; y, x = np.meshgrid((N - .5 - np.arange(N)) / N * s, (np.arange(N) + .5) / N * s, indexing="ij"); rib, col = herring(x, y); f = wrapnoise(N, 60, 400, 1); fuzz = wrapnoise(N, 8, 60, 2); k = np.floor(x / .008) % 2; along = np.where(k == 0, x + y * 1.0, x - y * 1.0); yarn = .5 + .5 * np.sin(2 * np.pi * along / .0012); h = .00030 * rib * (.6 + .4 * yarn) + .00006 * f + .00005 * fuzz
+    s = SIZE["Tweed"]; y, x = np.meshgrid((N - .5 - np.arange(N)) / N * s, (np.arange(N) + .5) / N * s, indexing="ij"); rib, col = herring(x, y); f = wrapnoise(N, 60, 400, 1); fuzz = wrapnoise(N, 8, 60, 2); k = np.floor(x / .004) % 2; along = np.where(k == 0, x + y * 1.0, x - y * 1.0); yarn = .5 + .5 * np.sin(2 * np.pi * along / .0006); h = .00013 * rib * (.6 + .4 * yarn) + .00004 * f + .00005 * fuzz
     from_height("Tweed", h, np.clip(.5 + .10 * (yarn - .5) + .07 * f + .05 * fuzz, .15, .85), np.clip(.5 + .05 * f, 0, 1), s, .9)
 
 
