@@ -137,10 +137,10 @@ def lights(kind, center=(0, 0, 1.0), scale=1.0):
         area("key", at(-3.4, -0.5, 1.1), center, 0.7 * s, 300 * p, (1.0, 0.95, 0.88))
         area("kick", at(2.6, 2.4, 1.4), center, 0.8 * s, 34 * p, (0.75, 0.85, 1.0))
     elif kind == "mood":
-        world((0.012, 0.020, 0.024), 1.0)
-        area("moon", at(2.4, 2.8, 4.2), center, 1.4 * s, 210 * p, (0.55, 0.70, 0.95))
-        area("lamp", at(-2.6, -1.7, 1.9), center, 0.45 * s, 120 * p, (1.0, 0.66, 0.38))
-        area("bounce", at(0.5, -3.2, -0.6), center, 2.4 * s, 9 * p, (0.5, 0.65, 0.68))
+        world((0.015, 0.019, 0.021), 1.0)  # night, sky and lamp as grey as the game's camera makes them (white balance, saturation -14)
+        area("moon", at(2.4, 2.8, 4.2), center, 1.4 * s, 210 * p, (0.74, 0.81, 0.92))
+        area("lamp", at(-2.6, -1.7, 1.9), center, 0.45 * s, 120 * p, (1.0, 0.80, 0.60))
+        area("bounce", at(0.5, -3.2, -0.6), center, 2.4 * s, 9 * p, (0.60, 0.67, 0.69))
     return kind
 
 

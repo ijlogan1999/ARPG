@@ -58,21 +58,21 @@ class Mass:
     def __init__(s, h, A):
         e, _n, f = h.skull(A[:, 2:]); e, f = e.ravel(), f.reshape(-1, 3); s.h = h; u = np.nonzero(density(h.V - h.J) > .3)[0]; u = u[::max(len(u) // 7000, 1)]; V = h.V[u]; E = e[cKDTree(f).query(V, k=45, workers=2)[1]]; m, o = np.percentile(E, 45, axis=1), np.percentile(E, 74, axis=1); s.t = cKDTree(V); nb = s.t.query(V, k=40, workers=2)[1]; s.o = o
         for _ in range(3): m, s.o = m[nb].mean(1), s.o[nb].mean(1)
-        q = V - h.J; x, y = q[:, 0], q[:, 1]; d = np.where(y < .030, np.abs(x - part(y)), np.hypot(x - part(.030), y - .030)); s.m = np.clip(.88 * m + .0008, .0006, .0135) * np.where(q[:, 2] > .085, .10 + .90 * ss((d - .001) / .017), 1) * (.12 + .88 * ss((h.border(V) - .002) / .024))
+        q = V - h.J; x, y = q[:, 0], q[:, 1]; d = np.where(y < .030, np.abs(x - part(y)), np.hypot(x - part(.030), y - .030)); s.m = np.clip(.90 * m + .0008 * ss((q[:, 2] - .085) / .02) + .0008, .0006, .0140) * np.where(q[:, 2] > .085, .10 + .90 * ss((d - .0005) / .009), 1) * (.12 + .88 * ss((h.border(V) - .002) / .024))
 
     def __call__(s, P, top=False):
         q = P.reshape(-1, 3); d, i = s.t.query(q, k=6, workers=2); w = 1 / (d + 1e-3) ** 2; return (((s.o if top else s.m)[i] * w).sum(1) / w.sum(1)).reshape(P.shape[:-1])
 
     def lift(s, P, more):
         """Lines on the skull -> lines on the mass, `more` metres above it, rising from where they begin."""
-        l = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], 1); e, n, _f = s.h.skull(P); return P + n * (np.maximum(s(P) + np.reshape(more, (-1, 1)) - e, 0) * ss(l / .024) ** .8)[..., None]
+        l = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], 1); e, n, _f = s.h.skull(P); return P + n * (np.maximum(s(P) + np.reshape(more, (-1, 1)) - e, 0) * ss(l / .013) ** .8)[..., None]
 
     def settle(s, P, r, share, rough=.0012):
         """Neighbours lie at nearly one height, as combed hair does; what hangs free at a tip stays as it is. share: how much of the difference is taken away (more beside the parting)."""
-        l = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], 1); e, n, _f = s.h.skull(P); q = P - s.h.J; near = ss((.055 - np.abs(q[..., 0] - part(q[..., 1]))) / .03) * ss((q[..., 2] - .085) / .02); w = np.clip(share + (.82 - share) * near, 0, 1) * ss((.030 - e) / .010) * ss((s.h.border(P) - .003) / .012); want = np.minimum(1.05 * s(P, True) + .0056 + r.normal(0, rough, len(P))[:, None], .0006 + (.75 - .33 * near) * l); return P + n * ((want - e) * w)[..., None]
+        l = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], 1); e, n, _f = s.h.skull(P); q = P - s.h.J; near = ss((.055 - np.abs(q[..., 0] - part(q[..., 1]))) / .03) * ss((q[..., 2] - .085) / .02); w = np.clip(share + (.82 - share) * near, 0, 1) * ss((.030 - e) / .010) * ss((s.h.border(P) - .003) / .012); want = np.minimum(1.05 * s(P, True) + .0056 - .0010 * near + r.normal(0, rough, len(P))[:, None] * (1 - .5 * near), .0006 + (.75 - .33 * near) * l); return P + n * ((want - e) * w)[..., None]
 
 
-    def press(s, P, more=.0066):
+    def press(s, P, more=.0056):
         """On top of the head no lock stands up in a hoop: at most `more` over the height of the approved ones there."""
         e, n, _f = s.h.skull(P); q = P - s.h.J; near = ss((.060 - np.abs(q[..., 0] - part(q[..., 1]))) / .025) * ss((q[..., 2] - .080) / .02); return P - n * (np.maximum(e - 1.05 * s(P, True) - more, 0) * near)[..., None]
 

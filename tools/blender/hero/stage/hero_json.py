@@ -8,9 +8,9 @@ import numpy as np
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..")); OUT = os.path.join(ROOT, "Assets", "Art", "Characters", "occult_scholar_hero", "hero.json")
 ZONES = sys.argv[sys.argv.index("--zones") + 1] if "--zones" in sys.argv else os.path.join(ROOT, "hero", "work", "stage", "standin", "zones")
 SLOTS = ["body", "hands", "feet", "belt", "off_hand"]
-BASE = ["Body_Head", "Body_ArmR", "Body_HandL", "Body_Eyes", "Body_Hair", "Plain_Shirt", "Plain_Waist", "Plain_Trousers", "Plain_Shoes"]
+BASE = ["Body_Head", "Body_ArmR", "Body_HandL", "Body_Eyes", "Body_Hair", "Plain_Shirt", "Plain_Waist", "Plain_Hips", "Plain_Trousers", "Plain_Shoes"]
 ITEMS = [
-    dict(id="bound_greatcoat", slot="body", name="Bound greatcoat", show=["Bound_Coat", "Bound_Covers", "Bound_Under"], hide=["Plain_Shirt", "Plain_Waist"]),
+    dict(id="bound_greatcoat", slot="body", name="Bound greatcoat", show=["Bound_Coat", "Bound_Covers", "Bound_Under"], hide=["Plain_Shirt", "Plain_Waist", "Plain_Hips"]),
     dict(id="base_tweed_jacket", slot="body", name="Tweed jacket", show=["Tweed_Jacket", "Tweed_Under"], hide=["Plain_Shirt", "Plain_Waist"]),
     dict(id="bound_glove", slot="hands", name="Grey glove", show=["Bound_Glove"], hide=["Body_HandL"]),
     dict(id="bound_boots", slot="feet", name="Laced boots", show=["Bound_Boots"], hide=["Plain_Shoes", "Plain_Trousers"]),

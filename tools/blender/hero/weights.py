@@ -20,7 +20,7 @@ near = lambda a, b: np.abs((a - b + 180) % 360 - 180)
 
 # ------------------------------------------------------------------------------------------------ bones
 # chain of the coat: angle, panels it carries, heights of its joints (the last one is the hem, measured)
-COAT = dict(Coat_F=(-9, "Left"), Coat_LF=(27, "Left"), Coat_L=(62, "Left"), Coat_LS=(98, "Left"), Coat_LB=(133, "Left"), Coat_B=(166, "Left"), Coat_E=(190, "Left"), Coat_RB=(-152, "RightBack"), Coat_RS=(-114, "RightBack"), Coat_RF=(-48, "RightFront"))
+COAT = dict(Coat_F=(-9, "Left"), Coat_LF=(27, "Left"), Coat_L=(62, "Left"), Coat_LS=(98, "Left"), Coat_LB=(133, "Left"), Coat_B=(166, "Left"), Coat_E=(190, "Left"), Coat_RB=(-152, "RightBack"), Coat_RS=(-114, "RightBack"), Coat_RF=(-48, "RightFront"), Coat_RG=(-12, "RightFront"))
 LEVELS = (1.11, .86, .60, .36); HANG = (1.145, 1.05)  # above the first height the coat goes with the body, below the second one with its chains. They turn just below the belt: a thigh that comes up high must lift the cloth from there
 
 
@@ -35,7 +35,7 @@ def sheet(name, full=True):
 def chains():
     D = sheet("Coat"); isl = np.array([str(k) for k in D["isl"]]); I = isl[D["LI"]]; B = []
     for n, (a, own) in COAT.items():
-        V = D["LV"][[k.startswith("coat." + own) and "Sleeve" not in k for k in I]].astype(float); m = near(ang(V), a) < 11; low = V[m, 2].min() if n != "Coat_RF" else .80; z = ([q for q in LEVELS if q > low + .07] or [low + .10]) + [low]; P = []
+        V = D["LV"][[k.startswith("coat." + own) and "Sleeve" not in k for k in I]].astype(float); m = near(ang(V), a) < 11; low = V[m, 2].min() if n not in ("Coat_RF", "Coat_RG") else .80; z = ([q for q in LEVELS if q > low + .07] or [low + .10]) + [low]; P = []
         for q in z: w = np.exp(-((V[:, 2] - q) / .02) ** 2 - (near(ang(V), a) / 7) ** 2) + 1e-12; r = (np.hypot(V[:, 0], V[:, 1] - C0[1]) * w).sum() / w.sum(); P.append([np.sin(np.radians(a)) * r, C0[1] - np.cos(np.radians(a)) * r, q])
         out = np.array([np.sin(np.radians(a)), -np.cos(np.radians(a)), 0]); B += [bone("%s_%d" % (n, i + 1), "Hips" if i == 0 else "%s_%d" % (n, i), P[i], P[i + 1], np.cross([0, 0, 1.0], out)) for i in range(len(P) - 1)]
     D = sheet("Book"); isl = [str(k) for k in D["names"]]; part = lambda n: D["LV"][D["LP"] == isl.index(n)].astype(float)
@@ -106,7 +106,7 @@ def closest(p, a, b, c):
 
 # ------------------------------------------------------------------------------------------------ zones
 # zone: the pieces of cloth it is made of, how far weights are evened out along them; everything else is sewn to the nearest of them
-MAIN = dict(Plain_Shirt=dict(pshirt=.022, lcuff=.012, scollar=.02, rsleeve=.012), Plain_Trousers=dict(ptrousers=.022), Plain_Waist=dict(ptrousers=.022), Bound_Under=dict(waistcoat=.03, shirt=.022, lcuff=.012, scollar=.02, rsleeve=.012), Bound_Coat=dict(coat=.030), Tweed_Jacket=dict(jacket=.028), Tweed_Under=dict(jshirt=.022, lcuff=.012, scollar=.02, rsleeve=.012),
+MAIN = dict(Plain_Shirt=dict(pshirt=.022, lcuff=.012, scollar=.02, rsleeve=.012), Plain_Trousers=dict(ptrousers=.022), Plain_Waist=dict(ptrousers=.022), Plain_Hips=dict(ptrousers=.022), Bound_Under=dict(waistcoat=.03, shirt=.022, lcuff=.012, scollar=.02, rsleeve=.012, trousers=.022), Bound_Coat=dict(coat=.030), Tweed_Jacket=dict(jacket=.028), Tweed_Under=dict(jshirt=.022, lcuff=.012, scollar=.02, rsleeve=.012),
             Bound_Boots=dict(LeftBoot=.018, RightBoot=.018, trousers=.022), Plain_Shoes=dict(LeftBoot=.014, RightBoot=.014, LeftSock=.012, RightSock=.012), Tweed_Oxfords=dict(LeftOxford=.014, RightOxford=.014, LeftSock=.012, RightSock=.012), Bound_Belt=dict(belt=.05, cross=.05), Tweed_Satchel=dict(satband=.04))
 STIFF = ("button", "buckle", "prongs", "dees", "studs", "rivets", "keeper", "eyelet", "pen", "chainring", "satrings", "pin", "tieknot", "facing", "deeloop")  # these keep their shape
 

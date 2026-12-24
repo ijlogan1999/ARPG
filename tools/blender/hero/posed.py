@@ -19,9 +19,9 @@ HINGE = dict(Cover=(-14, 165))  # covers turn about their seam only: degrees for
 OVER = ("Coat",)  # cloth that stays on the side of a leg on which it lay at rest: the leg pushes it ahead and never comes through
 WIDE = 1.6  # so many times wider than it is counts a leg there, so that it does not slip between two chains
 # Round the body from the right half of the vent to the edge of the left one. Neighbours in one cloth are tied to each other (how firmly), the others only have cloth between them in the jacket (0).
-ROUND = ("Coat_RB_1", "Coat_RS_1", "Coat_RF_1", "Coat_F_1", "Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1", "Coat_B_1", "Coat_E_1"); TIE = (.6, 0, 0, .6, .6, .6, .6, .6, .6)
+ROUND = ("Coat_RB_1", "Coat_RS_1", "Coat_RF_1", "Coat_RG_1", "Coat_F_1", "Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1", "Coat_B_1", "Coat_E_1"); TIE = (.6, 0, .6, None, .6, .6, .6, .6, .6, .6)  # share the neighbour goes along; 0: two edges side by side, not sewn together; None: they lie on each other
 LINKS = [(a, b, q, k % 2) for k, (a, b, q) in enumerate(zip(ROUND, ROUND[1:], TIE)) if q]  # last: every second pair is worked out at once, for those share no chain
-NEAR = [(a, b, k % 2) for k, (a, b, q) in enumerate(zip(ROUND, ROUND[1:], TIE)) if not q]
+NEAR = [(a, b, k % 2) for k, (a, b, q) in enumerate(zip(ROUND, ROUND[1:], TIE)) if q == 0]
 BETWEEN = (.25, .5, .75)  # places between two linked chains that keep off the legs as well
 LEVEL = .4  # how far cloth keeps hanging straight down when the hips tip, instead of going with them like a board; not any more when she is upside down
 FAST, SUDDEN = 5, 260  # nothing that hangs moves faster beside her body than this (m/s), and no faster does it change its way (m/s2): a push that wants more takes some frames, instead of a jump

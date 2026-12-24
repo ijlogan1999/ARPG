@@ -29,7 +29,12 @@ inside; only the leather of the book covers is red; the paper inside the covers 
 shirt; slate trousers; the right arm is dry, pale vellum with ruled lines, prick holes and three sewn holes, a tidemark above the elbow where
 the skin changes, black ink on the fingertips, and the only glow of the figure is the small light behind the tendons, sick green seen straight on and magenta at a
 graze; the tall boots are nearly as dark as the coat and drier at ankle and ball; one lace is pale binder's cord; one brass button on
-the tweed jacket among horn ones; grey hair at the temples; thin plucked eyebrows; the right eyelid droops and the right pupil is small.
+the tweed jacket among horn ones; grey hair at the temples; thin plucked eyebrows; the right eyelid droops and the right pupil is small. The coat's hem
+holds bars of lead type in small sewn pockets. The straps are old, cracked officer's leather.
+
+**Numbers, so that nobody has to guess:** each sheet has 4096 x 4096 pixels. On a millimetre of the model lie 4.8 of them on the face, 5.7 on the
+neck and the right arm, 4.3 on the book covers, 2.5 on boots and leather, 2.4 on shirts, 2.1 on the tweed, 1.9 on the coat; a fine weave is
+laid over all cloth on top of that.
 
 List at least five specific faults, worst first, each with picture and panel, place on the figure, what is wrong, how to fix it, and how
 bad it is (BLOCKER, MAJOR, MINOR). Then what you would keep at all costs. Write it to `reviews/step5_round1/REVIEW.md`, the only file you

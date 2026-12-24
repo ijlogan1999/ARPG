@@ -10,7 +10,7 @@ from scipy.sparse import coo_matrix
 from scipy.sparse.csgraph import connected_components
 import zones
 Z, RIG = zones.OUT, os.path.join(zones.WORK, "rig"); un = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-9); sm = lambda t: np.clip(t, 0, 1) ** 2 * (3 - 2 * np.clip(t, 0, 1)); hit = lambda n, p: any(fnmatch.fnmatchcase(n, q) for q in p)
-OVER = dict(C=(("Bound_Coat", ("coat", "lapel*", "gusset")),), T=(("Tweed_Jacket", ("jacket", "jlapel*", "jcollar", "jpocket*", "jflap*", "jtuck")), ("Plain_Trousers", ("ptrousers",))), P=(("Plain_Shirt", ("pshirt",)), ("Plain_Waist", ("*",)), ("Plain_Trousers", ("ptrousers",))))
+OVER = dict(C=(("Bound_Coat", ("coat", "lapel*", "gusset")),), T=(("Tweed_Jacket", ("jacket", "jlapel*", "jcollar", "jpocket*", "jflap*", "jtuck")), ("Plain_Hips", ("ptrousers",)), ("Plain_Trousers", ("ptrousers",))), P=(("Plain_Shirt", ("pshirt",)), ("Plain_Waist", ("*",)), ("Plain_Hips", ("ptrousers",)), ("Plain_Trousers", ("ptrousers",))))
 MADE = dict(Bound_Belt="C", Bound_Hipstrap="C", Bound_Folio="C", Tweed_Satchel="T")
 STIFF = ("buckle", "prongs", "keeper", "chainring", "deeloop?", "dees", "studs", "crossend?", "satbuckle*", "satrings", "satrivets", "sattab*", "satchel", "satflap", "satstrap*"); ONE = ("satchel", "satflap", "satstrap*", "satbuckle*"); BOOK = ("pages", "leaf", "slips", "wrap", "whipping", "frog", "frogrivets", "frogstrap", "cuffbuttons", "bookchain")
 load = lambda z: dict(np.load(os.path.join(Z, z + "_LOD0.npz")))

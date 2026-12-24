@@ -149,7 +149,7 @@ def spare(V, F, W, U, skip):
 
 
 # ------------------------------------------------------------------------------------------------ the light meshes of a sheet
-TOL = dict(head=.00014, arm=.0002, lhand=.0002, glove=.0003, coat=.00056, jacket=.0004, pshirt=.0004, jshirt=.0004, shirt=.0005, waistcoat=.0004, trousers=.0004, ptrousers=.0004, LeftBoot=.0004, RightBoot=.0004, LeftOxford=.0004, RightOxford=.0004, wrap=.0006, scollar=.0003, rsleeve=.0004,
+TOL = dict(head=.00014, arm=.0002, lhand=.0002, glove=.0003, coat=.00056, jacket=.0004, pshirt=.00024, jshirt=.0004, shirt=.0005, waistcoat=.0004, trousers=.0004, ptrousers=.00024, LeftBoot=.0004, RightBoot=.0004, LeftOxford=.0004, RightOxford=.0004, wrap=.0006, scollar=.0003, rsleeve=.0004,
            LeftSole0=.0003, RightSole0=.0003, LeftSole1=.0003, RightSole1=.0003, LeftOxSole0=.0003, RightOxSole0=.0003, LeftOxSole1=.0003, RightOxSole1=.0003, satchel=.0005, lapelLeft=.0004, lapelRight=.0004, jlapelLeft=.0004, jlapelRight=.0004, jcollar=.0004, cuff=.0004, stand=.0004, turnback=.0005, jpocketLeft=.0004, spine=.0004, turnupLeft=.0004, turnupRight=.0004, waistband=.0003, jturn=.0003, boardL=.0004, boardR=.0004)
 FINGERS = ("Thumb", "Index", "Middle", "Ring", "Little")
 # joint: (how far round it, longest edge there)

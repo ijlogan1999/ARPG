@@ -32,14 +32,15 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 9:25 AM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 9:53 AM New York. If the work stops, exactly here it goes on:**
 
-1. Step 4, the fine model, has passed: review round 7 (`reviews/step4_round7/REVIEW.md`) found nothing above minor. Its ten minor faults are being corrected now, together with the textures.
-   Coat set 99,192 triangles, limit 100,000. The whole chain after a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm`
+1. Step 4, the fine model, has passed: review round 7 (`reviews/step4_round7/REVIEW.md`) found nothing above minor. Its ten minor faults are corrected (D486).
+   Coat set 99,796 triangles, limit 100,000. The whole chain after a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm`
    (looks with commas, sheets with spaces, exactly like this), then `python lods.py`. The script goes on when a step fails: look for "Error" in its output, in `hero/work/game/log_<look>.txt` and in
    `hero/work/tex/log_<Sheet>.txt`. After a change of `reduce.py`, `seat.py`, `bake.py` or `tex.py` only: copy `hero/work/game/full/sheet_*.npz` to `hero/work/game/`, `python reduce.py <sheets>`, then
    `bash run/after.sh "Coat Kit Book Plain Tweed" <review folder>` (bakes, paints, rebuilds the looks, renders the review pictures, about 6 minutes).
-2. Next: step 5, textures. `bash run/round4.sh step5_round1 color`, look at every picture, then a fresh reviewer with `reviews/step5_round1/ORDER.md`. At least three rounds.
+2. Now: step 5, textures. Round 1 was given to a fresh reviewer at 9:52 AM (`reviews/step5_round1/ORDER.md`, answer in `REVIEW.md` beside it). At least three rounds. After corrections:
+   `bash tools/blender/hero/run/again.sh "<looks,comma>|-" "<sheets to convert>|-" "<sheets only to paint>|-"`, then `bash run/round4.sh step5_round2 color`, look at every picture, new reviewer.
    The cloth rules (`posed.py` for the previews, `HeroSprings.cs` for the game) are the same in both since D482 to D485.
 3. The mouth has teeth, gums and a tongue (`hair/mouth.py`), and its corners part slowly (`headw.py`); look at the test pose `jaw` again.
 4. Unity: scripts are committed, among them the new rule that covers and coat hem fold over on the ground. It compiles but has not run in the scene yet: `stage/deliver.sh` is next.

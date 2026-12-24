@@ -8,17 +8,17 @@ WORK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)),
 BRACES = ("brace*",)
 ZONES = dict(
     Body_Head=("Skin", ("head",)), Body_ArmR=("Arm", ("arm", "nib", "tendons", "armstitch")), Body_HandL=("Arm", ("lhand",)),
-    Plain_Shirt=("Plain", ("pshirt", "scollar", "lcuff", "lcuffb", "sbuttons", "rsleeve", "garter") + BRACES), Plain_Waist=("Plain", ("ptrousers", "waistband", "bandend")), Plain_Trousers=("Plain", ("ptrousers", "turnup*")), Plain_Shoes=("Plain", ("*Boot", "*Sole?", "*Sock", "*Laces")),
-    Bound_Coat=("Coat", ("*",)), Bound_Covers=("Book", ("board?", "shoeL", "shoepinL", "calfR", "turn?", "stumps", "spine", "stubs")), Bound_Under=("Kit", ("waistcoat", "wbuttons", "shirt", "scollar", "lcuff", "lcuffb", "sbuttons", "rsleeve", "garter")),
+    Plain_Shirt=("Plain", ("pshirt", "scollar", "lcuff", "lcuffb", "sbuttons", "rsleeve", "garter") + BRACES), Plain_Waist=("Plain", ("ptrousers", "waistband", "bandend")), Plain_Hips=("Plain", ("ptrousers",)), Plain_Trousers=("Plain", ("ptrousers", "turnup*")), Plain_Shoes=("Plain", ("*Boot", "*Sole?", "*Sock", "*Laces")),
+    Bound_Coat=("Coat", ("*",)), Bound_Covers=("Book", ("board?", "shoeL", "shoepinL", "calfR", "turn?", "stumps", "spine", "stubs")), Bound_Under=("Kit", ("waistcoat", "wbuttons", "shirt", "scollar", "lcuff", "lcuffb", "sbuttons", "rsleeve", "garter", "trousers")),
     Bound_Glove=("Kit", ("glove", "glovebutton")), Bound_Boots=("Kit", ("*Boot", "*Sole?", "*Laces", "trousers")), Bound_Belt=("Kit", ("belt", "belttail", "buckle", "prongs", "keeper", "chainring", "deeloop?", "cross", "crossend?", "dees", "studs")),
     Bound_Folio=("Book", ("pages", "leaf", "slips", "wrap", "whipping", "frog", "frogrivets", "frogstrap", "cuffbuttons", "bookchain", "swag")),
     Tweed_Jacket=("Tweed", ("jacket", "jlapel*", "jcollar", "jbutton*", "jpocket*", "jflap*", "jbreast", "pen", "penclip", "jelbow", "jlining", "jthreads", "jtuck*", "jturn", "jseam", "tie", "tieloop*", "tieknot")),
     Tweed_Under=("Tweed", ("jshirt", "scollar", "rsleeve", "lcuff", "lcuffb", "sbuttons")), Tweed_Oxfords=("Tweed", ("*Oxford", "*Ox*", "*Sock")), Tweed_Satchel=("Tweed", ("sat*",)))
-LOOKS = dict(a=("Body_Head", "Body_ArmR", "Bound_Coat", "Bound_Covers", "Bound_Under", "Bound_Glove", "Bound_Boots", "Bound_Belt", "Bound_Folio"), under=("Body_Head", "Body_ArmR", "Body_HandL", "Plain_Shirt", "Plain_Waist", "Plain_Trousers", "Plain_Shoes"),
-             tweed=("Body_Head", "Body_ArmR", "Body_HandL", "Tweed_Jacket", "Tweed_Under", "Plain_Trousers", "Tweed_Oxfords", "Tweed_Satchel"))
-# Trousers come in two halves, so that coat, jacket, boots and shoes go together in every mix: the seat (hidden by coat and jacket) and the legs (another pair when they are tucked into the boots).
-# part, height of the cut, side that stays; the legs reach a finger's breadth under the seat
-CUTS = dict(Plain_Waist=("ptrousers", .920, 1), Plain_Trousers=("ptrousers", .935, -1), Bound_Boots=("trousers", .998, -1))
+LOOKS = dict(a=("Body_Head", "Body_ArmR", "Bound_Coat", "Bound_Covers", "Bound_Under", "Bound_Glove", "Bound_Boots", "Bound_Belt", "Bound_Folio"), under=("Body_Head", "Body_ArmR", "Body_HandL", "Plain_Shirt", "Plain_Waist", "Plain_Hips", "Plain_Trousers", "Plain_Shoes"),
+             tweed=("Body_Head", "Body_ArmR", "Body_HandL", "Tweed_Jacket", "Tweed_Under", "Plain_Hips", "Plain_Trousers", "Tweed_Oxfords", "Tweed_Satchel"))
+# Trousers come in three pieces, so that coat, jacket, boots and shoes go together in every mix: the waist (hidden by coat and jacket), the hips (the coat brings its own; they show when a knee comes up and lifts the cloth) and the legs (another pair when they are tucked into the boots).
+# part, height of the cut, side that stays, from which height and how far it lies inside its neighbour; every piece reaches a finger's breadth under the next one
+CUTS = dict(Plain_Waist=(("ptrousers", 1.100, 1),), Plain_Hips=(("ptrousers", .920, 1), ("ptrousers", 1.114, -1, 1.084, .0002)), Plain_Trousers=(("ptrousers", .935, -1, .905, .0002),), Bound_Boots=(("trousers", .998, -1, .925, .0015),), Bound_Under=(("trousers", .920, 1),))
 # what a part is made of, first match counts
 KIND = dict(
     Skin=(("Skin", ("*",)),), Arm=(("Skin", ("lhand",)), ("Hue", ("tendons",)), ("Vellum", ("*",))),
@@ -88,7 +88,7 @@ def inset(D, d=.0055, over=.030):
     N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); rim = np.unique(E[c == 1]); a, b = P[E[c == 1][:, 0]], P[E[c == 1][:, 1]]; R = np.concatenate([a * (1 - t) + b * t for t in np.linspace(0, 1, 9)]); q = np.clip(cKDTree(R).query(P)[0] / over, 0, 1); q = q * q * (3 - 2 * q); q[rim] = 0; V[u] += (N * (d * q)[:, None])[k]; D["V"] = V.astype(D["V"].dtype); print("lining: %d points stand up to %.1f mm further in" % (len(u), 1e3 * d * q.max())); return D
 
 
-def cut(D, part, z, side):
+def cut(D, part, z, side, z0=0.0, amt=0.0):
     """What lies above (side 1) or below (-1) the height z of one part; faces on the line are divided."""
     V, F = D["V"].astype(float), D["F"]; own = np.array([str(p) == part for p in D["parts"]])[D["part"]]; s = side * (V[:, 2] - z); keep = np.nonzero(~own | (s[F] >= 0).all(1))[0]; mix = np.nonzero(own & (s[F] >= 0).any(1) & (s[F] < 0).any(1))[0]; new, pts, tri, src = {}, [], [], []; w = D["weld"]; wn = {}
     def mid(i, j):
@@ -108,7 +108,7 @@ def cut(D, part, z, side):
     F = np.concatenate([F[keep], np.array(tri, F.dtype).reshape(-1, 3)]); g = np.r_[keep, np.array(src, int)]; o = np.argsort(D["mat"][g], kind="stable"); F, g = F[o], g[o]; u, inv = np.unique(F, return_inverse=True); D.update(F=inv.reshape(-1, 3).astype(np.int32), mat=D["mat"][g], part=D["part"][g])
     for k in ("V", "N", "UV0", "UV1", "isl"): D[k] = D[k][u]
     D["weld"] = np.unique(D["weld"][u], return_inverse=True)[1].ravel().astype(np.int32)
-    if side < 0: own = np.zeros(len(u), bool); own[np.unique(D["F"][np.array([str(p) == part for p in D["parts"]])[D["part"]]])] = True; z0, amt = (.925, .0015) if z > .95 else (z - .030, .0002); q = np.clip((D["V"][:, 2] - z0) / .020, 0, 1) * own; D["V"] = (D["V"] - D["N"] * (amt * q * q * (3 - 2 * q))[:, None]).astype(np.float32)  # what goes on under the coat lies a little inside the seat of the plain trousers
+    if side < 0: own = np.zeros(len(u), bool); own[np.unique(D["F"][np.array([str(p) == part for p in D["parts"]])[D["part"]]])] = True; q = np.clip((D["V"][:, 2] - z0) / .020, 0, 1) * own; D["V"] = (D["V"] - D["N"] * (amt * q * q * (3 - 2 * q))[:, None]).astype(np.float32)  # what goes on under the coat lies a little inside the seat of the plain trousers
     return D
 
 
@@ -149,7 +149,9 @@ def zone(name):
     """One zone as arrays; its points are split wherever the layout or the normal breaks."""
     sh, pats = ZONES[name]; S = sheet(sh); names = [str(n) for n in S["names"]]; on = np.array([hit(n, pats) for n in names]); P = S["LP"][S["LF"][:, 0]]; f = np.nonzero(on[P])[0]; F = S["LF"][f]; u, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 3)
     kinds = [kind(sh, n) for n in names]; mats = sorted({kinds[p] for p in np.unique(P[f])}); mat = np.array([mats.index(kinds[p]) for p in P[f]], np.int32); o = np.argsort(mat, kind="stable")
-    D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = hidden(D) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else cut(D, *CUTS[name]) if name in CUTS else D; D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(D) if name == "Bound_Folio" else D
+    D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = hidden(D) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else D
+    for c in CUTS.get(name, ()): D = cut(D, *c)
+    D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(D) if name == "Bound_Folio" else D
 
 
 if __name__ == "__main__":
@@ -157,4 +159,4 @@ if __name__ == "__main__":
     for z in sys.argv[1:] or ZONES: q = zone(z); n[z] = len(q["F"]); np.savez(os.path.join(OUT, z + "_LOD0.npz"), **q); print("%-15s %6d triangles %6d points  %s" % (z, n[z], len(q["V"]), " ".join(q["mats"])))
     for k, L in LOOKS.items(): print(k, sum(n.get(z, 0) for z in L), "triangles without hair and eyes")
     for s in {ZONES[z][0] for z in n}:  # nothing may be forgotten, nothing may be worn twice
-        c = {str(p): sum(hit(str(p), ZONES[z][1]) for z in ZONES if ZONES[z][0] == s) for p in sheet(s)["names"]}; bad = {p: q for p, q in c.items() if q != (2 if p == "ptrousers" else 1)}; print(s, "every part in one zone" if not bad else "WRONG %s" % bad)
+        c = {str(p): sum(hit(str(p), ZONES[z][1]) for z in ZONES if ZONES[z][0] == s) for p in sheet(s)["names"]}; bad = {p: q for p, q in c.items() if q != dict(ptrousers=3, trousers=2).get(p, 1)}; print(s, "every part in one zone" if not bad else "WRONG %s" % bad)

@@ -100,7 +100,8 @@ class Boot:
             n = np.array([-np.cos(tilt * DEG), np.sin(tilt * DEG)]); e = (d - d0) * n[0] + (z - z0) * n[1] + .16 * np.abs(l) + .05 * q * l + .0014 * np.sin(l * 160 + z0 * 90); w = (1 - smoothstep((a - .34 - .06 * q * np.sign(l)) / .26)) * smoothstep((d + .030) / .045)
             h += (s.wear != "low") * w * (-dep * np.exp(-(e / wd) ** 2) + .62 * dep * np.exp(-((e - .0100) / .0062) ** 2) + .50 * dep * np.exp(-((e + .0098) / .0060) ** 2))
         top = 1 - smoothstep((a - .40) / .22)
-        for d0, dep in ((.127 - .002 * q, .0030), (.1105, .0036)): e = d - d0 + 3.4 * l ** 2 - .10 * q * l; h += top * (-dep * np.exp(-(e / .0032) ** 2) + .60 * dep * np.exp(-((np.abs(e) - .0078) / .0048) ** 2))
+        k = 1.7 if s.wear == "low" else 1.0  # the thin leather of a town shoe bends in round shallow folds, not in creases
+        for d0, dep in ((.127 - .002 * q, .0030), (.1105 - .003 * (k > 1), .0036)): e = (d - d0 + 3.4 * l ** 2 - .10 * q * l) / k; h += top * dep * (.72 if k > 1 else 1) * (-np.exp(-(e / .0032) ** 2) + .60 * np.exp(-((np.abs(e) - .0078) / .0048) ** 2))
         c = d - .1480 + 2.2 * l ** 2; h += (s.wear != "low") * .0013 * smoothstep(c / .0016) + (s.wear != "low") * .0030 * smoothstep(c / .018) * (1 - smoothstep((c - .030) / .028)) * (1 - smoothstep((a - .30) / .25)); return h
 
     def grid(s, nu=48, nv=90, off=0.0):
