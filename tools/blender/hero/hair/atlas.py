@@ -65,7 +65,7 @@ class Sheet:
         f = lambda q: q.reshape(s.h, s.w // s.X, s.X, -1).mean(2); return f(s.a), f(s.c), f(s.n), f(s.d)
 
 
-def color(r, grey, z, root=.52, tone=1.0, old=0):
+def color(r, grey, z, root=.40, tone=1.0, old=0):
     """Colour along one strand: dark and a little uneven, dry and browner to the tip, darker where it lies deep and near the root."""
     if r.random() < grey:  # a hair that went grey: from the root on, unevenly, and only the few centimetres that have grown since. Further out it is as dark as the others
         b = DARK + (GREY + (WHITE - GREY) * r.uniform(0, 1) ** 1.4 - DARK) * (r.uniform(.88, 1.10) * old if old else r.uniform(.55, 1)); d = DARK + (WARM - DARK) * r.uniform(0, .7); t0, t1 = (r.uniform(.70, 1.0) if old else r.uniform(.22, .40)), r.uniform(.12, .30); f, p, k = r.uniform(5, 14), r.uniform(0, 6.28), r.uniform(.06, .20); b, d = b * r.uniform(.90, 1.05) * tone, d * tone; deep = (.86 + .14 * z) if old else (.66 + .34 * z)
@@ -109,8 +109,8 @@ def cell(kind, w, h, r, j=0):
     S = Sheet(w, h); t = np.arange(h) / h; n = dict(brow=r.integers(2, 5) if j < 6 else 1, lash=r.integers(2, 5), lower=r.integers(1, 4))[kind]
     for i in range(n):
         x0 = ((i + r.uniform(.2, .8)) / n * 2 - 1) * dict(brow=.55, lash=.62, lower=.6)[kind]; lean = dict(brow=r.normal(0, .20), lash=.26 * x0 + r.normal(.02, .07), lower=.34 * x0 + r.normal(0, .12))[kind]; arc = dict(brow=r.normal(.05, .10) * (1 if j < 6 else 3), lash=r.normal(.03, .06), lower=r.normal(0, .08))[kind]
-        x = w / 2 + w / 2 * np.clip(x0 + lean * t + arc * t * t, -.93, .93); t0 = r.uniform(0, .45) if kind == "brow" and n > 1 else 0; e = min(t0 + r.uniform(.46, .62), .985) if t0 else r.uniform(*dict(brow=(.62, .98), lash=(.60, .98), lower=(.45, .95))[kind]); w0 = dict(brow=3.3, lash=6.4, lower=4.2)[kind] * r.uniform(.8, 1.15); u = np.clip((t - t0) / (e - t0), 0, 1); W = w0 * (.6 + .4 * ss(u / .1)) * (1 - .85 * ss((u - .25) / .75)); z = r.random()
-        S.strand(x, W, t0, e, color(r, dict(brow=.10, lash=.03, lower=.05)[kind], z, dict(brow=1.1, lash=.55, lower=1.2)[kind]), r.random(), z)
+        x = w / 2 + w / 2 * np.clip(x0 + lean * t + arc * t * t, -.93, .93); t0 = r.uniform(0, .45) if kind == "brow" and n > 1 else 0; e = min(t0 + r.uniform(.46, .62), .985) if t0 else r.uniform(*dict(brow=(.62, .98), lash=(.60, .98), lower=(.45, .95))[kind]); w0 = dict(brow=4.0, lash=6.4, lower=4.2)[kind] * r.uniform(.8, 1.15); u = np.clip((t - t0) / (e - t0), 0, 1); W = w0 * (.6 + .4 * ss(u / .1)) * (1 - .85 * ss((u - .25) / .75)); z = r.random()
+        S.strand(x, W, t0, e, color(r, dict(brow=.06, lash=.03, lower=.05)[kind], z, dict(brow=.72, lash=.55, lower=1.2)[kind]), r.random(), z)
     return S.done()
 
 

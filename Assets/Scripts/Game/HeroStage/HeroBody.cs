@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace DrownedStar.Game.HeroStage
@@ -75,6 +76,51 @@ namespace DrownedStar.Game.HeroStage
                 y.Bone.localRotation = y.Rest * Quaternion.AngleAxis(y.Share * (e + e * e / 120), Vector3.forward);
             }
         }
+    }
+
+    /// <summary>Her arm passes outside of what hangs at her hip: it is lifted sideways, just so far that the hand clears it. The same rule as Stage._apart in tools/blender/hero/posed.py.</summary>
+    public sealed class HeroArms
+    {
+        private sealed class Arm { public string Zone; public Transform Box, Upper; public Vector3 Side, Away, Back, Up; public Vector2 AlongBack, AlongUp; public float Far; public Transform[] Bones; public Vector3[] At; public float[] R; }
+
+        private readonly List<Arm> _arms = new();
+
+        /// <summary>Whether she wears what belongs to a zone.</summary>
+        public Func<string, bool> Worn = _ => true;
+
+        public HeroArms(HeroFile file, Func<string, Transform> find)
+        {
+            foreach (HeroArm a in file.arms ?? Array.Empty<HeroArm>())
+            {
+                HeroBall[] balls = Array.FindAll(a.balls, b => find(b.bone) != null);
+                if (find(a.bone) == null || find(a.arm) == null) continue;
+                _arms.Add(new Arm { Zone = a.zone, Box = find(a.bone), Upper = find(a.arm), Side = HeroSprings.FromBlender(a.side), Away = HeroSprings.FromBlender(a.away), Back = HeroSprings.FromBlender(a.back), Up = HeroSprings.FromBlender(a.up), AlongBack = new(a.rangeBack[0], a.rangeBack[1]), AlongUp = new(a.rangeUp[0], a.rangeUp[1]), Far = a.far, Bones = Array.ConvertAll(balls, b => find(b.bone)), At = Array.ConvertAll(balls, b => HeroSprings.FromBlender(b.at)), R = Array.ConvertAll(balls, b => b.r) });
+            }
+        }
+
+        /// <summary>Runs after everything that hangs has moved. share: 0 while a clip leads the hand to the thing itself.</summary>
+        public void Tick(float share)
+        {
+            foreach (Arm a in _arms)
+            {
+                if (share <= 0 || !Worn(a.Zone)) continue;
+                Quaternion back = Quaternion.Inverse(a.Box.rotation);
+                Vector3 shoulder = a.Upper.position, out_ = a.Box.rotation * a.Away, axis = default;
+                float most = 0;
+                for (int k = 0; k < a.Bones.Length; k++)
+                {
+                    Vector3 w = a.Bones[k].position + a.Bones[k].rotation * a.At[k], q = back * (w - a.Box.position), lever = w - shoulder, turn = Vector3.Cross(lever, out_);
+                    float go = a.Far + a.R[k] - Vector3.Dot(q, a.Side), n = turn.magnitude;
+                    if (go <= 0 || n < 1e-6f) continue;
+                    go *= Beside(Vector3.Dot(q, a.Back), a.AlongBack, a.R[k], 0.07f) * Beside(Vector3.Dot(q, a.Up), a.AlongUp, a.R[k], 0.06f) / Mathf.Max(n, 0.3f * lever.magnitude);
+                    if (go > most) { most = go; axis = turn / n; }
+                }
+                if (most > 1e-4f) a.Upper.rotation = Quaternion.AngleAxis(Mathf.Min(most * Mathf.Rad2Deg, 30) * share, axis) * a.Upper.rotation;
+            }
+        }
+
+        // 1 beside the box, fading out before its edges come near.
+        private static float Beside(float v, Vector2 range, float r, float soft) => Mathf.SmoothStep(0, 1, (v - range.x + r + soft) / soft) * Mathf.SmoothStep(0, 1, (range.y + r + soft - v) / soft);
     }
 
     /// <summary>Head and eyes follow something of interest within limits; the eyes go first. She blinks, and her eyes are never quite still.</summary>

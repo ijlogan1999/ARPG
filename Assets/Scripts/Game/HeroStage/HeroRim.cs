@@ -12,7 +12,7 @@ namespace DrownedStar.Game.HeroStage
     {
         [SerializeField] private Transform hero;
         [SerializeField] private Camera eye;
-        [SerializeField, Tooltip("Metres behind her and above her chest")] private Vector2 away = new(2.1f, 1.75f);
+        [SerializeField, Tooltip("Metres behind her and above her chest")] private Vector2 away = new(2.86f, 1.3f);
         [SerializeField, Tooltip("Metres it keeps from a wall")] private float clear = 1.5f;
         private Light _light;
         private float _full;

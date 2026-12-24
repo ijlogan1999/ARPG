@@ -95,7 +95,8 @@ namespace DrownedStar.Editor.HeroStage
             return kind switch
             {
                 "Hair" => Hair(sheet),
-                "Hue" => Hue(sheet),
+                "Hue" => Hue(sheet, "DrownedStar/Hero Hue"),
+                "Glow" => Hue(sheet, "DrownedStar/Hero Glow"),
                 "Cornea" => Clear(0.985f, 0.02f),
                 "Tear" => Clear(0.78f, 0.04f),
                 "Eye" => Eye(sheet),
@@ -115,10 +116,10 @@ namespace DrownedStar.Editor.HeroStage
             if (slot.EndsWith("_Vellum")) HDMaterial.SetDiffusionProfile(m, Profile("HeroVellum", new Color(0.72f, 0.42f, 0.20f), 1.6f, new Color(1, 0.62f, 0.32f)));
         }
 
-        // The floor of the holes in the arm. The painted sheet says where it shines.
-        private static Material Hue(string sheet)
+        // The floor of the holes in the arm, and the light that is laid over the finished picture there. The painted sheet says where it shines.
+        private static Material Hue(string sheet, string shader)
         {
-            var m = new Material(Shader.Find("DrownedStar/Hero Hue"));
+            var m = new Material(Shader.Find(shader));
             m.SetTexture("_Mask", Map(sheet, "Emissive"));
             return m;
         }
@@ -130,7 +131,7 @@ namespace DrownedStar.Editor.HeroStage
             if (e == null) return m;
             m.SetTexture("_EmissiveColorMap", e);
             m.SetFloat("_UseEmissiveIntensity", 0);
-            m.SetColor("_EmissiveColor", Color.white * 0.33f); // the map is coloured, 0.33 = the shader's brightness 1.5 times 0.22
+            m.SetColor("_EmissiveColor", Color.white * 0.12f); // the map is coloured; more than a breath of it turns blue in the film look
             m.SetFloat("_EmissiveExposureWeight", 0);
             m.SetFloat("_AlbedoAffectEmissive", 0);
             m.EnableKeyword("_EMISSIVE_COLOR_MAP");

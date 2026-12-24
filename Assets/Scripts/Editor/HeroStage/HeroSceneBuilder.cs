@@ -78,7 +78,7 @@ namespace DrownedStar.Editor.HeroStage
             l.type = LightType.Point;
             HDAdditionalLightData d = g.AddComponent<HDAdditionalLightData>();
             l.lightUnit = LightUnit.Lumen;
-            l.intensity = LightUnitUtils.ConvertIntensity(l, 620, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
+            l.intensity = LightUnitUtils.ConvertIntensity(l, 820, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
             l.range = 5.5f;
             l.useColorTemperature = true;
             l.colorTemperature = 6800;
@@ -116,12 +116,15 @@ namespace DrownedStar.Editor.HeroStage
         {
             var levels = new SortedDictionary<int, List<Renderer>>();
             Transform hips = body.GetComponentsInChildren<Transform>().First(t => t.name == "Hips");
+            Material glow = HeroMaterials.For(new[] { "Arm_Glow" })["Arm_Glow"];
             foreach (SkinnedMeshRenderer r in body.GetComponentsInChildren<SkinnedMeshRenderer>(true))
             {
                 int cut = r.name.LastIndexOf("_LOD"), level = cut > 0 ? int.Parse(r.name[(cut + 4)..]) : 0;
                 if (!levels.TryGetValue(level, out List<Renderer> list)) levels[level] = list = new List<Renderer>();
                 list.Add(r);
                 r.rootBone = hips;
+                Material[] worn = r.sharedMaterials;
+                if (worn.Length > 0 && worn[^1] != null && worn[^1].name.EndsWith("_Hue")) r.sharedMaterials = worn.Append(glow).ToArray(); // one more than the mesh has parts: the last part, the floor of the holes, is drawn once more, as light over the finished picture
                 r.localBounds = new Bounds(Vector3.zero, Vector3.one * 2.6f);
                 r.updateWhenOffscreen = false;
                 r.skinnedMotionVectors = true;

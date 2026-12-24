@@ -36,7 +36,7 @@ def capsules():
 def lamps():
     """The weak violet light that comes out of the holes in the forearm: in front of the two large ones."""
     S = {b["name"]: b for b in json.load(open(os.path.join(ROOT, "hero", "work", "rig", "skeleton.json")))}; s = S["RightLowerArm"]; e, w, F = np.array(s["head"]), np.array(s["tail"]), np.array(s["frame"]); L = np.linalg.norm(w - e); ax = (w - e) / L; a = np.array([0, -1.0, 0]); a -= ax * (a @ ax); a /= np.linalg.norm(a); b = np.cross(ax, a)
-    p = np.mean([e + ax * t * L + (np.cos(q) * a + np.sin(q) * b) * .075 for t, q in ((.68, .55), (.40, .14))], 0); return [dict(zone="Body_ArmR", bone="RightLowerArm", at=np.round((p - e) @ F, 4).tolist(), color="#7B3CFF", lumen=1.3, range=.55)]
+    p = np.mean([e + ax * t * L + (np.cos(q) * a + np.sin(q) * b) * .075 for t, q in ((.68, .55), (.40, .14))], 0); return [dict(zone="Body_ArmR", bone="RightLowerArm", at=np.round((p - e) @ F, 4).tolist(), color="#7B3CFF", lumen=.6, range=.55)]
 
 
 def eyes():
@@ -63,6 +63,30 @@ def springs():
     coat = [l["chain"][0] for l in L if l["zone"] == "Bound_Coat"]; return L, [dict(a=a, b=b, strength=q, group=g) for a, b, q, g in posed.LINKS if a in coat and b in coat], [dict(a=a, b=b, strength=0, group=g) for a, b, g in posed.NEAR if a in coat and b in coat]
 
 
+def _place(b, p):
+    """A point of the bind pose in the space of a bone."""
+    return np.round((np.array(p, float) - b["head"]) @ np.array(b["frame"]), 5)
+
+
+def boxes(bones):
+    """What hangs at her hip as a box: inner side, edges and sample points in the space of its bone, see posed.BOX. The legs push it out, it holds the cloth."""
+    L = []
+    for a, b in posed.BOX.items():
+        c = [q for q in bones if q["name"].startswith(a + "_")][-1]; F = np.array(c["frame"]); h = np.array(c["head"]); o = posed.un(np.array(b["out"], float)); p0 = np.array(b["at"], float); y, z = (g.ravel() for g in np.meshgrid(np.linspace(*b["y"], 5), np.linspace(*b["z"], 5))); P = np.stack([p0[0] - (o[1] * (y - p0[1]) + o[2] * (z - p0[2])) / o[0], y, z], 1)
+        L.append(dict(zone=HANGS[a], bone=c["name"], at=_place(c, p0).tolist(), side=np.round(o @ F, 5).tolist(), back=np.round(F[1], 5).tolist(), up=np.round(F[2], 5).tolist(), rangeBack=[round(v - h[1], 4) for v in b["y"]], rangeUp=[round(v - h[2], 4) for v in b["z"]], turn=b["turn"], cloth=b["cloth"], gap=b["gap"], points=np.concatenate([_place(c, q) for q in P]).tolist()))
+    return L
+
+
+def arms(bones):
+    """Which arm keeps off which box, and the balls along forearm and hand that do, see posed.Stage.OFF."""
+    st = posed.Stage(); L = []
+    for S, box, sg, far, lean, ys, zs in posed.Stage.OFF:
+        c = next(b for b in bones if b["name"] == box); F = np.array(c["frame"]); h = np.array(c["head"]); n = np.array([sg, -lean, 0.0])
+        L.append(dict(zone=HANGS[box.split("_")[0]], bone=box, arm=S + "UpperArm", side=np.round(n @ F, 5).tolist(), far=round(float(far - n @ h), 5), away=np.round(np.array([sg, 0, 0.0]) @ F, 5).tolist(), back=np.round(F[1], 5).tolist(), up=np.round(F[2], 5).tolist(), rangeBack=[round(v - h[1], 4) for v in ys], rangeUp=[round(v - h[2], 4) for v in zs],
+                      balls=[dict(bone=b, at=_place(st.S[b], p).tolist(), r=r) for b, p, r in st._touch(S)]))
+    return L
+
+
 def ropes():
     """The chain between belt and book, see HeroRopes.cs."""
     f = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--bones"]; B = [b for p in f for b in json.load(open(p))]; c = [b for b in B if b["name"].startswith("Swag")]; S = {b["name"]: b for b in B + json.load(open(os.path.join(ROOT, "hero", "work", "rig", "skeleton.json")))}
@@ -73,5 +97,5 @@ def ropes():
 
 if __name__ == "__main__":
     if os.path.exists(OUT) and "--force" not in sys.argv: sys.exit(OUT + " is there already, --force replaces it")
-    S, L, N = springs(); D = dict(slots=SLOTS, base=BASE, full=FULL, items=ITEMS, variants=VARIANTS, springs=S, links=L, near=N, ropes=ropes(), colliders=capsules(), lamps=lamps(), eyes=eyes(), lods=[.25, .10, .04, .008])
+    S, L, N = springs(); C = [b for i, a in enumerate(sys.argv) if a == "--bones" for b in json.load(open(sys.argv[i + 1]))]; D = dict(slots=SLOTS, base=BASE, full=FULL, items=ITEMS, variants=VARIANTS, springs=S, links=L, near=N, ropes=ropes(), boxes=boxes(C), arms=arms(C), colliders=capsules(), lamps=lamps(), eyes=eyes(), lods=[.25, .10, .04, .008])
     json.dump(D, open(OUT, "w"), indent=1); print("wrote", OUT); print(json.dumps(D["colliders"]))

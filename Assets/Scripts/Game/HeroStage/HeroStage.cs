@@ -24,6 +24,8 @@ namespace DrownedStar.Game.HeroStage
         private HeroSprings _springs;
         private HeroRopes _ropes;
         private HeroTwist _twist;
+        private HeroArms _arms;
+        private readonly HashSet<string> _hung = new(); // zones of what hangs at her hip now
         private HeroFeet _feet;
         private HeroFace _face;
         private HeroIntent _late;
@@ -74,10 +76,17 @@ namespace DrownedStar.Game.HeroStage
             Gear = new HeroGear(file, meshes);
             Light[] glows = body.GetComponentsInChildren<Light>(true); // each is named after the zone it belongs to
             Gear.Changed += () => { foreach (Light l in glows) l.enabled = Gear.Shows(l.name); };
+            Gear.Changed += () =>
+            {
+                _hung.Clear();
+                foreach (HeroBox b in file.boxes ?? Array.Empty<HeroBox>())
+                    if (Gear.Visible.Any(z => z.StartsWith(b.zone))) _hung.Add(b.zone);
+            };
             Gear.Dress();
-            _springs = new HeroSprings(file, Bone, body.transform) { Wind = wind };
+            _springs = new HeroSprings(file, Bone, body.transform) { Wind = wind, Worn = _hung.Contains };
             _ropes = new HeroRopes(file, Bone, body.transform);
             _twist = new HeroTwist(Bone, body.transform);
+            _arms = new HeroArms(file, Bone) { Worn = _hung.Contains };
             _feet = new HeroFeet(Bone, body.transform);
             _face = new HeroFace(transform, Bone, meshes.Where(m => m.sharedMesh.GetBlendShapeIndex("Blink_L") >= 0).ToArray(), file.eyes);
             Clips = new HeroAnimator(body, clips, HeroClips.Read(clipInfo.text));
@@ -206,22 +215,26 @@ namespace DrownedStar.Game.HeroStage
         {
             _springs.Floor = transform.position.y;
             _springs.Tick(dt);
-            Carry();
+            _arms.Tick(1 - Carry());
+            _twist.Tick();
             _ropes.Grip = Clips.Held();
             _ropes.Tick();
         }
 
         // What a clip swings itself (the folio in the strike) leaves its place at the belt for as long.
-        private void Carry()
+        private float Carry()
         {
+            float most = 0;
             foreach ((HeroProp prop, float frame, float weight) in Clips.Props())
             {
                 Transform b = Bone(prop.bone);
                 if (b == null) continue;
+                most = Mathf.Max(most, weight);
                 prop.At(frame, out Vector3 place, out Quaternion turn);
                 Vector3 to = transform.TransformPoint(place);
                 b.SetPositionAndRotation(Vector3.Lerp(b.position, to, weight), Quaternion.Slerp(b.rotation, transform.rotation * turn, weight));
             }
+            return Mathf.Clamp01(most);
         }
 
         /// <summary>Holds one moment of a clip and lets everything that hangs come to rest. For pictures.</summary>

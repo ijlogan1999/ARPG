@@ -9,7 +9,7 @@ import hl, bpy, numpy as np
 from zones import LOOKS
 W = hl.WORK; TEX, ZON = os.path.join(W, "tex"), os.path.join(W, "zones")
 # strength of the weave tile: relief, colour, shine
-HUE, CAST = 1.0, .22  # how strongly the bottom of the holes shines, and the violet it throws on their walls. hl.render lays both over the finished picture
+HUE, CAST = 1.0, .13  # how strongly the bottom of the holes shines, and the violet it throws on their walls. hl.render lays both over the finished picture
 TURN = ((.40, .74), (.30, .62))  # between these cosines of the angle of sight the green comes, and the magenta goes: a slow slide, dim in the middle, or their mixture would be a dull beige
 WEAVE = dict(Wool=(.90, 1.2, .2), Linen=(1.15, 1.2, .4), Twill=(.60, .9, .4), Leather=(.45, .6, .4), Strap=(.35, .6, .3), Suede=(.70, .8, .4), Canvas=(.90, 1.2, .3), Calf=(.85, .8, .5), Tweed=(1.6, 1.1, .4), Skin=(1.0, 1.2, .6), Vellum=(.80, 1.2, .6))
 SHEEN = dict(Wool=(.09, .45), Tweed=(.11, .4), Twill=(.08, .5), Suede=(.08, .45), Knit=(.14, .5), Linen=(.05, .5))  # cloth has short hairs that catch light at the edge
@@ -58,8 +58,8 @@ def painted(slot):
     if kind in SHEEN: w, r = SHEEN[kind]; k.t.links.new(k.m("MULTIPLY", no, w), k.b.inputs["Sheen Weight"]); k.b.inputs["Sheen Roughness"].default_value = r
     if kind in SPEC: k.b.inputs["Specular IOR Level"].default_value = SPEC[kind]
     if kind in SSS: w, rad = SSS[kind]; k.b.inputs["Subsurface Radius"].default_value = [q / rad[0] for q in rad]; k.b.inputs["Subsurface Scale"].default_value = rad[0]; k.t.links.new(k.m("MULTIPLY", k.m("MULTIPLY", w, no), k.m("MULTIPLY", k.m("MULTIPLY_ADD", thin, -1.1, .6), k.m("MULTIPLY_ADD", ear, -1.0, 1.0)) if kind == "Skin" else k.m("MULTIPLY_ADD", thin, .6, .4)), k.b.inputs["Subsurface Weight"]); k.b.inputs["Specular IOR Level"].default_value = .42
-    if sheet == "Arm":  # the Hue: sick green straight on, magenta at a graze
-        k.n.new("ShaderNodeValue").name = "HUE"; lw = k.n.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; k.t.links.new(nm.outputs[0], lw.inputs["Normal"]); cs = k.m("SUBTRACT", 1.0, lw.outputs["Facing"])
+    if sheet == "Arm":  # the Hue: sick green straight on, magenta at a graze. It asks the smooth surface, as the game does: with the fine relief it broke into splinters
+        k.n.new("ShaderNodeValue").name = "HUE"; lw = k.n.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; cs = k.m("SUBTRACT", 1.0, lw.outputs["Facing"])
         def smooth(x, lo, hi): q = k.n.new("ShaderNodeMapRange"); q.interpolation_type = "SMOOTHSTEP"; k.t.links.new(x, q.inputs[0]); q.inputs[1].default_value, q.inputs[2].default_value = lo, hi; return q.outputs[0]
         gr, mg = k.m("MULTIPLY", hue, k.m("MULTIPLY", smooth(cs, *TURN[0]), HUE)), k.m("MULTIPLY", hue, k.m("MULTIPLY", k.m("SUBTRACT", 1.0, smooth(cs, *TURN[1])), HUE)); vi = k.m("MULTIPLY", ear, CAST); rgb = [k.m("ADD", k.m("ADD", k.m("MULTIPLY", gr, a), k.m("MULTIPLY", mg, b)), k.m("MULTIPLY", vi, c)) for a, b, c in zip(hl.srgb("#b8ff2e"), hl.srgb("#e040ff"), hl.srgb("#7b3cff"))]
         k.t.links.new(k.join(*rgb), k.b.inputs["Emission Color"]); k.t.links.new(no, k.b.inputs["Emission Strength"])

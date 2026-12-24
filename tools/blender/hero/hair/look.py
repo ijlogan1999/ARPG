@@ -50,8 +50,11 @@ def hair_material():
             else: nt.links.new(v, q.inputs[i])
         return q.outputs[0]
     near = m2("MULTIPLY", m2("SUBTRACT", 1.0, lp.outputs["Is Camera Ray"]), m2("LESS_THAN", lp.outputs["Ray Length"], .006)); nt.links.new(m2("MULTIPLY", c.outputs[1], m2("SUBTRACT", 1.0, near)), b.inputs["Alpha"])  # a card does not shade itself or the one right under it, like in the game
-    b.inputs["Anisotropic"].default_value = .72; b.inputs["Specular IOR Level"].default_value = .18; t = nt.nodes.new("ShaderNodeTangent"); t.direction_type = "UV_MAP"; t.uv_map = "UVMap"; nt.links.new(t.outputs[0], b.inputs["Tangent"]); nt.links.new(normal(nt, "T_Hair_Normal.png", .55), b.inputs["Normal"])
-    d = tex(nt, "T_Hair_Data.png", False); s = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(d.outputs[0], s.inputs[0]); r = nt.nodes.new("ShaderNodeMapRange"); nt.links.new(s.outputs[1], r.inputs[0]); r.inputs[3].default_value, r.inputs[4].default_value = .44, .62; nt.links.new(r.outputs[0], b.inputs["Roughness"]); return m
+    b.inputs["Anisotropic"].default_value = .72;  t = nt.nodes.new("ShaderNodeTangent"); t.direction_type = "UV_MAP"; t.uv_map = "UVMap"; nt.links.new(t.outputs[0], b.inputs["Tangent"]); nt.links.new(normal(nt, "T_Hair_Normal.png", .55), b.inputs["Normal"])
+    d = tex(nt, "T_Hair_Data.png", False); s = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(d.outputs[0], s.inputs[0]); r = nt.nodes.new("ShaderNodeMapRange"); nt.links.new(s.outputs[1], r.inputs[0]); r.inputs[3].default_value, r.inputs[4].default_value = .48, .66; nt.links.new(r.outputs[0], b.inputs["Roughness"])
+    def fade(x, lo, hi): q = nt.nodes.new("ShaderNodeMapRange"); q.interpolation_type = "SMOOTHSTEP"; nt.links.new(x, q.inputs[0]); q.inputs[1].default_value, q.inputs[2].default_value = lo, hi; return q.outputs[0]
+    own = m2("ADD", .10, m2("MULTIPLY", .90, m2("MULTIPLY", s.outputs[1], s.outputs[1]))); ends = m2("MULTIPLY", fade(s.outputs[0], .06, .34), m2("SUBTRACT", 1.0, m2("MULTIPLY", .92, fade(s.outputs[0], .62, .92))))  # every strand has a shine of its own, none at the root and none at the cut end: there a row of cards would light up as a row of dots
+    nt.links.new(m2("MULTIPLY", .17, m2("MULTIPLY", m2("MULTIPLY", own, ends), c.outputs[1])), b.inputs["Specular IOR Level"]); return m
 
 
 def eye_material():

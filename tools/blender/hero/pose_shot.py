@@ -35,7 +35,7 @@ class Dressed:
 
 
 if __name__ == "__main__":
-    a = hl.args(); out = a[0]; K = dict(q.split("=", 1) for q in a[1:] if "=" in q and " " not in q and not q.startswith(("clip=", "test="))); jobs = [q for q in a[1:] if q.startswith(("clip=", "test="))]; hl.reset(); st = posed.Stage(); D = Dressed(K.get("look", "a"), K.get("mode", "clay") == "clay", tuple(q for q in K.get("skip", "").split(",") if q)); r = int(K.get("res", 480)); hl.gpu(int(K.get("spp", 32)), (r, r)); views = [list(map(float, v.split(","))) for v in K.get("views", "0,0,.94,2.1,30,6").split(";")]; F = []
+    a = hl.args(); out = a[0]; K = dict(q.split("=", 1) for q in a[1:] if "=" in q and " " not in q and not q.startswith(("clip=", "test="))); jobs = [q for q in a[1:] if q.startswith(("clip=", "test="))]; hl.reset(); st = posed.Stage(look=K.get("look", "a")); D = Dressed(K.get("look", "a"), K.get("mode", "clay") == "clay", tuple(q for q in K.get("skip", "").split(",") if q)); r = int(K.get("res", 480)); hl.gpu(int(K.get("spp", 32)), (r, r)); views = [list(map(float, v.split(","))) for v in K.get("views", "0,0,.94,2.1,30,6").split(";")]; F = []
     for q in jobs:
         w = dict(z.split("=", 1) for z in q.split())
         if "clip" in w: F += st.play(w["clip"], [float(t) for t in w["t"].split(",")] if "," in w["t"] or ":" not in w["t"] else np.arange(*[float(t) for t in w["t"].split(":")]).tolist())
