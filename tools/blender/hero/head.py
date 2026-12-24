@@ -134,7 +134,7 @@ def hers(V, F):
 def last(V, F):
     """Round 4 said: ear lobes like a shelf, a box in the throat. Lobes end round and close to the jaw, the jaw starts lower, the windpipe is a soft tube between the cords."""
     m = Face(V, F); v = m.V; z, y = v[:, Z].copy(), v[:, Y].copy(); ax = np.abs(v[:, X]); sd = np.sign(v[:, X])
-    ear = smoothstep((ax - .0590) / .004) * smoothstep((y + .078) / .012) * smoothstep((.014 - y) / .02); lim = np.interp(z, [1.692, 1.696, 1.702, 1.710, 1.719, 1.730, 1.742], [.0585, .0620, .0672, .0722, .0768, .0812, .0900]); v[:, X] -= sd * np.maximum(ax - lim, 0) * ear * .84
+    ear = smoothstep((z - 1.685) / .006) * smoothstep((ax - .0590) / .004) * smoothstep((y + .078) / .012) * smoothstep((.014 - y) / .02); lim = np.interp(z, [1.692, 1.696, 1.702, 1.710, 1.719, 1.730, 1.742], [.0585, .0620, .0672, .0722, .0768, .0812, .0900]); v[:, X] -= sd * np.maximum(ax - lim, 0) * ear * .84
     r = np.exp(-(((y + .038) / .030) ** 2 + ((z - 1.684) / .018) ** 2)) * smoothstep((ax - .034) / .014) * (1 - ear); v[:, X] += sd * .0034 * r
     for s in (1, -1): m.grab((.0505 * s, -.041, 1.660), .034, (-.0004 * s, .0014, -.0034), (1, 1.15, .95))
     c = np.exp(-(((v[:, Y] + .036) / .024) ** 2 + ((v[:, Z] - 1.655) / .016) ** 2)) * smoothstep((np.abs(v[:, X]) - .030) / .012); v[:, X] -= sd * .0022 * c; m.smooth(c * .7, 30)  # the corner is a curve, not an edge

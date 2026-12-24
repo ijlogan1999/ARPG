@@ -13,7 +13,7 @@ def mirror(P, s):
 
 def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=20, nl=74, zk=None, nf=26, nb=20, ns=46,
          overlap=(.07, .07), neck_open=.0, hem=None, flare=None, ease_waist=.016, ease_hip=.040, ease_above=.040, zh=.96, zwaist=1.135, belt=True,
-         sleeve=(1.0, 1.0), sleeve_ease=.030, cuff_ease=.034, sleeves=True, vent=None, neck=(.078, .018, 1.518), folds=(6.5, .0085, .036), fold_phase=(0.0, 0.0), side_slit=0.0, sweep=(0.0, 0.0), vopen=(None, None), zbreak=1.180, ease_free=.035, st=(.205, .012, 1.480), short=(None, None), throat=None, split=None, spread=0.0, fine=1, gape=None, taper=(None, None), fexp=1.15, seat=0.0, bfolds=(None, None), stiff=.45, facing=0.0, scut=(None, None), sopen=(0, 0)):
+         sleeve=(1.0, 1.0), sleeve_ease=.030, cuff_ease=.034, sleeves=True, vent=None, neck=(.078, .018, 1.518), folds=(6.5, .0085, .036), fold_phase=(0.0, 0.0), side_slit=0.0, sweep=(0.0, 0.0), vopen=(None, None), zbreak=1.180, ease_free=.035, st=(.205, .012, 1.480), short=(None, None), throat=None, split=None, spread=0.0, fine=1, gape=None, taper=(None, None), fexp=1.15, seat=0.0, bfolds=(None, None), stiff=.45, facing=0.0, canvas=0.0, scut=(None, None), sopen=(0, 0)):
     st2 = st if isinstance(st[0], tuple) else (st, st); pd2 = pad if isinstance(pad, tuple) else (pad, pad); wd2 = wide if isinstance(wide, tuple) else (wide, wide)
     pair = lambda f, d: f if isinstance(f, tuple) else (f or (lambda a: np.full_like(a, d)),) * 2
     hem, flare = pair(hem, .30), pair(flare, .12)  # functions of the angle from the front, 0..180 degrees, (left, right)
@@ -62,10 +62,10 @@ def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=2
             e = interp(z, [zh, zwaist - .012, zwaist + .012, zwaist + .11, zch], [ease_hip, ease_waist, ease_waist, ease_above, off0]) if belt else interp(z, [zh, zwaist, zch], [ease_hip, max(ease_waist, ease_free), off0])
             down = np.maximum(zh - z, 0) / .80  # flare is a slope: a short front hangs as straight as a long one
             r = r0 + e + np.where(z < zh, ease_hip - e, 0) + fl[None] * down ** fexp
-            if seat: r = r + seat * smoothstep((zwaist - .018 - z) / .16) * (1 if not front else smoothstep((np.abs(np.degrees(th)) - 45) / 45))  # the skirt is gathered into the belt and clears the seat
+            if seat: r = r + seat * smoothstep((zwaist - .060 - z) / .16) * (1 if not front else smoothstep((np.abs(np.degrees(th)) - 45) / 45))  # the skirt is gathered into the belt and clears the seat
             if nfold:  # seeded pleats: fine at the belt, wide organ pipes at the hem
                 amp = np.where(z > zwaist, a0 * np.exp(-((z - zwaist) / .06) ** 2), lerp(a0, a1, np.maximum(zwaist - z, 0) / .95))
-                if not front and bfolds[q]: amp = np.where(z > zwaist, amp, lerp(bfolds[q][0], bfolds[q][1], np.maximum(zwaist - z, 0) / .95) * smoothstep((zwaist - z) / .05 + .2))
+                if not front and bfolds[q]: amp = np.where(z > zwaist, amp, lerp(bfolds[q][0], bfolds[q][1], np.maximum(zwaist - z, 0) / .95) * smoothstep((zwaist - .095 - z) / .13))  # sewn down for a hand's breadth, open from the seat
                 if front and facing: amp = amp * smoothstep((np.abs(np.degrees(th)) - 8) / 26)  # the faced front edge lies flat
                 tw = th + .05 * np.sin(3.1 * th + 1.3) + .03 * np.sin(7.7 * th)  # no two pleats alike
                 r = r + amp * np.cos(nfold * 2 * tw + fold_phase[0 if s > 0 else 1])
@@ -140,6 +140,8 @@ def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=2
         if taper[q_] is not None and stiff and q_:
             p = g.panels[S + "Back"]; z = p["X"][..., 2]; nu_ = z.shape[1] - 1; col = np.arange(nu_ + 1)[None] / nu_; w = stiff * (smoothstep((.86 - z) / .12) * np.maximum(smoothstep((col - .88) / .10), smoothstep((.12 - col) / .10) * smoothstep((.80 - z) / .12)) + smoothstep((np.arange(len(z))[:, None] - (len(z) - 1 - 7 * fine)) / (4 * fine))); g.pin[S + "tail"] = (p["id"].ravel(), np.round(np.clip(w, 0, stiff), 2).ravel())
     if facing: p = g.panels["LeftFront"]; z = p["X"][..., 2]; col = np.arange(z.shape[1])[None] / fine; g.pin["facing"] = (p["id"].ravel(), np.round(facing * smoothstep((3.6 - col) / 2.4) * smoothstep((zwaist - .05 - z) / .08), 2).ravel())  # canvas and a facing behind the front edge
+    if canvas:  # and canvas in both chests, up to the shoulder: the lapels are pressed on it and never crumple
+        for S in ("Left", "Right"): p = g.panels[S + "Front"]; z = p["X"][..., 2]; col = np.arange(z.shape[1])[None] / fine; g.pin[S + "canvas"] = (p["id"].ravel(), np.round(canvas * smoothstep((13.5 - col) / 5) * smoothstep((z - zwaist - .015) / .03), 2).ravel())
     if belt:
         for S in ("LeftFront", "RightFront", "LeftBack", "RightBack"):  # the belt holds the gathered cloth
             p = g.panels[S]; z = p["X"][..., 2]; w = (np.abs(z - zwaist) < .016) * 1.0

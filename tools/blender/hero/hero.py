@@ -218,18 +218,18 @@ class Hero:
     IRON = (((.182, .085, 1.385), .050, 40), ((-.182, .060, 1.375), .040, 30))
     SAG, TIGHT, CROSS = .037, .010, .004
     TAIL = staticmethod(lambda z: (np.interp(z, [.09, .16, .24, .34, .46, .60, .75, .88, .925], [146, 139, 131, 123, 115, 108, 102, 97, 95]), np.interp(z, [.09, .16, .24, .34, .46, .60, 1.05, 1.12, 1.16], [157, 163, 170, 176, 181, 185, 190, 186, 180])))  # the right half of the back: wide and plumb from the belt, cut to a point in its last third
-    LAP = staticmethod(lambda z: (np.full_like(z, 95.0), np.interp(z, [.30, 1.05, 1.12, 1.16], [184, 186, 184, 180])))  # the left half laps over it, so the vent never gapes
+    LAP = staticmethod(lambda z: (np.full_like(z, 95.0), np.interp(z, [.30, .80, 1.05, 1.12, 1.16], [193, 193, 190, 185, 180])))  # the left half laps over it, so the vent never gapes
     BITE = staticmethod(lambda a: .012 * smoothstep((a - 47) / 3) - .0035 * np.clip(a / 47, 0, 1))  # straight cut of the shears, with a step where she set them again
-    BOOKAT = dict(z=.846, tilt=9, size=(.212, .276, .080))
+    BOOKAT = dict(z=.868, tilt=9, size=(.212, .276, .080))
     GAPE = staticmethod(lambda z: (.0170 - .0036 * np.cos(2 * np.pi * (z - 1.194) / .0625)) * smoothstep((1.470 - z) / .045) * smoothstep((z - 1.168) / .045))
-    COAT = dict(d=.0075, hem=(lambda a: np.where(a < 95, .100 + .260 * (np.clip(a, 0, 95) / 95) ** .95, .36 + .15 * (a - 95) / 85), lambda a: np.interp(a, [0, 95, 140, 180], [.30, .30, .090, .27])), fexp=1.9, flare=(lambda a: np.interp(a, [0, 35, 80, 180], [.006, .018, .13, .09]), lambda a: np.interp(a, [0, 90, 100, 130, 180], [.0, .04, .05, .035, .03])), sleeve=(1.0, .13), overlap=(.055, .030), neck_open=.35, vopen=(.052, .046), zbreak=1.165,
-                sweep=(15, 6), short=(None, (16, .955, 1.0, BITE)), split=None, seat=.0135, bfolds=((.0080, .026), (.0100, .030)), facing=.50, stiff=.40, folds=(6.5, .0030, .022), wide=(.013, .008), pad=.001, st=((.236, .012, 1.480), (.229, .012, 1.508)), cuff_ease=.030, ease_waist=.007, ease_above=.014, ease_hip=.003, sleeve_ease=.022, gape=GAPE, taper=(LAP, TAIL))
+    COAT = dict(d=.0075, hem=(lambda a: np.where(a < 95, .100 + .175 * (np.clip(a, 0, 95) / 95) ** .95, .275 + .235 * (a - 95) / 85), lambda a: np.interp(a, [0, 95, 140, 180], [.30, .30, .090, .27])), fexp=1.9, flare=(lambda a: np.interp(a, [0, 35, 80, 180], [.006, .018, .110, .085]), lambda a: np.interp(a, [0, 90, 100, 130, 180], [.0, .03, .030, .012, .006])), sleeve=(1.0, .13), overlap=(.055, .030), neck_open=.35, vopen=(.052, .046), zbreak=1.165,
+                sweep=(15, 6), short=(None, (16, .955, 1.0, BITE)), split=None, seat=.0060, bfolds=((.0060, .017), (.0075, .021)), facing=.50, stiff=.40, folds=(6.5, .0030, .022), wide=(.013, .008), pad=.001, st=((.236, .012, 1.480), (.229, .012, 1.508)), cuff_ease=.030, ease_waist=.007, ease_above=.014, ease_hip=.003, sleeve_ease=.022, gape=GAPE, taper=(LAP, TAIL))
 
     CLOTH = dict(bend=.12, gsm=.65)
 
     def coat(s, frames=75, **kw):
         m2, m1 = s.mannequin("L2"), s.mannequin("L1"); a = {**s.COAT, **kw}; col = [(rig.skin(m1.V, m1.W, s.M, m1.names), m1.F)]; t2 = T.Trunk(m2); g = C.coat(m2, t2, s.J, **a); D, V = f.drape("h_coat_" + s.pose, g, s.M, col, legs=.15, frames=frames, quality=8, **s.CLOTH); D["F"] = f.outward(D, V, g, s.J2)
-        s.g, s.D = g, D; V = s.relax(s.armhole(V), s.IRON if s.pose == "a" else ()); lay = s.cinch(V); V = lay(V); s.bookframe(V); V = s.dent(V) if s.pose == "a" else V; s.V = s.strain(V); W, F = f.weld(D, s.V)
+        s.g, s.D = g, D; V = s.relax(s.armhole(V), s.IRON if s.pose == "a" else ()); lay = s.cinch(V); V = lay(V); V = s.hug(V); s.bookframe(V); V = s.dent(V) if s.pose == "a" else V; s.V = s.strain(V); W, F = f.weld(D, s.V)
         s.P.put("coat", W, F, WOOL, .0038, 1, .9); s.P.inside("coat", "#46442f"); s.W, s.F = W, F; s.dye(); s.lapels(); s.turnback(); s.back(); s.belt(); s.buttons(); s.cuff(); s.flaps()
 
     def dye(s):
@@ -284,6 +284,17 @@ class Hero:
         def lay(V):
             V = V.copy(); u = np.nonzero(np.abs(V[:, 2] - c[2]) < .14)[0]; i, z, h = frame(V[u]); ok = np.abs(h) < .055; z = np.abs(z); k = 1 - smoothstep((z - s.BW / 2 - .001) / .034); k2 = 1 - smoothstep((z - s.BW / 2 - .001) / .014); q = np.maximum(h - E[i], 0); V[u] -= o[i] * np.where(ok, q * k + .0035 * k2 * (q > 0), 0)[:, None]; return V
         return lay
+
+    def hug(s, V):
+        """Under the belt the pleats are sewn down for a hand's breadth: the wool follows the pelvis and only opens from the seat."""
+        m = s.mannequin("L2"); t = T.Trunk(T.Body(rig.skin(m.V, m.W, s.M, m.names), m.F, m.W, m.names, s.J2), zmin=.70, zmax=1.35); V = V.copy(); kt = cKDTree(s.L[:, :2])
+        for S, sg, lift in (("Left", 1, .0045), ("Right", -1, 0.0)):
+            for n in ("Front", "Back"):
+                i = s.g.panels[S + n]["id"]; X = V[i]; d = s.L[kt.query(X[..., :2].reshape(-1, 2))[1], 2].reshape(i.shape) - s.BW / 2 - X[..., 2]; c = t.c(X[..., 2]); q = X[..., :2] - c; r = np.linalg.norm(q, axis=-1); th = np.arctan2(q[..., 0], -q[..., 1]); a = np.degrees(np.abs(th)); o = r - t.r(th, X[..., 2])
+                lim = .0050 + lift + .035 * np.clip(d, 0, .2); w = smoothstep((d - .085) / .125); go = np.where((d > -.004) & (d < .24), np.maximum(o - lim, 0) * (1 - w), 0) * smoothstep((a - 28) / 26)
+                for _ in range(4): e = np.pad(go, 1, mode="edge"); go = .5 * go + .125 * (e[:-2, 1:-1] + e[2:, 1:-1] + e[1:-1, :-2] + e[1:-1, 2:])
+                V[i] = X - np.concatenate([q / np.maximum(r, 1e-6)[..., None] * go[..., None], 0 * go[..., None]], -1)
+        return V
 
     def belt(s):
         """Officer's belt with a two-pronged buckle, tail through the keeper, two dees for the cross strap and a ring for the chain."""
@@ -386,7 +397,7 @@ class Hero:
                 for j, u in enumerate(np.linspace(0, 1, nu + 1)):
                     zz = z0 - drop * u - (.062 + .006 * np.sin(np.pi * u)) * v; a_ = a0 + w * u
                     if i == 0: prof.append(np.array([s.on(X, N, k_, a_, 0)[2] for k_ in range(s.g.va, len(X))]))
-                    G[i, j] = s.on(X, N, s.g.va + np.interp(-zz, -prof[j], np.arange(len(prof[j]))), a_, .0040 + .0040 * v)
+                    G[i, j] = s.on(X, N, s.g.va + np.interp(-zz, -prof[j], np.arange(len(prof[j]))), a_, (.0026 + .0010 * v) if S == "Right" else (.0036 + .0024 * v))
             s.P.put("flap" + S, G.reshape(-1, 3), T.grid_faces(nv + 1, nu + 1), WOOL, .0040, 1, .9); p = G[-2, nu // 2]; n = np.cross(G[-2, nu // 2 + 1] - p, G[-3, nu // 2] - p); n *= np.sign(n @ (p - s.J2["Hips"]) ); n /= np.linalg.norm(n)
             s.P.put("flapb" + S, *button(p + n * .003, n, .0105), "#2b241c" if S == "Right" else BRASS, 0, 0, .4, 0.0 if S == "Right" else 1.0)
         S_ = s.surface("coat"); C_ = s.surface("coat", "cross")
@@ -400,7 +411,7 @@ class Hero:
 
     # ---------------------------------------------------------------- covers, book, chain, hair
     def collar(s, **kw):
-        k = dict(ztop=1.806, width=.200, open_=(26, 33), lean=13, rise=(-17, -19), base=(0, .066, 1.566), gap=.032); k.update(kw); s.boards_(**k)
+        k = dict(ztop=1.742, width=.200, open_=(42, 46), lean=5, rise=(-29, -28), base=(0, .066, 1.566), gap=.036); k.update(kw); s.boards_(**k)
 
     def boards_(s, ztop, width, open_, lean, rise, base, gap):
         """Her collar: the two covers of the folio, sawn off at the foot so that they stand on her shoulders, still joined by the lowest third of
@@ -410,26 +421,32 @@ class Hero:
             S = "LR"[q < 0]; a = open_[q < 0] * DEG; ex = np.array([q * np.cos(a), -np.sin(a), 0]); ez = np.array([0, 0, 1.0]); out = np.array([q * np.sin(a), np.cos(a), 0]); R = np.stack([ex, ez, out], 1); R = rig.rot(np.array([1.0, 0, 0]), -lean) @ rig.rot(np.cross(ex, ez), rise[q < 0]) @ R; bs = base + [q * (gap + .004), 0, 0]
             at = lambda P, R=R, bs=bs: bones(s.M, "UpperChest", place(np.asarray(P, float), R, bs)); s.cover[S] = at; h = (ztop - bs[2]) / R[2, 1]
             if q > 0: U = np.linspace(0, 1, 27); top = np.full(27, h); end = 1.0
-            else:  # broken over the edge of the lectern: one long diagonal; oak splits along the grain and leaves splinters
-                pu = [0, .07, .150, .156, .24, .335, .341, .43, .52, .600, .606, .70, .79, .872, .878, 1.0]; pt = [1.0, .995, .975, .925, .885, .845, .770, .735, .690, .655, .590, .560, .520, .495, .450, .425]; U = np.unique(np.concatenate([np.linspace(0, 1, 41), pu])); top = h * np.interp(U, pu, pt) + .0011 * noise(np.stack([U * width, 0 * U, 0 * U], 1), .010, 8); end = 1.0
+            else: end = 1.0
             # the saw cut: a straight line just above whatever lies on the shoulder
             v = np.linspace(-.05, .16, 64); lo = []
             for u in np.linspace(.03, end, 14):
                 P = np.concatenate([at(np.stack([np.full(64, u * width), v, np.full(64, z)], 1)) for z in (-ht, ht)]); e = o_.dist(P, 8)[0].reshape(2, -1).min(0); bad = np.nonzero(e < .0030)[0]; lo.append(v[bad[-1]] if len(bad) else -.02)
-            lo = np.array(lo); uu = np.linspace(.03, end, 14); best = min(((np.max(lo - b * uu) + b * uu - lo).sum(), b) for b in np.linspace(-.25, .25, 101)); b_ = best[1]; a_ = np.max(lo - b_ * uu); bot = a_ + b_ * U; s.foot[S] = (a_, b_, end); top = np.maximum(top, bot + .012); print("cover", S, "height %.3f foot %.3f..%.3f" % (h, bot[0], bot[-1]))
+            lo = np.array(lo); uu = np.linspace(.03, end, 14); best = min(((np.max(lo - b * uu) + b * uu - lo).sum(), b) for b in np.linspace(-.25, .25, 101)); b_ = best[1]; a_ = np.max(lo - b_ * uu)
+            if q < 0: U, top, tO, tI = brokenoak(h, width, a_, b_)
+            bot = a_ + b_ * U; s.foot[S] = (a_, b_, end); top = np.maximum(top, bot + .012); print("cover", S, "height %.3f foot %.3f..%.3f" % (h, bot[0], bot[-1]))
             nv = 14; warp = lambda x, y: .010 * ((x / width - .5) ** 2 * 1.2 + (y / h - .5) ** 2 * .8 + .5 * x / width * y / h); X_ = np.stack([np.stack([U * width, bot + (top - bot) * t, 0 * U], 1) for t in np.linspace(0, 1, nv + 1)]); X_[..., 2] = warp(X_[..., 0], X_[..., 1]); m = X_.shape[0] * X_.shape[1]; V = np.concatenate([(X_ + [0, 0, ht]).reshape(-1, 3), (X_ - [0, 0, ht]).reshape(-1, 3)]); F0 = T.grid_faces(nv + 1, len(U)); i = np.arange(m).reshape(nv + 1, len(U)); rim = np.concatenate([i[0, :-1], i[:-1, -1], i[-1, :0:-1], i[:0:-1, 0]]); r2 = np.roll(rim, -1); F = np.concatenate([F0[:, ::-1], F0 + m, np.stack([rim, r2, r2 + m, rim + m], 1)]); F = F[:, ::-1] if q < 0 else F
             L = [(V, F.tolist())]; s.P.__dict__.setdefault("sheet", {})["board" + S] = (at(X_.reshape(-1, 3)).reshape(X_.shape), th, .0022, q)
-            if q < 0:  # splinters stand where the grain let go; the calf tore in its own place
-                for u0, w0, l0, le in ((.342, .0150, .046, -.30), (.607, .0120, .031, -.34), (.880, .0090, .015, -.2)):
-                    x0 = u0 * width; y0 = h * np.interp(u0 + .012, pu, pt) - .004; k = .72 * ht; p = np.array([[x0, y0, -k], [x0 + w0, y0, -k], [x0 + w0, y0, k], [x0, y0, k], [x0 + w0 * (.5 + le) - .0003, y0 + l0, 0], [x0 + w0 * (.5 + le) + .0003, y0 + l0, 0]]); p[:, 2] += warp(p[:, 0], p[:, 1]); f_ = [[0, 1, 5, 4], [1, 2, 5], [2, 3, 4, 5], [3, 0, 4], [3, 2, 1, 0]]; L.append((p, f_))
+            if q < 0:  # both faces broke at their own height, with the torn fibres between them
+                rows = np.linspace(0, 1, 11); G2 = []
+                for tp_, sg in ((np.maximum(tO, bot + .012), 1), (np.maximum(tI, bot + .012), -1)):
+                    y = np.concatenate([bot + (np.minimum(top, tp_) - bot) * t for t in rows] + [np.minimum(top, tp_) + np.maximum(tp_ - top, .0002) * t for t in (.3, .6, .85, 1.0)]).reshape(15, -1); x = np.broadcast_to(U * width, y.shape); thin = 1 - .62 * np.clip((y - top) / .034, 0, 1) ** .8; G2.append(np.stack([x, y, warp(x, y) + sg * ht * thin], -1))
+                GO, GI = G2; nu_ = len(U); fb = noise(np.stack([U * width, 0 * U, 0 * U], 1), .0028, 5); GM = .5 * (GO[-1] + GI[-1]) + np.stack([0 * U, .0011 * fb - .0004, .0008 * np.roll(fb, 3)], 1); m = GO.shape[0] * nu_; V = np.concatenate([GO.reshape(-1, 3), GI.reshape(-1, 3), GM]); F0 = T.grid_faces(15, nu_); i = np.arange(m).reshape(15, nu_); quad = lambda a, b: np.stack([a[:-1], a[1:], b[1:], b[:-1]], 1); mi = 2 * m + np.arange(nu_)
+                F = np.concatenate([F0[:, ::-1], F0 + m, quad(i[0], i[0] + m), quad(i[:, -1], i[:, -1] + m), quad(i[::-1, 0], i[::-1, 0] + m), quad(i[-1, ::-1], mi[::-1]), quad(mi[::-1], i[-1, ::-1] + m)])[:, ::-1].tolist() + [[i[-1, -1], i[-1, -1] + m, mi[-1]], [i[-1, 0] + m, i[-1, 0], mi[0]]]; L = [(V, F)]; s.P.__dict__["sheet"]["board" + S] = (at(GO.reshape(-1, 3)).reshape(GO.shape), at(GI.reshape(-1, 3)).reshape(GI.shape), at(GM), q)
             v_, F_ = join(L); s.P.put("board" + S, at(v_), F_, CALF, 0, 0, .5, 0, 0)
             rgb = np.tile(hexc("#38231b"), (len(v_), 1)); nn = noise(v_, .06, 31 + q); rgb *= (1 + .18 * nn)[:, None]; u, y = v_[:, 0] / width, v_[:, 1]; tp = np.interp(u, U, top); bt = a_ + b_ * u; ed = np.minimum(np.minimum((1 - u) * width, y - bt), tp - y); wear = smoothstep((.007 + .003 * nn - ed) / .006); rgb = rgb * (1 - .6 * wear[:, None]) + hexc("#79593b") * .6 * wear[:, None]
             n1 = len(V); inner = np.zeros(len(v_), bool); inner[m:n1] = True; full = np.minimum(np.minimum((1 - u) * width, u * width + .02), h - y); fr = np.maximum(np.exp(-((full - .021) / .0022) ** 2), .7 * np.exp(-((full - .030) / .0014) ** 2)) * (np.arange(len(v_)) < m); mar = marble(v_[:, :2]); rgb = np.where(inner[:, None], mar * (1 - .5 * wear[:, None]), rgb * (1 - .6 * fr[:, None]) + hexc("#7d6a42") * .6 * fr[:, None])
-            if q < 0: tear = np.maximum(smoothstep((.005 - (tp - y)) / .002), np.arange(len(v_)) >= n1); rgb = rgb * (1 - tear[:, None]) + hexc("#9a8763") * tear[:, None]
+            if q < 0: gr = noise(v_ * [1, .06, 1], .0022, 9); wood = hexc("#6f5d43") * (1 + .16 * gr)[:, None]; tear = np.where(inner, smoothstep((.0055 + .0035 * nn - (tp - y)) / .0015), 1.0); rgb = rgb * (1 - tear[:, None]) + wood * tear[:, None]
             s.P.paint("board" + S, rgb)
             if q < 0:  # the leather outside: lies on the oak, hangs over the break in one place and is short of it in another
-                pc = [0, .10, .17, .20, .31, .36, .45, .50, .62, .70, .74, .88, 1.0]; tc = [.955, .940, .905, .830, .790, .690, .665, .600, .565, .545, .440, .415, .365]; Uc = np.linspace(0, 1, 46); tcp = h * np.interp(Uc, pc, tc) + .0014 * noise(np.stack([Uc * width, 0 * Uc, 0 * Uc], 1), .012, 5); nv2 = 12; bt = a_ + b_ * Uc; tcp = np.maximum(tcp, bt + .010); over = np.maximum(tcp - h * np.interp(Uc, pu, pt), 0)
-                G = np.stack([np.stack([Uc * width, bt + (tcp - bt) * t, 0 * Uc], 1) for t in np.linspace(0, 1, nv2 + 1)]); G[..., 2] = ht + .0004 + warp(G[..., 0], G[..., 1]) + .35 * over[None] * np.linspace(0, 1, nv2 + 1)[:, None] ** 6; f_ = T.grid_faces(nv2 + 1, 46); s.P.put("calfR", at(G.reshape(-1, 3)), f_[:, ::-1] if q > 0 else f_, CALF, .0015, 0, .5, 0, 1); g3 = G.reshape(-1, 3); nn = noise(g3, .06, 37); rgb = hexc("#38231b") * (1 + .18 * nn)[:, None]; ed = (tcp[None] - G[..., 1]).ravel(); w_ = smoothstep((.005 + .003 * nn - ed) / .004); s.P.paint("calfR", rgb * (1 - .6 * w_[:, None]) + hexc("#8a6a48") * .6 * w_[:, None])
+                Uc = np.linspace(0, 1, 61); topc = np.interp(Uc, U, top); tcp = topc - np.interp(Uc, [0, .08, .17, .24, .33, .41, .468, .478, .552, .562, .66, .76, .86, .93, 1.0], [.006, .012, .021, .009, .024, .016, .010, .0012, .0012, .012, .019, .008, .023, .014, .017]) + .0013 * noise(np.stack([Uc * width, 0 * Uc, 0 * Uc], 1), .010, 5) * (np.abs(Uc - .515) > .045); nv2 = 12; bt = a_ + b_ * Uc; tcp = np.maximum(tcp, bt + .010); over = 0 * Uc
+                G = np.stack([np.stack([Uc * width, bt + (tcp - bt) * t, 0 * Uc], 1) for t in np.linspace(0, 1, nv2 + 1)]); G[..., 2] = ht + .0011 + warp(G[..., 0], G[..., 1]) + .35 * over[None] * np.linspace(0, 1, nv2 + 1)[:, None] ** 6; f_ = T.grid_faces(nv2 + 1, 46); s.P.put("calfR", at(G.reshape(-1, 3)), f_[:, ::-1] if q > 0 else f_, CALF, .0015, 0, .5, 0, 1); g3 = G.reshape(-1, 3); nn = noise(g3, .06, 37); rgb = hexc("#38231b") * (1 + .18 * nn)[:, None]; ed = (tcp[None] - G[..., 1]).ravel(); w_ = smoothstep((.005 + .003 * nn - ed) / .004); s.P.paint("calfR", rgb * (1 - .6 * w_[:, None]) + hexc("#8a6a48") * .6 * w_[:, None])
+                uo, ui = np.interp(.515, U, tO), np.interp(.515, U, tI); pth = resample(spline(np.array([[uo - .0065, ht + .0016, 0], [uo + .0002, ht + .0017, 0], [uo + .0021, ht * .45, 0], [ui + .0025, -ht * .45, 0], [ui + .0003, -ht - .0016, 0], [ui - .010, -ht - .0023, 0], [ui - .024, -ht - .0036, 0], [ui - .037, -ht - .0092, 0]]), 80), 22); tt = np.linspace(0, 1, 22); un = np.linspace(-1, 1, 9); wd_ = np.interp(tt, [0, .35, .7, 1], [.0078, .0080, .0062, .0036]); GT = np.stack([np.stack([.515 * width + .0035 * t_ ** 2 + un * w0_ + .0006 * np.sin(k * 1.7 + un * 2), p[0] - .0035 * (un * .6 + .4 * np.sin(un * 7)) * (t_ ** 5), p[1] - .0012 * un ** 2 * t_ + warp(.515 * width, p[0])], 1) for k, (p, w0_, t_) in enumerate(zip(pth, wd_, tt))])  # one tongue of the calf held on and hangs over the wood to the inside
+                f_ = T.grid_faces(22, 9); s.P.put("calfT", at(GT.reshape(-1, 3)), f_, CALF, .0013, 0, .5, 0, 1); s.P.paint("calfT", hexc("#38231b") * (1 + .18 * noise(GT.reshape(-1, 3), .03, 38))[:, None])
             Lm = []
             for cy in ((1,) if q > 0 else ()):  # one brass shoe is left, on the corner that never touched the floor
                 c0 = np.array([width, h]); dx, dy = np.array([-1.0, 0]), np.array([0, -1.0]); t = .038; g = .0010; pr = [c0 - dx * g - dy * g, c0 - dy * g + dx * t, c0 + dx * t * .56 + dy * t * .44 + (dx + dy) * -.0035, c0 + dx * t * .44 + dy * t * .56 + (dx + dy) * -.0035, c0 - dx * g + dy * t]; top_ = np.array([[*p, ht + .0011 + warp(*p)] for p in pr]); b2 = np.array([[*p, -ht - .0011 + warp(*p)] for p in pr]); f5 = [[0, 1, 2, 3, 4], [9, 8, 7, 6, 5], [1, 0, 5, 6], [0, 4, 9, 5]]; Lm.append((np.concatenate([top_, b2]), [x[::-1] for x in f5]))
@@ -465,7 +482,7 @@ class Hero:
         drawn together above it, whipped with cord and hung in a leather frog on the belt. The sleeve is a hand too short: the foot of the block stays bare.
         The empty cuff has fallen over the edge and hangs down flat on the outside, its two buttons in line."""
         W = s.W; R, c = s.bookR, s.bookc; X, Y, Z = s.bsize; w = lambda p: c + np.asarray(p) @ R.T; zz_ = np.array([0, 0, 1.0])
-        L = s.L; bp = s.bp(s.qh); bn = s.bp(s.qh, 0, 1.0) - bp; bn /= np.linalg.norm(bn); t0 = np.cross(zz_, bn); zn = bp[2] - .080; q = W[(np.abs(W[:, 2] - zn) < .016) & (np.abs((W - bp) @ t0) < .045) & ((W - bp) @ bn > -.06) & ((W - bp) @ bn < .045)]; hh = max(((q - bp) @ bn).max() + .0025, .0012); nk = bp + bn * (hh + .0036 + .0200); nk[2] = zn; NK = (nk - c) @ R  # the neck of the sack in book space, tight against the hip
+        L = s.L; bp = s.bp(s.qh); bn = s.bp(s.qh, 0, 1.0) - bp; bn /= np.linalg.norm(bn); t0 = np.cross(zz_, bn); zn = bp[2] - .076; q = W[(np.abs(W[:, 2] - zn) < .016) & (np.abs((W - bp) @ t0) < .045) & ((W - bp) @ bn > -.06) & ((W - bp) @ bn < .045)]; hh = max(((q - bp) @ bn).max() + .0025, .0012); nk = bp + bn * (hh + .0036 + .0205); nk[2] = zn; NK = (nk - c) @ R  # the neck of the sack in book space, tight against the hip
         th = lambda q: Z * (.90 + .20 * (q / X + .5))  # damp has swollen the fore edge
         nu = 60; cr = .003; TY = (-.070, .062); T0, T1 = TY; bite = lambda y: sum(np.exp(-((y - a) / .0085) ** 2) for a in TY); bul = lambda y: sum(np.exp(-((np.abs(y - a) - .021) / .010) ** 2) for a in TY)
         P2 = resample(np.array([[-X / 2 + .004, -Y / 2, 0], [X / 2 - .010, -Y / 2, 0], [X / 2 - .006, -Y / 2 + cr, 0], [X / 2 - .006, Y / 2 - cr, 0], [X / 2 - .010, Y / 2, 0], [-X / 2 + .004, Y / 2, 0]]), 90); u = np.linspace(-.5, .5, nu + 1); rr = np.random.default_rng(4); pg = np.convolve(rr.normal(0, 1, nu + 9), np.ones(3) / 3, "same")[4:-4]; G = np.zeros((90, nu + 1, 3))
@@ -482,7 +499,7 @@ class Hero:
         nc, nb, ng = 96, 34, 22; cc = np.linspace(0, 1, nc); rows = []; o = .0032; zf, zs = th(X / 2) / 2 + o, th(-X / 2) / 2 + o
         base = [np.array([X / 2 + .012 - (X + .012) * q, -(zf + (zs - zf) * q), 0]) for q in np.linspace(0, 1, 30)] + [np.array([-X / 2 - .013 * np.sin(q), -zs * np.sign(np.cos(q)) * np.abs(np.cos(q)) ** .8, 0]) for q in np.linspace(0, np.pi, 16)[1:-1]] + [np.array([-X / 2 + (X + .012) * q, zs + (zf - zs) * q, 0]) for q in np.linspace(0, 1, 30)]
         B = resample(np.array(base), nc)[:, :2]; tg = np.gradient(B, axis=0); nn = np.stack([tg[:, 1], -tg[:, 0]], 1); nn /= np.linalg.norm(nn, axis=1)[:, None]; nn *= np.sign((nn * (B - B.mean(0))).sum()); ang = np.pi * (1 - 2 * cc)  # the slit faces the fore edge
-        KN = np.stack([.0175 * np.cos(ang * .97), -.0150 * np.sin(ang * .97)], 1); pl = np.cos(2 * np.pi * (8.5 * cc + .22 * np.sin(2 * np.pi * cc * 2 + 1))); wr = noise(np.stack([B[:, 0], cc * 0, B[:, 1]], 1), .07, 5); flat_ = np.clip(1 - np.abs(np.abs(B[:, 1]) - zf) / .02, 0, 1) * (np.abs(B[:, 0]) < X / 2)
+        ka, kb = .0480, .0140; kc, ks = -np.cos(ang * .985), -np.sin(ang * .985); KV = (-t0 * (ka * kc)[:, None] - bn * (kb * ks)[:, None]) @ R; kn = np.stack([kc / ka, ks / kb], 1); kn /= np.linalg.norm(kn, axis=1)[:, None]; KV_n = (-t0 * kn[:, :1] - bn * kn[:, 1:]) @ R; pl = np.cos(2 * np.pi * (14.5 * cc + .30 * np.sin(2 * np.pi * cc * 2 + 1))); wr = noise(np.stack([B[:, 0], cc * 0, B[:, 1]], 1), .07, 5); flat_ = np.clip(1 - np.abs(np.abs(B[:, 1]) - zf) / .02, 0, 1) * (np.abs(B[:, 0]) < X / 2)
         dx, dl = .125, np.hypot(.125, T1 - T0); y0w = -Y / 2 + .026
         # the bare foot of the block: flyleaves at both sides, the sewn back between them
         Bf = B[2:-2] - nn[2:-2] * (o - .0004); sp_ = smoothstep((-X / 2 + .004 - Bf[:, 0]) / .006); ga = sp_ * .0010 * np.abs(np.sin(np.linspace(0, 1, len(Bf)) * np.pi * 34)); lf = np.array([np.stack([Bf[:, 0] - ga * 0 + nn[2:-2, 0] * (ga - .0006 * (j == 0)), np.full(len(Bf), -Y / 2 + yy + .0008 * np.sin(np.arange(len(Bf)) * .7) * (j == 0)), Bf[:, 1] + nn[2:-2, 1] * (ga - .0006 * (j == 0))], 1) for j, yy in enumerate((0, .003, .012, .024, .044, .060))]); V = lf.reshape(-1, 3); s.P.put("leaf", w(V), T.grid_faces(6, len(Bf))[:, ::-1], "#a3926e", .0008, 0, .9); s.P.paint("leaf", (hexc("#a3926e") * (1 - np.tile(sp_, 6))[:, None] + hexc("#6d5a41") * np.tile(sp_, 6)[:, None]) * (1 + .16 * noise(V, .03, 8))[:, None])
@@ -491,30 +508,29 @@ class Hero:
             rows.append(np.stack([B[:, 0] + nn[:, 0] * h + .003 * np.sin(t * 17) * (np.abs(cc - .5) > .49), np.full(nc, y) + (.0045 * np.sin(cc * 23) + .0020 * np.sin(cc * 71)) * (t < .02), B[:, 1] + nn[:, 1] * h], 1))
         y1 = Y / 2 + .003; B2 = resample(np.array([[X / 2 + .012, -.003 - (zf - .003) * q, 0] for q in np.linspace(0, 1, 12)] + [list(p) for p in base] + [[X / 2 + .012, zf - (zf - .003) * q, 0] for q in np.linspace(0, 1, 12)]), nc)[:, :2]  # above the block the two edges meet
         for t in np.linspace(0, 1, ng + 1)[1:]:  # over the hard edge, flat across the top of the block, then up into the neck
-            cl = smoothstep(t / .28); k = t ** .86; Bt = B * (1 - cl) + B2 * cl; A = Bt * (1 - k) + KN * k; amp = .0050 * np.sin(np.pi * np.clip(t * .88, 0, 1)) ** 1.1 + .0013 * t; q = A + (nn * (1 - k) + KN / .0165 * k) * (amp * pl)[:, None]; m = NK * [k, 0, k]; rise = .10 * t ** .6 + .90 * t ** 3.2; rows.append(np.stack([q[:, 0] + m[0], np.full(nc, y1 + (NK[1] - y1) * rise) + .0034 * np.sin(np.pi * np.clip(t * 1.1, 0, 1)) * pl, q[:, 1] + m[2]], 1))
+            cl = smoothstep(t / .28); k = t ** .86; Bt = B * (1 - cl) + B2 * cl; k = t ** 1.05; A = np.stack([Bt[:, 0], 0 * cc, Bt[:, 1]], 1) * (1 - k) + (NK + KV) * [1, 0, 1] * k; amp = .0046 * np.sin(np.pi * np.clip(t * .86, 0, 1)) ** 1.1 + .0012 * t; q = A + (np.stack([nn[:, 0], 0 * cc, nn[:, 1]], 1) * (1 - k) + KV_n * k) * (amp * pl)[:, None]; rise = .22 * t ** .8 + .78 * t ** 2.1; rows.append(q * [1, 0, 1] + np.stack([0 * cc, y1 + (NK[1] + KV[:, 1] * t - y1) * rise + .0026 * np.sin(np.pi * np.clip(t * 1.1, 0, 1)) * pl, 0 * cc], 1))
         # the empty cuff: out of the whipping, over the edge of the block, down its outer face
-        nkw = w(NK); s.nk = nkw; fw = np.array([0, -1.0, 0]); fw = fw - bn * (fw @ bn); fw /= np.linalg.norm(fw); d0 = bn * np.cos(16 * DEG) + fw * np.sin(16 * DEG); d0[2] = 0; d0 /= np.linalg.norm(d0); tv = np.cross(zz_, d0); PW = w(np.array(rows).reshape(-1, 3)); body = T.Body(PW, T.grid_faces(len(rows), nc)); body.N *= np.sign((body.N * (body.V - w([0, 0, 0]))).sum())
-        rel = PW - nkw; low = (np.abs(rel @ tv) < .035) & (rel[:, 2] < -.045) & (rel[:, 2] > -.12); fc = lambda a, b: np.quantile((rel @ d0)[(np.abs(rel @ tv) < .035) & (rel[:, 2] < a) & (rel[:, 2] > b)], .98); f1_, f2_ = fc(-.030, -.060), fc(-.070, -.110); ez = np.quantile(rel[(np.abs(rel @ tv) < .035) & (rel @ d0 > f1_ - .012)][:, 2], .97)
-        tz = lambda x: np.quantile(rel[(np.abs(rel @ tv) < .024) & (np.abs(rel @ d0 - x) < .007)][:, 2], .96); xs_ = np.linspace(.030, f1_ - .010, 4) if f1_ > .044 else np.array([.030])
-        pth_ = spline(np.array([[0, 0], [.0004, .0045], [.0035, .0088], [.0100, .0098], [.0180, .0045]] + [[x, tz(x) + .0085] for x in xs_] + [[f1_ + .0010, ez + .0075], [f1_ + .0085, ez - .008], [f1_ + .0095, ez - .030], [f2_ + .0090, ez - .070], [f2_ + .0090, ez - .100]]), 240); al = np.append(0, np.cumsum(np.linalg.norm(np.diff(pth_, axis=0), axis=1))); LT = min(al[-1], np.interp(-(ez - .066), -pth_[60:, 1], al[60:]))
+        nkw = w(NK); s.nk = nkw; d0 = -R[:, 2] * 1.0; d0[2] = 0; d0 /= np.linalg.norm(d0); tv = np.cross(zz_, d0); PW = w(np.array(rows).reshape(-1, 3)); body = T.Body(PW, T.grid_faces(len(rows), nc)); body.N *= np.sign((body.N * (body.V - w([0, 0, 0]))).sum())
+        rel = PW - nkw; ze = w([0, T1 + .012, 0])[2] - nkw[2]; zq = np.linspace(-.022, ze, 14); oq = np.array([np.quantile((rel @ d0)[(np.abs(rel @ tv) < .058) & (np.abs(rel[:, 2] - z) < .008)], .985) for z in zq]); oq = np.maximum.accumulate(oq); oq[1:-1] = .25 * oq[:-2] + .5 * oq[1:-1] + .25 * oq[2:]  # how far out the sack stands below the neck
+        pth_ = spline(np.array([[0, 0], [.0003, .0050], [.0040, .0110], [.0130, .0132], [.0235, .0092], [.0318, .0000], [max(.0345, oq[0] + .0070), -.0120]] + [[max(o_ + .0076, .0345), z] for o_, z in zip(oq, zq)]), 260); al = np.append(0, np.cumsum(np.linalg.norm(np.diff(pth_, axis=0), axis=1))); LT = al[-1]
         def path(l):
             l = min(l, LT); a, b = np.interp(l, al, pth_[:, 0]), np.interp(l, al, pth_[:, 1]); e_ = np.array([np.interp(min(l + .003, LT), al, pth_[:, q]) - np.interp(max(l - .003, 0), al, pth_[:, q]) for q in (0, 1)]); e_ /= np.linalg.norm(e_); e = d0 * e_[0] + zz_ * e_[1]; return nkw + d0 * a + zz_ * b, e, np.cross(tv, e)
-        wa = lambda l: np.interp(l, [0, .005, .012, .026, .055, LT], [.0170, .0182, .0265, .0375, .0425, .0445]); wb = lambda l: np.interp(l, [0, .005, .012, .026, .055, LT - .02, LT], [.0158, .0140, .0080, .0056, .0054, .0056, .0072]); S = [(l, wa(l), wb(l)) for l in np.concatenate([[.003, .007, .012], np.linspace(.018, LT, 16)])]
-        K = []; ph = np.arctan2(-np.sin(ang), np.cos(ang)); a_w = np.array([(R @ np.array([np.cos(q), 0, np.sin(q)])) for q in ph]); phw = np.arctan2(a_w @ tv, a_w @ d0); tb = .040  # turned back by four centimetres, as on the other sleeve
+        wa = lambda l: np.interp(l, [0, .005, .012, .026, .055, LT], [.0480, .0486, .0510, .0545, .0580, .0600]); wb = lambda l: np.interp(l, [0, .005, .012, .026, .055, LT - .02, LT], [.0140, .0128, .0090, .0062, .0054, .0054, .0066]); S = [(l, wa(l), wb(l)) for l in np.concatenate([[.003, .007, .012], np.linspace(.018, LT, 16)])]
+        K = []; ph = np.arctan2(-np.sin(ang), -np.cos(ang)); a_w = np.array([(R @ np.array([np.cos(q), 0, np.sin(q)])) for q in ph]); phw = np.arctan2(a_w @ tv, a_w @ d0); tb = .040  # turned back by four centimetres, as on the other sleeve
         for back, SS in ((0, S), (1, [(LT, wa(LT) + .0018, wb(LT) + .0024)] + [(l, wa(l) + .0034, wb(l) + .0046) for l in (LT - .0015, LT - .010, LT - .020, LT - .030, LT - tb + .001)] + [(LT - tb, wa(LT - tb) + .0010, wb(LT - tb) + .0022)])):
             for (l, a_, b_) in SS:
-                p, e, up_ = path(l); k = smoothstep(l / .022); sq = np.abs(np.cos(phw)) ** (1 - .62 * k) * np.sign(np.cos(phw)); am = .0014 * (1 - .8 * k) * pl * (1 - .5 * back); wob = .0011 * k * np.sin(2 * phw + 30 * l) + .0008 * k * np.sin(3 * phw + 1); K.append(p + tv * (np.sin(phw) * (a_ + am))[:, None] + up_ * (sq * (b_ + am) + wob)[:, None] + e * (.0050 * k * np.sin(phw + .6))[:, None])
+                p, e, up_ = path(l); k = smoothstep(l / .022); sq = np.abs(np.cos(phw)) ** (1 - .62 * k) * np.sign(np.cos(phw)); am = .0014 * (1 - .8 * k) * pl * (1 - .5 * back); wob = .0011 * k * np.sin(2 * phw + 30 * l) + .0008 * k * np.sin(3 * phw + 1); K.append(p - d0 * (.0150 * np.abs(np.sin(phw)) ** 2.4 * (1 - smoothstep((l - .030) / .075)) * smoothstep(l / .012))[:, None] + tv * (np.sin(phw) * (a_ + am))[:, None] + up_ * (sq * (b_ + am) + wob)[:, None] + e * (.0050 * k * np.sin(phw + .6))[:, None])
         K = np.array(K); nS = len(S)
         for _ in range(5):  # it lies on the block, it does not go into it
-            e_, n_, _c = body.dist(K[3:].reshape(-1, 3), 8); near = body.t.query(K[3:].reshape(-1, 3))[0] < .06; dd = (np.maximum(.0050 - e_, 0) * near).reshape(K[3:].shape[:2]); mv = np.minimum(dd.max(1), .010); mv = np.convolve(np.pad(mv, 2, mode="edge"), [.1, .2, .4, .2, .1], "valid"); K[3:] += (d0 * .85 + zz_ * .5)[None, None] * (mv * .7)[:, None, None]
+            e_, n_, _c = body.dist(K[3:].reshape(-1, 3), 8); near = body.t.query(K[3:].reshape(-1, 3))[0] < .06; dd = (np.maximum(.0050 - e_, 0) * near).reshape(K[3:].shape[:2]); mv = np.minimum(dd.max(1), .010); mv = np.convolve(np.pad(mv, 2, mode="edge"), [.1, .2, .4, .2, .1], "valid"); K[3:] += (d0 * .95 + zz_ * .15)[None, None] * (mv * .7)[:, None, None]
         for r in K: rows.append((r - c) @ R)
         RW = np.array(rows); s.wrap = RW; nr = len(RW); s.P.put("wrap", w(RW.reshape(-1, 3)), T.grid_faces(nr, nc)[:, ::-1], WOOL, .0038, 1, .9); vv = w(RW.reshape(-1, 3)); rgb = np.tile(hexc("#232427"), (len(vv), 1)) * (1 + .12 * noise(vv, .05, 44))[:, None]; s.P.inside("wrap", "#46442f"); e1 = np.tile(np.exp(-((np.minimum(cc, 1 - cc)) / .012) ** 2), nr) * (np.repeat(np.arange(nr), nc) < nb + 6); s.P.paint("wrap", rgb * (1 - .5 * e1[:, None]) + hexc("#4c4b36") * .5 * e1[:, None])
-        rg = np.linspace(0, 2 * np.pi, 25)[:-1]; Lw = []  # cord whipping, leather frog, buttons
-        for k in range(5): Lw.append(tube(w(np.stack([NK[0] + .0205 * np.cos(rg) + .0006 * np.sin(rg * 3 + k), np.full(24, NK[1] - .0150 + .0043 * k) + .0014 * np.sin(rg + k), NK[2] + .0184 * np.sin(rg)], 1)), .0021, 6, True))
+        rg = np.linspace(0, 2 * np.pi, 41)[:-1]; Lw = []  # cord whipping, leather frog, buttons
+        for k in range(5): Lw.append(tube(nkw - t0 * (((ka + .0040) * np.cos(rg) + .0006 * np.sin(rg * 3 + k)))[:, None] - bn * ((kb + .0040) * np.sin(rg))[:, None] + zz_ * (-.0150 + .0043 * k + .0012 * np.sin(rg + k))[:, None], .0021, 6, True))
         v, F = join([(a, np.asarray(b).tolist()) for a, b in Lw]); s.P.put("whipping", v, np.array(F), THREAD, 0, 0, .7)
         bw_ = s.BW; e = bp[2] - bw_ / 2 - nkw[2]; ph_ = [(bw_ / 2 - .006, -s.BT - .0014), (bw_ / 2 + .0015, -s.BT - .0014), (bw_ / 2 + .0046, -s.BT * .6), (bw_ / 2 + .0046, .0002), (bw_ / 2 + .0008, .0014), (0, .0012), (-bw_ / 2, .0012), (-bw_ / 2 - .3 * e, .0012 + .25 * (hh - .0012)), (-bw_ / 2 - .7 * e, .0012 + .72 * (hh - .0012)), (-bw_ / 2 - e, hh), (-bw_ / 2 - e - .012, hh + .0003), (-bw_ / 2 - e - .022, hh + .0004)]
-        Q = spline(np.array([bp + [0, 0, a] + bn * h for a, h in ph_]), 60); z_ = Q[:, 2] - bp[2]; wd = np.interp(-z_, [-.03, bw_ / 2, bw_ / 2 + .5 * e, bw_ / 2 + e - .006, bw_ / 2 + e + .010, bw_ / 2 + e + .018, bw_ / 2 + e + .022], [.072, .069, .050, .042, .040, .031, .010]); s.ribbon("frog", Q, bn, wd, .0036, up=t0)
-        for nm, a0_, a1_, rr_, wq in (("frogstrap", -104, 104, .0222, .0125),): a = np.linspace(a0_, a1_, 24) * DEG; C_ = nkw + np.array([0, 0, -.0060]) + bn * (np.cos(a) * rr_)[:, None] + t0 * (np.sin(a) * rr_ * 1.05)[:, None]; N_ = bn * np.cos(a)[:, None] + t0 * np.sin(a)[:, None]; s.ribbon(nm, C_, N_, wq, .0028, up=[0, 0, 1.0])
+        Q = spline(np.array([bp + [0, 0, a] + bn * h for a, h in ph_]), 60); z_ = Q[:, 2] - bp[2]; wd = np.interp(-z_, [-.03, bw_ / 2, bw_ / 2 + .5 * e, bw_ / 2 + e - .006, bw_ / 2 + e + .010, bw_ / 2 + e + .018, bw_ / 2 + e + .022], [.074, .076, .092, .108, .108, .092, .052]); s.ribbon("frog", Q, bn, wd, .0036, up=t0)
+        sa, sb = ka + .0076, kb + .0076; hf = np.array([[.043, -.0208], [.0530, -.0165], [sa + .0004, -.0050], [sa * .955, sb * .40], [sa * .80, sb * .72], [sa * .45, sb * .955]]); q2 = resample(spline(np.array([[-a, b_, 0] for a, b_ in hf] + [[0, sb, 0]] + [[a, b_, 0] for a, b_ in hf[::-1]]), 120), 44); tq2 = np.gradient(q2, axis=0); n2_ = np.stack([-tq2[:, 1], tq2[:, 0]], 1); n2_ /= np.linalg.norm(n2_, axis=1)[:, None]; n2_ *= np.sign((n2_ * q2[:, :2]).sum()); s.ribbon("frogstrap", nkw + zz_ * -.0060 + t0 * q2[:, :1] + bn * q2[:, 1:2], t0 * n2_[:, :1] + bn * n2_[:, 1:], .0140, .0028, up=[0, 0, 1.0])  # from the edge of the frog round the neck and back
         Lb = []
         for ro in (nr - 6, nr - 3):  # the two sleeve buttons, one below the other along the seam
             Xo = w(RW[ro]); oo = Xo - Xo.mean(0); out = oo @ d0 > 0; i = np.nonzero(out)[0][np.argmin(np.abs((oo @ tv)[out] - .019))]; du = Xo[(i + 2) % nc] - Xo[(i - 2) % nc]; dv = w(RW[ro + 1, i]) - w(RW[ro - 1, i]); n = np.cross(du, dv); n *= np.sign(n @ d0); n /= np.linalg.norm(n); Lb.append(button(Xo[i] + n * .0022, n, .0088))
@@ -685,7 +701,7 @@ class Hero:
     def bookframe(s, W):
         """Where the folio hangs: against the outside of her left thigh, its lower front corner swung forward. The coat gives way behind it."""
         X, Y, Z = s.BOOKAT["size"]; z, tilt = s.BOOKAT["z"], s.BOOKAT["tilt"]; y0 = s.J2["LeftUpperLeg"][1] - .004; e = lambda zz: np.quantile(W[(np.abs(W[:, 2] - zz) < .03) & (np.abs(W[:, 1] - y0) < .11) & (W[:, 0] > 0)][:, 0], .97); x1, x2 = e(z + .12), e(z - .12); lay = np.degrees(np.arctan2(x2 - x1, .24)); x = max((x1 + x2) / 2, x1 - .01) + Z / 2 - .019
-        R0 = np.stack([np.array([0, -1.0, 0]), np.array([0, 0, 1.0]), np.array([-1.0, 0, 0])], 1); s.bookR = rig.rot([1, 0, 0], tilt) @ rig.rot([0, 1, 0], -np.clip(lay, -4, 18)) @ rig.rot([0, 0, 1], -6) @ R0; s.bookc = np.array([x, y0, z]); s.bsize = (X, Y, Z)
+        R0 = np.stack([np.array([0, -1.0, 0]), np.array([0, 0, 1.0]), np.array([-1.0, 0, 0])], 1); s.bookR = rig.rot([1, 0, 0], tilt) @ rig.rot([0, 1, 0], -np.clip(lay, -4, 18)) @ rig.rot([0, 0, 1], -20) @ R0; s.bookc = np.array([x, y0, z]); s.bsize = (X, Y, Z)
 
     def dent(s, V):
         """Press the coat in behind the folio."""
@@ -709,6 +725,15 @@ class Hero:
                 hw = .062 - .0035 * k; p = s.on(X, N, r, hw, 0); d = l - hw + .004; dz = (X[..., 2] - p[2] + .004 * k) / (1 + np.maximum(d, 0) * 6); h += .0036 * np.cos(2 * np.pi * dz / .034) * np.exp(-(dz / .020) ** 2) * smoothstep((d + .014) / .016) * np.exp(-np.maximum(d, 0) / .046)
             i = s.g.panels[S + "Back"]["id"]; V[i] += N * h[..., None]
         return V
+
+
+def brokenoak(h, width, a, b):
+    """How the right cover broke over the edge of a lectern: one diagonal across the board, and four slivers along the grain that held on longer. Columns, the diagonal, the edge of the outer and of the inner face."""
+    K = np.array([(0, 1.0), (.045, .985), (.075, .925), (.0775, .850), (.117, .872), (.1195, .935), (.148, .985), (.1570, .955), (.1595, .775), (.200, .745), (.236, .690), (.264, .712), (.300, .735), (.3160, .720), (.3185, .930), (.345, 1.035), (.3560, 1.000), (.3590, .585), (.410, .530), (.455, .552), (.500, .500), (.545, .478), (.588, .455), (.610, .470), (.6125, .545), (.6280, .575), (.6305, .425), (.690, .395), (.742, .362), (.768, .405), (.7930, .430), (.7955, .585), (.822, .665), (.8310, .630), (.8335, .335), (.900, .300), (.945, .330), (1.0, .268)])  # the crack ran across the grain, jumped along it, ran on: every sliver has one long straight side
+    U = np.unique(np.round(np.concatenate([np.linspace(0, 1, 92), K[:, 0]]), 4)); P = np.stack([U * width, 0 * U, 0 * U], 1); Hs = (h - a); lin = a + b * U; p = np.interp(U, *K.T); lo = np.array([p[(U > u - .045) & (U < u + .045)].min() for u in U])
+    for _ in range(6): lo[1:-1] = .25 * lo[:-2] + .5 * lo[1:-1] + .25 * lo[2:]
+    lo = np.minimum(lo, p); s = np.sin(U * 8.5 + .4); bump = lambda c, w: np.exp(-((U - c) / w) ** 4); fib = .0011 * noise(P, .0030, 8); dO, dI = .050 * np.maximum(-s, 0) + .20 * bump(.352, .017), .050 * np.maximum(s, 0) + .15 * bump(.823, .013) + .10 * bump(.150, .012)
+    return U, lin + Hs * lo, lin + Hs * np.maximum(p - dO, lo) + fib, lin + Hs * np.maximum(p - dI, lo) + np.roll(fib, 5)
 
 
 def holewob(an, hi): return 1 + .030 * np.sin(2 * an + hi * 2.1) + .018 * np.sin(3 * an + 1 + hi)  # an oval, cut by nobody
