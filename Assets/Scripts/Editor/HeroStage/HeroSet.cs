@@ -296,7 +296,29 @@ namespace DrownedStar.Editor.HeroStage
             ld.SetShadowResolution(512);
             ld.SetCookie(Shade());
             lamp.gameObject.AddComponent<LampFlicker>().Configure(0.04f);
+            Bounce(root);
             return l;
+        }
+
+        // What the lit wall gives back into the yard. Without it a face beside the lamp has black holes for cheeks.
+        private static void Bounce(Transform root)
+        {
+            Transform wall = new GameObject("Light off the wall").transform;
+            wall.SetParent(root, false);
+            wall.SetPositionAndRotation(new Vector3(Flame.x, 2.1f, Flame.z + 0.3f), Quaternion.Euler(0, 180, 0));
+            Light l = wall.gameObject.AddComponent<Light>();
+            l.type = LightType.Rectangle;
+            HDAdditionalLightData d = wall.gameObject.AddComponent<HDAdditionalLightData>();
+            l.areaSize = new Vector2(3, 2.4f);
+            l.lightUnit = LightUnit.Lumen;
+            l.intensity = LightUnitUtils.ConvertIntensity(l, 380, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Rectangle));
+            l.range = 9;
+            l.useColorTemperature = true;
+            l.colorTemperature = 2700;
+            l.color = new Color(1, 0.86f, 0.76f);
+            d.affectSpecular = false;
+            d.volumetricDimmer = 0;
+            d.EnableShadows(false);
         }
 
         // What roof, floor and bars of the lantern hold back. A mantle is wide and near to them, so all edges are soft; a shadow map would draw them hard.

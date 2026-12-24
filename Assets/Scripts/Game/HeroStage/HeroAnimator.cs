@@ -18,7 +18,7 @@ namespace DrownedStar.Game.HeroStage
         private const int Idle = 0, Walk = 1, Run = 2;
         private const float Fade = 0.16f;
 
-        private sealed class Shot { public HeroClip Info; public AnimationClipPlayable Play; public float Time, Weight, In, Out, End; public bool Leaves, Soft; public int Port; }
+        private sealed class Shot { public HeroClip Info; public AnimationClipPlayable Play; public float Time, Weight, In, Out, Free, End; public bool Leaves, Soft; public int Port; }
 
         private readonly Dictionary<string, AnimationClip> _clips = new();
         private readonly HeroClips _info;
@@ -39,6 +39,8 @@ namespace DrownedStar.Game.HeroStage
         public float ActionTime => _now?.Time ?? 0;
         /// <summary>True while that clip still holds her.</summary>
         public bool Busy => _now != null && !_now.Leaves && !_now.Soft;
+        /// <summary>True while that clip runs on only as long as she does nothing else.</summary>
+        public bool Ending => _now is { Leaves: false, Soft: true };
         /// <summary>Seconds she has been standing.</summary>
         public float Standing { get; private set; }
         /// <summary>0..1: how much each foot bears in the clips as they lie over each other now: left, right.</summary>
@@ -82,8 +84,8 @@ namespace DrownedStar.Game.HeroStage
         /// <summary>What is known about a clip.</summary>
         public HeroClip Info(string id) => _info.Find(id);
 
-        /// <summary>Lays a clip over the walk. It fades in and out; from <paramref name="free"/> (0..1 of its length) on she may walk again.</summary>
-        public void Play(string id, float fadeIn = 0.09f, float fadeOut = 0.22f, float free = 0.86f)
+        /// <summary>Lays a clip over the walk. It fades in and out: from <paramref name="free"/> (0..1 of its length) on whatever else she does breaks it off, from <paramref name="end"/> on it goes by itself.</summary>
+        public void Play(string id, float fadeIn, float fadeOut, float free, float end)
         {
             if (!Has(id)) return;
             if (_now != null) _now.Leaves = true;
@@ -91,13 +93,10 @@ namespace DrownedStar.Game.HeroStage
             int port = 1;
             while (port < 5 && _shots.Exists(s => s.Port == port)) port++;
             if (port == 5) { Drop(_shots[0]); port = _shots.Count == 0 ? 1 : FreePort(); }
-            _now = new Shot { Info = info, Play = New(_clips[id]), In = fadeIn, Out = fadeOut, End = info.seconds * free, Port = port };
+            _now = new Shot { Info = info, Play = New(_clips[id]), In = fadeIn, Out = fadeOut, Free = info.seconds * free, End = info.seconds * end, Soft = free <= 0, Port = port };
             _graph.Connect(_now.Play, 0, _mix, port);
             _shots.Add(_now);
         }
-
-        /// <summary>The clip on top runs on, but anything may break it off.</summary>
-        public void Yield() { if (_now != null) _now.Soft = true; }
 
         /// <summary>Lets go of the clip on top.</summary>
         public void Leave() { if (_now != null) _now.Leaves = true; }
@@ -139,6 +138,7 @@ namespace DrownedStar.Game.HeroStage
                 if (s.Info.events != null)
                     foreach (HeroEvent e in s.Info.events)
                         if (before < e.time && s.Time >= e.time && !s.Leaves) Happened?.Invoke(e.name);
+                if (s.Time >= s.Free) s.Soft = true;
                 if (s.Time >= s.End) s.Leaves = true;
                 s.Weight = Mathf.MoveTowards(s.Weight, s.Leaves ? 0 : 1, dt / Mathf.Max(0.01f, s.Leaves ? s.Out : s.In));
                 if (s.Leaves && s.Weight <= 0) { Drop(s); continue; }
@@ -168,7 +168,7 @@ namespace DrownedStar.Game.HeroStage
             }
             else if (Has(id))
             {
-                Shot s = new() { Info = _info.Find(id), Play = New(_clips[id]), Weight = 1, Time = time, Port = 1, End = 1e9f, In = 1, Out = 1 };
+                Shot s = new() { Info = _info.Find(id), Play = New(_clips[id]), Weight = 1, Time = time, Port = 1, Free = 1e9f, End = 1e9f, In = 1, Out = 1 };
                 _graph.Connect(s.Play, 0, _mix, 1);
                 _shots.Add(s);
                 s.Play.SetTime(Mathf.Min(time, s.Info.seconds - 0.001f));

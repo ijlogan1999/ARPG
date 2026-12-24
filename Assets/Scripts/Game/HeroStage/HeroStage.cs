@@ -25,6 +25,7 @@ namespace DrownedStar.Game.HeroStage
         private HeroRopes _ropes;
         private HeroTwist _twist;
         private HeroArms _arms;
+        private float _lead = 1; // 0 while a clip leads the hand and what hangs at the hip itself
         private HeroShapes _shapes;
         private readonly HashSet<string> _hung = new(); // zones of what hangs at her hip now
         private HeroFeet _feet;
@@ -89,7 +90,8 @@ namespace DrownedStar.Game.HeroStage
             _springs = new HeroSprings(file, Bone, body.transform) { Wind = wind, Worn = _hung.Contains };
             _ropes = new HeroRopes(file, Bone, body.transform);
             _twist = new HeroTwist(Bone, body.transform);
-            _arms = new HeroArms(file, Bone) { Worn = _hung.Contains };
+            _arms = new HeroArms(file, Bone, body.transform) { Worn = _hung.Contains };
+            _springs.Pressed = zone => _lead * _arms.On(zone);
             _shapes = new HeroShapes(file, Bone, body.transform, meshes);
             _feet = new HeroFeet(Bone, body.transform);
             _face = new HeroFace(transform, Bone, meshes.Where(m => m.sharedMesh.GetBlendShapeIndex("Blink_L") >= 0).ToArray(), file.eyes);
@@ -129,7 +131,9 @@ namespace DrownedStar.Game.HeroStage
             Vector3 ahead = eye != null ? eye.Forward : Vector3.forward, right = new(ahead.z, 0, -ahead.x);
             Vector3 wish = Vector3.ClampMagnitude(right * w.Move.x + ahead * w.Move.y, 1);
             if (!Clips.Busy) Begin(w, wish);
-            if (Clips.Busy)
+            if (Clips.Ending && wish.sqrMagnitude > 0.01f) Clips.Leave();
+            bool held = Clips.Busy || (Clips.Ending && Clips.Action != "idle_restless");
+            if (held)
             {
                 Vector2 way = Clips.Way(dt);
                 bool roll = Clips.Action == "roll";
@@ -138,12 +142,11 @@ namespace DrownedStar.Game.HeroStage
             else
             {
                 _mover.Step(wish, w.Run, dt);
-                if (wish.sqrMagnitude > 0.01f && Clips.Action == "idle_restless") Clips.Leave();
             }
             Restless(dt);
             Clips.Tick(_mover.Speed, dt);
             if (eye != null) { eye.Eyes = _face.Middle - transform.position; eye.Tick(transform.position, w, Grabbed || Manual, dt); }
-            After(Interest(w), dt, wish.sqrMagnitude < 0.01f && !Clips.Busy && _mover.Speed < _mover.Walk * 1.02f);
+            After(Interest(w), dt, wish.sqrMagnitude < 0.01f && !held && _mover.Speed < _mover.Walk * 1.02f);
         }
 
         private void Begin(in HeroIntent w, Vector3 wish)
@@ -151,10 +154,10 @@ namespace DrownedStar.Game.HeroStage
             if (w.Roll && Clips.Has("roll"))
             {
                 _facing = wish.sqrMagnitude > 0.01f ? Yaw(wish) : transform.eulerAngles.y;
-                Clips.Play("roll", 0.1f, 0.2f, 0.84f);
+                Clips.Play("roll", 0.1f, 0.2f, 0.75f, 0.93f);
             }
-            else if (w.Cast && Clips.Has("cast")) { _facing = Toward(w); Clips.Play("cast", Into(0.1f), 0.25f, 0.82f); }
-            else if (w.Strike && Clips.Has("strike")) { _facing = Toward(w); Clips.Play("strike", Into(0.08f), 0.22f, 0.8f); }
+            else if (w.Cast && Clips.Has("cast")) { _facing = Toward(w); Clips.Play("cast", Into(0.1f), 0.25f, 0.69f, 0.88f); }
+            else if (w.Strike && Clips.Has("strike")) { _facing = Toward(w); Clips.Play("strike", Into(0.08f), 0.3f, 0.58f, 0.88f); }
         }
 
         // Out of a run the legs still make the steps in which she brakes.
@@ -179,8 +182,7 @@ namespace DrownedStar.Game.HeroStage
         private void Restless(float dt)
         {
             if (Clips.Standing < _nextRestless || !Clips.Has("idle_restless")) return;
-            Clips.Play("idle_restless", 0.45f, 0.45f, 0.9f);
-            Clips.Yield();
+            Clips.Play("idle_restless", 0.45f, 0.45f, 0, 0.96f);
             _nextRestless = Mathf.Lerp(restless.x, restless.y, UnityEngine.Random.value);
         }
 
@@ -210,6 +212,7 @@ namespace DrownedStar.Game.HeroStage
         private void After(Vector4 interest, float dt, bool stands)
         {
             _feet.Tick(dt, transform.position.y, Clips.Down, stands);
+            _arms.Look(dt);
             _twist.Tick();
             _face.Tick(interest, interest.w, dt);
             Hang(dt);
@@ -217,9 +220,12 @@ namespace DrownedStar.Game.HeroStage
 
         private void Hang(float dt)
         {
+            _lead = 1;
+            foreach ((HeroProp _, float _, float weight) in Clips.Props()) _lead = Mathf.Min(_lead, 1 - Mathf.Clamp01(weight));
             _springs.Floor = transform.position.y;
             _springs.Tick(dt);
-            _arms.Tick(1 - Carry());
+            Carry();
+            _arms.Tick(_lead);
             _twist.Tick();
             _shapes.Tick();
             _ropes.Grip = Clips.Held();
@@ -227,19 +233,16 @@ namespace DrownedStar.Game.HeroStage
         }
 
         // What a clip swings itself (the folio in the strike) leaves its place at the belt for as long.
-        private float Carry()
+        private void Carry()
         {
-            float most = 0;
             foreach ((HeroProp prop, float frame, float weight) in Clips.Props())
             {
                 Transform b = Bone(prop.bone);
                 if (b == null) continue;
-                most = Mathf.Max(most, weight);
                 prop.At(frame, out Vector3 place, out Quaternion turn);
                 Vector3 to = transform.TransformPoint(place);
                 b.SetPositionAndRotation(Vector3.Lerp(b.position, to, weight), Quaternion.Slerp(b.rotation, transform.rotation * turn, weight));
             }
-            return Mathf.Clamp01(most);
         }
 
         /// <summary>Holds one moment of a clip and lets everything that hangs come to rest. For pictures.</summary>
@@ -248,6 +251,7 @@ namespace DrownedStar.Game.HeroStage
             Clips.Pose(clip, time);
             if (!_posed) _springs.Reset();
             _posed = true;
+            _arms.Look(1);
             _twist.Tick();
             _face.Tick(lookAt, care, 1f / 30);
             Hang(1f / 30);

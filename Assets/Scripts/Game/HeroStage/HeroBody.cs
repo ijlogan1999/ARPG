@@ -135,24 +135,131 @@ namespace DrownedStar.Game.HeroStage
         }
     }
 
-    /// <summary>Her arm passes outside of what hangs at her hip: it is lifted sideways, just so far that the hand clears it. The same rule as Stage._apart in tools/blender/hero/posed.py.</summary>
+    /// <summary>
+    /// Her arms and what hangs at her hips; the same rules as _apart and _loose in tools/blender/hero/posed.py. The hand keeps to the book as the clip lays it there: the whole arm goes out
+    /// with the book when that swings against it, and follows it back. Without a book the left arm hangs from the shoulder and swings with her steps.
+    /// </summary>
     public sealed class HeroArms
     {
-        private sealed class Arm { public string Zone; public Transform Box, Upper; public Vector3 Side, Away, Back, Up; public Vector2 AlongBack, AlongUp; public float Far; public Transform[] Bones; public Vector3[] At; public float[] R; }
+        private const float MostOut = 30, MostIn = 3.4f; // degrees
+
+        private sealed class Arm
+        {
+            public string Zone;
+            public Transform Box, Upper, Hips;
+            public Vector3 Side, Away, Back, Up;
+            public Vector2 AlongBack, AlongUp;
+            public float Far;
+            public Transform[] Bones; // of the balls along forearm and hand
+            public Vector3[] At;
+            public float[] R;
+            public bool[] Hand;       // false for the balls of the forearm
+            public Vector3 RestAt;    // the box as it hangs when she stands still, seen from the hips
+            public Quaternion RestTurn;
+            public float On;          // 0..1: how much the clip lays the hand on it
+        }
+
+        // How the left arm hangs. Turns are those away from the bind pose, seen from the bone before; the upper arm's from the upright chest.
+        private sealed class Loose
+        {
+            public Arm Of;
+            public Transform Root, Chest, Hips, Upper, Lower, Hand;
+            public Transform[] Legs, Fingers; // left leg, right leg
+            public Vector3[] Down;            // from hip to knee in the bind pose
+            public Quaternion[] LegRest, FingerTurn;
+            public Quaternion ChestRest, HipsRest, UpperRest, LowerRest, HandRest, UpperTurn, LowerTurn, HandTurn;
+            public Vector3 Bend;
+            public float Swing, On, Way;
+        }
 
         private readonly List<Arm> _arms = new();
+        private readonly Loose _loose;
 
         /// <summary>Whether she wears what belongs to a zone.</summary>
         public Func<string, bool> Worn = _ => true;
 
-        public HeroArms(HeroFile file, Func<string, Transform> find)
+        /// <summary>Takes the places of the boxes from the bind pose.</summary>
+        public HeroArms(HeroFile file, Func<string, Transform> find, Transform root)
         {
+            Transform hips = find("Hips");
             foreach (HeroArm a in file.arms ?? Array.Empty<HeroArm>())
             {
                 HeroBall[] balls = Array.FindAll(a.balls, b => find(b.bone) != null);
-                if (find(a.bone) == null || find(a.arm) == null) continue;
-                _arms.Add(new Arm { Zone = a.zone, Box = find(a.bone), Upper = find(a.arm), Side = HeroSprings.FromBlender(a.side), Away = HeroSprings.FromBlender(a.away), Back = HeroSprings.FromBlender(a.back), Up = HeroSprings.FromBlender(a.up), AlongBack = new(a.rangeBack[0], a.rangeBack[1]), AlongUp = new(a.rangeUp[0], a.rangeUp[1]), Far = a.far, Bones = Array.ConvertAll(balls, b => find(b.bone)), At = Array.ConvertAll(balls, b => HeroSprings.FromBlender(b.at)), R = Array.ConvertAll(balls, b => b.r) });
+                Transform box = find(a.bone);
+                if (box == null || find(a.arm) == null || hips == null) continue;
+                Quaternion back = Quaternion.Inverse(hips.rotation);
+                _arms.Add(new Arm
+                {
+                    Zone = a.zone, Box = box, Upper = find(a.arm), Hips = hips, Far = a.far, RestAt = back * (box.position - hips.position), RestTurn = back * box.rotation,
+                    Side = HeroSprings.FromBlender(a.side), Away = HeroSprings.FromBlender(a.away), Back = HeroSprings.FromBlender(a.back), Up = HeroSprings.FromBlender(a.up),
+                    AlongBack = new(a.rangeBack[0], a.rangeBack[1]), AlongUp = new(a.rangeUp[0], a.rangeUp[1]), R = Array.ConvertAll(balls, b => b.r), Hand = Array.ConvertAll(balls, b => !b.bone.Contains("Arm")),
+                    Bones = Array.ConvertAll(balls, b => find(b.bone)), At = Array.ConvertAll(balls, b => HeroSprings.FromBlender(b.at)),
+                });
             }
+            HeroLoose f = file.loose;
+            Arm of = f?.fingers is { Length: > 0 } ? _arms.Find(a => a.Zone == f.zone) : null;
+            if (of == null || Array.Exists(new[] { "UpperChest", "LeftLowerArm", "LeftHand", "LeftUpperLeg", "LeftLowerLeg", "RightUpperLeg", "RightLowerLeg" }, n => find(n) == null)) return;
+            Quaternion own = Quaternion.Inverse(root.rotation);
+            Quaternion Rest(Transform t) => own * t.rotation;
+            Transform[] legs = { find("LeftUpperLeg"), find("RightUpperLeg") }, knees = { find("LeftLowerLeg"), find("RightLowerLeg") }, fingers = Array.ConvertAll(f.fingers, n => find(n));
+            if (Array.Exists(fingers, t => t == null)) return;
+            _loose = new Loose
+            {
+                Of = of, Root = root, Chest = find("UpperChest"), Hips = hips, Upper = of.Upper, Lower = find("LeftLowerArm"), Hand = find("LeftHand"), Legs = legs, Fingers = fingers, Swing = f.swing,
+                Down = new[] { own * (knees[0].position - legs[0].position), own * (knees[1].position - legs[1].position) }, LegRest = Array.ConvertAll(legs, Rest), Bend = new Vector3(-f.bend[0], f.bend[2], -f.bend[1]),
+                UpperTurn = Turn(f.upper, 0), LowerTurn = Turn(f.lower, 0), HandTurn = Turn(f.hand, 0), FingerTurn = new Quaternion[fingers.Length],
+            };
+            (_loose.ChestRest, _loose.HipsRest, _loose.UpperRest, _loose.LowerRest, _loose.HandRest) = (Rest(_loose.Chest), Rest(hips), Rest(_loose.Upper), Rest(_loose.Lower), Rest(_loose.Hand));
+            for (int i = 0; i < fingers.Length; i++) _loose.FingerTurn[i] = Quaternion.Inverse(Rest(fingers[i].parent)) * Turn(f.turns, i * 4) * Rest(fingers[i]);
+        }
+
+        // A turn in Blender's axes (x, y, z, w) in Unity's.
+        private static Quaternion Turn(float[] q, int i) => new(q[i], -q[i + 2], q[i + 1], q[i + 3]);
+
+        /// <summary>0..1: how firmly a hand lies on what belongs to a zone, as the clip has it.</summary>
+        public float On(string zone)
+        {
+            float most = 0;
+            foreach (Arm a in _arms) if (a.Zone == zone && Worn(zone)) most = Mathf.Max(most, a.On);
+            return most;
+        }
+
+        /// <summary>Runs after the clips and before anything that hangs has moved: looks where the clips lay the hands, and lets the left arm hang if there is nothing to lay it on.</summary>
+        public void Look(float dt)
+        {
+            foreach (Arm a in _arms)
+            {
+                a.On = 0;
+                Rest(a, out Vector3 at, out Quaternion turn);
+                for (int k = 0; k < a.Bones.Length; k++)
+                {
+                    if (!a.Hand[k]) continue;
+                    float deep = Deep(a, k, Ball(a, k), at, turn, out float beside);
+                    a.On = Mathf.Max(a.On, Mathf.SmoothStep(0, 1, deep / 0.012f) * beside);
+                }
+            }
+            if (_loose != null) Hang(_loose, dt);
+        }
+
+        private void Hang(Loose a, float dt)
+        {
+            a.On += ((Worn(a.Of.Zone) ? 0 : a.Of.On) - a.On) * (1 - Mathf.Exp(-dt / 0.05f));
+            Quaternion root = a.Root.rotation, back = Quaternion.Inverse(root), hips = Quaternion.Inverse(back * a.Hips.rotation * Quaternion.Inverse(a.HipsRest));
+            float Ahead(int k)
+            {
+                Vector3 way = hips * (back * a.Legs[k].rotation * Quaternion.Inverse(a.LegRest[k])) * a.Down[k];
+                return Mathf.Atan2(way.z, -way.y) * Mathf.Rad2Deg;
+            }
+            a.Way += (Mathf.Clamp(a.Swing * (Ahead(1) - Ahead(0)) / 2, -30, 30) - a.Way) * (1 - Mathf.Exp(-dt / 0.07f)); // it goes with the right leg
+            if (a.On < 1e-3f) return;
+            Quaternion chest = back * a.Chest.rotation * Quaternion.Inverse(a.ChestRest);
+            Vector3 up = (chest * Vector3.up + Vector3.up).normalized, right = Vector3.ProjectOnPlane(chest * Vector3.right, up).normalized;
+            Quaternion upper = Quaternion.LookRotation(Vector3.Cross(right, up), up) * Quaternion.AngleAxis(-a.Way, Vector3.right) * a.UpperTurn;
+            Quaternion lower = upper * a.LowerTurn * Quaternion.AngleAxis(-0.6f * Mathf.Max(a.Way, 0), a.Bend), hand = lower * a.HandTurn, wasLower = a.Lower.rotation, wasHand = a.Hand.rotation;
+            a.Upper.rotation = Quaternion.Slerp(a.Upper.rotation, root * upper * a.UpperRest, a.On);
+            a.Lower.rotation = Quaternion.Slerp(wasLower, root * lower * a.LowerRest, a.On);
+            a.Hand.rotation = Quaternion.Slerp(wasHand, root * hand * a.HandRest, a.On);
+            for (int i = 0; i < a.Fingers.Length; i++) a.Fingers[i].localRotation = Quaternion.Slerp(a.Fingers[i].localRotation, a.FingerTurn[i], a.On);
         }
 
         /// <summary>Runs after everything that hangs has moved. share: 0 while a clip leads the hand to the thing itself.</summary>
@@ -161,22 +268,40 @@ namespace DrownedStar.Game.HeroStage
             foreach (Arm a in _arms)
             {
                 if (share <= 0 || !Worn(a.Zone)) continue;
-                Quaternion back = Quaternion.Inverse(a.Box.rotation);
-                Vector3 shoulder = a.Upper.position, out_ = a.Box.rotation * a.Away, axis = default;
-                float most = 0;
+                Rest(a, out Vector3 at, out Quaternion rest);
+                Vector3 shoulder = a.Upper.position, away = a.Box.rotation * a.Away, axis = default;
+                float most = -9;
                 for (int k = 0; k < a.Bones.Length; k++)
                 {
-                    Vector3 w = a.Bones[k].position + a.Bones[k].rotation * a.At[k], q = back * (w - a.Box.position), lever = w - shoulder, turn = Vector3.Cross(lever, out_);
-                    float go = a.Far + a.R[k] - Vector3.Dot(q, a.Side), n = turn.magnitude;
-                    if (go <= 0 || n < 1e-6f) continue;
-                    go *= Beside(Vector3.Dot(q, a.Back), a.AlongBack, a.R[k], 0.07f) * Beside(Vector3.Dot(q, a.Up), a.AlongUp, a.R[k], 0.06f) / Mathf.Max(n, 0.3f * lever.magnitude);
+                    Vector3 w = Ball(a, k), lever = w - shoulder, turn = Vector3.Cross(lever, away);
+                    float n = turn.magnitude, go = Deep(a, k, w, a.Box.position, a.Box.rotation, out float beside) - Mathf.Max(Deep(a, k, w, at, rest, out _), 0);
+                    if (n < 1e-6f) continue;
+                    go *= (go > 0 ? beside : 1) / Mathf.Max(n, 0.3f * lever.magnitude);
                     if (go > most) { most = go; axis = turn / n; }
                 }
-                if (most > 1e-4f) a.Upper.rotation = Quaternion.AngleAxis(Mathf.Min(most * Mathf.Rad2Deg, 30) * share, axis) * a.Upper.rotation;
+                if (axis == default) continue;
+                float angle = share * (most > 0 ? Mathf.Min(most * Mathf.Rad2Deg, MostOut) : Mathf.Max(most * Mathf.Rad2Deg, -MostIn) * a.On);
+                if (Mathf.Abs(angle) > 0.006f) a.Upper.rotation = Quaternion.AngleAxis(angle, axis) * a.Upper.rotation;
             }
         }
 
-        // 1 beside the box, fading out before its edges come near.
+        private static void Rest(Arm a, out Vector3 at, out Quaternion turn)
+        {
+            turn = a.Hips.rotation;
+            at = a.Hips.position + turn * a.RestAt;
+            turn *= a.RestTurn;
+        }
+
+        private static Vector3 Ball(Arm a, int k) => a.Bones[k].position + a.Bones[k].rotation * a.At[k];
+
+        // How deep a ball is in the box, and how much it is beside it: 1, fading to 0 before its edges come near.
+        private static float Deep(Arm a, int k, Vector3 w, Vector3 at, Quaternion turn, out float beside)
+        {
+            Vector3 q = Quaternion.Inverse(turn) * (w - at);
+            beside = Beside(Vector3.Dot(q, a.Back), a.AlongBack, a.R[k], 0.07f) * Beside(Vector3.Dot(q, a.Up), a.AlongUp, a.R[k], 0.06f);
+            return a.Far + a.R[k] - Vector3.Dot(q, a.Side);
+        }
+
         private static float Beside(float v, Vector2 range, float r, float soft) => Mathf.SmoothStep(0, 1, (v - range.x + r + soft) / soft) * Mathf.SmoothStep(0, 1, (range.y + r + soft - v) / soft);
     }
 
