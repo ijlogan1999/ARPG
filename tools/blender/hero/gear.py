@@ -60,7 +60,7 @@ class Under(Scholar):
     def trousers(s):
         super().trousers(); d, D = s.Vt.copy(), s.Dt
         for S in ("Left", "Right"):  # pressed hems: the last hand's breadth of the leg is a calm tube
-            i = s.gt.panels[S + "Leg"]["id"]; X = d[i][:, :-1]; l = np.concatenate([np.cumsum(np.linalg.norm(np.diff(X[::-1], axis=0), axis=2).mean(1))[::-1], [0]]); Q = np.fft.rfft(X, axis=1); Q[:, 2] *= .45; Q[:, 3:] = 0; Y = np.fft.irfft(Q, X.shape[1], axis=1); w = (.94 * smoothstep((.17 - l) / .12))[:, None, None]; X = X * (1 - w) + Y * w; d[i[:, :-1]] = X; d[i[:, -1]] = X[:, 0]
+            i = s.gt.panels[S + "Leg"]["id"]; X = d[i][:, :-1]; l = np.concatenate([np.cumsum(np.linalg.norm(np.diff(X[::-1], axis=0), axis=2).mean(1))[::-1], [0]]); Q = np.fft.rfft(X, axis=1); Q[:, 2] *= .45; Q[:, 3:] = 0; Y = np.fft.irfft(Q, X.shape[1], axis=1); w = (.94 * smoothstep((.17 - l) / .12))[:, None, None]; X = X * (1 - w) + Y * w; d[i[:, :-1]] = X; k = w[:, 0, 0] > 0; d[i[k, -1]] = X[k, 0]
         s.Vt = s.iron("ptrousers", (((0, .085, .955), .060, 60), ((0, .050, .915), .045, 60), ((0, -.030, .925), .040, 25), ((.115, .030, .120), .095, 9), ((-.115, .030, .120), .095, 9)), d, D); s.turnups()
 
     def turnups(s, w=.038):
