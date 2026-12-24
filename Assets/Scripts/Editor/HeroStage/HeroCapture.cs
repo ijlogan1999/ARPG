@@ -8,6 +8,7 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using UnityEngine.InputSystem.LowLevel;
+using UnityEngine.Rendering;
 using UnityEngine.Rendering.HighDefinition;
 using UnityEngine.UIElements;
 using MouseButton = UnityEngine.InputSystem.LowLevel.MouseButton;
@@ -36,7 +37,7 @@ namespace DrownedStar.Editor.HeroStage
             public string gear = "full";
             public string clip = "idle";
             public float time;
-            /// <summary>game (the camera of the game) or orbit.</summary>
+            /// <summary>game (the camera of the game) or orbit; for a played scene beside: goes with her and keeps the direction it has at the start.</summary>
             public string camera = "orbit";
             public float yaw = 24, pitch = 8, distance = 3.2f, fov = 32;
             /// <summary>Bone the orbit camera looks at, or a height in metres.</summary>
@@ -221,13 +222,13 @@ namespace DrownedStar.Editor.HeroStage
                 }
             }
 
-            private void Aim(Shot s, float round)
+            private void Aim(Shot s, float round, float heading = float.NaN)
             {
                 if (s.camera == "game") { _lens.fieldOfView = 30; _stage.Eye.enabled = true; _stage.Eye.Begin(_stage.transform.position); if (s.distance > 10) _lens.transform.position = _stage.transform.position + Vector3.up - _lens.transform.forward * s.distance; return; }
                 Vector3 to = float.TryParse(s.target, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float high)
                     ? _stage.transform.position + Vector3.up * high : _stage.Bone(s.target).position;
                 // yaw 0 looks into her face; positive turns the camera to her left side
-                Quaternion q = Quaternion.Euler(s.pitch, _stage.transform.eulerAngles.y + 180 - s.yaw - round, 0);
+                Quaternion q = Quaternion.Euler(s.pitch, (float.IsNaN(heading) ? _stage.transform.eulerAngles.y : heading) + 180 - s.yaw - round, 0);
                 to += q * new Vector3(s.side, s.up, 0);
                 _lens.transform.SetPositionAndRotation(to - q * Vector3.forward * s.distance, q);
                 _lens.fieldOfView = s.fov;
@@ -245,8 +246,8 @@ namespace DrownedStar.Editor.HeroStage
                 Time.captureDeltaTime = step;
                 _stage.Manual = false;
                 Vector2 aim = new(0.5f, 0.5f);
-                string[] watched = { "LeftToes", "RightToes", "LeftFoot", "RightFoot", "Coat_B_4", "Coat_L_4", "Folio_2" };
-                var log = new List<string> { "frame;time;x;z;yaw;speed;action;phase;gear;list;grabbed;" + string.Join(";", watched.Select(b => b + "_x;" + b + "_y;" + b + "_z")) };
+                string[] watched = { "LeftToes", "RightToes", "LeftFoot", "RightFoot", "Coat_B_4", "Coat_L_4", "Folio_2", "LeftLowerLeg", "RightLowerLeg", "LeftUpperLeg", "RightUpperLeg", "Hips" };
+                var log = new List<string> { "frame;time;x;z;yaw;speed;action;phase;gear;list;grabbed;heldL;heldR;borneL;borneR;" + string.Join(";", watched.Select(b => b + "_x;" + b + "_y;" + b + "_z")) };
                 int seen = 0, saved = 0;
                 bool timed = s.kind == "time";
                 var took = new List<double>();
@@ -255,6 +256,7 @@ namespace DrownedStar.Editor.HeroStage
                 // The player renders the camera itself, once for each frame, as in the game. A second picture in the same frame,
                 // or none from the player, spoils the motion vectors of a skinned body.
                 if (timed) mirror.enabled = !s.noMirror;
+                Action whole = s.camera == "beside" ? Beside(s) : null;
                 var watch = System.Diagnostics.Stopwatch.StartNew();
                 for (int f = 0; f * step < s.seconds; f++)
                 {
@@ -277,7 +279,7 @@ namespace DrownedStar.Editor.HeroStage
                     InputSystem.QueueStateEvent(_mouse, m);
                     yield return true;
                     Vector3 p = _stage.transform.position;
-                    log.Add(string.Join(";", f, t.ToString("0.000"), p.x.ToString("0.000"), p.z.ToString("0.000"), _stage.transform.eulerAngles.y.ToString("0.0"), _stage.Mover.Speed.ToString("0.00"), _stage.Clips.Action ?? "-", _stage.Clips.Phase.ToString("0.00"), string.Join(",", _stage.Gear.Worn.Values), _stage.ShowKeys ? 1 : 0, _stage.Grabbed ? 1 : 0, string.Join(";", watched.Select(b => _stage.Bone(b)).Select(b => b == null ? "0;0;0" : b.position.x.ToString("0.0000") + ";" + b.position.y.ToString("0.0000") + ";" + b.position.z.ToString("0.0000")))));
+                    log.Add(string.Join(";", f, t.ToString("0.000"), p.x.ToString("0.000"), p.z.ToString("0.000"), _stage.transform.eulerAngles.y.ToString("0.0"), _stage.Mover.Speed.ToString("0.00"), _stage.Clips.Action ?? "-", _stage.Clips.Phase.ToString("0.00"), string.Join(",", _stage.Gear.Worn.Values), _stage.ShowKeys ? 1 : 0, _stage.Grabbed ? 1 : 0, _stage.Feet.Held.x.ToString("0.000"), _stage.Feet.Held.y.ToString("0.000"), _stage.Feet.Borne.x.ToString("0.00"), _stage.Feet.Borne.y.ToString("0.00"), string.Join(";", watched.Select(b => _stage.Bone(b)).Select(b => b == null ? "0;0;0" : b.position.x.ToString("0.0000") + ";" + b.position.y.ToString("0.0000") + ";" + b.position.z.ToString("0.0000")))));
                     for (; seen < _stage.Log.Count; seen++) log.Add("event;" + t.ToString("0.000") + ";" + _stage.Log[seen]);
                     if (timed)
                     {
@@ -292,6 +294,7 @@ namespace DrownedStar.Editor.HeroStage
                     if (f % Mathf.Max(1, s.every) == 0) Save(rt, read, s.name + "/" + (saved++).ToString("0000"));
                 }
                 UnityEngine.Object.Destroy(one);
+                whole?.Invoke();
                 if (timed)
                 {
                     mirror.enabled = true;
@@ -308,6 +311,32 @@ namespace DrownedStar.Editor.HeroStage
                 _stage.Manual = true;
                 Time.captureDeltaTime = 1f / 60;
                 File.WriteAllLines(_job.output + "/" + s.name + ".csv", log);
+            }
+
+            // Lends the picture another camera place while it is drawn; the stage itself keeps the one of the game, by which the keys go.
+            private Action Beside(Shot s)
+            {
+                float heading = _stage.transform.eulerAngles.y;
+                HeroRim rim = UnityEngine.Object.FindFirstObjectByType<HeroRim>();
+                Vector3 at = default;
+                Quaternion turn = default;
+                float fov = 0, near = 0;
+                void Before(ScriptableRenderContext _, List<Camera> all)
+                {
+                    if (!all.Contains(_lens)) return;
+                    (at, turn, fov, near) = (_lens.transform.position, _lens.transform.rotation, _lens.fieldOfView, _lens.nearClipPlane);
+                    Aim(s, 0, heading);
+                    if (rim != null) rim.Follow();
+                }
+                void After(ScriptableRenderContext _, List<Camera> all)
+                {
+                    if (!all.Contains(_lens)) return;
+                    _lens.transform.SetPositionAndRotation(at, turn);
+                    (_lens.fieldOfView, _lens.nearClipPlane) = (fov, near);
+                }
+                RenderPipelineManager.beginContextRendering += Before;
+                RenderPipelineManager.endContextRendering += After;
+                return () => { RenderPipelineManager.beginContextRendering -= Before; RenderPipelineManager.endContextRendering -= After; };
             }
 
             private void Over(Texture2D read)

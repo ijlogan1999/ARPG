@@ -4,6 +4,7 @@ python head.py            -> hero/work/body1.npz (V level 3 with the new head) a
 """
 import os, sys, time
 import numpy as np
+from scipy.ndimage import gaussian_filter1d
 from scipy.spatial import cKDTree
 import rig, body as BD
 from sculpt import Mesh, fall, smoothstep, spline
@@ -173,7 +174,15 @@ def last(V, F):
     for s in (1, -1): m.grab((.0505 * s, -.041, 1.660), .034, (-.0004 * s, .0014, -.0034), (1, 1.15, .95))
     c = np.exp(-(((v[:, Y] + .036) / .024) ** 2 + ((v[:, Z] - 1.655) / .016) ** 2)) * smoothstep((np.abs(v[:, X]) - .030) / .012); v[:, X] -= sd * .0022 * c; m.smooth(c * .7, 30)  # the corner is a curve, not an edge
     w = np.exp(-(((np.abs(v[:, X]) - .057) / .009) ** 2 + ((v[:, Z] - 1.692) / .009) ** 2)) * smoothstep((.004 - v[:, Y]) / .01) * smoothstep((v[:, Y] + .080) / .015); m.smooth(w * .55, 10)
-    w = np.exp(-((v[:, X] / .021) ** 2 + ((v[:, Z] - 1.586) / .030) ** 2)) * smoothstep((-.028 - v[:, Y]) / .015); m.smooth(w * .65, 26); m.refresh(); m.push((0, -.068, 1.590), .0150, .0013, (.9, 1.2, 2.3)); jawline(m); lobes(m); corners(m); return m.V
+    w = np.exp(-((v[:, X] / .021) ** 2 + ((v[:, Z] - 1.586) / .030) ** 2)) * smoothstep((-.028 - v[:, Y]) / .015); m.smooth(w * .65, 26); m.refresh(); m.push((0, -.068, 1.590), .0150, .0013, (.9, 1.2, 2.3)); jawline(m); lobes(m); corners(m); bone(m); return m.V
+
+
+def bone(m):
+    """Round 10 said: the jaw is one size smaller than the skull. She has lost flesh, not bone: its corners come out by half a centimetre, the left one a little more, the hollow under the cheekbone stays."""
+    v = m.V; ax, y, z = np.abs(v[:, X]), v[:, Y], v[:, Z]; sd = np.sign(v[:, X]); lobe = smoothstep((ax - .0575) / .003) * smoothstep((z - 1.6890) / .004) * smoothstep((y + .070) / .010)
+    g = np.exp(-(np.maximum(np.abs(y + .0640) - .008, 0) / .026) ** 2) * smoothstep((ax - .024) / .018) * (1 - lobe); zs = [1.622, 1.640, 1.652, 1.664, 1.678, 1.690, 1.699, 1.710]; ks = np.arange(1.60, 1.73, .0005); K = lambda a: np.interp(z, ks, gaussian_filter1d(np.interp(ks, zs, a), 7))
+    v[:, X] += sd * np.where(sd > 0, K([0, .0010, .0040, .0060, .0056, .0050, .0030, 0]), K([0, .0008, .0030, .0046, .0048, .0052, .0034, 0])) * g; m.refresh()
+    w = np.exp(-(((y + .060) / .020) ** 2 + ((z - 1.6930) / .009) ** 2)) * smoothstep((ax - .040) / .008) * (1 - lobe); m.smooth(w * .7, 24); m.refresh()
 
 
 def lobes(m, r=.0088):

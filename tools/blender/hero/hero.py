@@ -266,21 +266,21 @@ class Hero:
         calm = 1 - np.exp(-((a - 180) / 15.0) ** 2) * S((z - .700) / .10)  # down to the vent the two halves are one piece
         if q == 0:
             w = a + 2.6 * np.sin(z * 5.3 + a / 38.0) * S((a - 30) / 40) * calm; p = PchipInterpolator([-30, 22, 47, 71, 95, 119, 141, 164, 187, 212], [-.7, 0, .5, 1, 1.5, 2, 2.5, 3, 3.5, 4])(w)
-            A = I(a, [-14, 22, 47, 71, 95, 119, 141, 164, 187, 205], [.004, .010, .014, .021, .029, .050, .055, .050, .034, .018]); z0 = I(a, [-14, 47, 71, 95, 119, 141, 164, 187], [.82, .82, .90, .94, 1.04, 1.01, .96, .92]); G = np.clip((z0 - z) / (z0 - .25), 0, 1.1) ** 1.12
+            A = I(a, [-14, 22, 47, 71, 95, 119, 141, 164, 187, 205], [.004, .010, .014, .021, .031, .056, .062, .056, .036, .018]); z0 = I(a, [-14, 47, 71, 95, 119, 141, 164, 187], [.82, .82, .90, .94, 1.04, 1.01, .96, .92]); G = np.clip((z0 - z) / (z0 - .25), 0, 1.1) ** .90
             o = I(a, [-15, 0, 20, 50, 80, 100, 130, 160, 180, 200], [.030, .034, .045, .082, .112, .116, .116, .112, .108, .108]) * d ** 1.08 + A * G * pipe(p) * calm; k = S((a - 14) / 30)
         else:
-            e = I(z, [.08, .46, .65, .86, .925], [104, 103, 100, 96, 95]); p = PchipInterpolator([78, 101, 125, 151, 178, 205], [-.4, 0, .5, 1, 1.5, 2])(a + 2.0 * np.sin(z * 6.0) * calm); A = I(a, [96, 125, 151, 178], [.006, .036, .038, .020]); G = np.clip((.985 - z) / .46, 0, 1) ** 1.1
-            o = I(a, [95, 130, 160, 180, 200], [.106, .108, .110, .108, .108]) * np.minimum(d, .74 + .10 * np.clip(d - .74, 0, 1)) ** 1.08 + A * G * pipe(p) * calm; o += (I(z, [.46, .925], [.292, .166]) - hull - .013 - I(e, [95, 130], [.106, .108]) * np.minimum(d, .74) ** 1.08).clip(0) * np.exp(-((a - e) / 20.0) ** 2) * S((z - .02) / .20); k = S((a - 97) / 12) + S((.945 - z) / .05) - S((a - 97) / 12) * S((.945 - z) / .05)
+            e = I(z, [.08, .46, .60, .86, .925], [104, 100, 97, 96, 95]); p = PchipInterpolator([78, 101, 125, 151, 178, 205], [-.4, 0, .5, 1, 1.5, 2])(a + 2.0 * np.sin(z * 6.0) * calm); A = I(a, [96, 125, 151, 178], [.006, .036, .038, .020]); G = np.clip((.985 - z) / .46, 0, 1) ** 1.1
+            o = I(a, [95, 130, 160, 180, 200], [.106, .108, .110, .108, .108]) * np.minimum(d, .74 + .10 * np.clip(d - .74, 0, 1)) ** 1.08 + A * G * pipe(p) * calm; o += (I(z, [.46, .60, .925], [.302, .302, .166]) - hull - .013 - I(e, [95, 130], [.106, .108]) * np.minimum(d, .74) ** 1.08).clip(0) * np.exp(-((a - e) / 24.0) ** 2) * S((z - .02) / .20); k = S((a - 97) / 12) + S((.945 - z) / .05) - S((a - 97) / 12) * S((.945 - z) / .05)
         r = hull + I(z, [.95, 1.045], [.013, .010]) + o; return np.stack([c[..., 0] + r * np.sin(rad), c[..., 1] - r * np.cos(rad), z], -1), k * S((1.045 - z) / .12)
 
     IRON = (((.088, -.045, 1.505), .046, 50), ((-.088, -.045, 1.505), .046, 50), ((.105, -.088, 1.425), .060, 30), ((-.105, -.088, 1.425), .060, 30), ((.182, .085, 1.385), .050, 40), ((.160, .095, 1.412), .046, 60), ((.030, .090, 1.330), .060, 12), ((-.176, .074, 1.396), .066, 110), ((-.190, -.034, 1.378), .040, 50), ((-.176, -.056, 1.423), .040, 50))
     SAG, TIGHT, CROSS = .037, .010, .004
-    TAIL = staticmethod(lambda z: (np.interp(z, [.08, .46, .65, .86, .925], [104, 103, 100, 96, 95]), np.interp(z, [.08, .20, .34, .50, .64, .760, .785], [158, 164, 172, 182, 189, 190, 180])))  # the right half of the back: closed down to the vent, then it lies under the left half; its outer edge is one cut from the hip down, its end one point
+    TAIL = staticmethod(lambda z: (np.interp(z, [.08, .46, .60, .86, .925], [104, 100, 97, 96, 95]), np.interp(z, [.08, .20, .34, .50, .64, .760, .785], [150, 156, 165, 177, 187, 190, 180])))  # the right half of the back: closed down to the vent, then it lies under the left half; its outer edge is one cut from the hip down, its end one point
     LAP = staticmethod(lambda z: (np.full_like(z, 95.0), np.interp(z, [.25, .60, .715, .785], [197, 198, 198, 180])))  # the left half laps over it by a hand's breadth from the vent on
     BITE = staticmethod(lambda a: .012 * smoothstep((a - 47) / 3) - .0035 * np.clip(a / 47, 0, 1))  # straight cut of the shears, with a step where she set them again
     BOOKAT = dict(z=.868, tilt=9, size=(.212, .276, .080))
     GAPE = staticmethod(lambda z: (.0170 - .0036 * np.cos(2 * np.pi * (z - 1.194) / .0625)) * smoothstep((1.470 - z) / .045) * smoothstep((z - 1.168) / .045))
-    COAT = dict(d=.0075, hem=(lambda a: np.where(a < 95, .100 + .175 * (np.clip(a, 0, 95) / 95) ** .95, np.interp(a, [95, 125, 160, 180], [.275, .288, .268, .238])), lambda a: np.interp(a, [0, 90, 95, 137, 180], [.30, .30, .460, .238, .078])), fexp=(1.9, 1.6), flare=(lambda a: np.interp(a, [0, 35, 80, 180], [.006, .018, .110, .085]), lambda a: np.interp(a, [0, 90, 100, 130, 150, 165, 180], [.0, .03, .038, .072, .084, .085, .085])), sleeve=(1.0, .13), overlap=(.055, .030), neck_open=.35, vopen=(.052, .046), zbreak=1.165,
+    COAT = dict(d=.0075, hem=(lambda a: np.where(a < 95, .100 + .175 * (np.clip(a, 0, 95) / 95) ** .95, np.interp(a, [95, 120, 150, 180, 198], [.275, .290, .222, .140, .100])), lambda a: np.interp(a, [0, 90, 97, 110, 120, 130, 140, 146, 152, 180], [.30, .30, .600, .548, .484, .397, .287, .214, .130, .060])), fexp=(1.9, 1.6), flare=(lambda a: np.interp(a, [0, 35, 80, 180], [.006, .018, .110, .085]), lambda a: np.interp(a, [0, 90, 100, 130, 150, 165, 180], [.0, .03, .038, .072, .084, .085, .085])), sleeve=(1.0, .13), overlap=(.055, .030), neck_open=.35, vopen=(.052, .046), zbreak=1.165,
                 sweep=(15, 6), short=(None, (14, .955, 1.0, BITE)), split=.731, seat=.0060, bfolds=((.0060, .017), (.0060, .009)), facing=.50, stiff=.40, folds=(6.5, .0030, .022), wide=(.031, .026), pad=.001, st=((.236, .012, 1.480), (.229, .012, 1.508)), cuff_ease=.030, ease_waist=.007, ease_above=.014, ease_hip=.003, sleeve_ease=.022, gape=GAPE, taper=(LAP, TAIL), skirt=skirt)
 
     CLOTH = dict(bend=.12, gsm=.65)
@@ -516,7 +516,7 @@ class Hero:
 
     # ---------------------------------------------------------------- covers, book, chain, hair
     def collar(s, **kw):
-        k = dict(ztop=(1.810, 1.789), width=.210, open_=(14, 12), lean=3, rise=(-27, -28), base=(0, .114, 1.607), gap=(.021, .025)); k.update(kw); s.boards_(**k)
+        k = dict(ztop=(1.782, 1.770), width=.210, open_=(14, 12), lean=3, rise=(-36, -34), base=(0, .114, 1.607), gap=(.021, .025)); k.update(kw); s.boards_(**k)
 
     def boards_(s, ztop, width, open_, lean, rise, base, gap):
         """Her collar: the two covers of the folio stand open behind her head like the book they came from, sawn off at the foot, still joined by the
@@ -589,7 +589,7 @@ class Hero:
             G = np.array(rows); F = T.grid_faces(len(G), 26); n = np.cross(G[-1, 12] - G[-2, 12], G[-1, 13] - G[-1, 12]); L.append((G.reshape(-1, 3), (F if n[2] < 0 else F[:, ::-1]).tolist()))
         v, F = join(L); s.P.put("turn" + S, at(v), F, CALF, .0007, 0, .5, 0, 0); nn = noise(v, .05, 71); s.P.paint("turn" + S, hexc("#38231b") * (1 + .18 * nn)[:, None])
 
-    def stubs(s, h=.072):
+    def stubs(s, h=.060):
         """What stays in a binding when the text block is cut out: stubs, cut with a hurried knife, fanned wide in the space between the covers: a pale bar from board to board."""
         r = np.random.default_rng(12); L = []; aL, aR = s.foot["L"][0], s.foot["R"][0]; ht = s.BOARD / 2; f0 = (s.cover["L"](np.array([[0, aL, -ht]]))[0] + s.cover["R"](np.array([[0, aR, -ht]]))[0]) / 2; lean = s.bk["lean"] * DEG; up = np.array([0, np.sin(lean), np.cos(lean)]); skin = T.Body(s.body.V, s.b.F) if hasattr(s.b, "F") else s.b
         for a in np.concatenate([np.linspace(-71, -20, 8), np.linspace(-8, 8, 3), np.linspace(20, 71, 8)]) + r.normal(0, 2.0, 19):

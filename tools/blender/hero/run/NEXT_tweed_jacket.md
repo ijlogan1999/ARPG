@@ -1,0 +1,27 @@
+# Job: outline, sleeve and pocket flap of the tweed jacket
+
+You are a character modeler. The figure is a 52-year-old scholar, tall and gaunt; her starting gear is the tweed jacket of a taller, broader man (her dead brother). Everything is made by Python code, no mouse. A fresh reviewer who only saw pictures found nothing worse than minor, but the jacket is the weakest piece of the set. Make it read "too big for her, inherited, taken in by hand" in pure black.
+
+First read `C:/Users/ijlog/AppData/Local/Temp/claude/s/358667208288/scratchpad/briefs/common.md` (rules for every helper) and keep to it.
+
+## Where things are
+* Repo `C:/Users/ijlog/Documents/ARPG`, code in `tools/blender/hero`. **You may edit only `tools/blender/hero/gear.py`** (class `Tweed`, and for point 4 `Under.waist`). The lead is working in `hero.py`, `coat.py`, `head.py` and the texture and game-mesh scripts at the same time: do not touch those. No git commands, delete nothing. Scratch files go to `C:/Users/ijlog/AppData/Local/Temp/claude/s/358667208288/scratchpad/tweed2/`.
+* Read first: the header of `tailor.py`, then in `gear.py` the class `Tweed` (`jacket`, `cuff`, `droop`, `sink`, `waist_in`, `drag`, `hemline`, `surplus`, `unpicked`, `pull`, `tuck`, `tucked`, `details`). Long one-line statements are normal here.
+* Axes: Blender metres, she faces -Y, her left is +X, up +Z, arms about 30 degrees off the body. Left shoulder joint (.171, .013, 1.497), left elbow (.299, .027, 1.249), left wrist (.444, -.051, 1.012); right side mirrored in x, right elbow about (-.31, .02, 1.25).
+* The faults in the words of the reviewer: `reviews/step3_round10/REVIEW.md`, numbers 1, 9 and the last point of 11. Their pictures in the same folder: `set2_sil.jpg`, `set2_angles.jpg`, `set2_close2.jpg`, `set2_close3.jpg`, `wrists.jpg` (row 2 = tweed), `plain_sil.jpg`, `plain_angles.jpg`. Art rules: `ART_BIBLE.md` (sections 1, 2, 8, 9, 10). There is no drawing of this set; the texts in the art bible (section 9 and 10) describe it.
+
+## Commands (Git Bash, run in `tools/blender/hero`)
+* Build: `python gear.py tweed=hero_tweed_x` writes `hero/work/fig/hero_tweed_x.npz` (**never write `hero_tweed.npz` itself**), about 35 s while the simulations are cached. Changing what goes into a cloth simulation runs it again (about 1 minute more); prefer changes after the drape. The plain look: `python gear.py under=hero_under_x`.
+* The lead changes the head a little during this time; then every simulation runs once more on its own. That is no mistake of yours.
+* Picture: `bash shot.sh hero_tweed_x tx1 clay 700 "x,y,z,width,yaw,pitch" ...` (up to 4 views in a row) writes `hero/work/t/look_tx1.png`. Yaw 0 = front, 90 = from her left, 180 = back, -90 = from her right. Modes `clay`, `color`. Use the prefix `tx` for your pictures. For the black outlines from all sides: `"/c/Program Files/Blender Foundation/Blender 5.3/blender.exe" -b --factory-startup -noaudio -P review.py -- C:/Users/ijlog/Documents/ARPG/hero/work/t/rw_tx C:/Users/ijlog/Documents/ARPG/hero/work/fig/hero_tweed_x.npz sil` writes `rw_tx_sil.png` (other sets: `angles`, `game`, `clay`, `close`).
+* At most one Blender at a time; others need the machine too. Open every picture you make and look at it.
+
+## What has to be true at the end
+1. **Shoulders in black, front and back.** Each shoulder ends in a corner of the cloth that lies 3 to 4 cm further out than now, the left one 1 to 1.5 cm lower than the right. Below the corner the sleeve falls in with one clear dent before it fills again round the arm. Nobody may take it for her own shoulder. The corner is soft cloth over thin old padding, no spike.
+2. **Waist and hang in black.** No even hourglass. The waist is drawn in from the back by her hand-sewn tuck: four or five folds run into the tuck from both sides, longest at the top and bottom ends, and the ends of the tuck fade out instead of ending in points. Seen from the front the left side hangs nearly straight from armpit to hem, because the book in that pocket pulls it down (the hem is 1.5 to 2.5 cm lower there); the right side is drawn in a little and shows two pull folds towards the button.
+3. **Left sleeve and left flap.** The sleeve breaks at the elbow (one deep fold on the inside of the bend, one flat plane on the outside) and has two folds stacked above the turn-up; medium folds, not fine ones. The flap of the left pocket starts flat in a straight seam and only bulges over the book in the pocket; two or three folds pull from the upper corners of the pocket towards the button. The half tucked right flap stays as it is.
+4. **If time is left: waistband of the plain trousers** (`Under.waist`, look `under`). It stands off evenly all round like a hoop. It should lie on at the front and at the sides and gape 1 to 1.5 cm at the back between the two braces.
+
+Things that must stay: the one brass button, the half tucked flap, the unpicked right sleeve above the elbow with its clean edge, tie, elbow patch, satchel with strap (it must still lie on the jacket after your change), no cut into shirt, arm, collar, trousers. Compare with the old look (`hero_tweed`) from the front, both sides and the back, and from the game camera (`yaw 45, pitch 50`).
+
+Take at most 35 minutes. Report in at most 200 words: what you changed (function names), the picture files that show each point, and what is still not right. Say plainly if something did not work.

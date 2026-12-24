@@ -30,7 +30,23 @@
 
 ## Hero model: how to continue
 
-Type "continue" in the art thread, or give this section to a new one. The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).
+Type "continue" in the art thread, or give this section to a new one.
+
+**Stopped on 2026-12-24 at about 2:10 AM New York because the usage limit was reached. Exactly here it goes on:**
+
+1. Step 3 passed (round 10). Its small faults are being corrected before the review of step 4. Done and looked at once in clay: jaw corners (`head.py bone`),
+   back of the coat with deeper folds, slanted hem and a straight cut on her right, covers lower and further out (`hero.py`: `skirt`, `COAT`, `TAIL`, `collar`).
+   Open: torn spine still stands beside the jaw (hinge only its lowest 3 cm on the right cover, let the rest bend back), right shoulder strap sewn to nothing and
+   left one a beak (`flaps`), trousers over the boots (`tucked`), splinters of the right cover too long (`OAK`), glove tips, sleeve garter. All in `reviews/step3_round10/REVIEW.md`.
+2. Tweed jacket (outline, sleeve, pocket flap): not begun. Job text: `tools/blender/hero/run/NEXT_tweed_jacket.md`.
+3. Game scene: feet, colours, hair, eyes, wind. Begun, code compiles and runs. Job text: `tools/blender/hero/run/NEXT_unity_stage.md`.
+   Cloth was too dark and the shirt green: fabric now gets base colour x 1.6 (`HeroMaterials.Matte`), not yet judged in pictures. `LINEN` in `tex.py` is still too yellow.
+4. The game meshes and textures are older than the corrected figure. After points 1 and 2: `bash tools/blender/hero/run/full.sh`, then `python fit.py`, `python lods.py`,
+   `bash tools/blender/hero/stage/deliver.sh <zones folder> <chains.json>`, then the review pictures of step 4 (`run/round.sh step4_round1 low`, not tried yet).
+5. Known faults of the fine model: black gap under the short right front of the coat (raise `CUTS` in `zones.py` and the range in `gamespec.py`), the book's strap stands
+   1 to 2 cm off the belt over the plain shirt (`fit.py`), book covers dip into the ground in the roll, LOD1 to LOD3 never looked at.
+6. Not in git yet, only on Ian's PC: `Assets/Scenes/HeroStage.unity`, `Assets/Art/HeroStage` (87 MB), `Assets/Art/Characters/occult_scholar_hero` (about 440 MB, compress first).
+   Not made yet: `/hero`, `/renders`, `MORNING_REPORT.md`, licences of the scene's scans in `ASSET_LICENSES.md` (all Poly Haven, CC0). The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).
 **Ian's rule since 2026-12-23: classes differ in body and movement, items change the look** (D336 to D341, art bible section 9).
 
 | Step | State |

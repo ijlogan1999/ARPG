@@ -1,0 +1,12 @@
+{"output":"C:/Users/ijlog/Documents/ARPG/hero/work/stage/r1","width":1280,"height":720,"format":"jpg","shots":[
+ {"name":"game","camera":"game","clip":"idle","time":0.5,"gear":"full"},
+ {"name":"front","yaw":25,"pitch":8,"distance":3.4,"clip":"idle","time":0.5,"gear":"full"},
+ {"name":"back","yaw":205,"pitch":10,"distance":3.4,"clip":"walk","time":0.3,"gear":"full"},
+ {"name":"face","target":"Head","yaw":20,"pitch":2,"distance":0.75,"fov":30,"up":0.04,"look":1,"clip":"idle","time":0.5,"gear":"full"},
+ {"name":"tweed","yaw":-20,"pitch":8,"distance":3.4,"clip":"idle","time":0.5,"gear":"base_tweed_jacket,base_worn_oxfords,base_satchel_strap"},
+ {"name":"plain","yaw":20,"pitch":8,"distance":3.4,"clip":"cast","time":0.7,"gear":"none"},
+ {"name":"mix0","yaw":30,"pitch":8,"distance":3.4,"clip":"idle","time":0.5,"gear":"bound_boots,bound_belt,chained_folio"},
+ {"name":"mix1","yaw":30,"pitch":8,"distance":3.4,"clip":"walk","time":0.3,"gear":"base_tweed_jacket,bound_glove,bound_boots,bound_belt,chained_folio"},
+ {"name":"mix2","yaw":-40,"pitch":8,"distance":3.4,"clip":"idle","time":0.5,"gear":"bound_greatcoat,base_worn_oxfords,base_satchel_strap,chained_folio"},
+ {"name":"startstop","kind":"play","seconds":5.2,"step":0.016666667,"every":8,"width":640,"height":360,"heroYaw":215,"x":0,"z":-1,"gear":"full","keys":[{"key":"a","at":0.6,"until":2.2},{"key":"leftShift","at":3.4,"until":4.4},{"key":"d","at":3.4,"until":4.4}]}
+]}
