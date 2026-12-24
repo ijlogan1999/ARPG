@@ -40,7 +40,7 @@ def zone(a):
 
 if __name__ == "__main__":
     A = sys.argv[1:]; Z = A.pop(0) if A and os.path.isdir(A[0]) else os.path.join(WORK, "zones"); S = json.load(open(os.path.join(WORK, "rig", "skeleton.json"))); S = S if isinstance(S, list) else S["bones"]
-    J = [(os.path.join(Z, f), S) for f in sorted(os.listdir(Z)) if f.endswith("_LOD0.npz") and (not A or f[:-9] in A)]; T = {}
+    J = [(os.path.join(Z, f), S) for f in sorted(os.listdir(Z)) if f.endswith("_LOD0.npz") and f[:-9] not in ("Body_Hair", "Body_Eyes") and (not A or f[:-9] in A)]; T = {}  # hair brings its own lighter versions, the eyes stay as they are
     with ProcessPoolExecutor(8) as ex:
         for z, n, s in ex.map(zone, sorted(J, key=lambda j: -os.path.getsize(j[0]))): T[z] = n; print("%-16s" % z + " ".join("%6d" % q for q in n) + "  %4.0fs" % s, flush=True)
     from zones import LOOKS

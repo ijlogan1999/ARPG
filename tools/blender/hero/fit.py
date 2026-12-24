@@ -68,7 +68,7 @@ def fit(T, name, b):
     if soft.any():
         t = cKDTree(V[soft]); X = V[soft] + S[soft]
         for _ in range(3):
-            g, n = T.out(X, b); near = cKDTree(X[::3]); q = np.maximum(g, 0); src = np.nonzero(q > 0)[0]
+            g, n = T.out(X, b, .0040 if b == "P" else .0014); near = cKDTree(X[::3]); q = np.maximum(g, 0); src = np.nonzero(q > 0)[0]
             if not len(src): break
             d, i = cKDTree(X[src]).query(X, k=min(8, len(src)), distance_upper_bound=.045); d, i = d.reshape(len(X), -1), i.reshape(len(X), -1); w = np.where(np.isfinite(d), 1 - sm((d - .012) / .033), 0); X = X + n * (np.where(np.isfinite(d), q[src][np.minimum(i, len(src) - 1)], 0) * w).max(1)[:, None]
         S[soft] = X - V[soft]

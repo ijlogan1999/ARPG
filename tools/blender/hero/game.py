@@ -383,7 +383,9 @@ def convert(P, K, only=None, SPEC={}):
                 if cr: X = X.transpose(1, 0, 2); cr, cc = cc, cr
                 if sub: X = calm(X, False, cc)
                 if q.pop("own", 0) or q.get("sign"): a_ = i[0, 0]; w_ = next(z for z in F if set(map(int, z)) == {int(i[0, 0]), int(i[1, 0]), int(i[1, 1]), int(i[0, 1])}); w_ = [int(z) for z in w_]; q["sign"] = 1 if w_[(w_.index(int(a_)) + 1) % 4] == int(T.grid_faces(nr, nc)[0][(list(T.grid_faces(nr, nc)[0]).index(0) + 1) % 4] + a_) else -1  # the builder's own winding
-                K.grid(k, X, t, L, H, cc=cc, **{a: v for a, v in q.items() if a not in ("kind",)})
+                cut = q.pop("cut", None); q.pop("kind", None)
+                if cut is None: K.grid(k, X, t, L, H, cc=cc, **q); continue
+                c_ = cut % nr; sg = K.outward(X.reshape(-1, 3), T.grid_faces(nr, nc)); K.grid(k, X[:c_ + 1], t, L, H, cc=cc, sign=sg, **q); K.grid(k + ":cuff", X[c_:], t, L, H, cc=cc, sign=-sg, **q)  # turned back on itself: what is seen there is the other side of the cloth
         K.close(k, L, H)
 
 

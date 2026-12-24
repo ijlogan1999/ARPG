@@ -198,4 +198,6 @@ if __name__ == "__main__":
     for p in sorted(glob.glob(os.path.join(ZON, "*_LOD0.npz"))):  # lighter levels and the pieces of fit.py take theirs from these
         z = os.path.basename(p).split("_LOD")[0]
         if (sys.argv[1:] and z not in sys.argv[1:]) or z == "Bound_Hipstrap" or re.search("_[PTC]$", z): continue
-        D = dict(np.load(p)); W = R.zone(z, D); assert np.isfinite(W).all(), z; W = limit(W); u = np.nonzero(W.max(0) > 0)[0]; D["W"], D["bones"] = W[:, u].astype(np.float32), np.array([R.names[k] for k in u]); np.savez(p, **D); print("%-20s %6d points, %2d bones" % (os.path.basename(p), len(W), len(u)), flush=True)
+        D = dict(np.load(p))
+        if "part" not in D: continue  # hair and eyes bring their own
+        W = R.zone(z, D); assert np.isfinite(W).all(), z; W = limit(W); u = np.nonzero(W.max(0) > 0)[0]; D["W"], D["bones"] = W[:, u].astype(np.float32), np.array([R.names[k] for k in u]); np.savez(p, **D); print("%-20s %6d points, %2d bones" % (os.path.basename(p), len(W), len(u)), flush=True)

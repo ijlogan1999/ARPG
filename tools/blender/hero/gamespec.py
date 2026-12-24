@@ -10,7 +10,7 @@ SPEC = dict(
     coat={}, lapelLeft=dict(tol=.0011), lapelRight=dict(tol=.0011), turnback=dict(tol=.0010), gusset=dict(rim=False, tol=.0018), cuff=dict(tol=.0015), flapLeft=dict(tol=.0008), flapRight=dict(tol=.0008), epauletteLeft=dict(tol=.0008), epauletteRight=dict(tol=.0008), stand=dict(tol=.0014),
     bands=dict(kind="tube", ring=7, tol=.0009, ups=2), lacing=dict(ring=3, rows=3), whip=dict(ring=3, rows=3), buttons=dict(rings=4, ring=12),
     shirt=dict(tol=.0020), scollar=dict(tol=.0008), rsleeve=dict(tol=.0020, ups=1), garter=dict(ring=4, tol=.0009), waistband=dict(tol=.0010, ups=1),
-    calfR=dict(tol=.0014, ups=1), spine=dict(tol=.0012), shoeL=dict(tol=.0004, ups=1, own=True, both=True, idens=.6), shoepinL=dict(ring=8, rings=3), stumps=dict(ring=7, tol=.0007), stubs=dict(rim=False, tol=.0030, ups=1, lo=(2, 1)), pages=dict(rim=False, tol=.0016, ups=1), slips=dict(rim=False, tol=.002, ups=1), leaf=dict(rim=False, tol=.0012, ups=1), wrap=dict(tol=.0030, ups=1),
+    calfR=dict(tol=.0014, ups=1), spine=dict(tol=.0012), shoeL=dict(tol=.0004, ups=1, own=True, both=True, idens=.6), shoepinL=dict(ring=8, rings=3), stumps=dict(ring=7, tol=.0007), stubs=dict(rim=False, tol=.0030, ups=1, lo=(2, 1)), pages=dict(rim=False, tol=.0016, ups=1), slips=dict(rim=False, tol=.002, ups=1), leaf=dict(rim=False, tol=.0012, ups=1), wrap=dict(tol=.0030, ups=1, cut=-8),
     whipping=dict(share=1, ring=4, tol=.0009), bookchain=dict(share=1, ring=3, rows=6), swag=dict(share=1, ring=4, rows=8), cuffbuttons=dict(ring=10),
     belt=dict(tol=.0009, ups=1), belttail=dict(tol=.0008), buckle=dict(ring=6, tol=.0009), prongs=dict(ring=5, tol=.0008), keeper=dict(tol=.0010), chainring=dict(ring=5, rows=12), deeloop=dict(tol=.0010), cross=dict(tol=.0010), crossend=dict(tol=.0008), dees=dict(ring=5, tol=.0009, share=1), studs=dict(ring=8, rings=3), frog=dict(tol=.0010, both=True), frogstrap=dict(tol=.0010, both=True), frogrivets=dict(ring=8, rings=3), turnL=dict(tol=.0008, ups=1), turnR=dict(tol=.0008, ups=1), welt=dict(tol=.0014, ups=1), lcuff=dict(tol=.0008, ups=1), lcuffb=dict(ring=10), sbuttons=dict(ring=10, share=1),
     LeftLaces=dict(ring=3, rows=0, tol=.0012), RightLaces=dict(ring=3, rows=0, tol=.0012),
@@ -133,7 +133,7 @@ def run(a):
     if a == "a":
         h = hero.build("a"); K = Kit(h.b); L, H = Mesh(), Mesh(); K.garment("coat", *trip(h.g, h.V, h.D), .0038, L, H, inner=low, cuts={next(n for n, p in h.g.panels.items() if p["id"][-1, 0] == i[0]): (o[0], sd) for i, o, sd in h.cuts.values()}); K.close("coat", L, H)
         L, H = Mesh(), Mesh(); K.garment("waistcoat", *trip(h.gw, h.Vw, h.Dw), .0028, L, H, cul=h.culled["waistcoat"], step=2); K.close("waistcoat", L, H)
-        L, H = Mesh(), Mesh(); Ft, gt, Xt = h.culled["trousers"]; K.garment("trousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, cul=(Ft, gt & ((Xt[:, 2] > .955) | (Xt[:, 2] < .52)), Xt), step=2, rim=False); K.close("trousers", L, H)
+        L, H = Mesh(), Mesh(); Ft, gt, Xt = h.culled["trousers"]; K.garment("trousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, cul=(Ft, gt & ((Xt[:, 2] > 1.020) | (Xt[:, 2] < .52)), Xt), step=2, rim=False); K.close("trousers", L, H)
         L, H = Mesh(), Mesh(); K.garment("shirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, cul=h.culled["shirt"]); K.close("shirt", L, H); glove(K, h); convert(h.P, K, SPEC=SPEC)
     elif a in ("under", "tweed"):
         gear.body("scholar"); h = {"under": gear.Under, "tweed": gear.Tweed}[a](); h.bare(); K = Kit(h.b)

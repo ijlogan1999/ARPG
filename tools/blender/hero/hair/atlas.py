@@ -12,7 +12,7 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.abspath(os.path
 N = 2048; PAD = 5
 hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) / 255
 ss = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
-DARK, WARM, GREY, WHITE = hx("#292421"), hx("#3a2f28"), hx("#857e74"), hx("#b3ab9e")
+DARK, WARM, GREY, WHITE = hx("#292421"), hx("#3a2f28"), hx("#7e7d7b"), hx("#aeaca8")
 
 # name: width in pixels, width in metres, share of grey strands, how it is made
 CARDS = dict(

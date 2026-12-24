@@ -1,6 +1,6 @@
 # Outside material and its licences
 
-Everything in `hero/`, `concepts/`, `renders/` and `Assets/Art/Characters/occult_scholar_hero/` that was not made by the scripts in
+Everything in `hero/`, `concepts/`, `renders/`, `Assets/Art/Characters/occult_scholar_hero/` and `Assets/Art/HeroStage/` that was not made by the scripts in
 `tools/blender/hero/` is listed here. Only material that allows commercial use is used. Raw downloads are not in the repository.
 
 | Material | Used for | Source | Licence | Checked |
@@ -9,6 +9,7 @@ Everything in `hero/`, `concepts/`, `renders/` and `Assets/Art/Characters/occult
 | 100STYLE motion capture, Ian Mason, Sebastian Starke, Taku Komura | the small sway of the idle (`Neutral_ID`) | [zenodo.org/records/8127870](https://zenodo.org/records/8127870), DOI 10.1145/3522618 | **CC BY 4.0: the credit below must be in the game's credits** | licence field of the record, 23 December 2026 |
 | CMU Graphics Lab Motion Capture Database: 07_08 (walk), 16_45 (run), 128_11 (roll) | source for walk, run and dodge roll, retargeted and reworked | mocap.cs.cmu.edu; the BVH conversion from github.com/una-dinosauria/cmu-mocap | own terms: "free for all uses", may be part of products that are sold; **the captures themselves may not be resold, also not converted**. They ask for the line below | the site did not answer on 24 December 2026, so the terms were read in the Internet Archive's copies of its home page (7 January 2025) and FAQ (2024) |
 | Scanned cloth and leather from Poly Haven: caban, rough_linen, terlenka, brown_leather, leather_white, hessian_380, leather_red_02 | the small repeating weave and grain on top of the painted sheets | polyhaven.com/a/<name> | CC0 | polyhaven.com/license, 23 December 2026 |
+| Scanned surfaces from Poly Haven for the test scene: cobblestone_floor_08 (cobbles), red_bricks_04 (brick walls), brick_wall_001 (bricked-up arch), rough_plaster_brick_04 (single bricks, stone, lime), brown_mud_03 (silt), metal_plate_02 (iron), rust_coarse_01 (rust), weathered_planks (crates), dark_planks (boards) | walls, ground and props of `Assets/Scenes/HeroStage.unity`; the shapes themselves are own work | polyhaven.com/a/<name> | CC0 | polyhaven.com/license |
 
 ## Credit lines for the game (the first one must be shown)
 

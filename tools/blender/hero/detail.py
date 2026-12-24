@@ -9,7 +9,7 @@ from scipy.ndimage import gaussian_filter as gauss, zoom
 import tailor as T
 PH = os.environ.get("PH", r"C:/Users/ijlog/AppData/Local/Temp/claude/s/358667208288/scratchpad/dl/ph"); OUT = os.path.join(T.WORK, "tex"); N = 1024
 SCAN = dict(Wool=("caban", .22, 1.0, .9), Linen=("rough_linen", .20, .9, .8), Twill=("terlenka", .13, 1.0, .9), Leather=("brown_leather", .28, .9, .7), Suede=("leather_white", .16, .7, .6), Canvas=("hessian_380", .16, 1.0, .9), Calf=("leather_red_02", .22, .8, .6))
-SIZE = {k: v[1] for k, v in SCAN.items()}; SIZE.update(Tweed=.096, Skin=.032, Vellum=.050)
+SIZE = {k: v[1] for k, v in SCAN.items()}; SIZE.update(Tweed=.096, Skin=.032, Vellum=.050, Knit=.0384, Lining=.0240)
 
 
 def load(i, k):
@@ -46,6 +46,20 @@ def tweed():
     from_height("Tweed", h, np.clip(.5 + .10 * (yarn - .5) + .07 * f + .05 * fuzz, .15, .85), np.clip(.5 + .05 * f, 0, 1), s, .9)
 
 
+def knit():
+    """Stocking stitch: columns of V's, two leaning loops of woollen yarn each, with loose hairs."""
+    s = SIZE["Knit"]; y, x = np.meshgrid((N - .5 - np.arange(N)) / N * s, (np.arange(N) + .5) / N * s, indexing="ij"); w, c = s / 16, s / 24; f, g = wrapnoise(N, 10, 60, 11), wrapnoise(N, 90, 420, 12); u = (x / w) % 1 * 2 - 1; a = np.abs(u); v = (y / c - 1.15 * a + .05 * f) % 1
+    loop = np.sin(np.pi * v) ** .75 * np.sqrt(np.clip(1 - ((a - .5) / .56) ** 2, 0, 1)); ply = .5 + .5 * np.sin(2 * np.pi * (a * 3.0 + v * 1.6)); h = .00042 * loop + .00005 * ply * loop + .00003 * g + .00004 * f
+    from_height("Knit", h, np.clip(.5 + .22 * (loop - .62) + .05 * f + .04 * g, .12, .85), np.clip(.5 + .06 * (loop - .6), 0, 1), s, .8)
+
+
+def lining():
+    """Cotton sateen: long floats of yarn that lie almost flat, a slub here and there."""
+    s = SIZE["Lining"]; y, x = np.meshgrid((N - .5 - np.arange(N)) / N * s, (np.arange(N) + .5) / N * s, indexing="ij"); n = 48; p = s / n; i, j = np.floor(x / p), np.floor(y / p); f, g = wrapnoise(N, 6, 40, 21), wrapnoise(N, 80, 400, 22); under = ((i * 3 + j) % 5 == 0) if 0 else ((i * 2 + j) % 6 == 0)
+    r = np.random.default_rng(5); th = 1 + .35 * r.normal(size=n)[(j % n).astype(int)] * 0 + .25 * r.normal(size=n)[(i % n).astype(int)]; rib = np.sqrt(np.clip(1 - ((x / p) % 1 * 2 - 1) ** 2, 0, 1)); d = gauss(under.astype(np.float32), 4, mode="wrap"); h = (.00006 * rib * th) * (1 - .8 * d) + .00001 * g + .00003 * f
+    from_height("Lining", h, np.clip(.5 + .10 * (rib - .75) - .10 * d + .03 * f, .15, .85), np.clip(.5 + .10 * (rib - .75) - .12 * d, 0, 1), s, .9)
+
+
 def skin():
     """Pores and the fine net of lines between them, three centimetres a side."""
     s = SIZE["Skin"]; r = np.random.default_rng(3); n = 30; g = np.stack(np.meshgrid(np.arange(n), np.arange(n), indexing="ij"), -1).reshape(-1, 2); P = ((g + .5 + (r.random((n * n, 2)) - .5) * .95) / n) % 1; from scipy.spatial import cKDTree; t = cKDTree(P, boxsize=1); yy, xx = np.meshgrid((np.arange(N) + .5) / N, (np.arange(N) + .5) / N, indexing="ij"); d, i = t.query(np.stack([yy, xx], -1).reshape(-1, 2), k=3); d = d.reshape(N, N, 3) * n; i = i.reshape(N, N, 3); size = r.uniform(.5, 1.0, n * n)[i[..., 0]]; pore = np.exp(-(d[..., 0] / (.20 * size)) ** 2) * size; net = np.exp(-((d[..., 1] - d[..., 0]) / .09) ** 2); f = wrapnoise(N, 40, 220, 5); h = -.00006 * pore - .000022 * net + .000008 * f
@@ -61,4 +75,4 @@ def vellum():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for k in SCAN: scan(k)
-    tweed(); skin(); vellum(); json.dump(SIZE, open(os.path.join(OUT, "detail.json"), "w")); ims = [np.asarray(Image.open(os.path.join(OUT, "D_%s.png" % k)))[:480, :480] for k in SIZE]; Image.fromarray(np.concatenate([np.concatenate([np.stack([a[..., 0]] * 3, -1), np.stack([a[..., 3], a[..., 1], np.full(a.shape[:2], 255, np.uint8)], -1)], 0) for a in ims], 1)).save(os.path.join(T.WORK, "t", "detail.png"))
+    tweed(); knit(); lining(); skin(); vellum(); json.dump(SIZE, open(os.path.join(OUT, "detail.json"), "w")); ims = [np.asarray(Image.open(os.path.join(OUT, "D_%s.png" % k)))[:480, :480] for k in SIZE]; Image.fromarray(np.concatenate([np.concatenate([np.stack([a[..., 0]] * 3, -1), np.stack([a[..., 3], a[..., 1], np.full(a.shape[:2], 255, np.uint8)], -1)], 0) for a in ims], 1)).save(os.path.join(T.WORK, "t", "detail.png"))

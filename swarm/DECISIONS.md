@@ -297,3 +297,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D383 No clips for starting and stopping. A foot that bears weight stays on its spot, a foot held back too far takes a quick step, and she gathers her feet once she stands. Reason: it works for every speed and direction, two clips would only work for two cases.
 - D384 Own tool for the lighter versions (LOD1 to LOD3), because it has to keep the borders between pieces, the seams of the texture and the weights.
 - D385 Wool of the coat blacker, trousers slate grey: black and slate must stay two colours at 150 pixels.
+- D386 The torn spine of the book bends up and back from the right cover. Reason: standing straight it touched the jaw in every view from the front and hid the outline of her face.
+- D387 The pleats at the back of the coat are sewn down by hand under the belt. Reason: the coat was cut for a man; she took in the waist and not the skirt, so all width springs open below the stitches.
+- D388 The tweed jacket keeps its old shoulder pads and has no waist. Reason: it was bought for a taller man; the square outline over the thin arm tells it even in black, and it can no longer be mistaken for the coat.
+- D389 Cloth that is turned back on itself (cuff of the wrapped book) is two sheets in the game mesh. Reason: one folded sheet shows its back, and backs are not drawn in the game, so there was a hole.
+- D390 Grey hair is neutral grey, not beige. Reason: beside dark brown hair beige reads as blond streaks and not as age.

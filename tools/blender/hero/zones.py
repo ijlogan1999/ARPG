@@ -18,7 +18,7 @@ LOOKS = dict(a=("Body_Head", "Body_ArmR", "Bound_Coat", "Bound_Covers", "Bound_U
              tweed=("Body_Head", "Body_ArmR", "Body_HandL", "Tweed_Jacket", "Tweed_Under", "Plain_Trousers", "Tweed_Oxfords", "Tweed_Satchel"))
 # Trousers come in two halves, so that coat, jacket, boots and shoes go together in every mix: the seat (hidden by coat and jacket) and the legs (another pair when they are tucked into the boots).
 # part, height of the cut, side that stays; the legs reach a finger's breadth under the seat
-CUTS = dict(Plain_Waist=("ptrousers", .920, 1), Plain_Trousers=("ptrousers", .935, -1), Bound_Boots=("trousers", .935, -1))
+CUTS = dict(Plain_Waist=("ptrousers", .920, 1), Plain_Trousers=("ptrousers", .935, -1), Bound_Boots=("trousers", .998, -1))
 # what a part is made of, first match counts
 KIND = dict(
     Skin=(("Skin", ("*",)),), Arm=(("Skin", ("lhand",)), ("Hue", ("tendons",)), ("Vellum", ("*",))),
@@ -100,7 +100,7 @@ def cut(D, part, z, side):
     F = np.concatenate([F[keep], np.array(tri, F.dtype).reshape(-1, 3)]); g = np.r_[keep, np.array(src, int)]; o = np.argsort(D["mat"][g], kind="stable"); F, g = F[o], g[o]; u, inv = np.unique(F, return_inverse=True); D.update(F=inv.reshape(-1, 3).astype(np.int32), mat=D["mat"][g], part=D["part"][g])
     for k in ("V", "N", "UV0", "UV1", "isl"): D[k] = D[k][u]
     D["weld"] = np.unique(D["weld"][u], return_inverse=True)[1].ravel().astype(np.int32)
-    if side < 0: own = np.zeros(len(u), bool); own[np.unique(D["F"][np.array([str(p) == part for p in D["parts"]])[D["part"]]])] = True; q = np.clip((D["V"][:, 2] - z + .030) / .020, 0, 1) * own; D["V"] = (D["V"] - D["N"] * (.0002 * q * q * (3 - 2 * q))[:, None]).astype(np.float32)
+    if side < 0: own = np.zeros(len(u), bool); own[np.unique(D["F"][np.array([str(p) == part for p in D["parts"]])[D["part"]]])] = True; z0, amt = (.925, .0015) if z > .95 else (z - .030, .0002); q = np.clip((D["V"][:, 2] - z0) / .020, 0, 1) * own; D["V"] = (D["V"] - D["N"] * (amt * q * q * (3 - 2 * q))[:, None]).astype(np.float32)  # what goes on under the coat lies a little inside the seat of the plain trousers
     return D
 
 
