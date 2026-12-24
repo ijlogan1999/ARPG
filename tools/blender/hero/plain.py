@@ -9,7 +9,43 @@ from hero import *
 from designs import two, flat, blades, band
 from classes import Man, Gun, Zealot, SPEC, make_body
 Zx, Yx, Xx = rig.Z, rig.Y, rig.X
-SHIRT, CLOTHC = "#8f8778", "#3a3835"
+SHIRT, CLOTHC = LINEN, "#3a3835"
+
+
+def regrid(g, V, name, k0, G, Pn):
+    """Panel `name` keeps its rows up to k0 and goes on with the rows G, lying flat as Pn."""
+    n = T.Garment(g.name); mp = np.full(g.n, -1); W = []
+    for k, p in g.panels.items():
+        a = k == name; X0, X, P = (np.concatenate([p["X"][:k0 + 1], G]), np.concatenate([V[p["id"][:k0 + 1]], G]), np.concatenate([p["P"][:k0 + 1], Pn])) if a else (p["X"], V[p["id"]], p["P"])
+        i = n.add(k, X0, P, None, mask=p["mask"]); m = k0 + 1 if a else len(i); mp[p["id"][:m]] = i[:m]; n.panels[k]["ease"] = p["ease"]; W.append(X.reshape(-1, 3))
+    for q in g.sews: q = mp[q]; n.sews.append(q[(q >= 0).all(1)])
+    i = n.panels[name]["id"]; n.sew(i[k0 + 1:, 0], i[k0 + 1:, -1]); n.ids = {k: mp[v] if isinstance(v, np.ndarray) else v for k, v in g.ids.items()}; n.ids[name.replace("Sleeve", "S")] = i
+    for k, v in g.__dict__.items(): n.__dict__.setdefault(k, v)
+    return n, np.concatenate(W)
+
+
+def tucked_in(D, g):
+    """Faces of the shirt above the waistband: the rest is inside the trousers."""
+    t = np.concatenate([(p["X"][..., 2] > (0 if "Sleeve" in k else 1.200)).ravel() for k, p in g.panels.items()]); return D["F"][t[D["F"]].all(1)]
+
+
+def cuffed(s, u0=.016, u1=.078, split=-2.25):
+    """The left sleeve is pleated into a real cuff: a doubled band of linen, buttoned on the outside of the wrist. u counts up the arm from the wrist."""
+    g, V = s.gs, s.Vs; p = g.panels["LeftSleeve"]; X = V[p["id"]]; e, w = s.J2["LeftLowerArm"], s.J2["LeftHand"]; L = np.linalg.norm(w - e); ax = (w - e) / L; lm = T.Limb(s.b1, [e, e + ax * L * .5, w, w + ax * .02], s.b1.bone(("LeftLowerArm", "LeftHand", "LeftUpperArm")) > .4)
+    tt = np.linspace(0, 1, len(lm.ax)); at = lambda u: np.interp(L - np.asarray(u, float), lm.len, tt); A, B = lm.A[40], lm.B[40]; cen = lambda u: w - ax * np.asarray(u, float)[..., None]; ring = lambda th, u, off: lm.p(th, at(u), off); mean = lambda u: np.interp(at(u), tt, lm.R.mean(1)); rad = lambda th, u: np.linalg.norm(ring(th, u, 0 * th) - cen(u + 0 * th), axis=-1); rnd = lambda th, u: .55 * np.maximum(mean(u) - rad(th, u), 0)
+    U = ((w - X) @ ax); k0 = int(np.argmin(np.abs(U.mean(1) - .150))); q = X[k0] - cen(U[k0]); th = np.unwrap(np.arctan2(q @ B, q @ A)); dn = np.array([0, 0, -1.0]); dn -= ax * (dn @ ax); pd = np.arctan2(dn @ B, dn @ A); low = .5 + .5 * np.cos(th - pd)
+    pl = (.40 + .60 * np.exp(-(np.angle(np.exp(1j * (th - split - .75))) / .95) ** 2)); fold = lambda sh: 1 - 2.2 * (1 - np.abs(np.sin(3.5 * (th - split) + .5 * np.sin(th + 1) + sh))) ** 1.6; fold0 = fold(0); fold0[-1] = fold0[0]
+    R = [X[k0]]; o0 = np.linalg.norm(q, axis=1) - rad(th, U[k0].mean() + 0 * th)
+    for u, ov, off, lo, am in ((.128, 0, .0105, .0030, .15), (.110, 0, .0112, .0045, .45), (.096, .002, .0118, .0060, .85), (.0865, .005, .0112, .0070, 1.0), (.0815, .0075, .0092, .0050, .95), (.0808, .0035, .0068, .0012, .8), (.0785, 0, .0040, 0, .4), (.0680, 0, .0034, 0, .1)):
+        uu = u - ov * low ** 1.5; k = smoothstep((.140 - u) / .035); R.append(ring(th, uu, (o0 * (1 - k) + off * k) + lo * low * k + rnd(th, uu) * k + .0046 * am * pl * fold0))
+    R = np.array(R); R[:, -1] = R[:, 0]; l = np.append(0, np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=2).mean(1))); t0 = X[k0] - X[k0 - 2]; t0 /= np.linalg.norm(t0, axis=1)[:, None]; sp = CubicSpline(l, R, axis=0, bc_type=((1, t0), (2, np.zeros_like(t0)))); G = sp(np.concatenate([np.linspace(l[k], l[k + 1], m + 1)[1:] for k, m in enumerate((2, 2, 2, 2, 2, 2, 2, 1))])); P = p["P"]
+    Xn = np.concatenate([X[k0:k0 + 1], G]); arc = np.append(0, np.cumsum(np.linalg.norm(np.diff(Xn, axis=0), axis=2).mean(1)))[1:]; lp = np.append(0, np.cumsum(np.linalg.norm(np.diff(P[k0:], axis=0), axis=2).mean(1))); u = np.interp(arc, lp, np.arange(len(lp))); i = np.minimum(u.astype(int), len(lp) - 2); f_ = (u - i)[:, None, None]; Pn = P[k0:][i] * (1 - f_) + P[k0:][i + 1] * f_; Pn[..., 1] += (np.sign(P[k0 + 1, 0, 1] - P[k0, 0, 1]) * np.maximum(arc - lp[-1], 0))[:, None]
+    s.gs, s.Vs = n, V = regrid(g, V, "LeftSleeve", k0, G, Pn); s.sleeve0 = k0; D = n.pack(); D["F"] = f.outward(D, V, n, s.J2); D["F"] = tucked_in(D, n); s.Ds = D; W, F = f.weld(D, V); a = s.P.get("pshirt"); s.P["pshirt"] = (np.asarray(W, np.float32), F, *a[2:])
+    # the band: one turn and a finger's breadth more, the lower corners cut round
+    nc, nr = 67, 9; ov = .019 / mean(.045); a = np.linspace(0, 2 * np.pi + ov, nc); al = a * mean(.045); t = split - .35 + a; end = np.minimum(al, al[-1] - al); lo_ = u0 + .0065 * (1 - np.sqrt(1 - np.clip(1 - end / .0065, 0, 1) ** 2)) + .0012 * np.sin(t * 2 + 1); C = []
+    for v in np.linspace(1, 0, nr): uu = lo_ + (u1 + .0010 * np.sin(t * 3) - lo_) * v; C.append(ring(t, uu, .0028 + .0034 * v + rnd(t, uu) + .0027 * smoothstep((a - 2 * np.pi + .22) / .30) + .0011 * (1 - v) * np.exp(-((al[-1] - al) / .006) ** 2) + .0007 * np.sin(t * 5 + v * 4) * np.sin(np.pi * v)))
+    C = np.array(C); F = T.grid_faces(nr, nc); N = np.cross(C[1:, :-1] - C[:-1, :-1], C[:-1, 1:] - C[:-1, :-1]); F = F if (N * (C[:-1, :-1] - cen(np.full(C[:-1, :-1].shape[:2], .045)))).sum() < 0 else F[:, ::-1]; s.P.put("lcuff", C.reshape(-1, 3), F, SHIRT, .0022, 1, .85); s.cuffC = C
+    j = nc - 5; b = C[nr // 2, j]; nn = np.cross(C[nr // 2, j + 1] - C[nr // 2, j - 1], C[nr // 2 + 1, j] - C[nr // 2 - 1, j]); nn /= np.linalg.norm(nn); nn *= np.sign(nn @ (b - cen(np.array((w - b) @ ax)))); s.P.put("lcuffb", *button(b + nn * .0021, nn, .0052), "#cfc6ae", 0, 0, .35)
 
 
 class Plain:
@@ -21,11 +57,21 @@ class Plain:
     TR = (1.0, .070); HEM = .116; LOW = .0; TILT = .030; DEEP = False  # looseness of the leg, half width of the hem opening; height of the hem
 
     def plain_shirt(s, **kw):
-        g = C.coat(s.b, s.tr, s.J, **{**s.SH, **kw}); a, b = (g.ids[S + "F"][:, 0] for S in ("Left", "Right")); o_ = s.OPEN + (g.nt if s.DEEP else 0); g.sew(a[o_:], b[o_:]); D, V = f.drape("p_shirt_" + s.tag, g, s.M, [(s.b1.V, s.b1.F)], frames=36, quality=6, bend=.03, gsm=.18); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); V = f.despike(D, V); D["F"] = f.outward(D, V, g, s.J2); tuck = np.concatenate([(p["X"][..., 2] > (0 if "Sleeve" in k else 1.200)).ravel() for k, p in g.panels.items()]); D["F"] = D["F"][tuck[D["F"]].all(1)]; W, F = f.weld(D, V)  # the rest is inside the trousers
+        g = C.coat(s.b, s.tr, s.J, **{**s.SH, **kw}); a, b = (g.ids[S + "F"][:, 0] for S in ("Left", "Right")); o_ = s.OPEN + (g.nt if s.DEEP else 0); g.sew(a[o_:], b[o_:]); D, V = f.drape("p_shirt_" + s.tag, g, s.M, [(s.b1.V, s.b1.F)], frames=36, quality=6, bend=.03, gsm=.18); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); V = f.despike(D, V); D["F"] = f.outward(D, V, g, s.J2); D["F"] = tucked_in(D, g); W, F = f.weld(D, V)
         s.P.put("pshirt", W, F, SHIRT, .0012, 1, .85); s.gs, s.Vs, s.Ds = g, V, D
 
     def shirt(s):
-        super().shirt(); [s.P.pop(k, None) for k in ("shirt", "scollar")]; s.plain_shirt(); s.collar_on()
+        s.rsleeve() if s.pose == "a" else super().shirt(); [s.P.pop(k, None) for k in ("shirt", "scollar")]; s.plain_shirt(); s.collar_on()
+
+    def shirtbuttons(s, zs=(1.392, 1.322, 1.252), *over):
+        """Bone buttons down the front, the second one hanging a little loose."""
+        S = s.surface("pshirt" if "pshirt" in s.P else "shirt"); L = []; C_ = s.surface(*over) if over else None
+        fr = S.V[(S.V[:, 1] < -.02) & (np.abs(S.V[:, 0]) < .04)]
+        for k, z in enumerate(zs):
+            x = .0045 + .001 * k; j = np.argsort(np.hypot(fr[:, 0] - x, fr[:, 2] - z))[:6]; q = np.array([[x, fr[j, 1].min() - .0014, z]]); n = S.dist(q, 24)[1][0]; n = n * np.sign(-n[1]); n = n + [0, 0, -.16 * (k == 1)]; n /= np.linalg.norm(n)
+            if C_ is not None and C_.t.query(q[0] + n * .004)[0] < .0095: continue
+            L.append(button(q[0] + n * .0004, n, .0051))
+        if L: v, F = join(L); s.P.put("sbuttons", v, F, "#cfc6ae", 0, 0, .35)
 
     def collar_on(s, stand=.030, leaf=.046, point=.026, gapw=.0):
         """A soft turn-down collar sewn to the neckline as the cloth hangs: stand, fold, leaf."""

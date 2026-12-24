@@ -3,6 +3,7 @@ import numpy as np
 import tailor as T
 from tailor import interp, lin, hull_radius, TH, NT
 from sculpt import smoothstep, spline
+DEG = np.pi / 180
 
 
 def sections(nv_foot=22, nv_fan=26, nv_shaft=44):
@@ -14,7 +15,7 @@ class Boot:
     v 0..1 from the toe to the top edge."""
 
     def __init__(s, body, J, Tp, side="Left", top=.475, off=.006, low=0.0):
-        s.low = low  # the shoe goes this much lower under the heel than the foot in it: a flat heel under a foot that stands on a last
+        s.wear = False; s.low = low  # the shoe goes this much lower under the heel than the foot in it: a flat heel under a foot that stands on a last
         s.side = side; sx = 1 if side == "Left" else -1; s.sx = sx
         an, ba, tip, kn = J[side + "Foot"], J[side + "Toes"], Tp[side + "Toes"], J[side + "LowerLeg"]
         V = body.V[(body.V[:, 0] * sx > .02) & (body.V[:, 2] < top + .06)]
@@ -83,13 +84,24 @@ class Boot:
         L = lambda M: M[i] * (1 - f)[..., None] + M[i + 1] * f[..., None]
         r = (s.R[i, j] * (1 - g) + s.R[i, j + 1] * g) * (1 - f) + (s.R[i + 1, j] * (1 - g) + s.R[i + 1, j + 1] * g) * f + off
         A = L(s.A); A = A / np.linalg.norm(A, axis=-1, keepdims=True)
-        P = L(s.O) + r[..., None] * (np.cos(th)[..., None] * A + np.sin(th)[..., None] * s.l)
+        o_ = np.cos(th)[..., None] * A + np.sin(th)[..., None] * s.l; P = L(s.O) + r[..., None] * o_
+        if s.wear: P = P + o_ * s.worn(P, np.abs(u))[..., None]
         # press everything under the foot onto the last's floor
         d = (P - s.an) @ s.f; fl = s.floor(d)
         if s.low: P[..., 2] -= (s.sink(d) + .012 * smoothstep((.040 - d) / .040)) * (1 - smoothstep((P[..., 2] - s.heelz - .004) / .060))  # the heel cup reaches all the way down and stands flat on its seat
         low = P[..., 2] < fl
         P[..., 2] = np.where(low, fl + (P[..., 2] - fl) * .06, P[..., 2])
         return P
+
+    def worn(s, P, a):
+        """Where a boot has bent ten thousand times: two deep folds over the ankle, two shallow ones behind the toecap, and the toecap itself as a second layer of leather."""
+        d, z, l = (P - s.an) @ s.f, P[..., 2], (P - s.an) @ s.l; h = np.zeros(d.shape); q = s.sx
+        for d0, z0, tilt, dep, wd in ((.056, .150 + .003 * q, 62, .0056, .0040), (.047, .181 - .002 * q, 78, .0064, .0044), (.038, .211 + .004 * q, 88, .0026, .0040)):
+            n = np.array([-np.cos(tilt * DEG), np.sin(tilt * DEG)]); e = (d - d0) * n[0] + (z - z0) * n[1] + .16 * np.abs(l) + .05 * q * l + .0014 * np.sin(l * 160 + z0 * 90); w = (1 - smoothstep((a - .34 - .06 * q * np.sign(l)) / .26)) * smoothstep((d + .030) / .045)
+            h += w * (-dep * np.exp(-(e / wd) ** 2) + .62 * dep * np.exp(-((e - .0100) / .0062) ** 2) + .50 * dep * np.exp(-((e + .0098) / .0060) ** 2))
+        top = 1 - smoothstep((a - .40) / .22)
+        for d0, dep in ((.127 - .002 * q, .0030), (.1105, .0036)): e = d - d0 + 3.4 * l ** 2 - .10 * q * l; h += top * (-dep * np.exp(-(e / .0032) ** 2) + .60 * dep * np.exp(-((np.abs(e) - .0078) / .0048) ** 2))
+        c = d - .1480 + 2.2 * l ** 2; h += .0013 * smoothstep(c / .0016) + .0030 * smoothstep(c / .018) * (1 - smoothstep((c - .030) / .028)) * (1 - smoothstep((a - .30) / .25)); return h
 
     def grid(s, nu=48, nv=90, off=0.0):
         u, v = np.meshgrid(np.linspace(-1, 1, nu + 1), np.linspace(0, 1, nv + 1)); G = s.p(u, v, off)

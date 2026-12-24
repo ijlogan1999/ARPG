@@ -169,11 +169,18 @@ def drape_(name, g, M, colliders, legs=1.0, start=None, flat=None, **kw):
     hs = hashlib.md5(repr(sorted(kw.items())).encode())
     for k in sorted(D): hs.update(k.encode()); hs.update(np.round(D[k], 5).tobytes() if D[k].dtype.kind == "f" else np.asarray(D[k]).tobytes())
     tag = os.path.join(FIG, name + "_tag.txt")
-    if os.path.exists(b) and os.path.exists(tag) and open(tag).read() == hs.hexdigest(): return D, np.load(b)["V"]
+    same = lambda: os.path.exists(b) and os.path.exists(tag) and open(tag).read() == hs.hexdigest(); lock = os.path.join(FIG, name + ".lock")
+    if same(): return D, np.load(b)["V"]
+    while True:  # two scripts that need the same garment at once: the second one waits and takes the result of the first
+        try: os.close(os.open(lock, os.O_CREAT | os.O_EXCL)); break
+        except FileExistsError:
+            if time.time() - os.path.getmtime(lock) > 600: os.remove(lock); continue
+            time.sleep(.5)
+    if same(): os.remove(lock); return D, np.load(b)["V"]
     np.savez(a, **D)
     if os.path.exists(tag): os.remove(tag)
     out = blender("drape.py", a, b, *[f"{k}={v}" for k, v in kw.items()])
-    print(name, [l for l in out.splitlines() if "DRAPE" in l][-1:], flush=True); open(tag, "w").write(hs.hexdigest())
+    print(name, [l for l in out.splitlines() if "DRAPE" in l][-1:], flush=True); open(tag, "w").write(hs.hexdigest()); os.remove(lock)
     return D, np.load(b)["V"]
 
 

@@ -54,7 +54,7 @@ def sculpt(V, F):
     # ---- eyes
     def lid(s, up, low=0.0, r=.0105):  # lids slide on the eyeball: the distance from its centre never shrinks
         c = EYE * [s, 1, 1]; q = m.V - c; d0 = np.linalg.norm(q, axis=1); near = (d0 < .024) & (q[:, 1] < .004); m.grab((.0322 * s, -.1350, 1.7560), r, (0, 0, up), (1.55, 1.3, .95)); m.grab((.0322 * s, -.1335, 1.7425), r * .9, (0, 0, low), (1.55, 1.3, .8)); q = m.V - c; d1 = np.linalg.norm(q, axis=1); k = near & (d1 < d0); m.V[k] = c + q[k] * (d0[k] / d1[k])[:, None]
-    lid(-1, -.0052, .0008); lid(1, .0002, .0002)
+    lid(-1, -.0040, .0008); lid(1, -.0008, .0002)
     m.grab((-.034, -.151, 1.7755), .020, (-.001, -.0006, .0046), (1.6, 1, .75)); m.grab((.027, -.152, 1.7730), .018, (-.0010, -.0012, -.0026), (1.4, 1, .7)); m.refresh()   # she lifts the right brow to see under the lid
     for s, k in ((1, 1.0), (-1, 1.15)):
         m.line([(.0195 * s, 1.7600), (.0300 * s, 1.7645 - .0012 * (s < 0)), (.0410 * s, 1.7618), (.0480 * s, 1.7560)], .0013, .0011 * k, .5)                                       # fold of the upper lid

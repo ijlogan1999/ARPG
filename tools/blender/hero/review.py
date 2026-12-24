@@ -72,13 +72,13 @@ def ground(col=(.055, .055, .06), rough=.38, size=14):
 
 for S in SETS:
     if S == "angles":
-        source("color"); hl.lights("neutral", C, 1.0); shots(S, [(C, 2.02, y, 4) for y in YAWS] + [((0, 0, .95), 1.75, 0, 82), ((0, 0, .95), 1.95, 0, -62)], 5, (520, 960))
+        source("color"); hl.lights("neutral", C, 1.0); shots(S, [(C, 2.02, y, 4) for y in YAWS] + [((0, 0, .95), 1.75, 0, 82), ((0, 0, .95), 1.95, 0, -62)], 5, (590, 960))
     elif S == "clay":
-        source("clay"); hl.lights("neutral", C, 1.0); shots(S, [(C, 2.02, y, 4) for y in (0, 45, 90, 180, 270, 315)], 6, (520, 960))
+        source("clay"); hl.lights("neutral", C, 1.0); shots(S, [(C, 2.02, y, 4) for y in (0, 45, 90, 180, 270, 315)], 6, (590, 960))
     elif S == "wire":
         source("wire"); hl.lights("neutral", C, 1.0); hl.world((.8, .8, .8), .8); shots(S, [(C, 2.02, y, 4) for y in (0, 180)] + [((0, 0, 1.60), .62, 0, 0), ((-.44, -.08, 1.03), .56, -28, 6)], 4, (900, 1600), 32)
     elif S == "sil":
-        source("sil"); hl.world((.80, .78, .74), 1.0); shots(S, [(C, 2.02, y, 4) for y in YAWS] + [((0, 0, .85), 2.0, y, 50) for y in (45, 135, 225, 315)], 6, (420, 760), 8)
+        source("sil"); hl.world((.80, .78, .74), 1.0); shots(S, [(C, 2.02, y, 4) for y in YAWS] + [((0, 0, .85), 2.0, y, 50) for y in (45, 135, 225, 315)], 6, (470, 760), 8)
     elif S == "light":
         source("color"); g = ground(); ps = []; hl.gpu(48, (620, 1000))
         for k in ("neutral", "side", "mood"):
