@@ -70,7 +70,7 @@ class Piece:
             v = np.array(s.sh.m[dict(P="pos", N="wn", ao="ao", cv="cv")[a]][s.b], np.float32); v[~s.m] = 0 if a != "ao" else 1; setattr(s, a, v); return v
         raise AttributeError(a)
 
-    def n(s, size, seed=0, kind="fbm"): o = np.zeros(s.m.shape, np.float32); o[s.m] = noise(s.P[s.m], size, seed, kind); return o
+    def n(s, size, seed=0, kind="fbm", up=1.0): o = np.zeros(s.m.shape, np.float32); o[s.m] = noise(s.P[s.m] if up == 1 else s.P[s.m] * np.float32([1, 1, up]), size, seed, kind); return o  # up < 1: changes less with the height
 
     def edge(s, *kinds, sides=None, where=None, reach=.05):
         """(distance inwards from the nearest such edge, length along it, total length). Outside of the edge, on the turned rim, the distance is negative. where: test on (u, v, ...) rows."""
@@ -89,7 +89,7 @@ class Piece:
         if where is not None:
             r, cl = np.clip(np.round(Q[:, 1]).astype(int), 0, s.m.shape[0] - 1), np.clip(np.round(Q[:, 0]).astype(int), 0, s.m.shape[1] - 1); Q = Q[where(s.P[r, cl], Q)]
             if not len(Q): s._e[key] = far; return far
-        pad = 2; h, w = s.m.shape; I = np.full((h + 2 * pad, w + 2 * pad), -1, np.int32); r, cl = np.round(Q[:, 1]).astype(int) + pad, np.round(Q[:, 0]).astype(int) + pad; g = (r >= 0) & (cl >= 0) & (r < h + 2 * pad) & (cl < w + 2 * pad); I[r[g], cl[g]] = np.nonzero(g)[0]; ix = edt(I < 0, return_distances=False, return_indices=True)[:, pad:-pad, pad:-pad]; j = I[ix[0], ix[1]]; yy, xx = np.mgrid[:h, :w]; dx, dy = xx - Q[j, 0], yy - Q[j, 1]; d = np.hypot(dx, dy); a = dx * Q[j, 3] + dy * Q[j, 4]; sg = np.where((a < -.25) & (np.abs(a) > .5 * d), -1, 1); sc = 1000 * s.sh.px / s.sh.q; o = ((d * sg * s.mpp).astype(np.float32), Q[j, 2].astype(np.float32), Q[j, 5].astype(np.float32)); s._e[key] = o; return o
+        pad = 2; h, w = s.m.shape; I = np.full((h + 2 * pad, w + 2 * pad), -1, np.int32); r, cl = np.round(Q[:, 1]).astype(int) + pad, np.round(Q[:, 0]).astype(int) + pad; g = (r >= 0) & (cl >= 0) & (r < h + 2 * pad) & (cl < w + 2 * pad); I[r[g], cl[g]] = np.nonzero(g)[0]; ix = edt(I < 0, return_distances=False, return_indices=True)[:, pad:-pad, pad:-pad]; j = I[ix[0], ix[1]]; yy, xx = np.mgrid[:h, :w]; dx, dy = xx - Q[j, 0], yy - Q[j, 1]; d = np.hypot(dx, dy); a = dx * Q[j, 3] + dy * Q[j, 4]; sg = np.where((a < -.25) & (np.abs(a) > .5 * d) & (d * s.mpp < .011), -1, 1); sc = 1000 * s.sh.px / s.sh.q; o = ((d * sg * s.mpp).astype(np.float32), Q[j, 2].astype(np.float32), Q[j, 5].astype(np.float32)); s._e[key] = o; return o
 
     def rnd(s, k, seed=0): return np.random.default_rng(s.seed + seed).random(4096).astype(np.float32)[np.asarray(k).astype(int) % 4096]
 

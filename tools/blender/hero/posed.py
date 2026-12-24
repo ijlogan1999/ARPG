@@ -16,6 +16,8 @@ G9 = np.array([0, 0, -9.81]); STEP = 1 / 120; AIR = 1.5; MAXBEND = np.radians(80
 SPRING = dict(Coat=(1.5, .55, .6, .020), Folio=(1.9, .45, .5, .030), Satchel=(1.8, .45, .5, .040), Cover=(4.5, .35, .15, .010), Hair=(2.8, .40, .2, .004))
 HOLD = dict(Coat=.7, Hair=.5)  # how much a joint wants to its own place at the body, the rest follows the joint above it
 HINGE = dict(Cover=(-14, 165))  # covers turn about their seam only: degrees forward and back
+OVER = ("Coat",)  # cloth that stays on the side of a leg on which it lay at rest: the leg pushes it ahead and never comes through
+WIDE = 1.6  # so many times wider than it is counts a leg there, so that it does not slip between two chains
 # chains sewn to one cloth, and how firmly
 LINKS = [(a, b, .6) for a, b in zip(("Coat_F_1", "Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1"), ("Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1", "Coat_B_1"))] + [("Coat_RB_1", "Coat_RS_1", .6)]
 CAPS = None
@@ -58,6 +60,9 @@ class Springs:
             for j, b in enumerate(c): a, t = np.array(S[b]["head"]), np.array(S[b]["tail"]); s.has[i, j] = True; s.H[i, j], s.L[i, j], s.D[i, j] = a, np.linalg.norm(t - a), un(t - a); s.om[i, j], s.da[i, j], s.gr[i, j], s.ra[i, j] = 2 * np.pi * k, d, g, r
         s.cb = [c[0] for c in caps]; s.ca, s.ce, s.cr = np.array([c[1] for c in caps]), np.array([c[2] for c in caps]), np.array([c[3] for c in caps]); T = s.H + s.D * s.L[..., None]; mid = s.H + s.D * s.L[..., None] / 2; s.clear = np.zeros((n, m, len(caps)))
         for k in range(len(caps)): d = np.minimum(s._far(T, s.ca[k], s.ce[k]), s._far(mid, s.ca[k], s.ce[k])); s.clear[..., k] = np.minimum(s.cr[k] + s.ra, d - .001)
+        c0 = np.array(S["Hips"]["head"]) if "Hips" in S else np.zeros(3); s.O = un((s.H[:, 0] - c0) * [1, 1, 0]); s.keep = np.zeros((2, n, m, len(caps))); ov = np.array([c[0].split("_")[0] in OVER for c in chains])
+        for w_, P_ in enumerate((T, mid)):
+            for k in range(len(caps)): v = P_ - s._near(P_, s.ca[k], s.ce[k]); so = np.einsum("nmi,ni->nm", v, s.O); l = np.linalg.norm(v - so[..., None] * s.O[:, None], axis=2); g = s._wall(l, s.clear[..., k]); s.keep[w_, ..., k] = np.where(ov[:, None] & s.has & (so > .005), np.clip((so - .001) / np.maximum(g, 1e-6), 0, 1), 0)
         ix = {c[0]: i for i, c in enumerate(chains)}; s.links = [(ix[a], ix[b], j, np.linalg.norm(T[ix[a], j] - T[ix[b], j]), q) for a, b, q in links if a in ix and b in ix for j in range(min(len(chains[ix[a]]), len(chains[ix[b]])))]; s.on = False
 
     @staticmethod
@@ -65,15 +70,18 @@ class Springs:
     @staticmethod
     def _far(p, a, b): return np.linalg.norm(p - Springs._near(p, a, b), axis=-1)
 
+    @staticmethod
+    def _wall(l, clear): return clear * np.sqrt(np.maximum(1 - (l / np.maximum(WIDE * clear, 1e-6)) ** 2, 0))
+
     def settle(s, P):
-        R = np.stack([P[b][0] for b in s.parent]); t = np.stack([P[b][1] for b in s.parent]); s.R0, s.t0 = R, t; s.At = np.einsum("nij,nmj->nmi", R, s.H + s.D * s.L[..., None]) + t[:, None]; s.Tg = s.At.copy(); s.V = np.zeros_like(s.At); s.now = np.repeat(R[:, None], s.m, 1); s.cap0 = s._caps(P); s.on = True
+        R = np.stack([P[b][0] for b in s.parent]); t = np.stack([P[b][1] for b in s.parent]); s.R0, s.t0 = R, t; s.capR = np.stack([P[b][0] for b in s.cb]); s.At = np.einsum("nij,nmj->nmi", R, s.H + s.D * s.L[..., None]) + t[:, None]; s.Tg = s.At.copy(); s.V = np.zeros_like(s.At); s.now = np.repeat(R[:, None], s.m, 1); s.cap0 = s._caps(P); s.on = True
 
     def _caps(s, P): return np.stack([np.stack([P[b][0] @ a + P[b][1], P[b][0] @ e + P[b][1]]) for b, a, e in zip(s.cb, s.ca, s.ce)])
 
     def tick(s, P, dt):
         """Moves everything on by dt towards the pose P = {bone: (A, t)}."""
         if not s.on: s.settle(P); return
-        R1 = np.stack([P[b][0] for b in s.parent]); t1 = np.stack([P[b][1] for b in s.parent]); c1 = s._caps(P); k = max(1, int(np.ceil(dt / STEP - 1e-6))); h = dt / k; dR = np.einsum("nji,njk->nik", s.R0, R1); an = np.array([np.linalg.norm([q[2, 1] - q[1, 2], q[0, 2] - q[2, 0], q[1, 0] - q[0, 1]]) for q in dR]); ax = np.array([[q[2, 1] - q[1, 2], q[0, 2] - q[2, 0], q[1, 0] - q[0, 1]] for q in dR]); an = np.arctan2(an, np.trace(dR, axis1=1, axis2=2) - 1); ax = np.where(np.abs(an)[:, None] > 1e-7, ax, [1.0, 0, 0])
+        R1 = np.stack([P[b][0] for b in s.parent]); t1 = np.stack([P[b][1] for b in s.parent]); c1 = s._caps(P); s.capR = np.stack([P[b][0] for b in s.cb]); k = max(1, int(np.ceil(dt / STEP - 1e-6))); h = dt / k; dR = np.einsum("nji,njk->nik", s.R0, R1); an = np.array([np.linalg.norm([q[2, 1] - q[1, 2], q[0, 2] - q[2, 0], q[1, 0] - q[0, 1]]) for q in dR]); ax = np.array([[q[2, 1] - q[1, 2], q[0, 2] - q[2, 0], q[1, 0] - q[0, 1]] for q in dR]); an = np.arctan2(an, np.trace(dR, axis1=1, axis2=2) - 1); ax = np.where(np.abs(an)[:, None] > 1e-7, ax, [1.0, 0, 0])
         for q in range(1, k + 1): f = q / k; s._step(s.R0 @ turn(ax, an * f), s.t0 * (1 - f) + t1 * f, s.cap0 * (1 - f) + c1 * f, h)
         s.R0, s.t0, s.cap0 = R1, t1, c1
 
@@ -98,19 +106,22 @@ class Springs:
             for j in range(s.m):
                 i = np.nonzero(s.has[:, j])[0]; at = s.At[i, j].copy()
                 for k in range(len(s.cr)):
-                    at = s._push(at, C[k], s.clear[i, j, k]); mid = (head[i] + at) / 2; at = at + (s._push(mid, C[k], s.clear[i, j, k]) - mid) * 1.6
+                    o = s.O[i] @ s.capR[k].T; at = s._push(at, C[k], s.clear[i, j, k], o, s.keep[0, i, j, k]); mid = (head[i] + at) / 2; at = at + (s._push(mid, C[k], s.clear[i, j, k], o, s.keep[1, i, j, k]) - mid) * 1.6
                 at[:, 2] = np.maximum(at[:, 2], s.floor + np.minimum(s.ra[i, j], .012)); at = s._bend(i, T[i], at, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", T[i], s.D[i, j]), at - head[i]) @ T[i]; s.now[i, j] = T[i]; head[i] = at
         v = (s.At - start) / h; n = np.linalg.norm(v, axis=2, keepdims=True); s.V = v * np.minimum(1, 14 / np.maximum(n, 1e-9))
 
     @staticmethod
-    def _push(p, c, clear): q = Springs._near(p, c[0], c[1]); w = p - q; d = np.linalg.norm(w, axis=1); m = (d < clear) & (d > 1e-5); return np.where(m[:, None], q + w * (clear / np.maximum(d, 1e-9))[:, None], p)
+    def _push(p, c, clear, o, keep):
+        """Out of a leg: the shortest way, or for cloth with a side (keep > 0) towards that side o of the leg."""
+        q = Springs._near(p, c[0], c[1]); w = p - q; d = np.linalg.norm(w, axis=1); m = (d < clear) & (d > 1e-5) & (keep <= 0); so = (w * o).sum(1); g = keep * Springs._wall(np.linalg.norm(w - so[:, None] * o, axis=1), clear)
+        return np.where(m[:, None], q + w * (clear / np.maximum(d, 1e-9))[:, None], np.where(((keep > 0) & (g > 0) & (so < g))[:, None], p + o * (g - so)[:, None], p))
 
     def bones(s):
         """{bone: (A, t)} of all chains."""
         o = {}
         for i, c in enumerate(s.chains):
             head = s.R0[i] @ s.H[i, 0] + s.t0[i]
-            for j, b in enumerate(c): A = s.now[i, j]; o[b] = (A, head - A @ s.H[i, j]); head = s.At[i, j]
+            for j, b in enumerate(c): A = s.now[i, j].copy(); o[b] = (A, head - A @ s.H[i, j]); head = s.At[i, j]
         return o
 
 

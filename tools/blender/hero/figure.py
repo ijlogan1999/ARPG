@@ -247,6 +247,7 @@ class Parts(dict):
         s[name] = (np.asarray(V, np.float32), F, color, thick, sub, rough, metal, smooth)
 
     def save(s, path):
+        for n in s: V = s[n][0]; assert np.isfinite(V).all() and np.linalg.norm(V, axis=1).min() > .01, (n, "has points nobody placed")
         o = {"names": np.array(list(s))}
         for k, (V, F, c, t, sub, r, m, sm) in s.items():
             F = list(F) if not isinstance(F, np.ndarray) else F

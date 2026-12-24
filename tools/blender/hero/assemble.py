@@ -11,6 +11,7 @@ W = hl.WORK; TEX, ZON = os.path.join(W, "tex"), os.path.join(W, "zones")
 # strength of the weave tile: relief, colour, shine
 WEAVE = dict(Wool=(.80, 1.0, .5), Linen=(.70, .7, .4), Twill=(.70, .9, .4), Leather=(.60, .6, .5), Suede=(.70, .8, .4), Canvas=(.60, .9, .4), Calf=(.55, .6, .5), Tweed=(.90, 1.0, .4), Skin=(.80, 1.2, .6), Vellum=(.80, 1.2, .6))
 SHEEN = dict(Wool=(.10, .5), Tweed=(.12, .5), Twill=(.08, .5), Suede=(.18, .4), Knit=(.14, .5), Linen=(.05, .5))  # cloth has short hairs that catch light at the edge
+SPEC = dict(Wool=.20, Tweed=.30, Knit=.30, Suede=.22, Linen=.40, Twill=.40)  # hairy cloth throws back less than smooth stuff (.5): black wool has to stay black in the light
 SSS = dict(Skin=(.42, (.0080, .0034, .0017)), Vellum=(.40, (.0050, .0036, .0018)))
 TILE = json.load(open(os.path.join(TEX, "detail.json"))) if os.path.exists(os.path.join(TEX, "detail.json")) else {}
 
@@ -50,6 +51,7 @@ def painted(slot):
     nm = k.n.new("ShaderNodeNormalMap"); nm.uv_map = "UVMap"; k.t.links.new(k.join(nx, ny, nz), nm.inputs["Color"]); k.t.links.new(nm.outputs[0], k.b.inputs["Normal"]); cl = clay.outputs[0]; no = k.m("SUBTRACT", 1.0, cl)
     k.t.links.new(k.mix(cl, col, (.42, .40, .38, 1)), k.b.inputs["Base Color"]); k.t.links.new(k.m("ADD", k.m("MULTIPLY", rough, no), k.m("MULTIPLY", cl, .55)), k.b.inputs["Roughness"]); k.t.links.new(k.m("MULTIPLY", met, no), k.b.inputs["Metallic"])
     if kind in SHEEN: w, r = SHEEN[kind]; k.t.links.new(k.m("MULTIPLY", no, w), k.b.inputs["Sheen Weight"]); k.b.inputs["Sheen Roughness"].default_value = r
+    if kind in SPEC: k.b.inputs["Specular IOR Level"].default_value = SPEC[kind]
     if kind in SSS: w, rad = SSS[kind]; k.b.inputs["Subsurface Radius"].default_value = [q / rad[0] for q in rad]; k.b.inputs["Subsurface Scale"].default_value = rad[0]; k.t.links.new(k.m("MULTIPLY", k.m("MULTIPLY", w, no), k.m("MULTIPLY_ADD", thin, .6, .4)), k.b.inputs["Subsurface Weight"]); k.b.inputs["Specular IOR Level"].default_value = .42
     if sheet == "Arm":  # the Hue: sick green straight on, magenta at a graze
         lw = k.n.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .45; q = k.n.new("ShaderNodeValToRGB"); q.color_ramp.interpolation = "EASE"; q.color_ramp.elements[0].color = (*hl.srgb("#b8ff2e"), 1); q.color_ramp.elements[1].color = (*hl.srgb("#e040ff"), 1); q.color_ramp.elements[0].position = .12; q.color_ramp.elements[1].position = .62

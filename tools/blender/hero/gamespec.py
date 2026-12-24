@@ -16,7 +16,7 @@ SPEC = dict(
     LeftLaces=dict(ring=3, rows=0, tol=.0012), RightLaces=dict(ring=3, rows=0, tol=.0012),
     LeftSole0=SOLE, RightSole0=SOLE, LeftSole1=SOLE, RightSole1=SOLE, LeftOxSole0=SOLE, RightOxSole0=SOLE, LeftOxSole1=SOLE, RightOxSole1=SOLE, LeftBoot=dict(tol=.0013), RightBoot=dict(tol=.0013), LeftOxford=dict(tol=.0013), RightOxford=dict(tol=.0013),
     LeftSock=dict(tol=.0016, rim=False, ups=1), RightSock=dict(tol=.0016, rim=False, ups=1), turnupLeft=dict(tol=.0009, ups=1, probe=(4, 9)), turnupRight=dict(tol=.0009, ups=1, probe=(4, 9)), jturn=dict(tol=.0009, ups=1, probe=(4, 9)), jseam=dict(tol=.0008, ups=1, probe=(3, 8)), jtuck=dict(tol=.0009, ups=1), tendons=dict(kind="tube", ring=6, tol=.0007, cap=False), armstitch=dict(ring=3, rows=0, tol=.0006),
-    jlapelLeft=dict(tol=.0008, ups=1), jlapelRight=dict(tol=.0008, ups=1), jcollar=dict(tol=.0008), jpocketLeft=dict(tol=.0014, ups=1), jpocketRight=dict(tol=.0014, ups=1), jflapLeft=dict(tol=.0010, ups=1), jbreast=dict(tol=.0010), jelbow=dict(tol=.0014, ups=1), jlining=dict(rim=False, tol=.0010, ups=1), tieknot=dict(kind="tube", ring=10, tol=.0008, ups=2),
+    jlapelLeft=dict(tol=.0008, ups=1), jlapelRight=dict(tol=.0008, ups=1), jcollar=dict(tol=.0008), jpocketLeft=dict(tol=.0014, ups=1), jpocketRight=dict(tol=.0014, ups=1), jflapLeft=dict(tol=.0010, ups=1), jflapRight=dict(tol=.0010, ups=1), jbreast=dict(tol=.0010), jelbow=dict(tol=.0014, ups=1), jlining=dict(rim=False, tol=.0010, ups=1), tieknot=dict(kind="tube", ring=10, tol=.0008, ups=2),
     satchel=dict(kind="prism", tol=.0016), satflap=dict(tol=.0010), satband=dict(tol=.0010), satrings=dict(ring=5, rows=14, share=1), satbuckle=dict(ring=5, tol=.0008), pen=dict(ring=8, tol=.0003), satstrap=dict(tol=.0010), sattab=dict(tol=.0010))
 SPEC["satstrap-"] = SPEC["satstrap"]; SPEC["satbuckle-"] = SPEC["satbuckle"]; SPEC["sattab-"] = SPEC["sattab"]
 
@@ -133,7 +133,7 @@ def run(a):
     if a == "a":
         h = hero.build("a"); K = Kit(h.b); L, H = Mesh(), Mesh(); K.garment("coat", *trip(h.g, h.V, h.D), .0038, L, H, inner=low, cuts={next(n for n, p in h.g.panels.items() if p["id"][-1, 0] == i[0]): (o[0], sd) for i, o, sd in h.cuts.values()}); K.close("coat", L, H)
         L, H = Mesh(), Mesh(); K.garment("waistcoat", *trip(h.gw, h.Vw, h.Dw), .0028, L, H, cul=h.culled["waistcoat"], step=2); K.close("waistcoat", L, H)
-        L, H = Mesh(), Mesh(); K.garment("trousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, cul=h.culled["trousers"], step=2, rim=False); K.close("trousers", L, H)
+        L, H = Mesh(), Mesh(); Ft, gt, Xt = h.culled["trousers"]; K.garment("trousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, cul=(Ft, gt & ((Xt[:, 2] > .955) | (Xt[:, 2] < .52)), Xt), step=2, rim=False); K.close("trousers", L, H)
         L, H = Mesh(), Mesh(); K.garment("shirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, cul=h.culled["shirt"]); K.close("shirt", L, H); glove(K, h); convert(h.P, K, SPEC=SPEC)
     elif a in ("under", "tweed"):
         gear.body("scholar"); h = {"under": gear.Under, "tweed": gear.Tweed}[a](); h.bare(); K = Kit(h.b)

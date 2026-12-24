@@ -1,0 +1,132 @@
+using System;
+using UnityEngine;
+
+namespace DrownedStar.Game.HeroStage
+{
+    /// <summary>hero.json: which mesh belongs to which item, what hangs, what it bumps into. All fields are described in tools/blender/hero/stage/README.md.</summary>
+    [Serializable]
+    public sealed class HeroFile
+    {
+        public string[] slots, @base, full;
+        public HeroItem[] items;
+        public HeroVariant[] variants;
+        public HeroSpring[] springs;
+        public HeroLink[] links;
+        public HeroCapsule[] colliders;
+        public HeroLamp[] lamps;
+        public HeroEye[] eyes;
+        public HeroRope[] ropes;
+        public float[] lods;
+
+        /// <summary>Reads the file; missing lists come back empty.</summary>
+        public static HeroFile Read(string json)
+        {
+            HeroFile f = JsonUtility.FromJson<HeroFile>(json);
+            f.slots ??= Array.Empty<string>();
+            f.@base ??= Array.Empty<string>();
+            f.full ??= Array.Empty<string>();
+            f.items ??= Array.Empty<HeroItem>();
+            f.variants ??= Array.Empty<HeroVariant>();
+            f.springs ??= Array.Empty<HeroSpring>();
+            f.links ??= Array.Empty<HeroLink>();
+            f.colliders ??= Array.Empty<HeroCapsule>();
+            f.lamps ??= Array.Empty<HeroLamp>();
+            f.eyes ??= Array.Empty<HeroEye>();
+            f.ropes ??= Array.Empty<HeroRope>();
+            if (f.lods == null || f.lods.Length == 0) f.lods = new[] { 0.25f, 0.10f, 0.04f, 0.01f };
+            return f;
+        }
+    }
+
+    /// <summary>A piece of gear: the zones it shows and the zones of the body or the plain clothes it hides.</summary>
+    [Serializable] public sealed class HeroItem { public string id, slot, name; public string[] show, hide; }
+    /// <summary>While item <c>with</c> is worn, <c>use</c> is shown instead of <c>zone</c>.</summary>
+    [Serializable] public sealed class HeroVariant { public string zone, with, use; }
+    /// <summary>A hanging chain of bones, from the one at the body to the last.</summary>
+    [Serializable] public sealed class HeroSpring { public string zone; public string[] chain; public float stiffness, damping, gravity, radius, tip, hold; public float[] hinge; public bool over; }
+    /// <summary>A chain that runs out of a ring at one end and is fixed to something at the other. <c>shown</c> metres hang out at rest, the bones before that lie behind the ring.</summary>
+    [Serializable] public sealed class HeroRope { public string zone, from, to, hand; public string[] chain; public float shown; public float[] tail, palm; }
+    /// <summary>Two chains sewn to one cloth: their joints of equal number keep about their distance.</summary>
+    [Serializable] public sealed class HeroLink { public string a, b; public float strength; }
+    /// <summary>A capsule in the space of a bone, as Blender sees that bone (y along it).</summary>
+    [Serializable] public sealed class HeroCapsule { public string bone; public float[] a, b; public float r; }
+
+    /// <summary>A small light on a bone, on as long as its zone can be seen. Place as in <see cref="HeroCapsule"/>.</summary>
+    [Serializable] public sealed class HeroLamp { public string zone, bone, color; public float[] at; public float lumen, range; }
+
+    /// <summary>Middle of an eyeball in the space of its bone. The eye turns about this point, wherever the bone sits.</summary>
+    [Serializable] public sealed class HeroEye { public string bone; public float[] centre, gaze; }
+
+    /// <summary>clips.json, written by export_clips.py.</summary>
+    [Serializable]
+    public sealed class HeroClips
+    {
+        public HeroClip[] clips;
+
+        /// <summary>Reads the file.</summary>
+        public static HeroClips Read(string json) => JsonUtility.FromJson<HeroClips>(json);
+
+        /// <summary>The entry of a clip, or null.</summary>
+        public HeroClip Find(string id) => Array.Find(clips ?? Array.Empty<HeroClip>(), c => c.id == id);
+    }
+
+    /// <summary>One clip: how far it travels, where its feet touch and when something happens in it.</summary>
+    [Serializable]
+    public sealed class HeroClip
+    {
+        public string id;
+        public bool loop;
+        public float fps, seconds, speed;
+        public float[] forward, side;
+        public int[] left, right;
+        public HeroEvent[] events;
+        public HeroProp[] props;
+
+        /// <summary>Travel in metres at a time (x to her right, y forward).</summary>
+        public Vector2 Travel(float time) => new(At(side, time * fps), At(forward, time * fps));
+
+        /// <summary>Time of an event in seconds, or -1.</summary>
+        public float Event(string name)
+        {
+            HeroEvent e = events == null ? null : Array.Find(events, q => q.name == name);
+            return e == null ? -1 : e.time;
+        }
+
+        /// <summary>Where in the loop (0..1) the left heel comes down; both gaits are played from there, so that they blend.</summary>
+        public float LeftDown()
+        {
+            if (left == null || left.Length < 2) return 0;
+            for (int i = 0; i < left.Length; i++)
+                if (left[i] == 1 && left[(i + left.Length - 1) % left.Length] == 0) return (float)i / left.Length;
+            return 0;
+        }
+
+        private static float At(float[] v, float f)
+        {
+            if (v == null || v.Length == 0) return 0;
+            f = Mathf.Clamp(f, 0, v.Length - 1);
+            int i = Mathf.Min((int)f, v.Length - 1), j = Mathf.Min(i + 1, v.Length - 1);
+            return Mathf.Lerp(v[i], v[j], f - i);
+        }
+    }
+
+    /// <summary>A thing the clip moves itself: place (3) and rotation (4) of its bone for each frame, relative to the hero.</summary>
+    [Serializable]
+    public sealed class HeroProp
+    {
+        public string bone;
+        public float[] track;
+
+        /// <summary>Place and rotation at a frame.</summary>
+        public void At(float frame, out Vector3 place, out Quaternion turn)
+        {
+            int n = track.Length / 7, i = Mathf.Clamp((int)frame, 0, n - 1), j = Mathf.Min(i + 1, n - 1);
+            float f = Mathf.Clamp01(frame - i);
+            place = Vector3.Lerp(new Vector3(track[i * 7], track[i * 7 + 1], track[i * 7 + 2]), new Vector3(track[j * 7], track[j * 7 + 1], track[j * 7 + 2]), f);
+            turn = Quaternion.Slerp(new Quaternion(track[i * 7 + 3], track[i * 7 + 4], track[i * 7 + 5], track[i * 7 + 6]), new Quaternion(track[j * 7 + 3], track[j * 7 + 4], track[j * 7 + 5], track[j * 7 + 6]), f);
+        }
+    }
+
+    /// <summary>Something that happens in a clip.</summary>
+    [Serializable] public sealed class HeroEvent { public string name; public float time; }
+}

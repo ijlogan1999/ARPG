@@ -306,7 +306,7 @@ class Kit:
         if inner is not None:  # the inside of the light mesh is twice as coarse, but whole along the edges, and lies deep enough not to come through
             F2, Y = [], X - A.N * (t / 2); lim = np.zeros(len(X)); rimv = np.zeros(len(X), bool)
             for n, p in g.panels.items():
-                i = p["id"]; nr, nc = i.shape; R = np.unique(np.append(np.arange(0, nr, 2), nr - 1)); C = np.unique(np.append(np.arange(0, nc, 2), nc - 1)); q0 = Fl[(Fl[:, 0] >= i[0, 0]) & (Fl[:, 0] <= i[-1, -1])][0]; r_, c_ = divmod(q0 - i[0, 0], nc); fl = r_[1] == r_[0]
+                i = p["id"]; nr, nc = i.shape; R = np.unique(np.append(np.arange(0, nr, 2), nr - 1)); C = np.unique(np.append(np.arange(0, nc, 2), nc - 1)); q0 = Fl[(Fl[:, 0] >= i[0, 0]) & (Fl[:, 0] <= i[-1, -1])][0]; r_, c_ = divmod(q0 - i[0, 0], nc); fl = c_[0] > c_[2]
                 for v in (i[0], i[-1], i[:, 0], i[:, -1]): rimv[v] = True
                 G = Y[i]; N = A.N[i]; B2 = np.zeros_like(G)
                 for k in range(3): from scipy.interpolate import RegularGridInterpolator as RG; B2[..., k] = RG((R, C), G[np.ix_(R, C)][..., k])(np.stack(np.meshgrid(np.arange(nr), np.arange(nc), indexing="ij"), -1))

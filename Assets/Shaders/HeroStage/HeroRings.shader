@@ -1,0 +1,49 @@
+// Rings of raindrops as a detail map (R colour 0.5, G slope y, B smoothness 0.5, A slope x). Drawn once per frame into a small tiling picture.
+Shader "Hidden/DrownedStar/Hero Rings"
+{
+    HLSLINCLUDE
+    #pragma target 4.5
+    #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
+    float _Clock, _Cells, _Strength;
+    struct Varying { float4 clip : SV_POSITION; float2 uv : TEXCOORD0; };
+    Varying Vert(uint id : SV_VertexID) { Varying o; o.uv = float2((id << 1) & 2, id & 2); o.clip = float4(o.uv * 2 - 1, 0, 1); return o; }
+
+    float3 Chance(float2 cell, float round)
+    {
+        float3 p = frac(float3(cell.xyx) * float3(0.1031, 0.1030, 0.0973) + round * 0.137);
+        p += dot(p, p.yxz + 33.33);
+        return frac((p.xxy + p.yzz) * p.zyx);
+    }
+
+    float4 Frag(Varying i) : SV_Target
+    {
+        float2 slope = 0;
+        for (int layer = 0; layer < 2; layer++)
+        {
+            float cells = _Cells * (layer + 1);
+            float2 at = i.uv * cells, home = floor(at);
+            for (int y = -1; y <= 1; y++) for (int x = -1; x <= 1; x++)
+            {
+                float2 cell = home + float2(x, y), wrap = fmod(cell + cells, cells);
+                float offset = Chance(wrap + layer * 17, 0).z, beat = _Clock * (0.55 + 0.35 * layer) + offset, round = fmod(floor(beat), 64), t = frac(beat);
+                float3 c = Chance(wrap + layer * 17, round + 1);
+                if (c.z > 0.55) continue;                              // not every place is hit each time
+                float2 way = at - (cell + 0.2 + 0.6 * c.xy);
+                float far = length(way), ring = far - t * lerp(0.35, 0.8, c.z / 0.55);
+                float wave = sin(ring * 42) * exp(-ring * ring * 90) * (1 - t) * (1 - t);
+                slope += way / max(far, 1e-3) * wave;
+            }
+        }
+        slope = clamp(slope * _Strength, -1, 1) * 0.5 + 0.5;
+        return float4(0.5, slope.y, 0.5, slope.x);
+    }
+    ENDHLSL
+    SubShader
+    {
+        Tags { "RenderPipeline" = "HDRenderPipeline" }
+        Pass { ZWrite Off ZTest Always Cull Off HLSLPROGRAM
+            #pragma vertex Vert
+            #pragma fragment Frag
+            ENDHLSL }
+    }
+}

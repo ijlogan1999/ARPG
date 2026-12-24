@@ -11,7 +11,8 @@ from mathutils import Vector
 
 A = hl.args(); OUT, SRC, SETS = A[0], A[1], A[2].split(","); PLAIN = os.environ.get("RV_CLAY") == "1"
 C = Vector((0, 0, .94)); YAWS = [0, 45, 90, 135, 180, 225, 270, 315]
-BARE = ("body", "lhand", "glove", "tendons", "armstitch", "nib", "Skin", "Arm", "Glove", "lcuff", "shirt", "pshirt", "Body_Arm", "Body_Hand", "Bound_Glove", "Bound_Under", "Plain_Shirt", "Tweed_Under")  # for the palms everything else steps aside
+BARE = .255  # for the palms the picture starts so many metres in front of the hand: what stands between is left out, sleeves and cuffs stay. What hangs on the belt is left out too
+HUNG = ("pages", "leaf", "slips", "wrap", "whipping", "frog", "cuffbuttons", "bookchain", "swag", "sat", "Bound_Folio", "Tweed_Satchel")
 CLOSE = [("face", (0, -.04, 1.70), 0, 0, .34), ("face34", (0, -.03, 1.70), -48, 4, .36), ("face34b", (0, -.03, 1.70), 48, 4, .36), ("profile", (0, -.02, 1.70), -90, 0, .36),
          ("hand_r", (-.485, -.10, .955), -28, 6, .30), ("hand_r2", (-.485, -.10, .955), 100, 10, .30, BARE), ("hand_l", (.485, -.10, .955), 28, 6, .30), ("hand_l2", (.485, -.10, .955), -100, 10, .30, BARE),
          ("arm", (-.36, -.03, 1.17), -20, 5, .50), ("collar_f", (0, 0, 1.58), 0, -4, .62), ("collar_b", (0, .06, 1.62), 180, 8, .66), ("collar_s", (.05, .02, 1.60), 78, 12, .60),
@@ -20,9 +21,9 @@ CLOSE = [("face", (0, -.04, 1.70), 0, 0, .34), ("face34", (0, -.03, 1.70), -48, 
 
 
 def cam(c, w, yaw, pitch, fov=22, only=None):
-    d = w / (2 * math.tan(math.radians(fov / 2))); hl.orbit(Vector(c), d, yaw, pitch, fov)
+    d = w / (2 * math.tan(math.radians(fov / 2))); hl.orbit(Vector(c), d, yaw, pitch, fov); bpy.context.scene.camera.data.clip_start = d - only if isinstance(only, float) else .01
     for o in bpy.data.objects:
-        if o.type == "MESH": o.hide_render = bool(only) and not o.name.startswith(only)
+        if o.type == "MESH": o.hide_render = isinstance(only, float) and o.name.startswith(HUNG) or isinstance(only, tuple) and not o.name.startswith(only)
 
 
 def source(mode):

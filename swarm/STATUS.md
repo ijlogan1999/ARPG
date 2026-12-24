@@ -37,12 +37,12 @@ Type "continue" in the art thread, or give this section to a new one. The task t
 |---|---|
 | 1 Art bible | done: `ART_BIBLE.md` |
 | 2 Concepts | done: `concepts/00` to `10` (10 = three class bodies in the same clothes) |
-| 3 Blockout and review | rounds 1 and 2 not passed, all faults worked on; round 3 in `reviews/step3_round3` (order for the reviewer: `ORDER.md` there) |
-| 4 High poly, game mesh, bakes | next: fine cloth, patches with pattern UVs, one mesh per item |
-| 5 Textures and materials | open |
-| 6 Rig, weights, deformation tests | open: one skeleton layout for all classes |
-| 7 Seven clips | open |
-| 8 Unity scene and final renders | open: scene with keys that swap each slot |
+| 3 Blockout and review | passed in round 10 (`reviews/step3_round10/REVIEW.md`, nothing above minor) |
+| 4 High poly, game mesh, bakes | game mesh, UVs, bakes and lighter versions work for all pieces; the small faults of round 10 are being corrected; review rounds open |
+| 5 Textures and materials | first complete set painted, review rounds open |
+| 6 Rig, weights, deformation tests | rig, weights, moving cloth and test poses work, review rounds open |
+| 7 Seven clips | all seven made (`tools/blender/hero/stage/README.md`), review rounds open |
+| 8 Unity scene and final renders | scene `Assets/Scenes/HeroStage.unity` runs with the finished model and item swapping; light, materials, review rounds, final renders open |
 
 How it is built: `tools/blender/hero/`, results in `hero/work/fig/*.npz` (temporary, not in git).
 
@@ -51,4 +51,9 @@ How it is built: `tools/blender/hero/`, results in `hero/work/fig/*.npz` (tempor
   layer, `python gear.py tweed` the starting gear.
 * `bash review.sh ../../../hero/work/fig/hero_a.npz <folder>` renders the full review set, `bash rev2.sh hero_tweed <folder> set2 angles,sil game,close`
   chosen sets of another outfit, `bash shot.sh hero_a <name> color 620 "x,y,z,width,yaw,pitch"` single looks.
+* From the dressed figures to the game model, in this order: `game.py a|under|tweed` (parts with high and low mesh), `pack.py <Sheet>`, copy
+  `game/sheet_*.npz` to `game/full/`, `reduce.py <Sheets>` (slims), `tang.py`, `bake.py <Sheet>`, `tex.py <Sheet>`, `zones.py` (one mesh per item),
+  `hair/build.py`, `weights.py`, `fit.py` (belts and bags over other clothes), `lods.py`. Sheets: Skin, Arm, Coat, Kit, Book, Plain, Tweed.
+* `assemble.py -- a|under|tweed` puts a look together for pictures, `pose_shot.py` shows it in test poses and clips, `stage/deliver.sh` brings
+  everything into Unity and rebuilds the scene (`stage/README.md`). `skin.py` paints skin and arm, `hair/README.md` explains hair and eyes.
 * `classes.py`, `plain.py`, `bodies.sh`, `trio.sh`, `stages.py`, `variants.py`, `concept.py` made the concept sheets.

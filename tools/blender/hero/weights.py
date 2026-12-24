@@ -96,7 +96,7 @@ def closest(p, a, b, c):
 
 # ------------------------------------------------------------------------------------------------ zones
 # zone: the pieces of cloth it is made of, how far weights are evened out along them; everything else is sewn to the nearest of them
-MAIN = dict(Plain_Shirt=dict(pshirt=.022, lcuff=.012, scollar=.02, rsleeve=.012), Plain_Trousers=dict(ptrousers=.022), Bound_Under=dict(waistcoat=.03, shirt=.022, lcuff=.012, scollar=.02, rsleeve=.012), Bound_Coat=dict(coat=.030), Tweed_Jacket=dict(jacket=.028), Tweed_Under=dict(jshirt=.022, lcuff=.012, scollar=.02, rsleeve=.012),
+MAIN = dict(Plain_Shirt=dict(pshirt=.022, lcuff=.012, scollar=.02, rsleeve=.012), Plain_Trousers=dict(ptrousers=.022), Plain_Waist=dict(ptrousers=.022), Bound_Under=dict(waistcoat=.03, shirt=.022, lcuff=.012, scollar=.02, rsleeve=.012), Bound_Coat=dict(coat=.030), Tweed_Jacket=dict(jacket=.028), Tweed_Under=dict(jshirt=.022, lcuff=.012, scollar=.02, rsleeve=.012),
             Bound_Boots=dict(LeftBoot=.018, RightBoot=.018, trousers=.022), Plain_Shoes=dict(LeftBoot=.014, RightBoot=.014, LeftSock=.012, RightSock=.012), Tweed_Oxfords=dict(LeftOxford=.014, RightOxford=.014, LeftSock=.012, RightSock=.012), Bound_Belt=dict(belt=.05, cross=.05), Tweed_Satchel=dict(satband=.04))
 STIFF = ("button", "buckle", "prongs", "dees", "studs", "rivets", "keeper", "eyelet", "pen", "chainring", "satrings", "pin", "tieknot", "facing", "deeloop")  # these keep their shape
 
@@ -195,7 +195,7 @@ def limit(W, n=4):
 
 if __name__ == "__main__":
     R = Rig(); print("bones", len(R.names), "of them extra:", len([b for b in R.names if b.startswith(("Coat", "Cover", "Folio", "Swag", "Satchel"))]))
-    for p in sorted(glob.glob(os.path.join(ZON, "*_LOD*.npz"))):
+    for p in sorted(glob.glob(os.path.join(ZON, "*_LOD0.npz"))):  # lighter levels and the pieces of fit.py take theirs from these
         z = os.path.basename(p).split("_LOD")[0]
-        if sys.argv[1:] and z not in sys.argv[1:]: continue
+        if (sys.argv[1:] and z not in sys.argv[1:]) or z == "Bound_Hipstrap" or re.search("_[PTC]$", z): continue
         D = dict(np.load(p)); W = R.zone(z, D); assert np.isfinite(W).all(), z; W = limit(W); u = np.nonzero(W.max(0) > 0)[0]; D["W"], D["bones"] = W[:, u].astype(np.float32), np.array([R.names[k] for k in u]); np.savez(p, **D); print("%-20s %6d points, %2d bones" % (os.path.basename(p), len(W), len(u)), flush=True)
