@@ -8,7 +8,7 @@ import groom as G
 from groom import ss, un
 from scipy.spatial import cKDTree
 # triangles are 2 * steps * columns per card. layer: cards, steps, columns, width factor
-LOD = [dict(under=(84, 9, 1, 1.0), mid=(168, 8, 1, 1.0), lock=(149, 8, 1, 1.0), free=(15, 14, 1, 1.0), thin=(92, 6, 1, 1.0), fly=(40, 6, 1, 1.0), baby=(120, 2, 1, 1.0)),
+LOD = [dict(under=(84, 8, 1, 1.0), mid=(168, 8, 1, 1.0), lock=(149, 8, 1, 1.0), free=(15, 14, 1, 1.0), thin=(92, 6, 1, 1.0), fly=(40, 6, 1, 1.0), baby=(120, 2, 1, 1.0)),
        dict(under=(66, 7, 1, 1.10), mid=(130, 6, 1, 1.12), lock=(88, 5, 1, 1.18), free=(12, 8, 1, 1.12), thin=(44, 5, 1, 1.25), fly=(0, 3, 1, 1.0), baby=(60, 2, 1, 1.2)),
        dict(under=(50, 5, 1, 1.35), mid=(88, 4, 1, 1.40), lock=(52, 4, 1, 1.7), free=(8, 6, 1, 1.5), thin=(0, 3, 1, 1.0), fly=(0, 3, 1, 1.0), baby=(0, 2, 1, 1.0))]
 CHAIN = ("Hair_F_1", "Hair_F_2")

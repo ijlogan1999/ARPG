@@ -48,7 +48,7 @@ class Mush:
 
 class Poser:
     """Bones in a key pose, everything that hangs stays where it is."""
-    PARTS = dict(arm=("Arm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little"), elbow=("LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little"), hip=("Leg", "Foot", "Toes"), knee=("LowerLeg", "Foot", "Toes"))
+    PARTS = dict(arm=("Arm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little"), elbow=("LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little"), wrist=("Hand", "Thumb", "Index", "Middle", "Ring", "Little"), hip=("Leg", "Foot", "Toes"), knee=("LowerLeg", "Foot", "Toes"))
 
     def __init__(s): s.st = posed.Stage(); s.J, s.T = s.st.J, s.st.T
 
@@ -76,13 +76,13 @@ def skin(V, W, names, M):
 
 class Body:
     """Her own body: the form under every cloth. Round the joint its corners are smoothed away."""
-    SOFT = dict(arm=70, elbow=16, hip=60, knee=24)
+    SOFT = dict(arm=70, elbow=16, wrist=8, hip=60, knee=24)
     # bone that lies right under the skin: carried by which bone, its middle from the joint (across to her outside, along, to the back, metres), half its size, and how far the skin goes over it softly
     BONE = dict(elbow=(("LowerArm", (-.006, -.0140, .0120), (.0095, .0190, .0120)), ("UpperArm", (-.0225, .000, .004), (.0065, .0110, .0095)), ("UpperArm", (.0060, -.002, .004), (.0065, .0095, .0085))))
 
     def __init__(s):
-        r = weights.Rig(); b, J, _t = figure.rest("L1"); q = b.F; V = b.V.astype(float); F = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); s.net = Net(V, F); s.st = posed.Stage(); s.W, s.names = r.half(r.twist(V, r.wide(b.W))), r.names; s.mush = {k: Mush(s.net, n) for k, n in s.SOFT.items()}
-        ball = lambda k, a, b: np.maximum(*[step(b, a, np.linalg.norm(V - J[S + k], axis=1)) for S in ("Left", "Right")]); s.near = {k: v[:, None] for k, v in dict(arm=step(.24, .15, np.linalg.norm((V - [0, 0, 1.47]) * [.55, 1, .62], axis=1)), elbow=ball("LowerArm", .07, .12), hip=ball("UpperLeg", .16, .24), knee=ball("LowerLeg", .09, .15)).items()}
+        r = weights.Rig(); b, J, _t = figure.rest("L1"); b.W = weights.wrists(b, J); q = b.F; V = b.V.astype(float); F = np.concatenate([q[:, [0, 1, 2]], q[:, [0, 2, 3]]]); s.net = Net(V, F); s.st = posed.Stage(); s.W, s.names = r.half(r.twist(V, r.wide(b.W))), r.names; s.mush = {k: Mush(s.net, n) for k, n in s.SOFT.items()}
+        ball = lambda k, a, b: np.maximum(*[step(b, a, np.linalg.norm(V - J[S + k], axis=1)) for S in ("Left", "Right")]); s.near = {k: v[:, None] for k, v in dict(arm=step(.24, .15, np.linalg.norm((V - [0, 0, 1.47]) * [.55, 1, .62], axis=1)), elbow=ball("LowerArm", .07, .12), wrist=ball("Hand", .045, .08), hip=ball("UpperLeg", .16, .24), knee=ball("LowerLeg", .09, .15)).items()}
 
     def __call__(s, joint, M):
         x, A = skin(s.net.X, s.W, s.names, M); y = s.mush[joint](x); y = x + (y - x) * s.near[joint]
@@ -178,7 +178,7 @@ JOBS = dict(
     shirt_elbow=dict(zone="Plain_Shirt", part="pshirt", joint="elbow", rides=("Plain_Shirt",), **SHIRT),
     jacket_elbow=dict(zone="Tweed_Jacket", part="jacket", joint="elbow", rides=("Tweed_Jacket",), **JACKET),
     coat_elbow=dict(zone="Bound_Coat", part="coat", joint="elbow", rides=("Bound_Coat",), **COAT),
-    skin_elbow=dict(joint="elbow", rides=("Body_ArmR",)),
+    skin_elbow=dict(joint="elbow", rides=("Body_ArmR",)), skin_wrist=dict(joint="wrist", rides=("Body_ArmR", "Body_HandL", "Bound_Glove")),
     trousers_hip=dict(zone="Plain_Trousers", part="ptrousers", joint="hip", free=(1.105, 1.03), rides=("Plain_Trousers", "Plain_Hips", "Plain_Waist"), **TWILL),
     trousers_knee=dict(zone="Plain_Trousers", part="ptrousers", joint="knee", rides=("Plain_Trousers",), **TWILL),
     boots_knee=dict(zone="Bound_Boots", part="trousers", joint="knee", rides=("Bound_Boots",), **TWILL))
@@ -272,8 +272,16 @@ def face():
     blob = lambda c, r: np.exp(-(((P - np.array(c)) / np.array(r)) ** 2).sum(1)); both = lambda c, r: blob(c, r) + blob((-c[0], *c[1:]), r); away = lambda d, a, n: d + N * (a * n)[:, None]; out = {}
     lip = step(-.112, -.128, y) * step(.026, .012, np.abs(x)); up, lo = lip * step(.40, .12, j) * step(1.704, 1.684, z), lip * step(.50, .85, j) * step(1.664, 1.674, z); d = np.zeros_like(P)
     d[:, 2] += .0030 * up; d[:, 1] += .0006 * up; d[:, 1] += .0012 * lo; d[:, 2] -= .0012 * lo
+    rim = np.nonzero((j > .5) & (np.abs(z - 1.6785) < .0032) & (np.abs(x) < .0215) & (y < -.130))[0]; near = lambda i: rim[np.abs(x[rim] - x[i]) < .0022]
+    for i in np.nonzero((j > .46) & (z > 1.6745) & (z < 1.6840) & (np.abs(x) < .0205) & (y < -.128))[0]:  # closed, the lower lip has a groove in which the upper one lies, and a ridge behind it. Open, it is round
+        r = near(i)
+        if len(r): c = r[y[r].argmin()]; c = r[(y[r] < y[c] + .0025)]; yc, zc = y[c].min() + .0008, z[c].max(); b = y[i] - yc; t = zc - .10 * b - 45 * b * b; d[i, 2] += (t - z[i]) * step(.0002, .0014, b) * step(-.0040, -.0028, z[i] - t) if b > 0 else 0
     for c in ((.0207, -.1376, 1.6791), (-.0192, -.1399, 1.6768)): d += np.array([-np.sign(c[0]) * .0032, .0014, -.0034]) * blob(c, (.011, .014, .011))[:, None]
-    d = away(d, -.0042, both((.047, -.098, 1.684), (.013, .024, .022))); d = away(d, .0012, both((.034, -.128, 1.697), (.006, .012, .010))); out["O"] = d
+    d = away(d, -.0042, both((.047, -.098, 1.684), (.013, .024, .022))); d = away(d, .0012, both((.034, -.128, 1.697), (.006, .012, .010)))
+    st = posed.Stage(); R = posed.turn(np.array([1.0, 0, 0]), np.radians(16))[0]; M = {b: (np.eye(3), np.zeros(3)) for b in st.S}; M["Jaw"] = (R, st.J["Jaw"] - R @ st.J["Jaw"]); l, A = skin(P, D["W"][one], names, M); u = l + np.einsum("nij,nj->ni", A, d)  # what crumples inside the corners when they open is drawn smooth there
+    lipline = np.nonzero((np.abs(z - 1.6785) < .004) & (y < -.125) & (np.abs(x) < .026))[0]; front = np.array([y[lipline][np.abs(x[lipline] - k) < .002].min() if (np.abs(x[lipline] - k) < .002).any() else 9 for k in x]); soft = np.maximum(*[np.exp(-(np.linalg.norm((P - np.array(c)) / np.array([1, 1.4, 1]), axis=1) / .0085) ** 4) for c in ((.0180, -.1376, 1.6785), (-.0165, -.1399, 1.6775))]) * step(.0006, .0022, y - front)
+    for _ in range(40): u = u + (net.smooth(u, 1) - u) * soft[:, None]
+    out["O"] = np.einsum("nij,nj->ni", np.linalg.inv(A), u - l)
     d = np.zeros_like(P); front = step(-.030, -.045, y); d[:, 1] -= .0042 * blob((0, -.074, 1.600), (.0105, .03, .0115)) * front; d = away(d, -.0022, blob((0, -.085, 1.622), (.014, .03, .0075)) * front)
     a, b = np.array([.066, -.022, 1.694]), np.array([.016, -.074, 1.532]); q = P * [1, 1, 1]; q[:, 0] = np.abs(x); t = np.clip(((q - a) @ (b - a)) / ((b - a) @ (b - a)), 0, 1); far = np.linalg.norm(q - a - t[:, None] * (b - a), axis=1); far = np.sqrt(np.maximum(far ** 2 - ((q - a - t[:, None] * (b - a)) * N).sum(1) ** 2, 0)); on = step(1.0, .9, t) * step(.12, .35, t); d = away(d, .0036, np.exp(-(far / .0055) ** 2) * on)
     d = away(d, -.0024, both((.030, -.062, 1.575), (.0085, .03, .022)) * step(.004, .010, far)); d = away(d, -.0030, both((.040, -.075, 1.634), (.016, .034, .007)) + blob((0, -.105, 1.628), (.024, .02, .006))); out["U"] = d

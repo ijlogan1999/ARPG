@@ -51,9 +51,17 @@ def chains():
 
 
 # ------------------------------------------------------------------------------------------------ weights of the body
+def wrists(b, J):
+    """The wrist bends within three centimetres and the heel of the hand stays stiff. The heat alone lets it bend over five, like a hose."""
+    V, W, n = np.asarray(b.V, float), np.array(b.W, float), list(b.names)
+    for S in ("Left", "Right"):
+        a = n.index(S + "LowerArm"); H = [i for i, q in enumerate(n) if q.startswith(S) and any(k in q for k in ("Hand", "Thumb", "Index", "Middle", "Ring", "Little"))]; h = J[S + "Hand"]; w = W[:, H].sum(1); t = w + W[:, a]; x = w / np.maximum(t, 1e-9); m = (np.linalg.norm(V - h, axis=1) < .12) & (w > 1e-6); y = x[m] + (step(.12, .88, x[m]) - x[m]); k = t[m] * y / w[m]; W[np.ix_(m, H)] *= k[:, None]; W[m, a] = t[m] * (1 - y)
+    return W
+
+
 class Skin:
     def __init__(s):
-        s.b3, s.J, s.Tp = f.rest("L3"); s.b3.W = headweights(s.b3); s.b = f.rest("L2")[0]; s.names = list(s.b.names); g = lambda *k: [i for i, n in enumerate(s.names) if any(q in n for q in k)]; W = s.b.W; s.arm = {S: W[:, [i for i in g("UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little") if s.names[i].startswith(S)]].sum(1) for S in ("Left", "Right")}; s.leg = {S: W[:, [i for i in g("UpperLeg", "LowerLeg", "Foot", "Toes") if s.names[i].startswith(S)]].sum(1) for S in ("Left", "Right")}
+        s.b3, s.J, s.Tp = f.rest("L3"); s.b3.W = headweights(s.b3); s.b3.W = wrists(s.b3, s.J); s.b = f.rest("L2")[0]; s.b.W = wrists(s.b, s.J); s.names = list(s.b.names); g = lambda *k: [i for i, n in enumerate(s.names) if any(q in n for q in k)]; W = s.b.W; s.arm = {S: W[:, [i for i in g("UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little") if s.names[i].startswith(S)]].sum(1) for S in ("Left", "Right")}; s.leg = {S: W[:, [i for i in g("UpperLeg", "LowerLeg", "Foot", "Toes") if s.names[i].startswith(S)]].sum(1) for S in ("Left", "Right")}
         s.sets = dict(all=np.ones(len(s.b.V), bool), LeftArm=s.arm["Left"] > .30, RightArm=s.arm["Right"] > .30, trunk=(s.arm["Left"] < .55) & (s.arm["Right"] < .55), LeftLeg=(s.leg["Right"] < .02) & (s.arm["Left"] + s.arm["Right"] < .01), RightLeg=(s.leg["Left"] < .02) & (s.arm["Left"] + s.arm["Right"] < .01)); s.t = {}; s.i3 = None
 
     def at(s, V, own="all", k=10):
@@ -171,7 +179,7 @@ class Rig:
         from scipy.sparse.csgraph import dijkstra
         sl = np.array(["Sleeve" in k for k in isl]); n = len(c.V); a, b = (np.bincount(c.w[m], minlength=n) > 0 for m in (sl, ~sl)); e = np.unique(np.sort(np.concatenate([c.F[:, [0, 1]], c.F[:, [1, 2]], c.F[:, [2, 0]]]), 1), axis=0); ln = np.linalg.norm(c.V[e[:, 0]] - c.V[e[:, 1]], axis=1); d = dijkstra(coo_matrix((ln, (e[:, 0], e[:, 1])), (n, n)).tocsr(), False, np.nonzero(a & b)[0], min_only=True); W = W.copy()
         for S in ("Left", "Right"):
-            m = np.array([S + "Sleeve" in k for k in isl]); t = step(.003, reach, d[c.w[m]])[:, None]; w = W[m]; i = [s.ix[S + "UpperArm"], s.ix[S + "LowerArm"]]; o = np.zeros_like(w); o[:, i] = w[:, i]; q = o.sum(1, keepdims=True); W[m] = w * (1 - t) + np.where(q > .05, o / np.maximum(q, 1e-6), np.eye(len(s.names))[i[0]]) * t
+            m = np.array([S + "Sleeve" in k for k in isl]); t = step(.003, reach, d[c.w[m]])[:, None]; w = W[m]; i = [s.ix[S + "UpperArm"], s.ix[S + "LowerArm"]]; o = np.zeros_like(w); o[:, i] = w[:, i]; o[:, i[1]] += w[:, [k for n_, k in s.ix.items() if n_.startswith(S) and any(f_ in n_ for f_ in ("Hand", "Thumb", "Index", "Middle", "Ring", "Little"))]].sum(1); q = o.sum(1, keepdims=True); W[m] = w * (1 - t) + np.where(q > .05, o / np.maximum(q, 1e-6), np.eye(len(s.names))[i[0]]) * t
         return W
 
     def joined(s, c, W, to, reach=.045):
@@ -188,6 +196,7 @@ class Rig:
         elif z == "Bound_Covers":
             for p, b in (("boardL", "Cover_L"), ("shoe", "Cover_L"), ("turnL", "Cover_L"), ("boardR", "Cover_R"), ("calfR", "Cover_R"), ("turnR", "Cover_R"), ("spine", "Cover_R"), ("stumps", "Cover_M"), ("stubs", "Cover_M")):
                 m = np.char.startswith(name.astype(str), p); t = step(1.572, 1.600, V[m, 2])[:, None]; W[m] = s.only(m.sum(), b) * t + s.only(m.sum(), b.replace("Cover", "Yoke") if b != "Cover_M" else "UpperChest") * (1 - t)
+                if p == "spine": k = .8 * step(-.050, .008, V[m, 0])[:, None]; W[m] = W[m] * (1 - k) + s.only(m.sum(), "Cover_M") * k  # its torn end still hangs on the cords: when the right cover shuts it bends there and does not swing over the collar
         elif z == "Bound_Folio":
             W[:] = s.only(len(V), "Folio_2"); m = name == "frog"; t = step(1.150, 1.095, V[m, 2])[:, None]; W[m] = s.only(m.sum(), "Hips") * (1 - t) + s.only(m.sum(), "Folio_1") * t; m = name == "frogrivets"; W[m] = s.only(m.sum(), "Folio_1") * .5 + s.only(m.sum(), "Hips") * .5
             m = name == "swag"; c = [b for b in s.names if b.startswith("Swag_")]; H = np.array([s.S[b]["head"] for b in c] + [s.S[c[-1]]["tail"]]); g = pieces(F, len(V)); w = np.zeros((m.sum(), len(s.names))); vm = np.nonzero(m)[0]
