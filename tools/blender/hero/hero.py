@@ -53,13 +53,13 @@ class Hero:
             V.append(v); F.append(q + n); n += len(v)
         return T.Body(np.concatenate(V), np.concatenate(F))
 
-    STN = (13, 11, 9)
-    HOLES = ((.70, .55, .036, .0135, 12), (.40, .10, .026, .0105, -14), (.56, -1.15, .019, .008, 8)); WRITE = 0.0; CORDS = 5; STRAPS = ("Left", "Right"); LOOSE = 1.0; WLONG = 0.0; WOPEN = (.030, .034)
+    STN = (12, 9, 7)
+    HOLES = ((.68, .55, .0335, .0145, 12), (.40, .14, .0225, .0112, -14), (.545, -1.10, .0145, .0088, 8)); WRITE = 0.0; CORDS = 5; STRAPS = ("Left", "Right"); LOOSE = 1.0; WLONG = 0.0; WOPEN = (.030, .034)
 
     # ---------------------------------------------------------------- body
     def skin(s):
         """Face and neck, the bare left wrist, and the arm that has turned to vellum. Built on the finest level of the body."""
-        b, J = f.rest("L3")[0], s.J; V = b.V.copy(); n = len(V); rgb = np.tile(hexc("#a28b79"), (n, 1)); q = noise(V, .05, 1); rgb *= (1 + .05 * q)[:, None]
+        b, J = finearm(s.J, s.HOLES), s.J; s.fineb = b; V = b.V.copy(); n = len(V); rgb = np.tile(hexc("#a28b79"), (n, 1)); q = noise(V, .05, 1); rgb *= (1 + .05 * q)[:, None]
         arm = b.bone(("RightUpperArm", "RightLowerArm", "RightHand", "RightThumb", "RightIndex", "RightMiddle", "RightRing", "RightLittle"))
         e, w = J["RightLowerArm"], J["RightHand"]; ax = w - e; L = np.linalg.norm(ax); ax /= L; t = (V - e) @ ax / L
         a = arm > .5; up = (J["RightUpperArm"] - e); up /= np.linalg.norm(up); tu = (V - e) @ up  # distance above the elbow along the upper arm
@@ -75,9 +75,9 @@ class Hero:
         # three holes, the way they open in stretched parchment: steep walls, a rolled rim, the skin pulled toward them
         s.holes = []; A = np.array([0, -1.0, 0]); A -= ax * (A @ ax); A /= np.linalg.norm(A); B = np.cross(ax, A); glow = np.zeros(n); C0 = e + ax * (t * L)[:, None]; rad = V - C0; r = np.linalg.norm(rad, axis=1); ph = np.arctan2(rad @ B, rad @ A); dep = np.zeros(n)
         for hi, (t0, p0, la, lb, tilt) in enumerate(s.HOLES):
-            du = (t - t0) * L; dv = ((ph - p0 + np.pi) % (2 * np.pi) - np.pi) * r; c, si = np.cos(tilt * DEG), np.sin(tilt * DEG); x, y = du * c + dv * si, -du * si + dv * c; an = np.arctan2(y / lb, x / la); wob = 1 + .055 * np.sin(3 * an + hi * 2) + .035 * np.sin(5 * an + 1 + hi); k = np.sqrt((x / la) ** 2 + (y / lb) ** 2 + 1e-9) / wob; k = np.where(a & (t > 0), k, 9); d = (k - 1) * np.sqrt(x * x + y * y) / np.maximum(k, .05); d = np.where(k < .3, -.01, d)
-            out = np.maximum(d, 0); dep += -.0118 * smoothstep((-d + .0002) / .0024) * (k < 1.2) + .0018 * np.exp(-((d - .0021) / .0019) ** 2) - .0010 * np.exp(-((d - .0076) / .0030) ** 2) - .00095 * np.cos((an - .35) * s.STN[hi]) * np.exp(-((d - .0052) / .0045) ** 2) * (d > .0002)
-            glow = np.maximum(glow, smoothstep((-d - .0020) / .0012) * (k < 1)); rim = np.exp(-((d - .0016) / .0022) ** 2); rgb = rgb * (1 - .45 * rim[:, None]) + hexc("#8b6a3f") * .45 * rim[:, None]; rgb *= (1 - .85 * smoothstep((-d) / .0016) * (k < 1.05))[:, None]; s.holes.append((t0, p0, la, lb, tilt))
+            du = (t - t0) * L; dv = ((ph - p0 + np.pi) % (2 * np.pi) - np.pi) * r; c, si = np.cos(tilt * DEG), np.sin(tilt * DEG); x, y = du * c + dv * si, -du * si + dv * c; an = np.arctan2(y / lb, x / la); wob = holewob(an, hi); k = np.sqrt((x / la) ** 2 + (y / lb) ** 2 + 1e-9) / wob; k = np.where(a & (t > 0), k, 9); d = (k - 1) * np.sqrt(x * x + y * y) / np.maximum(k, .05); d = np.where(k < .3, -.01, d)
+            dep += -.0112 * smoothstep((-d - .0002) / .0022) * (k < 1.2) + holelip(d, an, hi); pr = holestitch(hi, la, lb, s.STN[hi]); dst = cKDTree(pr).query(np.stack([x, y], 1)[k < 2.2])[0]; dep[np.nonzero(k < 2.2)[0]] -= .0011 * np.exp(-(dst / .0011) ** 2)  # the thread pulls every prick hole down
+            glow = np.maximum(glow, smoothstep((-d - .0020) / .0012) * (k < 1)); rim = np.exp(-((d - .0010) / .0026) ** 2); rgb = rgb * (1 - .50 * rim[:, None]) + hexc("#8b6a3f") * .50 * rim[:, None]; rgb *= (1 - .85 * smoothstep((-d - .0006) / .0018) * (k < 1.05))[:, None]; s.holes.append((t0, p0, la, lb, tilt))
         V += b.N * dep[:, None]
         if s.WRITE:  # her own hand, mirrored, shows through from the inside
             ln = np.exp(-(((ph * .034 / .0066) % 1 - .5) / .20) ** 2); wd = smoothstep((noise(np.stack([t * L * 6, np.floor(ph * .034 / .0066) * .37, ph * 0], 1), .085, 61) + .25) / .2); wr = v * ln * wd * s.WRITE * (glow < .1); rgb = rgb * (1 - .72 * wr[:, None]) + hexc("#2b2320") * .72 * wr[:, None]
@@ -92,20 +92,23 @@ class Hero:
             for _ in range(3):
                 dd, nn, _c = b2.dist(p); p = p + dirn * (rr - dd)[..., None]
             return p
+        def hole(q, x, y, h):  # x along, y across the hole, in metres on the skin, h above it
+            t0, p0, la, lb, tilt = q; c, si = np.cos(tilt * DEG), np.sin(tilt * DEG); x, y, h = np.broadcast_arrays(*(np.asarray(k, float) for k in (x, y, h))); tt, v = t0 + (x * c - y * si) / L, x * si + y * c; p = p0 + v / .027
+            for _ in range(3): p = p0 + v / np.linalg.norm(at(tt, p, 0 * h) - e - ax * (tt * L)[..., None], axis=-1)
+            return at(tt, p, h)
         for hi, (t0, p0, la, lb, tilt) in enumerate(s.holes):
-            rr = .030; tl = np.tan(tilt * DEG)
-            for o, rt, h0 in ((-.86, .0021, -.0096), (-.52, .0027, -.0100), (-.16, .0023, -.0092), (.20, .0030, -.0102), (.56, .0022, -.0094), (.88, .0024, -.0098)):  # strands that run on under the skin in both directions
-                u_ = np.linspace(-1.45, 1.45, 18); Ld.append(tube(at(t0 + u_ * la / L, p0 + (o * lb * .92 + u_ * la * tl * .25 + .0011 * np.sin(u_ * 2.2 + o * 5)) / rr, h0 - .0022 * np.clip(np.abs(u_) - .8, 0, 1) + .0006 * np.sin(u_ * 3 + o * 9)), rt * (lb / .0135) ** .7 * (1 + .10 * np.sin(u_ * 3 + o * 7)), 10))
-            n_ = s.STN[hi]; c, si = np.cos(tilt * DEG), np.sin(tilt * DEG); a = np.linspace(-.5 * np.pi, (n_ - .75) * 2 * np.pi, 10 * n_); jit = np.interp(a, np.arange(n_ + 1) * 2 * np.pi, rn.uniform(-.0010, .0012, n_ + 1)); q = .35 + (a + .25 * np.sin(a)) / n_  # one thread: over the rim, through the hole, back under the skin
-            wob = 1 + .055 * np.sin(3 * q + hi * 2) + .035 * np.sin(5 * q + 1 + hi); d = .0016 + (.0036 + jit * .5) * np.cos(a); nx = np.stack([np.cos(q) / la, np.sin(q) / lb], 1); nx /= np.linalg.norm(nx, axis=1)[:, None]; x, y = (np.stack([la * np.cos(q) * wob, lb * np.sin(q) * wob], 1) + nx * d[:, None]).T; h = np.where(np.sin(a) > 0, .0003 + .0017 * np.exp(-((d - .0021) / .0019) ** 2) * (d > -.002) + .0002 * np.sin(a), -.0032 * np.abs(np.sin(a)) ** .5)
-            Lt.append(tube(at(t0 + (x * c - y * si) / L, p0 + (x * si + y * c) / rr, h), .00058, 5))
+            for o, rt, h0 in ((-.80, .0020, -.0088), (-.40, .0027, -.0096), (-.02, .0021, -.0086), (.38, .0030, -.0098), (.80, .0021, -.0090)):  # strands that run on under the skin in both directions, with dark and light between them
+                u_ = np.linspace(-1.45, 1.45, 18); Ld.append(tube(hole(s.holes[hi], u_ * la, o * lb * .86 + .0008 * np.sin(u_ * 2.2 + o * 5), h0 - .0030 * np.clip(np.abs(u_) - .75, 0, 1) + .0005 * np.sin(u_ * 3 + o * 9)), rt * (lb / .0145) ** .8 * (1 + .10 * np.sin(u_ * 3 + o * 7)), 10))
+            pr = holestitch(hi, la, lb, s.STN[hi]); m_ = len(pr)
+            for k in range(m_):  # overcast by hand: out of a prick hole, over the lip, into the hole
+                an = np.arctan2(pr[k, 1] / lb, pr[k, 0] / la); an2 = an + (.10 + .05 * rn.random()); w1, w2 = holewob(an, hi), holewob(an2, hi); e1 = np.array([la * np.cos(an) * w1, lb * np.sin(an) * w1]); e2 = np.array([la * np.cos(an2) * w2, lb * np.sin(an2) * w2]); nx = pr[k] - e1; dq = np.linalg.norm(nx); nx /= dq; qs = np.linspace(0, 1, 13); d = np.interp(qs, [0, .08, .62, .82, 1], [dq, dq - .0002, .0012, -.0004, -.0016]); P_ = e1 + (e2 - e1) * smoothstep(qs)[:, None] + nx * d[:, None]; h = np.interp(qs, [0, .08, .16, .62, .80, .90, 1], [-.0022, -.0004, .0004, .0005, .0002, -.0014, -.0046]) + np.where(d > -.0002, holelip(d, an, hi), 0); Lt.append(tube(hole(s.holes[hi], P_[:, 0], P_[:, 1], h), .00062, 5))
         v_, F_ = join(Ld); s.put("tendons", v_, F_, "#8d7f6a", 0, 0, .35); v_, F_ = join(Lt); s.put("armstitch", v_, F_, "#2c2622", 0, 0, .6)
 
     def glove(s, rgb):
         """Grey handling glove from the reading room: a size too long at the fingertips, soft cuff buttoned on the inside of the wrist, one corner turned over."""
         b, J = s.b, s.J; e, w = J["LeftLowerArm"], J["LeftHand"]; L = np.linalg.norm(w - e); ax = (w - e) / L; t = (b.V - e) @ ax; arm = b.bone(("LeftLowerArm", "LeftHand", "LeftThumb", "LeftIndex", "LeftMiddle", "LeftRing", "LeftLittle")) > .5; cut = L - .012
         from sculpt import Mesh
-        F = b.F[(arm & (t > cut))[b.F].all(1)]; u = np.unique(F); m = np.full(len(b.V), -1); m[u] = np.arange(len(u)); F = m[F]; N = b.N[u]; X = Mesh(b.V[u], F); X.V += N * .0016; tipw = np.zeros(len(u)); fr = rig.frames(J, s.Tp); dors = -fr["LeftHand"][:, 2]; add = np.zeros((len(u), 3)); r_ = np.random.default_rng(14)
+        s.glovef = np.nonzero((arm & (t > cut))[b.F].all(1))[0]; F = b.F[s.glovef]; u = np.unique(F); m = np.full(len(b.V), -1); m[u] = np.arange(len(u)); F = m[F]; N = b.N[u]; X = Mesh(b.V[u], F); X.V += N * .0016; tipw = np.zeros(len(u)); fr = rig.frames(J, s.Tp); dors = -fr["LeftHand"][:, 2]; add = np.zeros((len(u), 3)); r_ = np.random.default_rng(14)
         k_ = 0
         for k in ("Thumb", "Index", "Middle", "Ring", "Little"):
             d, tp = J[f"Left{k}Distal"], s.Tp[f"Left{k}Distal"]; uu = (b.V[u] - d) @ (tp - d) / ((tp - d) @ (tp - d)); md = b.bone((f"Left{k}Distal",))[u]; tipw = np.maximum(tipw, smoothstep((uu + .15) / .5) * (md > .3)); add += (tp - d)[None] / np.linalg.norm(tp - d) * (.0085 * smoothstep((uu - .35) / .6) * smoothstep((md - .3) / .4))[:, None]; add -= dors * (((b.V[u] - d) @ dors) * .30 * smoothstep((uu - .45) / .5) * (md > .3))[:, None]; add += dors * (.0009 * np.sin(uu * 15 + k_ * 2.0) * smoothstep((uu - .1) / .3) * (md > .3))[:, None]; k_ += 1  # the tips are empty: flat and creased
@@ -160,7 +163,7 @@ class Hero:
         for e in (0, -1): g.sew(ids["Left"][up, e], ids["Right"][up, e])
         for S in ids:
             g.pin[S] = (np.concatenate([ids[S][:2].ravel(), ids[S][-3:].ravel()]), 1.0)
-        D, V = f.drape("h_trousers_" + s.pose, g, s.M, [(s.b1.V, s.b1.F)], frames=frames, quality=6, bend=.018, gsm=.32); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); s.gt = g; g.ids = ids; V = s.blouse(V) if s.pose == "a" else V; D["F"] = f.outward(D, V, g, s.J2); W, F = f.weld(D, V); s.P.put("trousers", W, F, "#383a3a", .0016, 1, .9)
+        D, V = f.drape("h_trousers_" + s.pose, g, s.M, [(s.b1.V, s.b1.F)], frames=frames, quality=6, bend=.018, gsm=.32); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); s.gt = g; g.ids = ids; V = s.blouse(V) if s.pose == "a" else V; D["F"] = f.outward(D, V, g, s.J2); s.Vt, s.Dt = V, D; W, F = f.weld(D, V); s.P.put("trousers", W, F, "#383a3a", .0016, 1, .9)
 
     def boots(s):
         for S in ("Left", "Right"):
@@ -180,7 +183,7 @@ class Hero:
     def waistcoat(s):
         b, J = s.b, s.J; hem = lambda a: np.interp(a, [0, 10, 40, 95, 180], [1.120, 1.100, 1.140, 1.155, 1.155]) - s.WLONG
         g = C.coat(b, s.tr, J, d=.0080, pad=.001, wide=-.050, hem=hem, flare=flat(.02), folds=(0, 0, 0), belt=False, overlap=(.012, .012), sleeves=False, vent=1.0, zk=1.215, zh=1.05, zwaist=1.135, nl=20, ease_hip=.012, ease_waist=.004, ease_free=.008, vopen=s.WOPEN, zbreak=1.292, neck_open=.0)
-        D, V = f.drape("h_waist_" + s.pose, g, s.M, [(s.b1.V, s.b1.F)], frames=24, quality=6, bend=.05, gsm=.35); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); D["F"] = f.outward(D, V, g, s.J2); W, F = f.weld(D, V); s.waistF = F; s.P.put("waistcoat", W, F, TOB, .0028, 1, .85); s.gw, s.Vw = g, V
+        D, V = f.drape("h_waist_" + s.pose, g, s.M, [(s.b1.V, s.b1.F)], frames=24, quality=6, bend=.05, gsm=.35); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); D["F"] = f.outward(D, V, g, s.J2); s.Dw = D; W, F = f.weld(D, V); s.waistF = F; s.P.put("waistcoat", W, F, TOB, .0028, 1, .85); s.gw, s.Vw = g, V
         L = []
         G = V[g.ids["LeftF"]]
         for z in np.linspace(1.350, 1.190, 5):
@@ -415,7 +418,7 @@ class Hero:
                 P = np.concatenate([at(np.stack([np.full(64, u * width), v, np.full(64, z)], 1)) for z in (-ht, ht)]); e = o_.dist(P, 8)[0].reshape(2, -1).min(0); bad = np.nonzero(e < .0030)[0]; lo.append(v[bad[-1]] if len(bad) else -.02)
             lo = np.array(lo); uu = np.linspace(.03, end, 14); best = min(((np.max(lo - b * uu) + b * uu - lo).sum(), b) for b in np.linspace(-.25, .25, 101)); b_ = best[1]; a_ = np.max(lo - b_ * uu); bot = a_ + b_ * U; s.foot[S] = (a_, b_, end); top = np.maximum(top, bot + .012); print("cover", S, "height %.3f foot %.3f..%.3f" % (h, bot[0], bot[-1]))
             nv = 14; warp = lambda x, y: .010 * ((x / width - .5) ** 2 * 1.2 + (y / h - .5) ** 2 * .8 + .5 * x / width * y / h); X_ = np.stack([np.stack([U * width, bot + (top - bot) * t, 0 * U], 1) for t in np.linspace(0, 1, nv + 1)]); X_[..., 2] = warp(X_[..., 0], X_[..., 1]); m = X_.shape[0] * X_.shape[1]; V = np.concatenate([(X_ + [0, 0, ht]).reshape(-1, 3), (X_ - [0, 0, ht]).reshape(-1, 3)]); F0 = T.grid_faces(nv + 1, len(U)); i = np.arange(m).reshape(nv + 1, len(U)); rim = np.concatenate([i[0, :-1], i[:-1, -1], i[-1, :0:-1], i[:0:-1, 0]]); r2 = np.roll(rim, -1); F = np.concatenate([F0[:, ::-1], F0 + m, np.stack([rim, r2, r2 + m, rim + m], 1)]); F = F[:, ::-1] if q < 0 else F
-            L = [(V, F.tolist())]
+            L = [(V, F.tolist())]; s.P.__dict__.setdefault("sheet", {})["board" + S] = (at(X_.reshape(-1, 3)).reshape(X_.shape), th, .0022, q)
             if q < 0:  # splinters stand where the grain let go; the calf tore in its own place
                 for u0, w0, l0, le in ((.342, .0150, .046, -.30), (.607, .0120, .031, -.34), (.880, .0090, .015, -.2)):
                     x0 = u0 * width; y0 = h * np.interp(u0 + .012, pu, pt) - .004; k = .72 * ht; p = np.array([[x0, y0, -k], [x0 + w0, y0, -k], [x0 + w0, y0, k], [x0, y0, k], [x0 + w0 * (.5 + le) - .0003, y0 + l0, 0], [x0 + w0 * (.5 + le) + .0003, y0 + l0, 0]]); p[:, 2] += warp(p[:, 0], p[:, 1]); f_ = [[0, 1, 5, 4], [1, 2, 5], [2, 3, 4, 5], [3, 0, 4], [3, 2, 1, 0]]; L.append((p, f_))
@@ -526,7 +529,7 @@ class Hero:
 
     def cull(s):
         """Take away what nobody can see: lower layers under the coat, so nothing can poke through."""
-        t = T.Body(s.W, s.F); e = np.sort(np.concatenate([s.F[:, [0, 1]], s.F[:, [1, 2]], s.F[:, [2, 3]], s.F[:, [3, 0]]]), 1); E, n = np.unique(e, axis=0, return_counts=True); edge = np.zeros(len(s.W), bool); edge[np.unique(E[n == 1])] = True
+        s.body0 = s.P["body"]; t = T.Body(s.W, s.F); e = np.sort(np.concatenate([s.F[:, [0, 1]], s.F[:, [1, 2]], s.F[:, [2, 3]], s.F[:, [3, 0]]]), 1); E, n = np.unique(e, axis=0, return_counts=True); edge = np.zeros(len(s.W), bool); edge[np.unique(E[n == 1])] = True
         rim_ = edge.copy()
         for _ in range(3): edge[np.unique(E[edge[E].any(1)])] = True  # two centimetres of every lower layer stay under the edges
         def behind(V, N, C, off=.0090, reach=.085, step=.006):  # walk outward along the normal: how far away is the cover (9 = there is none)
@@ -555,7 +558,7 @@ class Hero:
                     wc = T.Body(np.asarray(s.P["waistcoat"][0], float), np.asarray(s.P["waistcoat"][1]))
                     for _ in range(4): e_, n_, c_ = wc.dist(V, 5); bad = (e_ > -.0052) & (e_ < .030) & (np.linalg.norm(V - c_ - n_ * e_[:, None], axis=1) < .010); V = V - n_ * (np.where(bad, e_ + .0056, 0))[:, None]
                 for _ in range(3): e_, n_, c_ = t.dist(V, 4); d_, i_ = t.t.query(V); bad = (e_ > -.0050) & (e_ < .030) & (np.linalg.norm(V - c_ - n_ * e_[:, None], axis=1) < .008) & ~rim_[i_]; V = V - n_ * (np.where(bad, e_ + .0055, 0))[:, None]
-            F = F[~go[F].all(1)]; u = np.unique(F); m = np.full(len(V), -1); m[u] = np.arange(len(u)); s.P[k] = (V[u].astype(np.float32), m[F], *a); vc = s.P.__dict__.get("vc", {})
+            s.__dict__.setdefault("culled", {})[k] = (F.copy(), go.copy(), V.copy()); F = F[~go[F].all(1)]; u = np.unique(F); m = np.full(len(V), -1); m[u] = np.arange(len(u)); s.P[k] = (V[u].astype(np.float32), m[F], *a); vc = s.P.__dict__.get("vc", {})
             if k in vc: vc[k] = tuple(None if q_ is None else q_[u] for q_ in vc[k])
 
     def wbcull(s):
@@ -566,7 +569,16 @@ class Hero:
     def hair(s, n=900, seed=3, **kw):
         G, r = H.guides(s.b, s.J, n, seed, **kw); w = .0020 + .0034 * r; L = []
         for q, k in zip(G, w): L.append(tube(q, k * np.interp(np.linspace(0, 1, len(q)), [0, .2, .7, 1], [.8, 1, .75, .12]), 5))
-        v, F = join(L); s.put("hair", v, F, "#26211e", 0, 0, .62); m = len(v); z = np.repeat(np.array([q[0, 2] for q in G]), [len(q) * 5 for q in G]); x = np.repeat(np.array([abs(q[0, 0]) for q in G]), [len(q) * 5 for q in G]); gr = smoothstep((x - .052) / .02) * smoothstep((1.80 - z) / .05); rr = np.repeat(r, [len(q) * 5 for q in G]); g = np.clip(gr * .9 * (rr > .35) + .5 * (rr > .93), 0, 1); s.P.paint("hair", hexc("#26211e") * (1 - g[:, None]) + hexc("#77716a") * g[:, None])
+        s.brows() if hasattr(s, "holes") else None; v, F = join(L); s.put("hair", v, F, "#26211e", 0, 0, .62); m = len(v); z = np.repeat(np.array([q[0, 2] for q in G]), [len(q) * 5 for q in G]); x = np.repeat(np.array([abs(q[0, 0]) for q in G]), [len(q) * 5 for q in G]); gr = smoothstep((x - .052) / .02) * smoothstep((1.80 - z) / .05); rr = np.repeat(r, [len(q) * 5 for q in G]); g = np.clip(gr * .9 * (rr > .35) + .5 * (rr > .93), 0, 1); s.P.paint("hair", hexc("#26211e") * (1 - g[:, None]) + hexc("#77716a") * g[:, None])
+
+    def brows(s):
+        """Plucked to a line in 1912, when that was modern. They never grew back."""
+        r = np.random.default_rng(17); L = []; b = f.rest("L3")[0]; fc = np.nonzero((b.V[:, 1] < -.06) & (b.V[:, 2] > 1.74) & (b.V[:, 2] < 1.81))[0]; t2 = cKDTree(b.V[fc][:, [0, 2]])
+        def on(x, z): d, i = t2.query(np.stack([x, z], -1), k=6); w = 1 / (d + 3e-4); w /= w.sum(-1, keepdims=True); return (b.V[fc[i]] * w[..., None]).sum(-2) * [0, 1, 0] + np.stack([x, 0 * x, z], -1), (b.N[fc[i]] * w[..., None]).sum(-2)
+        for q, zs in ((1, [1.7690, 1.7738, 1.7760, 1.7712]), (-1, [1.7718, 1.7782, 1.7822, 1.7770])):
+            for u in np.sort(r.uniform(0, 1, 74)):
+                x0 = np.interp(u, [0, 1], [.0125, .0490]); z = lambda x: np.interp(x, np.linspace(.0125, .0490, 24), spline(np.array([[a, b_, 0] for a, b_ in zip((.0125, .026, .039, .049), zs)]), 24)[:, 1]); ln = r.uniform(.0050, .0085) * (1 - .35 * u); w = np.linspace(0, 1, 6); off = r.uniform(-.0011, .0011) * (1 - .75 * u); x = x0 + ln * w * .94; zz = np.array([z(k) for k in x]) + off * (1 - .7 * w) + .0007 * np.sin(np.pi * w) * (1 - u) - .0002; P, N = on(q * x, zz); L.append(tube(P + N * (.0001 + .0008 * np.sin(np.pi * w * .8))[:, None], .00026 * np.array([1, 1.1, 1, .85, .6, .15]), 4))
+        v, F = join(L); s.put("brow", v, F, "#2b2522", 0, 0, .6)
 
     def eyes(s):
         for S, q in (("Left", 1), ("Right", -1)):
@@ -697,6 +709,34 @@ class Hero:
                 hw = .062 - .0035 * k; p = s.on(X, N, r, hw, 0); d = l - hw + .004; dz = (X[..., 2] - p[2] + .004 * k) / (1 + np.maximum(d, 0) * 6); h += .0036 * np.cos(2 * np.pi * dz / .034) * np.exp(-(dz / .020) ** 2) * smoothstep((d + .014) / .016) * np.exp(-np.maximum(d, 0) / .046)
             i = s.g.panels[S + "Back"]["id"]; V[i] += N * h[..., None]
         return V
+
+
+def holewob(an, hi): return 1 + .030 * np.sin(2 * an + hi * 2.1) + .018 * np.sin(3 * an + 1 + hi)  # an oval, cut by nobody
+def holelip(d, an, hi): return .0025 * (1 + .16 * np.sin(2 * an + 1.7 * hi)) * np.exp(-(np.abs(d - .0017) / .0022) ** 2.4) - .0009 * np.exp(-((d - .0082) / .0032) ** 2)  # the lip of a hole in stretched parchment is rolled and thick
+
+
+def holestitch(hi, la, lb, n):
+    """Prick holes round a hole, evenly along its edge, as evenly as a left hand can."""
+    a = np.linspace(0, 2 * np.pi, 721); r = np.random.default_rng(40 + hi); w = holewob(a, hi); E = np.stack([la * np.cos(a) * w, lb * np.sin(a) * w], 1); l = np.append(0, np.cumsum(np.linalg.norm(np.diff(E, axis=0), axis=1))); q = np.interp((np.arange(n) + .3 + r.uniform(-.13, .13, n)) / n * l[-1], l, a); nx = np.stack([np.cos(q) / la, np.sin(q) / lb], 1); nx /= np.linalg.norm(nx, axis=1)[:, None]; w = holewob(q, hi)
+    return np.stack([la * np.cos(q) * w, lb * np.sin(q) * w], 1) + nx * (.0052 + r.uniform(-.0007, .0009, n))[:, None]
+
+
+FINEARM = {}
+
+
+def finearm(J, holes, times=2):
+    """The finest level of the body, twice refined round the three holes, so that their lips are round. New points come after the old ones. b.par, b.pc: parent face of every face and its corners' place in it."""
+    b = f.rest("L3")[0]; key = (id(b), holes)
+    if key in FINEARM: return FINEARM[key]
+    V, F, W = b.V.copy(), np.asarray(b.F), b.W; par = np.arange(len(F)); pc = np.tile(np.array([[0, 0], [1, 0], [1, 1], [0, 1.0]]), (len(F), 1, 1)); e, w = J["RightLowerArm"], J["RightHand"]; L = np.linalg.norm(w - e); ax = (w - e) / L; A = np.array([0, -1.0, 0]); A -= ax * (A @ ax); A /= np.linalg.norm(A); B = np.cross(ax, A); arm = b.bone(("RightLowerArm", "RightHand")) > .5
+    for it in range(times):
+        c = V[F].mean(1); t = (c - e) @ ax / L; r = c - e - ax * (t * L)[:, None]; rr = np.linalg.norm(r, axis=1); ph = np.arctan2(r @ B, r @ A); sel = np.zeros(len(F), bool); near = (rr < .06) & (t > 0) & (t < 1); near &= arm[np.minimum(F[:, 0], len(arm) - 1)] | (F[:, 0] >= len(arm))
+        for t0, p0, la, lb, tilt in holes: du = (t - t0) * L; dv = ((ph - p0 + np.pi) % (2 * np.pi) - np.pi) * rr; q = np.radians(tilt); x, y = du * np.cos(q) + dv * np.sin(q), -du * np.sin(q) + dv * np.cos(q); g = (.0125, .0095)[it]; sel |= near & ((x / (la + g)) ** 2 + (y / (lb + g)) ** 2 < 1)
+        Q = F[sel]; n = len(V); m = len(Q); ed = np.sort(np.stack([Q, np.roll(Q, -1, 1)], 2).reshape(-1, 2), 1); E, inv, cnt = np.unique(ed, axis=0, return_inverse=True, return_counts=True); inv = inv.ravel(); fp = V[Q].mean(1); mid = V[E].mean(1); fs = np.zeros((len(E), 3)); np.add.at(fs, inv, np.repeat(fp, 4, 0)); inn = cnt == 2; ep = np.where(inn[:, None], .5 * mid + .5 * fs / np.maximum(cnt, 1)[:, None], mid)
+        val = np.bincount(Q.ravel(), minlength=n); rim = np.zeros(n, bool); rim[E[~inn]] = True; fa = np.zeros((n, 3)); np.add.at(fa, Q.ravel(), np.repeat(fp, 4, 0)); ea = np.zeros((n, 3)); ec = np.zeros(n); [(np.add.at(ea, E[:, k], mid), np.add.at(ec, E[:, k], 1)) for k in (0, 1)]; u = (val > 2) & ~rim; V = V.copy(); V[u] = (fa[u] / val[u, None] + 2 * ea[u] / ec[u, None] + (val[u, None] - 3) * V[u]) / val[u, None]
+        mi = n + inv.reshape(-1, 4); ci = n + len(E) + np.arange(m); V = np.concatenate([V, ep, fp]); W = np.concatenate([W, W[E].mean(1), W[Q].mean(1)]); pq = pc[sel]; pm = (pq + np.roll(pq, -1, 1)) / 2; pz = pq.mean(1); N4 = [np.stack([Q[:, k], mi[:, k], ci, mi[:, k - 1]], 1) for k in range(4)]; P4 = [np.stack([pq[:, k], pm[:, k], pz, pm[:, k - 1]], 1) for k in range(4)]; roll = lambda a, k: np.roll(a, k, 1)
+        F = np.concatenate([F[~sel]] + [roll(N4[k], k) for k in range(4)]); pc = np.concatenate([pc[~sel]] + [roll(P4[k], k) for k in range(4)]); par = np.concatenate([par[~sel]] + [par[sel]] * 4)
+    q = T.Body(V, F, W, b.names, J); q.par, q.pc = par, pc; FINEARM[key] = q; print("arm: %d points more round the holes" % (len(V) - len(b.V))); return q
 
 
 def lerp1(x, a, b, u, v):

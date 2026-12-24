@@ -131,6 +131,28 @@ def hers(V, F):
     m.push((.0, -.146, 1.6843), .0105, .0013, (2.0, 1, .50)); m.push((.0, -.144, 1.6752), .0105, .0017, (1.8, 1, .55)); return m.V
 
 
+def last(V, F):
+    """Round 4 said: ear lobes like a shelf, a box in the throat. Lobes end round and close to the jaw, the jaw starts lower, the windpipe is a soft tube between the cords."""
+    m = Face(V, F); v = m.V; z, y = v[:, Z].copy(), v[:, Y].copy(); ax = np.abs(v[:, X]); sd = np.sign(v[:, X])
+    ear = smoothstep((ax - .0590) / .004) * smoothstep((y + .078) / .012) * smoothstep((.014 - y) / .02); lim = np.interp(z, [1.692, 1.696, 1.702, 1.710, 1.719, 1.730, 1.742], [.0585, .0620, .0672, .0722, .0768, .0812, .0900]); v[:, X] -= sd * np.maximum(ax - lim, 0) * ear * .84
+    r = np.exp(-(((y + .038) / .030) ** 2 + ((z - 1.684) / .018) ** 2)) * smoothstep((ax - .034) / .014) * (1 - ear); v[:, X] += sd * .0034 * r
+    for s in (1, -1): m.grab((.0505 * s, -.041, 1.660), .034, (-.0004 * s, .0014, -.0034), (1, 1.15, .95))
+    c = np.exp(-(((v[:, Y] + .036) / .024) ** 2 + ((v[:, Z] - 1.655) / .016) ** 2)) * smoothstep((np.abs(v[:, X]) - .030) / .012); v[:, X] -= sd * .0022 * c; m.smooth(c * .7, 30)  # the corner is a curve, not an edge
+    w = np.exp(-(((np.abs(v[:, X]) - .057) / .009) ** 2 + ((v[:, Z] - 1.692) / .009) ** 2)) * smoothstep((.004 - v[:, Y]) / .01) * smoothstep((v[:, Y] + .080) / .015); m.smooth(w * .55, 10)
+    w = np.exp(-((v[:, X] / .021) ** 2 + ((v[:, Z] - 1.586) / .030) ** 2)) * smoothstep((-.028 - v[:, Y]) / .015); m.smooth(w * .65, 26); m.refresh(); m.push((0, -.068, 1.590), .0150, .0013, (.9, 1.2, 2.3)); return m.V
+
+
+def longer(V, W, names, J, T, dl=.024, hand=1.05, thin=.075):
+    """The changed arm: the forearm has grown by two and a half centimetres and the hand with it, and there is less round the bone."""
+    J, T = ({k: np.array(q, float) for k, q in d.items()} for d in (J, T)); e, w = J["RightLowerArm"], J["RightHand"]; L = np.linalg.norm(w - e); ax = (w - e) / L; y = rig.frames(J, T)["RightHand"][:, 1]; col = lambda *n: sum(W[:, i] for i, k in enumerate(names) if k.startswith("Right") and any(q in k for q in n)); arm = smoothstep((col("UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little") - .3) / .3); h = np.clip(col("Hand", "Thumb", "Index", "Middle", "Ring", "Little"), 0, 1)
+    V = V.astype(float).copy(); t = (V - e) @ ax / L; c0 = e + ax * (t * L)[:, None]; g = arm * smoothstep((t - .02) / .28) * (1 - smoothstep((t - .84) / .18)); V += (c0 - V) * (thin * g)[:, None]
+    mv = lambda P, t, h: ax * (dl * np.clip(t, 0, 1))[:, None] + y * (np.maximum((P - w) @ y, 0) * (hand - 1) * h)[:, None]; V += mv(V, t, h) * arm[:, None]
+    for d in (J, T):
+        for k in d:
+            if k.startswith("Right") and any(q in k for q in ("Hand", "Thumb", "Index", "Middle", "Ring", "Little")): p = d[k][None]; d[k] = (p + mv(p, (p - e) @ ax / L, np.ones(1)))[0]
+    return V, J, T
+
+
 def eyeballs():
     """The base's own eyes carried through the same reshaping: centre and radius per side."""
     D = np.load(os.path.join(WORK, "base.npz")); B = np.load(os.path.join(WORK, "body0.npz")); M, J, T = rig.pose(G=BD.REST, L=BD.RESTL, scale=BD.proportions()); nm = [str(n) for n in B["names"]]; dz = B["J"][nm.index("Head")][2] - J["Head"][2]; out = {}
@@ -141,7 +163,7 @@ def eyeballs():
 
 if __name__ == "__main__":
     t = time.time(); D = np.load(os.path.join(WORK, "base.npz")); B = dict(np.load(os.path.join(WORK, "body0.npz"))); V, F = B["V"].astype(float), D["F"]; H = np.load(os.path.join(WORK, "t", "head0.npz")); i = H["idx"]; f = H["F"]
-    P = V[i].copy(); Q = hers(sculpt(P, f), f); w = smoothstep((P[:, 2] - 1.455) / .03) * smoothstep((.17 - np.abs(P[:, 0])) / .05); V[i] = P + (Q - P) * w[:, None]; k = smoothstep((V[:, 1] - .015) / .05) * np.exp(-((V[:, 2] - .995) / .075) ** 2) * (np.abs(V[:, 0]) < .20); V[:, 1] -= .024 * k; h = np.exp(-((V[:, 2] - .985) / .080) ** 2) * smoothstep((np.abs(V[:, 0]) - .035) / .085) * (np.abs(V[:, 0]) < .27); V[:, 0] += np.sign(V[:, 0]) * .0150 * h; import anatomy; nm_ = [str(n) for n in B["names"]]; V = anatomy.arms(V, F, np.load(os.path.join(WORK, "w3.npy")), nm_, {n: B["J"][k_] for k_, n in enumerate(nm_)}, {str(n): B["T"][k_] for k_, n in enumerate(B["Tn"])}); B["V"] = V.astype(np.float32); np.savez(os.path.join(WORK, "body1.npz"), **B)
+    P = V[i].copy(); Q = last(hers(sculpt(P, f), f), f); w = smoothstep((P[:, 2] - 1.455) / .03) * smoothstep((.17 - np.abs(P[:, 0])) / .05); V[i] = P + (Q - P) * w[:, None]; k = smoothstep((V[:, 1] - .015) / .05) * np.exp(-((V[:, 2] - .995) / .075) ** 2) * (np.abs(V[:, 0]) < .20); V[:, 1] -= .024 * k; h = np.exp(-((V[:, 2] - .985) / .080) ** 2) * smoothstep((np.abs(V[:, 0]) - .035) / .085) * (np.abs(V[:, 0]) < .27); V[:, 0] += np.sign(V[:, 0]) * .0150 * h; import anatomy; nm_ = [str(n) for n in B["names"]]; V = anatomy.arms(V, F, np.load(os.path.join(WORK, "w3.npy")), nm_, {n: B["J"][k_] for k_, n in enumerate(nm_)}, {str(n): B["T"][k_] for k_, n in enumerate(B["Tn"])}); V, J_, T_ = longer(V, np.load(os.path.join(WORK, "w3.npy")), nm_, {n: B["J"][k_] for k_, n in enumerate(nm_)}, {str(n): B["T"][k_] for k_, n in enumerate(B["Tn"])}); B["J"] = np.array([J_[n] for n in nm_]).astype(B["J"].dtype); B["T"] = np.array([T_[str(n)] for n in B["Tn"]]).astype(B["T"].dtype); B["V"] = V.astype(np.float32); np.savez(os.path.join(WORK, "body1.npz"), **B)
     from hero import uvsphere
     EV, EF, IV, IF, n, n2 = [], [], [], [], 0, 0
     for s, (c, r) in eyeballs().items():
