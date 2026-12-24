@@ -239,6 +239,11 @@ def lift(P, body, net, names, spec, key, steps=22, inner=12, settle=70):
     c.threads(x); s1, s2 = c.s; f = (t[F] > .5).all(1); say = "threads %.2f..%.2f, in the skin %.1f mm, moved %.0f mm, last round %.2f mm" % (np.percentile(s2[f], 5), np.percentile(s1[f], 95), 1e3 * max(-sk.dist(x)[0][t > .5].min(), 0), 1e3 * np.linalg.norm(x - p, axis=1).max(), 1e3 * np.abs(v).max()); return c.net, x, p, M, say
 
 
+def rim(net):
+    """Points on the free edges of a cloth."""
+    e, k = np.unique(np.sort(np.concatenate([net.F[:, [0, 1]], net.F[:, [1, 2]], net.F[:, [2, 0]]]), 1), axis=0, return_counts=True); return np.unique(e[k == 1])
+
+
 def store(D, net, x, p, M, near=(.03, .07), cover=None, also=None, J=None):
     """Shape of a zone that rides on a net which should be at x and not at p: places and normals in the bind pose. cover: a net and its place, the zone stays below it.
     also: the calculated shirt; round the shoulders the zone lies on it, whatever its own bones say. Further away it lies still under what is buttoned over it."""
@@ -247,17 +252,23 @@ def store(D, net, x, p, M, near=(.03, .07), cover=None, also=None, J=None):
         n2, x2, _p = also; e = Rider(n2, V, tag)(x2, n2.turns(x2))[0] - l; w = step(.25, .16, np.minimum(*[np.linalg.norm(V - J[S + "UpperArm"], axis=1) for S in ("Left", "Right")])) * own; mine = Net(V[one], weld[D["F"]]); d = d * (1 - w)[:, None] + mine.smooth(mean(e), 12)[weld] * w[:, None]
     if cover is not None:
         n, y = cover; h0, _n, side0 = height(n, n.X, V); on = np.nonzero((h0 < .002) & (h0 > -.06) & (side0 < .010))[0]
-        for _ in range(4): h, m, side = height(n, y, l[on] + d[on], V[on]); d[on] -= m * np.where((side < .012) & (np.abs(h) < .08), np.maximum(h + .0030, 0), 0)[:, None]
+        whole = Net(V[one], weld[D["F"]]); far = step(.004, .020, cKDTree(n.X[rim(n)]).query(V[on])[0])  # beside a cut edge nothing covers any more
+        for k in range(8):  # the cloth below gives way as a sheet, not point by point
+            h, m, side = height(n, y, l[on] + d[on], V[on]); g = np.zeros_like(d); g[on] = -m * (far * np.where((side < .012) & (np.abs(h) < .08), np.maximum(h + .0030, 0), 0))[:, None]; d = d + (whole.smooth(mean(g), 3 if k < 6 else 1)[weld] * (1.25 if k < 6 else 1))
     band = np.array([str(k).split(":")[0] in STRAPS for k in D["isls"]])[D["isl"]]
     if band.any() and cover is None:  # a strap is held at the belt: it stays where it runs over the trunk, the cloth slides along under it and only lifts it
         g = D["F"][band[D["F"]].all(1)]; u, inv = np.unique(weld[g], return_inverse=True); y0 = V[one][u]; m_ = Net(y0, inv.reshape(-1, 3)); h0 = height(net, net.X, y0)[0]; e = np.zeros_like(y0); t = cKDTree(y0); h0 = h0 + m_.smooth(np.maximum(.0010 - np.array([h0[i].min() for i in t.query_ball_point(y0, .0045)]), 0) * step(-.01, .03, y0[:, 1]), 6)  # what the collar hides in the bind pose may lie in the cloth there; it comes out when the collar goes up
         slid = cKDTree(net.X); h0 = h0 + .007 * step(.008, .030, np.linalg.norm((x - net.X)[slid.query(y0)[1]], axis=1))  # half-way to a key pose the sliding cloth would come through
         for k in range(18): h, n, side = height(net, x, y0 + e); go = h0 - h; go = np.where(go > 0, np.minimum(go, .02), .5 * np.minimum(go + .010, 0)); e = m_.smooth(e + n * (go * step(.030, .012, side))[:, None], 12 if k < 10 else 2 if k < 14 else 1 if k < 17 else 0)
         z = np.zeros((len(one), 3)); z[u] = y0 + e - mean(l)[u]; d[band] = z[weld[band]]; z = np.zeros((len(one), 3, 3)); z[u] = m_.turns(y0 + e); q[band] = z[weld[band]]
-    inn = np.array([str(k).endswith(":in") and "lapel" not in str(k) for k in D["isls"]])[D["isl"]]; g = D["F"][inn[D["F"]].all(1)]
+    inn = np.array([str(k).endswith(":in") and "lapel" not in str(k) and not str(k).startswith("nib") for k in D["isls"]])[D["isl"]]; g = D["F"][inn[D["F"]].all(1)]
     if len(g) and cover is None:  # the inner side of a cloth: where a fold is so sharp that it turns over, it goes deeper
         n = un(np.einsum("nk,nkj->nj", r.b, net.normals(x)[r.f])); u = np.unique(g)
-        for _ in range(5): y = l + d; c = np.cross(y[g[:, 1]] - y[g[:, 0]], y[g[:, 2]] - y[g[:, 0]]); bad = np.unique(g[(un(c) * un(n[g].sum(1))).sum(1) > -.25]); d[bad] -= n[bad] * .004
+        edge = cKDTree(net.X[rim(net)]).query(V)[0]; nm = np.array([str(z) for z in D["isls"]])[D["isl"]]
+        for k in {k[:-3] for k in np.unique(nm[u])}:  # beside a cut edge it goes with the outer side: there both hang together
+            a, b = np.nonzero(nm == k)[0], np.nonzero((nm == k + ":in") & (edge < .035))[0]
+            if len(a) and len(b): c, i = cKDTree(V[a]).query(V[b], k=4); c = 1 / (c + 1e-4) ** 2; c = c / c.sum(1, keepdims=True); t = step(.035, .018, edge[b])[:, None]; d[b] = d[b] * (1 - t) + t * np.einsum("nk,nkj->nj", c, d[a[i]])
+        for _ in range(5): y = l + d; c = np.cross(y[g[:, 1]] - y[g[:, 0]], y[g[:, 2]] - y[g[:, 0]]); bad = np.unique(g[(un(c) * un(n[g].sum(1))).sum(1) > -.25]); d[bad] -= n[bad] * .004 * step(.02, .035, edge[bad])[:, None]
     for k in {str(k) for k in D["isls"] if "lapel" in str(k) and not str(k).endswith(":in")}:  # the under side of a lapel goes with its upper side
         nm = np.array([str(z) for z in D["isls"]])[D["isl"]]; a, b = np.nonzero(nm == k)[0], np.nonzero(nm == k + ":in")[0]
         if len(b): c, i = cKDTree(V[a]).query(V[b], k=4); c = 1 / (c + 1e-4) ** 2; c = c / c.sum(1, keepdims=True); d[b] = np.einsum("nk,nkj->nj", c, d[a[i]]); q[b] = q[a[i[:, 0]]]

@@ -469,3 +469,6 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D555. The end of a sleeve belongs to the forearm even where the hand already moves it. Reason: the left sleeve of the starting jacket tore open at the wrist when the elbow bent.
 - D556. All correcting shapes are stored switched off and the game writes every one of them on its first frame. Reason: in Unity she stood with an open mouth and a wavy strap because new shapes start switched on.
 - D557. The black patch on the coat under the book is weaker and has no edge. Reason: it was meant to be hidden, but in the strike the book swings away and the patch read as a hole.
+- D558. The elbow has a third key pose at 100 degrees. Reason: half-way between the two old ones the sleeve opened into a black hole beside the elbow.
+- D559. The two halves of the skirt hang on the same joints at the top of the back vent and part over a hand and a half below it. Reason: the slit opened with a flat cut instead of a point.
+- D560. Beside a cut edge the lining goes with the outer cloth, and shirt and waistcoat give way as whole sheets. Reason: at the torn armhole single points were pushed through the edge and stood off like splinters.
