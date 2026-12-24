@@ -366,7 +366,7 @@ def convert(P, K, only=None, SPEC={}):
                 if len(i) == 6: wedge(K, k, V[i], [[int(np.nonzero(i == a)[0][0]) for a in z] for z in rest], L, H)
             K.close(k, L, H); continue
         if k == "nib": nib(K, k, V, L, H); K.close(k, L, H); continue
-        g_ = grids(V, F); first = None
+        g_ = grids(V, F); first = None; ow = q.pop("own", 0)
         for i, cr, cc, rest in g_:
             if cr is None: print("  no grid:", k, len(i)); wedge(K, k, V[i], [[int(np.nonzero(i == a)[0][0]) for a in z] for z in rest], L, H); continue
             X = V[i]; nr, nc = i.shape; kind = q.get("kind")
@@ -382,7 +382,7 @@ def convert(P, K, only=None, SPEC={}):
             else:
                 if cr: X = X.transpose(1, 0, 2); cr, cc = cc, cr
                 if sub: X = calm(X, False, cc)
-                if q.pop("own", 0) or q.get("sign"): a_ = i[0, 0]; w_ = next(z for z in F if set(map(int, z)) == {int(i[0, 0]), int(i[1, 0]), int(i[1, 1]), int(i[0, 1])}); w_ = [int(z) for z in w_]; q["sign"] = 1 if w_[(w_.index(int(a_)) + 1) % 4] == int(T.grid_faces(nr, nc)[0][(list(T.grid_faces(nr, nc)[0]).index(0) + 1) % 4] + a_) else -1  # the builder's own winding
+                if ow or q.get("sign"): a_ = i[0, 0]; w_ = next(z for z in F if set(map(int, z)) == {int(i[0, 0]), int(i[1, 0]), int(i[1, 1]), int(i[0, 1])}); w_ = [int(z) for z in w_]; q["sign"] = 1 if w_[(w_.index(int(a_)) + 1) % 4] == int(T.grid_faces(nr, nc)[0][(list(T.grid_faces(nr, nc)[0]).index(0) + 1) % 4] + a_) else -1; q["sign"] *= -1 if ow < 0 else 1  # the builder's own winding, or with -1 the other way round
                 cut = q.pop("cut", None); q.pop("kind", None)
                 if cut is None: K.grid(k, X, t, L, H, cc=cc, **q); continue
                 c_ = cut % nr; sg = K.outward(X.reshape(-1, 3), T.grid_faces(nr, nc)); K.grid(k, X[:c_ + 1], t, L, H, cc=cc, sign=sg, **q); K.grid(k + ":cuff", X[c_:], t, L, H, cc=cc, sign=-sg, **q)  # turned back on itself: what is seen there is the other side of the cloth

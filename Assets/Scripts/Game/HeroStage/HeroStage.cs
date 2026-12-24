@@ -16,7 +16,7 @@ namespace DrownedStar.Game.HeroStage
         [SerializeField] private HeroClipSlot[] clips;
         [SerializeField] private Animator body;
         [SerializeField] private HeroCamera eye;
-        [SerializeField] private Vector3 wind = new(0.8f, 0, 0.4f);
+        [SerializeField] private Vector3 wind = new(1.9f, 0, 0.95f);
         [SerializeField, Tooltip("Seconds she stands before she grows restless")] private Vector2 restless = new(7, 13);
 
         private readonly Dictionary<string, Transform> _bones = new();

@@ -32,20 +32,20 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 6:15 AM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 6:45 AM New York. If the work stops, exactly here it goes on:**
 
 1. Step 4, the fine model. Review round 3 (`reviews/step4_round3/REVIEW.md`) found 2 major and 11 minor faults, all corrected in the scripts (D418 to D428). The whole chain
    after a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm` (looks with commas, sheets with spaces, exactly
    like this), then `python lods.py`. After a change of `reduce.py` only: copy `hero/work/game/full/sheet_*.npz` to `hero/work/game/`, `python reduce.py <sheets>`, then
    `bash run/after.sh "Coat Kit Book Plain Tweed Skin Arm" <review folder>` (bakes, paints, rebuilds the looks, renders the review pictures, about 6 minutes).
-2. Next: `bash run/round4.sh step4_round4`, look at every picture, fresh reviewer with `reviews/step4_round4/ORDER.md` (sees only pictures, art bible, brief and order).
+2. Round 4 of step 4 is with a fresh reviewer (`reviews/step4_round4/ORDER.md`, result in `REVIEW.md` beside it; it sees only pictures, art bible, brief and order).
    If that passes: `bash run/round4.sh step5_round1 color` and `reviews/step5_round1/ORDER.md`.
 3. The mouth has teeth, gums and a tongue (`hair/mouth.py`), and its corners part slowly (`headw.py`); look at the test pose `jaw` again.
 4. Unity: scripts are committed, among them the new rule that covers and coat hem fold over on the ground. It compiles but has not run in the scene yet: `stage/deliver.sh` is next.
    Prepared for later steps: `run/round4.sh <folder> color` (step 5), `run/round6.sh` (test poses), `run/round7.sh` (frames of every clip), `run/round8.py` (scene),
    `run/final.py` (beauty shots, turntables, film), `run/hero.py` (fills `/hero`).
 5. Not in git yet, only on Ian's PC: `Assets/Scenes/HeroStage.unity`, `Assets/Art/HeroStage` (87 MB), `Assets/Art/Characters/occult_scholar_hero` (compress the colour maps first).
-   Not made yet: `/hero`, `/renders`, `MORNING_REPORT.md`. The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).
+   Not made yet: `/hero`, `/renders`. `MORNING_REPORT.md` is an interim version. The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).
 **Ian's rule since 2026-12-23: classes differ in body and movement, items change the look** (D336 to D341, art bible section 9).
 
 | Step | State |

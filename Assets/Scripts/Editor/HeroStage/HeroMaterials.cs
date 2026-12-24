@@ -111,7 +111,7 @@ namespace DrownedStar.Editor.HeroStage
         {
             Material m = Base(sheet, l);
             if (kind is "Leather" or "Calf") Detail(m, kind, l);
-            if (kind is "Paper") DoubleSided(m);
+            if (kind is "Paper" or "Leather" or "Calf") DoubleSided(m); // a strap or a turned edge can show its back for a moment
             if (kind is "Horn") m.SetFloat("_CoatMask", 0.25f);
             return m;
         }
@@ -176,6 +176,7 @@ namespace DrownedStar.Editor.HeroStage
             m.SetFloat("_FuzzMapUVScale", 0.2f);
             Enum(m, "_BASE_UV_CHANNEL", "UV0");
             Enum(m, "_THREADS_UV_CHANNEL", "UV1");
+            DoubleSided(m); // cloth is a single sheet: where it lifts, its back is seen
             return m;
         }
 

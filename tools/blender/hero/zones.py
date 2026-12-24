@@ -104,11 +104,20 @@ def cut(D, part, z, side):
     return D
 
 
+def hidden(D):
+    """Leaves out the skin that lies deep under every shirt: nobody ever sees it, and with raised arms it would come through the cloth."""
+    from scipy.spatial import cKDTree
+    c = D["V"][D["F"]].mean(1); far = np.zeros(len(c))
+    for s in ("Plain", "Kit", "Tweed"): S = sheet(s); k = [str(n) for n in S["names"]].index("scollar"); far = np.maximum(far, cKDTree(S["LV"][np.unique(S["LF"][S["LP"][S["LF"][:, 0]] == k])]).query(c)[0])
+    m = (c[:, 2] > 1.565) | (far < .045) | ((np.abs(c[:, 0]) < .080) & (c[:, 1] < -.03) & (c[:, 2] > 1.34)); u, inv = np.unique(D["F"][m], return_inverse=True)
+    return {**D, "F": inv.reshape(-1, 3).astype(np.int32), **{k: D[k][m] for k in ("mat", "part")}, **{k: D[k][u] for k in ("V", "N", "UV0", "UV1", "isl")}, "weld": np.unique(D["weld"][u], return_inverse=True)[1].astype(np.int32)}
+
+
 def zone(name):
     """One zone as arrays; its points are split wherever the layout or the normal breaks."""
     sh, pats = ZONES[name]; S = sheet(sh); names = [str(n) for n in S["names"]]; on = np.array([hit(n, pats) for n in names]); P = S["LP"][S["LF"][:, 0]]; f = np.nonzero(on[P])[0]; F = S["LF"][f]; u, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 3)
     kinds = [kind(sh, n) for n in names]; mats = sorted({kinds[p] for p in np.unique(P[f])}); mat = np.array([mats.index(kinds[p]) for p in P[f]], np.int32); o = np.argsort(mat, kind="stable")
-    D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = inset(D) if name == "Bound_Coat" else cut(D, *CUTS[name]) if name in CUTS else D; return payout(D) if name == "Bound_Folio" else D
+    D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = hidden(D) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else cut(D, *CUTS[name]) if name in CUTS else D; return payout(D) if name == "Bound_Folio" else D
 
 
 if __name__ == "__main__":

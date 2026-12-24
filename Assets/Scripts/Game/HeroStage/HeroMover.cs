@@ -13,7 +13,7 @@ namespace DrownedStar.Game.HeroStage
         [SerializeField, Tooltip("Metres per second when running; 0 takes the speed of the clip")] private float runSpeed;
         [SerializeField] private float walkGain = 5.5f, runGain = 9, brake = 11;
         [SerializeField, Tooltip("Degrees per second the course can bend, standing and at full speed")] private float turnSlow = 720, turnFast = 330;
-        [SerializeField, Tooltip("Seconds in which the body follows its course")] private float turnSmooth = 0.085f;
+        [SerializeField, Tooltip("Seconds in which the body follows its course, from standing and once she goes")] private float turnStand = 0.13f, turnSmooth = 0.085f;
 
         private CharacterController _body;
         private float _speed, _free = 1, _course, _glide, _yaw, _yawSpeed;
@@ -63,6 +63,8 @@ namespace DrownedStar.Game.HeroStage
                     want *= Mathf.Lerp(1, 0.25f, Mathf.InverseLerp(60, 170, Mathf.Abs(off)));
                 }
             }
+            // She turns first and then goes: as long as the body looks elsewhere the way stays short, or the legs would cross.
+            want *= Mathf.Lerp(1, 0.2f, Mathf.InverseLerp(35, 100, Mathf.Abs(Mathf.DeltaAngle(_yaw, _course))));
             float rate = want > _speed ? (run ? runGain : walkGain) : brake;
             _speed = Mathf.MoveTowards(_speed, want, rate * dt);
             Turn(_course, dt);
@@ -86,7 +88,7 @@ namespace DrownedStar.Game.HeroStage
         private void Turn(float to, float dt)
         {
             if (dt <= 0) return;
-            _yaw = Mathf.SmoothDampAngle(_yaw, to, ref _yawSpeed, turnSmooth, 900, dt);
+            _yaw = Mathf.SmoothDampAngle(_yaw, to, ref _yawSpeed, Mathf.Lerp(turnStand, turnSmooth, _speed / Walk), 900, dt);
             transform.rotation = Quaternion.Euler(0, _yaw, 0);
         }
 

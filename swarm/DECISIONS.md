@@ -343,3 +343,11 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D429 The water line on the coat runs level round the hem, and brass is browner. Reason: water stands level, and new brass drew the eye away from the arm.
 - D430 The glow in the forearm is about three times stronger in pictures from Blender. Reason: the arm must be the first thing seen, also in the dark mood light.
 - D431 The coat's back hangs from the yoke and does not follow the arms fully; the lining follows only the panel it is sewn to; the jacket's skirt gives way to the legs. Reason: the shoulder came through the book cover, the lining through the vent, the thigh through the jacket.
+- D432 The trousers leave the waistband at its inner side and only swell out a finger's width below it. Reason: gathered cloth is caught in the seam, and the coarser game mesh no longer cuts through the band.
+- D433 Cloth and leather are drawn from both sides in Unity. Reason: where a strap or a hem lifts in motion its back is seen, and that costs less than a second layer of triangles everywhere.
+- D434 The threads of the coat's buttons are simpler tubes. Reason: 600 triangles nobody can see put the coat set over its limit of 100,000.
+- D435 Under the book covers the coat, waistcoat and shirt do not ride up with the arms at all, and the test pose with raised arms keeps them a little in front of the covers. Reason: boards stand behind her shoulders, nobody could swing the arms through them.
+- D436 Skin that lies deep under every shirt is left out of the game mesh (700 triangles). Reason: nobody ever sees it, and with raised arms it came through the cloth.
+- D437 The fore edge of the book shows sewn gatherings, a damp line and a thumbed middle. Reason: before it read as a piece of wood.
+- D438 The tweed is tobacco brown, no longer ochre, and the ears let less light through. Reason: palette, and amber ears drew the eye from behind.
+- D439 In the test scene she turns first and then walks off. Reason: with a quarter turn her legs crossed.

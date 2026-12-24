@@ -138,7 +138,7 @@ def lights(kind, center=(0, 0, 1.0), scale=1.0):
     elif kind == "mood":
         world((0.012, 0.020, 0.024), 1.0)
         area("moon", at(2.4, 2.8, 4.2), center, 1.4 * s, 210 * p, (0.55, 0.70, 0.95))
-        area("lamp", at(-2.6, -1.7, 1.9), center, 0.45 * s, 120 * p, (1.0, 0.56, 0.22))
+        area("lamp", at(-2.6, -1.7, 1.9), center, 0.45 * s, 120 * p, (1.0, 0.66, 0.38))
         area("bounce", at(0.5, -3.2, -0.6), center, 2.4 * s, 9 * p, (0.5, 0.65, 0.68))
     return kind
 

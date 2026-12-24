@@ -9,7 +9,7 @@ You are a fresh art director. You have not seen this character before. Read, in 
 
 No code, no edits, no commands, no other folders, no earlier reviews. You have 15 minutes.
 
-**What is judged: step 4, the fine model that goes into the game.** The pictures show the real game mesh (about 98,000 triangles with hair,
+**What is judged: step 4, the fine model that goes into the game.** The pictures show the real game mesh (about 99,600 triangles with hair,
 eyes and teeth, limit 100,000) with the relief that was baked from the fine model, in plain clay so that nothing hides behind colour. Judge: does the
 relief tell cloth, leather, metal, paper, horn and skin apart; are folds, seams, hems and stitches in the right place, the right size and
 believable; do edges look like cloth with a thickness; anything polygonal, dented, swollen, smeared or stair-stepped; holes, black
@@ -21,7 +21,7 @@ the shape.
 * `a_angles`, `a_close1..3`, `a_sil`, `a_game`: her own set, the black coat (`a_game` is the real game camera, figure about 150 pixels tall, enlarged twice)
 * `a_net`: the triangles. `a_grid`: a checkerboard on the texture layout. Squares should stay square and change size only between pieces, never within one
 * `set2_`: the starting gear, tweed jacket, tie, oxfords, satchel. `plain_`: nothing equipped, the shirt, trousers and shoes that are always underneath
-* `lods`: the full mesh in the first row and the three lighter versions below it (about 35,000, 14,000 and 4,500 triangles; they are used only
+* `lods`: the full mesh in the first row and the three lighter versions below it (about 35,500, 13,800 and 4,600 triangles; they are used only
   when she is far away, the last one when she is a few dozen pixels tall)
 
 **Missing on purpose, belongs to later steps:** all colour, wear and dirt, how much every material shines, the rig and every pose. Hair and eyes are the

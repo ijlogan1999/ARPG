@@ -10,14 +10,14 @@ def fist(S, k=1.0):
 
 
 def arms(up, fwd=0.0, elbow=0.0, shrug=.33):
-    """Both arms lifted sideways by up degrees (0 hangs), fwd to the front; the collarbone takes its share."""
+    """Both arms lifted sideways by up degrees (0 hangs), fwd to the front (for raised arms the other way round: below 0 is to the front); the collarbone takes its share."""
     G = {}
     for S, s in (("Left", 1), ("Right", -1)): c = max(up - 30, 0) * shrug; G[S + "Shoulder"] = [("Y", -s * c)]; G[S + "UpperArm"] = [("Y", -s * (up - 27 - c)), ("X", -fwd)]; G[S + "LowerArm"] = [("X", -elbow)]
     return G
 
 
 POSES = dict(
-    rest=dict(), overhead=dict(G=dict(arms(168), UpperChest=[("X", -6)], Head=[("X", -8)])), sides=dict(G=arms(90)), down=dict(G=arms(6)),
+    rest=dict(), overhead=dict(G=dict(arms(164, -18), UpperChest=[("X", -6)], Head=[("X", -8)])), sides=dict(G=arms(90)), down=dict(G=arms(6)),
     front=dict(G={"LeftShoulder": [("Z", -14)], "RightShoulder": [("Z", 14)], "LeftUpperArm": [("Y", 27), ("X", -90)], "RightUpperArm": [("Y", -27), ("X", -90)]}),
     crouch=dict(root=(0, .10, -.52), feet={"Left": (.05, -.05, 14), "Right": (-.05, .02, -14)}, G={"Hips": [("X", 22)], "Spine": [("X", 16)], "Chest": [("X", 14)], "Neck": [("X", -18)], "Head": [("X", -20)], "LeftUpperArm": [("Y", 14), ("X", -42)], "RightUpperArm": [("Y", -14), ("X", -42)], "LeftLowerArm": [("X", -62)], "RightLowerArm": [("X", -62)]}),
     twist=dict(G={"Spine": [("Z", 14)], "Chest": [("Z", 16)], "UpperChest": [("Z", 16)], "Neck": [("Z", 22)], "Head": [("Z", 30)], "LeftUpperArm": [("Y", 10), ("X", 28)], "RightUpperArm": [("Y", -10), ("X", -34)]}),
