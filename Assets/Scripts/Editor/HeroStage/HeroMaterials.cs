@@ -47,7 +47,7 @@ namespace DrownedStar.Editor.HeroStage
             new() { slot = "Canvas", tile = 0.16f, detailNormal = 1.1f, detailColor = 1.0f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.85f, sheen = 0.06f, fuzz = 0.03f },
             new() { slot = "Eye", tint = new[] { 0.94f, 0.87f, 0.81f } }, // tired: neither white nor blue
             new() { slot = "Skin", tile = 0.032f, detailNormal = 0.75f, detailColor = 0.6f, detailSmooth = 0.5f },
-            new() { slot = "Vellum", tile = 0.05f, detailNormal = 0.6f, detailColor = 0.6f, detailSmooth = 0.5f },
+            new() { slot = "Vellum", tile = 0.05f, detailNormal = 0.95f, detailColor = 1.1f, detailSmooth = 0.6f },
         };
 
         private static Dictionary<string, Look> _own;

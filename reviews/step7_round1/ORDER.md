@@ -9,7 +9,7 @@ You are a fresh art director with an animator's eye. You have not seen this char
 No code, no edits, no commands, no other folders, no earlier reviews. You have 15 minutes.
 
 **What is judged: step 7, the seven clips.** Frames through every clip, first row from her front right, second row exactly from her left side, time runs from left
-to right. Judge: does the weight shift and do the hips lead; balance in every frame; do the feet stand flat, neither in the floor nor above it; are
+to right (with twelve frames each camera takes two rows). The grey disc is the ground; it travels with her. Judge: does the weight shift and do the hips lead; balance in every frame; do the feet stand flat, neither in the floor nor above it; are
 the key poses clear as an outline; arms and hands: natural, never through the coat; does cloth, chain and book follow late; does she
 move like this woman (upright against the pull of the book, right arm held away from the coat, tired, exact) and not like anybody.
 
