@@ -277,7 +277,7 @@ def strike():
     # the hand meets the book while it is still coming in and rides home on it
     q = B.arm["Left"]; on, free = c.ease(t, 1.06, 1.175), q["hand"]; q["to"] = q["to"] * (1 - on[:, None]) + (mid - r3 + ap(M, ON_BOOK - FOLIO)) * on[:, None] + 4 * (on * (1 - on))[:, None] * np.array([0, 0, .014]); q["hand"] = lambda Rl, K: c.mix(free(Rl, K), M @ ON_BOOK_R, on); B.build()
     for q in (.2, .3, .4, .45, .5, .55, .6, .65, .7, .8, .9, 1.0, 1.1): i = int(round(q / t[1])); print("  %.2f book %s  %.1f m/s  hand %s" % (q, np.round(mid[i] - np.append((B.hips + r3)[i, :2], 0), 2), v[i], np.round(fist[i] - np.append((B.hips + r3)[i, :2], 0), 2)))
-    print("book fastest %.1f m/s at %.2f s, height %.2f" % (v[t < .75].max(), hit, mid[(v * (t < .75)).argmax(), 2])); save("strike", B, root, con, False, {"hit": round(hit, 3)}, folio_R=M, folio_P=mid - r3); return B
+    print("book fastest %.1f m/s at %.2f s, height %.2f" % (v[t < .75].max(), hit, mid[(v * (t < .75)).argmax(), 2])); save("strike", B, root, con, False, {"hit": round(hit, 3), "grip": .115, "let": 1.03}, folio_R=M, folio_P=mid - r3); return B
 
 
 def main(names):

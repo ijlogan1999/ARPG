@@ -16,6 +16,8 @@ G9 = np.array([0, 0, -9.81]); STEP = 1 / 120; AIR = 1.5; MAXBEND = np.radians(80
 SPRING = dict(Coat=(1.5, .55, .6, .020), Folio=(1.9, .45, .5, .030), Satchel=(1.8, .45, .5, .040), Cover=(4.5, .35, .15, .010), Hair=(2.8, .40, .2, .004))
 HOLD = dict(Coat=.7, Hair=.5)  # how much a joint wants to its own place at the body, the rest follows the joint above it
 HINGE = dict(Cover=(-14, 165))  # covers turn about their seam only: degrees forward and back
+# chains sewn to one cloth, and how firmly
+LINKS = [(a, b, .6) for a, b in zip(("Coat_F_1", "Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1"), ("Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1", "Coat_B_1"))] + [("Coat_RB_1", "Coat_RS_1", .6)]
 CAPS = None
 
 
@@ -121,7 +123,7 @@ class Stage:
         s.S = {b["name"]: b for b in s.B + ex}; g = {}
         for b in ex:
             if not b["name"].startswith("Swag"): g.setdefault(b["name"] if b["name"].startswith("Cover") else b["name"].rsplit("_", 1)[0], []).append(b["name"])
-        s.chains = list(g.values()); s.swag = [b["name"] for b in ex if b["name"].startswith("Swag")]; o = ["Coat_F_1", "Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1", "Coat_B_1"]; s.links = [(a, b, .6) for a, b in zip(o, o[1:])] + [("Coat_RB_1", "Coat_RS_1", .6)]; s.caps = capsules(s.S); s.J = {n: np.array(b["head"]) for n, b in s.S.items()}; s.T = {n: np.array(b["tail"]) for n, b in s.S.items()}
+        s.chains = list(g.values()); s.swag = [b["name"] for b in ex if b["name"].startswith("Swag")]; s.links = LINKS; s.caps = capsules(s.S); s.J = {n: np.array(b["head"]) for n, b in s.S.items()}; s.T = {n: np.array(b["tail"]) for n, b in s.S.items()}
 
     def _twist(s, M):
         for S in ("Left", "Right"):
@@ -129,11 +131,18 @@ class Stage:
                 u = un(s.T[b] - s.J[b]); a = roll(M[base][0].T @ M[src][0], u); A = M[b][0] @ turn(u, sg * s.SHARE * a)[0]; M[b + "_Twist"] = (A, M[b][0] @ s.J[b] + M[b][1] - A @ s.J[b])
         return M
 
-    def _swag(s, M):
-        """The chain from belt to book: a hanging line of fixed length between two ends."""
+    def _swag(s, M, grip=0.0):
+        """The chain from belt to book, the same rules as HeroRopes.cs: it keeps its length, runs out of the ring when the book flies away and goes through the fist while she holds it. What lies behind the ring is shrunk to nothing."""
         if not s.swag: return M
-        P = np.array([s.J[b] for b in s.swag] + [s.T[s.swag[-1]]]); a = M["Hips"][0] @ P[0] + M["Hips"][1]; e = M["Folio_2"][0] @ P[-1] + M["Folio_2"][1]; L = np.linalg.norm(np.diff(P, axis=0), axis=1).sum(); X = hang(a, e, max(L, np.linalg.norm(e - a) * 1.02), len(P)); R = M["Hips"][0]
-        for i, b in enumerate(s.swag): A = fromto((R @ un(P[i + 1] - P[i]))[None], (X[i + 1] - X[i])[None])[0] @ R; M[b] = (A, X[i] - A @ P[i])
+        P = np.array([s.J[b] for b in s.swag] + [s.T[s.swag[-1]]]); n = len(P) - 1; way = np.r_[np.cumsum(np.linalg.norm(np.diff(P, axis=0), axis=1)[::-1])[::-1], 0]; first = sum(1 for b in s.swag if s.S[b].get("park")); shown = way[first]; R, t = M["Hips"]; ring = R @ P[first] + t; end = M["Folio_2"][0] @ P[-1] + M["Folio_2"][1]; h = s.J["LeftHand"]; k = h * .45 + s.J["LeftMiddleProximal"] * .55 + np.array(s.S["LeftHand"]["frame"]) @ [0, 0, .025]; fist = M["LeftHand"][0] @ k + M["LeftHand"][1]
+        far, tf, rest = np.linalg.norm(ring - end), np.linalg.norm(end - fist), np.linalg.norm(fist - ring); free = max(shown, far * 1.004); g = grip * grip * (3 - 2 * grip); length = free * (1 - g) + max(shown, tf + rest * 1.05) * g; st = max(1, length / way[0]); calm = (1 - g) * np.clip(1 - abs(far - np.linalg.norm(P[first] - P[-1])) / .12, 0, 1); inn = un(np.array([M["root"][0] if "root" in M else 0, M["root"][1] if "root" in M else 0, ring[2]]) - ring)
+        q = way * st; X = np.empty((n + 1, 3)); vis = q <= length + 1e-9; X[~vis] = ring + inn * (q[~vis] - length)[:, None]; a = hang(end, ring, free, at=np.minimum(q[vis], free))
+        if g > 0: u = q[vis]; b = end + (fist - end) * np.clip(u / max(tf, 1e-4), 0, 1)[:, None]; o = u > tf; b[o] = hang(fist, ring, max(length - tf, rest * 1.004), at=u[o] - tf); a = a * (1 - g) + b * g
+        off = np.zeros((n + 1, 3)); r0 = way <= shown + 1e-6; off[r0] = P[r0] - hang(P[-1], P[first], shown, at=way[r0]); X[vis] = a + (off @ R.T)[vis] * calm
+        for i, b in enumerate(s.swag):
+            A = fromto((R @ un(P[i + 1] - P[i]))[None], (X[i + 1] - X[i])[None])[0] @ R
+            if q[i + 1] > length + .03: A = A * .001
+            M[b] = (A, X[i] - A @ P[i])
         return M
 
     def _frame(s, p):
@@ -150,7 +159,7 @@ class Stage:
             while k < len(tt) and tt[k] <= t + dt / 2:
                 N = dict(M); N.update(sp.bones())
                 if q.folio is not None and t >= 0: s._flying(N, q)
-                N["root"] = q.root; out[tt[k]] = s._swag(N); k += 1
+                ev = w.events; gr = float(np.clip((t - ev["grip"]) / .07, 0, 1) * np.clip((ev["let"] - t) / .07, 0, 1)) if "grip" in ev else 0.0; N["root"] = q.root; out[tt[k]] = s._swag(N, gr); k += 1
         return [out[t] for t in times]
 
     def _flying(s, N, q):
@@ -163,8 +172,8 @@ class Stage:
         N = dict(M); N.update(sp.bones()); N["root"] = np.zeros(3); return s._swag(N)
 
 
-def hang(a, b, L, n, g=(0, 0, -1.0)):
-    """n points of a chain of length L hanging between a and b."""
+def hang(a, b, L, n=0, g=(0, 0, -1.0), at=None):
+    """n points of a chain of length L hanging between a and b, or the points at given distances from a."""
     a, b = np.asarray(a, float), np.asarray(b, float); u = -un(np.asarray(g, float)); d = b - a; v = d @ u; hv = d - u * v; H = np.linalg.norm(hv); L = max(L, np.linalg.norm(d) * 1.0005)
     if H < 1e-4: hv = np.array([1e-4, 0, 0]); H = 1e-4
     e = hv / H; k = np.sqrt(L * L - v * v) / H; lo, hi = 1e-4, 60.0
@@ -172,7 +181,7 @@ def hang(a, b, L, n, g=(0, 0, -1.0)):
         m = (lo + hi) / 2
         if np.sinh(min(m, 300)) / m < k: lo = m
         else: hi = m
-    z = (lo + hi) / 2; c = H / (2 * z); x0 = H / 2 - c * np.arctanh(np.clip(v / L, -1 + 1e-12, 1 - 1e-12)); sa = np.linspace(0, L, n); s0 = c * np.sinh(-x0 / c); x = x0 + c * np.arcsinh((sa + s0) / c); y = c * np.cosh((x - x0) / c) - c * np.cosh(x0 / c); return a + e * x[:, None] + u * y[:, None]
+    z = (lo + hi) / 2; c = H / (2 * z); x0 = H / 2 - c * np.arctanh(np.clip(v / L, -1 + 1e-12, 1 - 1e-12)); sa = np.linspace(0, L, n) if at is None else np.asarray(at, float); s0 = c * np.sinh(-x0 / c); x = x0 + c * np.arcsinh((sa + s0) / c); y = c * np.cosh((x - x0) / c) - c * np.cosh(x0 / c); return a + e * x[:, None] + u * y[:, None]
 
 
 def skin(D, M, keys=("V", "N")):

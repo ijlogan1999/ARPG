@@ -49,7 +49,13 @@ def bodyparts(K, Vf):
         sc = np.ones(n0); F3, U3, I3 = level(3, fs[U["own3"]]); P = Vf[F3]; a3 = np.linalg.norm(np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]), axis=1) / 2; D1, D2 = U3[:, 2] - U3[:, 0], U3[:, 3] - U3[:, 1]; a2 = np.abs(D1[:, 0] * D2[:, 1] - D1[:, 1] * D2[:, 0]) / 2
         for z in np.unique(isl[fs]): m = I3 == z; sc[z] = np.sqrt(a3[m].sum() / a2[m].sum())
         Lo, Hi = Mesh(), Mesh(); emit(Hi, F3, U3, I3, Vf)
-        if part == "head": F, uv_ = F0, U["UV0"]; f4 = np.nonzero(fs)[0]; Q = np.stack([np.where(k < S0[f4], st[f4] + np.minimum(k, S0[f4] - 1), st[f4] + S0[f4] - 1) for k in range(4)], 1); emit(Lo, B["L0"][F0[Q]], U["UV0"][Q], isl[f4], Vf)
+        if part == "head": F, uv_ = F0, U["UV0"]; f4 = np.nonzero(fs)[0]; Q = np.stack([np.where(k < S0[f4], st[f4] + np.minimum(k, S0[f4] - 1), st[f4] + S0[f4] - 1) for k in range(4)], 1)
+        if part == "head":  # lids, bags under the eyes, nostrils, lips and ears one level finer: there the coarse faces cut the folds away
+            x = c[f4]; fine_ = np.zeros(len(f4), bool)
+            for s_ in (1, -1): fine_ |= (((x - J["LeftEye" if s_ > 0 else "RightEye"] - [0, 0, .0070]) / [.0265, .05, .0250]) ** 2).sum(1) < 1; fine_ |= (((x - [.0665 * s_, -.040, 1.722]) / [.022, .034, .044]) ** 2).sum(1) < 1
+            fine_ |= (((x - [0, -.150, 1.672]) / [.031, .05, .0130]) ** 2).sum(1) < 1; fine_ |= (((x - [0, -.155, 1.702]) / [.021, .04, .0125]) ** 2).sum(1) < 1
+            A1 = level(1, np.isin(U["own1"], f4[fine_])); A0 = conform((B["L0"][F0[Q]][~fine_], U["UV0"][Q][~fine_].astype(float), isl[f4][~fine_]), A1[0], Vf); print("head: faces per level", len(A0[0]), len(A1[0]))
+            for p in (A0, A1): emit(Lo, *p, Vf)
         else:
             f1 = fs[U["own1"]]; polys = [level(1, f1)]
             if part == "arm":  # finer and finer towards the holes; the coarse faces beside a finer one take its middle points in, so nothing gapes

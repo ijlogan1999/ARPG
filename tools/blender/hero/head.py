@@ -168,12 +168,40 @@ def jawline(m):
 def last(V, F):
     """Round 4 said: ear lobes like a shelf, a box in the throat. Lobes end round and close to the jaw, the jaw starts lower, the windpipe is a soft tube between the cords."""
     m = Face(V, F); v = m.V; z, y = v[:, Z].copy(), v[:, Y].copy(); ax = np.abs(v[:, X]); sd = np.sign(v[:, X])
-    ear = smoothstep((z - 1.685) / .006) * smoothstep((ax - .0590) / .004) * smoothstep((y + .078) / .012) * smoothstep((.014 - y) / .02); lim = np.interp(z, [1.692, 1.696, 1.702, 1.710, 1.719, 1.730, 1.742], [.0585, .0620, .0672, .0722, .0768, .0812, .0900]); v[:, X] -= sd * np.maximum(ax - lim, 0) * ear * .84
+    ear = smoothstep((z - 1.685) / .006) * smoothstep((ax - .0590) / .004) * smoothstep((y + .078) / .012) * smoothstep((.014 - y) / .02); lim = np.interp(z, [1.692, 1.696, 1.702, 1.710, 1.719, 1.730, 1.742], [.0585, .0620, .0672, .0722, .0768, .0812, .0900]); v[:, X] -= sd * np.logaddexp(0, (ax - lim) / .0024) * .0024 * ear * .84
     r = np.exp(-(((y + .038) / .030) ** 2 + ((z - 1.684) / .018) ** 2)) * smoothstep((ax - .034) / .014) * (1 - ear); v[:, X] += sd * .0034 * r
     for s in (1, -1): m.grab((.0505 * s, -.041, 1.660), .034, (-.0004 * s, .0014, -.0034), (1, 1.15, .95))
     c = np.exp(-(((v[:, Y] + .036) / .024) ** 2 + ((v[:, Z] - 1.655) / .016) ** 2)) * smoothstep((np.abs(v[:, X]) - .030) / .012); v[:, X] -= sd * .0022 * c; m.smooth(c * .7, 30)  # the corner is a curve, not an edge
     w = np.exp(-(((np.abs(v[:, X]) - .057) / .009) ** 2 + ((v[:, Z] - 1.692) / .009) ** 2)) * smoothstep((.004 - v[:, Y]) / .01) * smoothstep((v[:, Y] + .080) / .015); m.smooth(w * .55, 10)
-    w = np.exp(-((v[:, X] / .021) ** 2 + ((v[:, Z] - 1.586) / .030) ** 2)) * smoothstep((-.028 - v[:, Y]) / .015); m.smooth(w * .65, 26); m.refresh(); m.push((0, -.068, 1.590), .0150, .0013, (.9, 1.2, 2.3)); jawline(m); return m.V
+    w = np.exp(-((v[:, X] / .021) ** 2 + ((v[:, Z] - 1.586) / .030) ** 2)) * smoothstep((-.028 - v[:, Y]) / .015); m.smooth(w * .65, 26); m.refresh(); m.push((0, -.068, 1.590), .0150, .0013, (.9, 1.2, 2.3)); jawline(m); lobes(m); corners(m); return m.V
+
+
+def lobes(m, r=.0088):
+    """At the front of the lobe the skin lay folded over itself, inside out. The patch is taken out and grown in again, as smooth as its rim allows."""
+    from scipy.sparse import coo_matrix, diags; from scipy.sparse.linalg import splu
+    n = len(m.V); a, b = m.E[:, 0], m.E[:, 1]; A = coo_matrix((np.ones(2 * len(a)), (np.r_[a, b], np.r_[b, a])), (n, n)).tocsr(); L = diags(np.ones(n)) - diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; Q = (L.T @ L).tocsr(); F = np.asarray(m.F)
+    for s in (1, -1):
+        for go in range(3):
+            P = m.V[F]; k = np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]); k /= np.maximum(np.linalg.norm(k, axis=1), 1e-12)[:, None]; c = P.mean(1); box = (c[:, 0] * s > .050) & (c[:, 0] * s < .078) & (c[:, 1] > -.068) & (c[:, 1] < -.0475) & (c[:, 2] > 1.687) & (c[:, 2] < 1.7045); bad = box & (k @ np.array([.90 * s, -.36, -.22]) < -.02); print("lobe", s, "faces inside out", int(bad.sum()), c[bad].mean(0).round(4) if bad.any() else "")
+            if bad.sum() < 3: break
+            o = np.median(c[bad], 0); i = np.nonzero(np.linalg.norm((m.V - o) * [1, 1, 1], axis=1) < r * (1 + .25 * go))[0]; j = np.setdiff1d(np.arange(n), i); X_ = splu(Q[i][:, i].tocsc()).solve(-(Q[i][:, j] @ m.V[j])); m.V[i] = X_
+    m.refresh()
+
+
+def corners(m, st=.00015):
+    """The slit of the mouth gaped at both ends, like a small torn hole. Seen from the side of the mouth, row by row, its two rims are brought together."""
+    from scipy.ndimage import grey_closing, maximum_filter, gaussian_filter1d
+    for s, y0 in ((1, -.0855), (-1, -.0855)):
+        for go in range(3):
+            d, e = np.array([.72 * s, -.694, 0]), np.array([.694 * s, .72, 0]); v = m.V; u, z, h = v @ e, v[:, 2], v @ d; k = (np.abs(z - 1.6755) < .012) & (np.abs(u - y0) < .014) & (h > h[(np.abs(z - 1.6755) < .012) & (np.abs(u - y0) < .014)].max() - .02); F = np.asarray(m.F); f = F[k[F].all(1)]; Q = v[f]; P = np.concatenate([Q[:, 0] * (1 - a) * (1 - b) + Q[:, 1] * a * (1 - b) + Q[:, 2] * a * b + Q[:, 3] * (1 - a) * b for a in (0, .33, .67) for b in (0, .33, .67)])
+            nu, nz = int(.024 / st), int(.018 / st); iu, iz = np.round((P @ e - y0 + .012) / st).astype(int), np.round((P[:, 2] - 1.6665) / st).astype(int); ok = (iu >= 0) & (iu < nu) & (iz >= 0) & (iz < nz); D = np.full((nz, nu), -1.0); np.maximum.at(D, (iz[ok], iu[ok]), (P @ d)[ok]); D = maximum_filter(D, 3); low = grey_closing(D, (1, int(.0044 / st))) - D > .00055; low[:, :int(.004 / st)] = False
+            from scipy.ndimage import label; lab, n = label(low); 
+            if not n: break
+            size = np.bincount(lab.ravel())[1:]; at = [np.argwhere(lab == i + 1).mean(0) for i in range(n)]; score = [size[i] * np.exp(-((at[i][1] * st - .012) / .005) ** 2 - ((at[i][0] * st - .010) / .005) ** 2) for i in range(n)]; j = int(np.argmax(score)); w = lab == j + 1; r = np.nonzero(w.any(1))[0]; print("corner of the mouth", s, "open cells", int(size[j]), "widest mm %.2f" % (w.sum(1).max() * st * 1000))
+            if size[j] < 12: break
+            a = np.array([np.nonzero(w[q])[0].min() for q in r]) * st + y0 - .012; b = (np.array([np.nonzero(w[q])[0].max() for q in r]) + 1) * st + y0 - .012; zz = r * st + 1.6665; pad = np.arange(1, 14) * st; Z = np.r_[zz[0] - pad[::-1], zz, zz[-1] + pad]; g = np.r_[np.zeros(13), b - a, np.zeros(13)]; mi = np.r_[np.full(13, (a[0] + b[0]) / 2), (a + b) / 2, np.full(13, (a[-1] + b[-1]) / 2)]; g, mi = gaussian_filter1d(g, 1.2), gaussian_filter1d(mi, 3)
+            gz, mz = np.interp(z, Z, g, 0, 0), np.interp(z, Z, mi); x = u - mz; near = np.maximum(np.abs(x) - gz / 2, 0); m.V[k] -= (np.sign(x) * np.minimum(np.abs(x), gz / 2) * .96 * np.exp(-(near / .0042) ** 2))[k][:, None] * e
+    m.refresh()
 
 
 def longer(V, W, names, J, T, dl=.024, hand=1.05, thin=.075):

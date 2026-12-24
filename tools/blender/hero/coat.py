@@ -13,7 +13,7 @@ def mirror(P, s):
 
 def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=20, nl=74, zk=None, nf=26, nb=20, ns=46,
          overlap=(.07, .07), neck_open=.0, hem=None, flare=None, ease_waist=.016, ease_hip=.040, ease_above=.040, zh=.96, zwaist=1.135, belt=True,
-         sleeve=(1.0, 1.0), sleeve_ease=.030, cuff_ease=.034, sleeves=True, vent=None, neck=(.078, .018, 1.518), folds=(6.5, .0085, .036), fold_phase=(0.0, 0.0), side_slit=0.0, sweep=(0.0, 0.0), vopen=(None, None), zbreak=1.180, ease_free=.035, st=(.205, .012, 1.480), short=(None, None), throat=None, split=None, spread=0.0, fine=1, gape=None, taper=(None, None), fexp=1.15, seat=0.0, bfolds=(None, None), stiff=.45, facing=0.0, canvas=0.0, scut=(None, None), sopen=(0, 0), roll=False, cut=(None, None), over=.011, cuffr=None):
+         sleeve=(1.0, 1.0), sleeve_ease=.030, cuff_ease=.034, sleeves=True, vent=None, neck=(.078, .018, 1.518), folds=(6.5, .0085, .036), fold_phase=(0.0, 0.0), side_slit=0.0, sweep=(0.0, 0.0), vopen=(None, None), zbreak=1.180, ease_free=.035, st=(.205, .012, 1.480), short=(None, None), throat=None, split=None, spread=0.0, fine=1, gape=None, taper=(None, None), fexp=1.15, seat=0.0, bfolds=(None, None), stiff=.45, facing=0.0, canvas=0.0, scut=(None, None), sopen=(0, 0), roll=False, cut=(None, None), over=.011, cuffr=None, skirt=None):
     st2 = st if isinstance(st[0], tuple) else (st, st); pd2 = pad if isinstance(pad, tuple) else (pad, pad); wd2 = wide if isinstance(wide, tuple) else (wide, wide)
     pair = lambda f, d: f if isinstance(f, tuple) else (f or (lambda a: np.full_like(a, d)),) * 2
     hem, flare = pair(hem, .30), pair(flare, .12)  # functions of the angle from the front, 0..180 degrees, (left, right)
@@ -73,7 +73,9 @@ def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=2
                 if front and facing: amp = amp * smoothstep((np.abs(np.degrees(th)) - 8) / 26)  # the faced front edge lies flat
                 tw = th + .05 * np.sin(3.1 * th + 1.3) + .03 * np.sin(7.7 * th)  # no two pleats alike
                 r = r + amp * np.cos(nfold * 2 * tw + fold_phase[0 if s > 0 else 1])
-            return np.stack([c[..., 0] + r * np.sin(th), c[..., 1] - r * np.cos(th), z], -1)
+            X = np.stack([c[..., 0] + r * np.sin(th), c[..., 1] - r * np.cos(th), z], -1)
+            if skirt: Y, k = skirt(q, np.degrees(s * th), z, trunk); X = X + (Y - X) * k[..., None]  # the skirt is cut for the folds it is going to hang in
+            return X
 
         th0 = -s * ov / rf
         tf = lerp(th0, s * ths, np.linspace(0, 1, nf + 1)); low = lower(tf, d + .004, True)

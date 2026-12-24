@@ -212,17 +212,19 @@ waistcoat (body), the glove (hands), the boots (feet), belt and cross strap (bel
 | Item | Where it is from | What it shows |
 |---|---|---|
 | Greatcoat | her brother's, US Army 1918, issued at Camp Devens where influenza killed him in the same month | too wide in the shoulder, dyed black in a bathtub; olive at the seams, inside, and in the turned-back cuff |
-| Shoulder straps, pocket flaps, brass buttons | came with the coat | it was a uniform once. The right strap holds the cross strap in place |
-| Right sleeve and right front | cut off with bookbinder's shears, in short bites: the sleeve at the shoulder, the front level at the hip | the arm no longer bears cloth and the leg needs room; behind the right leg one long blade of the back is left |
-| Lead in the left hem | type from the university press | the long side hangs straight in wind |
+| Shoulder straps, pocket flaps, two rows of brass buttons | came with the coat | it was a uniform once. The right strap holds the cross strap in place. One button of the second row is missing: it is sewn lower down now and holds the front corner of the hem, which is folded back so that she can climb stairs. The lapels are broad and pressed flat, and end at the neck in one straight cut, where the old collar was taken off |
+| Right sleeve and right front | cut off with bookbinder's shears, in short bites: the sleeve at the shoulder, the front level at the hip | the arm no longer bears cloth and the leg needs room. What is left of the right half hangs behind the leg: it swings out a hand's breadth past it, shows the olive lining, and runs in one cut from there down to a point |
+| Skirt | an army greatcoat has cloth to spare: pleats sewn down under the belt, a vent from mid-thigh | it lies smoothly over the seat, falls outwards in a straight line and stands in two deep folds on her left; at the hem it is as wide as her shoulders. The left half laps a hand's breadth over the right one, so from behind it can never be mistaken for trousers |
+| Lead in the left hem | type from the university press | the long side stays down in wind, and the folds stay deep |
 | Back seam | opened over a strip of the olive lining and held by five bands, cut from the book's own spine and sewn on with bookbinder's thread | the coat was cut for a man; she took it in the way a spine is built |
-| Collar | the folio's own covers: calf over oak board, marbled paper inside, brass on the corners. Sawn off at the foot to sit on her shoulders, they reach to the ear and stand open in a V, so head and covers stay two shapes from the game camera. The spine is torn open between them, down to a low V of leather | whip-stitched to what is left of the coat collar, a strip that is still olive where it was folded under in the dye bath; left board whole, right one broken along the grain when she fell on it |
-| Stubs behind the neck | what stays in a binding when the pages are cut out | she did it herself, and in a hurry |
+| Collar | the folio's own covers: calf over oak board, combed paper inside (dark brown bath, oxblood, slate, a few lines of bone; it must never compete with the pale arm), brass on the corners. Sawn off at the foot, they stand behind her nape and lean outwards like an open book, up to the ear, so head and covers stay two shapes from the game camera. The torn spine with two raised bands hangs on the right board | whip-stitched to the old coat collar, which lies folded and sewn flat on the back and runs out on the shoulders, still olive where it was folded under in the dye bath; left board nearly whole, right one broken off on the side of the spine when she fell on it: one steep edge with short fibres, no spikes; the paper is torn back from the break. The running stitches leave a slot for the cross strap, tacked at both ends |
+| Stubs behind the neck, a pale bar between the covers | what stays in a binding when the pages are cut out | she did it herself, and in a hurry |
 | Belt and cross strap | an officer's, pawn shop, never asked whose | carries the book, holds up the shoulder that has no sleeve |
-| Waistcoat, tobacco wool | her own, from the good years | gapes at the top: she has lost eleven kilos |
-| Shirt, linen, collar open | her own, turned once | right sleeve rolled above the elbow and held by a brass garter |
-| Grey glove, left hand | handling glove from the reading room | the right one does not fit any more |
-| Tall boots | her own, resoled twice | one lace is binder's cord |
+| Waistcoat, tobacco wool | her own, from the good years | its edge stands a finger's width off the shirt: she has lost eleven kilos |
+| Shirt, linen, collar open | her own, turned once; the same shirt in every look | right sleeve rolled above the elbow and held by a brass garter, left cuff buttoned |
+| Trousers, slate | her own, two pleats a side | tucked into the tall boots; in low shoes they fall to the instep |
+| Grey glove, left hand | handling glove from the reading room, a size too big, empty at the fingertips | the right one does not fit any more |
+| Tall boots, laced crosswise over a toecap | her own, resoled twice, folded at the ankle by years of walking | one lace is binder's cord |
 | The folio | carried as a girdle book, the way monks carried theirs: wrapped in her sleeve, gathered, whipped with cord, hung in a leather frog on the belt. It lies against the thigh and dents the coat | the empty cuff hangs over the strap and still has its two buttons; the fore edge is swollen with damp, slips mark the places she must not read again |
 | Chain | a reading room chain, cut from the desk | the book is not chained so that nobody steals it |
 
@@ -231,7 +233,7 @@ of the coat's shapes, and she is still recognizable: height, neck, arm, face.
 
 | Item | Where it is from | What it shows |
 |---|---|---|
-| Tweed jacket (body) | bought in 1911 for a taller man, because it was half the price | shoulders a little too wide, leather on the left elbow from twenty years of lecterns. She unpicked the right sleeve above the elbow, neatly, along the thread: then she still believed it would be sewn on again |
+| Tweed jacket (body) | cut for a taller man and bought in 1911, because it was half the price | shoulders sink a little, one tuck at the back takes it in, the left sleeve is turned back once and shows its lining, leather on the left elbow from twenty years of lecterns. She unpicked the right sleeve above the elbow, neatly, along the thread: then she still believed it would be sewn on again |
 | One brass button among horn ones | from her brother's coat | she carried it before she wore the coat |
 | Knitted tie | the reading room asked for one | pulled loose and never tied again |
 | Oxfords (feet) | resoled twice | the left lace is binder's cord |
@@ -241,7 +243,7 @@ of the coat's shapes, and she is still recognizable: height, neck, arm, face.
 with faint lines, pricked along both edges by a scribe who was not there. Three holes have opened the way holes open in stretched
 parchment, oval, with thick rims. She has stitched the edges so they do not run. Behind them are tendons, and behind the tendons is
 the Hue. The nail and tip of the index finger have split like the nib of a pen, and the fingertips are black with ink that does not
-wash off.
+wash off. That arm has grown: it is three centimetres longer than the other.
 
 **Second read: the face.** Long, bony, no longer kind. The nose was broken on the ninth of August and she set it herself, to the
 left. The right eyelid hangs and the right pupil is small, because the same nerve runs up from that arm. The mouth is uneven: one

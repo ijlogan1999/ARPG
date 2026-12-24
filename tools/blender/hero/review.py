@@ -1,6 +1,7 @@
 """blender -b -P review.py -- outprefix source(.npz|.blend) set[,set...]   Renders what every review has to look at.
 
-sets: angles (8 round + above + below), clay, sil, wire, light (3 setups), close, game (the real game camera).
+sets: angles (8 round + above + below), clay, sil, wire, light (3 setups), close, game (the real game camera); of a .blend also net (triangles close up) and grid (squares of 2 cm on the cloth).
+RV_CLAY=1: everything that would be in colour comes in plain clay with the baked relief.
 A .blend source must hold a collection "HERO"; everything in it is rendered as it is.
 """
 import sys, os, math
@@ -8,9 +9,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import hl, bpy, numpy as np, fig_render as fr
 from mathutils import Vector
 
-A = hl.args(); OUT, SRC, SETS = A[0], A[1], A[2].split(",")
+A = hl.args(); OUT, SRC, SETS = A[0], A[1], A[2].split(","); PLAIN = os.environ.get("RV_CLAY") == "1"
 C = Vector((0, 0, .94)); YAWS = [0, 45, 90, 135, 180, 225, 270, 315]
-BARE = ("body", "lhand", "glove", "tendons", "armstitch", "nib", "Skin", "Arm", "Glove", "lcuff", "shirt", "pshirt")  # for the palms everything else steps aside
+BARE = ("body", "lhand", "glove", "tendons", "armstitch", "nib", "Skin", "Arm", "Glove", "lcuff", "shirt", "pshirt", "Body_Arm", "Body_Hand", "Bound_Glove", "Bound_Under", "Plain_Shirt", "Tweed_Under")  # for the palms everything else steps aside
 CLOSE = [("face", (0, -.04, 1.70), 0, 0, .34), ("face34", (0, -.03, 1.70), -48, 4, .36), ("face34b", (0, -.03, 1.70), 48, 4, .36), ("profile", (0, -.02, 1.70), -90, 0, .36),
          ("hand_r", (-.485, -.10, .955), -28, 6, .30), ("hand_r2", (-.485, -.10, .955), 100, 10, .30, BARE), ("hand_l", (.485, -.10, .955), 28, 6, .30), ("hand_l2", (.485, -.10, .955), -100, 10, .30, BARE),
          ("arm", (-.36, -.03, 1.17), -20, 5, .50), ("collar_f", (0, 0, 1.58), 0, -4, .62), ("collar_b", (0, .06, 1.62), 180, 8, .66), ("collar_s", (.05, .02, 1.60), 78, 12, .60),
@@ -25,17 +26,21 @@ def cam(c, w, yaw, pitch, fov=22, only=None):
 
 
 def source(mode):
-    hl.reset()
+    hl.reset(); mode = "clay" if PLAIN and mode == "color" else mode
     if SRC.endswith(".blend"):
         with bpy.data.libraries.load(SRC) as (a, b): b.collections = ["HERO"]
         bpy.context.scene.collection.children.link(b.collections[0]); own = [m for m in bpy.data.materials if m.node_tree and "CLAY" in m.node_tree.nodes]
         if mode == "clay" and own:  # the fine model shows its baked relief in plain clay; hair and eyes stay what they are
             for m in own: m.node_tree.nodes["CLAY"].outputs[0].default_value = 1
             return
+        if mode == "sil":  # cards of hair are cut out by their picture, the wet film of the eyes does not count
+            h = cutout(os.path.join(hl.WORK, "hair", "tex", "T_Hair_BaseColor.png"))
+            for o in list(b.collections[0].objects):
+                if o.name.startswith(("Hair_Hair", "Hair_Brows", "Hair_Lashes")): o.data.materials.clear(); o.data.materials.append(h); o["cut"] = 1
         if mode != "color":
             m = MAT[mode]()
             for o in list(b.collections[0].objects):
-                if o.type == "MESH":
+                if o.type == "MESH" and "cut" not in o:
                     if not o.material_slots: o.data.materials.append(m)
                     for s in o.material_slots: s.link = "OBJECT"; s.material = m
     else:
@@ -51,13 +56,24 @@ def flat(col):
     n.links.new(e.outputs[0], n.nodes.new("ShaderNodeOutputMaterial").inputs[0]); return m
 
 
+def cutout(path):
+    m = bpy.data.materials.new("cutout"); m.use_nodes = True; n = m.node_tree; n.nodes.clear(); e = n.nodes.new("ShaderNodeEmission"); e.inputs[0].default_value = (0, 0, 0, 1); t = n.nodes.new("ShaderNodeBsdfTransparent"); x = n.nodes.new("ShaderNodeMixShader"); i = n.nodes.new("ShaderNodeTexImage"); i.image = bpy.data.images.load(path, check_existing=True); i.image.alpha_mode = "CHANNEL_PACKED"
+    n.links.new(i.outputs[1], x.inputs[0]); n.links.new(t.outputs[0], x.inputs[1]); n.links.new(e.outputs[0], x.inputs[2]); n.links.new(x.outputs[0], n.nodes.new("ShaderNodeOutputMaterial").inputs[0]); return m
+
+
 def wire():
     m = hl.principled("wire", (.50, .50, .52), .7); n = m.node_tree; w = n.nodes.new("ShaderNodeWireframe"); w.use_pixel_size = True; w.inputs[0].default_value = .9
     x = n.nodes.new("ShaderNodeMix"); x.data_type = "RGBA"; x.inputs[6].default_value = (.55, .55, .57, 1); x.inputs[7].default_value = (.02, .03, .06, 1)
     n.links.new(w.outputs[0], x.inputs[0]); n.links.new(x.outputs[2], n.nodes["Principled BSDF"].inputs["Base Color"]); return m
 
 
-MAT = dict(clay=lambda: hl.principled("clay", (.42, .40, .38), .55), sil=lambda: flat((0, 0, 0)), wire=wire)
+def grid():
+    """Squares of two centimetres in the cloth's own layout: where they are bent or of another size, a picture on them would be stretched. Colours change with the way up."""
+    m = hl.principled("grid", (.5, .5, .5), .7); n = m.node_tree; u = n.nodes.new("ShaderNodeUVMap"); u.uv_map = "Metres"; c = n.nodes.new("ShaderNodeTexChecker"); c.inputs["Scale"].default_value = 50; c.inputs["Color1"].default_value = (.70, .66, .58, 1); c.inputs["Color2"].default_value = (.10, .16, .20, 1); w = n.nodes.new("ShaderNodeTexWave"); w.wave_type = "BANDS"; w.bands_direction = "Y"; w.wave_profile = "SAW"; w.inputs["Scale"].default_value = 50 / 3.14159 / 2; x = n.nodes.new("ShaderNodeMix"); x.data_type = "RGBA"; x.blend_type = "MULTIPLY"; x.inputs[0].default_value = .55
+    n.links.new(u.outputs[0], c.inputs["Vector"]); n.links.new(u.outputs[0], w.inputs["Vector"]); n.links.new(c.outputs[0], x.inputs[6]); n.links.new(w.outputs[0], x.inputs[7]); n.links.new(x.outputs[2], n.nodes["Principled BSDF"].inputs["Base Color"]); return m
+
+
+MAT = dict(grid=grid, clay=lambda: hl.principled("clay", (.42, .40, .38), .55), sil=lambda: flat((0, 0, 0)), wire=wire)
 
 
 def shots(name, L, cols, res, samples=24, fov=22):
@@ -80,6 +96,11 @@ for S in SETS:
         source("clay"); hl.lights("neutral", C, 1.0); shots(S, [(C, 2.02, y, 4) for y in (0, 45, 90, 180, 270, 315)], 6, (590, 960))
     elif S == "wire":
         source("wire"); hl.lights("neutral", C, 1.0); hl.world((.8, .8, .8), .8); shots(S, [(C, 2.02, y, 4) for y in (0, 180)] + [((0, 0, 1.60), .62, 0, 0), ((-.44, -.08, 1.03), .56, -28, 6)], 4, (900, 1600), 32)
+    elif S == "net":
+        source("wire"); hl.lights("neutral", Vector((0, 0, 1.2)), 1.0); hl.world((.8, .8, .8), .8)
+        shots(S, [((0, -.04, 1.70), .30, 0, 0), ((0, -.03, 1.70), .32, -60, 2), ((-.485, -.10, .955), .28, -28, 6), ((.485, -.10, .955), .28, 28, 6), ((-.30, 0, 1.26), .34, -30, 4), ((.24, 0, 1.44), .40, 40, 10), ((-.09, 0, .52), .40, -30, 4), ((0, -.03, .14), .50, 30, 10)], 4, (900, 900), 32)
+    elif S == "grid":
+        source("grid"); hl.lights("neutral", C, 1.0); shots(S, [(C, 2.02, y, 4) for y in (0, 90, 180, 270)] + [((0, -.03, 1.70), .34, -30, 2), ((-.40, -.05, 1.10), .46, -28, 6), ((.10, 0, 1.40), .60, 20, 6), ((0, -.02, .20), .56, 40, 8)], 4, (900, 900))
     elif S == "sil":
         source("sil"); hl.world((.80, .78, .74), 1.0); shots(S, [(C, 2.02, y, 4) for y in YAWS] + [((0, 0, .85), 2.0, y, 50) for y in (45, 135, 225, 315)], 6, (470, 760), 8)
     elif S == "light":

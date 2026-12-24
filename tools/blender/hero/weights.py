@@ -10,6 +10,7 @@ from scipy.sparse import coo_matrix, diags
 from scipy.sparse.linalg import splu
 from scipy.sparse.csgraph import connected_components
 import rig, figure as f, tailor as T
+from zones import rope, park, CHAIN
 WORK = os.path.normpath(T.WORK); ZON, RIG, GAME = (os.path.join(WORK, k) for k in ("zones", "rig", "game")); C0 = np.array([0, .012])
 un = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
@@ -40,19 +41,9 @@ def chains():
     for n, p in (("Cover_L", "boardL"), ("Cover_R", "boardR"), ("Cover_M", "stubs")):  # they fold over the seam that holds them on the collar
         V = part(p); lo = V[V[:, 2] < V[:, 2].min() + .05].mean(0); hi = V[V[:, 2] > V[:, 2].max() - .05].mean(0); q = np.array([lo[0] * .75, lo[1], 1.582 if n != "Cover_M" else 1.595]); B.append(bone(n, "UpperChest", q, [q[0] + (hi[0] - lo[0]) * .5, hi[1], hi[2]]))
     B += [bone("Folio_1", "Hips", (.150, -.004, 1.150), (.203, -.004, 1.082)), bone("Folio_2", "Folio_1", (.203, -.004, 1.082), (.226, -.004, .735))]
-    c, r = rope(part("swag")); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); q = np.stack([np.interp(np.linspace(0, L[-1], 6), L, c[:, k]) for k in range(3)], 1); B += [bone("Swag_%d" % (i + 1), "Hips" if i == 0 else "Swag_%d" % i, q[i], q[i + 1], (0, 1, 0)) for i in range(5)]
+    c, r = rope(part("swag")); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); n = 6; seg = L[-1] / n; m = int(np.ceil((CHAIN - L[-1]) / seg)); q = np.stack([np.interp(np.linspace(0, L[-1], n + 1), L, c[:, k]) for k in range(3)], 1); q = np.concatenate([park(c[0], seg * np.arange(m, 0, -1)), q]); B += [dict(bone("Swag_%d" % (i + 1), "Hips" if i == 0 else "Swag_%d" % i, q[i], q[i + 1], (0, 1, 0)), **({"park": True} if i < m else {})) for i in range(n + m)]; print("chain: %.2f m hang out on %d bones, %d bones behind the ring" % (L[-1], n, m))
     B += [bone("Satchel_1", "Hips", (-.216, -.006, 1.075), (-.240, -.004, .806))]
     os.makedirs(RIG, exist_ok=True); json.dump(B, open(os.path.join(RIG, "chains.json"), "w"), indent=1); return B
-
-
-def rope(V):
-    """Middle line of a hanging chain, from the belt to the book."""
-    a = V[V[:, 2].argmax()]; o = np.argsort(((V - a) ** 2).sum(1)); P = [V[o[:60]].mean(0)]; left = np.ones(len(V), bool)
-    for _ in range(200):  # walk along it
-        d = np.linalg.norm(V - P[-1], axis=1); left &= d > .012; m = left & (d < .034)
-        if not m.any(): break
-        P.append(V[m].mean(0))
-    return np.array(P), .006
 
 
 # ------------------------------------------------------------------------------------------------ weights of the body
