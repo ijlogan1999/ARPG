@@ -9,10 +9,12 @@ import hl, bpy, numpy as np
 from zones import LOOKS
 W = hl.WORK; TEX, ZON = os.path.join(W, "tex"), os.path.join(W, "zones")
 # strength of the weave tile: relief, colour, shine
-HUE = 1.25  # how strongly the bottom of the holes shines: no point of it may burn out to white, more area instead of more strength
+HUE, CAST = 1.0, .22  # how strongly the bottom of the holes shines, and the violet it throws on their walls. hl.render lays both over the finished picture
+TURN = ((.40, .74), (.30, .62))  # between these cosines of the angle of sight the green comes, and the magenta goes: a slow slide, dim in the middle, or their mixture would be a dull beige
 WEAVE = dict(Wool=(.90, 1.2, .2), Linen=(1.15, 1.2, .4), Twill=(.60, .9, .4), Leather=(.45, .6, .4), Strap=(.35, .6, .3), Suede=(.70, .8, .4), Canvas=(.90, 1.2, .3), Calf=(.85, .8, .5), Tweed=(1.6, 1.1, .4), Skin=(1.0, 1.2, .6), Vellum=(.80, 1.2, .6))
-SHEEN = dict(Wool=(.09, .45), Tweed=(.11, .4), Twill=(.08, .5), Suede=(.18, .4), Knit=(.14, .5), Linen=(.05, .5))  # cloth has short hairs that catch light at the edge
-SPEC = dict(Wool=.06, Tweed=.20, Knit=.20, Suede=.22, Linen=.28, Twill=.28, Canvas=.25, Paper=.22, Strap=.20, Hue=.15)  # hairy cloth throws back less than smooth stuff (.5): black wool has to stay black in the light
+SHEEN = dict(Wool=(.09, .45), Tweed=(.11, .4), Twill=(.08, .5), Suede=(.08, .45), Knit=(.14, .5), Linen=(.05, .5))  # cloth has short hairs that catch light at the edge
+BOTH = ("Wool", "Tweed")  # cut open and swinging: whoever looks into such cloth sees its other side, not the street behind it
+SPEC = dict(Wool=.06, Tweed=.20, Knit=.20, Suede=.36, Linen=.28, Twill=.28, Canvas=.25, Paper=.22, Strap=.20, Hue=.15)  # hairy cloth throws back less than smooth stuff (.5): black wool has to stay black in the light
 SSS = dict(Skin=(.42, (.0080, .0024, .0012)), Vellum=(.40, (.0050, .0036, .0018)))
 TILE = json.load(open(os.path.join(TEX, "detail.json"))) if os.path.exists(os.path.join(TEX, "detail.json")) else {}
 TILE.update({a: TILE[b] for a, b in dict(Strap="Leather").items() if b in TILE}); SCAN = dict(Strap="Leather")  # a flat dry strap is leather that hardly shines at a graze
@@ -44,7 +46,7 @@ class Net:
 
 def painted(slot):
     """The maps of a sheet the way the game's material reads them."""
-    sheet, kind = slot.split("_"); m = hl.principled(slot, (.5, .5, .5), .5); k = Net(m); clay = k.n.new("ShaderNodeValue"); clay.name = "CLAY"; clay.outputs[0].default_value = 0; q = k.n.new("ShaderNodeUVMap"); q.uv_map = "UVMap"; uv = q.outputs[0]
+    sheet, kind = slot.split("_"); both = kind in BOTH; kind = ("Tweed" if sheet == "Tweed" else "Wool") if kind == "Inner" else kind; m = hl.principled(slot, (.5, .5, .5), .5); k = Net(m); clay = k.n.new("ShaderNodeValue"); clay.name = "CLAY"; clay.outputs[0].default_value = 0; q = k.n.new("ShaderNodeUVMap"); q.uv_map = "UVMap"; uv = q.outputs[0]
     C, N, M, E = (k.tex(picture("%s_%s.png" % (sheet, c), c == "C"), uv) for c in "CNME"); met, ao, det = k.split(M.outputs[0])[:3]; sm = M.outputs[1]; hue, thin, ear = k.split(E.outputs[0])[:3]; nx, ny, nz = k.split(N.outputs[0])[:3]; col = C.outputs[0]; rough = k.m("SUBTRACT", 1.0, sm)
     if kind in WEAVE and kind in TILE:
         q = k.n.new("ShaderNodeUVMap"); q.uv_map = "Metres"; sc = k.n.new("ShaderNodeVectorMath"); sc.operation = "SCALE"; sc.inputs[3].default_value = 1 / TILE[kind]; k.t.links.new(q.outputs[0], sc.inputs[0]); d = k.tex(picture("D_%s.png" % SCAN.get(kind, kind), False), sc.outputs[0]); dr, dg, db = k.split(d.outputs[0])[:3]; dn = d.outputs[1]; sn, sc_, ss = WEAVE[kind]; amt = k.m("MULTIPLY", det, sn)
@@ -52,14 +54,17 @@ def painted(slot):
         rough = k.m("SUBTRACT", rough, k.m("MULTIPLY", k.m("SUBTRACT", db, .5), k.m("MULTIPLY", det, ss)))
     nm = k.n.new("ShaderNodeNormalMap"); nm.uv_map = "UVMap"; k.t.links.new(k.join(nx, ny, nz), nm.inputs["Color"]); k.t.links.new(nm.outputs[0], k.b.inputs["Normal"]); cl = clay.outputs[0]; no = k.m("SUBTRACT", 1.0, cl)
     k.t.links.new(k.mix(cl, col, (.42, .40, .38, 1)), k.b.inputs["Base Color"]); k.t.links.new(k.m("ADD", k.m("MULTIPLY", rough, no), k.m("MULTIPLY", cl, .80)), k.b.inputs["Roughness"]); k.t.links.new(k.m("MULTIPLY", met, no), k.b.inputs["Metallic"])
+    if kind == "Wool": k.b.inputs["Sheen Tint"].default_value = (1.0, .93, .82, 1)  # hairs of an olive cloth: moonlight must not make them blue
     if kind in SHEEN: w, r = SHEEN[kind]; k.t.links.new(k.m("MULTIPLY", no, w), k.b.inputs["Sheen Weight"]); k.b.inputs["Sheen Roughness"].default_value = r
     if kind in SPEC: k.b.inputs["Specular IOR Level"].default_value = SPEC[kind]
-    if kind in SSS: w, rad = SSS[kind]; k.b.inputs["Subsurface Radius"].default_value = [q / rad[0] for q in rad]; k.b.inputs["Subsurface Scale"].default_value = rad[0]; k.t.links.new(k.m("MULTIPLY", k.m("MULTIPLY", w, no), k.m("MULTIPLY", k.m("MULTIPLY_ADD", thin, -1.1, .6), k.m("MULTIPLY_ADD", ear, -.85, 1.0)) if kind == "Skin" else k.m("MULTIPLY_ADD", thin, .6, .4)), k.b.inputs["Subsurface Weight"]); k.b.inputs["Specular IOR Level"].default_value = .42
+    if kind in SSS: w, rad = SSS[kind]; k.b.inputs["Subsurface Radius"].default_value = [q / rad[0] for q in rad]; k.b.inputs["Subsurface Scale"].default_value = rad[0]; k.t.links.new(k.m("MULTIPLY", k.m("MULTIPLY", w, no), k.m("MULTIPLY", k.m("MULTIPLY_ADD", thin, -1.1, .6), k.m("MULTIPLY_ADD", ear, -1.0, 1.0)) if kind == "Skin" else k.m("MULTIPLY_ADD", thin, .6, .4)), k.b.inputs["Subsurface Weight"]); k.b.inputs["Specular IOR Level"].default_value = .42
     if sheet == "Arm":  # the Hue: sick green straight on, magenta at a graze
-        lw = k.n.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .45; q = k.n.new("ShaderNodeValToRGB"); q.color_ramp.interpolation = "EASE"; q.color_ramp.elements[0].color = (*hl.srgb("#b8ff2e"), 1); q.color_ramp.elements[1].color = (*hl.srgb("#e040ff"), 1); q.color_ramp.elements[0].position = .52; q.color_ramp.elements[1].position = .90
-        k.t.links.new(lw.outputs["Facing"], q.inputs[0]); k.t.links.new(q.outputs[0], k.b.inputs["Emission Color"]); k.t.links.new(k.m("MULTIPLY", k.m("MULTIPLY", hue, HUE), no), k.b.inputs["Emission Strength"])
+        k.n.new("ShaderNodeValue").name = "HUE"; lw = k.n.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .5; k.t.links.new(nm.outputs[0], lw.inputs["Normal"]); cs = k.m("SUBTRACT", 1.0, lw.outputs["Facing"])
+        def smooth(x, lo, hi): q = k.n.new("ShaderNodeMapRange"); q.interpolation_type = "SMOOTHSTEP"; k.t.links.new(x, q.inputs[0]); q.inputs[1].default_value, q.inputs[2].default_value = lo, hi; return q.outputs[0]
+        gr, mg = k.m("MULTIPLY", hue, k.m("MULTIPLY", smooth(cs, *TURN[0]), HUE)), k.m("MULTIPLY", hue, k.m("MULTIPLY", k.m("SUBTRACT", 1.0, smooth(cs, *TURN[1])), HUE)); vi = k.m("MULTIPLY", ear, CAST); rgb = [k.m("ADD", k.m("ADD", k.m("MULTIPLY", gr, a), k.m("MULTIPLY", mg, b)), k.m("MULTIPLY", vi, c)) for a, b, c in zip(hl.srgb("#b8ff2e"), hl.srgb("#e040ff"), hl.srgb("#7b3cff"))]
+        k.t.links.new(k.join(*rgb), k.b.inputs["Emission Color"]); k.t.links.new(no, k.b.inputs["Emission Strength"])
     if kind != "Paper":  # as in the game: every sheet is drawn from its front only (cloth has an inner side of its own), and only what turns its front to a lamp throws a shadow
-        g = k.n.new("ShaderNodeNewGeometry"); lp = k.n.new("ShaderNodeLightPath"); x = k.n.new("ShaderNodeMixShader"); cam, shd = lp.outputs["Is Camera Ray"], lp.outputs["Is Shadow Ray"]; ln = k.n.new("ShaderNodeAttribute"); ln.attribute_name = "lined"; ln = ln.outputs["Fac"]; k.t.links.new(k.m("ADD", k.m("ADD", k.m("MULTIPLY", g.outputs["Backfacing"], cam), k.m("MULTIPLY", k.m("SUBTRACT", 1.0, g.outputs["Backfacing"]), shd)), k.m("MULTIPLY", k.m("SUBTRACT", k.m("SUBTRACT", 1.0, cam), shd), k.m("LESS_THAN", lp.outputs["Ray Length"], k.m("ADD", .003, k.m("MULTIPLY", .014, k.m("ADD", k.m("MAXIMUM", ln, 0.0), k.m("MULTIPLY", g.outputs["Backfacing"], k.m("MAXIMUM", k.m("MULTIPLY", ln, -1.0), 0.0)))))))), x.inputs[0]); k.t.links.new(k.b.outputs[0], x.inputs[1]); k.t.links.new(k.n.new("ShaderNodeBsdfTransparent").outputs[0], x.inputs[2]); k.t.links.new(x.outputs[0], next(q for q in k.n if q.type == "OUTPUT_MATERIAL").inputs[0])
+        g = k.n.new("ShaderNodeNewGeometry"); lp = k.n.new("ShaderNodeLightPath"); x = k.n.new("ShaderNodeMixShader"); cam, shd = lp.outputs["Is Camera Ray"], lp.outputs["Is Shadow Ray"]; ln = k.n.new("ShaderNodeAttribute"); ln.attribute_name = "lined"; ln = ln.outputs["Fac"]; k.t.links.new(k.m("ADD", k.m("ADD", k.m("MULTIPLY", g.outputs["Backfacing"], 0.0 if both else cam), k.m("MULTIPLY", k.m("SUBTRACT", 1.0, g.outputs["Backfacing"]), shd)), k.m("MULTIPLY", k.m("SUBTRACT", k.m("SUBTRACT", 1.0, cam), shd), k.m("LESS_THAN", lp.outputs["Ray Length"], k.m("ADD", .003, k.m("MULTIPLY", .014, k.m("ADD", k.m("MAXIMUM", ln, 0.0), k.m("MULTIPLY", g.outputs["Backfacing"], k.m("MAXIMUM", k.m("MULTIPLY", ln, -1.0), 0.0)))))))), x.inputs[0]); k.t.links.new(k.b.outputs[0], x.inputs[1]); k.t.links.new(k.n.new("ShaderNodeBsdfTransparent").outputs[0], x.inputs[2]); k.t.links.new(x.outputs[0], next(q for q in k.n if q.type == "OUTPUT_MATERIAL").inputs[0])
     return m
 
 
@@ -85,9 +90,16 @@ def hair(col, lod=0):
     return n
 
 
+def huelamp():
+    """In front of the two large holes of the forearm, the same place as in stage/hero_json.py."""
+    s = next(b for b in json.load(open(os.path.join(W, "rig", "skeleton.json"))) if b["name"] == "RightLowerArm"); e, w = np.array(s["head"]), np.array(s["tail"]); L = np.linalg.norm(w - e); ax = (w - e) / L; a = np.array([0, -1.0, 0]); a -= ax * (a @ ax); a /= np.linalg.norm(a); b = np.cross(ax, a)
+    return np.mean([e + ax * t * L + (np.cos(q) * a + np.sin(q) * b) * .075 for t, q in ((.68, .55), (.40, .14))], 0)
+
+
 def look(a, lod=0, withhair=True, only=None):
     col = bpy.data.collections.new("HERO"); bpy.context.scene.collection.children.link(col); mats = {}; n = 0
     for z in only or LOOKS[a]: D = np.load(os.path.join(ZON, "%s_LOD%d.npz" % (z, lod))); put(z, D, col, mats); n += len(D["F"])
+    if any(z.startswith("Body_ArmR") for z in only or LOOKS[a]): e = bpy.data.objects.new("HUE", None); e.location = huelamp(); col.objects.link(e)  # hl.render puts the violet lamp here
     h = hair(col, lod) if withhair else 0; print("ASSEMBLED", a, "LOD%d" % lod, n, "triangles +", h, "hair and eyes =", n + h); return col
 
 

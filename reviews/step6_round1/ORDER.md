@@ -29,7 +29,8 @@ shoulder); do belt, straps, chain and collar stay where they are fastened; jaw, 
 
 **Belongs to other steps:** colour (hair and eyes keep theirs), the clips themselves, wind. The hanging parts are shown where they come to rest in the pose.
 
-**Done on purpose, not faults:** two book covers stand open behind her head and give way when the shoulders push them; the right arm is
+**Done on purpose, not faults:** two book covers stand open behind her head; when the arms go up the shoulders push them shut
+behind it, like a book, and the old collar they are sewn to goes along; the right arm is
 bare and 3 cm longer than the left; the coat has no right sleeve and no right front below the hip; the left half of the skirt laps over the right
 behind; the glove is a size too big; the folio hangs on the belt and lies against the thigh; the tweed jacket was bought for a taller man.
 

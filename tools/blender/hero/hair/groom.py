@@ -69,7 +69,7 @@ class Mass:
 
     def settle(s, P, r, share, rough=.0012):
         """Neighbours lie at nearly one height, as combed hair does; what hangs free at a tip stays as it is. share: how much of the difference is taken away (more beside the parting)."""
-        l = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], 1); e, n, _f = s.h.skull(P); q = P - s.h.J; near = ss((.055 - np.abs(q[..., 0] - part(q[..., 1]))) / .03) * ss((q[..., 2] - .085) / .02); w = np.clip(share + (.82 - share) * near, 0, 1) * ss((.030 - e) / .010) * ss((s.h.border(P) - .003) / .012); want = np.minimum(1.05 * s(P, True) + .0056 - .0010 * near + r.normal(0, rough, len(P))[:, None] * (1 - .5 * near), .0006 + (.75 - .33 * near) * l); return P + n * ((want - e) * w)[..., None]
+        l = np.concatenate([np.zeros((len(P), 1)), np.cumsum(np.linalg.norm(np.diff(P, axis=1), axis=2), axis=1)], 1); e, n, _f = s.h.skull(P); q = P - s.h.J; near = ss((.055 - np.abs(q[..., 0] - part(q[..., 1]))) / .03) * ss((q[..., 2] - .085) / .02); w = np.clip(share + (.82 - share) * near, 0, 1) * ss((.030 - e) / .010) * ss((s.h.border(P) - .003) / .012); want = np.minimum(1.05 * s(P, True) + .0044 - .0010 * near + r.normal(0, rough, len(P))[:, None] * (1 - .5 * near), .0006 + (.75 - .33 * near) * l); return P + n * ((want - e) * w)[..., None]
 
 
     def press(s, P, more=.0056):

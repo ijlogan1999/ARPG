@@ -90,13 +90,17 @@ def subsurf(o, lv=2):
     return m
 
 
-def world(color=(0.05, 0.05, 0.055), strength=1.0):
+def world(color=(0.05, 0.05, 0.055), strength=1.0, seen=None):
+    """seen: what the camera sees of it, if that is darker than what it sends down"""
     w = bpy.data.worlds.new("w")
     bpy.context.scene.world = w
     w.use_nodes = True
     bg = w.node_tree.nodes.get("Background") or w.node_tree.nodes.new("ShaderNodeBackground")
     bg.inputs[0].default_value = (*color, 1)
     bg.inputs[1].default_value = strength
+    if seen:
+        t = w.node_tree; b2, mix, lp = t.nodes.new("ShaderNodeBackground"), t.nodes.new("ShaderNodeMixShader"), t.nodes.new("ShaderNodeLightPath"); b2.inputs[0].default_value = (*seen, 1); b2.inputs[1].default_value = strength; out = next(n for n in t.nodes if n.type == "OUTPUT_WORLD")
+        t.links.new(lp.outputs["Is Camera Ray"], mix.inputs[0]); t.links.new(bg.outputs[0], mix.inputs[1]); t.links.new(b2.outputs[0], mix.inputs[2]); t.links.new(mix.outputs[0], out.inputs["Surface"])
     return w
 
 
@@ -137,10 +141,11 @@ def lights(kind, center=(0, 0, 1.0), scale=1.0):
         area("key", at(-3.4, -0.5, 1.1), center, 0.7 * s, 300 * p, (1.0, 0.95, 0.88))
         area("kick", at(2.6, 2.4, 1.4), center, 0.8 * s, 34 * p, (0.75, 0.85, 1.0))
     elif kind == "mood":
-        world((0.015, 0.019, 0.021), 1.0)  # night, sky and lamp as grey as the game's camera makes them (white balance, saturation -14)
+        fill = float(os.environ.get("HL_FILL", 3.5)); world((0.015 * fill, 0.019 * fill, 0.021 * fill), 1.0, (0.015, 0.019, 0.021))  # shadows as open as in the game: measured in the Unity scene, where the shaded side of a cover has 14 to 28 % of the brightness of the face
+         # night, sky and lamp as grey as the game's camera makes them (white balance, saturation -14)
         area("moon", at(2.4, 2.8, 4.2), center, 1.4 * s, 210 * p, (0.74, 0.81, 0.92))
         area("lamp", at(-2.6, -1.7, 1.9), center, 0.45 * s, 120 * p, (1.0, 0.80, 0.60))
-        area("bounce", at(0.5, -3.2, -0.6), center, 2.4 * s, 9 * p, (0.60, 0.67, 0.69))
+        area("bounce", at(0.5, -3.2, -0.6), center, 2.4 * s, 9 * p * fill, (0.60, 0.67, 0.69))
     return kind
 
 
@@ -168,11 +173,79 @@ def orbit(target, dist, yaw, pitch=0.0, fov=30.0, **kw):
     return camera(Vector(target) + d, target, fov, **kw)
 
 
+FAR, MOST = 0.8, 4.0  # from so many millimetres of her on one pixel the Hue grows stronger, up to so many times: its holes get smaller with distance, its light does not
+GLOW = ((0.006, 0.10), (0.022, 0.05))  # how far it spreads (share of the picture's height) and how much of it
+
+
+def blur(a, w):
+    """A soft spread of w pixels."""
+    h, b = a.shape[:2]
+    fy, fx = np.fft.fftfreq(h)[:, None], np.fft.rfftfreq(b)[None]
+    k = np.exp(-2 * (np.pi * w) ** 2 * (fx * fx + fy * fy))[..., None]
+    return np.fft.irfft2(np.fft.rfft2(a, axes=(0, 1)) * k, s=(h, b), axes=(0, 1)).astype(np.float32)
+
+
+def shining(path, at):
+    """One picture with the Hue in it. Everything else goes through the tone curve, the Hue is laid over it as it is: the curve would turn sick green into olive. at: where it sits."""
+    import OpenImageIO as oiio, PyOpenColorIO as ocio
+    s = bpy.context.scene
+    im, vl, tmp = s.render.image_settings, s.view_layers[0], path[:-4] + ".tmp.exr"
+    vl.use_pass_emit = True
+    l = bpy.data.lights.new("hue_lamp", "POINT")
+    l.energy, l.color, l.shadow_soft_size = VIOLET, srgb("#7b3cff"), 0.02
+    lamp = link(bpy.data.objects.new("hue_lamp", l))
+    lamp.location = at
+    im.media_type, im.file_format, im.color_depth = "MULTI_LAYER_IMAGE", "OPEN_EXR_MULTILAYER", "32"
+    s.render.filepath = tmp
+    bpy.ops.render.render(write_still=True)
+    im.media_type, im.file_format = "IMAGE", "PNG"
+    bpy.data.objects.remove(lamp, do_unlink=True)
+    f, part, i = oiio.ImageInput.open(tmp), {}, 0
+    while f.seek_subimage(i, 0):  # every pass is a part of its own
+        k, names = str(f.spec().getattribute("name")), list(f.spec().channelnames)
+        a = np.asarray(f.read_image(i, 0, 0, len(names), "float"), np.float32)
+        part.update({(k + "." + n if "." not in n else n): a[..., j] for j, n in enumerate(names)})
+        i += 1
+    f.close()
+    os.remove(tmp)
+    def ch(*keys):
+        for k in keys:
+            q = [[v for n, v in part.items() if n.endswith(k + "." + c)] for c in "RGB"]
+            if all(q): return np.stack([v[0] for v in q], -1)
+        raise KeyError((keys, sorted(part)))
+    C, E = ch("Combined"), ch("Emission", "Emit")
+    D = np.ascontiguousarray(np.maximum(C - E, 0) * 2.0 ** s.view_settings.exposure, np.float32)
+    cfg = ocio.Config.CreateFromFile(os.path.join(bpy.utils.resource_path("LOCAL"), "datafiles", "colormanagement", "config.ocio"))
+    v = ocio.DisplayViewTransform(src=ocio.ROLE_SCENE_LINEAR, display=s.display_settings.display_device, view=s.view_settings.view_transform)
+    cfg.getProcessor(v).getDefaultCPUProcessor().applyRGB(D)
+    D = np.clip(D, 0, 1)
+    D = np.where(D <= 0.04045, D / 12.92, ((D + 0.055) / 1.055) ** 2.4)
+    c, big = s.camera, max(s.render.resolution_x, s.render.resolution_y)
+    w = c.data.ortho_scale if c.data.type == "ORTHO" else 2 * (c.matrix_world.translation - Vector(at)).length * math.tan(c.data.angle / 2)
+    X = E * float(np.clip(w / big * 1000 / FAR, 1, MOST))
+    G = sum(blur(X, r * X.shape[0]) * k for r, k in GLOW) if X.max() > 0.01 else 0
+    O = D + X / np.maximum(X.max(-1, keepdims=True), 1) + np.maximum(G, 0)
+    O = np.clip(O, 0, 1)
+    O = np.where(O <= 0.0031308, O * 12.92, 1.055 * np.maximum(O, 1e-6) ** (1 / 2.4) - 0.055)
+    q = oiio.ImageOutput.create(path)
+    q.open(path, oiio.ImageSpec(O.shape[1], O.shape[0], 3, "uint8"))
+    q.write_image((O * 255 + 0.5).astype(np.uint8))
+    q.close()
+
+
+VIOLET = 0.012  # strength of the light that comes out of the arm (watts)
+
+
 def render(path):
     os.makedirs(os.path.dirname(path), exist_ok=True)
-    bpy.context.scene.render.filepath = path
     t = time.time()
-    bpy.ops.render.render(write_still=True)
+    e = bpy.data.objects.get("HUE")
+    if e is not None and any(m.node_tree and "HUE" in m.node_tree.nodes and m.node_tree.nodes["CLAY"].outputs[0].default_value < 0.5 for m in bpy.data.materials):
+        bpy.context.view_layer.update()
+        shining(path, tuple(e.matrix_world.translation))
+    else:
+        bpy.context.scene.render.filepath = path
+        bpy.ops.render.render(write_still=True)
     print("RENDER %s %.1fs" % (os.path.basename(path), time.time() - t), flush=True)
     return path
 

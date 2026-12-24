@@ -77,7 +77,7 @@ namespace DrownedStar.Game.HeroStage
             Gear.Dress();
             _springs = new HeroSprings(file, Bone, body.transform) { Wind = wind };
             _ropes = new HeroRopes(file, Bone, body.transform);
-            _twist = new HeroTwist(Bone);
+            _twist = new HeroTwist(Bone, body.transform);
             _feet = new HeroFeet(Bone, body.transform);
             _face = new HeroFace(transform, Bone, meshes.Where(m => m.sharedMesh.GetBlendShapeIndex("Blink_L") >= 0).ToArray(), file.eyes);
             Clips = new HeroAnimator(body, clips, HeroClips.Read(clipInfo.text));

@@ -3,6 +3,7 @@
 Skin takes the weights of her body, point by point. Cloth takes them from the skin under it and evens them out along the cloth; a sleeve listens to its own arm only, a trouser leg to its own leg.
 Buttons, buckles and other small things move stiffly with the spot they are sewn to. The coat hangs from the hips on nine chains of bones; covers, book, book chain and satchel have bones of their own.
 Twist bones: UpperArm_Twist stays behind the roll of the upper arm at the shoulder, LowerArm_Twist goes along with the hand at the wrist.
+UpperArm_Half (in chains.json) turns half as far as the upper arm: skin and cloth round the armhole go over from the trunk to it and from it to the arm, so that nothing collapses under a raised arm.
 """
 import os, sys, json, glob, re, numpy as np
 from scipy.spatial import cKDTree
@@ -20,8 +21,8 @@ near = lambda a, b: np.abs((a - b + 180) % 360 - 180)
 
 # ------------------------------------------------------------------------------------------------ bones
 # chain of the coat: angle, panels it carries, heights of its joints (the last one is the hem, measured)
-COAT = dict(Coat_F=(-9, "Left"), Coat_LF=(27, "Left"), Coat_L=(62, "Left"), Coat_LS=(98, "Left"), Coat_LB=(133, "Left"), Coat_B=(166, "Left"), Coat_E=(190, "Left"), Coat_RB=(-152, "RightBack"), Coat_RS=(-114, "RightBack"), Coat_RF=(-48, "RightFront"), Coat_RG=(-12, "RightFront"))
-LEGS, HANGJ, FRONTJ = 1.0, (1.06, .92), (17, 38); LEVELS = (1.11, .86, .60, .36); HANG = (1.145, 1.05); SHORT = dict(leg=0.0, turn=(1.16, 1.09), hang=(1.06, .92), front=(17, 38), back=(-135, -105))  # above the first height the coat goes with the body, below the second one with its chains. They turn just below the belt: a thigh that comes up high must lift the cloth from there
+COAT = dict(Coat_F=(-9, "Left"), Coat_LF=(27, "Left"), Coat_L=(62, "Left"), Coat_LS=(98, "Left"), Coat_LB=(133, "Left"), Coat_B=(166, "Left"), Coat_E=(190, "Left"), Coat_RB=(-152, "RightBack"), Coat_RS=(-114, "RightBack"), Coat_RH=(-81, "RightFront"), Coat_RF=(-48, "RightFront"), Coat_RG=(-12, "RightFront"))
+LEGS, HANGJ, FRONTJ = 1.0, (1.06, .92), (17, 38); LEVELS = (1.11, .86, .60, .36); HANG = (1.145, 1.05); SHORT = dict(leg=0.0, turn=(1.16, 1.09), hang=(1.06, .92), front=(17, 38), back=(-135, -105)); SEWNTO = (.93, .99); SEAT = dict(share=.75, z=(.97, 1.07), side=(40, 65))  # above the first height the coat goes with the body, below the second one with its chains. They turn just below the belt: a thigh that comes up high must lift the cloth from there
 
 
 def bone(n, p, h, t, x=(1, 0, 0)):
@@ -35,16 +36,17 @@ def sheet(name, full=True):
 def chains():
     D = sheet("Coat"); isl = np.array([str(k) for k in D["isl"]]); I = isl[D["LI"]]; B = []
     for n, (a, own) in COAT.items():
-        V = D["LV"][[k.startswith("coat." + own) and "Sleeve" not in k for k in I]].astype(float); m = near(ang(V), a) < 11; low = V[m, 2].min() if n not in ("Coat_RF", "Coat_RG") else .80; z = ([q for q in LEVELS if q > low + .07] or [low + .10]) + [low]; P = []
+        V = D["LV"][[k.startswith("coat." + own) and "Sleeve" not in k for k in I]].astype(float); m = near(ang(V), a) < 11; low = V[m, 2].min() if n not in ("Coat_RH", "Coat_RF", "Coat_RG") else .80; z = ([q for q in LEVELS if q > low + .07] or [low + .10]) + [low]; P = []
         for q in z: w = np.exp(-((V[:, 2] - q) / .02) ** 2 - (near(ang(V), a) / 7) ** 2) + 1e-12; r = (np.hypot(V[:, 0], V[:, 1] - C0[1]) * w).sum() / w.sum(); P.append([np.sin(np.radians(a)) * r, C0[1] - np.cos(np.radians(a)) * r, q])
         out = np.array([np.sin(np.radians(a)), -np.cos(np.radians(a)), 0]); B += [bone("%s_%d" % (n, i + 1), "Hips" if i == 0 else "%s_%d" % (n, i), P[i], P[i + 1], np.cross([0, 0, 1.0], out)) for i in range(len(P) - 1)]
     D = sheet("Book"); isl = [str(k) for k in D["names"]]; part = lambda n: D["LV"][D["LP"] == isl.index(n)].astype(float)
     ways = np.array([(a, b, c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1) if a or b or c])
     for n, p, more in (("Cover_L", "boardL", ()), ("Cover_R", "boardR", ("spine",)), ("Cover_M", "stubs", ())):  # they fold over the seam that holds them on the collar
-        V = part(p); lo = V[V[:, 2] < V[:, 2].min() + .05].mean(0); hi = V[V[:, 2] > V[:, 2].max() - .05].mean(0); q = np.array([lo[0] * .75, lo[1], 1.582 if n != "Cover_M" else 1.595]); B.append(bone(n, "UpperChest", q, [q[0] + (hi[0] - lo[0]) * .5, hi[1], hi[2]])); V = np.concatenate([V, *(part(k) for k in more)]); B[-1]["corners"] = V[sorted({int((V @ w).argmax()) for w in ways})].round(4).tolist()  # what must not dip into the ground
+        V = part(p); lo = V[V[:, 2] < V[:, 2].min() + .05].mean(0); hi = V[V[:, 2] > V[:, 2].max() - .05].mean(0); q = np.array([lo[0] * .75, lo[1], 1.582 if n != "Cover_M" else 1.595]); b = bone(n, "UpperChest", q, [q[0] + (hi[0] - lo[0]) * .5, hi[1], hi[2]]); B += [dict(b, name="Yoke" + n[5:]), dict(b, parent="Yoke" + n[5:])] if n != "Cover_M" else [b]; V = np.concatenate([V, *(part(k) for k in more)]); B[-1]["corners"] = V[sorted({int((V @ w).argmax()) for w in ways})].round(4).tolist()  # what must not dip into the ground
     B += [bone("Folio_1", "Hips", (.150, -.004, 1.150), (.203, -.004, 1.082)), bone("Folio_2", "Folio_1", (.203, -.004, 1.082), (.226, -.004, .735))]
     c, r = rope(part("swag")); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); n = 6; seg = L[-1] / n; m = int(np.ceil((CHAIN - L[-1]) / seg)); q = np.stack([np.interp(np.linspace(0, L[-1], n + 1), L, c[:, k]) for k in range(3)], 1); q = np.concatenate([park(c[0], seg * np.arange(m, 0, -1)), q]); B += [dict(bone("Swag_%d" % (i + 1), "Hips" if i == 0 else "Swag_%d" % i, q[i], q[i + 1], (0, 1, 0)), **({"park": True} if i < m else {})) for i in range(n + m)]; print("chain: %.2f m hang out on %d bones, %d bones behind the ring" % (L[-1], n, m))
     B += [bone("Satchel_1", "Hips", (-.216, -.006, 1.075), (-.240, -.004, .806))]
+    K = {b["name"]: b for b in json.load(open(os.path.join(RIG, "skeleton.json")))}; B += [dict(K[S + "UpperArm"], name=S + "UpperArm_Half") for S in ("Left", "Right")]
     os.makedirs(RIG, exist_ok=True); json.dump(B, open(os.path.join(RIG, "chains.json"), "w"), indent=1); return B
 
 
@@ -146,6 +148,8 @@ class Rig:
             for k, (n, _a) in enumerate(C):
                 w = np.interp(x, A, np.eye(len(A))[k]) if len(A) > 1 else np.ones(m.sum()); ch = [b for b in s.names if b.rsplit("_", 1)[0] == n]; z = np.array([s.S[b]["head"][2] for b in ch] + [s.S[ch[-1]]["tail"][2]]); mid = (z[:-1] + z[1:]) / 2; mid[0] = z[0] - .02; mid = np.minimum.accumulate(mid)
                 for j, b in enumerate(ch): o[m, s.ix[b]] += w * (np.interp(-V[m, 2], -mid, np.eye(len(ch))[j]) if len(ch) > 1 else 1)
+            if p == "RightBack":  # down to the hem of the short front the two are sewn together: there the back goes over into the chain on the hip
+                lo, hi = COAT["Coat_RS"][0], COAT["Coat_RH"][0]; g = np.clip((x - lo) / (hi - lo), 0, 1) * step(*SEWNTO, V[m, 2]); q = o[m] * (1 - g[:, None]); q[:, s.ix["Coat_RH_1"]] += g; o[m] = q
         return o
 
     def raw(s, zone, part, V, isl):
@@ -154,11 +158,20 @@ class Rig:
         for o in np.unique(own): m = own == o; W[m] = s.skin.at(V[m], o)
         W = s.wide(W); short = step(*SHORT["front"], -ang(V)) * step(*SHORT["back"], ang(V))
         if part in ("coat", "waistcoat", "jacket", "belt", "pshirt", "shirt", "jshirt", "satband", "cross"): W = s.noleg(W, 1 - LEGS * step(1.17, 1.10, V[:, 2]) * step(*FRONTJ, np.abs(ang(V))) if part == "jacket" else 1 - SHORT["leg"] * step(*SHORT["turn"], V[:, 2]) * short if part == "coat" else 1.0)  # the jacket has no belt: where it lies on the hip it goes with the thigh, or a deep crouch comes through it. The same for the short right side of the coat
+        if zone in ("Bound_Under", "Bound_Boots") and part == "trousers": W = s.noleg(W, SEAT["share"] * step(*SEAT["z"], V[:, 2]) * step(*SEAT["side"], np.abs(ang(V))))  # under the belted coat the hip of the trousers stays with the hips: a raised thigh would bulge through the skirt right below the belt
         if zone in ("Bound_Coat", "Bound_Under") and part in ("coat", "waistcoat", "shirt"):  # over the shoulder blades it hangs from the yoke, under the book covers, and does not ride up with the arm
             k = step(.285, .195, np.abs(V[:, 0])) * step(1.30, 1.42, V[:, 2]) * step(.03, .07, V[:, 1]) * np.array([.15 if "RightSleeve" in q else 1.0 for q in isl])  # the stump of the cut-off sleeve goes with the arm, or its torn edge stands up in spikes behind a raised arm
             for n, i in s.ix.items():
                 if "UpperArm" in n or "Shoulder" in n: g = W[:, i] * k * (1.0 if "UpperArm" in n else .88); W[:, i] -= g; W[:, s.ix["UpperChest"]] += g
         if part in ("coat", "jacket"): hang = step(*HANGJ, V[:, 2]) if part == "jacket" else step(*HANG, V[:, 2]) if not SHORT["leg"] else step(*HANG, V[:, 2]) * (1 - short) + step(*SHORT["hang"], V[:, 2]) * short; t = (hang * np.array(["Sleeve" not in k for k in isl]))[:, None]; W = W * (1 - t) + s.skirt(V, isl) * t
+        return W
+
+    def sleeves(s, c, W, isl, reach=.030):
+        """A sleeve belongs to the arm from three centimetres below the armhole on, measured along the cloth: the underside of the short right one hangs beside the ribs, and the nearest skin there is half trunk."""
+        from scipy.sparse.csgraph import dijkstra
+        sl = np.array(["Sleeve" in k for k in isl]); n = len(c.V); a, b = (np.bincount(c.w[m], minlength=n) > 0 for m in (sl, ~sl)); e = np.unique(np.sort(np.concatenate([c.F[:, [0, 1]], c.F[:, [1, 2]], c.F[:, [2, 0]]]), 1), axis=0); ln = np.linalg.norm(c.V[e[:, 0]] - c.V[e[:, 1]], axis=1); d = dijkstra(coo_matrix((ln, (e[:, 0], e[:, 1])), (n, n)).tocsr(), False, np.nonzero(a & b)[0], min_only=True); W = W.copy()
+        for S in ("Left", "Right"):
+            m = np.array([S + "Sleeve" in k for k in isl]); t = step(.003, reach, d[c.w[m]])[:, None]; w = W[m]; i = [s.ix[S + "UpperArm"], s.ix[S + "LowerArm"]]; o = np.zeros_like(w); o[:, i] = w[:, i]; q = o.sum(1, keepdims=True); W[m] = w * (1 - t) + np.where(q > .05, o / np.maximum(q, 1e-6), np.eye(len(s.names))[i[0]]) * t
         return W
 
     def zone(s, z, D, full=None):
@@ -168,7 +181,7 @@ class Rig:
         elif z == "Bound_Glove": m = name == "glove"; W[:] = s.wide(s.skin.exact(V)[0])
         elif z == "Bound_Covers":
             for p, b in (("boardL", "Cover_L"), ("shoe", "Cover_L"), ("turnL", "Cover_L"), ("boardR", "Cover_R"), ("calfR", "Cover_R"), ("turnR", "Cover_R"), ("spine", "Cover_R"), ("stumps", "Cover_M"), ("stubs", "Cover_M")):
-                m = np.char.startswith(name.astype(str), p); t = step(1.572, 1.600, V[m, 2])[:, None]; W[m] = s.only(m.sum(), b) * t + s.only(m.sum(), "UpperChest") * (1 - t)
+                m = np.char.startswith(name.astype(str), p); t = step(1.572, 1.600, V[m, 2])[:, None]; W[m] = s.only(m.sum(), b) * t + s.only(m.sum(), b.replace("Cover", "Yoke") if b != "Cover_M" else "UpperChest") * (1 - t)
         elif z == "Bound_Folio":
             W[:] = s.only(len(V), "Folio_2"); m = name == "frog"; t = step(1.150, 1.095, V[m, 2])[:, None]; W[m] = s.only(m.sum(), "Hips") * (1 - t) + s.only(m.sum(), "Folio_1") * t; m = name == "frogrivets"; W[m] = s.only(m.sum(), "Folio_1") * .5 + s.only(m.sum(), "Hips") * .5
             m = name == "swag"; c = [b for b in s.names if b.startswith("Swag_")]; H = np.array([s.S[b]["head"] for b in c] + [s.S[c[-1]]["tail"]]); g = pieces(F, len(V)); w = np.zeros((m.sum(), len(s.names))); vm = np.nonzero(m)[0]
@@ -179,27 +192,43 @@ class Rig:
             for p, r in MAIN[z].items():
                 fm = S["LP"][S["LF"][:, 0]] == names.index(p)
                 if not fm.any(): continue
-                u, inv = np.unique(S["LF"][fm], return_inverse=True); X = S["LV"][u].astype(float); base = lambda q: np.array([k.split(":")[0] for k in q]); c = Cloth(X, inv.reshape(-1, 3), S["LW"][u], base(si[u])); c.even(s.raw(z, p, X, si[u]), r); C.append((p, c)); m = name == p; W[m] = c.give(V[m], panel=base(I[m]))
+                u, inv = np.unique(S["LF"][fm], return_inverse=True); X = S["LV"][u].astype(float); base = lambda q: np.array([k.split(":")[0] for k in q]); c = Cloth(X, inv.reshape(-1, 3), S["LW"][u], base(si[u])); R_ = s.raw(z, p, X, si[u]); c.even(s.sleeves(c, R_, si[u]) if p == "jacket" else R_, r); C.append((p, c)); m = name == p; W[m] = c.give(V[m], panel=base(I[m]))
             todo = np.isnan(W[:, 0]); g = pieces(F, len(V))
             if todo.any():
                 X = V[todo]; best = np.full(len(X), 1e9); w = np.zeros((len(X), len(s.names)))
                 for p, c in C: d = c.t.query(X)[0]; m = d < best; best[m] = d[m]; w[m] = c.give(X[m])
                 W[todo] = w
+                if z == "Tweed_Jacket":  # hem, lining and threads of a sleeve hang on the sleeve, however near the ribs are
+                    for p_, q_ in (("jseam", "Right"), ("jlining", "Right"), ("jthreads", "Right"), ("jturn", "Left"), ("jelbow", "Left")): m = name == p_; W[m] = dict(C)["jacket"].give(V[m], panel=np.full(m.sum(), "jacket.%sSleeve" % q_))
+                    # the tie lies on the middle of the shirt and keeps its width: at every height it moves like the skin in the middle of the chest; only above the knot each half of the loop goes over to its own side of the collar
+                    m = np.char.startswith(name.astype(str), "tie"); X = V[m]; h = np.linspace(X[:, 2].min(), X[:, 2].max(), 48); y = np.array([X[np.abs(X[:, 2] - q) < .015, 1].mean() for q in h]); mid = s.wide(s.skin.at(np.column_stack([np.full(48, -.007), y, h]), "trunk")); mid = np.stack([np.convolve(np.pad(c, 3, mode="edge"), np.ones(7) / 7, "valid") for c in mid.T], 1); mid = np.stack([np.interp(X[:, 2], h, c) for c in mid.T], 1); t = (step(1.470, 1.525, X[:, 2]) * np.char.startswith(name[m].astype(str), "tieloop"))[:, None]; W[m] = mid * (1 - t) + s.wide(s.skin.at(X, "trunk")) * t
                 for p in parts:
                     if any(q in p for q in STIFF):
                         for q in np.unique(g[name == p]): m = g == q; W[m] = W[m].mean(0)
+            if z == "Bound_Coat":  # the upper edge of the old collar goes with the covers sewn to it, the lower one with the coat
+                from scipy.spatial import cKDTree; m, q = np.nonzero(name == "stand")[0], np.nonzero(name == "whip")[0]; X = V[m]; lo, hi = (np.array([f(X[np.abs(X[:, 0] - x) < .02, 2]) for x in X[:, 0]]) for f in (np.min, np.max)); t = step(.015, .08, np.abs(X[:, 0])) * step(.10, .70, (X[:, 2] - lo) / np.maximum(hi - lo, 1e-4)); u = t[cKDTree(X).query(V[q])[1]]
+                for k in np.unique(g[q]): u[g[q] == k] = u[g[q] == k].mean()
+                for i, k in ((m, t), (q, u)): W[i] *= 1 - k[:, None]; W[i, np.where(V[i, 0] > 0, s.ix["Yoke_L"], s.ix["Yoke_R"])] += k
             if z in ("Bound_Boots", "Plain_Shoes", "Tweed_Oxfords"):  # a sole bends across the ball of the foot, evenly through its thickness
                 m = np.array(["Sole" in k for k in name])
                 for S_ in ("Left", "Right"):
                     k = m & np.char.startswith(name.astype(str), S_); toe, foot = s.S[S_ + "Toes"], s.S[S_ + "Foot"]; h = np.array(toe["head"]); d = un((np.array(toe["tail"]) - h) * [1, 1, 0]); t = step(-.022, .026, (V[k] - h) @ d)[:, None]; W[k] = s.only(k.sum(), S_ + "Foot") * (1 - t) + s.only(k.sum(), S_ + "Toes") * t
             if z == "Tweed_Satchel":
                 m = ~np.isin(name, ("satband",)); W[m] = s.only(m.sum(), "Satchel_1"); m = ~m; t = step(1.20, 1.07, V[m, 2])[:, None]; W[m] = W[m] * (1 - t) + s.only(m.sum(), "Satchel_1") * t
-        return s.twist(V, W)
+        return s.half(s.twist(V, W))
 
     def twist(s, V, W):
         for S in ("Left", "Right"):
             for b in ("UpperArm", "LowerArm"):
                 q = s.S[S + b]; h, e = np.array(q["head"]), np.array(q["tail"]); u = (V - h) @ (e - h) / ((e - h) @ (e - h)); t = step(.68, .02, u) if b == "UpperArm" else step(.24, .96, u); i, k = s.ix[S + b], s.ix[S + b + "_Twist"]; w = W[:, i].copy(); W[:, k] += w * t; W[:, i] = w * (1 - t)
+        return W
+
+
+    def half(s, W):
+        """Between trunk and upper arm lies a bone that turns half as far: what hung half on each hangs on it."""
+        for S in ("Left", "Right"):
+            a, t = [s.ix[S + "UpperArm"], s.ix[S + "UpperArm_Twist"]], [s.ix[n] for n in (S + "Shoulder", "UpperChest", "Chest", "Spine", "Hips", "Neck", "Head")]; wa, wt = W[:, a].sum(1), W[:, t].sum(1); q = wa + wt; m = np.nonzero((wa > 1e-6) & (wt > 1e-6))[0]; k = (wa[m] / q[m])[:, None]; h = 1 - np.abs(2 * k - 1)
+            W[np.ix_(m, a)] *= 1 - h / 2 / k; W[np.ix_(m, t)] *= 1 - h / 2 / (1 - k); W[m, s.ix[S + "UpperArm_Half"]] += q[m] * h[:, 0]
         return W
 
 
@@ -230,7 +259,8 @@ def web(D, W, names, S="Left", a=.85, b=.40, thr=.10, turns=8):
 
 
 def limit(W, n=4):
-    W = np.where(W < .006, 0, W); c = np.partition(W, -n, axis=1)[:, -n][:, None]; W = np.where(W < c, 0, W); return W / W.sum(1, keepdims=True)
+    """Four bones for a point. What the fifth has is taken from all, so that a bone fades out before it is dropped: cut off hard, neighbours with different bones stand up like teeth."""
+    W = np.where(W < .006, 0, W); c = np.partition(W, -n - 1, axis=1)[:, -n - 1][:, None]; W = np.maximum(W - c, 0); return W / W.sum(1, keepdims=True)
 
 
 

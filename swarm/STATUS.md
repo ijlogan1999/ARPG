@@ -32,21 +32,17 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 9:53 AM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 1:30 PM New York. If the work stops, exactly here it goes on:**
 
-1. Step 4, the fine model, has passed: review round 7 (`reviews/step4_round7/REVIEW.md`) found nothing above minor. Its ten minor faults are corrected (D486).
-   Coat set 99,796 triangles, limit 100,000. The whole chain after a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm`
-   (looks with commas, sheets with spaces, exactly like this), then `python lods.py`. The script goes on when a step fails: look for "Error" in its output, in `hero/work/game/log_<look>.txt` and in
-   `hero/work/tex/log_<Sheet>.txt`. After a change of `reduce.py`, `seat.py`, `bake.py` or `tex.py` only: copy `hero/work/game/full/sheet_*.npz` to `hero/work/game/`, `python reduce.py <sheets>`, then
-   `bash run/after.sh "Coat Kit Book Plain Tweed" <review folder>` (bakes, paints, rebuilds the looks, renders the review pictures, about 6 minutes).
-2. Now: step 5, textures. Round 1 was given to a fresh reviewer at 9:52 AM (`reviews/step5_round1/ORDER.md`, answer in `REVIEW.md` beside it). At least three rounds. After corrections:
-   `bash tools/blender/hero/run/again.sh "<looks,comma>|-" "<sheets to convert>|-" "<sheets only to paint>|-"`, then `bash run/round4.sh step5_round2 color`, look at every picture, new reviewer.
-   The cloth rules (`posed.py` for the previews, `HeroSprings.cs` for the game) are the same in both since D482 to D485.
-3. The mouth has teeth, gums and a tongue (`hair/mouth.py`), and its corners part slowly (`headw.py`); look at the test pose `jaw` again.
-4. Unity: scripts are committed, among them the new rule that covers and coat hem fold over on the ground. It compiles but has not run in the scene yet: `stage/deliver.sh` is next.
-   Prepared for later steps: `run/round4.sh <folder> color` (step 5), `run/round6.sh` (test poses), `run/round7.sh` (frames of every clip), `run/round8.py` (scene),
-   `run/final.py` (beauty shots, turntables, film), `run/hero.py` (fills `/hero`).
-5. Not in git yet, only on Ian's PC: `Assets/Scenes/HeroStage.unity`, `Assets/Art/HeroStage` (87 MB), `Assets/Art/Characters/occult_scholar_hero` (compress the colour maps first).
+1. Step 5, textures and materials, has passed: review round 5 (`reviews/step5_round5/REVIEW.md`) found nothing above minor. Its thirteen minor faults are being corrected on the side (sheets with `tex.py` and `skin.py`).
+   Coat set 99,415 triangles, limit 100,000. After a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm` (looks with commas, sheets with spaces), then `python lods.py`.
+   After a change of paint only: `bash run/chain.sh "<sheets to paint>|-"` (paints, zones, hair, weights, fit, assembles the looks, lighter versions; about 65 seconds without painting). Both go on when a step fails: look for "Error" in the output,
+   in `hero/work/game/log_<look>.txt` and in `hero/work/tex/log_<Sheet>.txt`.
+2. Now: step 6, skeleton and test poses. `bash run/round6.sh step6_round1` makes the pictures, the order for the reviewer is `reviews/step6_round1/ORDER.md`. At least three rounds.
+3. Then step 7, the seven clips (`bash run/round7.sh step7_round1`, order in `reviews/step7_round1/ORDER.md`), and step 8, the Unity scene (`run/round8.py`).
+4. Unity: `bash tools/blender/hero/stage/deliver.sh C:/Users/ijlog/Documents/ARPG/hero/work/zones C:/Users/ijlog/Documents/ARPG/hero/work/rig/chains.json` brings model, clips and textures into the scene and rebuilds it (about 90 seconds, Unity must be closed).
+   `run/final.py` (beauty shots, turntables, film) and `run/hero.py` (fills `/hero`) are ready and have not run yet.
+5. Not in git yet, only on Ian's PC: `Assets/Scenes/HeroStage.unity`, `Assets/Art/HeroStage` (87 MB), `Assets/Art/Characters/occult_scholar_hero` (they go in once, at the end).
    Not made yet: `/hero`, `/renders`. `MORNING_REPORT.md` is an interim version. The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).
 **Ian's rule since 2026-12-23: classes differ in body and movement, items change the look** (D336 to D341, art bible section 9).
 
@@ -56,7 +52,7 @@ Type "continue" in the art thread, or give this section to a new one.
 | 2 Concepts | done: `concepts/00` to `10` (10 = three class bodies in the same clothes) |
 | 3 Blockout and review | passed in round 10 (`reviews/step3_round10/REVIEW.md`, nothing above minor) |
 | 4 High poly, game mesh, bakes | game mesh, UVs, bakes and lighter versions work for all pieces; passed in round 7 (`reviews/step4_round7/REVIEW.md`, nothing above minor) |
-| 5 Textures and materials | first complete set painted, review rounds open |
+| 5 Textures and materials | seven sheets, hair and eyes; passed in round 5 (`reviews/step5_round5/REVIEW.md`, nothing above minor) |
 | 6 Rig, weights, deformation tests | rig, weights, moving cloth and test poses work, review rounds open |
 | 7 Seven clips | all seven made (`tools/blender/hero/stage/README.md`), review rounds open |
 | 8 Unity scene and final renders | scene `Assets/Scenes/HeroStage.unity` runs with the finished model and item swapping; light, materials, review rounds, final renders open |

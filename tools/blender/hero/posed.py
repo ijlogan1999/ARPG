@@ -20,7 +20,7 @@ HINGE = dict(Cover=(-14, 165))  # covers turn about their seam only: degrees for
 OVER = ("Coat",)  # cloth that stays on the side of a leg on which it lay at rest: the leg pushes it ahead and never comes through
 WIDE = 1.6  # so many times wider than it is counts a leg there, so that it does not slip between two chains
 # Round the body from the right half of the vent to the edge of the left one. Neighbours in one cloth are tied to each other (how firmly), the others only have cloth between them in the jacket (0).
-ROUND = ("Coat_RB_1", "Coat_RS_1", "Coat_RF_1", "Coat_RG_1", "Coat_F_1", "Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1", "Coat_B_1", "Coat_E_1"); TIE = (.6, 0, .6, None, .6, .6, .6, .6, .6, .6)  # share the neighbour goes along; 0: two edges side by side, not sewn together; None: they lie on each other
+ROUND = ("Coat_RB_1", "Coat_RS_1", "Coat_RH_1", "Coat_RF_1", "Coat_RG_1", "Coat_F_1", "Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1", "Coat_B_1", "Coat_E_1"); TIE = (.6, 0, .6, .6, None, .6, .6, .6, .6, .6, .6)  # share the neighbour goes along; 0: two edges side by side, not sewn together; None: they lie on each other
 LINKS = [(a, b, q, k % 2) for k, (a, b, q) in enumerate(zip(ROUND, ROUND[1:], TIE)) if q]  # last: every second pair is worked out at once, for those share no chain
 NEAR = [(a, b, k % 2) for k, (a, b, q) in enumerate(zip(ROUND, ROUND[1:], TIE)) if q == 0]
 BETWEEN = (.25, .5, .75)  # places between two linked chains that keep off the legs as well
@@ -202,19 +202,28 @@ class Springs:
 
 class Stage:
     SHARE = .6  # of the roll that the twist bones take
+    YOKE = ("Left", "Yoke_L", 1, 1.0), ("Right", "Yoke_R", -1, 1.1)
+    GIVE = 1.0  # how far the bone between trunk and arm draws in when the arm goes to the front
 
     def __init__(s, chains=("chains.json",), hair=True):
         s.B = json.load(open(os.path.join(RIG, "skeleton.json"))); ex = [b for c in chains for b in json.load(open(os.path.join(RIG, c)))]; h = os.path.join(WORK, "hair", "hair_bones.json")
         if hair and os.path.exists(h): ex += json.load(open(h))
         s.S = {b["name"]: b for b in s.B + ex}; g = {}
         for b in ex:
-            if not b["name"].startswith("Swag"): g.setdefault(b["name"] if b["name"].startswith("Cover") else b["name"].rsplit("_", 1)[0], []).append(b["name"])
+            if not b["name"].startswith(("Swag", "Yoke")) and not b["name"].endswith("_Half"): g.setdefault(b["name"] if b["name"].startswith("Cover") else b["name"].rsplit("_", 1)[0], []).append(b["name"])
         s.chains = list(g.values()); s.swag = [b["name"] for b in ex if b["name"].startswith("Swag")]; s.links = LINKS; s.caps = capsules(s.S); s.J = {n: np.array(b["head"]) for n, b in s.S.items()}; s.T = {n: np.array(b["tail"]) for n, b in s.S.items()}
 
     def _twist(s, M):
         for S in ("Left", "Right"):
             for b, src, base, sg in ((S + "LowerArm", S + "Hand", S + "LowerArm", 1), (S + "UpperArm", S + "UpperArm", S + "Shoulder", -1)):
                 u = un(s.T[b] - s.J[b]); a = roll(M[base][0].T @ M[src][0], u); A = M[b][0] @ turn(u, sg * s.SHARE * a)[0]; M[b + "_Twist"] = (A, M[b][0] @ s.J[b] + M[b][1] - A @ s.J[b])
+            if S + "UpperArm_Half" in s.J:  # half of the arm's swing; A is still the upper arm without most of its roll
+                b, C = S + "UpperArm", M[S + "Shoulder"][0]; r = C.T @ A; w = np.array([r[2, 1] - r[1, 2], r[0, 2] - r[2, 0], r[1, 0] - r[0, 1]]); a = np.arctan2(np.linalg.norm(w) / 2, (np.trace(r) - 1) / 2); H = C @ turn(un(w), a / 2)[0] if a > 1e-6 else C
+                H = H * (1 - s.GIVE * (1 - (un(w)[1] ** 2 if a > 1e-6 else 1)) * (1 - np.cos(a / 2))); M[b + "_Half"] = (H, M[b][0] @ s.J[b] + M[b][1] - H @ s.J[b])  # raised sideways it keeps its size; held out to the front it draws in, or the armpit opens to a hole
+        C, c = M["UpperChest"]  # a collarbone that comes up pushes the book cover on its side shut behind the head, and the collar it is sewn to with it
+        for S, b, sg, k in s.YOKE:
+            if b not in s.J: continue
+            d = un(s.J[S + "UpperArm"] - s.J[S + "Shoulder"]); e = max(np.degrees(np.arcsin(np.clip((C.T @ M[S + "Shoulder"][0] @ d)[2], -1, 1)) - np.arcsin(d[2])), 0); F = np.array(s.S[b]["frame"]); A = C @ turn(F[:, 2], np.radians(sg * k * (e + e * e / 120)))[0]; M[b] = (A, C @ s.J[b] + c - A @ s.J[b])
         return M
 
     def _swag(s, M, grip=0.0):

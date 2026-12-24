@@ -19,6 +19,7 @@ class Dressed:
             if clay and m.node_tree and "CLAY" in m.node_tree.nodes: m.node_tree.nodes["CLAY"].outputs[0].default_value = 1
         for o in list(col.objects):
             if o.name.startswith(tuple(skip)) and skip: o.hide_render = True; continue
+            if o.type != "MESH": s.hue = (o, np.array(o.location)); continue  # the place of the violet lamp
             if o.name.startswith("Hair_"):
                 k = o.name[5:]; n = len(o.data.vertices); W = H.get(k + "|W"); V = np.empty(n * 3, np.float32); o.data.vertices.foreach_get("co", V); V = V.reshape(-1, 3)
                 if W is None or len(W) != n: W, B_ = np.ones((n, 1)), ["Head"]
@@ -28,6 +29,7 @@ class Dressed:
             s.obs.append((o, D))
 
     def move(s, M):
+        if getattr(s, "hue", None): R, t = M["RightLowerArm"]; s.hue[0].location = R @ s.hue[1] + t
         for o, D in s.obs:
             V, N = posed.skin(D, M); me = o.data; me.vertices.foreach_set("co", V.astype(np.float32).ravel()); me.normals_split_custom_set_from_vertices(N.tolist()); me.update()
 

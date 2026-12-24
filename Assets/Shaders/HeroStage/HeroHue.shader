@@ -1,4 +1,5 @@
-// What lies behind the holes in her forearm: a colour that is green when met straight on and magenta along the edge (ART_DIRECTION 1.2).
+// What lies behind the holes in her forearm: a colour that is sick green when met straight on and magenta from the side (ART_BIBLE, the Hue).
+// The painted sheet carries two things: green channel, how strongly the floor shines; blue channel, the violet it throws round itself.
 // Drawn after the fog, so no fog greys it. It lies on the floor of the holes, behind the tendons, and its depth is made in the shader.
 Shader "DrownedStar/Hero Hue"
 {
@@ -54,12 +55,14 @@ Shader "DrownedStar/Hero Hue"
             float3 p = float3(at, k * 7.3 + t * (1 + k * 0.4)) - float3(slide.xy + slide.zz * 0.5, 0) * d * _Scale;
             light += Veins(p) * (1 - 0.28 * k);
         }
-        light = 0.10 + 0.75 * light;
+        light = 0.45 + 0.45 * light;
         const float3 green = float3(0.9193, -0.1403, 0.1804), magenta = float3(0.6811, 0.2163, -0.1785);
-        float turn = saturate(pow(1 - facing, 1.25) + 0.12 * sin(_Time.y * 0.6 + i.uv.x * 40));
-        float3 lab = lerp(green, magenta, smoothstep(0.45, 0.95, turn));
-        float mask = SAMPLE_TEXTURE2D(_Mask, sampler_Mask, i.sheet).r;
-        return float4(float3(0.0060, 0.0050, 0.0042) + OkToLinear(lab) * light * mask * _Glow * (0.92 + 0.08 * sin(_Time.y * 2.03)), 1); // the floor itself is nearly black
+        float turn = saturate(facing + 0.06 * (HueNoise(float3(i.uv * _Scale * 0.4, 4 + t * 0.6)) - 0.5));                 // the angle alone decides, no crumbs of the other colour
+        float3 hue = OkToLinear(green) * smoothstep(0.40, 0.74, turn) + OkToLinear(magenta) * (1 - smoothstep(0.30, 0.62, turn)); // dim between them, or their mixture would be a dull beige
+        float2 mask = SAMPLE_TEXTURE2D(_Mask, sampler_Mask, i.sheet).gb;
+        float far = clamp(length(fwidth(i.near)) * 1000 / 0.8, 1, 4);                                                        // the holes get smaller with distance, their light does not
+        float3 shine = hue * light * mask.x + float3(0.198, 0.051, 1) * 0.22 * mask.y;
+        return float4(float3(0.0060, 0.0050, 0.0042) + shine * _Glow * far * (0.92 + 0.08 * sin(_Time.y * 2.03)), 1);         // the floor itself is nearly black
     }
     ENDHLSL
     SubShader

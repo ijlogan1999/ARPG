@@ -161,21 +161,21 @@ def cards(L, kinds, r):
 
 
 def lashes(edges, r, seg=3):
-    """Upper: short and thin, some missing. The right ones hang with the lid. Lower: hardly there. Roots sit on the front edge of the margin."""
+    """Upper: short, dark, uneven, some missing. The right ones hang with the lid. Lower: hardly there. Roots sit on the front edge of the margin."""
     L, K = [], []; last = ""
     for side in "LR":
         X, E = edges[side]; s = corner(side); hang = 1.0 if side == "R" else 0.0; span = X[-1] - X[0]
-        for up, n in ((1, 18), (0, 9)):
+        for up, n in ((1, 16 if side == "L" else 14), (0, 9)):
             k = 0 if up else 2; g = (np.arange(n) + .5 + r.uniform(-.34, .34, n)) / n * (.86 if up else .66) + (.10 if up else .26)  # 0 at the nose, 1 at the temple
-            if up and side == "R": g = np.delete(g, [4, 11])  # gaps
+            if up and side == "R": g = np.delete(g, [3, 7, 12])  # gaps
             if up and side == "L": g = np.delete(g, [7])
             for q in g:
                 x = X[0] + span * q if s > 0 else X[-1] - span * q; at = lambda z: np.array([z] + [np.interp(z, X, E[:, k, j]) for j in (0, 1)]); e, b = at(x), np.array([x] + [np.interp(x, X, E[:, k + 1, j]) for j in (0, 1)]); e = e * .80 + b * .20; tg = un(at(x + .0008) - at(x - .0008)); fan = np.interp(q, [0, .3, 1], [-.30, .02, .75]) * s + r.normal(0, .07); t = np.linspace(0, 1, seg + 1 if up else 3)[:, None]
-                if up: ln = np.interp(q, [0, .25, .7, 1], [.0036, .0052, .0066, .0056]) * r.uniform(.78, 1.08); y = -(t * (1 - .22 * t)) * .98; z = (-.20 - .34 * hang) * t + (.66 - .30 * hang + r.normal(0, .05)) * t ** 2
+                if up: ln = np.interp(q, [0, .25, .7, 1], [.0038, .0056, .0072, .0062]) * r.uniform(.60, 1.12); y = -(t * (1 - .30 * t)) * .90; z = (-.10 - .30 * hang) * t + (.86 - .24 * hang + r.normal(0, .08)) * t ** 2
                 else: ln = r.uniform(.0022, .0036); y = -.66 * t; z = -.80 * t + .30 * t ** 2
                 P = e + ln * (np.concatenate([0 * t, y, z], 1) + tg * fan * t * (.6 + .4 * t)); D = un(np.gradient(P, axis=0)); B = np.broadcast_to(tg, D.shape); B = un(B - D * (B * D).sum(1, keepdims=True)); N = np.cross(B, D); N *= np.sign(N[:, 2:] * (1 if up else -1) + 1e-9); N = un(N * .6 + [0, -.8, .35 if up else -.1]); c = "%s%d" % (("lash", r.integers(10)) if up else ("lower", r.integers(6)))
                 while c == last: c = "%s%d" % (("lash", r.integers(10)) if up else ("lower", r.integers(6)))
-                last = c; K.append(c); L.append((P + MID[side], B, .0014 if up else .0012, .0025 if up else .0018, N))
+                last = c; K.append(c); L.append((P + MID[side], B, .0017 if up else .0012, .0030 if up else .0018, N))
     return cards(L, K, r)
 
 

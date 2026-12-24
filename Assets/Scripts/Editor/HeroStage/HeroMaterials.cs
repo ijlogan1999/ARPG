@@ -39,7 +39,7 @@ namespace DrownedStar.Editor.HeroStage
             new() { slot = "Linen", tile = 0.20f, detailNormal = 1.1f, detailColor = 1.0f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.9f, sheen = 0.08f, fuzz = 0.03f },
             new() { slot = "Tweed", tile = 0.048f, detailNormal = 1.0f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.08f, fuzz = 0.10f },
             new() { slot = "Knit", tile = 0.06f, detailNormal = 1.1f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.12f },
-            new() { slot = "Suede", tile = 0.16f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.10f },
+            new() { slot = "Suede", tile = 0.16f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.06f, fuzz = 0.05f },
             new() { slot = "Leather", tile = 0.28f, detailNormal = 0.5f, detailColor = 0.4f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.68f },
             new() { slot = "Strap", tile = 0.28f, detailNormal = 0.4f, detailColor = 0.4f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.5f }, // flat and dry: smoother, and the light behind her burns white patches where it goes over the shoulder
             new() { slot = "Calf", tile = 0.22f, detailNormal = 0.9f, detailColor = 0.5f, detailSmooth = 0.5f },
@@ -83,8 +83,15 @@ namespace DrownedStar.Editor.HeroStage
         {
             int cut = slot.LastIndexOf('_');
             string sheet = cut > 0 ? slot[..cut] : slot, kind = cut > 0 ? slot[(cut + 1)..] : "Leather";
+            bool inner = kind == "Inner"; // the inner copy of a coat's cloth: the same cloth, drawn from the inside only
+            if (inner) { kind = sheet == "Tweed" ? "Tweed" : "Wool"; slot = sheet + "_" + kind; }
             Look l = Of(slot, kind);
-            if (Cloth.Contains(kind)) return Fabric(sheet, kind, l);
+            if (Cloth.Contains(kind))
+            {
+                Material cloth = Fabric(sheet, kind, l);
+                if (!inner && (kind == "Wool" || kind == "Tweed")) DoubleSided(cloth); // cut open and swinging: whoever looks into such cloth sees its other side, not the street behind it
+                return cloth;
+            }
             return kind switch
             {
                 "Hair" => Hair(sheet),
@@ -116,14 +123,14 @@ namespace DrownedStar.Editor.HeroStage
             return m;
         }
 
-        // And what of that light reaches the walls of the holes and comes through their thin rims. Weight 0: as bright by day as by night, like the floor.
+        // And what of that light reaches the walls of the holes and the undersides of the tendons: a weak violet, painted in its own colour. Weight 0: as bright by day as by night, like the floor.
         private static Material Shining(Material m, string sheet)
         {
             Texture e = Map(sheet, "Emissive");
             if (e == null) return m;
             m.SetTexture("_EmissiveColorMap", e);
             m.SetFloat("_UseEmissiveIntensity", 0);
-            m.SetColor("_EmissiveColor", new Color(0.479f, 1, 0.027f) * 1.3f); // #B8FF2E
+            m.SetColor("_EmissiveColor", Color.white * 0.33f); // the map is coloured, 0.33 = the shader's brightness 1.5 times 0.22
             m.SetFloat("_EmissiveExposureWeight", 0);
             m.SetFloat("_AlbedoAffectEmissive", 0);
             m.EnableKeyword("_EMISSIVE_COLOR_MAP");
@@ -186,7 +193,7 @@ namespace DrownedStar.Editor.HeroStage
             m.SetFloat("_SmoothnessMin", Or(l.smoothMin, 0));
             m.SetFloat("_SmoothnessMax", Or(l.smoothMax, 0.8f));
             float sheen = Or(l.sheen, 0.04f);
-            m.SetColor("_SpecularColor", (kind == "Wool" ? new Color(sheen * 0.77f, sheen * 0.97f, sheen * 1.23f) : new Color(sheen, sheen, sheen * 1.05f)).gamma); // black wool stays cooler than leather in the gas light
+            m.SetColor("_SpecularColor", (kind == "Wool" ? new Color(sheen, sheen * 0.94f, sheen * 0.85f) : new Color(sheen, sheen, sheen * 1.05f)).gamma); // black dye over olive: moonlight must not make a navy coat of it
             Texture d = Load("T_Detail_" + kind);
             m.SetFloat("_useThreadMap", d != null ? 1 : 0);
             if (d != null) m.SetTexture("_ThreadMap", d);

@@ -3,26 +3,41 @@ using UnityEngine;
 
 namespace DrownedStar.Game.HeroStage
 {
-    /// <summary>Spreads the roll of hand and upper arm over the twist bones, so that sleeves and skin do not wring at the wrist and the shoulder.</summary>
+    /// <summary>Spreads the roll of hand and upper arm over the twist bones, so that sleeves and skin do not wring at the wrist and the shoulder, and turns the bone between trunk and upper arm half as far as the arm, so that nothing collapses round the armhole.</summary>
     public sealed class HeroTwist
     {
         private const float Share = 0.6f;
 
         private struct Limb { public Transform Source, Twist; public Quaternion Rest, TwistRest; public Vector3 Axis; public float Sign; }
 
+        private struct Joint { public Transform Arm, Twist, Half; public Quaternion ArmRest, TwistRest, HalfRest; public Vector3 Ahead; }
+
+        private struct Yoke { public Transform Bone, Chest, Collar, Arm; public Quaternion Rest; public Vector3 Up; public float Height, Share; }
+
         private readonly Limb[] _limbs = new Limb[4];
+        private readonly Joint[] _shoulders = new Joint[2];
+        private readonly Yoke[] _yokes = new Yoke[2];
 
         /// <summary>Takes the bind pose as the state without any roll.</summary>
-        public HeroTwist(Func<string, Transform> find)
+        public HeroTwist(Func<string, Transform> find, Transform root)
         {
             int n = 0;
             foreach (string side in new[] { "Left", "Right" })
             {
                 // the skin at the wrist goes along with the hand, the skin at the shoulder stays behind the upper arm
                 _limbs[n++] = New(find(side + "Hand"), find(side + "LowerArm_Twist"), 1);
-                _limbs[n++] = New(find(side + "UpperArm"), find(side + "UpperArm_Twist"), -1);
+                Transform arm = find(side + "UpperArm"), twist = find(side + "UpperArm_Twist"), half = find(side + "UpperArm_Half");
+                _limbs[n++] = New(arm, twist, -1);
+                if (arm != null && twist != null && half != null) _shoulders[n / 2 - 1] = new Joint { Arm = arm, Twist = twist, Half = half, ArmRest = arm.localRotation, TwistRest = twist.localRotation, HalfRest = half.localRotation, Ahead = arm.parent.InverseTransformDirection(root.forward) };
+                Transform yoke = find(side == "Left" ? "Yoke_L" : "Yoke_R"), chest = find("UpperChest"), collar = find(side + "Shoulder");
+                if (yoke == null || chest == null || collar == null || arm == null) continue;
+                Vector3 up = chest.InverseTransformDirection(root.up);
+                _yokes[n / 2 - 1] = new Yoke { Bone = yoke, Chest = chest, Collar = collar, Arm = arm, Rest = yoke.localRotation, Up = up, Height = Rise(chest, collar, arm, up), Share = side == "Left" ? -1 : 1.1f };
             }
         }
+
+        // How many degrees a collarbone points upward, seen from the chest.
+        private static float Rise(Transform chest, Transform collar, Transform arm, Vector3 up) => Mathf.Rad2Deg * Mathf.Asin(Mathf.Clamp(Vector3.Dot(chest.InverseTransformDirection((arm.position - collar.position).normalized), up), -1, 1));
 
         private static Limb New(Transform source, Transform twist, float sign)
         {
@@ -42,6 +57,22 @@ namespace DrownedStar.Game.HeroStage
                 float angle = 2 * Mathf.Rad2Deg * Mathf.Atan2(turn.x * axis.x + turn.y * axis.y + turn.z * axis.z, turn.w);
                 angle = Mathf.DeltaAngle(0, angle);
                 l.Twist.localRotation = Quaternion.AngleAxis(angle * Share * l.Sign, axis) * l.TwistRest;
+            }
+            foreach (Joint s in _shoulders)
+            {
+                if (s.Half == null) continue;
+                Quaternion swing = s.Arm.localRotation * s.Twist.localRotation * Quaternion.Inverse(s.ArmRest * s.TwistRest);   // the arm's way out of the rest pose without most of its roll
+                s.Half.localRotation = Quaternion.Slerp(Quaternion.identity, swing, 0.5f) * s.HalfRest;
+                swing.ToAngleAxis(out float angle, out Vector3 axis);
+                if (angle > 180) angle = 360 - angle;
+                float side = angle > 0.01f ? Vector3.Dot(axis, s.Ahead) : 1;   // raised sideways it keeps its size; held out to the front it draws in, or the armpit opens to a hole
+                s.Half.localScale = Vector3.one * (1 - (1 - side * side) * (1 - Mathf.Cos(angle * 0.5f * Mathf.Deg2Rad)));
+            }
+            foreach (Yoke y in _yokes)
+            {
+                if (y.Bone == null) continue;
+                float e = Mathf.Max(Rise(y.Chest, y.Collar, y.Arm, y.Up) - y.Height, 0);   // a collarbone that comes up pushes the book cover on its side shut behind the head
+                y.Bone.localRotation = y.Rest * Quaternion.AngleAxis(y.Share * (e + e * e / 120), Vector3.forward);
             }
         }
     }

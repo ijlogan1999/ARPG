@@ -12,19 +12,19 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.abspath(os.path
 N = 2048; PAD = 5
 hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) / 255
 ss = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
-DARK, WARM, GREY, WHITE = hx("#292421"), hx("#3a2f28"), hx("#7a7875"), hx("#8f8c87")
+DARK, WARM, GREY, WHITE = hx("#292421"), hx("#3a2f28"), hx("#7d7a74"), hx("#a8a59d")
 
 # name: width in pixels, width in metres, share of grey strands, how it is made
 CARDS = dict(
     under_a=(272, .026, .02, dict(n=560, clumps=5, pinch=.55, short=.24, opaque=1)),
     under_b=(256, .025, .26, dict(n=520, clumps=4, pinch=.50, short=.30, opaque=1)),
     under_c=(224, .021, .05, dict(n=330, clumps=5, pinch=.34, short=.42)),
-    mid_a=(200, .0170, .025, dict(n=225, clumps=3, pinch=.24, short=.26, enter=.38)),
-    mid_b=(184, .0155, .34, dict(n=200, clumps=3, pinch=.22, short=.32, enter=.38)),
-    mid_g=(176, .0150, .55, dict(n=185, clumps=3, pinch=.24, short=.30, enter=.36)),
-    lock_a=(116, .0095, .02, dict(n=92, clumps=2, pinch=.15, short=.26, enter=.44)),
-    lock_b=(108, .0090, .30, dict(n=80, clumps=2, pinch=.14, short=.30, enter=.44)),
-    lock_g=(100, .0085, .52, dict(n=76, clumps=1, pinch=.18, short=.26, enter=.40)),
+    mid_a=(200, .0170, .025, dict(n=225, clumps=3, pinch=.42, short=.46, enter=.38, fold=.58)),
+    mid_b=(184, .0155, .34, dict(n=200, clumps=3, pinch=.40, short=.46, enter=.38, fold=.58)),
+    mid_g=(176, .0150, .55, dict(n=185, clumps=3, pinch=.40, short=.42, enter=.36, fold=.58, old=.74)),
+    lock_a=(116, .0095, .02, dict(n=92, clumps=2, pinch=.30, short=.48, enter=.44, fold=.50)),
+    lock_b=(108, .0090, .30, dict(n=80, clumps=2, pinch=.30, short=.48, enter=.44, fold=.50)),
+    lock_g=(100, .0085, .52, dict(n=76, clumps=1, pinch=.34, short=.40, enter=.40, fold=.50, old=.74)),
     thin_a=(80, .0065, .10, dict(n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
     thin_g=(68, .0058, .62, dict(old=1, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .10, dict(n=3)),
@@ -68,22 +68,22 @@ class Sheet:
 def color(r, grey, z, root=.52, tone=1.0, old=0):
     """Colour along one strand: dark and a little uneven, dry and browner to the tip, darker where it lies deep and near the root."""
     if r.random() < grey:  # a hair that went grey: from the root on, unevenly, and only the few centimetres that have grown since. Further out it is as dark as the others
-        b = DARK + (GREY + (WHITE - GREY) * r.uniform(0, 1) ** 1.4 - DARK) * (r.uniform(.70, 1.05) if old else r.uniform(.45, 1)); d = DARK + (WARM - DARK) * r.uniform(0, .7); t0, t1 = (r.uniform(.70, 1.0) if old else r.uniform(.22, .40)), r.uniform(.12, .30); f, p, k = r.uniform(5, 14), r.uniform(0, 6.28), r.uniform(.06, .20); b, d = b * r.uniform(.84, 1.02) * tone, d * tone; deep = .62 + .38 * z
+        b = DARK + (GREY + (WHITE - GREY) * r.uniform(0, 1) ** 1.4 - DARK) * (r.uniform(.88, 1.10) * old if old else r.uniform(.55, 1)); d = DARK + (WARM - DARK) * r.uniform(0, .7); t0, t1 = (r.uniform(.70, 1.0) if old else r.uniform(.22, .40)), r.uniform(.12, .30); f, p, k = r.uniform(5, 14), r.uniform(0, 6.28), r.uniform(.06, .20); b, d = b * r.uniform(.90, 1.05) * tone, d * tone; deep = (.86 + .14 * z) if old else (.66 + .34 * z)
         return lambda t: np.maximum((d + (b - d) * ((1 - ss((t - t0) / t1)) * (1 - k + k * np.sin(f * t * 6.28 + p)))[:, None]) * (.86 + .14 * ss(t / .20))[:, None] * deep, .110)
     else: b = DARK + (WARM - DARK) * r.uniform(0, .7) ** 1.5; b = b * r.uniform(.92, 1.08) * tone; tip = b * 1.08 + (WARM - DARK) * r.uniform(.1, 1.1)
     deep = .50 + .50 * z
     return lambda t: np.maximum((b + (tip - b) * ss((t - .45) / .5)[:, None]) * (root + (1 - root) * ss(t / .30))[:, None] * deep, .110)  # nothing darker than #1C1C1C
 
 
-def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=0, bend=.35, ropes=6, enter=.30, old=0):
+def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=0, bend=.35, ropes=6, enter=.30, old=0, fold=.34):
     """One card. Unwashed hair: strands stick together in ropes, ropes gather into clumps, clumps end at different lengths. enter: ropes and strands begin one after the other over this share, so a card
     may start in the middle of the head; cards at the parting begin below it (cards.py, v0)."""
     S = Sheet(w, h); t = np.arange(h) / h; lo, hi = PAD + 1.5, w - PAD - 1.5; mid, half = (lo + hi) / 2, (hi - lo) / 2; U = lambda a, b, *k: r.uniform(a, b, k); H = []
     g = (np.arange(clumps) + .5) / clumps * 2 - 1 + U(-.25, .25, clumps) / clumps; go, gl, gz, gp, gg, gt = U(-1, 1, clumps), 1 - short * U(0, .45, clumps), U(.35, 1, clumps), U(0, 6.28, clumps), U(.4, 1.6, clumps), U(.90, 1.10, clumps)
     m = max(int(ropes), 1); c = np.concatenate([g[k] + ((np.arange(m) + U(.2, .8, m)) / m * 2 - 1) * 1.04 / clumps for k in range(clumps)]); ck = np.repeat(np.arange(clumps), m); M = len(c); cz, ct, ca, cf, cp, ce = U(0, 1, M), U(.86, 1.14, M), U(.006, .028, M), U(.3, 1.0, M), U(0, 6.28, M), 1 - short * U(0, .55, M) ** 1.3; cg = r.normal(0, 1, M); cs = U(0, 1, M)
-    fold = 1 - (1 - .34) * ss((t - .02) / .55)
+    fold = 1 - (1 - fold) * ss((t - .02) / .55)
     for i in range(n):
-        x0 = np.clip((i + r.random()) / n * 2 - 1, -1, 1); j = int(np.argmin(np.abs(c - x0) + np.abs(r.normal(0, .10 / clumps, M)))); k = ck[j]; stray = r.random() < (.06 if n > 30 else .22); o = x0 - c[j]; gather = 1 - (1 - (pinch if not stray else 1.05)) * ss((t - .03) / .92) ** .85
+        x0 = np.clip((i + r.random()) / n * 2 - 1, -1, 1); j = int(np.argmin(np.abs(c - x0) + np.abs(r.normal(0, .10 / clumps, M)))); k = ck[j]; stray = r.random() < (.11 if n > 30 else .22); o = x0 - c[j]; gather = 1 - (1 - (pinch if not stray else 1.05)) * ss((t - .03) / .92) ** .85
         way = g[k] * (1 - .10 * ss(t)) + .16 * go[k] * t ** 1.6 / clumps ** .5 + .04 * np.sin(t * 4.4 * gg[k] + gp[k]) * t; rope = (c[j] - g[k]) * gather + ca[j] * np.sin(6.28 * cf[j] * t + cp[j]) * t ** .6 * ss(t / .5) / clumps ** .3
         x = way + rope + o * (fold if not stray else 1 + .3 * t) + (bend * (1.0 if stray else .10)) * r.normal(0, .42) * t ** 1.9 + r.uniform(.002, .010) * np.sin(t * r.uniform(9, 24) + r.uniform(0, 6.28)) * (.02 + 1.2 * t * ss(t / .5)); x = mid + half * np.where(np.abs(x) < .86, x, np.sign(x) * (.86 + .14 * np.tanh((np.abs(x) - .86) / .14)))
         end = np.clip(gl[k] * ce[j] * (1 - .35 * short * r.uniform(0, 1) ** 1.5) + r.normal(0, .012), .12, .995); start = enter * (.70 * cs[j] + .30 * r.random()); z = np.clip(.34 * gz[k] + .36 * cz[j] + .30 * (1 - min(abs(o) * M * .9, 1)) * r.uniform(.6, 1), 0, 1); w0 = wide * r.uniform(.78, 1.25); cut = r.random() < .30
@@ -106,11 +106,11 @@ def single(w, h, r, grey, n=3, wide=2.5, lo=.5, white=1, light=.7):
 
 def cell(kind, w, h, r, j=0):
     """Small cards. brow: a few fine hairs, each with its own root, the last two are one single hair. lash: three to five that fan out and thin to nothing. lower: one to three."""
-    S = Sheet(w, h); t = np.arange(h) / h; n = dict(brow=r.integers(2, 5) if j < 6 else 1, lash=r.integers(3, 6), lower=r.integers(1, 4))[kind]
+    S = Sheet(w, h); t = np.arange(h) / h; n = dict(brow=r.integers(2, 5) if j < 6 else 1, lash=r.integers(2, 5), lower=r.integers(1, 4))[kind]
     for i in range(n):
         x0 = ((i + r.uniform(.2, .8)) / n * 2 - 1) * dict(brow=.55, lash=.62, lower=.6)[kind]; lean = dict(brow=r.normal(0, .20), lash=.26 * x0 + r.normal(.02, .07), lower=.34 * x0 + r.normal(0, .12))[kind]; arc = dict(brow=r.normal(.05, .10) * (1 if j < 6 else 3), lash=r.normal(.03, .06), lower=r.normal(0, .08))[kind]
-        x = w / 2 + w / 2 * np.clip(x0 + lean * t + arc * t * t, -.93, .93); t0 = r.uniform(0, .45) if kind == "brow" and n > 1 else 0; e = min(t0 + r.uniform(.46, .62), .985) if t0 else r.uniform(*dict(brow=(.62, .98), lash=(.60, .98), lower=(.45, .95))[kind]); w0 = dict(brow=3.3, lash=3.3, lower=3.4)[kind] * r.uniform(.8, 1.15); u = np.clip((t - t0) / (e - t0), 0, 1); W = w0 * (.6 + .4 * ss(u / .1)) * (1 - .85 * ss((u - .25) / .75)); z = r.random()
-        S.strand(x, W, t0, e, color(r, dict(brow=.10, lash=.03, lower=.05)[kind], z, dict(brow=1.1, lash=.9, lower=1.7)[kind]), r.random(), z)
+        x = w / 2 + w / 2 * np.clip(x0 + lean * t + arc * t * t, -.93, .93); t0 = r.uniform(0, .45) if kind == "brow" and n > 1 else 0; e = min(t0 + r.uniform(.46, .62), .985) if t0 else r.uniform(*dict(brow=(.62, .98), lash=(.60, .98), lower=(.45, .95))[kind]); w0 = dict(brow=3.3, lash=6.4, lower=4.2)[kind] * r.uniform(.8, 1.15); u = np.clip((t - t0) / (e - t0), 0, 1); W = w0 * (.6 + .4 * ss(u / .1)) * (1 - .85 * ss((u - .25) / .75)); z = r.random()
+        S.strand(x, W, t0, e, color(r, dict(brow=.10, lash=.03, lower=.05)[kind], z, dict(brow=1.1, lash=.55, lower=1.2)[kind]), r.random(), z)
     return S.done()
 
 
