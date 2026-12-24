@@ -32,15 +32,15 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 8:45 AM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 9:25 AM New York. If the work stops, exactly here it goes on:**
 
-1. Step 4, the fine model. Review round 5 (`reviews/step4_round5/REVIEW.md`) found 3 major and 11 minor faults, the coat set had only minor ones. All corrected and converted (D461 to D476).
-   Coat set 99,091 triangles, limit 100,000. The whole chain after a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm`
+1. Step 4, the fine model, has passed: review round 7 (`reviews/step4_round7/REVIEW.md`) found nothing above minor. Its ten minor faults are being corrected now, together with the textures.
+   Coat set 99,192 triangles, limit 100,000. The whole chain after a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm`
    (looks with commas, sheets with spaces, exactly like this), then `python lods.py`. The script goes on when a step fails: look for "Error" in its output, in `hero/work/game/log_<look>.txt` and in
    `hero/work/tex/log_<Sheet>.txt`. After a change of `reduce.py`, `seat.py`, `bake.py` or `tex.py` only: copy `hero/work/game/full/sheet_*.npz` to `hero/work/game/`, `python reduce.py <sheets>`, then
    `bash run/after.sh "Coat Kit Book Plain Tweed" <review folder>` (bakes, paints, rebuilds the looks, renders the review pictures, about 6 minutes).
-2. Round 6 of step 4 (`reviews/step4_round6/ORDER.md`): the pictures are rendered (`bash run/round4.sh step4_round6 clay`), the fresh reviewer works since 8:41 AM and writes `REVIEW.md` there. It sees only pictures, art bible, brief and order.
-   If that passes: `bash run/round4.sh step5_round1 color` and `reviews/step5_round1/ORDER.md`.
+2. Next: step 5, textures. `bash run/round4.sh step5_round1 color`, look at every picture, then a fresh reviewer with `reviews/step5_round1/ORDER.md`. At least three rounds.
+   The cloth rules (`posed.py` for the previews, `HeroSprings.cs` for the game) are the same in both since D482 to D485.
 3. The mouth has teeth, gums and a tongue (`hair/mouth.py`), and its corners part slowly (`headw.py`); look at the test pose `jaw` again.
 4. Unity: scripts are committed, among them the new rule that covers and coat hem fold over on the ground. It compiles but has not run in the scene yet: `stage/deliver.sh` is next.
    Prepared for later steps: `run/round4.sh <folder> color` (step 5), `run/round6.sh` (test poses), `run/round7.sh` (frames of every clip), `run/round8.py` (scene),
@@ -54,7 +54,7 @@ Type "continue" in the art thread, or give this section to a new one.
 | 1 Art bible | done: `ART_BIBLE.md` |
 | 2 Concepts | done: `concepts/00` to `10` (10 = three class bodies in the same clothes) |
 | 3 Blockout and review | passed in round 10 (`reviews/step3_round10/REVIEW.md`, nothing above minor) |
-| 4 High poly, game mesh, bakes | game mesh, UVs, bakes and lighter versions work for all pieces; review rounds 1 to 5 done and corrected, round 6 running |
+| 4 High poly, game mesh, bakes | game mesh, UVs, bakes and lighter versions work for all pieces; passed in round 7 (`reviews/step4_round7/REVIEW.md`, nothing above minor) |
 | 5 Textures and materials | first complete set painted, review rounds open |
 | 6 Rig, weights, deformation tests | rig, weights, moving cloth and test poses work, review rounds open |
 | 7 Seven clips | all seven made (`tools/blender/hero/stage/README.md`), review rounds open |

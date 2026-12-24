@@ -131,6 +131,7 @@ def lights(kind, center=(0, 0, 1.0), scale=1.0):
         area("key", at(-2.2, -3.0, 2.2), center, 2.2 * s, 170 * p, (1.0, 0.97, 0.93))
         area("fill", at(3.0, -2.2, 0.8), center, 2.6 * s, 55 * p, (0.9, 0.95, 1.0))
         area("rim", at(1.6, 3.0, 2.4), center, 1.6 * s, 130 * p, (1.0, 1.0, 1.0))
+        area("floor", at(0.2, -0.6, -2.4), center, 3.0 * s, 16 * p, (1.0, 1.0, 1.0))  # what a studio floor throws back
     elif kind == "side":
         world((0.02, 0.02, 0.022), 0.6)
         area("key", at(-3.4, -0.5, 1.1), center, 0.7 * s, 300 * p, (1.0, 0.95, 0.88))

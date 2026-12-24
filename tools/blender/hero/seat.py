@@ -49,6 +49,9 @@ def seat(SV, SF, V, F, proud, reach=.013, it=14, most=.010):
         f = G[tri[bad]]; w = W[bad]; s = e[bad] / (w ** 2).sum(1); A, B = np.zeros_like(X), np.zeros(len(X))
         for c in range(3): np.add.at(A, f[:, c], -N[bad] * (w[:, c] ** 2 * s)[:, None]); np.add.at(B, f[:, c], w[:, c])
         X += A / np.maximum(B, 1e-9)[:, None] * 1.15; d = X - V; l = np.linalg.norm(d, axis=1, keepdims=True); X = V + d * np.minimum(1, most / np.maximum(l, 1e-9))
+    e = np.concatenate([G[:, [0, 1]], G[:, [1, 2]], G[:, [2, 0]]]); e = np.concatenate([e, e[:, ::-1]])
+    for w in (.60, .45):  # the cloth beside a pressed corner gives way too, or the corner would stand as a step
+        d = X - V; l = np.linalg.norm(d, axis=1); k = np.argsort(l[e[:, 1]]); i, j = e[k].T; m = l[j] * w > l[i]; q = d.copy(); q[i[m]] = d[j[m]] * w; X = V + q
     x, *_ = hits(P, N, X, G, reach); return X, first, int(((x > 0) & np.isfinite(x)).sum()), np.linalg.norm(X - V, axis=1).max()
 
 

@@ -13,13 +13,20 @@ WORK = os.path.normpath(os.path.join(HERE, "../../../hero/work")); ZON, RIG = os
 import rig
 G9 = np.array([0, 0, -9.81]); STEP = 1 / 120; AIR = 1.5; MAXBEND = np.radians(80)
 # first bone of a chain begins with: swings per second, damping (1 = no swing back), pull of the ground, radius of the cloth
-SPRING = dict(Coat=(1.5, .55, .6, .046), Folio=(1.9, .45, .5, .030), Satchel=(1.8, .45, .5, .040), Cover=(4.5, .35, .15, .010), Hair=(2.8, .40, .2, .004))
+SPRING = dict(Coat=(1.5, .55, .6, .034), Folio=(1.9, .45, .5, .030), Satchel=(1.8, .45, .5, .040), Cover=(4.5, .35, .15, .010), Hair=(2.8, .40, .2, .004))
 HOLD = dict(Coat=.7, Hair=.5)  # how much a joint wants to its own place at the body, the rest follows the joint above it
 HINGE = dict(Cover=(-14, 165))  # covers turn about their seam only: degrees forward and back
 OVER = ("Coat",)  # cloth that stays on the side of a leg on which it lay at rest: the leg pushes it ahead and never comes through
 WIDE = 1.6  # so many times wider than it is counts a leg there, so that it does not slip between two chains
-# chains sewn to one cloth, and how firmly
-LINKS = [(a, b, .6) for a, b in zip(("Coat_F_1", "Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1"), ("Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1", "Coat_B_1"))] + [("Coat_RB_1", "Coat_RS_1", .6)]
+# Round the body from the right half of the vent to the edge of the left one. Neighbours in one cloth are tied to each other (how firmly), the others only have cloth between them in the jacket (0).
+ROUND = ("Coat_RB_1", "Coat_RS_1", "Coat_RF_1", "Coat_F_1", "Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1", "Coat_B_1", "Coat_E_1"); TIE = (.6, 0, 0, .6, .6, .6, .6, .6, .6)
+LINKS = [(a, b, q, k % 2) for k, (a, b, q) in enumerate(zip(ROUND, ROUND[1:], TIE)) if q]  # last: every second pair is worked out at once, for those share no chain
+NEAR = [(a, b, k % 2) for k, (a, b, q) in enumerate(zip(ROUND, ROUND[1:], TIE)) if not q]
+BETWEEN = (.25, .5, .75)  # places between two linked chains that keep off the legs as well
+LEVEL = .4  # how far cloth keeps hanging straight down when the hips tip, instead of going with them like a board; not any more when she is upside down
+FAST, SUDDEN = 5, 260  # nothing that hangs moves faster beside her body than this (m/s), and no faster does it change its way (m/s2): a push that wants more takes some frames, instead of a jump
+SLIP = .3  # cloth beside a leg that comes forward is taken along by it, or slips off sideways if that is so much shorter than the way ahead
+SOFT = .05  # over this distance the push changes from the thigh to the shin
 CAPS = None
 
 
@@ -42,12 +49,14 @@ def roll(R, u):
 
 
 def capsules(S, actor=None):
-    """One capsule per part of a leg, as wide as the leg is (the same as stage/hero_json.py)."""
+    """One capsule per part of a leg, as wide as the leg is (stage/hero_json.py hands the same ones to the game)."""
     A = np.load(actor or os.path.join(RIG, "actor.npz")); names = [str(b) for b in A["bones"]]; C = []
-    def add(b, lo, hi, scale=.92, part=.5):
-        s = S[b]; h, t, F = np.array(s["head"]), np.array(s["tail"]), np.array(s["frame"]); ln = np.linalg.norm(t - h); q = (A["V"][A["W"][:, names.index(b)] > part] - h) @ F; m = (q[:, 1] > lo * ln) & (q[:, 1] < hi * ln); c = np.median(q[m][:, [0, 2]], 0); r = float(np.median(np.hypot(q[m, 0] - c[0], q[m, 2] - c[1]))) * scale; C.append((b, h + F @ [c[0], lo * ln, c[1]], h + F @ [c[0], hi * ln, c[1]], r))
+    def add(b, lo, hi, scale=.94, part=.5):
+        s = S[b]; h, t, F = np.array(s["head"]), np.array(s["tail"]), np.array(s["frame"]); ln = np.linalg.norm(t - h); q = (A["V"][A["W"][:, names.index(b)] > part] - h) @ F; w = .06 if b != "Hips" else 1; cut = [np.percentile(q[np.abs(q[:, 1] - k * ln) < w * ln][:, [0, 2]], (2, 98), 0) for k in np.linspace(max(lo, .06), min(hi, .94), 7)]; c = np.array([(k[0] + k[1]) / 2 for k in cut]); r = float(np.mean([(k[1] - k[0]) / 2 for k in cut])) * scale; c0, c1 = c[:3].mean(0), c[-3:].mean(0); C.append((b, h + F @ [c0[0], lo * ln, c0[1]], h + F @ [c1[0], hi * ln, c1[1]], r))  # the middle of its outline, not of its points: those lie closer in front
     for s in ("Left", "Right"): add(s + "UpperLeg", .05, .95); add(s + "LowerLeg", .02, .85)
-    add("Hips", .0, .9, .80, .4); return C
+    add("Hips", .0, .9, .62, .4)
+    for s in ("Left", "Right"): a, b = np.array(S[s + "Foot"]["head"]), np.array(S[s + "Toes"]["head"]); f = un((b - a) * [1, 1, 0]); C.append((s + "Foot", a * [1, 1, 0] - f * .035 + [0, 0, .060], b * [1, 1, 0] + f * .010 + [0, 0, .036], .036))  # the hem hangs over the heel
+    return C
 
 
 class Springs:
@@ -62,11 +71,28 @@ class Springs:
         for k in range(len(caps)): d = np.minimum(s._far(T, s.ca[k], s.ce[k]), s._far(mid, s.ca[k], s.ce[k])); s.clear[..., k] = np.minimum(s.cr[k] + s.ra, d - .001)
         c0 = np.array(S["Hips"]["head"]) if "Hips" in S else np.zeros(3); s.O = un((s.H[:, 0] - c0) * [1, 1, 0]); s.keep = np.zeros((2, n, m, len(caps))); ov = np.array([c[0].split("_")[0] in OVER for c in chains]); s.cloth = ov
         for w_, P_ in enumerate((T, mid)):
-            for k in range(len(caps)): v = P_ - s._near(P_, s.ca[k], s.ce[k]); so = np.einsum("nmi,ni->nm", v, s.O); l = np.linalg.norm(v - so[..., None] * s.O[:, None], axis=2); g = s._wall(l, s.clear[..., k]); s.keep[w_, ..., k] = np.where(ov[:, None] & s.has & (so > .005), np.clip((so - .001) / np.maximum(g, 1e-6), 0, 1), 0)
-        ix = {c[0]: i for i, c in enumerate(chains)}; s.links = [(ix[a], ix[b], j, np.linalg.norm(T[ix[a], j] - T[ix[b], j]), q) for a, b, q in links if a in ix and b in ix for j in range(min(len(chains[ix[a]]), len(chains[ix[b]])))]; s.on = False
-        s.side = np.repeat(np.arange(n)[:, None], 2, 1); s.mid = mid
-        for a, b, _s in links:
+            for k in range(len(caps)): v = P_ - s._near(P_, s.ca[k], s.ce[k]); so = np.einsum("nmi,ni->nm", v, s.O); l = s._aside(v - so[..., None] * s.O[:, None], s.ca[k], s.ce[k]); g = s._wall(l, s.clear[..., k]); s.keep[w_, ..., k] = np.where(ov[:, None] & s.has & (so > .005) & ("Foot" not in s.cb[k]), np.clip((so - .001) / np.maximum(g, 1e-6), 0, 1), 0)
+        ix = {c[0]: i for i, c in enumerate(chains)}; s.lnk = [(ix[a], ix[b], k) for a, b, _q, k in links if a in ix and b in ix]; s.links = [(ix[a], ix[b], j, np.linalg.norm(T[ix[a], j] - T[ix[b], j]), q) for a, b, q, _k in links if a in ix and b in ix for j in range(min(len(chains[ix[a]]), len(chains[ix[b]])))]; s.on = False
+        s.side = np.repeat(np.arange(n)[:, None], 2, 1); s.mid = mid; s.lk = []
+        for odd in (0, 1):  # links that share no chain are handled at once
+            K = [(a, b, j) for a, b, j, _r, _q in s.links if ov[a] and ov[b] and s._odd(a, b) == odd] + [(ix[a], ix[b], j) for a, b, o in NEAR if o == odd and a in ix and b in ix for j in range(min(len(chains[ix[a]]), len(chains[ix[b]])))]
+            if not K: continue
+            a, b, j = np.array(K).T; P = np.stack([(1 - f) * Q[a, j] + f * Q[b, j] for Q in (T, mid) for f in BETWEEN], 1); O = np.stack([un((1 - f) * s.O[a] + f * s.O[b]) for _ in (0, 1) for f in BETWEEN], 1); c, e = np.zeros(P.shape[:2] + (len(caps),)), np.zeros(P.shape[:2] + (len(caps),))
+            for k in range(len(caps)): c[..., k] = np.minimum(s.cr[k] + s.ra[a, j][:, None], s._far(P, s.ca[k], s.ce[k]) - .001); v = P - s._near(P, s.ca[k], s.ce[k]); so = (v * O).sum(2); g = s._wall(s._aside(v - so[..., None] * O, s.ca[k], s.ce[k]), c[..., k]); e[..., k] = np.where((so > .005) & ("Foot" not in s.cb[k]), np.clip((so - .001) / np.maximum(g, 1e-6), 0, 1), 0)
+            s.lk.append((a, b, j, O, c, e))
+        for a, b, _s, _k in links:
             if a in ix and b in ix: s.side[ix[a], 1], s.side[ix[b], 0] = ix[b], ix[a]
+
+    @staticmethod
+    def _outward(o, b):
+        """A thigh lifted past the horizontal faces the belly. The cloth on it is pushed up along the body then, never into it. o: side of the leg, b: outward from the body."""
+        return un(o - b * np.minimum((o * b).sum(-1, keepdims=True), 0))
+
+    def _mate(s, C, k):
+        """The other half of the same leg."""
+        b = s.cb[k]; o = b.replace("UpperLeg", "LowerLeg") if "UpperLeg" in b else b.replace("LowerLeg", "UpperLeg"); return C[s.cb.index(o)] if o != b and o in s.cb else None
+
+    def _odd(s, a, b): return [x for x in s.lnk if x[0] == a and x[1] == b][0][2]
 
     @staticmethod
     def _near(p, a, b): d = b - a; t = np.clip(((p - a) @ d) / max(d @ d, 1e-12), 0, 1); return a + d * t[..., None]
@@ -74,10 +100,15 @@ class Springs:
     def _far(p, a, b): return np.linalg.norm(p - Springs._near(p, a, b), axis=-1)
 
     @staticmethod
+    def _aside(v, a, b):
+        """How far aside of a leg: past its ends the full way counts, a leg is wider than it is only sideways. Otherwise the bent shin pulls the cloth down that lies on the thigh."""
+        u = (b - a) / max(np.linalg.norm(b - a), 1e-9); x = v @ u; return np.sqrt(np.maximum((v * v).sum(-1) - x * x, 0) + (WIDE * x) ** 2)
+
+    @staticmethod
     def _wall(l, clear): return clear * np.sqrt(np.maximum(1 - (l / np.maximum(WIDE * clear, 1e-6)) ** 2, 0))
 
     def settle(s, P):
-        R = np.stack([P[b][0] for b in s.parent]); t = np.stack([P[b][1] for b in s.parent]); s.R0, s.t0 = R, t; s.capR = np.stack([P[b][0] for b in s.cb]); s.At = np.einsum("nij,nmj->nmi", R, s.H + s.D * s.L[..., None]) + t[:, None]; s.Tg = s.At.copy(); s.V = np.zeros_like(s.At); s.now = np.repeat(R[:, None], s.m, 1); s.cap0 = s._caps(P); s.on = True
+        R = np.stack([P[b][0] for b in s.parent]); t = np.stack([P[b][1] for b in s.parent]); s.R0, s.t0 = R, t; s.capR = np.stack([P[b][0] for b in s.cb]); s.At = np.einsum("nij,nmj->nmi", R, s.H + s.D * s.L[..., None]) + t[:, None]; s.Tg = s.At.copy(); s.V = np.zeros_like(s.At); s.go = np.zeros_like(s.At); s.Rp, s.tp = R, t; s.now = np.repeat(R[:, None], s.m, 1); s.cap0 = s._caps(P); s.on = True
 
     def _caps(s, P): return np.stack([np.stack([P[b][0] @ a + P[b][1], P[b][0] @ e + P[b][1]]) for b, a, e in zip(s.cb, s.ca, s.ce)])
 
@@ -108,32 +139,46 @@ class Springs:
         """Keeps the length, the cone round the resting direction, and for covers the hinge."""
         rest = np.einsum("nij,nj->ni", T, s.D[i, j]); w = at - head; h = s.hinge[i]
         if h.any(): a = np.einsum("nij,nj->ni", T, s.ax[i]); w = np.where(h[:, None], w - a * (w * a).sum(1, keepdims=True), w); an = np.arctan2((np.cross(rest, w) * a).sum(1), (rest * w).sum(1)); an = s._ground(i, T, head, np.clip(an, s.lim[i, 0], s.lim[i, 1])); wh = np.einsum("nij,nj->ni", turn(a, an), rest); w = np.where(h[:, None], wh, w)
-        w = un(np.where(np.linalg.norm(w, axis=1, keepdims=True) > 1e-7, w, rest)); c = (rest * w).sum(1); p = un(w - rest * c[:, None]); most = np.where(s.cloth[i], np.radians(105) if j else MAXBEND + np.radians(40) * np.clip((p * np.einsum("nij,nj->ni", T, s.O[i])).sum(1), 0, 1), MAXBEND); far = (c < np.cos(most)) & ~h  # a skirt may rise over a lifted thigh, but not fold through the body
+        w = un(np.where(np.linalg.norm(w, axis=1, keepdims=True) > 1e-7, w, rest)); c = (rest * w).sum(1); p = un(w - rest * c[:, None]); most = np.where(s.cloth[i], np.radians(105) if j else MAXBEND + np.radians(40) * np.clip(1.5 * (p * np.einsum("nij,nj->ni", T, s.O[i])).sum(1), 0, 1), MAXBEND); far = (c < np.cos(most)) & ~h  # a skirt may rise over a lifted thigh, but not fold through the body
         if far.any(): w = np.where(far[:, None], rest * np.cos(most)[:, None] + p * np.sin(most)[:, None], w)
         return head + w * s.L[i, j][:, None]
 
     def _step(s, R, t, C, h):
-        pull = G9 - np.einsum("nij,j->ni", R, G9); T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t; start = s.At.copy()
+        pull = G9 - np.einsum("nij,j->ni", R, G9); up = R[:, :, 2]; tip = np.arctan2(np.linalg.norm(up[:, :2], axis=1), up[:, 2]); lev = LEVEL * (1 - np.clip((tip - 1.05) / 1.05, 0, 1) ** 2 * (3 - 2 * np.clip((tip - 1.05) / 1.05, 0, 1))); Rl = np.where(s.cloth[:, None, None], turn(np.stack([up[:, 1], -up[:, 0], 0 * tip + 1e-9], 1), lev * tip) @ R, R); T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t; start = s.At.copy()
         for j in range(s.m):
-            i = np.nonzero(s.has[:, j])[0]; Ti = T[i]; own = np.einsum("nij,nj->ni", R[i], s.D[i, j]); q_ = s.hold[i][:, None]; tg = head[i] + un(np.einsum("nij,nj->ni", Ti, s.D[i, j]) * (1 - q_) + own * q_) * s.L[i, j][:, None]; carried = (tg - s.Tg[i, j]) / h; s.Tg[i, j] = tg; k = s.om[i, j][:, None] ** 2; d = 2 * s.da[i, j][:, None] * s.om[i, j][:, None]
+            i = np.nonzero(s.has[:, j])[0]; Ti = T[i]; own = np.einsum("nij,nj->ni", Rl[i], s.D[i, j]); q_ = s.hold[i][:, None]; tg = head[i] + un(np.einsum("nij,nj->ni", Ti, s.D[i, j]) * (1 - q_) + own * q_) * s.L[i, j][:, None]; carried = (tg - s.Tg[i, j]) / h; s.Tg[i, j] = tg; k = s.om[i, j][:, None] ** 2; d = 2 * s.da[i, j][:, None] * s.om[i, j][:, None]
             s.V[i, j] = (s.V[i, j] + h * (k * (tg - s.At[i, j]) + d * carried + s.gr[i, j][:, None] * pull[i])) / (1 + h * (d + AIR) + h * h * k); at = s._bend(i, Ti, s.At[i, j] + s.V[i, j] * h, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", Ti, s.D[i, j]), at - head[i]) @ Ti; head[i] = at
         for _ in range(2):
             for a, b, j, r, q in s.links:
                 w = s.At[b, j] - s.At[a, j]; n = np.linalg.norm(w); g = min(max(n, r * .8), r * 1.15)
                 if n > 1e-5 and abs(n - g) > 1e-7: w = w * (.5 * q * (n - g) / n); s.At[a, j] += w; s.At[b, j] -= w
-            T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t
+            T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t; s._between(R, head, C)
             for j in range(s.m):
                 i = np.nonzero(s.has[:, j])[0]; at = s.At[i, j].copy()
                 for k in range(len(s.cr)):
-                    o = s.O[i] @ s.capR[k].T; at = s._push(at, C[k], s.clear[i, j, k], o, s.keep[0, i, j, k]); mid = (head[i] + at) / 2; at = at + (s._push(mid, C[k], s.clear[i, j, k], o, s.keep[1, i, j, k]) - mid) * 1.6
+                    o = s._outward(s.O[i] @ s.capR[k].T, np.einsum("nij,nj->ni", R[i], s.O[i])); mt = s._mate(C, k); at = s._push(at, C[k], s.clear[i, j, k], o, s.keep[0, i, j, k], mt); mid = (head[i] + at) / 2; at = at + (s._push(mid, C[k], s.clear[i, j, k], o, s.keep[1, i, j, k], mt) - mid) * 1.6
                 at[:, 2] = np.maximum(at[:, 2], s.floor + np.minimum(s.ra[i, j], .012)); s._tips(i, j, T, head, at); at = s._bend(i, T[i], at, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", T[i], s.D[i, j]), at - head[i]) @ T[i]; s.now[i, j] = T[i]; head[i] = at
+        a = np.einsum("nji,nmj->nmi", s.Rp, start - s.tp[:, None]); b = np.einsum("nji,nmj->nmi", R, s.At - t[:, None]); go = b - a; dv = go - s.go; n = np.linalg.norm(dv, axis=2, keepdims=True); go = s.go + dv * np.minimum(1, SUDDEN * h * h / np.maximum(n, 1e-12)); n = np.linalg.norm(go, axis=2, keepdims=True); go = go * np.minimum(1, FAST * h / np.maximum(n, 1e-12)); b = a + go
+        X = np.einsum("nij,nmj->nmi", R, b) + t[:, None]; T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t
+        for j in range(s.m): i = np.nonzero(s.has[:, j])[0]; at = s._bend(i, T[i], X[i, j], head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", T[i], s.D[i, j]), at - head[i]) @ T[i]; s.now[i, j] = T[i]; head[i] = at
+        s.go = np.einsum("nji,nmj->nmi", R, s.At - t[:, None]) - a; s.Rp, s.tp = R, t
         v = (s.At - start) / h; n = np.linalg.norm(v, axis=2, keepdims=True); s.V = v * np.minimum(1, 14 / np.maximum(n, 1e-9))
 
+    def _between(s, R, base, C):
+        """The cloth between two linked chains keeps off the legs too: of the points between them the one that lies deepest moves both chains. Without it a lifted thigh comes up between them."""
+        f = np.array(BETWEEN * 2); half = np.repeat([1.0, 1.6], len(BETWEEN)); w = half / ((1 - f) ** 2 + f ** 2)
+        for a, b, j, O, c, e in s.lk:
+            ha, hb = (np.where(j[:, None] > 0, s.At[i, j - 1], base[i]) for i in (a, b)); n = len(BETWEEN); r = np.arange(len(a))
+            for k in range(len(s.cr)):
+                A, B = s.At[a, j], s.At[b, j]; F = f[None, :, None]; Pa = np.concatenate([np.repeat(A[:, None], n, 1), np.repeat((A + ha)[:, None] / 2, n, 1)], 1); Pb = np.concatenate([np.repeat(B[:, None], n, 1), np.repeat((B + hb)[:, None] / 2, n, 1)], 1); P = Pa * (1 - F) + Pb * F; o = s._outward(O @ s.capR[k].T, np.einsum("nij,nqj->nqi", R[a], O))
+                d = s._push(P.reshape(-1, 3), C[k], c[..., k].ravel(), o.reshape(-1, 3), e[..., k].ravel(), s._mate(C, k)).reshape(P.shape) - P; q = np.linalg.norm(d, axis=2).argmax(1); g = d[r, q] * w[q][:, None]; s.At[a, j] += g * (1 - f[q])[:, None]; s.At[b, j] += g * f[q][:, None]
+
     @staticmethod
-    def _push(p, c, clear, o, keep):
-        """Out of a leg: the shortest way, or for cloth with a side (keep > 0) towards that side o of the leg."""
-        q = Springs._near(p, c[0], c[1]); w = p - q; d = np.linalg.norm(w, axis=1); m = (d < clear) & (d > 1e-5) & (keep <= 0); so = (w * o).sum(1); g = keep * Springs._wall(np.linalg.norm(w - so[:, None] * o, axis=1), clear)
-        return np.where(m[:, None], q + w * (clear / np.maximum(d, 1e-9))[:, None], np.where(((keep > 0) & (g > 0) & (so < g))[:, None], p + o * (g - so)[:, None], p))
+    def _push(p, c, clear, o, keep, mate=None):
+        """Out of a leg: the shortest way, or for cloth with a side (keep > 0) towards that side o of the leg. Of thigh and shin only the nearer one does that: the cloth on the thigh of a bent leg lies behind the shin, and belongs there."""
+        q = Springs._near(p, c[0], c[1]); w = p - q; d = np.linalg.norm(w, axis=1); m = (d < clear) & (d > 1e-5) & (keep <= 0); so = (w * o).sum(1); v = w - so[:, None] * o; g = keep * Springs._wall(Springs._aside(v, c[0], c[1]), clear)
+        near = 1.0 if mate is None else np.clip((Springs._far(p, mate[0], mate[1]) - d) / SOFT + .5, 0, 1); u = un(c[1] - c[0]); x = v @ u; e = v - x[:, None] * u; ln = np.linalg.norm(e, axis=1); fw = g - so; asd = np.where(ln > 1e-4, np.sqrt(np.maximum((WIDE * clear) ** 2 - (WIDE * x) ** 2, 0)) - ln, 9.0); k = np.clip((asd - SLIP * fw) / .02 + .5, 0, 1)  # what hangs beside the leg and is brushed by it slips off sideways
+        return np.where(m[:, None], q + w * (clear / np.maximum(d, 1e-9))[:, None], np.where(((keep > 0) & (g > 0) & (so < g))[:, None], p + (o * (k * fw)[:, None] + e / np.maximum(ln, 1e-9)[:, None] * ((1 - k) * np.minimum(asd, 1.0))[:, None]) * np.reshape(near, (-1, 1)), p))
 
     def faces(s):
         """Angle by which every joint turns about its own length, so that it faces as the cloth between its neighbours does. Without it a skirt that is spread wide or pushed into a deep fold keeps the light and the thickness of its resting shape."""

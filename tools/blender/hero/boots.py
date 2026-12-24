@@ -98,10 +98,10 @@ class Boot:
         d, z, l = (P - s.an) @ s.f, P[..., 2], (P - s.an) @ s.l; h = np.zeros(d.shape); q = s.sx
         for d0, z0, tilt, dep, wd in ((.056, .150 + .003 * q, 62, .0056, .0040), (.047, .181 - .002 * q, 78, .0064, .0044), (.038, .211 + .004 * q, 88, .0026, .0040)):
             n = np.array([-np.cos(tilt * DEG), np.sin(tilt * DEG)]); e = (d - d0) * n[0] + (z - z0) * n[1] + .16 * np.abs(l) + .05 * q * l + .0014 * np.sin(l * 160 + z0 * 90); w = (1 - smoothstep((a - .34 - .06 * q * np.sign(l)) / .26)) * smoothstep((d + .030) / .045)
-            h += w * (-dep * np.exp(-(e / wd) ** 2) + .62 * dep * np.exp(-((e - .0100) / .0062) ** 2) + .50 * dep * np.exp(-((e + .0098) / .0060) ** 2))
+            h += (s.wear != "low") * w * (-dep * np.exp(-(e / wd) ** 2) + .62 * dep * np.exp(-((e - .0100) / .0062) ** 2) + .50 * dep * np.exp(-((e + .0098) / .0060) ** 2))
         top = 1 - smoothstep((a - .40) / .22)
         for d0, dep in ((.127 - .002 * q, .0030), (.1105, .0036)): e = d - d0 + 3.4 * l ** 2 - .10 * q * l; h += top * (-dep * np.exp(-(e / .0032) ** 2) + .60 * dep * np.exp(-((np.abs(e) - .0078) / .0048) ** 2))
-        c = d - .1480 + 2.2 * l ** 2; h += .0013 * smoothstep(c / .0016) + .0030 * smoothstep(c / .018) * (1 - smoothstep((c - .030) / .028)) * (1 - smoothstep((a - .30) / .25)); return h
+        c = d - .1480 + 2.2 * l ** 2; h += (s.wear != "low") * .0013 * smoothstep(c / .0016) + (s.wear != "low") * .0030 * smoothstep(c / .018) * (1 - smoothstep((c - .030) / .028)) * (1 - smoothstep((a - .30) / .25)); return h
 
     def grid(s, nu=48, nv=90, off=0.0):
         u, v = np.meshgrid(np.linspace(-1, 1, nu + 1), np.linspace(0, 1, nv + 1)); G = s.p(u, v, off)
@@ -141,6 +141,10 @@ def toe(G, n=16, it=14):
     G = G.copy(); w = (.5 * smoothstep(np.linspace(1.3, 0, n)))[:, None, None]
     for _ in range(it):
         A = G[:n + 1]; m = A[:, :-1]; up = np.concatenate([np.repeat(m[1:2].mean(1, keepdims=True), m.shape[1], 1), m[1:-1]])[:n]; L = (np.roll(m, 1, 1)[:n] + np.roll(m, -1, 1)[:n] + up + m[1:n + 1]) / 4; B = m[:n] + w * (L - m[:n]); B[0] = B[1].mean(0) + (m[0, 0] - m[1].mean(0)); G[:n, :-1] = B; G[:n, -1] = B[:, 0]
+    p0 = G[0, 0].copy(); f = (p0 - G[n + 6, :-1].mean(0)) * [1, 1, 0]; f /= np.linalg.norm(f); m = next(r for r in range(2, len(G)) if (p0 - G[r, :-1].mean(0)) @ f > .019)
+    Q = G[m]; T_ = G[m] - G[m + 2]; T_ /= np.linalg.norm(T_, axis=1)[:, None]; e = Q - p0; ax = -(e @ f); e = e + ax[:, None] * f; P1 = p0 + e * .5523; P2 = Q + T_ * (.5523 * ax / np.maximum(T_ @ f, .35))[:, None]; t = np.linspace(0, 1, 60)[:, None, None]  # and then a dome from the vamp to the tip: no flat front
+    B = (1 - t) ** 3 * p0 + 3 * t * (1 - t) ** 2 * P1 + 3 * t ** 2 * (1 - t) * P2 + t ** 3 * Q; l = np.concatenate([np.zeros((1, B.shape[1])), np.cumsum(np.linalg.norm(np.diff(B, axis=0), axis=2), 0)]); q = np.linspace(0, 1, m + 1)
+    for j in range(B.shape[1]): G[:m + 1, j] = np.stack([np.interp(q * l[-1, j], l[:, j], B[:, j, k]) for k in range(3)], 1)
     return G
 
 

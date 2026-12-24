@@ -78,7 +78,7 @@ The `tint`s in it now only stand in for a repaint of linen, coat wool, paper and
 | `variants[]` | `zone, with, use`: while item `with` is worn, `use` is shown instead of `zone` |
 | `springs[]` | `zone`: runs only while that zone is seen. `chain[]` bones from the body to the end, `stiffness` swings per second, `damping` 1 = no swing back, `gravity` how much of its weight pulls it off its shape, `radius` of the cloth against the capsules, `tip` length of the last bone |
 | `links[]` | `a, b` first bones of two chains sewn to one cloth, `strength` 0..1: joints of equal number keep their distance |
-| `colliders[]` | capsules `bone, a[3], b[3], r` in the space of the bone as Blender sees it (y along the bone) |
+| `colliders[]` | capsules `bone, a[3], b[3], r` in the space of the bone as Blender sees it (y along the bone); `round`: cloth goes round it the shortest way instead of being pushed ahead (feet) |
 | `lamps[]` | small lights: `zone` (on while it is seen), `bone, at[3], color, lumen, range` |
 | `eyes[]` | `bone, centre[3]`: middle of the eyeball in the space of its bone, the eye turns about it; `gaze[3]` (optional): where the eye of the model looks at rest, Blender axes |
 | `lods[]` | share of the picture's height at which the levels change |

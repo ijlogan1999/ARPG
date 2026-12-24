@@ -158,7 +158,7 @@ class Plain:
     def boots(s):
         """Low shoes: the same last as the boots, cut below the ankle."""
         for S in ("Left", "Right"):
-            B, vt = s.lowshoe(S); u, v = np.meshgrid(np.linspace(-1, 1, 45), np.linspace(0, 1, 101)); G = B.p(u, vt(u, v))
+            B, vt = s.lowshoe(S); B.wear = "low"; u, v = np.meshgrid(np.linspace(-1, 1, 45), np.linspace(0, 1, 101)); G = B.p(u, vt(u, v))
             for k, h in ((1, .55), (0, 0.0)): c = G[k + 1].mean(0); G[k] = c + (G[k + 1] - c) * h + B.f * (.0018 if k else .0026)
             X, Fb = closed(boots.toe(G)); s.put(S + "Boot", X, Fb, "#1f1712", .002, 1, .42)
             for i, (V, F, n) in enumerate(boots.sole(B)): s.put(f"{S}Sole{i}", V, F.tolist() + [list(range(n))[::-1], list(range(len(V) - n, len(V)))], "#15110e", 0, 0, .7, 0, 0)

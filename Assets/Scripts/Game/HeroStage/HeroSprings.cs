@@ -12,8 +12,12 @@ namespace DrownedStar.Game.HeroStage
         private const float Step = 1f / 120;
         private const int MaxSteps = 12;
         private const float Air = 1.5f, Jump = 1.2f, MaxBend = 80;
-        private const float Level = 0.9f; // how far cloth keeps hanging straight down when the hips tip, instead of going with them like a board
+        private const float Level = 0.4f; // how far cloth keeps hanging straight down when the hips tip, instead of going with them like a board; not any more when she is upside down
+        private const float Fast = 5, Sudden = 260; // nothing that hangs moves faster beside her body than this (m/s), and no faster does it change its way (m/s2): a push that wants more takes some frames, instead of a jump
+        private const float Slip = 0.3f; // cloth beside a leg that comes forward is taken along by it, or slips off sideways if that is so much shorter than the way ahead
+        private const float Soft = 0.05f; // over this distance the push changes from the thigh to the shin
         private const float Wide = 1.6f; // so many times wider than it is counts a leg for cloth with a side, so that it does not slip between two chains
+        private static readonly float[] Places = { 0.25f, 0.5f, 0.75f }; // between two chains beside each other: the cloth there keeps off the legs too
 
         private sealed class Joint
         {
@@ -23,6 +27,7 @@ namespace DrownedStar.Game.HeroStage
             public Quaternion Own;        // from the chain's parent, if nothing above this joint swings
             public float Length, Omega, Damp, Gravity, Radius;
             public Vector3 At, Speed, Target, Start;
+            public Vector3 Go;            // its speed beside the body in the last step
             public Quaternion Now;        // world rotation after the last step
             public float[] Clear;         // how close it may come to each capsule
             public Vector3[] Corners; // of what it carries, in its bone's space: none of them dips into the ground
@@ -40,20 +45,34 @@ namespace DrownedStar.Game.HeroStage
             public Quaternion Upright;    // from the parent in the bind pose to the world
             public Vector3 FromAt, ToAt;
             public Quaternion FromTurn, ToTurn;
+            public Vector3 StepAt;        // where the parent was in the last step
+            public Quaternion StepTurn;
             public float Hold;            // how much a joint wants to its own place at the body; the rest follows the joint above
             public bool Hinged;           // turns about one axis only, between Low and High
             public float Low, High;
             public bool Cloth;
             public Vector3 Side;          // the way out of the body in the bind pose, for cloth that never lets a leg through
             public Vector3 Out;           // the same, seen from the first joint
+            public Vector3 Away;          // the same, seen from the chain's parent
         }
 
-        private struct Capsule { public Transform Bone; public Vector3 A, B, FromA, FromB, ToA, ToB; public float R; public Quaternion Bind, Turn; }
+        private struct Capsule { public Transform Bone; public Vector3 A, B, FromA, FromB, ToA, ToB; public float R; public bool Round; public Quaternion Bind, Turn; }
         private struct Link { public Joint A, B; public float Rest, Strength; }
+
+        /// <summary>The cloth between two chains at one height: three places between the ends of the joints, three between their middles.</summary>
+        private sealed class Span
+        {
+            public Chain A, B;
+            public int Row, Group;
+            public Vector3[] Side, Away;  // of every place, in the world of the bind pose and seen from the parent of A
+            public float[,] Clear, Keep;  // of every place, for every capsule
+        }
 
         private readonly List<Chain> _chains = new();
         private readonly List<Link> _links = new();
+        private readonly List<Span> _spans = new();
         private readonly Capsule[] _capsules;
+        private readonly int[] _mates; // the other half of the same leg, -1 for the hips
         private float _time;
         private bool _started;
 
@@ -71,10 +90,16 @@ namespace DrownedStar.Game.HeroStage
             {
                 Transform b = find(c.bone);
                 if (b == null) { Debug.LogWarning("[HeroStage] no bone " + c.bone + " for a capsule"); continue; }
-                capsules.Add(new Capsule { Bone = b, A = FromBlender(c.a), B = FromBlender(c.b), R = c.r, Bind = Quaternion.Inverse(b.rotation) });
+                capsules.Add(new Capsule { Bone = b, A = FromBlender(c.a), B = FromBlender(c.b), R = c.r, Round = c.round, Bind = Quaternion.Inverse(b.rotation) });
             }
             _capsules = capsules.ToArray();
             for (int i = 0; i < _capsules.Length; i++) Place(ref _capsules[i], true);
+            _mates = new int[_capsules.Length];
+            for (int i = 0; i < _mates.Length; i++)
+            {
+                string own = _capsules[i].Bone.name, other = own.Contains("UpperLeg") ? own.Replace("UpperLeg", "LowerLeg") : own.Replace("LowerLeg", "UpperLeg");
+                _mates[i] = other == own ? -1 : System.Array.FindIndex(_capsules, c => c.Bone.name == other);
+            }
             var byName = new Dictionary<string, Chain>();
             foreach (HeroSpring s in file.springs)
             {
@@ -111,7 +136,7 @@ namespace DrownedStar.Game.HeroStage
                         j.KeepMid[c] = Share((j.At + j.Bone.position) * 0.5f, _capsules[c], j.Clear[c], side);
                     }
                 }
-                var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side, Out = Quaternion.Inverse(joints[0].Bone.rotation) * side, Cloth = s.over };
+                var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side, Away = Quaternion.Inverse(parent.rotation) * side, Out = Quaternion.Inverse(joints[0].Bone.rotation) * side, Cloth = s.over };
                 if (s.hinge is { Length: 2 }) { chain.Hinged = true; chain.Low = s.hinge[0]; chain.High = s.hinge[1]; }
                 for (int k = 0; k < joints.Count; k++)
                 {
@@ -133,6 +158,9 @@ namespace DrownedStar.Game.HeroStage
                     b.Joints[i].Before = a.Joints[i];
                 }
             }
+            foreach (HeroLink l in file.links) AddSpans(l, byName);
+            foreach (HeroLink l in file.near ?? System.Array.Empty<HeroLink>()) AddSpans(l, byName);
+            _spans.Sort((x, y) => x.Group.CompareTo(y.Group));
             foreach (Chain c in _chains)
                 foreach (Joint j in c.Joints)
                 {
@@ -141,6 +169,30 @@ namespace DrownedStar.Game.HeroStage
                     j.After ??= j;
                     j.Across = Quaternion.Inverse(j.Now) * (j.After.At + j.After.Bone.position - j.Before.At - j.Before.Bone.position);
                 }
+        }
+
+        private void AddSpans(HeroLink l, Dictionary<string, Chain> byName)
+        {
+            if (!byName.TryGetValue(l.a, out Chain a) || !byName.TryGetValue(l.b, out Chain b) || !a.Cloth || !b.Cloth) return;
+            int n = Places.Length * 2;
+            for (int row = 0; row < Mathf.Min(a.Joints.Length, b.Joints.Length); row++)
+            {
+                var s = new Span { A = a, B = b, Row = row, Group = l.group, Side = new Vector3[n], Away = new Vector3[n], Clear = new float[n, _capsules.Length], Keep = new float[n, _capsules.Length] };
+                Joint ja = a.Joints[row], jb = b.Joints[row];
+                for (int q = 0; q < n; q++)
+                {
+                    float x = Places[q % Places.Length];
+                    s.Side[q] = Vector3.Lerp(a.Side, b.Side, x).normalized;
+                    s.Away[q] = Quaternion.Inverse(a.Parent.rotation) * s.Side[q];
+                    Vector3 p = q < Places.Length ? Vector3.Lerp(ja.At, jb.At, x) : Vector3.Lerp(ja.At + ja.Bone.position, jb.At + jb.Bone.position, x) * 0.5f;
+                    for (int c = 0; c < _capsules.Length; c++)
+                    {
+                        s.Clear[q, c] = Mathf.Min(_capsules[c].R + ja.Radius, Distance(p, _capsules[c]) - 0.001f);
+                        s.Keep[q, c] = Share(p, _capsules[c], s.Clear[q, c], s.Side[q]);
+                    }
+                }
+                _spans.Add(s);
+            }
         }
 
         /// <summary>Blender's bone space to Unity's: the file format mirrors x.</summary>
@@ -191,7 +243,8 @@ namespace DrownedStar.Game.HeroStage
         private void Settle(Chain c)
         {
             c.FromAt = c.ToAt = c.Parent.position;
-            c.FromTurn = c.ToTurn = c.Parent.rotation;
+            c.FromTurn = c.ToTurn = c.StepTurn = c.Parent.rotation;
+            c.StepAt = c.ToAt;
             Vector3 head = c.ToAt; Quaternion turn = c.ToTurn; Vector3 scale = c.Parent.lossyScale;
             foreach (Joint j in c.Joints)
             {
@@ -199,7 +252,7 @@ namespace DrownedStar.Game.HeroStage
                 turn *= j.Rest;
                 j.Now = turn;
                 j.At = j.Target = head + turn * Vector3.up * j.Length;
-                j.Speed = Vector3.zero;
+                j.Speed = j.Go = Vector3.zero;
             }
         }
 
@@ -212,7 +265,12 @@ namespace DrownedStar.Game.HeroStage
                 Quaternion body = Quaternion.Slerp(c.FromTurn, c.ToTurn, f), turn = body;
                 // What hangs still in the bind pose stays as it was made; gravity only counts as far as the body leans.
                 Vector3 pull = Physics.gravity - turn * c.Upright * Physics.gravity;
-                if (c.Cloth) body = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(body * c.Upright * Vector3.up, Vector3.up), Level) * body;
+                if (c.Cloth)
+                {
+                    Vector3 up = body * c.Upright * Vector3.up;
+                    float level = Level * (1 - Mathf.SmoothStep(0, 1, (Vector3.Angle(up, Vector3.up) - 60) / 60));
+                    body = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(up, Vector3.up), level) * body;
+                }
                 for (int i = 0; i < c.Joints.Length; i++)
                 {
                     Joint j = c.Joints[i];
@@ -242,19 +300,21 @@ namespace DrownedStar.Game.HeroStage
                     l.A.At += way;
                     l.B.At -= way;
                 }
+                foreach (Span s in _spans) Between(s, f);
                 foreach (Chain c in _chains)
                 {
                     Vector3 head = Vector3.Lerp(c.FromAt, c.ToAt, f);
                     Quaternion turn = Quaternion.Slerp(c.FromTurn, c.ToTurn, f);
+                    Vector3 away = turn * c.Away;
                     foreach (Joint j in c.Joints)
                     {
                         if (j == c.Joints[0]) head += turn * j.Head;
                         turn *= j.Rest;
                         for (int i = 0; i < _capsules.Length; i++)
                         {
-                            Vector3 side = _capsules[i].Turn * c.Side;
-                            j.At = Push(j.At, _capsules[i], j.Clear[i], f, side, j.Keep[i]);
-                            Vector3 mid = (head + j.At) * 0.5f, moved = Push(mid, _capsules[i], j.Clear[i], f, side, j.KeepMid[i]);
+                            Vector3 side = Outward(_capsules[i].Turn * c.Side, away);
+                            j.At = Push(j.At, i, j.Clear[i], f, side, j.Keep[i]);
+                            Vector3 mid = (head + j.At) * 0.5f, moved = Push(mid, i, j.Clear[i], f, side, j.KeepMid[i]);
                             j.At += (moved - mid) * 1.6f;
                         }
                         j.At.y = Mathf.Max(j.At.y, Floor + Mathf.Min(j.Radius, 0.012f));
@@ -271,9 +331,66 @@ namespace DrownedStar.Game.HeroStage
                 }
             }
             foreach (Chain c in _chains)
-                foreach (Joint j in c.Joints)
-                    j.Speed = Vector3.ClampMagnitude((j.At - j.Start) / h, 14);
+            {
+                Calm(c, f, h);
+                foreach (Joint j in c.Joints) j.Speed = Vector3.ClampMagnitude((j.At - j.Start) / h, 14);
+            }
         }
+
+        // Keeps the way of every joint beside the body within Fast and Sudden.
+        private void Calm(Chain c, float f, float h)
+        {
+            Vector3 at = Vector3.Lerp(c.FromAt, c.ToAt, f), head = at;
+            Quaternion body = Quaternion.Slerp(c.FromTurn, c.ToTurn, f), turn = body, was = Quaternion.Inverse(c.StepTurn), now = Quaternion.Inverse(body);
+            foreach (Joint j in c.Joints)
+            {
+                if (j == c.Joints[0]) head += turn * j.Head;
+                turn *= j.Rest;
+                Vector3 from = was * (j.Start - c.StepAt), go = (now * (j.At - at) - from) / h;
+                go = Vector3.ClampMagnitude(j.Go + Vector3.ClampMagnitude(go - j.Go, Sudden * h), Fast);
+                j.At = at + body * (from + go * h);
+                j.At = Bend(c, turn, head, j);
+                j.Go = (now * (j.At - at) - from) / h;
+                turn = Quaternion.FromToRotation(turn * Vector3.up, j.At - head) * turn;
+                j.Now = turn;
+                head = j.At;
+            }
+            c.StepAt = at;
+            c.StepTurn = body;
+        }
+
+        // The cloth between two chains keeps off the legs too: of the places between them the one that lies deepest moves both chains.
+        // Without it a lifted thigh comes up between them.
+        private void Between(Span s, float f)
+        {
+            Joint a = s.A.Joints[s.Row], b = s.B.Joints[s.Row];
+            Vector3 headA = s.Row > 0 ? s.A.Joints[s.Row - 1].At : Root(s.A, f), headB = s.Row > 0 ? s.B.Joints[s.Row - 1].At : Root(s.B, f);
+            Quaternion body = Quaternion.Slerp(s.A.FromTurn, s.A.ToTurn, f);
+            for (int i = 0; i < _capsules.Length; i++)
+            {
+                float most = 0, at = 0, half = 1;
+                Vector3 way = Vector3.zero;
+                for (int q = 0; q < s.Side.Length; q++)
+                {
+                    bool middle = q >= Places.Length;
+                    float x = Places[q % Places.Length];
+                    Vector3 p = middle ? Vector3.Lerp(a.At + headA, b.At + headB, x) * 0.5f : Vector3.Lerp(a.At, b.At, x);
+                    Vector3 moved = Push(p, i, s.Clear[q, i], f, Outward(_capsules[i].Turn * s.Side[q], body * s.Away[q]), s.Keep[q, i]) - p;
+                    if (moved.sqrMagnitude <= most) continue;
+                    most = moved.sqrMagnitude; way = moved; at = x; half = middle ? 1.6f : 1;
+                }
+                if (most <= 0) continue;
+                way *= half / ((1 - at) * (1 - at) + at * at);
+                a.At += way * (1 - at);
+                b.At += way * at;
+            }
+        }
+
+        // Where a chain begins.
+        private static Vector3 Root(Chain c, float f) => Vector3.Lerp(c.FromAt, c.ToAt, f) + Quaternion.Slerp(c.FromTurn, c.ToTurn, f) * c.Joints[0].Head;
+
+        // A thigh lifted past the horizontal faces the belly. The cloth on it is pushed up along the body then, never into it.
+        private static Vector3 Outward(Vector3 side, Vector3 away) => (side - away * Mathf.Min(Vector3.Dot(side, away), 0)).normalized;
 
         // Keeps the length of a joint and holds it within a cone round its rest direction, so nothing folds through the body in a roll. A hinge turns about the x axis of its bone only.
         private Vector3 Bend(Chain c, Quaternion turn, Vector3 head, Joint j)
@@ -288,7 +405,7 @@ namespace DrownedStar.Game.HeroStage
             }
             if (way.sqrMagnitude < 1e-9f) return head + rest * j.Length;
             float most = MaxBend; // a skirt may rise over a lifted thigh, but not fold through the body
-            if (c.Cloth) most = j != c.Joints[0] ? 105 : MaxBend + 40 * Mathf.Clamp01(Vector3.Dot(Vector3.ProjectOnPlane(way, rest).normalized, turn * c.Out));
+            if (c.Cloth) most = j != c.Joints[0] ? 105 : MaxBend + 40 * Mathf.Clamp01(1.5f * Vector3.Dot(Vector3.ProjectOnPlane(way, rest).normalized, turn * c.Out));
             return head + Vector3.RotateTowards(rest, way.normalized, most * Mathf.Deg2Rad, 0).normalized * j.Length;
         }
 
@@ -342,22 +459,45 @@ namespace DrownedStar.Game.HeroStage
         // How far cloth has to stay out on its side of a capsule, l metres beside its middle line.
         private static float Wall(float l, float clear) => clear * Mathf.Sqrt(Mathf.Max(1 - l * l / Mathf.Max(Wide * Wide * clear * clear, 1e-9f), 0));
 
+        // How far beside a leg: past its ends the full way counts, a leg is wider than it is only sideways. Otherwise the bent shin pulls the cloth down that lies on the thigh.
+        private static float Aside(Vector3 way, Vector3 a, Vector3 b)
+        {
+            float x = Vector3.Dot(way, (b - a).normalized);
+            return Mathf.Sqrt(Mathf.Max(way.sqrMagnitude - x * x, 0) + Wide * Wide * x * x);
+        }
+
         // The share of that which it already keeps in the bind pose, so that nothing moves there.
         private static float Share(Vector3 p, in Capsule c, float clear, Vector3 side)
         {
             Vector3 way = p - Nearest(p, c.ToA, c.ToB);
             float s = Vector3.Dot(way, side);
-            return s <= 0.005f ? 0 : Mathf.Clamp01((s - 0.001f) / Mathf.Max(Wall((way - s * side).magnitude, clear), 1e-6f));
+            return s <= 0.005f || c.Round ? 0 : Mathf.Clamp01((s - 0.001f) / Mathf.Max(Wall(Aside(way - s * side, c.ToA, c.ToB), clear), 1e-6f));
         }
 
         // Out of a leg: the shortest way, or for cloth with a side (keep > 0) towards that side of the leg. The leg pushes it ahead and never comes through.
-        private static Vector3 Push(Vector3 p, in Capsule c, float clear, float f, Vector3 side, float keep)
+        // Of thigh and shin only the nearer one does that: the cloth on the thigh of a bent leg lies behind the shin, and belongs there.
+        // What hangs beside the leg and is only brushed by it slips off sideways.
+        private Vector3 Push(Vector3 p, int i, float clear, float f, Vector3 side, float keep)
         {
-            Vector3 q = Nearest(p, Vector3.Lerp(c.FromA, c.ToA, f), Vector3.Lerp(c.FromB, c.ToB, f)), way = p - q;
+            ref Capsule c = ref _capsules[i];
+            Vector3 a = Vector3.Lerp(c.FromA, c.ToA, f), b = Vector3.Lerp(c.FromB, c.ToB, f), q = Nearest(p, a, b), way = p - q;
             if (keep > 0)
             {
-                float s = Vector3.Dot(way, side), wall = keep * Wall((way - s * side).magnitude, clear);
-                return wall > 0 && s < wall ? p + side * (wall - s) : p;
+                float s = Vector3.Dot(way, side), near = 1;
+                Vector3 beside = way - s * side, line = (b - a).normalized;
+                float wall = keep * Wall(Aside(beside, a, b), clear), ahead = wall - s;
+                if (wall <= 0 || ahead <= 0) return p;
+                if (_mates[i] >= 0)
+                {
+                    ref Capsule m = ref _capsules[_mates[i]];
+                    near = Mathf.Clamp01((Vector3.Distance(p, Nearest(p, Vector3.Lerp(m.FromA, m.ToA, f), Vector3.Lerp(m.FromB, m.ToB, f))) - way.magnitude) / Soft + 0.5f);
+                    if (near <= 0) return p;
+                }
+                float along = Vector3.Dot(beside, line);
+                beside -= along * line;
+                float far = beside.magnitude, off = far > 1e-4f ? Wide * Mathf.Sqrt(Mathf.Max(clear * clear - along * along, 0)) - far : 9;
+                float front = Mathf.Clamp01((off - Slip * ahead) / 0.02f + 0.5f);
+                return p + (side * (front * ahead) + beside * ((1 - front) * Mathf.Min(off, 1) / Mathf.Max(far, 1e-9f))) * near;
             }
             float d = way.magnitude;
             return d >= clear || d < 1e-5f ? p : q + way * (clear / d);

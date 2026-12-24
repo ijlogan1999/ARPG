@@ -28,13 +28,9 @@ import posed
 
 
 def capsules():
-    """One capsule per limb: radius as wide as the leg really is, a little less so that cloth lies on it."""
-    A = np.load(os.path.join(ROOT, "hero", "work", "rig", "actor.npz")); S = {b["name"]: b for b in json.load(open(os.path.join(ROOT, "hero", "work", "rig", "skeleton.json")))}; names = [str(b) for b in A["bones"]]; C = []
-    def add(b, lo, hi, scale=.92, part=0.5):
-        s = S[b]; h, t, F = np.array(s["head"]), np.array(s["tail"]), np.array(s["frame"]); ln = np.linalg.norm(t - h); q = (A["V"][A["W"][:, names.index(b)] > part] - h) @ F; m = (q[:, 1] > lo * ln) & (q[:, 1] < hi * ln); c = np.median(q[m][:, [0, 2]], 0); r = float(np.median(np.hypot(q[m, 0] - c[0], q[m, 2] - c[1]))) * scale
-        C.append(dict(bone=b, a=[round(float(c[0]), 4), round(lo * ln, 4), round(float(c[1]), 4)], b=[round(float(c[0]), 4), round(hi * ln, 4), round(float(c[1]), 4)], r=round(r, 4)))
-    for s in ("Left", "Right"): add(s + "UpperLeg", .05, .95); add(s + "LowerLeg", .02, .85)
-    add("Hips", .0, .9, .80, .4); return C
+    """The capsules of ../posed.py, each in the space of its bone. Round a foot cloth goes the shortest way, a leg pushes it ahead."""
+    S = {b["name"]: b for b in json.load(open(os.path.join(ROOT, "hero", "work", "rig", "skeleton.json")))}; loc = lambda b, p: np.round((p - np.array(S[b]["head"])) @ np.array(S[b]["frame"]), 4).tolist()
+    return [dict(bone=b, a=loc(b, p), b=loc(b, q), r=round(float(r), 4), **({"round": True} if "Foot" in b else {})) for b, p, q, r in posed.capsules(S)]
 
 
 def lamps():
@@ -64,7 +60,7 @@ def springs():
         a = g.split("_")[0]
         if a == "Swag": continue
         k, d, gr, r = posed.SPRING[a]; tip = np.linalg.norm(np.array(bones[-1]["tail"]) - bones[-1]["head"]); L.append(dict(zone=HANGS[a], chain=[b["name"] for b in bones], stiffness=k, damping=d, gravity=gr, radius=r, tip=round(float(tip), 4), hold=posed.HOLD.get(a, 0), **({"hinge": list(posed.HINGE[a])} if a in posed.HINGE else {}), **({"over": True} if a in posed.OVER else {}), **corners(bones)))
-    coat = [l["chain"][0] for l in L if l["zone"] == "Bound_Coat"]; return L, [dict(a=a, b=b, strength=q) for a, b, q in posed.LINKS if a in coat and b in coat]
+    coat = [l["chain"][0] for l in L if l["zone"] == "Bound_Coat"]; return L, [dict(a=a, b=b, strength=q, group=g) for a, b, q, g in posed.LINKS if a in coat and b in coat], [dict(a=a, b=b, strength=0, group=g) for a, b, g in posed.NEAR if a in coat and b in coat]
 
 
 def ropes():
@@ -77,5 +73,5 @@ def ropes():
 
 if __name__ == "__main__":
     if os.path.exists(OUT) and "--force" not in sys.argv: sys.exit(OUT + " is there already, --force replaces it")
-    S, L = springs(); D = dict(slots=SLOTS, base=BASE, full=FULL, items=ITEMS, variants=VARIANTS, springs=S, links=L, ropes=ropes(), colliders=capsules(), lamps=lamps(), eyes=eyes(), lods=[.25, .10, .04, .008])
+    S, L, N = springs(); D = dict(slots=SLOTS, base=BASE, full=FULL, items=ITEMS, variants=VARIANTS, springs=S, links=L, near=N, ropes=ropes(), colliders=capsules(), lamps=lamps(), eyes=eyes(), lods=[.25, .10, .04, .008])
     json.dump(D, open(OUT, "w"), indent=1); print("wrote", OUT); print(json.dumps(D["colliders"]))

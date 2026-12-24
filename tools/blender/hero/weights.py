@@ -20,7 +20,7 @@ near = lambda a, b: np.abs((a - b + 180) % 360 - 180)
 
 # ------------------------------------------------------------------------------------------------ bones
 # chain of the coat: angle, panels it carries, heights of its joints (the last one is the hem, measured)
-COAT = dict(Coat_F=(-9, "Left"), Coat_LF=(27, "Left"), Coat_L=(62, "Left"), Coat_LS=(98, "Left"), Coat_LB=(133, "Left"), Coat_B=(166, "Left"), Coat_RB=(-152, "RightBack"), Coat_RS=(-114, "RightBack"), Coat_RF=(-48, "RightFront"))
+COAT = dict(Coat_F=(-9, "Left"), Coat_LF=(27, "Left"), Coat_L=(62, "Left"), Coat_LS=(98, "Left"), Coat_LB=(133, "Left"), Coat_B=(166, "Left"), Coat_E=(190, "Left"), Coat_RB=(-152, "RightBack"), Coat_RS=(-114, "RightBack"), Coat_RF=(-48, "RightFront"))
 LEVELS = (1.11, .86, .60, .36); HANG = (1.145, 1.05)  # above the first height the coat goes with the body, below the second one with its chains. They turn just below the belt: a thigh that comes up high must lift the cloth from there
 
 
@@ -214,6 +214,7 @@ def knuckles(D, W, names, B, a=.010, b=.013):
         for j, f in enumerate(("Index", "Middle", "Ring", "Little")):
             p, e = (np.array(B[S + f + k]["head"], float) for k in ("Proximal", "Intermediate")); e = (e - p) / np.linalg.norm(e - p); d = V[m] - p; t = d @ e; r = np.linalg.norm(d - t[:, None] * e, axis=1); g[:, j] = ss((t + a) / (a + b)); c[:, j] = 1 - ss((r - .016) / .010)
             if f == "Index": c[:, j] *= 1 - ss((d @ x0 - .010) / .008)
+            c[:, j] = 1 - (1 - c[:, j]) * ss((t + .002) / .012)  # behind the knuckle everything is palm
         q0 = Q / M; q = (wf * g).sum(1) / Q; k = (wf * c).sum(1) / Q; q = q * k + q0 * (1 - k); W[m, h] = M * (1 - q)
         for i in ix: W[np.ix_(m, i)] *= (M * q / Q)[:, None]
     return W

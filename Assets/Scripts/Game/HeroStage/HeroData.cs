@@ -11,7 +11,7 @@ namespace DrownedStar.Game.HeroStage
         public HeroItem[] items;
         public HeroVariant[] variants;
         public HeroSpring[] springs;
-        public HeroLink[] links;
+        public HeroLink[] links, near; // sewn to each other; only beside each other, with cloth between them
         public HeroCapsule[] colliders;
         public HeroLamp[] lamps;
         public HeroEye[] eyes;
@@ -47,9 +47,9 @@ namespace DrownedStar.Game.HeroStage
     /// <summary>A chain that runs out of a ring at one end and is fixed to something at the other. <c>shown</c> metres hang out at rest, the bones before that lie behind the ring.</summary>
     [Serializable] public sealed class HeroRope { public string zone, from, to, hand; public string[] chain; public float shown; public float[] tail, palm; }
     /// <summary>Two chains sewn to one cloth: their joints of equal number keep about their distance.</summary>
-    [Serializable] public sealed class HeroLink { public string a, b; public float strength; }
+    [Serializable] public sealed class HeroLink { public string a, b; public float strength; public int group; }
     /// <summary>A capsule in the space of a bone, as Blender sees that bone (y along it).</summary>
-    [Serializable] public sealed class HeroCapsule { public string bone; public float[] a, b; public float r; }
+    [Serializable] public sealed class HeroCapsule { public string bone; public float[] a, b; public float r; public bool round; }
 
     /// <summary>A small light on a bone, on as long as its zone can be seen. Place as in <see cref="HeroCapsule"/>.</summary>
     [Serializable] public sealed class HeroLamp { public string zone, bone, color; public float[] at; public float lumen, range; }
