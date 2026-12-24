@@ -42,7 +42,14 @@ def normal(nt, name, strength):
 
 def hair_material():
     """Like HDRP's hair: colour from the sheet, one highlight across the strands, a wider second one, normals of the head's volume."""
-    m = hl.principled("Hair_Hair", (.03, .03, .03), .42); nt, b = nodes(m); c = tex(nt, "T_Hair_BaseColor.png"); nt.links.new(c.outputs[0], b.inputs["Base Color"]); nt.links.new(c.outputs[1], b.inputs["Alpha"])
+    m = hl.principled("Hair_Hair", (.03, .03, .03), .42); nt, b = nodes(m); c = tex(nt, "T_Hair_BaseColor.png"); nt.links.new(c.outputs[0], b.inputs["Base Color"]); lp = nt.nodes.new("ShaderNodeLightPath")
+    def m2(op, x, y):
+        q = nt.nodes.new("ShaderNodeMath"); q.operation = op
+        for i, v in enumerate((x, y)):
+            if isinstance(v, (int, float)): q.inputs[i].default_value = v
+            else: nt.links.new(v, q.inputs[i])
+        return q.outputs[0]
+    near = m2("MULTIPLY", m2("SUBTRACT", 1.0, lp.outputs["Is Camera Ray"]), m2("LESS_THAN", lp.outputs["Ray Length"], .006)); nt.links.new(m2("MULTIPLY", c.outputs[1], m2("SUBTRACT", 1.0, near)), b.inputs["Alpha"])  # a card does not shade itself or the one right under it, like in the game
     b.inputs["Anisotropic"].default_value = .72; b.inputs["Specular IOR Level"].default_value = .18; t = nt.nodes.new("ShaderNodeTangent"); t.direction_type = "UV_MAP"; t.uv_map = "UVMap"; nt.links.new(t.outputs[0], b.inputs["Tangent"]); nt.links.new(normal(nt, "T_Hair_Normal.png", .55), b.inputs["Normal"])
     d = tex(nt, "T_Hair_Data.png", False); s = nt.nodes.new("ShaderNodeSeparateColor"); nt.links.new(d.outputs[0], s.inputs[0]); r = nt.nodes.new("ShaderNodeMapRange"); nt.links.new(s.outputs[1], r.inputs[0]); r.inputs[3].default_value, r.inputs[4].default_value = .44, .62; nt.links.new(r.outputs[0], b.inputs["Roughness"]); return m
 

@@ -55,17 +55,25 @@ def park(ring, d):
     Q = np.array([ring, [.055, -.070, ring[2] + .010], [.055, -.045, 1.44], [.015, -.045, 1.44], [.015, -.045, .96]]); L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(Q, axis=0), axis=1))]; return np.stack([np.interp(d, L, Q[:, k]) for k in range(3)], -1)
 
 
+def lean(D, w):
+    """Five links of the lighter chain round the book: they serve for the part that only shows for an instant."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    V, F = D["V"].astype(float), D["F"]; f = np.nonzero(np.array([str(p) == "bookchain" for p in D["parts"]])[D["part"]])[0]; e = np.concatenate([F[f][:, :2], F[f][:, 1:]]); g = connected_components(coo_matrix((np.ones(len(e)), (w[e[:, 0]], w[e[:, 1]])), (w.max() + 1,) * 2), False)[1][w]; own = np.unique(F[f]); out = []
+    for q in np.unique(g[own])[:5]: u = own[g[own] == q]; x = V[u].mean(0); _a, ev = np.linalg.eigh(np.cov((V[u] - x).T)); out.append((0, u, x, np.stack([ev[:, 2], ev[:, 1], np.cross(ev[:, 2], ev[:, 1])], 1)))
+    return out
+
+
 def payout(D):
     """The links that lie in the chest: copies of those that hang out, turned by a quarter from one to the next like them."""
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
     un = lambda v: v / np.linalg.norm(v); V, F = D["V"].astype(float), D["F"]; f = np.nonzero(np.array([str(p) == "swag" for p in D["parts"]])[D["part"]])[0]; w = D["weld"]; e = np.concatenate([F[f][:, :2], F[f][:, 1:]]); g = connected_components(coo_matrix((np.ones(len(e)), (w[e[:, 0]], w[e[:, 1]])), (w.max() + 1,) * 2), False)[1][w]; own = np.unique(F[f]); c = rope(V[own])[0]; L = np.r_[0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]; links = []
     for q in np.unique(g[own]):
         u = own[g[own] == q]; x = V[u].mean(0); s = L[int(np.linalg.norm(c - x, axis=1).argmin())]; _a, ev = np.linalg.eigh(np.cov((V[u] - x).T)); links.append((s, u, x, np.stack([ev[:, 2], ev[:, 1], np.cross(ev[:, 2], ev[:, 1])], 1)))
-    links.sort(key=lambda q: q[0]); m = len(links); s = np.array([(V[u] - V[links[0][1]].mean(0)).mean(0) for _s, u, _x, _e in links]); pitch = np.median(np.linalg.norm(np.diff(s, axis=0), axis=1)); add = {k: [D[k]] for k in ("V", "N", "UV0", "UV1", "weld", "isl")}; Fs, Ms, Ps = [F], [D["mat"]], [D["part"]]; n, wn = len(V), int(w.max()) + 1; k = 0; d = pitch * .5
+    links.sort(key=lambda q: q[0]); m = len(links); spare = [q for q in lean(D, w) if len(q[1])] or links; js = int(np.nonzero(np.array([str(p) == "swag" for p in D["parts"]]))[0][0]); s = np.array([(V[u] - V[links[0][1]].mean(0)).mean(0) for _s, u, _x, _e in links]); pitch = np.median(np.linalg.norm(np.diff(s, axis=0), axis=1)); add = {k: [D[k]] for k in ("V", "N", "UV0", "UV1", "weld", "isl")}; Fs, Ms, Ps = [F], [D["mat"]], [D["part"]]; n, wn = len(V), int(w.max()) + 1; k = 0; d = pitch * .5
     while d < CHAIN - L[-1]:
-        _s, u, x, E = links[(m - 1 - k) % m if m % 2 else k % m]; t = un(park(c[0], d + .004) - park(c[0], d - .004)); r = un(np.cross(t, [.3, 1, .2])); r = r if k % 2 else np.cross(t, r); T = np.stack([t, r, np.cross(t, r)], 1) @ E.T; at = np.full(len(V), -1); at[u] = np.arange(len(u)); q = f[(at[F[f][:, 0]] >= 0)]
+        _s, u, x, E = spare[k % len(spare)]; t = un(park(c[0], d + .004) - park(c[0], d - .004)); r = un(np.cross(t, [.3, 1, .2])); r = r if k % 2 else np.cross(t, r); T = np.stack([t, r, np.cross(t, r)], 1) @ E.T; at = np.full(len(V), -1); at[u] = np.arange(len(u)); q = np.nonzero(at[F[:, 0]] >= 0)[0]
         for a, v in (("V", (V[u] - x) @ T.T + park(c[0], d)), ("N", D["N"][u] @ T.T), ("UV0", D["UV0"][u]), ("UV1", D["UV1"][u]), ("weld", np.unique(w[u], return_inverse=True)[1] + wn), ("isl", D["isl"][u])): add[a].append(v)
-        Fs.append(at[F[q]] + n); Ms.append(D["mat"][q]); Ps.append(D["part"][q]); n += len(u); wn += len(u); d += pitch; k += 1
+        Fs.append(at[F[q]] + n); Ms.append(D["mat"][q]); Ps.append(np.full(len(q), js, D["part"].dtype)); n += len(u); wn += len(u); d += pitch; k += 1
     D.update({a: np.concatenate(v).astype(D[a].dtype) for a, v in add.items()}); F, M, P = (np.concatenate(v) for v in (Fs, Ms, Ps)); o = np.argsort(M, kind="stable"); D.update(F=F[o].astype(np.int32), mat=M[o].astype(np.int32), part=P[o].astype(np.int32)); print("chain: %d links hang out, %d lie behind the ring, %.0f mm apart" % (m, k, 1e3 * pitch)); return D
 
 

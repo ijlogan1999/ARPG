@@ -83,7 +83,7 @@ def sheet_r(th):
 def tile(side, a, b): return np.stack([(.25 if side == "L" else .75) + .25 * np.asarray(a), .5 + .5 * np.asarray(b)], -1)
 
 
-def disc(side, rho, y, uvr, n=32, nrm=None, bone=None):
+def disc(side, rho, y, uvr, n=24, nrm=None, bone=None):
     """Rings of points round the gaze: rho from the axis, y forward. First ring is one point."""
     f = np.arange(n + 1) / n * 2 * np.pi; c, s = np.cos(f), np.sin(f); m = len(rho); P = np.stack([rho[:, None] * c, np.broadcast_to(-y[:, None], (m, n + 1)), rho[:, None] * s], -1); ny, nr = nrm; N = np.stack([nr[:, None] * c, np.broadcast_to(-ny[:, None], (m, n + 1)), nr[:, None] * s], -1); UV = tile(side, uvr[:, None] * c, uvr[:, None] * s); i = np.arange(m * (n + 1)).reshape(m, n + 1); a, b, d, e = i[:-1, :-1], i[1:, :-1], i[1:, 1:], i[:-1, 1:]
     F = np.concatenate([np.stack([a, b, d], -1).reshape(-1, 3), np.stack([a, d, e], -1).reshape(-1, 3)[n:]]); M = turn(side); V, N = P.reshape(-1, 3) @ M.T, un(N.reshape(-1, 3) @ M.T); F = face_out(V, F, N); return dict(V=V + MID[side], F=F, UV=UV.reshape(-1, 2), N=N, T=tangent(N, M[:, 0]))

@@ -91,7 +91,7 @@ class Sheet:
         if hi: n = 5 if b < h * .98 else 8; A = np.linspace(0, np.pi / 2, n); L = [(b * np.sin(a), h - b + b * np.cos(a), a) for a in A]; L += [(x, -y, np.pi - a) for x, y, a in L[::-1]]; L = L if b < h * .98 else L[:n] + L[n + 1:]
         elif b < h * .98: L = [(0, h, 0), (b, h - b, np.pi / 2), (b, b - h, np.pi / 2), (0, -h, np.pi)]
         elif s.t > .0026: L = [(0, h, 0), (b, 0, np.pi / 2), (0, -h, np.pi)]
-        else: L = [(0, h, 0), (0, -h, np.pi)]
+        else: L = [(0, h, 0), (0, -h, 1.9)]  # the light edge of thin cloth looks sideways, never backward: it stays as bright as the cloth
         L = np.array(L); d = np.append(0, np.cumsum(np.linalg.norm(np.diff(L[:, :2], axis=0), axis=1))); d = d * (np.pi / 2 if len(L) == 2 else 1.0); return np.column_stack([L, d])
 
     def build(s, M, hi=False, inner=None, inI=None, only=None):
@@ -105,8 +105,8 @@ class Sheet:
                 x, y, an, l = R[z]; w = s.W[r]; vs.append(s.V[r] + O[w] * x + s.N[r] * y); ns.append(un(O[w] * np.sin(an) + s.N[r] * np.cos(an)) if an < 3.1 else -s.N[r]); us.append(s.U[r] + Q[r] * (mt[r] * l)[:, None]); is_.append(s.I[r]); ws.append(w + nW * z); fs.append(np.stack([prev(b, z - 1), prev(a, z - 1), prev(a, z), prev(b, z)], 1))
         M.add(np.concatenate(vs), np.concatenate(ns), np.concatenate(us), np.concatenate(is_), np.concatenate(fs), np.concatenate(ws))
         if inner is not None:
-            G = s.F[s.keep & inner][:, ::-1]
-            if len(G): M.add(s.V - s.N * (s.t / 2), -s.N, s.U * [-1, 1], inI[s.I], G, s.W)
+            G = s.F[s.keep & inner][:, [0, 3, 2, 1]]; w = np.zeros(nW, bool); w[s.W[e]] = True; deep = 0 if hi else np.where(w[s.W], 0, max(.0022 - s.t, .0008))[:, None]  # cut along the same diagonals as the outside, and away from the edges a little deeper, so that neither side comes through the other
+            if len(G): M.add(s.V - s.N * (s.t / 2 + deep), -s.N, s.U * [-1, 1], inI[s.I], G, s.W)
 
 
 def up(a, cr=False, cc=False):
@@ -310,7 +310,7 @@ class Kit:
                 for v in (i[0], i[-1], i[:, 0], i[:, -1]): rimv[v] = True
                 G = Y[i]; N = A.N[i]; B2 = np.zeros_like(G)
                 for k in range(3): from scipy.interpolate import RegularGridInterpolator as RG; B2[..., k] = RG((R, C), G[np.ix_(R, C)][..., k])(np.stack(np.meshgrid(np.arange(nr), np.arange(nc), indexing="ij"), -1))
-                e = np.maximum(((B2 - G) * N).sum(2) + .0012, 0); e[0] = e[-1] = e[:, 0] = e[:, -1] = 0
+                e = np.maximum(((B2 - G) * N).sum(2) + .0020, 0); e[0] = e[-1] = e[:, 0] = e[:, -1] = 0
                 for a, r in enumerate(R):
                     for b_, c in enumerate(C): r0, r1, c0, c1 = max(r - 2, 0), min(r + 3, nr), max(c - 2, 0), min(c + 3, nc); lim[i[r, c]] = e[r0:r1, c0:c1].max()
                 for r0, r1 in zip(R[:-1], R[1:]):
@@ -397,7 +397,7 @@ def nib(K, k, V, L, H, n=8):
 
 def split_board(K, k, GO, GI, GM, q, L, H, tol=.0009):
     """A board that broke: two faces of different height, the torn end between them, and the three sawn sides."""
-    B = np.concatenate([GO, GI], 2).reshape(*GO.shape[:2], 2, 3); R = thin(B, tol, 3); C = thin(B.transpose(1, 0, 2, 3), tol, 4); o = GO.reshape(-1, 3).mean(0) - GI.reshape(-1, 3).mean(0); c = (GO.reshape(-1, 3).mean(0) + GI.reshape(-1, 3).mean(0)) / 2
+    B = np.concatenate([GO, GI], 2).reshape(*GO.shape[:2], 2, 3); R = np.arange(len(GO)); C = thin(B.transpose(1, 0, 2, 3), tol, 4); o = GO.reshape(-1, 3).mean(0) - GI.reshape(-1, 3).mean(0); c = (GO.reshape(-1, 3).mean(0) + GI.reshape(-1, 3).mean(0)) / 2
     def face(name, X, rows, cols, away, dens=1.0):
         F = T.grid_faces(*X.shape[:2]); V = X.reshape(-1, 3); n = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]]); s = 1 if (n.sum(0) @ away if away is not None else (n * (V[F].mean(1) - c)).sum()) > 0 else -1; K.grid(name, X, 0.0, L, H, sign=s, rim=False, ups=0, rows=rows, cols=cols, dens=dens)
     face(k, GO, R, C, o); face(k + ":inside", GI, R, C, -o); face(k + ":break", np.stack([GO[-1], GM, GI[-1]]), np.arange(3), C, GM.mean(0) - GO[0].mean(0)); face(k + ":saw", np.stack([GO[0], GI[0]]), np.arange(2), C, GO[0].mean(0) - GM.mean(0)); face(k + ":end0", np.stack([GO[:, 0], GI[:, 0]]), np.arange(2), R, GO[:, 0].mean(0) - c); face(k + ":end1", np.stack([GO[:, -1], GI[:, -1]]), np.arange(2), R, GO[:, -1].mean(0) - c)

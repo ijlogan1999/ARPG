@@ -351,3 +351,24 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D437 The fore edge of the book shows sewn gatherings, a damp line and a thumbed middle. Reason: before it read as a piece of wood.
 - D438 The tweed is tobacco brown, no longer ochre, and the ears let less light through. Reason: palette, and amber ears drew the eye from behind.
 - D439 In the test scene she turns first and then walks off. Reason: with a quarter turn her legs crossed.
+- D440 The wool sleeve round the book shows the sewing bands of the book's back, the chain runs slanted over it, its cut hem hangs unevenly. Reason: seen from behind it read as a flask.
+- D441 Three of the hand-sewn pleats at the back have sprung open and run out into the deep folds of the coat. Reason: pleats that all end in a thin line look drawn, not sewn.
+- D442 Each knee of the trousers has its own folds, and the right leg breaks on the shoe. Reason: two equal knees give away a copy.
+- D443 The shirt collar is as thin as linen with one limp point and creases along the fold, the braces lie flat on shirt and waistband. Reason: before, all edges were as thick as the coat's.
+- D444 The tweed is a coarse herringbone with columns of 8 mm. Reason: the fine one read as felt.
+- D445 Beside the mouth there is one soft fold on each side and hardly any fine lines. Reason: many thin lines read as cracks, not as age.
+- D446 The coat's moving joints start right below the belt (1.11 m instead of 1.00 m). Reason: in a deep crouch the thighs came through the cloth above the old joints.
+- D447 Every sheet is drawn from its front only, except paper (takes back the "cloth from both sides" part of D433). Reason: the cloth has an inner side of its own; in tight folds the two showed through each other as black patches.
+- D448 The finger angles of the fist are measured on the finished hands, a table for each hand. Reason: with equal angles the bare right hand stayed open while the glove's fingers went into the palm.
+- D449 The cross strap ends a centimetre higher. Reason: the brass ring that holds it was hidden, and the strap seemed to end on nothing.
+- D450 Cloth gets an inner side wherever twelve test directions could look into it: standing collar, cuffs, cross strap, epaulettes, turned coat corner, lower end of the book parcel, shirt collar, trouser hems, satchel tabs. Paid for with one segment less in the links of the two chains. Reason: since D447 these places were holes.
+- D451 The light edge of thin cloth looks sideways, no longer backward. Reason: braces, collars and cuffs had a dark hairline along every edge.
+- D452 The pleats step softer into the cloth and their line is read from points half a millimetre apart; the layers of the heels are level. Reason: the pleats were slits with a wavy edge, the heels looked like brickwork.
+- D453 The herringbone's relief is half again as strong, and the turned tweed cuff is pressed a millimetre flatter. Reason: under plain light the jacket still read as felt with fat edges.
+- D454 In my test pictures only faces that turn to the lamp throw a shadow, like in the game. Reason: inner sides threw black patches on the lighter versions that the game does not show.
+- D455 Triangles are saved where nobody looks: the part of the chain that lies behind the belt ring is made of the lighter links of the book's chain, eyeballs have 24 sides instead of 32, soles are one step coarser, and inner sides of cloth only reach as deep as one can look in. Reason: the coat set with hair and eyes has to stay below 100,000 triangles, and none of this shows.
+- D456 In the preview renders a surface closer than 3 mm does not colour or darken its neighbour by reflected light. Reason: the game does not compute that either, and in the previews the inner side of thin cloth showed through as pale patches.
+- D457 The leather between thumb and index finger of the glove follows the hand more than the two fingers. Reason: it turned inside out in a fist.
+- D458 The inner side of thin cloth is cut along the same diagonals as the outer side and lies 2 mm below it away from the edges; the rolled shirt sleeve has no second side, its own roll already is one. Reason: both sides lay in one plane, and the sleeve showed a checkered patch.
+- D459 Hair lies in an order: grey locks on top, then thin locks, then clumps, the dense layer at the bottom. Reason: cards that ran through each other cut the white lock into dark squares.
+- D460 The paper slips in the folio are narrower, and the long ones curl sideways. Reason: seen from the front they were small diamonds stuck to the page edges.

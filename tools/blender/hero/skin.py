@@ -172,14 +172,15 @@ class Head:
         cut(FROWN[0], .00026, .00009, s.sharp); cut(FROWN[1], .00032, .00015, s.sharp); cut(FROWN[2], .00026, .00006, s.sharp); cut(FROWN[3], .00024, .00004, s.sharp)
         for q in CROW_R: cut(q, .00024, .00009, s.pale)
         for q in CROW_L: cut(q, .00022, .00008, s.pale)
-        for q, a in ((BAG_R, .00007), (BAG_L, .00006), (FOLD_R, .00007), (FOLD_L, .00006), (NOSELIP_R, .00012), (NOSELIP_L, .00014), (SAD_R, .00009), (SAD_L, .00011), (CHEEK_R, .00004), (CHEEK_L, .00004)): cut(q, .00026, a, s.sharp)
+        for q, a in ((BAG_R, .00007), (BAG_L, .00006), (FOLD_R, .00007), (FOLD_L, .00006), (CHEEK_R, .00004), (CHEEK_L, .00004)): cut(q, .00026, a, s.sharp)
+        for q, w, a in ((NOSELIP_R, .00080, .00008), (NOSELIP_L, .00085, .00009), (SAD_R, .00055, .00005), (SAD_L, .00060, .00006)): cut(q, w, a, s.soft, .05, (.9, 1.0))  # the folds beside the mouth are folds: one soft furrow each, not a crack
         s.slit = {}
         for k, E in EYES.items():  # the lids end in a roll 3 mm thick; what counts is the line where it turns away from us
             g = (np.abs(b.P[:, 0] - E[0]) < .0150) & (np.abs(b.P[:, 2] - E[2]) < .0110) & (b.P[:, 1] < -.105) & (b.N[:, 1] < -.20); q, n = b.P[g], b.N[g]; j = ((q[:, 0] - E[0]) / .0005 + 30.5).astype(int); o = []
             for up in (1, -1): z = np.full(61, 9.); w = ((q[:, 2] - E[2]) * up > -.0015) & (n[:, 2] * up < .15); np.minimum.at(z, j[w], q[w, 2] * up); ok = z < 8; o.append(gaussian_filter1d(np.interp(np.arange(61), np.nonzero(ok)[0], z[ok] * up), 1.5))
             s.slit[k] = (np.arange(-30, 31) * .0005, *o)
         # thinner companions: a fold that is used for thirty years brings a second one along
-        for q, dx, dz, w, a in ((BAG_R, .0006, .0026, .00018, .00006), (BAG_R, .0008, .0050, .00015, .00004), (BAG_L, -.0004, .0024, .00018, .00005), (BAG_L, -.0006, .0046, .00015, .00004), (BAG_R, -.0008, -.0034, .00020, .00005), (BAG_L, .0008, -.0032, .00020, .00004), (NOSELIP_R[2:], -.0030, -.0016, .00020, .00006), (NOSELIP_L[2:], .0032, -.0012, .00020, .00007), (SAD_R[1:4], -.0029, .0016, .00018, .00003), (SAD_L[:3], .0034, -.0014, .00018, .00004), (SAD_L[1:], .0064, -.0020, .00016, .00002), (CHEEK_R, .0042, -.0060, .00020, .00005), (CHEEK_L, -.0040, -.0070, .00020, .00006), (FROWN[1][1:], .0030, -.0010, .00018, .00005)): cut([(x + dx + r.normal(0, .0003), z + dz + r.normal(0, .0003)) for x, z in q], w, a, s.sharp, .9)
+        for q, dx, dz, w, a in ((BAG_R, .0006, .0026, .00018, .00006), (BAG_R, .0008, .0050, .00015, .00004), (BAG_L, -.0004, .0024, .00018, .00005), (BAG_L, -.0006, .0046, .00015, .00004), (BAG_R, -.0008, -.0034, .00020, .00005), (BAG_L, .0008, -.0032, .00020, .00004), (NOSELIP_L[2:], .0036, -.0012, .00024, .00003), (SAD_R[1:4], -.0031, .0016, .00020, .00002), (CHEEK_R, .0042, -.0060, .00020, .00005), (CHEEK_L, -.0040, -.0070, .00020, .00006), (FROWN[1][1:], .0030, -.0010, .00018, .00005)): cut([(x + dx + r.normal(0, .0003), z + dz + r.normal(0, .0003)) for x, z in q], w, a, s.sharp, .9)
         # finer lines between the big ones: forehead, between the brows, beside the eyes, over and under the lips
         for _ in range(26): x0 = r.uniform(-.046, .020); L = r.uniform(.010, .026); z0 = r.uniform(1.784, 1.822); s.fine.append((c([(x0 + L * u, z0 - .0045 * ss(-.012, .014, x0 + L * u) + .0012 * np.sin(5 * u + x0 * 300) + .0006 * r.normal()) for u in np.linspace(0, 1, 5)]), r.uniform(.00012, .0002), r.uniform(.00002, .00005)))
         for _ in range(9): x0 = r.normal(.001, .005); z0 = r.uniform(1.763, 1.776); s.fine.append((c([(x0, z0), (x0 + r.normal(0, .0007), z0 + .003), (x0 + r.normal(0, .001), z0 + r.uniform(.005, .009))]), .00015, r.uniform(.00002, .00005)))
@@ -188,7 +189,7 @@ class Head:
         for x0, L, w_, a_ in ((-.0190, .0052, .00060, .000030), (-.0142, .0098, .00085, .000055), (-.0098, .0064, .00055, .000034), (-.0052, .0040, .00050, .000022), (.0061, .0072, .00070, .000040), (.0118, .0045, .00055, .000026), (.0171, .0088, .00080, .000048)): z0 = np.interp(x0, *LIPUP); s.soft.append((c([(x0 * .99, z0 - .0012), (x0 * 1.04 + r.normal(0, .0004), z0 + L * .45), (x0 * 1.10 + r.normal(0, .0007), z0 + L)]), w_, a_))  # from pursing the lips: they start on the lip and fade out above it
         for _ in range(16): x0 = r.uniform(-.021, .021); L = r.uniform(.002, .005); z0 = np.interp(x0, *LIPLOW) + r.uniform(-.0004, .0006); s.fine.append((c([(x0, z0), (x0 * 1.03, z0 - L * .5), (x0 * 1.05, z0 - L)]), r.uniform(.00015, .00024), r.uniform(.00003, .00007)))
         for q, dx in ((NOSELIP_R, -1), (NOSELIP_L, 1)):  # short lines that run into the fold beside the mouth
-            for _ in range(9): p = np.array(q[r.integers(1, len(q))]) + r.normal(0, .0012, 2); s.fine.append((c([p, p + [dx * .003, .0016], p + [dx * r.uniform(.005, .009), r.uniform(.002, .005)]]), .00016, r.uniform(.00002, .00005)))
+            for _ in range(3): p = np.array(q[r.integers(1, len(q))]) + r.normal(0, .0012, 2); s.fine.append((c([p, p + [dx * .003, .0016], p + [dx * r.uniform(.005, .009), r.uniform(.002, .005)]]), .00016, r.uniform(.00002, .00005)))
         for z0, a, w in ((1.603, .00008, .00062), (1.582, .00010, .00070), (1.566, .00007, .00055), (1.592, .00004, .0003), (1.574, .00004, .0003), (1.614, .00004, .0003), (1.553, .00005, .0004)):  # neck rings, and thinner ones between them
             x = np.linspace(-.052, .052, 9); cut(list(zip(x, z0 + 1.1 * x ** 2 * 3 + r.normal(0, .0011, 9))), w, a, s.sharp, .5, (.35, .8))
         # broken veins: most beside the wings of the nose, fewer out on the cheek bones
@@ -291,7 +292,7 @@ def face(b, H):
     # ---- ears: thin, cold, red at the rim; light passes through
     er = b.ear * ss(20, 160, b.cv); b.add(BLOOD, .22 * er + .05 * b.ear * n2); b.S = np.maximum(b.S, .30 * b.ear); b.R += (.48 - b.R) * .6 * b.ear; b.to("#5f3c33", .60 * b.ear * ss(.40, .12, b.ao))
     # ---- scalp: full of dark roots, so the parting is no chalk line; along the hair line the short hairs that do not reach the knot, grey at the temples
-    hl, no, grey = hairline(P); on = ss(-.006, .022, hl + .003 * n2) * (1 - no) * (z > 1.60); b.to("#75665a", .70 * on); b.R += (.63 - b.R) * .8 * on; hl = hl + .0022 * n2 + .0016 * n3; near = ss(-.0070, .006, hl) * (1 - no) * (z > 1.60) * ss(.095, .045, y); g = np.nonzero(near > .02)[0]
+    hl, no, grey = hairline(P); on = ss(-.006, .022, hl + .003 * n2) * (1 - no) * (z > 1.60); b.to("#5e4f46", .78 * on); b.R += (.63 - b.R) * .8 * on; hl = hl + .0022 * n2 + .0016 * n3; near = ss(-.0070, .006, hl) * (1 - no) * (z > 1.60) * ss(.095, .045, y); g = np.nonzero(near > .02)[0]
     if len(g):
         C = b.scatter(g, .00086, 491, near[g] ** 1.5 * (.16 + .84 * ss(-.006, .014, hl[g]))); hc = den("#3a2f28") * (1 - grey[g, None]) + den("#8d867d") * grey[g, None]
         if len(C):

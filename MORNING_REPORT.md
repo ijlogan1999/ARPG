@@ -1,6 +1,6 @@
 # Morning report
 
-**Interim version, 2026-12-24, 6:20 AM New York. The hero is not finished.** The work goes on; the final version replaces this page.
+**Interim version, 2026-12-24, 7:45 AM New York. The hero is not finished.** The work goes on; the final version replaces this page.
 
 ## Finished
 
@@ -15,10 +15,10 @@
 
 | Step | State |
 |---|---|
-| 4 Fine model, game mesh, bakes | three review rounds done (20, 14 and 13 faults, all corrected), round 4 next |
+| 4 Fine model, game mesh, bakes | four review rounds done (20, 14, 13 and 11 faults, the last with 1 major), corrected, round 5 next |
 | 5 Textures and materials | complete set painted, not reviewed |
 | 6 Skeleton and skin weights | full humanoid with fingers, jaw, eyes, twist bones, coat, chain, book; not reviewed |
-| 7 Animation | all seven clips made from free motion capture, not reviewed |
+| 7 Animation | all seven clips made (walk, run and roll from free motion capture, the others by hand), not reviewed |
 | 8 Unity scene | `Assets/Scenes/HeroStage.unity` runs with movement, dodge, cast, strike and gear swapping; not reviewed |
 
 Because each step has to pass before the next one counts, I made the later steps ready while the reviews of the earlier ones ran.

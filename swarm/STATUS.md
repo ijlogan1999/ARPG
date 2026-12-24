@@ -32,13 +32,13 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 6:45 AM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 7:50 AM New York. If the work stops, exactly here it goes on:**
 
-1. Step 4, the fine model. Review round 3 (`reviews/step4_round3/REVIEW.md`) found 2 major and 11 minor faults, all corrected in the scripts (D418 to D428). The whole chain
+1. Step 4, the fine model. Review round 4 (`reviews/step4_round4/REVIEW.md`) found 1 major and 10 minor faults, all corrected and converted (D440 to D460). Coat set 99,641 triangles, limit 100,000. The whole chain
    after a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm` (looks with commas, sheets with spaces, exactly
    like this), then `python lods.py`. After a change of `reduce.py` only: copy `hero/work/game/full/sheet_*.npz` to `hero/work/game/`, `python reduce.py <sheets>`, then
    `bash run/after.sh "Coat Kit Book Plain Tweed Skin Arm" <review folder>` (bakes, paints, rebuilds the looks, renders the review pictures, about 6 minutes).
-2. Round 4 of step 4 is with a fresh reviewer (`reviews/step4_round4/ORDER.md`, result in `REVIEW.md` beside it; it sees only pictures, art bible, brief and order).
+2. Round 5 of step 4 (`reviews/step4_round5/ORDER.md`): the pictures are rendered (`bash run/round4.sh step4_round5 clay`), the fresh reviewer works since 7:48 AM and writes `REVIEW.md` there. It sees only pictures, art bible, brief and order.
    If that passes: `bash run/round4.sh step5_round1 color` and `reviews/step5_round1/ORDER.md`.
 3. The mouth has teeth, gums and a tongue (`hair/mouth.py`), and its corners part slowly (`headw.py`); look at the test pose `jaw` again.
 4. Unity: scripts are committed, among them the new rule that covers and coat hem fold over on the ground. It compiles but has not run in the scene yet: `stage/deliver.sh` is next.
@@ -53,7 +53,7 @@ Type "continue" in the art thread, or give this section to a new one.
 | 1 Art bible | done: `ART_BIBLE.md` |
 | 2 Concepts | done: `concepts/00` to `10` (10 = three class bodies in the same clothes) |
 | 3 Blockout and review | passed in round 10 (`reviews/step3_round10/REVIEW.md`, nothing above minor) |
-| 4 High poly, game mesh, bakes | game mesh, UVs, bakes and lighter versions work for all pieces; review rounds 1 to 3 done and corrected, round 4 next |
+| 4 High poly, game mesh, bakes | game mesh, UVs, bakes and lighter versions work for all pieces; review rounds 1 to 4 done and corrected, round 5 next |
 | 5 Textures and materials | first complete set painted, review rounds open |
 | 6 Rig, weights, deformation tests | rig, weights, moving cloth and test poses work, review rounds open |
 | 7 Seven clips | all seven made (`tools/blender/hero/stage/README.md`), review rounds open |

@@ -3,10 +3,16 @@ import numpy as np
 F4 = ("Index", "Middle", "Ring", "Little")
 
 
+# how far index, middle, ring and little finger bend until their tips press into the palm, measured on the finished hands (the glove is thicker, the bare fingers are longer)
+FIST = dict(Right=((90, 114, 72), (95, 113, 62), (94, 111, 62), (99, 111, 56)), Left=((88, 106, 60), (84, 103, 60), (82, 100, 60), (92, 100, 60)))
+THUMB = dict(Right=(8, 17, -18, 52, 44), Left=(4, -8, 28, 36, 66))  # its root (x, y, z), its middle and its last joint: it lies across index and middle finger from outside
+
+
 def fist(S, k=1.0):
     L = {}
-    for i, f in enumerate(F4): L[S + f + "Proximal"] = [("x", (72, 78, 82, 84)[i] * k)]; L[S + f + "Intermediate"] = [("x", (98, 100, 100, 96)[i] * k)]; L[S + f + "Distal"] = [("x", (52, 56, 56, 54)[i] * k)]
-    L[S + "ThumbProximal"] = [("x", 26 * k), ("z", (-14 if S == "Left" else 14) * k)]; L[S + "ThumbIntermediate"] = [("x", 40 * k)]; L[S + "ThumbDistal"] = [("x", 52 * k)]; return L
+    for f, a in zip(F4, FIST[S]):
+        for j, q in zip(("Proximal", "Intermediate", "Distal"), a): L[S + f + j] = [("x", q * k)]
+    a = THUMB[S]; L[S + "ThumbProximal"] = [(c, q * k) for c, q in zip("xyz", a)]; L[S + "ThumbIntermediate"] = [("x", a[3] * k)]; L[S + "ThumbDistal"] = [("x", a[4] * k)]; return L
 
 
 def arms(up, fwd=0.0, elbow=0.0, shrug=.33):

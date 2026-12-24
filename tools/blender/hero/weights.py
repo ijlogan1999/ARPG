@@ -21,7 +21,7 @@ near = lambda a, b: np.abs((a - b + 180) % 360 - 180)
 # ------------------------------------------------------------------------------------------------ bones
 # chain of the coat: angle, panels it carries, heights of its joints (the last one is the hem, measured)
 COAT = dict(Coat_F=(-9, "Left"), Coat_LF=(27, "Left"), Coat_L=(62, "Left"), Coat_LS=(98, "Left"), Coat_LB=(133, "Left"), Coat_B=(166, "Left"), Coat_RB=(-152, "RightBack"), Coat_RS=(-114, "RightBack"), Coat_RF=(-48, "RightFront"))
-LEVELS = (1.00, .78, .56, .34); HANG = (1.07, .93)  # above the first height the coat goes with the body, below the second one with its chains
+LEVELS = (1.11, .86, .60, .36); HANG = (1.145, 1.05)  # above the first height the coat goes with the body, below the second one with its chains. They turn just below the belt: a thigh that comes up high must lift the cloth from there
 
 
 def bone(n, p, h, t, x=(1, 0, 0)):
@@ -203,6 +203,15 @@ class Rig:
         return W
 
 
+def web(D, W, names, S="Left", a=.85, b=.40, thr=.10, turns=8):
+    """Glove: the leather between thumb and index finger hangs more on the hand than on the two fingers, or it turns inside out in a fist."""
+    from scipy.sparse import coo_matrix; i, t, t2, h = (names.index(S + k) for k in ("IndexProximal", "ThumbProximal", "ThumbIntermediate", "Hand")); W = W.copy(); k = np.clip(np.minimum(W[:, i], W[:, t] + W[:, t2]) / thr, 0, 1); k = k * k * (3 - 2 * k); m1, m2 = W[:, i] * k * a, W[:, t] * k * b; W[:, i] -= m1; W[:, t] -= m2; W[:, h] += m1 + m2
+    w, F = D["weld"], D["F"]; n = w.max() + 1; e = np.concatenate([w[F[:, [0, 1]]], w[F[:, [1, 2]]], w[F[:, [2, 0]]]]); A = coo_matrix((np.ones(2 * len(e)), (np.r_[e[:, 0], e[:, 1]], np.r_[e[:, 1], e[:, 0]])), (n, n)).tocsr(); A.data[:] = 1; c = np.maximum(np.asarray(A.sum(1)).ravel(), 1); U = np.zeros((n, W.shape[1])); U[w] = W; q = np.zeros(n); np.maximum.at(q, w, k)
+    for _ in range(2): q = np.maximum(q, (A @ q) / c)
+    for _ in range(turns): U += (.6 * q)[:, None] * ((A @ U) / c[:, None] - U)
+    return U[w]
+
+
 def limit(W, n=4):
     W = np.where(W < .006, 0, W); c = np.partition(W, -n, axis=1)[:, -n][:, None]; W = np.where(W < c, 0, W); return W / W.sum(1, keepdims=True)
 
@@ -225,5 +234,5 @@ if __name__ == "__main__":
         if (sys.argv[1:] and z not in sys.argv[1:]) or z == "Bound_Hipstrap" or re.search("_[PTC]$", z): continue
         D = dict(np.load(p))
         if "part" not in D: continue  # hair and eyes bring their own
-        W = R.zone(z, D); assert np.isfinite(W).all(), z; W = limit(W); u = np.nonzero(W.max(0) > 0)[0]; D["W"], D["bones"] = W[:, u].astype(np.float32), np.array([R.names[k] for k in u]); np.savez(p, **D); print("%-20s %6d points, %2d bones" % (os.path.basename(p), len(W), len(u)), flush=True)
+        W = R.zone(z, D); assert np.isfinite(W).all(), z; W = web(D, W, R.names) if z == "Bound_Glove" else W; W = limit(W); u = np.nonzero(W.max(0) > 0)[0]; D["W"], D["bones"] = W[:, u].astype(np.float32), np.array([R.names[k] for k in u]); np.savez(p, **D); print("%-20s %6d points, %2d bones" % (os.path.basename(p), len(W), len(u)), flush=True)
         if z == "Bound_Coat": hems(D)

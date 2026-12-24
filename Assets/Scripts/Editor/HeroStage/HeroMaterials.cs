@@ -37,7 +37,7 @@ namespace DrownedStar.Editor.HeroStage
             new() { slot = "Wool", tile = 0.22f, detailNormal = 0.8f, detailColor = 0.6f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.055f, fuzz = 0.04f },
             new() { slot = "Lining", tile = 0.05f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 1, sheen = 0.09f, fuzz = 0 },
             new() { slot = "Linen", tile = 0.20f, detailNormal = 0.8f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.9f, sheen = 0.08f, fuzz = 0.03f },
-            new() { slot = "Tweed", tile = 0.048f, detailNormal = 0.65f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.08f, fuzz = 0.10f },
+            new() { slot = "Tweed", tile = 0.048f, detailNormal = 1.0f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.08f, fuzz = 0.10f },
             new() { slot = "Knit", tile = 0.06f, detailNormal = 1.1f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.12f },
             new() { slot = "Suede", tile = 0.16f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.10f },
             new() { slot = "Leather", tile = 0.28f, detailNormal = 0.7f, detailColor = 0.4f, detailSmooth = 0.6f, smoothMin = 0, smoothMax = 0.72f }, // smoother, and the light behind her burns white patches on the straps
@@ -111,7 +111,7 @@ namespace DrownedStar.Editor.HeroStage
         {
             Material m = Base(sheet, l);
             if (kind is "Leather" or "Calf") Detail(m, kind, l);
-            if (kind is "Paper" or "Leather" or "Calf") DoubleSided(m); // a strap or a turned edge can show its back for a moment
+            if (kind is "Paper") DoubleSided(m); // a page is one sheet; everything thicker has an inner side of its own
             if (kind is "Horn") m.SetFloat("_CoatMask", 0.25f);
             return m;
         }
@@ -176,7 +176,7 @@ namespace DrownedStar.Editor.HeroStage
             m.SetFloat("_FuzzMapUVScale", 0.2f);
             Enum(m, "_BASE_UV_CHANNEL", "UV0");
             Enum(m, "_THREADS_UV_CHANNEL", "UV1");
-            DoubleSided(m); // cloth is a single sheet: where it lifts, its back is seen
+            // drawn from the front only: the cloth has an inner side of its own, and in a tight fold the two would show through each other
             return m;
         }
 

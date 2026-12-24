@@ -10,7 +10,7 @@ from zones import LOOKS
 W = hl.WORK; TEX, ZON = os.path.join(W, "tex"), os.path.join(W, "zones")
 # strength of the weave tile: relief, colour, shine
 HUE = 3.2  # how strongly the tendons glow: enough to be a green point in the game camera
-WEAVE = dict(Wool=(.80, 1.0, .5), Linen=(.70, .7, .4), Twill=(.45, .9, .4), Leather=(.60, .6, .5), Suede=(.70, .8, .4), Canvas=(.60, .9, .4), Calf=(.85, .8, .5), Tweed=(.60, .8, .4), Skin=(1.0, 1.2, .6), Vellum=(.80, 1.2, .6))
+WEAVE = dict(Wool=(.80, 1.0, .5), Linen=(.70, .7, .4), Twill=(.45, .9, .4), Leather=(.60, .6, .5), Suede=(.70, .8, .4), Canvas=(.60, .9, .4), Calf=(.85, .8, .5), Tweed=(1.5, 1.0, .4), Skin=(1.0, 1.2, .6), Vellum=(.80, 1.2, .6))
 SHEEN = dict(Wool=(.10, .5), Tweed=(.12, .5), Twill=(.08, .5), Suede=(.18, .4), Knit=(.14, .5), Linen=(.05, .5))  # cloth has short hairs that catch light at the edge
 SPEC = dict(Wool=.20, Tweed=.30, Knit=.30, Suede=.22, Linen=.40, Twill=.40)  # hairy cloth throws back less than smooth stuff (.5): black wool has to stay black in the light
 SSS = dict(Skin=(.42, (.0080, .0024, .0012)), Vellum=(.40, (.0050, .0036, .0018)))
@@ -57,6 +57,8 @@ def painted(slot):
     if sheet == "Arm":  # the Hue: sick green straight on, magenta at a graze
         lw = k.n.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .45; q = k.n.new("ShaderNodeValToRGB"); q.color_ramp.interpolation = "EASE"; q.color_ramp.elements[0].color = (*hl.srgb("#b8ff2e"), 1); q.color_ramp.elements[1].color = (*hl.srgb("#e040ff"), 1); q.color_ramp.elements[0].position = .12; q.color_ramp.elements[1].position = .62
         k.t.links.new(lw.outputs["Facing"], q.inputs[0]); k.t.links.new(q.outputs[0], k.b.inputs["Emission Color"]); k.t.links.new(k.m("MULTIPLY", k.m("MULTIPLY", hue, HUE), no), k.b.inputs["Emission Strength"])
+    if kind != "Paper":  # as in the game: every sheet is drawn from its front only (cloth has an inner side of its own), and only what turns its front to a lamp throws a shadow
+        g = k.n.new("ShaderNodeNewGeometry"); lp = k.n.new("ShaderNodeLightPath"); x = k.n.new("ShaderNodeMixShader"); cam, shd = lp.outputs["Is Camera Ray"], lp.outputs["Is Shadow Ray"]; k.t.links.new(k.m("ADD", k.m("ADD", k.m("MULTIPLY", g.outputs["Backfacing"], cam), k.m("MULTIPLY", k.m("SUBTRACT", 1.0, g.outputs["Backfacing"]), shd)), k.m("MULTIPLY", k.m("SUBTRACT", k.m("SUBTRACT", 1.0, cam), shd), k.m("LESS_THAN", lp.outputs["Ray Length"], .003))), x.inputs[0]); k.t.links.new(k.b.outputs[0], x.inputs[1]); k.t.links.new(k.n.new("ShaderNodeBsdfTransparent").outputs[0], x.inputs[2]); k.t.links.new(x.outputs[0], next(q for q in k.n if q.type == "OUTPUT_MATERIAL").inputs[0])
     return m
 
 

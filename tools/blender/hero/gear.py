@@ -94,12 +94,12 @@ class Under(Scholar):
         s.D = D; V = s.relax(V, seeds); W, F = f.weld(D, V); q = s.P[name]; s.P[name] = (W, F, *q[2:]); return V
 
     # the folds of the legs: one long one from each knee, never the same on both, and a few short pulls in the hollow behind it
-    LEGS = (("LeftLeg", ((.066, .505), (.078, .410), (.099, .305), (.121, .215)), .0120, dict(side=1, steep=.0125, soft=.036, up=.16, cs=(2, 22))),)
+    LEGS = (("LeftLeg", ((.068, .545), (.073, .470), (.093, .375), (.117, .290), (.121, .230), (.111, .182)), .0115, dict(side=1, steep=.0125, soft=.036, up=.16, cs=(2, 22))),)
     # degrees round the leg: 0 in front, 90 outside, 180 behind, 270 inside. Every stroke of the Z starts where the last one ends
-    KNEE = dict(Left=(((300, .640), (262, .618), (205, .592), (150, .566), (104, .556)), .0135, .0105, .030, 1, .42, .45), Left2=(((92, .552), (128, .545), (178, .522), (226, .492), (268, .482)), .0125, .0100, .026, 1, .45, .50), Left3=(((275, .478), (236, .470), (186, .446), (140, .420), (98, .412)), .0085, .0100, .026, 1, .30, .40), Left4=(((318, .575), (352, .548), (390, .540), (422, .556)), .0050, .0130, .034, 1, .5, .3),
-                Right=(((62, .596), (104, .572), (160, .548), (216, .530), (262, .534)), .0130, .0105, .032, 1, .46, .45), Right2=(((272, .528), (232, .510), (184, .476), (138, .452)), .0100, .0105, .026, 1, .35, .45), Right3=(((74, .642), (112, .630), (156, .622)), .0060, .0100, .024, 1, .4, .35), Right4=(((300, .562), (338, .528), (376, .516), (410, .530)), .0062, .0130, .036, 1, .5, .3))
+    KNEE = dict(Left=(((300, .640), (262, .618), (205, .592), (150, .566), (104, .556), (62, .550), (26, .556)), .0135, .0105, .030, 1, .36, .45), Left2=(((92, .528), (128, .530), (178, .516), (226, .490), (268, .482)), .0120, .0100, .026, 1, .45, .50), Left3=(((275, .478), (236, .470), (186, .446), (140, .420), (98, .412)), .0085, .0100, .026, 1, .30, .40), Left4=(((318, .575), (352, .548), (390, .540), (422, .556)), .0050, .0130, .034, 1, .5, .3),
+                Right=(((294, .676), (252, .650), (202, .612), (150, .590), (104, .588)), .0130, .0110, .034, 1, .44, .48), Right2=(((22, .560), (60, .556), (104, .540), (152, .516), (204, .506), (246, .514)), .0088, .0100, .028, 1, .52, .40), Right4=(((58, .604), (22, .578), (-16, .574), (-46, .586)), .0046, .0130, .036, 1, .5, .3))
     SHIN = dict(Left=(((292, .196), (328, .170), (366, .160), (408, .176), (446, .204)), .0150, .0100, .026, 1, .50, .55), Left2=(((70, .262), (28, .238), (-12, .226), (-48, .234)), .0090, .0100, .026, 1, .42, .40), Left3=(((96, .196), (132, .180), (170, .178), (206, .190)), .0055, .0100, .024, 1, .4, .3),
-                Right=(((-58, .182), (-26, .168), (10, .172), (36, .184)), .0040, .0100, .024, 1, .45, .3), Right2=(((20, .330), (40, .262), (54, .200)), .0060, .0120, .034, -1, .4, .2))
+                Right=(((-78, .200), (-40, .172), (2, .164), (42, .178), (74, .204)), .0100, .0100, .026, 1, .46, .48), Right2=(((132, .420), (100, .345), (62, .268), (24, .212)), .0092, .0130, .038, -1, .45, .42), Right3=(((150, .262), (190, .240), (232, .238), (264, .252)), .0062, .0100, .028, 1, .45, .35))
 
     def trousers(s):
         super().trousers(); D = s.D = s.Dt; old = {k: s.__dict__[k] for k in ("g", "V") if k in s.__dict__}; s.g = s.gt; V = s.pleats(s.even(s.relax(s.Vt.copy(), s.IRON)))
@@ -279,7 +279,9 @@ class Under(Scholar):
             Q, N, B = s.strip(Q, S, .0150, .0012, hold, n=90, it=(120, 40)); Q = s.press(("pshirt",), S, Q, N, B, .0150, .0012, depth=.0012)
             if k: d_ = cKDTree(first).query(Q)[0]; Q = Q + N * (.0024 * (1 - smoothstep((d_ - .014) / .024)) * (Q[:, 2] < 1.45))[:, None]  # one lies over the other where they cross
             else: first = Q.copy()
-            s.ribbon("brace%d" % k, Q[6:-6], N[6:-6], .030, .0017, "#4a4a44", .85, up=B[6:-6])
+            V, F = s.ribbon("", Q[6:-6], N[6:-6], .030, .0021, up=B[6:-6]); m_ = len(Q) - 12; hh = np.tile(np.array([0, .57, 1, 1, 1, 1, .57, 0]) * .0021 + .0004, m_); d, n_ = s.surface("pshirt", "waistband").dist(V, 8)[:2]; e_ = np.repeat(smoothstep(np.minimum(np.arange(m_), np.arange(m_)[::-1]) / 8), 8)
+            if k: hh = hh + .0024 * (1 - smoothstep((cKDTree(first).query(V)[0] - .020) / .020)) * (V[:, 2] < 1.45)
+            s.P.put("brace%d" % k, V + n_ * (np.clip(hh - d, -.006, .006) * e_)[:, None], F, "#4a4a44", 0, 0, .85)  # webbing gives way across its width: both edges lie on the linen
             for a, m in ((0, slice(0, 9)), (1, slice(len(Q) - 9, len(Q)))):
                 s.ribbon("bracetab%d%d" % (k, a), Q[m] + N[m] * .0014, N[m], .021, .0022, LEATHER); j = 1 if a == 0 else -2; b_ = np.cross(N[j], [0, 0, 1.0]); [s.P.put("bracebutton%d%d%d" % (k, a, e > 0), *button(Q[j] + N[j] * .0036 + b_ * .0048 * e, N[j], .0046), HORN, 0, 0, .35) for e in (-1, 1)]
 
@@ -307,7 +309,7 @@ class Tweed(Under):
             for _ in range(4): e, n, _c = B.dist(V[q_], 6); near = B.t.query(V[q_])[0]; V[q_] += n * (np.clip(.0030 - (0 if want else .0140) * np.exp(-((V[q_, 2] - 1.205) / .085) ** 2) * smoothstep((V[q_, 0] - .060) / .05) - e, 0, .012) * smoothstep((.060 - near) / .02))[:, None]  # at the waist the shirt gives way, not the jacket
             if want: V = s.relax(V, (((.178, .055, 1.362), .070, 3), ((.178, -.030, 1.362), .060, 2), ((-.178, .055, 1.362), .060, 2)))
         V = s.sink(s.unpicked(s.elbow(s.cuff(V)))); s.V = V; V = s.hemline(s.front_edge(V)); s.V = V; s.V = V = s.shut(V); s.V = V = s.corner(s.calm(V)); s.V = V = s.load(s.pull(s.fallen(V)))
-        X = V[g.panels["LeftSleeve"]["id"]][::-1][:, :-1]; w = .043; un_ = X[0] - X[0].mean(0); un_ = smoothstep((-un_[:, 2] / np.linalg.norm(un_, axis=1) + .1) / .9); G, F_ = s.fold(X, w, ((.016, -.0018), (.004, -.0018), (-.0010, -.0007), (-.0017, .0009), (-.0009, .0027), (.004, .0036), (.013, .0036), (.023, .0038), (.033, .0040), (w - .0032, .0041), (w - .0010, .0036), (w, .0022), (w - .0001, .0002), (w - .0010, -.0018), (w - .0042, -.0026)), .19, seam=.0008, press=.42 * un_, wave=.0004); s.P.put("jturn", G, F_, "#5e5445", 0, 1, .8)  # a hand too long: turned back once, so the sleeve shows its lining and an inch of her own cuff
+        X = V[g.panels["LeftSleeve"]["id"]][::-1][:, :-1]; w = .043; un_ = X[0] - X[0].mean(0); un_ = smoothstep((-un_[:, 2] / np.linalg.norm(un_, axis=1) + .1) / .9); G, F_ = s.fold(X, w, ((.016, -.0018), (.004, -.0018), (-.0010, -.0007), (-.0017, .0009), (-.0009, .0027), (.004, .0030), (.013, .0029), (.023, .0030), (.033, .0031), (w - .0032, .0031), (w - .0010, .0027), (w, .0016), (w - .0001, .0000), (w - .0010, -.0018), (w - .0042, -.0026)), .19, seam=.0008, press=.42 * un_, wave=.0004); s.P.put("jturn", G, F_, "#5e5445", 0, 1, .8)  # a hand too long: turned back once, so the sleeve shows its lining and an inch of her own cuff
         ax = s.J2["LeftHand"] - s.J2["LeftLowerArm"]; ax /= np.linalg.norm(ax); bw = T.Body(s.b1.V, s.b1.F)
         for k in ("lcuff", "lcuffb"): q = s.P[k]; Y = np.asarray(q[0], float); Y = bw.push(Y, .0022, 3) if k == "lcuff" else Y; s.P[k] = (Y.astype(np.float32), *q[1:])
         s.reflat(V); W, F = f.weld(D, V); s.P.put("jacket", W, F, TWEED, .0032, 1, .95); s.P.inside("jacket", TWEED2); s.W, s.F = W, F; s.weave()
@@ -482,7 +484,7 @@ class Tweed(Under):
         return V
 
     # degrees round the trunk: 0 in front, 90 her left side, 180 the back, 270 her right side
-    HANG = (((54, 1.375), (50, 1.260), (43, 1.130), (37, .990)), .0110, .0105, .034, 1, .62, .45), (((93, 1.330), (86, 1.215), (76, 1.100), (67, .985)), .0125, .0110, .036, 1, .66, .45), (((12, 1.232), (24, 1.185), (38, 1.120), (50, 1.050)), .0085, .0095, .026, 1, .18, .45), \
+    HANG = (((54, 1.375), (50, 1.260), (43, 1.130), (37, .990)), .0135, .0085, .034, 1, .62, .55), (((93, 1.330), (86, 1.215), (76, 1.100), (67, .985)), .0150, .0088, .036, 1, .66, .55), (((12, 1.232), (24, 1.185), (38, 1.120), (50, 1.050)), .0085, .0095, .026, 1, .18, .45), \
            (((56, 1.304), (86, 1.278), (114, 1.244), (136, 1.204)), .0120, .0100, .032, 1, .44, .55), (((69, .996), (92, 1.012), (118, 1.050), (138, 1.098)), .0115, .0100, .034, 1, .30, .55), \
            (((130, 1.455), (140, 1.360), (149, 1.255), (158, 1.140)), .0130, .0115, .036, 1, .34, .45), (((226, 1.470), (219, 1.350), (211, 1.220), (204, 1.060)), .0140, .0115, .038, -1, .36, .45), \
            (((298, 1.308), (270, 1.272), (244, 1.232), (222, 1.196)), .0130, .0100, .034, 1, .40, .55), (((350, 1.226), (330, 1.186), (306, 1.158), (280, 1.150)), .0095, .0095, .028, 1, .22, .45), (((276, 1.090), (252, 1.108), (228, 1.142)), .0085, .0095, .028, 1, .40, .45)
@@ -546,10 +548,10 @@ class Tweed(Under):
                 for _ in range(3): h_, n_, c_ = B_.dist(V_, 6); de = cKDTree(resample(ed, 400)).query(V_)[0]; on_ = np.linalg.norm(V_ - c_ - n_ * h_[:, None], axis=1) < .004; V_ = V_ - n_ * (np.maximum(h_ + .0052, 0) * np.where(on_, smoothstep((de + .001) / .008), 0) * (h_ < .03))[:, None]
                 G = V_.reshape(G.shape); k_ = smoothstep((ts - .66) / .16)[:, None, None]
                 for _ in range(10): e_ = np.pad(G, ((1, 1), (1, 1), (0, 0)), mode="edge"); q_ = .5 * G + .125 * (e_[:-2, 1:-1] + e_[2:, 1:-1] + e_[1:-1, :-2] + e_[1:-1, 2:]); q_[:, [0, -1]] = G[:, [0, -1]]; G = G + (q_ - G) * k_
-            s.P.put("jlapel" + S, G.reshape(-1, 3), T.grid_faces(47, ns + 1), TWEED, .0040, 0, .95); s.weave("jlapel" + S)
+            s.P.put("jlapel" + S, G.reshape(-1, 3), T.grid_faces(47, ns + 1), TWEED, .0032, 0, .95); s.weave("jlapel" + S)
 
     def jcollar(s):
-        keep = s.P.pop("scollar"), s.gs, s.Vs, s.Ds; s.g.nt = s.GORGE; s.gs, s.Vs, s.Ds = s.g, s.V, s.D; s.collar_on(stand=.027, leaf=.047, point=.004, sink=.93); q = s.P.pop("scollar"); s.P["scollar"], s.gs, s.Vs, s.Ds = keep; s.P.put("jcollar", q[0], q[1], TWEED, .0036, 1, .95); s.weave("jcollar")
+        keep = s.P.pop("scollar"), s.gs, s.Vs, s.Ds; s.g.nt = s.GORGE; s.gs, s.Vs, s.Ds = s.g, s.V, s.D; s.collar_on(stand=.027, leaf=.047, point=.004, sink=.93); q = s.P.pop("scollar"); s.P["scollar"], s.gs, s.Vs, s.Ds = keep; s.P.put("jcollar", q[0], q[1], TWEED, .0030, 1, .95); s.weave("jcollar")
 
     def tucked(s, name, X, N, rim, arc, hw, uc=-.34, over=.0130, long=.0335, nu=40, nv=18):
         """The flap of the right pocket, pushed inside with the hand and forgotten: from its seam it goes down behind the edge of the pocket; only the front corner has stayed outside, hangs over the edge and turns up.

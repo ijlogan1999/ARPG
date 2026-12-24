@@ -5,20 +5,21 @@ from scipy.spatial import cKDTree
 import rig, tailor as T, figure as f, hero, gear, game
 from game import Kit, Mesh, Sheet, convert, save, normals, low, OUT, un
 
-SOLE = dict(kind="prism", tol=.0010)
+SOLE = dict(kind="prism", tol=.0014)
+neck = lambda c: (np.abs(c[:, 0]) < .10) & (c[:, 2] > np.where(c[:, 1] > 0, 1.43, 1.385))  # where one looks into the open collar
 SPEC = dict(
     bthreads=dict(rows=3),
-    coat={}, lapelLeft=dict(tol=.0011), lapelRight=dict(tol=.0011), turnback=dict(tol=.0010), gusset=dict(rim=False, tol=.0018), cuff=dict(tol=.0015), flapLeft=dict(tol=.0008), flapRight=dict(tol=.0008), epauletteLeft=dict(tol=.0008), epauletteRight=dict(tol=.0008), stand=dict(tol=.0014),
+    coat={}, lapelLeft=dict(tol=.0011, inner=lambda c: c[:, 2] > 1.48), lapelRight=dict(tol=.0011, inner=lambda c: c[:, 2] < 1.50), turnback=dict(tol=.0010, both=True, idens=.6), gusset=dict(rim=False, tol=.0018), cuff=dict(tol=.0015, both=True), flapLeft=dict(tol=.0008), flapRight=dict(tol=.0008), epauletteLeft=dict(tol=.0010, both=True), epauletteRight=dict(tol=.0010, both=True), stand=dict(tol=.0014, inner=lambda c: np.abs(c[:, 0]) < .05),
     bands=dict(kind="tube", ring=7, tol=.0009, ups=2), lacing=dict(ring=3, rows=3), whip=dict(ring=3, rows=3), buttons=dict(rings=4, ring=12),
-    shirt=dict(tol=.0020), scollar=dict(tol=.0008, inner=lambda c: c[:, 1] > -.015), rsleeve=dict(tol=.0020, ups=1), garter=dict(ring=4, tol=.0009), waistband=dict(tol=.0010, ups=1, probe=(3, 4)), bandend=dict(tol=.0008),
-    calfR=dict(tol=.0014, ups=1), spine=dict(tol=.0012, both=True, idens=.7), shoeL=dict(tol=.0004, ups=1, own=True, both=True, idens=.6), shoepinL=dict(ring=8, rings=3), stumps=dict(ring=7, tol=.0007), stubs=dict(rim=False, tol=.0030, ups=1, lo=(2, 1)), pages=dict(rim=False, tol=.0016, ups=1), slips=dict(rim=False, tol=.002, ups=1), leaf=dict(rim=False, tol=.0012, ups=1), wrap=dict(tol=.0030, ups=1, cut=-8, inner=lambda c: (c[:, 1] < -.080) & (c[:, 2] < 1.01)),
-    whipping=dict(share=1, ring=4, tol=.0009), bookchain=dict(share=1, ring=4, rows=10), swag=dict(share=1, ring=5, rows=12), cuffbuttons=dict(ring=10),
-    belt=dict(tol=.0009, ups=1), belttail=dict(tol=.0008), buckle=dict(ring=6, tol=.0009), prongs=dict(ring=5, tol=.0008), keeper=dict(tol=.0010), chainring=dict(ring=6, rows=18), deeloop=dict(tol=.0010), cross=dict(tol=.0010), crossend=dict(tol=.0008), dees=dict(ring=5, tol=.0009, share=1), studs=dict(ring=8, rings=3), frog=dict(tol=.0010, both=True), frogstrap=dict(tol=.0010, both=True), frogrivets=dict(ring=8, rings=3), turnL=dict(tol=.0008, ups=1, own=-1), turnR=dict(tol=.0008, ups=1, own=True), welt=dict(tol=.0014, ups=1, both=True, idens=.7), lcuff=dict(tol=.0008, ups=1), lcuffb=dict(ring=10), sbuttons=dict(ring=10, share=1),
+    shirt=dict(tol=.0020), scollar=dict(tol=.0008, both=True), rsleeve=dict(tol=.0020, ups=1), garter=dict(ring=4, tol=.0009), waistband=dict(tol=.0010, ups=1, probe=(3, 4)), bandend=dict(tol=.0008),
+    calfR=dict(tol=.0014, ups=1), spine=dict(tol=.0012, both=True, idens=.7), shoeL=dict(tol=.0004, ups=1, own=True, both=True, idens=.6), shoepinL=dict(ring=8, rings=3), stumps=dict(ring=7, tol=.0007), stubs=dict(rim=False, tol=.0030, ups=1, lo=(2, 1)), pages=dict(rim=False, tol=.0016, ups=1), slips=dict(rim=False, tol=.0006, ups=1), leaf=dict(rim=False, tol=.0012, ups=1), wrap=dict(tol=.0030, ups=1, cut=-8, inner=lambda c: ((c[:, 1] < -.080) & (c[:, 2] < 1.01)) | (c[:, 2] < .785) | ((c[:, 1] < -.045) & (c[:, 2] < .840)) | ((c[:, 1] < 0) & (c[:, 2] > .92) & (c[:, 2] < 1.01))),
+    whipping=dict(share=1, ring=4, tol=.0009), bookchain=dict(share=1, ring=4, rows=9), swag=dict(share=1, ring=5, rows=11), cuffbuttons=dict(ring=10),
+    belt=dict(tol=.0009, ups=1), belttail=dict(tol=.0008), buckle=dict(ring=6, tol=.0009), prongs=dict(ring=5, tol=.0008), keeper=dict(tol=.0010), chainring=dict(ring=6, rows=18), deeloop=dict(tol=.0010), cross=dict(tol=.0011, both=True, idens=.6), crossend=dict(tol=.0008, both=True), dees=dict(ring=5, tol=.0009, share=1), studs=dict(ring=8, rings=3), frog=dict(tol=.0010, both=True), frogstrap=dict(tol=.0010, both=True), frogrivets=dict(ring=8, rings=3), turnL=dict(tol=.0008, ups=1, own=-1), turnR=dict(tol=.0008, ups=1, own=True), welt=dict(tol=.0014, ups=1, both=True, idens=.7), lcuff=dict(tol=.0008, ups=1), lcuffb=dict(ring=10), sbuttons=dict(ring=10, share=1),
     LeftLaces=dict(ring=3, rows=0, tol=.0012), RightLaces=dict(ring=3, rows=0, tol=.0012), LeftOxLaces=dict(ring=6, rows=0, tol=.0006), RightOxLaces=dict(ring=6, rows=0, tol=.0006),
     LeftSole0=SOLE, RightSole0=SOLE, LeftSole1=SOLE, RightSole1=SOLE, LeftOxSole0=SOLE, RightOxSole0=SOLE, LeftOxSole1=SOLE, RightOxSole1=SOLE, LeftBoot=dict(tol=.0013), RightBoot=dict(tol=.0013), LeftOxford=dict(tol=.0013), RightOxford=dict(tol=.0013),
     LeftSock=dict(tol=.0016, rim=False, ups=1), RightSock=dict(tol=.0016, rim=False, ups=1), turnupLeft=dict(tol=.0009, ups=1, probe=(4, 9)), turnupRight=dict(tol=.0009, ups=1, probe=(4, 9)), jturn=dict(tol=.0009, ups=1, probe=(4, 9)), jseam=dict(tol=.0008, ups=1, own=1), jtuck=dict(tol=.0009, ups=1), tendons=dict(kind="tube", ring=6, tol=.0007, cap=False), armstitch=dict(ring=3, rows=0, tol=.0006),
-    jlapelLeft=dict(tol=.0008, ups=1), jlapelRight=dict(tol=.0008, ups=1), jcollar=dict(tol=.0008), jpocketLeft=dict(tol=.0014, ups=1), jpocketRight=dict(tol=.0014, ups=1), jflapLeft=dict(tol=.0010, ups=1), jflapRight=dict(tol=.0010, ups=1), jbreast=dict(tol=.0010), jelbow=dict(tol=.0008, ups=1), jlining=dict(rim=False, tol=.0010, ups=1), tieknot=dict(kind="tube", ring=10, tol=.0008, ups=2),
-    satchel=dict(kind="prism", tol=.0016), satflap=dict(tol=.0010, both=True), satband=dict(tol=.0010), satrings=dict(ring=5, rows=14, share=1), satbuckle=dict(ring=5, tol=.0008), pen=dict(ring=8, tol=.0003), satstrap=dict(tol=.0010), sattab=dict(tol=.0010))
+    jlapelLeft=dict(tol=.0008, ups=1, both=True), jlapelRight=dict(tol=.0008, ups=1, both=True), jcollar=dict(tol=.0008, inner=lambda c: c[:, 1] < .035), jpocketLeft=dict(tol=.0014, ups=1), jpocketRight=dict(tol=.0014, ups=1), jflapLeft=dict(tol=.0010, ups=1), jflapRight=dict(tol=.0010, ups=1), jbreast=dict(tol=.0010), jelbow=dict(tol=.0008, ups=1), jlining=dict(rim=False, tol=.0010, ups=1), tieknot=dict(kind="tube", ring=10, tol=.0008, ups=2),
+    satchel=dict(kind="prism", tol=.0016), satflap=dict(tol=.0010, both=True), satband=dict(tol=.0010), satrings=dict(ring=5, rows=14, share=1), satbuckle=dict(ring=5, tol=.0008), pen=dict(ring=8, tol=.0003), satstrap=dict(tol=.0010, both=True), sattab=dict(tol=.0010, both=True, idens=1.0))
 SPEC["satstrap-"] = SPEC["satstrap"]; SPEC["satbuckle-"] = SPEC["satbuckle"]; SPEC["sattab-"] = SPEC["sattab"]
 
 
@@ -148,7 +149,7 @@ def covered(V, N, C, reach=.060, off=.010, step=.006):
 def run(a):
     t0 = time.time()
     if a == "a":
-        h = hero.build("a"); K = Kit(h.b); L, H = Mesh(), Mesh(); K.garment("coat", *trip(h.g, h.V, h.D), .0038, L, H, inner=lambda c: low(c) | ((c[:, 0] > .33) & (c[:, 2] < 1.15)), cuts={next(n for n, p in h.g.panels.items() if p["id"][-1, 0] == i[0]): (o[0], sd) for i, o, sd in h.cuts.values()}); K.close("coat", L, H)
+        h = hero.build("a"); K = Kit(h.b); L, H = Mesh(), Mesh(); K.garment("coat", *trip(h.g, h.V, h.D), .0038, L, H, inner=lambda c: low(c) | ((c[:, 0] > .33) & (c[:, 2] < 1.15)) | ((c[:, 0] < -.19) & (c[:, 2] < 1.46)), cuts={next(n for n, p in h.g.panels.items() if p["id"][-1, 0] == i[0]): (o[0], sd) for i, o, sd in h.cuts.values()}); K.close("coat", L, H)
         L, H = Mesh(), Mesh(); K.garment("waistcoat", *trip(h.gw, h.Vw, h.Dw), .0028, L, H, cul=h.culled["waistcoat"], step=2); K.close("waistcoat", L, H)
         L, H = Mesh(), Mesh(); Ft, gt, Xt = h.culled["trousers"]; K.garment("trousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, cul=(Ft, gt & ((Xt[:, 2] > 1.020) | (Xt[:, 2] < .52)), Xt), step=2, rim=False); K.close("trousers", L, H)
         L, H = Mesh(), Mesh(); K.garment("shirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, cul=h.culled["shirt"]); K.close("shirt", L, H); glove(K, h); convert(h.P, K, SPEC=SPEC)
@@ -156,15 +157,15 @@ def run(a):
         gear.body("scholar"); h = {"under": gear.Under, "tweed": gear.Tweed}[a](); h.bare(); K = Kit(h.b)
         if a == "under":
             K.fine = h.fineb; Vf = h.fineb.V.copy(); Vf[h.bodyidx] = np.asarray(h.P["body"][0], float); Vf = mend(Vf, K.fine.F); bodyparts(K, Vf)
-            L, H = Mesh(), Mesh(); K.garment("pshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=np.asarray(h.P["pshirt"][0], float), faces=h.P["pshirt"][1]); K.close("pshirt", L, H)
-            L, H = Mesh(), Mesh(); K.garment("ptrousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, welded=np.asarray(h.P["ptrousers"][0], float), faces=h.P["ptrousers"][1], step=2); K.close("ptrousers", L, H); np.savez(os.path.join(OUT, "vf.npz"), V=Vf.astype(np.float32)); convert(h.P, K, SPEC=SPEC)
+            L, H = Mesh(), Mesh(); K.garment("pshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=np.asarray(h.P["pshirt"][0], float), faces=h.P["pshirt"][1], inner=neck); K.close("pshirt", L, H)
+            L, H = Mesh(), Mesh(); K.garment("ptrousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, welded=np.asarray(h.P["ptrousers"][0], float), faces=h.P["ptrousers"][1], step=2, inner=lambda c: c[:, 2] < .20); K.close("ptrousers", L, H); np.savez(os.path.join(OUT, "vf.npz"), V=Vf.astype(np.float32)); convert(h.P, K, SPEC=SPEC)
         else:
-            L, H = Mesh(), Mesh(); K.garment("jacket", *trip(h.g, h.V, h.D), .0032, L, H, welded=np.asarray(h.P["jacket"][0], float), inner=lambda c: (c[:, 2] < .93) | ((c[:, 0] > .385) & (c[:, 2] < 1.13))); K.close("jacket", L, H); W, F, *r = h.P["pshirt"]; F = np.asarray(F); W = np.asarray(W, float)  # what shows of the shirt
+            L, H = Mesh(), Mesh(); K.garment("jacket", *trip(h.g, h.V, h.D), .0032, L, H, welded=np.asarray(h.P["jacket"][0], float), inner=lambda c: (c[:, 2] < .97) | ((c[:, 0] > .30) & (c[:, 2] < 1.15))); K.close("jacket", L, H); W, F, *r = h.P["pshirt"]; F = np.asarray(F); W = np.asarray(W, float)  # what shows of the shirt
             N = T.Body(W, F).N; sg = np.sign((N * (W - [0, 0, 1.2]) * [1, 1, 0]).sum()); cov = covered(W, N * sg, np.concatenate([np.asarray(h.P[k][0], float) for k in ("jacket", "jlapelLeft", "jlapelRight", "jcollar", "satband")])); arm = W[:, 0] > .24; hid = cov | arm
             for _ in range(3): vis = np.zeros(len(W), bool); vis[F[(~hid)[F].any(1)].ravel()] = True; hid = ~vis
             np.savez(os.path.join(OUT, "jshirt.npz"), V=W.astype(np.float32), F=F[~hid[F].all(1)]); h.jshirt = (W, F[~hid[F].all(1)])
             L, H = Mesh(), Mesh(); convert(h.P, K, SPEC=SPEC, only=[k for k in h.P if k not in ("pshirt", "ptrousers", "rsleeve", "waistband", "bandend", "scollar", "lcuffb", "sbuttons") and not k.startswith(("brac", "turnup"))])
-            for k in ("pshirt",): L, H = Mesh(), Mesh(); K.garment("jshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=W, faces=h.jshirt[1]); K.close("jshirt", L, H)
+            for k in ("pshirt",): L, H = Mesh(), Mesh(); K.garment("jshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=W, faces=h.jshirt[1], inner=neck); K.close("jshirt", L, H)
             convert({"scollar": h.P["scollar"], "rsleeve": h.P["rsleeve"]}, K, SPEC=SPEC) if 0 else convert(P2(h.P, ("scollar", "rsleeve")), K, SPEC=SPEC)
     K.P = h.P; save(K, "parts_" + a); print(a, "%.0fs" % (time.time() - t0), json.dumps(K.sums())); return K, h
 

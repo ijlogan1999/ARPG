@@ -102,10 +102,10 @@ def ribbons(h, C, n, seg, cols, wide, layer, U, far=1.0):
     P = G.resample(C["P"][:n], seg + 1, .9, C["root"][:n]); n = len(P); m = seg + 1; dl = np.linalg.norm(np.diff(P, axis=1), axis=2); ln = dl.sum(1); t = np.concatenate([np.zeros((n, 1)), np.cumsum(dl, axis=1)], 1) / ln[:, None]; T = np.gradient(P, axis=1); T[:, 0] = P[:, 1] - P[:, 0]; T = un(T); e, sk, _f = h.skull(P); out = h.out(P); Nf = un(sk * .65 + out * .35); Nf = un(Nf - T * (Nf * T).sum(-1, keepdims=True)); B = np.cross(Nf, T)
     a = (C["roll"][:n, None] * (.3 + .7 * t))[..., None]; Nf, B = Nf * np.cos(a) + B * np.sin(a), B * np.cos(a) - Nf * np.sin(a); shape = dict(under=[1, 1, .96], mid=[.86, 1, .74], lock=[.72, 1, .62], thin=[.7, 1, .8], fly=[.8, 1, 1], baby=[1, 1, .9])[layer]; w = C["W"][:n, None] * wide * np.interp(t, [0, .35, 1], shape)
     if layer == "under": w = w * np.clip((h.border(_f) + .005) / .017, .42, 1) * (C["slim"][:n, None] + (1 - C["slim"][:n, None]) * ss(t / .25))  # narrow at the hair line and where they all come from one point
-    x = np.linspace(-1, 1, cols + 1); arch = dict(mid=.13)[layer] if layer == "mid" else 0; up = C["up"][:n, None] * np.where(C["root"][:n, None] > 0, ss(t / .25), 1); V = P[:, :, None] + B[:, :, None] * (w[..., None] / 2 * x)[..., None] + Nf[:, :, None] * (up[..., None] + arch * w[..., None] * (.5 - np.abs(x)) * ss(t / .2)[..., None])[..., None]
+    x = np.linspace(-1, 1, cols + 1); arch = dict(mid=.13)[layer] if layer == "mid" else 0; pale = np.array([str(q).endswith("_g") for q in C["K"][:n]])[:, None]; up = (C["up"][:n, None] + .0007 * pale) * np.where(C["root"][:n, None] > 0, ss(t / np.where(pale, .07, .25)), 1); V = P[:, :, None] + B[:, :, None] * (w[..., None] / 2 * x)[..., None] + Nf[:, :, None] * (up[..., None] + arch * w[..., None] * (.5 - np.abs(x)) * ss(t / .2)[..., None])[..., None]
     seam = C["seam"][:n].astype(bool)
     if seam.any():  # the parting is one line: the first edge of every card that begins there runs along it, not across the card
-        X = V[seam] - h.J; t0 = T[seam][:, 0]; t0 = un(t0 - sk[seam][:, 0] * (t0 * sk[seam][:, 0]).sum(1)[:, None]); k = np.sign(X[:, 2, :, 0].mean(1) - G.part(X[:, 2, :, 1].mean(1)))[:, None]; gap = np.random.default_rng(seg).uniform(-.0004, .0016, X[:, 0, :, 0].shape); s0 = 0 * gap
+        X = V[seam] - h.J; t0 = T[seam][:, 0]; t0 = un(t0 - sk[seam][:, 0] * (t0 * sk[seam][:, 0]).sum(1)[:, None]); k = np.sign(X[:, 2, :, 0].mean(1) - G.part(X[:, 2, :, 1].mean(1)))[:, None]; gap = np.random.default_rng(seg).uniform(-.0009, .0009, X[:, 0, :, 0].shape); s0 = 0 * gap
         for _ in range(3): q = X[:, 0] + t0[:, None] * s0[..., None]; s0 = np.clip(s0 + (G.part(q[..., 1]) + k * gap - q[..., 0]) / (k * np.maximum(k * t0[:, None, 0], .35)), -.012, .012)
         s0 = s0 * ss((.026 - X[:, 0, :, 1]) / .010); V[seam] += (t0[:, None, None] * s0[:, None, :, None]) * (1 - ss((t[seam] * ln[seam][:, None] - .024) / .045))[..., None, None]  # flat on the head and until the hair has bent over, or every card shows its own corner on the crest
     least = dict(under=.0005, mid=.0009, lock=.0015, thin=.0019, fly=.0019, baby=.0003)[layer] + np.minimum((ln / seg) ** 2 / .75, .003)[:, None, None] * (1 if layer != "baby" else 0); low = 0 if layer in ("under", "baby") else h.mass(V); own = (C["root"][:n] == 0) & (layer not in ("under", "baby")); V[:, 1:] = h.clear(V[:, 1:], least + (low if np.ndim(low) == 0 else low[:, 1:]))
@@ -117,6 +117,25 @@ def ribbons(h, C, n, seg, cols, wide, layer, U, far=1.0):
     sg = np.where(f, -1.0, 1.0)[:, None, None, None]; Tu = np.broadcast_to(B[:, :, None], V.shape) * sg; Tu = un(Tu - Ns * (Tu * Ns).sum(-1, keepdims=True)); Tu = np.concatenate([Tu, np.broadcast_to(sg, V.shape[:3] + (1,))], -1)
     i = np.arange(n * m * (cols + 1)).reshape(n, m, cols + 1); a, b, c, d = i[:, :-1, :-1], i[:, 1:, :-1], i[:, 1:, 1:], i[:, :-1, 1:]; F = np.stack([np.stack([a, b, c], -1), np.stack([a, c, d], -1)], 3).reshape(-1, 3); q = lambda z: z.reshape(-1, z.shape[-1])
     who = np.broadcast_to(np.arange(n)[:, None, None], V.shape[:3]).ravel(); tt = np.broadcast_to(t[..., None], V.shape[:3]).ravel(); return dict(V=q(V), F=F, UV=q(UV), N=q(Ns), T=q(Tu), S=q(np.ascontiguousarray(S)), who=who, t=tt)
+
+
+def spread(d, on, k=4):
+    """Points all over the cards (on) of a layer, and the row of the card each of them lies at."""
+    n = len(on); V = d["V"].reshape(n, -1, 2, 3)[on]; m = V.shape[1]; a = np.linspace(0, m - 1, k * (m - 1) + 1); i = np.minimum(a.astype(int), m - 2); f = (a - i)[None, :, None, None]; X = V[:, i] * (1 - f) + V[:, i + 1] * f; x = np.array([.04, .35, .65, .96])[None, None, :, None]; return X[:, :, :1] * (1 - x) + X[:, :, 1:] * x, a
+
+
+def tuck(h, low, on, ups, gap, least, reach, most):
+    """The cards (on) of a layer go down until they lie under the points ups. Two cards that run through each other cut a grey lock into dark squares. What stands more than `most` above stays: it lies over the lock."""
+    e, _n, f = h.skull(ups); X, a = spread(low, on); eL, _n, fL = h.skull(X); _d, j = cKDTree(f).query(fL.reshape(-1, 3), k=10, distance_upper_bound=reach); need = np.maximum(eL - np.append(e, np.inf)[j].min(1).reshape(eL.shape) + gap, 0).max(2); need = np.where(np.isfinite(need) & (need < most), need, 0)
+    A = low["V"].reshape(len(on), -1, 2, 3).astype(float); V = A[on]; m = V.shape[1]; W = np.stack([need[:, np.abs(a - i) < 1].max(1) for i in range(m)], 1); W[:, 1:-1] = np.maximum(W[:, 1:-1], .5 * (W[:, :-2] + W[:, 2:])); W[:, 0] = 0
+    ev, nv, _f = h.skull(V); lo = np.where(np.arange(m) < 2, max(least, .0014), least)[None, :, None]; A[on] = V - nv * np.clip(np.minimum(W[..., None], ev - lo), 0, None)[..., None]; low["V"] = A.reshape(-1, 3)
+
+
+def layers(h, R, C):
+    """Which hair lies on which: the grey locks on top, then the thin locks, then the clumps, the dense layer at the bottom."""
+    al = lambda k: np.ones(R[k]["who"].max() + 1, bool); pale = {k: np.array([str(q).endswith("_g") for q in C[k]["K"][:len(al(k))]]) for k in ("mid", "lock")}
+    def pts(k, on): X, a = spread(R[k], on); return X[:, a >= .03 * a[-1]].reshape(-1, 3)
+    top = np.concatenate([pts(k, pale[k]) for k in pale]); [tuck(h, R[k], ~pale[k], top, .0005, .0006, .0040, .0060) for k in pale]; tuck(h, R["mid"], al("mid"), pts("lock", al("lock")), .0003, .0009, .0030, .0012); tuck(h, R["under"], al("under"), np.concatenate([pts(k, al(k)) for k in pale]), .0005, .0006, .0030, .0030)
 
 
 def swing(h, P):
@@ -171,11 +190,11 @@ def build(h, seed=5):
     C = plan(h, seed); U = atlas.layout(); C["under"] = patch(h, C["under"], U, LOD[0]["under"][0]); out = {}; bones = None; order = ("under", "baby", "mid", "lock", "thin", "fly", "free")
     lp = np.concatenate([G.even(list(p[swing(h, p)]), 11) for p in (C[k]["P"][:LOD[0][k][0]] for k in ("mid", "lock", "free"))]); bones = chain(h, lp); print("locks on the chain:", len(lp), flush=True)
     for l, spec in enumerate(LOD):
-        X = []; n = 0
+        X = []; n = 0; R = {k: ribbons(h, C[k], spec[k][0], *spec[k][1:], "lock" if k == "free" else k, U) for k in order if spec[k][0]}; layers(h, R, C)
         for i, k in enumerate(order):
             c, seg, cols, w = spec[k]
             if not c: continue
-            d = ribbons(h, C[k], c, seg, cols, w, "lock" if k == "free" else k, U); W = np.zeros((len(d["V"]), 3)); W[:, 0] = 1
+            d = R[k]; W = np.zeros((len(d["V"]), 3)); W[:, 0] = 1
             if k in ("mid", "lock", "thin", "free"): sw = swing(h, C[k]["P"][:c])[d["who"]]; a, b = ss((d["t"] - .28) / .30) * sw, ss((d["t"] - .60) / .32) * sw; W = np.stack([1 - a, a * (1 - b), a * b], 1)
             d["W"], d["layer"] = W, np.full(len(d["V"]), i if k != "baby" else 1); d["card"] = d["who"] + 1000 * i; d["F"] = d["F"] + n; n += len(d["V"]); X.append(d)
         out["Hair_LOD%d" % l] = {k: np.concatenate([d[k] for d in X]) for k in X[0]}; print("Hair_LOD%d %d cards, %d triangles, %d points" % (l, sum(len(np.unique(d["who"])) for d in X), len(out["Hair_LOD%d" % l]["F"]), n), flush=True)
