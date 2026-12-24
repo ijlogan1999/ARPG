@@ -15,7 +15,7 @@ def scalp(b, J, low=0.0):
     """0..1 hair density over the skin: high forehead, thin temples, cropped nape."""
     q = b.V - J["Head"]; x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]
     front = .112 - .5 * np.maximum(.030 - np.abs(x - .045), 0)  # receding corners, a low point in the middle and at the temples
-    line = np.where(y < -.040, front, 0) + np.where(y >= -.040, .112 - .070 * smoothstep((y + .040) / .035) - .105 * smoothstep((y - .000) / .055), 0) - low
+    line = np.where(y < -.040, front, 0) + np.where(y >= -.040, .112 - .070 * smoothstep((y + .040) / .035) - .076 * smoothstep((y - .000) / .055), 0) - low
     ear = (x > .058) & (np.abs(y - .012) < .024) & (z < .062)
     return smoothstep((z - line) / .010 + .5) * ~ear * (b.bone(("Head", "Neck")) > .4) * (y > -.108)
 
@@ -38,6 +38,7 @@ def guides(b, J, n=600, seed=3, steps=10, length=(.045, .100), lift=(.002, .011)
     w = a * dens; i = rng.choice(len(w), n, p=w / w.sum()); p = b.V[i] + rng.normal(0, .0012, (n, 3)); q = p - J["Head"]
     side = smoothstep((np.abs(q[:, 0]) - .045) / .020) * smoothstep((.125 - q[:, 2]) / .03)  # cropped above the ears and at the nape, long on top
     L = rng.uniform(*length, n) * np.where((q[:, 1] > .035) & (q[:, 2] < .10), .42, 1.0) * (1 - .52 * side) * np.where((q[:, 1] < -.050) & (q[:, 2] > .09), fringe, 1.0)
+    nape = (q[:, 1] > .022) & (q[:, 2] < .115); zc = -.032 + .014 * np.sin(q[:, 0] * 95 + 1.1) * np.sin(q[:, 0] * 41) + rng.uniform(-.007, .005, n); L = np.where(nape, np.minimum(L, np.maximum(q[:, 2] - zc, .003) / .88 + .004), L)  # she cut it by touch, without a mirror
     h = rng.uniform(*lift, n) + .004 * smoothstep((q[:, 2] - .10) / .05); wl = np.where(rng.random(n) < stray, 4.0, 1.0) * wild; nd = rng.normal(0, 1, (n, 3))
     P = [b.drop(p, -.001, 2)]; d = norm(field(p, J) + nd * wl[:, None] * .6)
     for k in range(steps):

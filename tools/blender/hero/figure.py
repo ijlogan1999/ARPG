@@ -107,7 +107,53 @@ def blender(script, *a):
     return out
 
 
+FINE = {}  # garment name prefix -> cloth settings: after the coarse drape the same garment goes on hanging with four times the quads
+
+
+skirt = lambda lo, hi, z0=.98: (lambda n, X: lo + (hi - lo) * smoothstep((z0 - X[..., 2]) / .10))
+def body_(torso, sleeve, low, z0=.98, cuff=.90, **own):
+    """Soft goals of the fine pass: how strongly torso, sleeves and skirt keep the shape of the coarse cloth (the solver uses the fourth power). Sleeves are held at the wrist, or they creep up the arm."""
+    def f(n, X):
+        if "Sleeve" in n: t = np.linspace(0, 1, X.shape[0])[:, None]; return np.broadcast_to(sleeve + (cuff - sleeve) * smoothstep((t - .80) / .16), X.shape[:2])
+        return torso + (own.get(n, low) - torso) * smoothstep((z0 - X[..., 2]) / .10)
+    return f
+
+
+FINEST = {"h_coat_": dict(frames=26, quality=9, bend=.16, hold=body_(.56, .30, .52, 1.09, RightFront=.82)), "h_trousers_": dict(frames=22, quality=7, bend=.012, hold=skirt(.0, .30, .60)), "p_shirt_": dict(frames=24, quality=7, bend=.008, hold=body_(.36, .28, .36)),
+          "p_trousers_": dict(frames=22, quality=7, bend=.014, hold=skirt(.0, .30, .60)), "j_coat_": dict(frames=26, quality=9, bend=.050, hold=body_(.40, .30, .50, 1.0))}
+
+
+def refine(g, hold=lambda n, X: 0.0):
+    """The garment on a grid twice as fine: same corners, same seams (with the points in between), same pins. hold(panel, X): how strongly the coarse shape is kept."""
+    G = T.Garment(g.name + "_f"); c2f = np.zeros(g.n, int); w = np.zeros(g.n); pan = np.zeros(g.n, int); rc = np.zeros((g.n, 2), int)
+    for i, q in g.pin.values(): w[i] = np.maximum(w[i], q)
+    for k, (n, p) in enumerate(g.panels.items()):
+        nv, nu = p["id"].shape; X, P = (up2(np.asarray(p[q], float)) for q in "XP"); i = np.arange(G.n, G.n + X.shape[0] * X.shape[1]).reshape(X.shape[:2]); G.panels[n] = dict(X=X, P=P, ease=p["ease"], id=i, mask=None); G.n += i.size
+        c2f[p["id"]] = i[::2, ::2]; pan[p["id"]] = k; rc[p["id"]] = np.stack(np.mgrid[:nv, :nu], -1); wp = up2(w[p["id"]][..., None], 1)[..., 0]; h = np.broadcast_to(hold(n, X), wp.shape); G.pin[n] = (i.ravel(), np.round(np.maximum(np.clip(wp, 0, 1), h), 2).ravel())
+    for s in g.sews:
+        a, b = s[:, 0], s[:, 1]; L = [np.stack([c2f[a], c2f[b]], 1)]; near = lambda q: (pan[q[1:]] == pan[q[:-1]]) & (np.abs(rc[q[1:]] - rc[q[:-1]]).sum(1) <= 1); m = near(a) & near(b); L.append(np.stack([(c2f[a[1:]] + c2f[a[:-1]]) // 2, (c2f[b[1:]] + c2f[b[:-1]]) // 2], 1)[m]); G.sews.append(np.concatenate(L))
+    G.ids = {k: None for k in getattr(g, "ids", {})}; return G
+
+
+def up2(a, order=3):
+    """Twice as many rows and columns through the same points."""
+    from scipy.ndimage import map_coordinates
+    nv, nu, m = a.shape; a = np.concatenate([2 * a[:1] - a[1:2], a, 2 * a[-1:] - a[-2:-1]]); a = np.concatenate([2 * a[:, :1] - a[:, 1:2], a, 2 * a[:, -1:] - a[:, -2:-1]], 1); q = np.meshgrid(np.arange(2 * nv - 1) / 2 + 1, np.arange(2 * nu - 1) / 2 + 1, indexing="ij")
+    return np.stack([map_coordinates(a[..., k], q, order=order, mode="nearest") for k in range(m)], -1)
+
+
 def drape(name, g, M, colliders, legs=1.0, start=None, flat=None, **kw):
+    """drape_ and, where FINE asks for it, a second pass with four times the quads. g.fine = (fine garment, its points, the coarse points it started from)."""
+    D, V = drape_(name, g, M, colliders, legs, start, flat, **kw); k = next((q for q in FINE if name.startswith(q)), None)
+    if k is None or start is not None: return D, V
+    c = dict(FINE[k]); G = refine(g, c.pop("hold", lambda n, X: 0.0)); S = np.zeros((G.n, 3))
+    for n, p in g.panels.items(): S[G.panels[n]["id"]] = up2(V[p["id"]])
+    _D, V2 = drape_(name + "_fine", G, M, [q[:2] for q in colliders], legs, S, G.pack()["R"], **{**kw, **c}); W = V.copy()
+    for n, p in g.panels.items(): W[p["id"]] = V2[G.panels[n]["id"][::2, ::2]]
+    g.fine = (G, V2, W.copy()); return D, W
+
+
+def drape_(name, g, M, colliders, legs=1.0, start=None, flat=None, **kw):
     """Simulate a drafted garment in the pose M. Returns the packed garment and the final points."""
     if FIT and flat is None:  # the pattern is cut for the body that wears it
         X1 = follow(g.pack()["X"], FIT[0], smooth=grid_smooth(g), g=g)

@@ -13,7 +13,8 @@ class Boot:
     """Surface point(u, v): u -1..1 around (0 = top of the foot / front of the shaft, +-1 = middle of the sole / back seam),
     v 0..1 from the toe to the top edge."""
 
-    def __init__(s, body, J, Tp, side="Left", top=.475, off=.006):
+    def __init__(s, body, J, Tp, side="Left", top=.475, off=.006, low=0.0):
+        s.low = low  # the shoe goes this much lower under the heel than the foot in it: a flat heel under a foot that stands on a last
         s.side = side; sx = 1 if side == "Left" else -1; s.sx = sx
         an, ba, tip, kn = J[side + "Foot"], J[side + "Toes"], Tp[side + "Toes"], J[side + "LowerLeg"]
         V = body.V[(body.V[:, 0] * sx > .02) & (body.V[:, 2] < top + .06)]
@@ -58,7 +59,7 @@ class Boot:
         dd = np.array([(o - an) @ f for o in O]); ft = (k == 0)
         # floor under the foot, needed for the last
         st = np.linspace(s.heel, s.toe, 24); fz = np.array([V[(np.abs((V - an) @ f - x) < .006)][:, 2].min() for x in st]); heelz = np.sort(fz[st < .01])[:3].mean(); ball = .0125
-        s.floor = lambda d: interp(d, [s.heel, .012, .088, .13, s.tip], [heelz + .002, heelz - .001, .019, ball, ball + .006])
+        s.floor = lambda d: interp(d, [s.heel, .012, .088, .13, s.tip], [heelz + .002, heelz - .001, .019, ball, ball + .006]) - s.sink(d)
         X_ = [0, .004, .010, .02, .04, .07, .085, .12, .16, .21]; HW = [.004, .017, .026, .034, .0415, .0465, .0475, .043, .0365, .034]; HT = [.010, .022, .031, .037, .0425, .0475, .053, .070, .090, .115]
         for i in np.nonzero(ft)[0]:
             x = s.tip - dd[i]; hw, ht = np.interp(x, X_, HW), np.interp(x, X_, HT); fl = float(s.floor(np.array(dd[i]))); zc = O[i, 2]; rr = np.arange(0, .16, .0006); yy = rr[:, None] * np.sin(TH)[None]; zz = zc - fl + rr[:, None] * np.cos(TH)[None]
@@ -72,6 +73,8 @@ class Boot:
         s.n = len(O); s.an, s.up = an, up
         s.heelz = heelz
 
+    def sink(s, d): return s.low * smoothstep((.085 - np.asarray(d, float)) / .085)
+
     def p(s, u, v, off=0.0):
         """u -1..1: 0 front, +-1 back/sole."""
         u, v, off = np.broadcast_arrays(*(np.asarray(q, float) for q in (u, v, off)))
@@ -82,7 +85,9 @@ class Boot:
         A = L(s.A); A = A / np.linalg.norm(A, axis=-1, keepdims=True)
         P = L(s.O) + r[..., None] * (np.cos(th)[..., None] * A + np.sin(th)[..., None] * s.l)
         # press everything under the foot onto the last's floor
-        d = (P - s.an) @ s.f; fl = s.floor(d); low = P[..., 2] < fl
+        d = (P - s.an) @ s.f; fl = s.floor(d)
+        if s.low: P[..., 2] -= s.sink(d) * smoothstep((.085 - P[..., 2]) / .055)
+        low = P[..., 2] < fl
         P[..., 2] = np.where(low, fl + (P[..., 2] - fl) * .06, P[..., 2])
         return P
 
@@ -117,6 +122,21 @@ class Boot:
 
     def world(s, dl, z):
         dl = np.asarray(dl); return s.an * [1, 1, 0] + dl[..., :1] * s.f + dl[..., 1:2] * s.l + np.asarray(z)[..., None] * s.up
+
+
+def toe(G, n=16, it=14):
+    """The tip of the last, rubbed smooth: no crease where the rows close."""
+    G = G.copy(); w = (.5 * smoothstep(np.linspace(1.3, 0, n)))[:, None, None]
+    for _ in range(it):
+        A = G[:n + 1]; m = A[:, :-1]; up = np.concatenate([np.repeat(m[1:2].mean(1, keepdims=True), m.shape[1], 1), m[1:-1]])[:n]; L = (np.roll(m, 1, 1)[:n] + np.roll(m, -1, 1)[:n] + up + m[1:n + 1]) / 4; B = m[:n] + w * (L - m[:n]); B[0] = B[1].mean(0) + (m[0, 0] - m[1].mean(0)); G[:n, :-1] = B; G[:n, -1] = B[:, 0]
+    return G
+
+
+def topline(b, us, zs):
+    """v of the top edge for every u, given its height over the ground."""
+    u = np.linspace(-1, 1, 161); v = np.linspace(.35, 1, 400); Z = b.p(u[None], v[:, None])[..., 2]; zt = np.interp(np.abs(u), us, zs); k = np.array([np.interp(1, *(lambda m: ([0, 1], [0, v[m]]))(int(np.argmax(Z[:, i] >= zt[i])) if (Z[:, i] >= zt[i]).any() else len(v) - 1)) for i in range(161)])
+    for _ in range(6): k = .25 * np.roll(k, 1) + .5 * k + .25 * np.roll(k, -1)
+    return lambda q, v=None: np.interp(q, u, k) if v is None else np.where(v < .35, v, .35 + (v - .35) * (np.interp(q, u, k) - .35) / .65)  # with v: rows 0..1 between toe and top edge
 
 
 def sole(b, n=96):

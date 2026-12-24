@@ -60,7 +60,7 @@ class Plain:
         for e in (0, -1): g.sew(ids["Left"][up, e], ids["Right"][up, e])
         for S in ids: g.pin[S] = (ids[S][:2].ravel(), 1.0)
         g.ids = ids; col = [s.seat()]
-        D, V = f.drape("p_trousers_" + s.tag, g, s.M, col, frames=frames, quality=7, bend=.06, gsm=.36); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); s.gt = g; D["F"] = f.outward(D, V, g, s.J2); W, F = f.weld(D, V); s.P.put("ptrousers", W, F, CLOTHC, .0016, 1, .9)
+        D, V = f.drape("p_trousers_" + s.tag, g, s.M, col, frames=frames, quality=7, bend=.06, gsm=.36); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); s.gt, s.Vt, s.Dt = g, V, D; D["F"] = f.outward(D, V, g, s.J2); W, F = f.weld(D, V); s.P.put("ptrousers", W, F, CLOTHC, .0016, 1, .9)
 
     def seat(s):
         """Body for the trousers to hang on: linen drawers bridge every dip between the hips."""
@@ -76,7 +76,9 @@ class Plain:
     def boots(s):
         """Low shoes: the same last as the boots, cut below the ankle."""
         for S in ("Left", "Right"):
-            B = boots.Boot(s.b, s.J, s.Tp, S, top=s.SHOE); G = B.grid(44, 100); X, Fb = closed(G); s.put(S + "Boot", X, Fb, "#1f1712", .002, 1, .42)
+            B = boots.Boot(s.b, s.J, s.Tp, S, top=.205); vt = boots.topline(B, [0, .2, .45, .8, 1], [.146, .140, .118, .118, .126]); u, v = np.meshgrid(np.linspace(-1, 1, 45), np.linspace(0, 1, 101)); G = B.p(u, vt(u, v))
+            for k, h in ((1, .55), (0, 0.0)): c = G[k + 1].mean(0); G[k] = c + (G[k + 1] - c) * h + B.f * (.0018 if k else .0026)
+            X, Fb = closed(boots.toe(G)); s.put(S + "Boot", X, Fb, "#1f1712", .002, 1, .42)
             for i, (V, F, n) in enumerate(boots.sole(B)): s.put(f"{S}Sole{i}", V, F.tolist() + [list(range(n))[::-1], list(range(len(V) - n, len(V)))], "#15110e", 0, 0, .7, 0, 0)
 
     def waist(s):

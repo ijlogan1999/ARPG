@@ -13,7 +13,7 @@ def mirror(P, s):
 
 def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=20, nl=74, zk=None, nf=26, nb=20, ns=46,
          overlap=(.07, .07), neck_open=.0, hem=None, flare=None, ease_waist=.016, ease_hip=.040, ease_above=.040, zh=.96, zwaist=1.135, belt=True,
-         sleeve=(1.0, 1.0), sleeve_ease=.030, cuff_ease=.034, sleeves=True, vent=None, neck=(.078, .018, 1.518), folds=(6.5, .0085, .036), fold_phase=(0.0, 0.0), side_slit=0.0, sweep=(0.0, 0.0), vopen=(None, None), zbreak=1.180, ease_free=.035, st=(.205, .012, 1.480), short=(None, None), throat=None, split=None, spread=0.0, fine=1, gape=None, taper=(None, None), fexp=1.15):
+         sleeve=(1.0, 1.0), sleeve_ease=.030, cuff_ease=.034, sleeves=True, vent=None, neck=(.078, .018, 1.518), folds=(6.5, .0085, .036), fold_phase=(0.0, 0.0), side_slit=0.0, sweep=(0.0, 0.0), vopen=(None, None), zbreak=1.180, ease_free=.035, st=(.205, .012, 1.480), short=(None, None), throat=None, split=None, spread=0.0, fine=1, gape=None, taper=(None, None), fexp=1.15, seat=0.0, bfolds=(None, None), stiff=.45, facing=0.0, scut=(None, None), sopen=(0, 0)):
     st2 = st if isinstance(st[0], tuple) else (st, st); pd2 = pad if isinstance(pad, tuple) else (pad, pad); wd2 = wide if isinstance(wide, tuple) else (wide, wide)
     pair = lambda f, d: f if isinstance(f, tuple) else (f or (lambda a: np.full_like(a, d)),) * 2
     hem, flare = pair(hem, .30), pair(flare, .12)  # functions of the angle from the front, 0..180 degrees, (left, right)
@@ -62,8 +62,11 @@ def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=2
             e = interp(z, [zh, zwaist - .012, zwaist + .012, zwaist + .11, zch], [ease_hip, ease_waist, ease_waist, ease_above, off0]) if belt else interp(z, [zh, zwaist, zch], [ease_hip, max(ease_waist, ease_free), off0])
             down = np.maximum(zh - z, 0) / .80  # flare is a slope: a short front hangs as straight as a long one
             r = r0 + e + np.where(z < zh, ease_hip - e, 0) + fl[None] * down ** fexp
+            if seat: r = r + seat * smoothstep((zwaist - .018 - z) / .16) * (1 if not front else smoothstep((np.abs(np.degrees(th)) - 45) / 45))  # the skirt is gathered into the belt and clears the seat
             if nfold:  # seeded pleats: fine at the belt, wide organ pipes at the hem
                 amp = np.where(z > zwaist, a0 * np.exp(-((z - zwaist) / .06) ** 2), lerp(a0, a1, np.maximum(zwaist - z, 0) / .95))
+                if not front and bfolds[q]: amp = np.where(z > zwaist, amp, lerp(bfolds[q][0], bfolds[q][1], np.maximum(zwaist - z, 0) / .95) * smoothstep((zwaist - z) / .05 + .2))
+                if front and facing: amp = amp * smoothstep((np.abs(np.degrees(th)) - 8) / 26)  # the faced front edge lies flat
                 tw = th + .05 * np.sin(3.1 * th + 1.3) + .03 * np.sin(7.7 * th)  # no two pleats alike
                 r = r + amp * np.cos(nfold * 2 * tw + fold_phase[0 if s > 0 else 1])
             return np.stack([c[..., 0] + r * np.sin(th), c[..., 1] - r * np.cos(th), z], -1)
@@ -105,18 +108,20 @@ def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=2
         if sleeves:
             sl = sleeve[0] if s > 0 else sleeve[1]
             sel = body.bone((S + "UpperArm", S + "LowerArm", S + "Hand", S + "Shoulder")) > .4
-            limb = T.Limb(body, [J[S + "UpperArm"], J[S + "LowerArm"], J[S + "Hand"]], sel)
+            jt = [J[S + "UpperArm"], J[S + "LowerArm"], J[S + "Hand"]]; ll = np.linalg.norm(jt[1] - jt[0]) + np.linalg.norm(jt[2] - jt[1]); more = 1.0
+            if sl > 1.03: jt = jt + [J[S + "MiddleProximal"]]; more = ll / (ll + np.linalg.norm(jt[3] - jt[2]))  # a sleeve that covers part of the hand
+            limb = T.Limb(body, jt, sel)
             loop = np.concatenate([AB[::-1], AF[1:]])  # underarm, back, top, front, underarm
             nc = len(loop); ph = s * (np.pi / 2 + 2 * np.pi * np.linspace(0, 1, nc))
             m = fine * max(4, int(round(ns * min(sl, 1.05)))); t = np.linspace(0, 1, m + 1) * sl
-            tau = lin(t, [0, .25, 1.0], [.10, .30, .97])
+            tau = (lin(t, [0, .25, 1.0], [.10, .30, .97]) + .893 * np.maximum(t - 1, 0)) * more
             off = lin(t, [0, .3, .7, 1.0], [d + .01, sleeve_ease, sleeve_ease * .9, cuff_ease])
-            ring = limb.p(ph[None], tau[:, None], off[:, None])
+            ring = limb.p(ph[None], tau[:, None] + (scut[0 if s > 0 else 1](ph)[None] * smoothstep((t / sl - .45) / .55)[:, None] if scut[0 if s > 0 else 1] else 0), off[:, None])
             w = smoothstep(t / .30)[:, None, None]
             X = (1 - w) * loop[None] + w * ring
             ids[S + "S"] = g.add(S + "Sleeve", X)
             q = ids[S + "S"]
-            g.sew(q[0], np.concatenate([b[:va + 1, -1][::-1], f[1:va + 1, -1]])); g.sew(q[:, 0], q[:, -1])
+            g.sew(q[0], np.concatenate([b[:va + 1, -1][::-1], f[1:va + 1, -1]])); so = sopen[0 if s > 0 else 1] * fine; g.sew(q[:len(q) - so, 0], q[:len(q) - so, -1])
     a, b = ids["LeftB"], ids["RightB"]
     zc = np.minimum(g.panels["LeftBack"]["X"][:, 0, 2], g.panels["RightBack"]["X"][:, 0, 2]); k = int((zc > vent - .002).sum())
     zb = g.panels["LeftBack"]["X"][:k, 0, 2] - o; op = gape(zb) > .002 if gape else np.zeros(k, bool); g.gape = op
@@ -132,8 +137,9 @@ def coat(body, trunk, J, *, d=.020, pad=.012, wide=.018, zch=1.30, side=95, va=2
         f_, b_ = ids[S + "F"], ids[S + "B"]; g.pin[S + "sh"] = (np.concatenate([f_[0], b_[0]]), 1.0); m = fine * (max(3, va // fine // 3) - 1) + 1; w = 3 * fine + 1; g.pin[S + "ah"] = (np.concatenate([f_[1:m, -w:].ravel(), b_[1:m, -w:].ravel()]), .85)
         if sleeves: q = ids[S + "S"]; k = q.shape[1]; g.pin[S + "sl"] = (q[:2 * fine + 1, k // 4 + 1:-(k // 4) - 1].ravel(), .85)
     for q_, S in ((0, "Left"), (1, "Right")):  # the cut edge of a blade was interfaced and stitched stiff: it keeps its line, the cloth between belt and edge hangs
-        if taper[q_] is not None:
-            p = g.panels[S + "Back"]; z = p["X"][..., 2]; nu_ = z.shape[1] - 1; col = np.arange(nu_ + 1)[None] / nu_; w = smoothstep((.86 - z) / .12) * np.maximum(smoothstep((col - .84) / .10), smoothstep((.16 - col) / .10) * smoothstep((.80 - z) / .12)) + smoothstep((np.arange(len(z))[:, None] - (len(z) - 1 - 7 * fine)) / (4 * fine)); g.pin[S + "tail"] = (p["id"].ravel(), np.round(np.clip(w, 0, 1), 1).ravel())
+        if taper[q_] is not None and stiff and q_:
+            p = g.panels[S + "Back"]; z = p["X"][..., 2]; nu_ = z.shape[1] - 1; col = np.arange(nu_ + 1)[None] / nu_; w = stiff * (smoothstep((.86 - z) / .12) * np.maximum(smoothstep((col - .88) / .10), smoothstep((.12 - col) / .10) * smoothstep((.80 - z) / .12)) + smoothstep((np.arange(len(z))[:, None] - (len(z) - 1 - 7 * fine)) / (4 * fine))); g.pin[S + "tail"] = (p["id"].ravel(), np.round(np.clip(w, 0, stiff), 2).ravel())
+    if facing: p = g.panels["LeftFront"]; z = p["X"][..., 2]; col = np.arange(z.shape[1])[None] / fine; g.pin["facing"] = (p["id"].ravel(), np.round(facing * smoothstep((3.6 - col) / 2.4) * smoothstep((zwaist - .05 - z) / .08), 2).ravel())  # canvas and a facing behind the front edge
     if belt:
         for S in ("LeftFront", "RightFront", "LeftBack", "RightBack"):  # the belt holds the gathered cloth
             p = g.panels[S]; z = p["X"][..., 2]; w = (np.abs(z - zwaist) < .016) * 1.0
