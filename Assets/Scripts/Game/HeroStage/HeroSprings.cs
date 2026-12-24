@@ -57,6 +57,8 @@ namespace DrownedStar.Game.HeroStage
             public bool Hinged;           // turns about one axis only, between Low and High
             public float Low, High;
             public bool Cloth;
+            public string ShortZone;      // while this is worn the cloth is a short one, a jacket: it swings Quick times faster
+            public float Quick;
             public float Drag;            // of the air: cloth is held back by it, a book hardly
             public Vector3 Side;          // the way out of the body in the bind pose, for cloth that never lets a leg through
             public Vector3 Out;           // the same, seen from the first joint
@@ -163,7 +165,7 @@ namespace DrownedStar.Game.HeroStage
                         j.KeepMid[c] = Share((j.At + j.Bone.position) * 0.5f, _capsules[c], j.Clear[c], side);
                     }
                 }
-                var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side, Away = Quaternion.Inverse(parent.rotation) * side, Out = Quaternion.Inverse(joints[0].Bone.rotation) * side, Cloth = s.over, Drag = s.drag > 0 ? s.drag : Air };
+                var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side, Away = Quaternion.Inverse(parent.rotation) * side, Out = Quaternion.Inverse(joints[0].Bone.rotation) * side, Cloth = s.over, ShortZone = s.shortZone, Quick = s.shortRate, Drag = s.drag > 0 ? s.drag : Air };
                 if (s.hinge is { Length: 2 }) { chain.Hinged = true; chain.Low = s.hinge[0]; chain.High = s.hinge[1]; }
                 for (int k = 0; k < joints.Count; k++)
                 {
@@ -357,6 +359,7 @@ namespace DrownedStar.Game.HeroStage
                     float level = Level * (1 - Mathf.SmoothStep(0, 1, (Vector3.Angle(up, Vector3.up) - 60) / 60));
                     body = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(up, Vector3.up), level) * body;
                 }
+                float quick = c.Quick > 0 && Worn(c.ShortZone) ? c.Quick : 1;
                 for (int i = 0; i < c.Joints.Length; i++)
                 {
                     Joint j = c.Joints[i];
@@ -366,7 +369,7 @@ namespace DrownedStar.Game.HeroStage
                     Vector3 target = head + way.normalized * j.Length, carried = (target - j.Target) / h;
                     j.Target = target;
                     j.Start = j.At;
-                    float k = j.Omega * j.Omega, d = 2 * j.Damp * j.Omega;
+                    float w = j.Omega * quick, k = w * w, d = 2 * j.Damp * w;
                     if (j.Most > 0)
                     {
                         float hard = 1 + 8 * Mathf.SmoothStep(0, 1, Vector3.Angle(target - head, j.At - head) / j.Most * 2 - 1); // the further out, the harder it gets
@@ -609,8 +612,16 @@ namespace DrownedStar.Game.HeroStage
             }
             if (way.sqrMagnitude < 1e-9f) return head + rest * j.Length;
             float most = (j.Most > 0 ? j.Most : MaxBend) + j.Lift; // a skirt may rise over a lifted thigh, but not fold through the body
-            if (c.Cloth) most = j != c.Joints[0] ? 105 : MaxBend + 40 * Mathf.Clamp01(1.5f * Vector3.Dot(Vector3.ProjectOnPlane(way, rest).normalized, turn * c.Out));
+            if (c.Cloth) most = j != c.Joints[0] ? Curl(way, head, j.Length) : MaxBend + 40 * Mathf.Clamp01(1.5f * Vector3.Dot(Vector3.ProjectOnPlane(way, rest).normalized, turn * c.Out));
             return head + Vector3.RotateTowards(rest, way.normalized, most * Mathf.Deg2Rad, 0).normalized * j.Length;
+        }
+
+        // How far heavy wool bends from one joint to the next: it may always hang straight down, also from a lifted knee, and lie flat on the
+        // ground, but it does not roll up like a ribbon in the air.
+        private float Curl(Vector3 way, Vector3 head, float length)
+        {
+            float near = (1.7f * length - head.y + Floor) / (0.6f * length), hang = (45 - Vector3.Angle(way, Vector3.down)) / 20;
+            return Mathf.Lerp(50, 105, Mathf.SmoothStep(0, 1, Mathf.Max(near, hang)));
         }
 
         // The ground folds a board over: the nearest angle at which none of its corners lies in the floor, or the one at which it lies least deep.

@@ -132,6 +132,14 @@ def knee_round(cap, leg, new, ref, e, on):
     side = lambda u: (lambda x: (x, np.cross(u, x)))(unit(ref - u * (u * ref).sum(1)[:, None])); u0, u1 = unit(leg), unit(new); x, y = side(u0); phi = np.unwrap(np.where(on, np.arctan2((cap * y).sum(1), (cap * x).sum(1)), 0)) * (1 - e); x, y = side(u1); return np.where(on[:, None], np.cos(phi)[:, None] * x + np.sin(phi)[:, None] * y, cap)
 
 
+def tucked(H, thigh, shin, w, sx, hip, knee, out=(12, 4)):
+    """draws a leg up to the body: angles of hip and knee go from the captured ones to (hip, knee) by the share w; H = frame of the hips"""
+    ang = lambda d: np.degrees(np.arctan2(-d[:, 1], -d[:, 2])); side = lambda d: np.degrees(np.arcsin(np.clip(d[:, 0], -1, 1)))
+    way = lambda p, x: (lambda p, x: np.stack([np.sin(x), -np.sin(p) * np.cos(x), -np.cos(p) * np.cos(x)], 1))(np.radians(p), np.radians(x))
+    a, b_ = ap(T_(H), thigh), ap(T_(H), shin); p = (ang(a) + 90) % 360 - 90; k = (p - ang(b_) + 60) % 360 - 60; to = lambda x, y: x + (y - x) * w
+    p, k = to(p, hip), to(k, knee); return ap(H, way(p, to(side(a), sx * out[0]))), ap(H, way(p - k, to(side(b_), sx * out[1])))
+
+
 def roll():
     """CMU 128_11 mirrored, so that she goes over the left shoulder; faster down than up; right arm hand-made, held up out of the dirt; body laid on the ground."""
     import check
@@ -145,11 +153,15 @@ def roll():
     B = Body(m); low = Pose(hips=(.030, .002, .990), hip=(5., 6., -2.6), chest=(-3., 11., .4), head=(-9., 5., 1.)); one = lambda v: np.repeat(ypr(*v), m, 0)
     B.hipsR, B.chest, B.head = c.mix(rat(k.hipsR), one(low.hip), rise), c.mix(c.mix(rat(k.chest), one((-10, 30, 0)), start * .8), one(low.chest), rise), c.mix(c.mix(rat(k.headR), one((-6, 14, 0)), start * .8), one(low.head), rise); B.poke[:] = 6 + 4 * rise
     B.hips = (hips - r3) * (1 - rise[:, None]) + np.array(low.hips) * rise[:, None]
+    # the captured man goes over with long legs, a judo fall. She makes herself small: back round, chin on the chest, knees drawn up as soon as each foot is off the ground
+    ball = c.ease(t, .10, .30) * (1 - c.ease(t, .50, .68)); B.hipsR, B.chest, B.head = B.hipsR @ c.rot(X, -14 * ball), B.chest @ c.rot(X, 16 * ball), B.head @ c.rot(X, 14 * ball)
+    fold = np.degrees(c.log(T_(B.hipsR) @ B.chest)[:, 0])  # how far the back is bent: the knees stop a hand's breadth in front of the chest, there is room for the arms between
+    small = dict(Right=c.ease(t, .11, .33) * (1 - c.ease(t, .49, .67)), Left=c.ease(t, .215, .39) * (1 - c.ease(t, .46, .62)))
     # arms: the left one from the capture, the right one drawn in and held off in front of the chest
     R, P = B.build_torso(); arms = {}
     for a, sx in c.SIDES: q = k.arm[a]; A = P[:, IDX[a + "UpperArm"]]; K = A + unit(at(q["up"])) * c.LEN[a + "UpperArm"]; E = K + unit(at(q["lo"])) * c.LEN[a + "LowerArm"]; arms[a] = (A + c.smooth(E - A, 4), c.smooth(unit(K - (A + E) / 2), 4))
     w = np.maximum(e3(t, .66, .97), 1 - e3(t, -.02, .15))[:, None]; pole = unit(unit(arms["Left"][1]) * (1 - w) + unit(np.array(BOOK["pole"])) * w); arm(B, "Left", arms["Left"][0], pole, flex=8, dev=3, pron=20); off = np.concatenate([.03 * (1 - w), -.04 * (1 - w), .06 * (1 - w)], 1); lay_on_book(B, w[:, 0], off)
-    cto = keys(t, (0, (-.44, -.20, 1.13)), (.14, (-.30, -.37, 1.26)), (.30, (-.20, -.46, 1.36)), (.44, (-.22, -.47, 1.50)), (.60, (-.27, -.46, 1.55)), (.74, (-.42, -.38, 1.42)), (.88, (-.49, -.24, 1.18)), (1.0, (-.47, -.18, 1.11))); cpole = keys(t, (0, (-.70, .60, -.30)), (.18, (-.60, .0, -.80)), (.40, (-.25, -.10, -1.)), (.62, (-.30, -.10, -.95)), (.80, (-.70, .40, -.50)), (1., (-.62, .74, -.25)), kind="firm")
+    cto = keys(t, (0, (-.44, -.20, 1.13)), (.14, (-.30, -.37, 1.26)), (.30, (-.25, -.40, 1.56)), (.44, (-.27, -.40, 1.62)), (.60, (-.32, -.43, 1.58)), (.74, (-.42, -.38, 1.42)), (.88, (-.49, -.24, 1.18)), (1.0, (-.47, -.18, 1.11))); cpole = keys(t, (0, (-.70, .60, -.30)), (.18, (-.60, .0, -.80)), (.40, (-.25, -.10, -1.)), (.62, (-.30, -.10, -.95)), (.80, (-.70, .40, -.50)), (1., (-.62, .74, -.25)), kind="firm")
     cpole = cpole + (e3(t, .45, .60) * (1 - e3(t, .60, .78)))[:, None] * [-.55, .05, .05]  # elbow out of the way while the right knee comes past
     arm(B, "Right", np.array(WET["to"]) + [0, -.03, -.06], WET["pole"], flex=keys(t, (0, -8), (.25, 14), (.55, 22), (.75, -6), (1, -8), kind="firm"), dev=4, pron=keys(t, (0, 28), (.25, 50), (.6, 50), (1, 28), kind="firm")); B.arm["Right"] |= dict(cto=cto, cpole=cpole, cw=1 - c.ease(t, .84, 1.0))
     hands(B, right=keys(t, (0, OPEN), (.2, (24, 34, 42, 48)), (.6, (14, 24, 32, 38)), (1, OPEN), kind="firm"), left=keys(t, (0, REST), (.2, (12, 14, 16, 18)), (.6, (14, 18, 22, 26)), (1, REST), kind="firm"))
@@ -160,8 +172,8 @@ def roll():
     def legs():
         """captured leg on the hips as they are now, planted where the plan says"""
         for i, (a, sx) in enumerate(c.SIDES):
-            q = k.leg[a]; A = B.hips + r3 + ap(B.hipsR, J[IDX[a + "UpperLeg"]] - J[IDX["Hips"]]); K = unit(at(q["thigh"])) * c.LEN[a + "UpperLeg"]; E = K + unit(at(q["shin"])) * c.LEN[a + "LowerLeg"]; Rf = c.smooth_rot(k.r(a + "Foot"), 1.5); w = slice(172 - s0, 200 - s0) if a == "Left" else slice(0, 10); R0 = Rf[w][len(Rf[w]) // 2]
-            f, cc = gait.steps(a, t, A + E, c.mat(at(c.quat(Rf @ R0.T))), plan[a]); f["pole"] = unit(c.smooth(knee_round(unit(K - E / 2), E, f["to"] - A, np.array(STAND["knee" + a[0]]), c.ease(t, .60, .95), t > .58), 6)); f["to"] = f["to"] - r3; B.foot[a] = f; con[:, 2 * i:2 * i + 2] = cc
+            q = k.leg[a]; A = B.hips + r3 + ap(B.hipsR, J[IDX[a + "UpperLeg"]] - J[IDX["Hips"]]); shin = unit(at(q["shin"])); th, sh = tucked(B.hipsR, unit(at(q["thigh"])), shin, small[a], sx, np.clip((130 if a == "Left" else 135) - fold, 55, 118), 122); K = th * c.LEN[a + "UpperLeg"]; E = K + sh * c.LEN[a + "LowerLeg"]; with_ = np.cross(shin, sh); with_ = c.exp(unit(with_ + 1e-9) * np.arctan2(np.linalg.norm(with_, axis=1), (shin * sh).sum(1))[:, None]); Rf = c.smooth_rot(k.r(a + "Foot"), 1.5); w = slice(172 - s0, 200 - s0) if a == "Left" else slice(0, 10); R0 = Rf[w][len(Rf[w]) // 2]
+            f, cc = gait.steps(a, t, A + E, with_ @ c.mat(at(c.quat(Rf @ R0.T))), plan[a]); f["pole"] = unit(c.smooth(knee_round(unit(K - E / 2), E, f["to"] - A, np.array(STAND["knee" + a[0]]), c.ease(t, .60, .95), t > .58), 6)); f["to"] = f["to"] - r3; B.foot[a] = f; con[:, 2 * i:2 * i + 2] = cc
     # lay the body on the ground: between the shoulder touching (t1) and the foot taking over (t2) it neither sinks in nor hovers; she goes down and comes up in one swing before and after
     i0, i1, i2, i3 = [int(round(x * (m - 1))) for x in (.05, .30, .50, .70)]; lift = {"Left": np.zeros(m), "Right": np.zeros(m)}; z0 = B.hips[:, 2].copy(); low_by = np.zeros(m)
     for turn in range(8):

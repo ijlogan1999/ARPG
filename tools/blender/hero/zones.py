@@ -88,6 +88,12 @@ def inset(D, d=.0055, over=.030):
     N /= np.maximum(np.linalg.norm(N, axis=1, keepdims=True), 1e-9); rim = np.unique(E[c == 1]); a, b = P[E[c == 1][:, 0]], P[E[c == 1][:, 1]]; R = np.concatenate([a * (1 - t) + b * t for t in np.linspace(0, 1, 9)]); q = np.clip(cKDTree(R).query(P)[0] / over, 0, 1); q = q * q * (3 - 2 * q); q[rim] = 0; V[u] += (N * (d * q)[:, None])[k]; D["V"] = V.astype(D["V"].dtype); print("lining: %d points stand up to %.1f mm further in" % (len(u), 1e3 * d * q.max())); return D
 
 
+def thin(D, part="trousers", d=.005):
+    """Where the book presses the coat against her thigh there is no air left between the two: the trouser leg gives way there by half a centimetre. The coat always covers it."""
+    on = np.zeros(len(D["V"]), bool); on[np.unique(D["F"][[str(D["parts"][p]) == part for p in D["part"]]])] = True; x, y, z = D["V"].astype(float).T; s = lambda a, b, v: (lambda u: u * u * (3 - 2 * u))(np.clip((v - a) / (b - a), 0, 1))
+    g = on * s(.105, .130, x) * s(-.085, -.050, y) * s(.075, .040, y) * s(.72, .79, z) * s(1.03, .98, z); D["V"] = (D["V"] - D["N"] * (d * g)[:, None]).astype(D["V"].dtype); print("thinner: %d points" % (g > .01).sum()); return D
+
+
 def cut(D, part, z, side, z0=0.0, amt=0.0):
     """What lies above (side 1) or below (-1) the height z of one part; faces on the line are divided."""
     V, F = D["V"].astype(float), D["F"]; own = np.array([str(p) == part for p in D["parts"]])[D["part"]]; s = side * (V[:, 2] - z); keep = np.nonzero(~own | (s[F] >= 0).all(1))[0]; mix = np.nonzero(own & (s[F] >= 0).any(1) & (s[F] < 0).any(1))[0]; new, pts, tri, src = {}, [], [], []; w = D["weld"]; wn = {}
@@ -118,6 +124,12 @@ def hidden(D):
     c = D["V"][D["F"]].mean(1); far = np.zeros(len(c))
     for s in ("Plain", "Kit", "Tweed"): S = sheet(s); k = [str(n) for n in S["names"]].index("scollar"); far = np.maximum(far, cKDTree(S["LV"][np.unique(S["LF"][S["LP"][S["LF"][:, 0]] == k])]).query(c)[0])
     m = (c[:, 2] > 1.565) | (far < .045) | ((np.abs(c[:, 0]) < .080) & (c[:, 1] < -.03) & (c[:, 2] > 1.34)); u, inv = np.unique(D["F"][m], return_inverse=True)
+    return {**D, "F": inv.reshape(-1, 3).astype(np.int32), **{k: D[k][m] for k in ("mat", "part")}, **{k: D[k][u] for k in ("V", "N", "UV0", "UV1", "isl")}, "weld": np.unique(D["weld"][u], return_inverse=True)[1].astype(np.int32)}
+
+
+def rolled(D, isl="turnback:in", d=.022):
+    """Inside the roll of a turned-back front edge the cloth needs no inner side: nobody can look in, and in a wide stride it would stand out past the edge as a black line."""
+    k = [str(n) for n in D["isls"]].index(isl); on = D["isl"][D["F"][:, 0]] == k; x = D["UV1"][:, 0] - D["UV1"][D["isl"] == k, 0].max(); m = ~(on & (x[D["F"]].max(1) > -d)); u, inv = np.unique(D["F"][m], return_inverse=True); print("inside the rolled edge: %d faces left out" % (~m).sum())
     return {**D, "F": inv.reshape(-1, 3).astype(np.int32), **{k: D[k][m] for k in ("mat", "part")}, **{k: D[k][u] for k in ("V", "N", "UV0", "UV1", "isl")}, "weld": np.unique(D["weld"][u], return_inverse=True)[1].astype(np.int32)}
 
 
@@ -227,6 +239,8 @@ def zone(name):
     o = np.argsort(mat, kind="stable")
     D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = torso(hidden(D)) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else D; D = turned(D) if name in ("Bound_Coat", "Bound_Folio", "Tweed_Jacket") else tuck(D, "satchel", "satflap", .0036, .955) if name == "Tweed_Satchel" else core(shining(D, S["LX"][f][o])) if name == "Body_ArmR" else D
     for c in CUTS.get(name, ()): D = cut(D, *c)
+    if name in ("Bound_Boots", "Bound_Under"): D = thin(D)
+    if name == "Bound_Coat": D = rolled(D)
     D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(D) if name == "Bound_Folio" else D
 
 

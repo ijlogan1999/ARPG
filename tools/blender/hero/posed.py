@@ -18,6 +18,8 @@ HEAVY = dict(Folio=(.2, (24, 26)), Satchel=(.2, (34,)))  # drag of the air inste
 HOLD = dict(Coat=.7, Hair=.5)  # how much a joint wants to its own place at the body, the rest follows the joint above it
 HINGE = dict(Cover=(-14, 165))  # covers turn about their seam only: degrees forward and back
 OVER = ("Coat",)  # cloth that stays on the side of a leg on which it lay at rest: the leg pushes it ahead and never comes through
+SHORT = dict(tweed=("Tweed_Jacket", 1.7))  # the skirt of a jacket is a third as long as the coat's and swings so many times quicker
+CURL = (50, 45, 20)  # degrees from joint to joint in the air; free (up to 105) as soon as it hangs within 45 - 20 degrees of straight down
 WIDE = 1.6  # so many times wider than it is counts a leg there, so that it does not slip between two chains
 # Round the body from the right half of the vent to the edge of the left one. Neighbours in one cloth are tied to each other (how firmly), the others only have cloth between them in the jacket (0).
 ROUND = ("Coat_RB_1", "Coat_RS_1", "Coat_RH_1", "Coat_RF_1", "Coat_RG_1", "Coat_F_1", "Coat_LF_1", "Coat_L_1", "Coat_LS_1", "Coat_LB_1", "Coat_B_1", "Coat_E_1"); TIE = (.6, 0, .6, .6, None, .6, .6, .6, .6, .6, .6)  # share the neighbour goes along; 0: two edges side by side, not sewn together; None: they lie on each other
@@ -106,13 +108,13 @@ def drive(M):
 
 
 class Springs:
-    def __init__(s, S, chains, caps, links=(), spring=SPRING, floor=0.0, worn=()):
+    def __init__(s, S, chains, caps, links=(), spring=SPRING, floor=0.0, worn=(), quick=1.0):
         """S: bones by name; chains: lists of bone names from the body to the end; worn: bones of the boxes that hang at her hip."""
         s.S, s.chains, s.floor = S, chains, floor; n = len(chains); m = max(len(c) for c in chains); s.n, s.m = n, m; z = lambda *k: np.zeros((n, m) + k); s.has, s.H, s.D, s.L, s.om, s.da, s.gr, s.ra = np.zeros((n, m), bool), z(3), z(3), z(), z(), z(), z(), z(); s.parent = [S[c[0]]["parent"] for c in chains]; s.hinge = np.zeros(n, bool); s.hold = np.array([HOLD.get(c[0].split("_")[0], 0.0) for c in chains]); s.ax = np.zeros((n, 3)); s.lim = np.zeros((n, 2)); hv = [HEAVY.get(c[0].split("_")[0]) for c in chains]; s.air = np.array([v[0] if v else AIR for v in hv]); s.most = np.array([[np.radians(v[1][min(j, len(v[1]) - 1)]) if v else 0.0 for j in range(m)] for v in hv]); s.corner = [np.array(S[c[0]]["corners"]) - S[c[0]]["head"] if "corners" in S[c[0]] and s.hinge[q] else None for q, c in enumerate(chains)]; s.tips = {(q, j): np.array(S[b]["corners"]) - S[b]["head"] for q, c in enumerate(chains) for j, b in enumerate(c) if "corners" in S[b] and not s.hinge[q]}
         for i, c in enumerate(chains):
             k, d, g, r = spring[c[0].split("_")[0]]; h = c[0].split("_")[0] in HINGE; s.hinge[i] = h
             if h: s.ax[i] = np.array(S[c[0]]["frame"])[:, 0]; s.lim[i] = np.radians(HINGE[c[0].split("_")[0]])
-            for j, b in enumerate(c): a, t = np.array(S[b]["head"]), np.array(S[b]["tail"]); s.has[i, j] = True; s.H[i, j], s.L[i, j], s.D[i, j] = a, np.linalg.norm(t - a), un(t - a); s.om[i, j], s.da[i, j], s.gr[i, j], s.ra[i, j] = 2 * np.pi * k, d, g, r
+            for j, b in enumerate(c): a, t = np.array(S[b]["head"]), np.array(S[b]["tail"]); s.has[i, j] = True; s.H[i, j], s.L[i, j], s.D[i, j] = a, np.linalg.norm(t - a), un(t - a); s.om[i, j], s.da[i, j], s.gr[i, j], s.ra[i, j] = 2 * np.pi * k * (quick if c[0].split("_")[0] in OVER else 1), d, g, r
         s.cb = [c[0] for c in caps]; s.ca, s.ce, s.cr = np.array([c[1] for c in caps]), np.array([c[2] for c in caps]), np.array([c[3] for c in caps]); T = s.H + s.D * s.L[..., None]; mid = s.H + s.D * s.L[..., None] / 2; s.clear = np.zeros((n, m, len(caps)))
         for k in range(len(caps)): d = np.minimum(s._far(T, s.ca[k], s.ce[k]), s._far(mid, s.ca[k], s.ce[k])); s.clear[..., k] = np.minimum(s.cr[k] + s.ra, d - .001)
         c0 = np.array(S["Hips"]["head"]) if "Hips" in S else np.zeros(3); s.O = un((s.H[:, 0] - c0) * [1, 1, 0]); s.keep = np.zeros((2, n, m, len(caps))); ov = np.array([c[0].split("_")[0] in OVER for c in chains]); s.cloth = ov
@@ -188,11 +190,15 @@ class Springs:
             g = np.linspace(s.lim[c, 0], s.lim[c, 1], 61); z = low(g); ok = z >= s.floor + .002; an[k] = g[ok][np.abs(g[ok] - an[k]).argmin()] if ok.any() else g[z.argmax()]
         return an
 
+    def _curl(s, i, w, head, j):
+        """How far heavy wool bends from one joint to the next: it may always hang straight down, also from a lifted knee, and it may lie flat on the ground, but it does not roll up like a ribbon in the air."""
+        L = s.L[i, j]; near = (1.7 * L - head[:, 2] + s.floor) / (.6 * L); hang = (CURL[1] - np.degrees(np.arccos(np.clip(-w[:, 2], -1, 1)))) / CURL[2]; g = np.clip(np.maximum(near, hang), 0, 1); return np.radians(CURL[0] + (105 - CURL[0]) * g * g * (3 - 2 * g))
+
     def _bend(s, i, T, at, head, j):
         """Keeps the length, the cone round the resting direction, and for covers the hinge."""
         rest = np.einsum("nij,nj->ni", T, s.D[i, j]); w = at - head; h = s.hinge[i]
         if h.any(): a = np.einsum("nij,nj->ni", T, s.ax[i]); w = np.where(h[:, None], w - a * (w * a).sum(1, keepdims=True), w); an = np.arctan2((np.cross(rest, w) * a).sum(1), (rest * w).sum(1)); an = s._ground(i, T, head, np.clip(an, s.lim[i, 0], s.lim[i, 1])); wh = np.einsum("nij,nj->ni", turn(a, an), rest); w = np.where(h[:, None], wh, w)
-        w = un(np.where(np.linalg.norm(w, axis=1, keepdims=True) > 1e-7, w, rest)); c = (rest * w).sum(1); p = un(w - rest * c[:, None]); most = np.where(s.cloth[i], np.radians(105) if j else MAXBEND + np.radians(40) * np.clip(1.5 * (p * np.einsum("nij,nj->ni", T, s.O[i])).sum(1), 0, 1), np.where(s.most[i, j] > 0, s.most[i, j], MAXBEND)); most = most + (s.give[i] if j == 0 else 0); far = (c < np.cos(most)) & ~h  # a skirt may rise over a lifted thigh, but not fold through the body
+        w = un(np.where(np.linalg.norm(w, axis=1, keepdims=True) > 1e-7, w, rest)); c = (rest * w).sum(1); p = un(w - rest * c[:, None]); most = np.where(s.cloth[i], s._curl(i, w, head, j) if j else MAXBEND + np.radians(40) * np.clip(1.5 * (p * np.einsum("nij,nj->ni", T, s.O[i])).sum(1), 0, 1), np.where(s.most[i, j] > 0, s.most[i, j], MAXBEND)); most = most + (s.give[i] if j == 0 else 0); far = (c < np.cos(most)) & ~h  # a skirt may rise over a lifted thigh, but not fold through the body
         if far.any(): w = np.where(far[:, None], rest * np.cos(most)[:, None] + p * np.sin(most)[:, None], w)
         return head + w * s.L[i, j][:, None]
 
@@ -298,7 +304,7 @@ class Stage:
     WEARS = dict(a=("Folio_2",), tweed=("Satchel_1",), under=())
 
     def __init__(s, chains=("chains.json",), hair=True, look="a"):
-        s.worn = s.WEARS.get(look, ())
+        s.worn, s.quick = s.WEARS.get(look, ()), SHORT[look][1] if look in SHORT else 1.0
         s.B = json.load(open(os.path.join(RIG, "skeleton.json"))); ex = [b for c in chains for b in json.load(open(os.path.join(RIG, c)))]; h = os.path.join(WORK, "hair", "hair_bones.json")
         if hair and os.path.exists(h): ex += json.load(open(h))
         s.S = {b["name"]: b for b in s.B + ex}; g = {}
@@ -365,7 +371,7 @@ class Stage:
     def play(s, name, times, fps=60, rounds=2, before=1.0):
         """Frames of a clip at the given times (seconds from its start). A loop has run some rounds before, a single clip comes out of standing still."""
         import clip
-        w = clip.load(name); sp = Springs(s.S, s.chains, s.caps, s.links, worn=s.worn); out = {}; t0 = -rounds * w.seconds if w.loop else -before; n = int(round((max(times) - t0) * fps)) + 1; tt = sorted(times); k = 0; dt = 1 / fps; sp.floor = 0
+        w = clip.load(name); sp = Springs(s.S, s.chains, s.caps, s.links, worn=s.worn, quick=s.quick); out = {}; t0 = -rounds * w.seconds if w.loop else -before; n = int(round((max(times) - t0) * fps)) + 1; tt = sorted(times); k = 0; dt = 1 / fps; sp.floor = 0
         for i in range(n + 1):
             t = t0 + i * dt; q = w.at(t) if w.loop else w.at(max(t, 0)); M = s._frame(q); sp.tick(M, dt)
             while k < len(tt) and tt[k] <= t + dt / 2:
@@ -385,7 +391,7 @@ class Stage:
         def at(k):
             g, l = ({n: [(ax.get(a, a) if isinstance(a, str) and q else a, d * k) for a, d in v] for n, v in (Q or {}).items()} for Q, q in ((G, 1), (L, 0))); r = tuple(np.asarray(root, float) * k); f = {n: tuple(np.asarray(v, float) * k) if np.ndim(v) else v * k for n, v in (feet or {}).items()}
             return s._twist(dict((rig.stand(J, T, g, l, r, f, arms=arms) if feet is not None else rig.pose(G=g, L=l, root=r, J=J, T=T))[0]))
-        M = at(1.0); sp = Springs(s.S, s.chains, s.caps, s.links, worn=s.worn); low = min((M[S + "Toes"][0] @ (s.T[S + "Toes"] - [0, 0, s.T[S + "Toes"][2]]) + M[S + "Toes"][1])[2] for S in ("Left", "Right")); sp.floor = min(0, low); sp.settle(at(0.0)); n = int(ramp * 60)
+        M = at(1.0); sp = Springs(s.S, s.chains, s.caps, s.links, worn=s.worn, quick=s.quick); low = min((M[S + "Toes"][0] @ (s.T[S + "Toes"] - [0, 0, s.T[S + "Toes"][2]]) + M[S + "Toes"][1])[2] for S in ("Left", "Right")); sp.floor = min(0, low); sp.settle(at(0.0)); n = int(ramp * 60)
         for q in range(1, n): k = q / n; sp.tick(at(k * k * (3 - 2 * k)), 1 / 60)
         for _ in range(int(seconds * 60)): sp.tick(M, 1 / 60)
         N = s._apart({**M, **sp.bones()}); N["root"] = np.zeros(3); return s._swag(N)

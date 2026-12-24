@@ -82,6 +82,8 @@ namespace DrownedStar.Game.HeroStage
                 _hung.Clear();
                 foreach (HeroBox b in file.boxes ?? Array.Empty<HeroBox>())
                     if (Gear.Visible.Any(z => z.StartsWith(b.zone))) _hung.Add(b.zone);
+                foreach (HeroSpring s in file.springs) // a short jacket swings quicker than the long coat
+                    if (!string.IsNullOrEmpty(s.shortZone) && Gear.Visible.Any(z => z.StartsWith(s.shortZone))) _hung.Add(s.shortZone);
             };
             Gear.Dress();
             _springs = new HeroSprings(file, Bone, body.transform) { Wind = wind, Worn = _hung.Contains };

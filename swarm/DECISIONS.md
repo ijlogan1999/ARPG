@@ -472,3 +472,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D558. The elbow has a third key pose at 100 degrees. Reason: half-way between the two old ones the sleeve opened into a black hole beside the elbow.
 - D559. The two halves of the skirt hang on the same joints at the top of the back vent and part over a hand and a half below it. Reason: the slit opened with a flat cut instead of a point.
 - D560. Beside a cut edge the lining goes with the outer cloth, and shirt and waistcoat give way as whole sheets. Reason: at the torn armhole single points were pushed through the edge and stood off like splinters.
+- D561. In the dodge roll she makes herself small: round back, chin on her chest, each knee drawn up as soon as its foot is off the ground, hands above and outside the knees. Reason: she went over like a plank, and her hands passed through her legs.
+- D562. The short tweed jacket swings 1.7 times faster than the greatcoat. Reason: a hand's breadth of tweed below the waist falls back at once, a metre of wool does not.
+- D563. The slate of the trousers is nearly neutral (#3B3E3E). Reason: under the game's cold light the old tone read as blue jeans.
+- D564. In the air the coat bends at most 50 degrees from joint to joint; it may always hang straight down and lie flat on the ground. Reason: after the roll the narrow tail curled up like a ribbon, and heavy wool does not do that.
+- D565. Where the book presses the coat against her thigh, the trouser leg lies half a centimetre deeper, and the rolled front edge has no inner side. Reason: the thigh showed through the coat in the strike, and the edge had a black line in a wide stride.

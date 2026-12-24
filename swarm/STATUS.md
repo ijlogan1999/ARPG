@@ -32,14 +32,14 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 1:30 PM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 4:35 PM New York. If the work stops, exactly here it goes on:**
 
-1. Step 5, textures and materials, has passed: review round 5 (`reviews/step5_round5/REVIEW.md`) found nothing above minor. Its thirteen minor faults are being corrected on the side (sheets with `tex.py` and `skin.py`).
-   Coat set 99,415 triangles, limit 100,000. After a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm` (looks with commas, sheets with spaces), then `python lods.py`.
-   After a change of paint only: `bash run/chain.sh "<sheets to paint>|-"` (paints, zones, hair, weights, fit, assembles the looks, lighter versions; about 65 seconds without painting). Both go on when a step fails: look for "Error" in the output,
-   in `hero/work/game/log_<look>.txt` and in `hero/work/tex/log_<Sheet>.txt`.
-2. Now: step 6, skeleton and test poses. `bash run/round6.sh step6_round1` makes the pictures, the order for the reviewer is `reviews/step6_round1/ORDER.md`. At least three rounds.
-3. Then step 7, the seven clips (`bash run/round7.sh step7_round1`, order in `reviews/step7_round1/ORDER.md`), and step 8, the Unity scene (`run/round8.py`).
+1. Steps 3 to 6 have passed their reviews (table below). The thirteen minor faults of the last skeleton review are in `reviews/step6_round3/REVIEW.md`; those that show in the game's own movements are being corrected on the side.
+   After a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm` (looks with commas, sheets with spaces), then `python lods.py`.
+   After a change of paint, zones, weights or shapes: `bash run/chain.sh "<sheets to paint>|-"` (paints, zones, hair, weights, fit, correcting shapes, assembles the looks, lighter versions; about four minutes without painting). Both go on when a step fails:
+   look for "Error" in the output, in `hero/work/game/log_<look>.txt`, in `hero/work/tex/log_<Sheet>.txt` and in `hero/work/t/shapes.log`.
+2. Now: step 7, the seven clips. `bash run/round7.sh step7_round1` makes the pictures, the order for the reviewer is `reviews/step7_round1/ORDER.md`. At least three rounds, each with a fresh reviewer who sees only the pictures, the art bible, `reviews/REVIEW_BRIEF.md` and the order.
+3. Then step 8, the Unity scene (`run/round8.py write`, then `HeroCapture.Run`, then `run/round8.py sheets <folder>`), also at least three rounds.
 4. Unity: `bash tools/blender/hero/stage/deliver.sh C:/Users/ijlog/Documents/ARPG/hero/work/zones C:/Users/ijlog/Documents/ARPG/hero/work/rig/chains.json` brings model, clips and textures into the scene and rebuilds it (about 90 seconds, Unity must be closed).
    `run/final.py` (beauty shots, turntables, film) and `run/hero.py` (fills `/hero`) are ready and have not run yet.
 5. Not in git yet, only on Ian's PC: `Assets/Scenes/HeroStage.unity`, `Assets/Art/HeroStage` (87 MB), `Assets/Art/Characters/occult_scholar_hero` (they go in once, at the end).
@@ -53,7 +53,7 @@ Type "continue" in the art thread, or give this section to a new one.
 | 3 Blockout and review | passed in round 10 (`reviews/step3_round10/REVIEW.md`, nothing above minor) |
 | 4 High poly, game mesh, bakes | game mesh, UVs, bakes and lighter versions work for all pieces; passed in round 7 (`reviews/step4_round7/REVIEW.md`, nothing above minor) |
 | 5 Textures and materials | seven sheets, hair and eyes; passed in round 5 (`reviews/step5_round5/REVIEW.md`, nothing above minor) |
-| 6 Rig, weights, deformation tests | rig, weights, moving cloth and test poses work, review rounds open |
+| 6 Rig, weights, deformation tests | rig, weights, moving cloth, correcting shapes; passed in round 3 (`reviews/step6_round3/REVIEW.md`, nothing above minor) |
 | 7 Seven clips | all seven made (`tools/blender/hero/stage/README.md`), review rounds open |
 | 8 Unity scene and final renders | scene `Assets/Scenes/HeroStage.unity` runs with the finished model and item swapping; light, materials, review rounds, final renders open |
 

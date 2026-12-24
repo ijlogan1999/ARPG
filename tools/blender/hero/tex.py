@@ -15,7 +15,7 @@ import paint
 import gear
 from paint import hx, ss, bump, cells, lay, dim, un, Sheet
 OUT = os.path.join(T.WORK, "tex")
-TAR, OLIVE, LINEN, TOBACCO, SLATE, STRAP, CALF, BRASS, VERDI, IRON, PAPER, OAK = "#1d1f22", "#484233", "#978e7c", "#4a382a", "#393e41", "#433226", "#3b2019", "#8a7440", "#4f6b5c", "#4b443a", "#b9ad92", "#7c6040"
+TAR, OLIVE, LINEN, TOBACCO, SLATE, STRAP, CALF, BRASS, VERDI, IRON, PAPER, OAK = "#1d1f22", "#484233", "#978e7c", "#4a382a", "#3b3e3e", "#433226", "#3b2019", "#8a7440", "#4f6b5c", "#4b443a", "#b9ad92", "#7c6040"
 DYED = "#21201f"  # black dye over olive leans to olive. A breath of blue in it, and the moon makes a navy coat of it
 SEWN, HAND = "#2c2c2a", "#6d6950"  # the thread of the factory was dyed with the cloth; the pale one is hers, and it is only where her own hand has sewn
 
