@@ -167,7 +167,8 @@ def roll():
     for turn in range(8):
         legs()
         for a, _ in c.SIDES: B.foot[a]["to"][:, 2] += lift[a]
-        B.build(); miss = gait.knees_up(B, .065); R, P = B.build(); q = check.lows(R, P, 6); g = np.min([q[b_] for b_ in ("trunk", "head", "legL", "legR")] + [q["armL"] + .012], 0); want = low_by + .014 - g; s = c.smooth(want, U * .8); v = np.gradient(s); new = np.zeros(m); new[i1:i2] = want[i1:i2]
+        B.build(); miss = gait.knees_up(B, .065); R, P = B.build(); q = check.lows(R, P, 6); g = np.min([q[b_] for b_ in ("trunk", "head", "legL", "legR")] + [q["armL"] - .006], 0); want = low_by + .024 - g;  # a coat of thick wool lies between her and the ground, most of it round the shoulder
+        s = c.smooth(want, U * .8); v = np.gradient(s); new = np.zeros(m); new[i1:i2] = want[i1:i2]
         new[i0:i1] = gait.hermite(np.linspace(0, 1, i1 - i0, endpoint=False), 0, 0, s[i1], v[i1 + U] * (i1 - i0))[:, 0]; new[i2:i3] = gait.hermite(np.linspace(0, 1, i3 - i2, endpoint=False), s[i2], v[i2 - U] * (i3 - i2), 0, 0)[:, 0]; old = low_by; low_by = c.smooth(np.maximum(c.smooth(np.maximum(new, want), U * .7), want), U * .25); B.hips[:, 2] = z0 + low_by; h = B.arm["Left"]["to"]; h[:, 2] += (low_by - old) * (1 - w[:, 0]); h[:, 2] = np.maximum(h[:, 2], .045)
         for a, s in c.SIDES: low_ = np.maximum(.007 - q["shoe" + a[0]], 0) * ~(con[:, 0 if s > 0 else 2] | con[:, 1 if s > 0 else 3]); lift[a] += 1.3 * c.smooth(np.max([np.roll(low_, k_) for k_ in (-3, -1, 0, 1, 3)], 0) * ~(con[:, 0 if s > 0 else 2] | con[:, 1 if s > 0 else 3]), 1.5)
         print("floor", {b_: (round(float(v.min()), 3), int(v.argmin() / U)) for b_, v in q.items()})

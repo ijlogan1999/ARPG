@@ -53,7 +53,7 @@ def capsules(S, actor=None):
 class Springs:
     def __init__(s, S, chains, caps, links=(), spring=SPRING, floor=0.0):
         """S: bones by name; chains: lists of bone names from the body to the end."""
-        s.S, s.chains, s.floor = S, chains, floor; n = len(chains); m = max(len(c) for c in chains); s.n, s.m = n, m; z = lambda *k: np.zeros((n, m) + k); s.has, s.H, s.D, s.L, s.om, s.da, s.gr, s.ra = np.zeros((n, m), bool), z(3), z(3), z(), z(), z(), z(), z(); s.parent = [S[c[0]]["parent"] for c in chains]; s.hinge = np.zeros(n, bool); s.hold = np.array([HOLD.get(c[0].split("_")[0], 0.0) for c in chains]); s.ax = np.zeros((n, 3)); s.lim = np.zeros((n, 2))
+        s.S, s.chains, s.floor = S, chains, floor; n = len(chains); m = max(len(c) for c in chains); s.n, s.m = n, m; z = lambda *k: np.zeros((n, m) + k); s.has, s.H, s.D, s.L, s.om, s.da, s.gr, s.ra = np.zeros((n, m), bool), z(3), z(3), z(), z(), z(), z(), z(); s.parent = [S[c[0]]["parent"] for c in chains]; s.hinge = np.zeros(n, bool); s.hold = np.array([HOLD.get(c[0].split("_")[0], 0.0) for c in chains]); s.ax = np.zeros((n, 3)); s.lim = np.zeros((n, 2)); s.corner = [np.array(S[c[0]]["corners"]) - S[c[0]]["head"] if "corners" in S[c[0]] and s.hinge[q] else None for q, c in enumerate(chains)]; s.tips = {(q, j): np.array(S[b]["corners"]) - S[b]["head"] for q, c in enumerate(chains) for j, b in enumerate(c) if "corners" in S[b] and not s.hinge[q]}
         for i, c in enumerate(chains):
             k, d, g, r = spring[c[0].split("_")[0]]; h = c[0].split("_")[0] in HINGE; s.hinge[i] = h
             if h: s.ax[i] = np.array(S[c[0]]["frame"])[:, 0]; s.lim[i] = np.radians(HINGE[c[0].split("_")[0]])
@@ -85,10 +85,26 @@ class Springs:
         for q in range(1, k + 1): f = q / k; s._step(s.R0 @ turn(ax, an * f), s.t0 * (1 - f) + t1 * f, s.cap0 * (1 - f) + c1 * f, h)
         s.R0, s.t0, s.cap0 = R1, t1, c1
 
+    def _tips(s, i, j, T, head, at):
+        """Lifts the end of a joint until no corner of the cloth it carries lies in the floor."""
+        for k, c in enumerate(i):
+            Q = s.tips.get((c, j))
+            if Q is None or min(at[k, 2], head[c, 2]) > s.floor + .35: continue
+            A = fromto((T[c] @ s.D[c, j])[None], (at[k] - head[c])[None])[0] @ T[c]; low = head[c, 2] + (Q @ A.T)[:, 2].min(); at[k, 2] += max(s.floor + .003 - low, 0)
+
+    def _ground(s, i, T, head, an):
+        """The ground folds a cover over: the nearest angle at which none of its corners lies in the floor, or the one at which it lies least deep."""
+        for k, c in enumerate(i):
+            if s.corner[c] is None: continue
+            a, P = T[k] @ s.ax[c], s.corner[c] @ T[k].T; up = a[2] * (P @ a); A, B = P[:, 2] - up, np.cross(a, P)[:, 2]; low = lambda g: head[k][2] + (A * np.cos(g)[:, None] + B * np.sin(g)[:, None] + up).min(1)
+            if low(an[k:k + 1])[0] >= s.floor + .002: continue
+            g = np.linspace(s.lim[c, 0], s.lim[c, 1], 61); z = low(g); ok = z >= s.floor + .002; an[k] = g[ok][np.abs(g[ok] - an[k]).argmin()] if ok.any() else g[z.argmax()]
+        return an
+
     def _bend(s, i, T, at, head, j):
         """Keeps the length, the cone round the resting direction, and for covers the hinge."""
         rest = np.einsum("nij,nj->ni", T, s.D[i, j]); w = at - head; h = s.hinge[i]
-        if h.any(): a = np.einsum("nij,nj->ni", T, s.ax[i]); w = np.where(h[:, None], w - a * (w * a).sum(1, keepdims=True), w); an = np.arctan2((np.cross(rest, w) * a).sum(1), (rest * w).sum(1)); an = np.clip(an, s.lim[i, 0], s.lim[i, 1]); wh = np.einsum("nij,nj->ni", turn(a, an), rest); w = np.where(h[:, None], wh, w)
+        if h.any(): a = np.einsum("nij,nj->ni", T, s.ax[i]); w = np.where(h[:, None], w - a * (w * a).sum(1, keepdims=True), w); an = np.arctan2((np.cross(rest, w) * a).sum(1), (rest * w).sum(1)); an = s._ground(i, T, head, np.clip(an, s.lim[i, 0], s.lim[i, 1])); wh = np.einsum("nij,nj->ni", turn(a, an), rest); w = np.where(h[:, None], wh, w)
         w = un(np.where(np.linalg.norm(w, axis=1, keepdims=True) > 1e-7, w, rest)); c = (rest * w).sum(1); far = (c < np.cos(MAXBEND)) & ~h
         if far.any(): p = un(w - rest * c[:, None]); w = np.where(far[:, None], rest * np.cos(MAXBEND) + p * np.sin(MAXBEND), w)
         return head + w * s.L[i, j][:, None]
@@ -107,7 +123,7 @@ class Springs:
                 i = np.nonzero(s.has[:, j])[0]; at = s.At[i, j].copy()
                 for k in range(len(s.cr)):
                     o = s.O[i] @ s.capR[k].T; at = s._push(at, C[k], s.clear[i, j, k], o, s.keep[0, i, j, k]); mid = (head[i] + at) / 2; at = at + (s._push(mid, C[k], s.clear[i, j, k], o, s.keep[1, i, j, k]) - mid) * 1.6
-                at[:, 2] = np.maximum(at[:, 2], s.floor + np.minimum(s.ra[i, j], .012)); at = s._bend(i, T[i], at, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", T[i], s.D[i, j]), at - head[i]) @ T[i]; s.now[i, j] = T[i]; head[i] = at
+                at[:, 2] = np.maximum(at[:, 2], s.floor + np.minimum(s.ra[i, j], .012)); s._tips(i, j, T, head, at); at = s._bend(i, T[i], at, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", T[i], s.D[i, j]), at - head[i]) @ T[i]; s.now[i, j] = T[i]; head[i] = at
         v = (s.At - start) / h; n = np.linalg.norm(v, axis=2, keepdims=True); s.V = v * np.minimum(1, 14 / np.maximum(n, 1e-9))
 
     @staticmethod

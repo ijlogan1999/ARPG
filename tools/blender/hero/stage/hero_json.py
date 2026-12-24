@@ -50,6 +50,12 @@ def eyes():
     return L
 
 
+def corners(bones):
+    """What the joints of a chain carry, each point in the space of its bone: it never dips into the ground."""
+    C = [(j, (np.array(b["corners"]) - b["head"]) @ np.array(b["frame"])) for j, b in enumerate(bones) if "corners" in b]
+    return dict(corners=np.concatenate([p for _, p in C]).round(4).ravel().tolist(), cornerOf=[j for j, p in C for _ in p]) if C else {}
+
+
 def springs():
     f = [sys.argv[i + 1] for i, a in enumerate(sys.argv) if a == "--bones"] or [os.path.join(ROOT, "hero", "work", "stage", "standin", "chains.json")]; B = [b for p in f for b in json.load(open(p))]; G = {}
     for b in B: G.setdefault(b["name"] if b["name"].startswith("Cover") else b["name"].rsplit("_", 1)[0], []).append(b)
@@ -57,7 +63,7 @@ def springs():
     for g, bones in G.items():
         a = g.split("_")[0]
         if a == "Swag": continue
-        k, d, gr, r = posed.SPRING[a]; tip = np.linalg.norm(np.array(bones[-1]["tail"]) - bones[-1]["head"]); L.append(dict(zone=HANGS[a], chain=[b["name"] for b in bones], stiffness=k, damping=d, gravity=gr, radius=r, tip=round(float(tip), 4), hold=posed.HOLD.get(a, 0), **({"hinge": list(posed.HINGE[a])} if a in posed.HINGE else {}), **({"over": True} if a in posed.OVER else {})))
+        k, d, gr, r = posed.SPRING[a]; tip = np.linalg.norm(np.array(bones[-1]["tail"]) - bones[-1]["head"]); L.append(dict(zone=HANGS[a], chain=[b["name"] for b in bones], stiffness=k, damping=d, gravity=gr, radius=r, tip=round(float(tip), 4), hold=posed.HOLD.get(a, 0), **({"hinge": list(posed.HINGE[a])} if a in posed.HINGE else {}), **({"over": True} if a in posed.OVER else {}), **corners(bones)))
     coat = [l["chain"][0] for l in L if l["zone"] == "Bound_Coat"]; return L, [dict(a=a, b=b, strength=q) for a, b, q in posed.LINKS if a in coat and b in coat]
 
 

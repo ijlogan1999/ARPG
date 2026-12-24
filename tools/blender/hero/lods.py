@@ -7,7 +7,7 @@ where its old one belonged to an edge that is gone (shade).
 import json, os, sys, time, numpy as np
 from concurrent.futures import ProcessPoolExecutor
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from reduce import simplify, lengths
+from reduce import simplify, lengths, settle
 WORK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../hero/work"))
 # how far the surface may move, what is left at least, longest edge at the joints (times), smallest piece that stays, how much a face may turn
 LEVEL = {1: (.0016, .30, 2.0, .007, .25), 2: (.0050, .09, 3.5, .024, .05), 3: (.0140, .02, 9.0, .060, -.2)}
@@ -40,7 +40,7 @@ def level(D, k, skeleton, finer=1.0):
     lo = np.full((pc.max() + 1, 3), 1e9); hi = -lo
     for j in range(3): np.minimum.at(lo, pc, V[F[:, j]]); np.maximum.at(hi, pc, V[F[:, j]])
     keep = np.linalg.norm(hi - lo, axis=1)[pc] >= small; out = []
-    for q in np.unique(key[keep]): i = keep & (key == q); f = F[i]; r = simplify(V, f, W, D["UV0"].astype(float), None, int(len(f) * least), tol, 6 * k / 4096, None, flat, ml, RIM[k]); out.append((r, np.full(len(r), q)))
+    for q in np.unique(key[keep]): i = keep & (key == q); f = F[i]; r = simplify(V, f, W, D["UV0"].astype(float), None, int(len(f) * least), tol, 6 * k / 4096, None, flat, ml, RIM[k]); r = settle(V, r, D["N"], D["UV0"], gap=max(tol, .0004))[0]; out.append((r, np.full(len(r), q)))
     F2 = np.concatenate([a for a, _ in out]) if out else np.zeros((0, 3), int); q2 = np.concatenate([b for _, b in out]) if out else np.zeros(0, int); u, inv = np.unique(F2, return_inverse=True); E = {}
     for a, x in D.items():
         if a in ("F", "part", "mat"): continue

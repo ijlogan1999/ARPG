@@ -25,6 +25,7 @@ namespace DrownedStar.Game.HeroStage
             public Vector3 At, Speed, Target, Start;
             public Quaternion Now;        // world rotation after the last step
             public float[] Clear;         // how close it may come to each capsule
+            public Vector3[] Corners; // of what it carries, in its bone's space: none of them dips into the ground
             public float[] Keep, KeepMid; // cloth with a side: share of the capsule's width it has to stay in front of, 0 for the simple rule
         }
 
@@ -108,6 +109,13 @@ namespace DrownedStar.Game.HeroStage
                 }
                 var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side, Cloth = s.over };
                 if (s.hinge is { Length: 2 }) { chain.Hinged = true; chain.Low = s.hinge[0]; chain.High = s.hinge[1]; }
+                for (int k = 0; k < joints.Count; k++)
+                {
+                    var corners = new List<Vector3>();
+                    for (int i = 0; s.cornerOf != null && i < s.cornerOf.Length; i++)
+                        if (s.cornerOf[i] == k) corners.Add(FromBlender(new[] { s.corners[i * 3], s.corners[i * 3 + 1], s.corners[i * 3 + 2] }));
+                    joints[k].Corners = corners.ToArray();
+                }
                 _chains.Add(chain);
                 byName[s.chain[0]] = chain;
             }
@@ -214,6 +222,11 @@ namespace DrownedStar.Game.HeroStage
                             j.At += (moved - mid) * 1.6f;
                         }
                         j.At.y = Mathf.Max(j.At.y, Floor + Mathf.Min(j.Radius, 0.012f));
+                        if (!c.Hinged && j.Corners.Length > 0 && Mathf.Min(j.At.y, head.y) < Floor + 0.35f)
+                        {
+                            float low = Lowest(j, Quaternion.FromToRotation(turn * Vector3.up, j.At - head) * turn, head);
+                            j.At.y += Mathf.Max(Floor + 0.003f - low, 0); // no tip of the hem dips into the ground between two chains
+                        }
                         j.At = Bend(c, turn, head, j);
                         turn = Quaternion.FromToRotation(turn * Vector3.up, j.At - head) * turn;
                         j.Now = turn;
@@ -227,7 +240,7 @@ namespace DrownedStar.Game.HeroStage
         }
 
         // Keeps the length of a joint and holds it within a cone round its rest direction, so nothing folds through the body in a roll. A hinge turns about the x axis of its bone only.
-        private static Vector3 Bend(Chain c, Quaternion turn, Vector3 head, Joint j)
+        private Vector3 Bend(Chain c, Quaternion turn, Vector3 head, Joint j)
         {
             Vector3 way = j.At - head, rest = turn * Vector3.up;
             if (c.Hinged)
@@ -235,10 +248,37 @@ namespace DrownedStar.Game.HeroStage
                 Vector3 axis = turn * Vector3.right;
                 way -= axis * Vector3.Dot(way, axis);
                 float angle = way.sqrMagnitude < 1e-9f ? 0 : Mathf.Atan2(Vector3.Dot(Vector3.Cross(rest, way), axis), Vector3.Dot(rest, way)) * Mathf.Rad2Deg;
-                return head + Quaternion.AngleAxis(Mathf.Clamp(angle, c.Low, c.High), axis) * rest * j.Length;
+                return head + Quaternion.AngleAxis(Folded(c, turn, head, axis, Mathf.Clamp(angle, c.Low, c.High)), axis) * rest * j.Length;
             }
             if (way.sqrMagnitude < 1e-9f) return head + rest * j.Length;
             return head + Vector3.RotateTowards(rest, way.normalized, MaxBend * Mathf.Deg2Rad, 0).normalized * j.Length;
+        }
+
+        // The ground folds a board over: the nearest angle at which none of its corners lies in the floor, or the one at which it lies least deep.
+        private float Folded(Chain c, Quaternion turn, Vector3 head, Vector3 axis, float angle)
+        {
+            const int steps = 60;
+            float ground = Floor + 0.002f;
+            Joint board = c.Joints[0];
+            if (board.Corners.Length == 0 || Lowest(board, Quaternion.AngleAxis(angle, axis) * turn, head) >= ground) return angle;
+            float best = angle, near = float.MaxValue, deep = float.MinValue;
+            for (int i = 0; i <= steps; i++)
+            {
+                float a = Mathf.Lerp(c.Low, c.High, i / (float)steps), low = Lowest(board, Quaternion.AngleAxis(a, axis) * turn, head);
+                if (low >= ground)
+                {
+                    if (Mathf.Abs(a - angle) < near) { near = Mathf.Abs(a - angle); best = a; }
+                }
+                else if (near == float.MaxValue && low > deep) { deep = low; best = a; }
+            }
+            return best;
+        }
+
+        private static float Lowest(Joint j, Quaternion turn, Vector3 head)
+        {
+            float low = float.MaxValue;
+            foreach (Vector3 p in j.Corners) low = Mathf.Min(low, (turn * p).y);
+            return head.y + low;
         }
 
         private static void Place(ref Capsule c, bool first)

@@ -1,0 +1,34 @@
+# Order for the reviewer, step 6, round 1
+
+You are a fresh art director with a rigger's eye. You have not seen this character before. Read, in this order, only these files:
+
+1. `reviews/REVIEW_BRIEF.md` (how to review)
+2. `ART_BIBLE.md` (the only standard; chapters 9 and 10 say who she is and what is worn over what)
+3. `concepts/05_turnaround.png` (what was drawn)
+4. every `.jpg` in `reviews/step6_round1/`
+
+No code, no edits, no commands, no other folders, no earlier reviews. You have 15 minutes.
+
+**What is judged: step 6, the skeleton and how skin and clothes follow it.** Test poses, harder than anything in the game, in plain clay. Judge:
+do shoulders, elbows, wrists, knees, hips, neck keep their volume; do fingers bend at the right places and make a believable fist; does
+cloth follow late and hang by its weight, or does it stick to the body, stretch like rubber or break; does anything go through
+something else (arm through coat, legs through the skirt, the book through the leg, straps through cloth, covers through head or
+shoulder); do belt, straps, chain and collar stay where they are fastened; jaw, lids and neck in the face pictures.
+
+**The pictures** (every row one camera, every column one pose, in this order)
+
+* `a_poses`: her own set; arms overhead, deep crouch, full twist, wide stride, arms to the front. First row from her front right, second from behind left
+* `a_poses2`: arms out to the sides, arms down, elbows bent hard, one knee up, curled up as in the dodge roll
+* `a_hands`: rest, clenched fists, bent wrists. Rows: right hand from outside, right hand from the front, left hand in its glove
+* `a_face`: rest, jaw open, head down, head up, head to the side. Rows: three-quarter view and side
+* `set2_poses`, `plain_poses`: the starting gear and the plain clothes; overhead, crouch, twist, stride, elbows
+
+**Belongs to other steps:** colour (hair and eyes keep theirs), the clips themselves, wind. The hanging parts are shown where they come to rest in the pose.
+
+**Done on purpose, not faults:** two book covers stand open behind her head and give way when the shoulders push them; the right arm is
+bare and 3 cm longer than the left; the coat has no right sleeve and no right front below the hip; the left half of the skirt laps over the right
+behind; the glove is a size too big; the folio hangs on the belt and lies against the thigh; the tweed jacket was bought for a taller man.
+
+List at least five specific faults, worst first, each with picture, row and column, place on the figure, what is wrong, how to fix it, and
+how bad it is (BLOCKER, MAJOR, MINOR). Then what you would keep at all costs. Write it to `reviews/step6_round1/REVIEW.md`, the only
+file you write. Last line exactly `ABOVE MINOR: yes` or `ABOVE MINOR: no`.

@@ -26,7 +26,7 @@ def simplify(V, F, W, U=None, N=None, target=0, tol=.0005, uvtol=1e9, lock=None,
         for z in t: inc[z].add(i)
     Pl = P.tolist(); ver = [0] * m; gone = [False] * m; heap = []; left = nf; nbr = lambda u: {z for i in inc[u] for z in fl[i]} - {u}; h = np.append(P, np.ones((m, 1)), 1); tol2 = tol ** 2; ml = np.full(m, 1e9)
     if maxlen is not None: np.minimum.at(ml, W, np.asarray(maxlen, float))
-    ml = (ml ** 2).tolist()
+    ml = (ml ** 2).tolist(); NN = None if N is None else np.asarray(N, float).tolist()
 
     def cost(u, v): q = Q[u] + Q[v]; return max(float(h[v] @ q @ h[v]), 0) / max(Wt[u] + Wt[v], 1e-18)
 
@@ -39,6 +39,8 @@ def simplify(V, F, W, U=None, N=None, target=0, tol=.0005, uvtol=1e9, lock=None,
     for u in range(m): push(u)
 
     def norm(a, b, c): ux, uy, uz = b[0] - a[0], b[1] - a[1], b[2] - a[2]; vx, vy, vz = c[0] - a[0], c[1] - a[1], c[2] - a[2]; return uy * vz - uz * vy, uz * vx - ux * vz, ux * vy - uy * vx
+
+    def against(n, l, t): return max(.40 * l - min(n[0] * NN[z][0] + n[1] * NN[z][1] + n[2] * NN[z][2] for z in t), 0.0)
 
     while heap and left > target:
         w, u, v, a, b = heapq.heappop(heap)
@@ -59,14 +61,19 @@ def simplify(V, F, W, U=None, N=None, target=0, tol=.0005, uvtol=1e9, lock=None,
                 if o[0] in tw: cu = t[tw.index(u)]; co = t[tw.index(o[0])]; A, B, C = U[co], U[to[cu]], U[cu]; dx = B - A; l = np.hypot(*dx); bad |= l < 1e-9 or abs(dx[0] * (C[1] - A[1]) - dx[1] * (C[0] - A[0])) / l > uvtol
             if bad: continue
         flip = any(sum((Pl[v][j] - Pl[z][j]) ** 2 for j in range(3)) > min(ml[v], ml[z]) for z in nbr(u) - nbr(v) if z != v) if maxlen is not None else False
+        black = 0.0
         for i in () if flip else inc[u] - both:
             t = fl[i]; A = [Pl[z] for z in t]; B = [Pl[v] if z == u else Pl[z] for z in t]; n0, n1 = norm(*A), norm(*B); l0 = (n0[0] ** 2 + n0[1] ** 2 + n0[2] ** 2) ** .5; l1 = (n1[0] ** 2 + n1[1] ** 2 + n1[2] ** 2) ** .5
             if l1 < 1e-12 or n0[0] * n1[0] + n0[1] * n1[1] + n0[2] * n1[2] < flat * l0 * l1: flip = True; break
+            if NN is not None: black += against(n1, l1, [to.get(z, z) for z in Fl[i]]) - against(n0, l0, Fl[i])
             lm = max(sum((B[p_][j] - B[q_][j]) ** 2 for j in range(3)) for p_, q_ in ((0, 1), (1, 2), (2, 0)))
             if l1 < .06 * lm and l1 / max(lm, 1e-18) < l0 / max(max(sum((A[p_][j] - A[q_][j]) ** 2 for j in range(3)) for p_, q_ in ((0, 1), (1, 2), (2, 0))), 1e-18): flip = True; break  # no needles
             if U is not None:
                 T = [to.get(z, z) for z in Fl[i]]; a_, b_, c_ = (U[z] for z in Fl[i]); s0 = (b_[0] - a_[0]) * (c_[1] - a_[1]) - (b_[1] - a_[1]) * (c_[0] - a_[0]); a_, b_, c_ = (U[z] for z in T); s1 = (b_[0] - a_[0]) * (c_[1] - a_[1]) - (b_[1] - a_[1]) * (c_[0] - a_[0])
                 if s0 * s1 <= 0: flip = True; break
+        if not flip and black > 0:  # triangles against the directions of their own corners are black slits in the picture: a step may not make more of them than it takes away
+            for i in both: n0 = norm(*(Pl[z] for z in fl[i])); black -= against(n0, (n0[0] ** 2 + n0[1] ** 2 + n0[2] ** 2) ** .5, Fl[i])
+            flip = black > 1e-10
         if flip: continue
         for i in both: alive[i] = False; left -= 1
         for i in both:
@@ -82,6 +89,61 @@ def simplify(V, F, W, U=None, N=None, target=0, tol=.0005, uvtol=1e9, lock=None,
                 w = cost(z, v)
                 if w <= tol2: heapq.heappush(heap, (w, z, v, ver[z], ver[v]))
     return np.array([t for t, a in zip(Fl, alive) if a], np.int32).reshape(-1, 3)
+
+
+def apart(a, b, c, d):
+    """Distance between the lines a-b and c-d as far as they are drawn."""
+    u, v, w = b - a, d - c, a - c; A, B, C, D, E = u @ u, u @ v, v @ v, u @ w, v @ w; q = A * C - B * B; s = min(max((B * E - C * D) / q, 0.0), 1.0) if q > 1e-24 else 0.0; t = min(max((B * s + E) / max(C, 1e-24), 0.0), 1.0); s = min(max((B * t - D) / max(A, 1e-24), 0.0), 1.0); return float(np.linalg.norm(w + s * u - t * v))
+
+
+def settle(V, F, N, U, skip=None, passes=6, low=.15, want=.30, gap=.0004):
+    """Turns thin triangles that lie against their neighbours (a black slit in the picture) by swapping the edge they share with the neighbour. The surface may move by gap at most, otherwise the folded rim of a cuff or a collar would be cut off. V, N, U per point of F; faces of skip stay. Returns F and how many were bad before and after."""
+    F = np.array(F, int); V, N, U = np.asarray(V, float), np.asarray(N, float), np.asarray(U, float); skip = np.zeros(len(F), bool) if skip is None else skip; Fl = [tuple(t) for t in F.tolist()]
+    def dot(t): a, b, c = V[t[0]], V[t[1]], V[t[2]]; n = np.cross(b - a, c - a); m = N[list(t)].sum(0); return float(n @ m) / max(float(np.linalg.norm(n) * np.linalg.norm(m)), 1e-18)
+    def lay(t): a, b, c = U[t[0]], U[t[1]], U[t[2]]; return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0])
+    a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; n = np.cross(b - a, c - a); m = N[F].sum(1); d = (n * m).sum(1) / np.maximum(np.linalg.norm(n, axis=1) * np.linalg.norm(m, axis=1), 1e-18); own = {}
+    for i, t in enumerate(Fl):
+        for q in range(3): own.setdefault((t[q], t[(q + 1) % 3]), []).append(i)
+    todo = [i for i in np.nonzero((d < low) & ~skip)[0].tolist()]; n0 = len(todo); D = d.tolist()
+    for _p in range(passes):
+        done = 0
+        for i in todo:
+            if D[i] >= low: continue
+            t, best = Fl[i], None
+            for q in range(3):
+                p0, p1, p2 = t[q], t[(q + 1) % 3], t[(q + 2) % 3]; o = [j for j in own.get((p1, p0), []) if j != i]
+                if len(o) != 1 or skip[o[0]] or len(own[(p0, p1)]) != 1: continue
+                j = o[0]; p3 = next(z for z in Fl[j] if z not in (p0, p1)); A, B = (p0, p3, p2), (p3, p1, p2)
+                if p3 == p2 or (p2, p3) in own or (p3, p2) in own: continue
+                s = lay(Fl[j]); da, db = dot(A), dot(B)
+                if lay(A) * s <= 0 or lay(B) * s <= 0 or min(da, db) < want or apart(V[p0], V[p1], V[p2], V[p3]) > gap: continue
+                if best is None or min(da, db) > best[0]: best = (min(da, db), j, A, B, da, db)
+            if best is None: continue
+            _w, j, A, B, da, db = best
+            for k in (i, j):
+                for q in range(3): own[(Fl[k][q], Fl[k][(q + 1) % 3])].remove(k)
+            for k, T, w in ((i, A, da), (j, B, db)):
+                Fl[k] = T; D[k] = w
+                for q in range(3): own.setdefault((T[q], T[(q + 1) % 3]), []).append(k)
+            own = own if done % 64 else {k: v for k, v in own.items() if v}; done += 1
+        if not done: break
+    return np.array(Fl, np.int32), n0, sum(1 for i in todo if D[i] < low)
+
+
+def balance(V, F, N, W, P, limit=55.0, gain=4.0):
+    """Directions of the points in the middle of all faces round them. In a tight fold (lid, armpit) the fine model has a direction that belongs to one side only; the other side then turns black further than the relief can make good. Returns N and how many places changed."""
+    V, N = np.asarray(V, float), np.asarray(N, float).copy(); a, b, c = V[F[:, 0]], V[F[:, 1]], V[F[:, 2]]; n = np.cross(b - a, c - a); l = np.linalg.norm(n, axis=1); e = np.sqrt(np.max([((a - b) ** 2).sum(1), ((b - c) ** 2).sum(1), ((c - a) ** 2).sum(1)], 0)); ok = l > 5e-5 * e; n /= np.maximum(l, 1e-18)[:, None]
+    g = np.unique(np.column_stack([np.asarray(W), np.asarray(P), np.round(N * 25)]).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); G = np.concatenate([g[F[ok, k]] for k in range(3)]); f = np.tile(np.nonzero(ok)[0], 3); o = np.argsort(G, kind="stable"); G, f = G[o], f[o]; st = np.searchsorted(G, np.arange(g.max() + 2)); first = np.unique(g, return_index=True)[1]; M = N[first] / np.maximum(np.linalg.norm(N[first], axis=1, keepdims=True), 1e-12); w = np.full(len(M), 1.0); np.minimum.at(w, G, (n[f] * M[G]).sum(1)); worst = np.degrees(np.arccos(np.clip(w, -1, 1))); k = 0
+    for j in np.nonzero(worst > limit)[0]:
+        q = n[np.unique(f[st[j]:st[j + 1]])]; m = q.sum(0) + M[j]; m /= max(np.linalg.norm(m), 1e-12)
+        for i in range(1, 80): m = m + (q[np.argmin(q @ m)] - m) / (i + 2); m /= max(np.linalg.norm(m), 1e-12)
+        if np.degrees(np.arccos(np.clip((q @ m).min(), -1, 1))) < worst[j] - gain: M[j] = m; k += 1; N[g == j] = m
+    return N.astype(np.float32), k
+
+
+def spare(V, F, W, U, skip):
+    """True for thin faces without any place in the layout that lie on top of others: they can go without leaving a hole."""
+    w = np.asarray(W)[F]; k = lambda i, j: np.sort(np.stack([w[:, i], w[:, j]], 1), 1) @ [1 << 32, 1]; e = np.stack([k(0, 1), k(1, 2), k(2, 0)], 1); _u, inv, cn = np.unique(e, return_inverse=True, return_counts=True); many = (cn[inv].reshape(-1, 3) > 2).sum(1); a, b, c = (np.asarray(U, float)[F[:, q]] for q in range(3)); ar = np.abs((b[:, 0] - a[:, 0]) * (c[:, 1] - a[:, 1]) - (b[:, 1] - a[:, 1]) * (c[:, 0] - a[:, 0])); return (many >= 2) & (ar < 2e-9) & ~skip
 
 
 # ------------------------------------------------------------------------------------------------ the light meshes of a sheet
@@ -101,19 +163,29 @@ def lengths(P, skeleton):
     return o
 
 
+def sewn(V, F, W, P, X):
+    """Weld numbers in which two open edges of one part that lie on the same points are one seam. As long as they were two, each side was made lighter for itself and fine slits opened between them (cheek, forearm, glove, sleeve)."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    W = np.unique(W, return_inverse=True)[1].ravel().astype(np.int64); q = np.unique(np.round(np.asarray(V, float) * 1e6).astype(np.int64), axis=0, return_inverse=True)[1].ravel(); f = F[~X]; a, b = f[:, [0, 1, 2]].ravel(), f[:, [1, 2, 0]].ravel()
+    def groups(k): _u, inv, cn = np.unique(k, axis=0, return_inverse=True, return_counts=True); inv = inv.ravel(); return inv, cn[inv]
+    o = (groups(np.sort(np.stack([W[a], W[b]], 1), 1))[1] == 1) & (q[a] != q[b]); a, b = a[o], b[o]; g, cn = groups(np.column_stack([np.sort(np.stack([q[a], q[b]], 1), 1), P[a]])); o = cn == 2; a, b, g = a[o], b[o], g[o]; o = np.argsort(g, kind="stable"); a, b = a[o].reshape(-1, 2), b[o].reshape(-1, 2)
+    if not len(a): return W, 0
+    s = q[a[:, 0]] == q[a[:, 1]]; i, j = np.concatenate([a[:, 0], b[:, 0]]), np.concatenate([np.where(s, a[:, 1], b[:, 1]), np.where(s, b[:, 1], a[:, 1])]); n = int(W.max()) + 1; return connected_components(coo_matrix((np.ones(len(i)), (W[i], W[j])), (n, n)), False)[1][W].astype(np.int64), len(a)
+
+
 def slim(path, skeleton, px=4096):
     """sheet_<name>.npz: the light mesh with as few triangles as its shape and its joints need."""
-    D = dict(np.load(path)); F, P = D["LF"], D["LP"][D["LF"][:, 0]]; names = [str(n) for n in D["names"]]; out, X = [], []; ml = lengths(D["LV"], skeleton); said = []
+    D = dict(np.load(path)); F, P = D["LF"], D["LP"][D["LF"][:, 0]]; names = [str(n) for n in D["names"]]; out, X = [], []; ml = lengths(D["LV"], skeleton); D["LW"], n1 = sewn(D["LV"], F, D["LW"], D["LP"], D["LX"]); said = ["seams closed along %d edges" % n1]
     for j, n in enumerate(names):
         i = P == j; f, x = F[i], D["LX"][i]
         if n in TOL and len(f):
             lock = None
             if x.any(): from scipy.spatial import cKDTree; q = np.unique(f); d = cKDTree(D["LV"][np.unique(f[x])]).query(D["LV"][q])[0]; lock = q[d < 1e-6]
-            g = f[~x]; r = simplify(D["LV"], g, D["LW"], D["LT"].astype(float), None, 0, TOL[n], .8 / px, lock, .25, ml); said.append("%s %d>%d" % (n, len(g), len(r))); f = np.concatenate([r, f[x]]); x = np.concatenate([np.zeros(len(r), bool), x[x]])
+            g = f[~x]; r = simplify(D["LV"], g, D["LW"], D["LT"].astype(float), D["LN"], 0, TOL[n], .8 / px, lock, .25, ml); said.append("%s %d>%d" % (n, len(g), len(r))); f = np.concatenate([r, f[x]]); x = np.concatenate([np.zeros(len(r), bool), x[x]])
         out.append(f); X.append(x)
-    F = np.concatenate(out); u, inv = np.unique(F, return_inverse=True); n0 = len(D["LF"])
+    F = np.concatenate(out); X = [np.concatenate(X)]; dead = spare(D["LV"], F, D["LW"], D["LT"], X[0]); F, X = F[~dead], [X[0][~dead]]; F, b0, b1 = settle(D["LV"], F, D["LN"], D["LT"], X[0]); said.append("| slivers %d, now %d, %d taken out" % (b0, b1, dead.sum())); u, inv = np.unique(F, return_inverse=True); n0 = len(D["LF"])
     for k in ("LT", "LV", "LN", "LU", "LI", "LW", "LP"): D[k] = D[k][u]
-    D["LF"] = inv.reshape(-1, 3).astype(np.int32); D["LX"] = np.concatenate(X); np.savez(path, **D); print("SLIM %-6s %6d > %6d  %s" % (os.path.basename(path)[6:-4], n0, len(F), ", ".join(said)))
+    D["LF"] = inv.reshape(-1, 3).astype(np.int32); D["LN"], k = balance(D["LV"], D["LF"], D["LN"], D["LW"], D["LP"]); said.append("%d directions balanced" % k); D["LX"] = np.concatenate(X); np.savez(path, **D); print("SLIM %-6s %6d > %6d  %s" % (os.path.basename(path)[6:-4], n0, len(F), ", ".join(said)))
 
 
 if __name__ == "__main__":

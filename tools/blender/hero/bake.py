@@ -37,6 +37,14 @@ def mix(A, F, tri, w1, w2):
     return A[f[:, 0]] * w0[:, None] + A[f[:, 1]] * w1[:, None] + A[f[:, 2]] * w2[:, None]
 
 
+SHALLOW = ("coat.RightSleeve",)  # frayed rim, rolled outward: the light mesh has no room for the shadow inside the roll
+
+
+def gentle(t, a0=52.0, k=.25):
+    """Relief steeper than the light mesh can carry comes from a fold which that mesh does not have; seen on its flat face it is a black slot. Beyond a0 degrees only a quarter of the tilt is left."""
+    ang = np.degrees(np.arccos(np.clip(t[:, 2], -1, 1))); new = np.radians(np.where(ang > a0, a0 + (ang - a0) * k, ang)); xy = t[:, :2] / np.maximum(np.linalg.norm(t[:, :2], axis=1, keepdims=True), 1e-9); o = np.concatenate([xy * np.sin(new)[:, None], np.cos(new)[:, None]], 1); return np.where(ang[:, None] > a0, o, t), ang
+
+
 def bake(sheet, n=SIZE):
     from scipy.ndimage import distance_transform_edt as edt
     t0 = time.time(); S = np.load(os.path.join(G, "sheet_%s.npz" % sheet)); A = np.load(os.path.join(G, "tang_%s.npz" % sheet)); out = os.path.join(G, "bake_" + sheet); os.makedirs(out, exist_ok=True); HV, HN, HF, HT, HI, HW, AO = S["HV"], S["HN"], S["HF"], S["HT"], S["HI"], S["HW"], A["AO"]; CV = curvature(HV.astype(float), HN.astype(float), HF, HW)
@@ -48,8 +56,8 @@ def bake(sheet, n=SIZE):
         bad = (idx == 0) | (idx != ident); _d, j = edt(bad, return_indices=True); j = j.astype(np.int32); return (j[0] * n + j[1]).ravel()
     sel = np.nonzero(reach.ravel())[0]; jh = near(tr, idh)[sel]; jl = near(lt, idl)[sel]; a, b, c = tr.ravel()[jh], w1.ravel()[jh], w2.ravel()[jh]; put = lambda name, v, ty: np.save(os.path.join(out, name + ".npy"), fill(v, ty)); fz = lambda sh, ty: np.zeros((n * n,) + sh, ty)
     def fill(v, ty): o = fz(v.shape[1:], ty); o[sel] = v; return o.reshape((n, n) + v.shape[1:])
-    W = un(mix(HN, HF, a, b, c)); put("wn", W, np.float16); put("pos", mix(HV, HF, a, b, c), np.float32); put("ao", mix(AO, HF, a, b, c), np.float16); put("cv", np.clip(mix(CV, HF, a, b, c), -4000, 4000), np.float16); np.save(os.path.join(out, "id.npy"), ident.astype(np.int16)); np.save(os.path.join(out, "core.npy"), core)
-    a, b, c = lt.ravel()[jl], l1.ravel()[jl], l2.ravel()[jl]; k = np.arange(3 * len(LF)).reshape(-1, 3); N = mix(A["N"].reshape(-1, 3), k, a, b, c); Tn = mix(A["T"].reshape(-1, 4)[:, :3], k, a, b, c); sg = A["T"].reshape(-1, 4)[3 * a, 3]; B = np.cross(N, Tn) * sg[:, None]; q = np.stack([Tn, B, N], 1); det = np.linalg.det(q); bad = np.abs(det) < 1e-3; q[bad] = np.eye(3); t = un(np.linalg.solve(q.transpose(0, 2, 1).astype(np.float64), W[..., None].astype(np.float64))[..., 0]); t[bad] = [0, 0, 1]; low = t[:, 2] < .12; t[low] = un(t[low] * [1, 1, 0] + [0, 0, .12]); put("nrm", t, np.float16); print("BAKE %-6s %d px, %.0f%% used, steep %.2f%%, tilt mean %.1f deg, %.0fs" % (sheet, n, core.mean() * 100, low.mean() * 100, np.degrees(np.arccos(np.clip(t[:, 2], -1, 1))).mean(), time.time() - t0), flush=True)
+    W = un(mix(HN, HF, a, b, c)); put("wn", W, np.float16); put("pos", mix(HV, HF, a, b, c), np.float32); AOT = mix(AO, HF, a, b, c); rim = np.isin(ident.ravel()[sel], [i + 1 for i, s in enumerate(S["isl"]) if str(s) in SHALLOW]); AOT = np.where(rim, .45 + .55 * AOT, AOT); AOT = AOT + .2 * (1 - AOT) ** 3; put("cv", np.clip(mix(CV, HF, a, b, c), -4000, 4000), np.float16); np.save(os.path.join(out, "id.npy"), ident.astype(np.int16)); np.save(os.path.join(out, "core.npy"), core)
+    a, b, c = lt.ravel()[jl], l1.ravel()[jl], l2.ravel()[jl]; k = np.arange(3 * len(LF)).reshape(-1, 3); N = mix(A["N"].reshape(-1, 3), k, a, b, c); Tn = mix(A["T"].reshape(-1, 4)[:, :3], k, a, b, c); sg = A["T"].reshape(-1, 4)[3 * a, 3]; B = np.cross(N, Tn) * sg[:, None]; q = np.stack([Tn, B, N], 1); det = np.linalg.det(q); bad = np.abs(det) < 1e-3; q[bad] = np.eye(3); t = un(np.linalg.solve(q.transpose(0, 2, 1).astype(np.float64), W[..., None].astype(np.float64))[..., 0]); t[bad] = [0, 0, 1]; low = t[:, 2] < .12; t[low] = un(t[low] * [1, 1, 0] + [0, 0, .12]); t, ang = gentle(t); keep = np.clip((ang - 55) / 20, 0, 1) * .55; put("ao", np.maximum(AOT, keep), np.float16); put("nrm", t, np.float16); print("BAKE %-6s %d px, %.0f%% used, steep %.2f%%, tilt mean %.1f deg, %.0fs" % (sheet, n, core.mean() * 100, low.mean() * 100, np.degrees(np.arccos(np.clip(t[:, 2], -1, 1))).mean(), time.time() - t0), flush=True)
 
 
 if __name__ == "__main__":

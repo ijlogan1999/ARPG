@@ -32,18 +32,19 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 4:10 AM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 4:45 AM New York. If the work stops, exactly here it goes on:**
 
-1. Step 4, the fine model. Review round 1 (`reviews/step4_round1/REVIEW.md`) found 9 major and 11 minor faults. All of them are corrected in the code (fault 18, the
-   squeezed layout of the folded corner, was only the slanted view: its layout is true to 1 %). Rebuild: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed
-   Coat Kit Book Plain Tweed Skin Arm`, then `python lods.py` (logs `hero/work/t/part_e.log`, `lods.log`).
-2. Next: `bash run/round4.sh step4_round2 clay`, look at every picture, fresh reviewer with `reviews/step4_round2/ORDER.md`. At least three rounds, each with a reviewer who
-   sees only pictures, art bible, brief and order.
+1. Step 4, the fine model. All 20 faults of review round 1 are corrected, and slits and notches that showed up afterwards on face, armhole, collar and cuff are repaired in
+   `reduce.py`. The whole chain after a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm`, then
+   `python lods.py`. After a change of `reduce.py` only: copy `hero/work/game/full/sheet_*.npz` to `hero/work/game/`, `python reduce.py <sheets>`, then
+   `bash run/after.sh "Coat Kit Book Plain Tweed Skin Arm" step4_round2` (bakes, paints, rebuilds the looks, renders the review pictures, about 6 minutes).
+2. Next: look at every picture of `reviews/step4_round2`, fresh reviewer with its `ORDER.md`. At least three rounds, each with a reviewer who sees only pictures, art bible,
+   brief and order.
 3. The jaw opens the mouth and the lids stay with the head since `headw.py` (called by `weights.py`); the test poses `nod, up, side, jaw` have not been looked at yet.
-4. Unity: scripts are committed. After the next `stage/deliver.sh` remove the stand-in tints of repainted slots from `materials.json`, or they are corrected twice.
-   Prepared for later steps: `run/round4.sh <folder> color` (step 5), `run/round6.sh` (test poses), `run/round7.sh` (frames of every clip).
-5. Known faults: the book's strap stands 1 to 2 cm off the belt over the plain shirt (`fit.py`), book covers dip into the ground in the roll.
-6. Not in git yet, only on Ian's PC: `Assets/Scenes/HeroStage.unity`, `Assets/Art/HeroStage` (87 MB), `Assets/Art/Characters/occult_scholar_hero` (about 440 MB, compress first).
+4. Unity: scripts are committed, among them the new rule that covers and coat hem fold over on the ground. It compiles but has not run in the scene yet: `stage/deliver.sh` is next.
+   Prepared for later steps: `run/round4.sh <folder> color` (step 5), `run/round6.sh` (test poses), `run/round7.sh` (frames of every clip), `run/round8.py` (scene),
+   `run/final.py` (beauty shots, turntables, film), `run/hero.py` (fills `/hero`).
+5. Not in git yet, only on Ian's PC: `Assets/Scenes/HeroStage.unity`, `Assets/Art/HeroStage` (87 MB), `Assets/Art/Characters/occult_scholar_hero` (compress the colour maps first).
    Not made yet: `/hero`, `/renders`, `MORNING_REPORT.md`. The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).
 **Ian's rule since 2026-12-23: classes differ in body and movement, items change the look** (D336 to D341, art bible section 9).
 

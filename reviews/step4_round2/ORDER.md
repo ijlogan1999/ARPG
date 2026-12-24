@@ -9,7 +9,7 @@ You are a fresh art director. You have not seen this character before. Read, in 
 
 No code, no edits, no commands, no other folders, no earlier reviews. You have 15 minutes.
 
-**What is judged: step 4, the fine model that goes into the game.** The pictures show the real game mesh (about 92,000 triangles with hair and
+**What is judged: step 4, the fine model that goes into the game.** The pictures show the real game mesh (about 96,500 triangles with hair and
 eyes, limit 100,000) with the relief that was baked from the fine model, in plain clay so that nothing hides behind colour. Judge: does the
 relief tell cloth, leather, metal, paper, horn and skin apart; are folds, seams, hems and stitches in the right place, the right size and
 believable; do edges look like cloth with a thickness; anything polygonal, dented, swollen, smeared or stair-stepped; holes, black

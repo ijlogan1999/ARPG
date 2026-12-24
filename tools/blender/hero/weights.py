@@ -39,8 +39,9 @@ def chains():
         for q in z: w = np.exp(-((V[:, 2] - q) / .02) ** 2 - (near(ang(V), a) / 7) ** 2) + 1e-12; r = (np.hypot(V[:, 0], V[:, 1] - C0[1]) * w).sum() / w.sum(); P.append([np.sin(np.radians(a)) * r, C0[1] - np.cos(np.radians(a)) * r, q])
         out = np.array([np.sin(np.radians(a)), -np.cos(np.radians(a)), 0]); B += [bone("%s_%d" % (n, i + 1), "Hips" if i == 0 else "%s_%d" % (n, i), P[i], P[i + 1], np.cross([0, 0, 1.0], out)) for i in range(len(P) - 1)]
     D = sheet("Book"); isl = [str(k) for k in D["names"]]; part = lambda n: D["LV"][D["LP"] == isl.index(n)].astype(float)
-    for n, p in (("Cover_L", "boardL"), ("Cover_R", "boardR"), ("Cover_M", "stubs")):  # they fold over the seam that holds them on the collar
-        V = part(p); lo = V[V[:, 2] < V[:, 2].min() + .05].mean(0); hi = V[V[:, 2] > V[:, 2].max() - .05].mean(0); q = np.array([lo[0] * .75, lo[1], 1.582 if n != "Cover_M" else 1.595]); B.append(bone(n, "UpperChest", q, [q[0] + (hi[0] - lo[0]) * .5, hi[1], hi[2]]))
+    ways = np.array([(a, b, c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1) if a or b or c])
+    for n, p, more in (("Cover_L", "boardL", ()), ("Cover_R", "boardR", ("spine",)), ("Cover_M", "stubs", ())):  # they fold over the seam that holds them on the collar
+        V = part(p); lo = V[V[:, 2] < V[:, 2].min() + .05].mean(0); hi = V[V[:, 2] > V[:, 2].max() - .05].mean(0); q = np.array([lo[0] * .75, lo[1], 1.582 if n != "Cover_M" else 1.595]); B.append(bone(n, "UpperChest", q, [q[0] + (hi[0] - lo[0]) * .5, hi[1], hi[2]])); V = np.concatenate([V, *(part(k) for k in more)]); B[-1]["corners"] = V[sorted({int((V @ w).argmax()) for w in ways})].round(4).tolist()  # what must not dip into the ground
     B += [bone("Folio_1", "Hips", (.150, -.004, 1.150), (.203, -.004, 1.082)), bone("Folio_2", "Folio_1", (.203, -.004, 1.082), (.226, -.004, .735))]
     c, r = rope(part("swag")); L = np.concatenate([[0], np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))]); n = 6; seg = L[-1] / n; m = int(np.ceil((CHAIN - L[-1]) / seg)); q = np.stack([np.interp(np.linspace(0, L[-1], n + 1), L, c[:, k]) for k in range(3)], 1); q = np.concatenate([park(c[0], seg * np.arange(m, 0, -1)), q]); B += [dict(bone("Swag_%d" % (i + 1), "Hips" if i == 0 else "Swag_%d" % i, q[i], q[i + 1], (0, 1, 0)), **({"park": True} if i < m else {})) for i in range(n + m)]; print("chain: %.2f m hang out on %d bones, %d bones behind the ring" % (L[-1], n, m))
     B += [bone("Satchel_1", "Hips", (-.216, -.006, 1.075), (-.240, -.004, .806))]
@@ -194,6 +195,17 @@ def limit(W, n=4):
     W = np.where(W < .006, 0, W); c = np.partition(W, -n, axis=1)[:, -n][:, None]; W = np.where(W < c, 0, W); return W / W.sum(1, keepdims=True)
 
 
+
+def hems(D):
+    """Corners of the cloth that the joints of the coat carry, so that no tip of the hem dips into the ground between two chains."""
+    p = os.path.join(RIG, "chains.json"); B = json.load(open(p)); V, W, N = D["V"].astype(float), D["W"], [str(b) for b in D["bones"]]; ways = np.array([(a, b, c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1) if a or b or c])
+    for b in B:
+        if not b["name"].startswith("Coat") or b["name"].endswith("_1") and b["tail"][2] < .9: continue
+        P = V[W[:, N.index(b["name"])] > .38] if b["name"] in N else V[:0]
+        if len(P): b["corners"] = P[sorted({int((P @ w).argmax()) for w in ways})].round(4).tolist()
+    json.dump(B, open(p, "w"), indent=1); print("corners of the hem on", sum("corners" in b and b["name"].startswith("Coat") for b in B), "joints")
+
+
 if __name__ == "__main__":
     R = Rig(); print("bones", len(R.names), "of them extra:", len([b for b in R.names if b.startswith(("Coat", "Cover", "Folio", "Swag", "Satchel"))]))
     for p in sorted(glob.glob(os.path.join(ZON, "*_LOD0.npz"))):  # lighter levels and the pieces of fit.py take theirs from these
@@ -202,3 +214,4 @@ if __name__ == "__main__":
         D = dict(np.load(p))
         if "part" not in D: continue  # hair and eyes bring their own
         W = R.zone(z, D); assert np.isfinite(W).all(), z; W = limit(W); u = np.nonzero(W.max(0) > 0)[0]; D["W"], D["bones"] = W[:, u].astype(np.float32), np.array([R.names[k] for k in u]); np.savez(p, **D); print("%-20s %6d points, %2d bones" % (os.path.basename(p), len(W), len(u)), flush=True)
+        if z == "Bound_Coat": hems(D)

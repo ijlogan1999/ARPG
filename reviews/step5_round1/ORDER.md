@@ -1,0 +1,36 @@
+# Order for the reviewer, step 5, round 1
+
+You are a fresh art director. You have not seen this character before. Read, in this order, only these files:
+
+1. `reviews/REVIEW_BRIEF.md` (how to review)
+2. `ART_BIBLE.md` (the only standard; chapters 4 colour, 5 materials, 7 horror and 10 the Occult Scholar count most here)
+3. `concepts/02_design_bound.png`, `concepts/05_turnaround.png`, `concepts/06_details.png` (what was drawn)
+4. every `.jpg` in `reviews/step5_round1/`
+
+No code, no edits, no commands, no other folders, no earlier reviews. You have 15 minutes.
+
+**What is judged: step 5, textures and materials of the game mesh.** Judge: does every material read as what it is (wool, linen, twill, tweed,
+calf, belt leather, suede, brass, horn, paper, vellum, living skin, hair, wet eyes) in all three lights; is anything plastic, muddy, flat, noisy or
+evenly dirty; does wear sit where hands, straps, weather and bending put it; colour against the palette of chapter 4; do neighbouring
+pieces stay apart; what does the eye go to first and second (it has to be the right forearm, then the face); skin, hair cards, brows and
+eyes; seams of the layout, stretched or blurry places next to sharp ones; the figure at game size.
+
+**The pictures**
+
+* `a_angles`, `a_close1..3`, `a_sil`, `a_game`: her own set, the black coat (`a_game` is the real game camera, figure about 150 pixels tall, enlarged twice)
+* `a_light`: the same figure in three lights: neutral, harsh from the side, and the dark wet mood of the game
+* `set2_`: the starting gear, tweed jacket, tie, oxfords, satchel. `plain_angles`: nothing equipped, the shirt and trousers that are always underneath
+
+**Belongs to other steps:** the shape of the model (passed in step 4), the rig and every pose, the real rain, fog and lamps of the scene. She stands in
+the rest pose, arms away from the body, straight face.
+
+**Done on purpose, not faults:** the coat is an army greatcoat dyed black in a bathtub, so olive shows at seams, edges, in the cuff and
+inside; only the leather of the book covers is red; the paper inside the covers is dark and combed; the folio wears the cut-off sleeve; bone-white
+shirt; slate trousers; the right arm is dry, pale vellum with ruled lines, prick holes and three sewn holes, a tidemark above the elbow where
+the skin changes, black ink on the fingertips, and the only glow of the figure is the small light behind the tendons, sick green seen straight on and magenta at a
+graze; the tall boots are nearly as dark as the coat and drier at ankle and ball; one lace is pale binder's cord; one brass button on
+the tweed jacket among horn ones; grey hair at the temples; thin plucked eyebrows; the right eyelid droops and the right pupil is small.
+
+List at least five specific faults, worst first, each with picture and panel, place on the figure, what is wrong, how to fix it, and how
+bad it is (BLOCKER, MAJOR, MINOR). Then what you would keep at all costs. Write it to `reviews/step5_round1/REVIEW.md`, the only file you
+write. Last line exactly `ABOVE MINOR: yes` or `ABOVE MINOR: no`.
