@@ -239,7 +239,7 @@ of the coat's shapes, and she is still recognizable: height, neck, arm, face.
 | Oxfords (feet) | resoled twice | the left lace is binder's cord |
 | Satchel (belt) | canvas and calf, twelve years of lecture notes | hangs on the right, under the arm that changed, so that nobody asks to see it |
 
-**First read: the right forearm.** From four fingers above the elbow down, her skin has turned to vellum: thin, translucent, ruled
+**First read: the right forearm.** From two fingers above the elbow down, her skin has turned to vellum: thin, translucent, ruled
 with faint lines, pricked along both edges by a scribe who was not there. Three holes have opened the way holes open in stretched
 parchment, oval, with thick rims. She has stitched the edges so they do not run. Behind them are tendons, and behind the tendons is
 the Hue. The nail and tip of the index finger have split like the nib of a pen, and the fingertips are black with ink that does not

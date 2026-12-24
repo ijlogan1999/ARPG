@@ -10,9 +10,9 @@ from zones import LOOKS
 W = hl.WORK; TEX, ZON = os.path.join(W, "tex"), os.path.join(W, "zones")
 # strength of the weave tile: relief, colour, shine
 HUE = 7.0  # how strongly the tendons glow: enough to be a green point in the game camera
-WEAVE = dict(Wool=(.80, 1.0, .5), Linen=(.70, .7, .4), Twill=(.45, .9, .4), Leather=(.60, .6, .5), Suede=(.70, .8, .4), Canvas=(.60, .9, .4), Calf=(.85, .8, .5), Tweed=(1.5, 1.0, .4), Skin=(1.0, 1.2, .6), Vellum=(.80, 1.2, .6))
-SHEEN = dict(Wool=(.10, .5), Tweed=(.12, .5), Twill=(.08, .5), Suede=(.18, .4), Knit=(.14, .5), Linen=(.05, .5))  # cloth has short hairs that catch light at the edge
-SPEC = dict(Wool=.20, Tweed=.30, Knit=.30, Suede=.22, Linen=.40, Twill=.40)  # hairy cloth throws back less than smooth stuff (.5): black wool has to stay black in the light
+WEAVE = dict(Wool=(.90, 1.2, .4), Linen=(1.15, 1.2, .4), Twill=(.60, .9, .4), Leather=(.45, .6, .4), Suede=(.70, .8, .4), Canvas=(.60, .9, .4), Calf=(.85, .8, .5), Tweed=(1.6, 1.1, .4), Skin=(1.0, 1.2, .6), Vellum=(.80, 1.2, .6))
+SHEEN = dict(Wool=(.20, .30), Tweed=(.11, .4), Twill=(.08, .5), Suede=(.18, .4), Knit=(.14, .5), Linen=(.05, .5))  # cloth has short hairs that catch light at the edge
+SPEC = dict(Wool=.08, Tweed=.20, Knit=.25, Suede=.22, Linen=.28, Twill=.30)  # hairy cloth throws back less than smooth stuff (.5): black wool has to stay black in the light
 SSS = dict(Skin=(.42, (.0080, .0024, .0012)), Vellum=(.40, (.0050, .0036, .0018)))
 TILE = json.load(open(os.path.join(TEX, "detail.json"))) if os.path.exists(os.path.join(TEX, "detail.json")) else {}
 

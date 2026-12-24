@@ -17,15 +17,10 @@ CHAIN = ("Hair_F_1", "Hair_F_2")
 def greyness(P):
     """Where it went grey first: the temples, less over the ears, hardly at the back. P: strands, seen from the head joint."""
     def f(q): x, y, z = np.abs(q[..., 0]), q[..., 1], q[..., 2]; d = np.hypot((y + .058) / .036, (z - .082) / .040); return ss((x - .036) / .022) * np.maximum(ss(1.75 - d), .42 * ss((.10 - z) / .04) * ss((.05 - y) / .04))
-    return np.clip(np.maximum(f(P[:, 0]), .50 * f(P[:, len(P[0]) * 6 // 10])) + .04, 0, 1)
+    return np.clip(f(P[:, 0]) * np.where(P[:, 0, 0] < 0, 1.0, .62), 0, 1)  # it starts at the roots there, more on the side of the changed arm
 
 
 STREAK = 149  # the approved lock in its middle
-def streak(P, S):
-    """One white lock. It grows on the patch over her right eye where the nerve that hangs the lid comes up under the skin, and is dragged with the rest to her right temple. 0..1 for strands P that lie on the strand S."""
-    k = len(P[0]); m = P[:, np.linspace(k * .12, k - 1, 9).round().astype(int)]; d = np.linalg.norm(m[:, :, None] - G.resample(S[None], 40)[0][None, None], axis=3).min(2).mean(1); return ss((.0132 - d) / .003)
-
-
 def length(q, r, lo=.045, hi=.100):
     """Long on top, cropped above the ears and at the nape, there cut by touch."""
     x, y, z = q.T; side = ss((np.abs(x) - .045) / .020) * ss((.125 - z) / .03); L = r.uniform(lo, hi, len(q)) * np.where((y > .035) & (z < .10), .46, 1.0) * (1 - .52 * side) * np.where((y < -.050) & (z > .09), 1.15, 1.0)
@@ -50,10 +45,10 @@ def plan(h, seed=5):
             q = P[:, 1] - J; ok = (np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1) > (.030 if name in ("mid", "lock") else .026)) & ~((np.abs(q[:, 0]) > .060) & (np.hypot((q[:, 1] + .011) / .019, (q[:, 2] - .037) / .034) < 1.0)); cut = lambda a: a if np.ndim(a) == 0 else np.asarray(a)[ok]; P, W, weight, up, root, tail, seam = P[ok], cut(W), weight[ok], cut(up), cut(root), cut(tail), cut(seam)
         n = len(P); o = G.spread_order(P[:, len(P[0]) // 3], first) if order is None else order; k = pick(P[:, len(P[0]) // 3] - J, kinds, weight, r); f = lambda a: np.broadcast_to(a, n)[o]
         L[name] = dict(P=P[o], W=f(W) * r.uniform(.86, 1.14, n), K=k[o], flip=r.random(n) < .5, roll=r.normal(0, roll, n), up=f(up), root=f(root), tail=f(tail), seam=f(seam))
-    tone = lambda P: (greyness(P - J), streak(P - J, S)); W3 = lambda g, s: np.stack([np.maximum(1.0 - 1.25 * g, .02) + 0 * s, .02 + 1.5 * g, np.maximum(g - .50, 0) * 4.5 + 60 * s], 1)
+    tone = lambda P: (greyness(P - J), np.zeros(len(P))); W3 = lambda g, s: np.stack([np.maximum(1.0 - .85 * g, .10), .001 + 1.3 * g, np.maximum(g - .55, 0) * 1.6], 1)
     # ---- under layer: long strips close to the skull, from the parting to the hair line
     P, atpart, bare = G.strips(h, r); P = G.trim(h, G.even(P, 25), r); ok = np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1) > .035; P, atpart = P[ok], atpart[ok]; P = h.mass.lift(P, r.uniform(-.0008, .0010, len(P))); first = P[:, 0, 1] - J[1] < -.0885; g, st = tone(P); print("strips %d, scalp not covered by them %.1f%%" % (len(P), bare * 100), flush=True)
-    layer("under", P, .0245 * np.where(atpart > 0, .92, 1) * np.where((atpart == 1) & (P[:, 0, 1] - J[1] < -.086), .62, 1), ["under_a", "under_b", "under_c"], np.stack([np.maximum(1.05 - 1.2 * g, .05), .02 + 1.5 * np.maximum(g, st) * (atpart < 2), .35 + 0 * g], 1), roll=.04, root=np.where((atpart > 0) & ~first, r.uniform(.003, .008, len(P)), 0), tail=r.uniform(.026, .038, len(P)), order=np.arange(len(P)), seam=(atpart == 1) & ~first); L["under"]["slim"] = np.where(atpart == 2, .5, np.where((atpart == 0) & (h.border(P[:, 0]) < .016), .25, 1.0))
+    layer("under", P, .0245 * np.where(atpart > 0, .92, 1) * np.where((atpart == 1) & (P[:, 0, 1] - J[1] < -.086), .62, 1), ["under_a", "under_b", "under_c"], np.stack([np.maximum(1.05 - .9 * g, .10), .001 + 1.2 * g * (atpart < 2), .35 + 0 * g], 1), roll=.04, root=np.where((atpart > 0) & ~first, r.uniform(.003, .008, len(P)), 0), tail=r.uniform(.026, .038, len(P)), order=np.arange(len(P)), seam=(atpart == 1) & ~first); L["under"]["slim"] = np.where(atpart == 2, .5, np.where((atpart == 0) & (h.border(P[:, 0]) < .016), .25, 1.0))
     # ---- clumps and thin locks lie on the approved ones; beside the parting they begin in the parting
     q = A[:, 0] - J; loose = [486, 501, 353, 743, 209]; hero = [389, 583, STREAK, 703, 860, 333];  # loose: the locks that fall over the forehead and her left temple; they hang free, so no dense card lies in them
     d = G.density(q) > .25; d[loose + hero] = True; ln = np.linalg.norm(np.diff(A, axis=1), axis=2).sum(1); dp = np.abs(q[:, 0] - G.part(q[:, 1])); near = np.nonzero((dp < .016) & (q[:, 1] < .026) & (q[:, 1] > -.100) & (q[:, 2] > .09))[0]; crown = h.V[h.V[:, 2] > J[2] + .095]
@@ -86,8 +81,11 @@ def plan(h, seed=5):
     layer("lock", K + r.normal(0, .0009, (len(keep), 1, 3)) * (np.arange(len(keep)) >= n0)[:, None, None], .0092, ["lock_a", "lock_b", "lock_g"], W3(g[keep], st[keep]), range(n0 + len(hero)), .22, np.clip(R[keep] * .30, .0008, .0018) + .0032 * st[keep], r2, seam=s2)
     # ---- thin locks and single hairs that left the mass: crown, over the ears, nape, along the parting
     p = G.scatter(h, r, lambda q: .0185, lambda q: h.border(q + J) > .005); q = p - J; calm = np.where((np.abs(q[:, 0] - G.part(q[:, 1])) < .012) & (q[:, 2] > .10), .45, 1); e = r.uniform(.0050, .0120, len(p)) * calm; P = G.grow(h, p, length(q, r, .060, .108), e, r, wild=.26, down=.24, end=e * r.uniform(.4, 1.2, len(p))); P = G.straight(h.clear(G.trim(h, P, r), .0008)); P = G.soft(h, G.wave(P, r, .0016, h.skull(P)[1])); few = loose + [486, 353]; P = np.concatenate([gather(G.resample(A[few], P.shape[1]) + r.normal(0, .0030, (len(few), 1, 3)) * ss(np.linspace(0, 1, P.shape[1]) / .4)[None, :, None], few, P.shape[1]), P]); rt = np.where(np.arange(len(P)) < len(few), .008, 0); e0 = G.scatter(h, r, lambda q: .0062, lambda q: (G.density(q, .016) > .28) & (G.density(q, .016) < .80) & (q[:, 1] > .022) & (q[:, 1] < .062) & (q[:, 2] > -.030) & (q[:, 2] < .070) & (np.abs(q[:, 0]) > .035))[:16]
-    E = G.grow(h, e0, r.uniform(.028, .046, len(e0)), .0012, r, wild=.30, down=.40, end=r.uniform(.0015, .0045, len(e0)), pull=np.array([0, .35, -.25])); m0 = len(few); P = np.concatenate([P[:m0], E, P[m0:]]); rt = np.concatenate([rt[:m0], np.zeros(len(E)), rt[m0:]]); few = few + [0] * len(E)
-    g, st = tone(P); g = np.maximum(g, st); layer("thin", P, .0062, ["thin_a", "thin_g"], np.stack([1.05 - g, .02 + g], 1), range(len(few)), .30, 0, rt, seam=rt > 0)
+    E = G.grow(h, e0, r.uniform(.028, .046, len(e0)), .0012, r, wild=.30, down=.40, end=r.uniform(.0015, .0045, len(e0)), pull=np.array([0, .35, -.25])); m0 = len(few)
+    # the temples went grey first: thin locks of their own that come out from under the long hair there, more on the side of the changed arm
+    t0 = G.scatter(h, r, lambda q: .0060, lambda q: ((np.abs(q[:, 0]) > .046) & (q[:, 1] > -.070) & (q[:, 1] < -.014) & (q[:, 2] > .078) & (q[:, 2] < .112)) * 1.0); sd = t0[:, 0] - J[0]; t0 = np.concatenate([t0[sd < 0][:16], t0[sd > 0][:9]]); nt = len(t0); up_ = h.mass(t0, True) + .0030; E = np.concatenate([G.even(list(E), P.shape[1]), G.even(list(G.grow(h, t0, r.uniform(.034, .058, nt), up_ + .0012, r, wild=.24, down=.30, end=up_ * .8 + r.uniform(.0004, .0026, nt))), P.shape[1])])
+    P = np.concatenate([P[:m0], E, P[m0:]]); rt = np.concatenate([rt[:m0], np.zeros(len(E)), rt[m0:]]); few = few + [0] * len(E)
+    g, st = tone(P); g = np.maximum(g, st); g[m0 + len(E) - nt:m0 + len(E)] = 1.0; layer("thin", P, np.where((np.arange(len(P)) >= m0 + len(E) - nt) & (np.arange(len(P)) < m0 + len(E)), .0078, .0062), ["thin_a", "thin_g"], np.stack([1.05 - g, .02 + g], 1), range(len(few)), .30, 0, rt, seam=rt > 0)
     p = G.scatter(h, r, lambda q: .0225, lambda q: h.border(q + J) > .003); q = p - J; calm = np.where((np.abs(q[:, 0] - G.part(q[:, 1])) < .012) & (q[:, 2] > .10), .5, 1); e = h.mass(p, True) * calm + r.uniform(.0010, .0090, len(p)) * calm; P = G.grow(h, p, length(q, r, .050, .115), e, r, wild=.62, down=.12, end=e * r.uniform(.5, 1.6, len(p))); P = G.soft(h, G.wave(G.straight(h.clear(G.trim(h, P, r), .0008)), r, .0030, h.skull(P)[1])); q = P[:, -1] - J; ok = ~((q[:, 1] < -.095) & (q[:, 2] < .122)); k = P.shape[1] // 2 + 1; way = un(np.gradient(A, axis=1))[:, 1:-1].reshape(-1, 3); near = cKDTree(A[:, 1:-1].reshape(-1, 3)).query(P[:, 1:k], k=12)[1]
     ok &= ((un(np.gradient(P, axis=1))[:, 1:k] * un(way[near].mean(2))).sum(-1).mean(1) > .90) | (P[:, 0, 2] - J[2] < .10)  # on top none lies across the combed locks
     P, e, p = P[ok], e[ok], p[ok]; layer("fly", P, .0058, ["fly0", "fly1"], np.ones((len(p), 2)), (), .5)

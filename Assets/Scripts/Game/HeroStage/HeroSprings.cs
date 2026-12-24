@@ -26,6 +26,7 @@ namespace DrownedStar.Game.HeroStage
             public Vector3 Head;          // local position in the bind pose
             public Quaternion Own;        // from the chain's parent, if nothing above this joint swings
             public float Length, Omega, Damp, Gravity, Radius;
+            public float Most;            // what is heavy swings so many degrees at most; 0 for cloth
             public Vector3 At, Speed, Target, Start;
             public Vector3 Go;            // its speed beside the body in the last step
             public Quaternion Now;        // world rotation after the last step
@@ -51,6 +52,7 @@ namespace DrownedStar.Game.HeroStage
             public bool Hinged;           // turns about one axis only, between Low and High
             public float Low, High;
             public bool Cloth;
+            public float Drag;            // of the air: cloth is held back by it, a book hardly
             public Vector3 Side;          // the way out of the body in the bind pose, for cloth that never lets a leg through
             public Vector3 Out;           // the same, seen from the first joint
             public Vector3 Away;          // the same, seen from the chain's parent
@@ -108,7 +110,7 @@ namespace DrownedStar.Game.HeroStage
                 {
                     Transform b = find(n);
                     if (b == null) { Debug.LogWarning("[HeroStage] no bone " + n + " in the model"); break; }
-                    joints.Add(new Joint { Bone = b, Own = joints.Count == 0 ? b.localRotation : joints[^1].Own * b.localRotation, Rest = b.localRotation, Head = b.localPosition, Omega = Mathf.PI * 2 * Mathf.Max(0.1f, s.stiffness), Damp = s.damping, Gravity = s.gravity, Radius = s.radius });
+                    joints.Add(new Joint { Bone = b, Own = joints.Count == 0 ? b.localRotation : joints[^1].Own * b.localRotation, Rest = b.localRotation, Head = b.localPosition, Omega = Mathf.PI * 2 * Mathf.Max(0.1f, s.stiffness), Damp = s.damping, Gravity = s.gravity, Radius = s.radius, Most = s.most is { Length: > 0 } ? s.most[Mathf.Min(joints.Count, s.most.Length - 1)] : 0 });
                 }
                 if (joints.Count == 0) continue;
                 for (int i = 0; i < joints.Count; i++)
@@ -136,7 +138,7 @@ namespace DrownedStar.Game.HeroStage
                         j.KeepMid[c] = Share((j.At + j.Bone.position) * 0.5f, _capsules[c], j.Clear[c], side);
                     }
                 }
-                var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side, Away = Quaternion.Inverse(parent.rotation) * side, Out = Quaternion.Inverse(joints[0].Bone.rotation) * side, Cloth = s.over };
+                var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side, Away = Quaternion.Inverse(parent.rotation) * side, Out = Quaternion.Inverse(joints[0].Bone.rotation) * side, Cloth = s.over, Drag = s.drag > 0 ? s.drag : Air };
                 if (s.hinge is { Length: 2 }) { chain.Hinged = true; chain.Low = s.hinge[0]; chain.High = s.hinge[1]; }
                 for (int k = 0; k < joints.Count; k++)
                 {
@@ -281,8 +283,14 @@ namespace DrownedStar.Game.HeroStage
                     j.Target = target;
                     j.Start = j.At;
                     float k = j.Omega * j.Omega, d = 2 * j.Damp * j.Omega;
+                    if (j.Most > 0)
+                    {
+                        float hard = 1 + 8 * Mathf.SmoothStep(0, 1, Vector3.Angle(target - head, j.At - head) / j.Most * 2 - 1); // the further out, the harder it gets
+                        k *= hard;
+                        d *= Mathf.Sqrt(hard);
+                    }
                     float gust = 0.6f + 0.8f * Mathf.PerlinNoise(_time * 0.7f + head.x * 0.8f, head.z * 0.8f + i * 0.35f);
-                    j.Speed = (j.Speed + h * (k * (target - j.At) + d * carried + Air * gust * Wind + j.Gravity * pull)) / (1 + h * (d + Air) + h * h * k);
+                    j.Speed = (j.Speed + h * (k * (target - j.At) + d * carried + c.Drag * gust * Wind + j.Gravity * pull)) / (1 + h * (d + c.Drag) + h * h * k);
                     j.At += j.Speed * h;
                     j.At = Bend(c, turn, head, j);
                     turn = Quaternion.FromToRotation(turn * Vector3.up, j.At - head) * turn;
@@ -404,7 +412,7 @@ namespace DrownedStar.Game.HeroStage
                 return head + Quaternion.AngleAxis(Folded(c, turn, head, axis, Mathf.Clamp(angle, c.Low, c.High)), axis) * rest * j.Length;
             }
             if (way.sqrMagnitude < 1e-9f) return head + rest * j.Length;
-            float most = MaxBend; // a skirt may rise over a lifted thigh, but not fold through the body
+            float most = j.Most > 0 ? j.Most : MaxBend; // a skirt may rise over a lifted thigh, but not fold through the body
             if (c.Cloth) most = j != c.Joints[0] ? 105 : MaxBend + 40 * Mathf.Clamp01(1.5f * Vector3.Dot(Vector3.ProjectOnPlane(way, rest).normalized, turn * c.Out));
             return head + Vector3.RotateTowards(rest, way.normalized, most * Mathf.Deg2Rad, 0).normalized * j.Length;
         }

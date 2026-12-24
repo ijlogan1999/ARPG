@@ -156,8 +156,10 @@ def walks(starts, seed, step=.00035):
 
 def hairline(P):
     """How much hair grows here, the same line the hair stands on, and how much of it is grey."""
-    q = P - joints()["Head"].astype(np.float32); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; front = .112 - .20 * np.maximum(.030 - np.abs(x - .045), 0); line = np.where(y < -.040, front, .112 - .070 * ss(0, 1, (y + .040) / .035) - .076 * ss(0, 1, y / .055)); ear = ss(.054, .060, x) * ss(.030, .020, np.abs(y - .012)) * ss(.070, .058, z)
-    return z - line, np.maximum(ear, y < -.108), ss(0, 1, (x - .052) / .02) * ss(0, 1, (1.80 - P[:, 2]) / .05)
+    q = P - joints()["Head"].astype(np.float32); x, y, z = np.abs(q[:, 0]), q[:, 1], q[:, 2]; front = .112 - .20 * np.maximum(.030 - np.abs(x - .045), 0)
+    line = np.where(y < -.0580, front, np.interp(y, (-.0580, -.0535, -.0490, -.0450, -.0405, -.0350, -.0300, -.0170, -.0040, .0080, .0200, .0400, .0600), (.108, .096, .076, .058, .044, .047, .060, .067, .062, .040, .006, -.022, -.034))) + np.where(q[:, 0] > 0, .003, 0) * ss(-.060, -.050, y)  # down in front of the ear, over it at a finger's breadth, behind it to the nape
+    e = np.hypot((y + .0165) / .0165, (z - .036) / .025); ring = np.where(x > .050, ss(1.02, 1.40, e), 1); burn = ss(-.056, -.050, y) * ss(-.028, -.034, y) * ss(.085, .060, z)
+    return z - line, y < -.108, np.exp(-((y + .046) / .020) ** 2) * ss(.118, .100, z) * ss(.040, .052, x) * np.where(q[:, 0] < 0, 1, .60), ring * (1 - .45 * burn)
 
 
 class Head:
@@ -204,6 +206,11 @@ def ground(b):
     """The skin every part starts from, the same for head and arms, so that nothing shows where two pieces of the layout meet: weathered above the collar, white where cloth has
     covered it for a lifetime. Returns the slow noises that the rest is hung on and how strongly the blood shows."""
     P = b.P; n = noise(P, .085, 401), noise(P, .032, 402), noise(P, .013, 403, "rough"), noise(P, .0050, 404, "rough"); b.D[:] = den("#b29682"); body = ss(1.545, 1.500, P[:, 2] - .6 * np.maximum(np.abs(P[:, 0]) - .05, 0)); b.to("#b8a18d", .8 * body); b.R[:] = .52 + .06 * body; b.T[:] = np.clip(.50 + .18 * n[1] + .07 * n[2], .15, 1); return n, body, 1 - .65 * body
+
+
+def lift(D, up=.17, less=.12):
+    """Living skin one step lighter and less orange, with everything that is painted on it: after the arm her face has to be the lightest thing on the figure."""
+    m = D.mean(1, keepdims=True); return (m + (D - m) * (1 - less) - up).astype(np.float32)
 
 
 def blood(b, n, mot):
@@ -292,13 +299,13 @@ def face(b, H):
     # ---- ears: thin, cold, red at the rim; light passes through
     er = b.ear * ss(20, 160, b.cv); b.add(BLOOD, .22 * er + .05 * b.ear * n2); b.S = np.maximum(b.S, .30 * b.ear); b.R += (.48 - b.R) * .6 * b.ear; b.to("#5f3c33", .60 * b.ear * ss(.40, .12, b.ao))
     # ---- scalp: full of dark roots, so the parting is no chalk line; along the hair line the short hairs that do not reach the knot, grey at the temples
-    hl, no, grey = hairline(P); on = ss(-.006, .022, hl + .003 * n2) * (1 - no) * (z > 1.60); b.to("#5e4f46", .78 * on); b.R += (.63 - b.R) * .8 * on; hl = hl + .0022 * n2 + .0016 * n3; near = ss(-.0070, .006, hl) * (1 - no) * (z > 1.60) * ss(.095, .045, y); g = np.nonzero(near > .02)[0]
+    hl, no, grey, thin = hairline(P); no = np.maximum(no, ss(.15, .6, b.ear)); on = ss(-.006, .022, hl + .003 * n2) * (1 - no) * (z > 1.60) * thin; b.to("#5e4f46", .78 * on); b.R += (.63 - b.R) * .8 * on; hl = hl + .0022 * n2 + .0016 * n3; by = ss(-.058, -.040, P[:, 1] - joints()["Head"][1]); near = np.maximum(ss(-.0070, .006, hl), by * .62 * ss(-.026, .002, hl) ** 1.4) * (1 - no) * (z > 1.60) * ss(.095, .045, y) * thin; g = np.nonzero(near > .02)[0]
     if len(g):
-        C = b.scatter(g, .00086, 491, near[g] ** 1.5 * (.16 + .84 * ss(-.006, .014, hl[g]))); hc = den("#3a2f28") * (1 - grey[g, None]) + den("#8d867d") * grey[g, None]
+        C = b.scatter(g, .00080, 491, near[g] ** 1.3 * (.22 + .78 * ss(-.010, .012, hl[g]))); hc = den("#2e2722") * (1 - .30 * grey[g, None]) + den("#8d867d") * .30 * grey[g, None]
         if len(C):
-            r = np.random.default_rng(492); back = un(np.stack([.25 * np.sign(C[:, 0]), np.ones(len(C)), .55 - 6 * np.maximum(C[:, 1], 0)], 1) + r.normal(0, .22, (len(C), 3))).astype(np.float32); lg, st = r.uniform(.0010, .0030, len(C)).astype(np.float32), r.uniform(.55, 1.0, len(C)).astype(np.float32); w = max(.00007, .55 * b.mpp); d, j = cKDTree(C + back * lg[:, None] * .5).query(P[g], k=5, distance_upper_bound=.0016, workers=4); m = np.zeros(len(g), np.float32)
-            for c in range(5): q = np.isfinite(d[:, c]); k = j[q, c]; o = P[g[q]] - C[k]; l = (o * back[k]).sum(1); u = l / lg[k]; e = np.sqrt(np.maximum((o * o).sum(1) - np.clip(l, 0, lg[k]) ** 2 - 2 * np.clip(l, 0, lg[k]) * (l - np.clip(l, 0, lg[k])), 0)); m[q] = np.maximum(m[q], st[k] * np.exp(-(e / (w * (1.15 - .5 * np.clip(u, 0, 1)))) ** 2))
-            b.to(hc, .92 * m * min(1, .00013 / w), g)
+            r = np.random.default_rng(492); yc = C[:, 1] - joints()["Head"][1]; low = ss(-.062, -.052, yc) * ss(.035, .050, np.abs(C[:, 0])); back = un(np.stack([.25 * np.sign(C[:, 0]) * (1 - low), 1 - .55 * low * ss(-.020, -.034, yc), (.55 - 6 * np.maximum(C[:, 1], 0)) * (1 - low) - .95 * low], 1) + r.normal(0, .22, (len(C), 3))).astype(np.float32); old = r.random(len(C)) < .66 * hairline(C)[2] + .05; lg, st = (r.uniform(.0010, .0032, len(C)) * np.where(r.random(len(C)) < .10, 1.9, 1) * (1 + .55 * low)).astype(np.float32), r.uniform(.55, 1.0, len(C)).astype(np.float32); w = max(.00007, .55 * b.mpp); d, j = cKDTree(C + back * lg[:, None] * .5).query(P[g], k=5, distance_upper_bound=.0016, workers=4); m, white = np.zeros(len(g), np.float32), np.zeros(len(g), bool)
+            for c in range(5): q = np.isfinite(d[:, c]); k = j[q, c]; o = P[g[q]] - C[k]; l = (o * back[k]).sum(1); u = l / lg[k]; e = np.sqrt(np.maximum((o * o).sum(1) - np.clip(l, 0, lg[k]) ** 2 - 2 * np.clip(l, 0, lg[k]) * (l - np.clip(l, 0, lg[k])), 0)); v_ = st[k] * np.exp(-(e / (w * (1.15 - .5 * np.clip(u, 0, 1)))) ** 2); white[q] = np.where(v_ > m[q], old[k], white[q]); m[q] = np.maximum(m[q], v_)
+            b.to("#2e2722", .92 * m * min(1, .00013 / w) * ~white, g); b.to("#9a958c", .85 * m * min(1, .00013 / w) * white, g)
         b.to(hc, .46 * near[g] * ss(-.005, .020, hl[g]) * np.clip(.8 + .25 * n3[g], 0, 1), g)  # cropped with a razor: a grey shadow under the longer hair, never bare skin
     b.S = np.maximum(b.S, .18); b.T[f] = b.T[f] * np.clip(1 - .5 * lid - lip - rim - .5 * crepe - .35 * fore, 0, 1); b.T *= 1 - .4 * on
 
@@ -311,7 +318,7 @@ def skin_sheet(S):
         if b is not B[0] and np.abs(b.P[:, 0].mean()) > .05: q = B[0]; g = (q.ear < .3) & (np.abs(q.P[:, 0]) > .045) & (np.abs(q.P[:, 2] - 1.725) < .05); b.ear = ss(.0004, .0075, cKDTree(q.P[g][::3]).query(b.P, workers=4)[0]).astype(np.float32)  # the inside of an ear is a piece of its own: its red grows out of the skin of the cheek, or the seam shows
         if b in mouth: b.to("#6d3d37", 1); b.add(BLOOD, .15 * n3); b.to("#2a1614", .85 * ss(.0015, .010, np.abs(b.P[:, 1] + .145) * (b.P[:, 1] > -.145))); b.R[:] = .34; b.T[:] = 0; b.S[:] = .4  # wet inside
         elif any(b is q for q in sock.values()): b.to("#5a332d", 1); b.add(BLOOD, .15 * n3); b.to("#a5665c", .85 * np.clip(1.4 * sum(blob(b.P, (k * .0188, -.1300, 1.7478), (.0042, .006, .0036)) for k in (-1, 1)), 0, 1)); b.R[:] = .30; b.T[:] = 0; b.S[:] = 0  # the wet side of the lids, and the small red corner beside the nose
-        else: face(b, H)
+        else: face(b, H); b.D = lift(b.D)
         b.done()
 
 
@@ -421,13 +428,13 @@ def nail(b, H, f, ink, horn=False):
 
 
 # ------------------------------------------------------------------------------------------------ the arm that became a page
-RULE, FIRST = .0066, .26  # distance of the ruled lines and where they lie, the same count round the arm as the writing that comes through later (hero.py), so the words will stand on these lines
+RULE, FIRST, PAGE = .0066, .26, (-.84, 1.30)  # distance of the ruled lines; the two long edges of the page on the forearm, as angles round it: the outer face, from the thumb's side to the back of the elbow
 
 
-def rows_of_hair(b, dot, share, seed=600):
+def rows_of_hair(b, dot, share, seed=600, wide=1.0):
     """Hair roots of a calf: round dots in slanting rows, strong and weak by turns, never quite regular. The rows run on over the whole flat skin as it once lay on the frame."""
     x, y = b.x + .0026 * soft(b.P, .060, seed), b.y + .0026 * soft(b.P, .060, seed + 1); t = limb(b.P, "Right")[0]; m = (t > .1) & (t < .9); g = np.linalg.lstsq(np.column_stack([x[m], y[m], np.ones(m.sum())])[::9], t[m][::9], rcond=None)[0]; w = np.arctan2(g[1], g[0]) + np.radians(27); a, c = x * np.cos(w) + y * np.sin(w) + 1, -x * np.sin(w) + y * np.cos(w) + 1
-    H = np.random.default_rng(seed).random((8192, 5)).astype(np.float32); ds, dq = .00118, .00165; j = np.floor(c / dq).astype(int); p = a / ds + .5 * (j % 2); i = np.floor(p).astype(int); R = H[(i * 797 + j * 3571) % 8192]; u = (p - i - .5 - (R[:, 0] - .5) * .62) * ds; v = (c / dq - j - .5 - (R[:, 1] - .5) * .44) * dq; rad = dot * (.80 + .50 * R[:, 2]); k = np.maximum(rad, .56 * b.mpp)
+    H = np.random.default_rng(seed).random((8192, 5)).astype(np.float32); ds, dq = .00118 * wide, .00165 * wide; j = np.floor(c / dq).astype(int); p = a / ds + .5 * (j % 2); i = np.floor(p).astype(int); R = H[(i * 797 + j * 3571) % 8192]; u = (p - i - .5 - (R[:, 0] - .5) * .62) * ds; v = (c / dq - j - .5 - (R[:, 1] - .5) * .44) * dq; rad = dot * (.80 + .50 * R[:, 2]); k = np.maximum(rad, .56 * b.mpp)
     return np.exp(-(u * u + v * v) / (k * k)) * (rad / k) ** 1.5 * np.where(i % 2, 1, .55) * (.25 + .75 * R[:, 3]) * (R[:, 4] < share)
 
 
@@ -460,29 +467,35 @@ def holes(b, t, L):
 def vellum(b):
     """The right arm. Above the elbow it is skin. Four fingers higher than the joint it stops, with the brown line that water leaves on a page, and below it is calf vellum: dry, no blood,
     no veins, hair side out, flesh side in, pricked and ruled for a scribe. Somebody has written on it before and scraped it clean. Ink climbs up from the pen."""
-    P = b.P; t, r, ph, tu, (e, ax, L, _, _) = limb(P, "Right"); up = np.where(t > 0, -1, tu).astype(np.float32); edge = .075 + .0042 * soft(P, .060, 601) + .0011 * soft(P, .022, 602) + .00022 * soft(P, .0060, 603) + .00006 * noise(P, .004, 604, "rough"); v = ss(.0005, -.0005, up - edge); sk = 1 - v
-    (_, n2, n3, n4), H, hand = flesh(b, "Right", t, sk); D0, R0, h0, S0 = b.D.copy(), b.R.copy(), b.h.copy(), b.S.copy(); b.R[:] = .435; b.h[:] = 0; dor = H.dor; hair = ss(-.55, .30, dor + .16 * n2)  # 1 hair side, 0 flesh side
+    P = b.P; t, r, ph, tu, (e, ax, L, _, _) = limb(P, "Right"); up = np.where(t > 0, -1, tu).astype(np.float32); edge = .0315 - .0085 * np.cos(ph + 1.31) + .0036 * soft(P, .060, 601) + .0011 * soft(P, .022, 602) + .00022 * soft(P, .0060, 603) + .00006 * noise(P, .004, 604, "rough"); v = ss(.0005, -.0005, up - edge); sk = 1 - v
+    (_, n2, n3, n4), H, hand = flesh(b, "Right", t, sk); D0, R0, h0, S0 = lift(b.D), b.R.copy(), b.h.copy(), b.S.copy(); b.R[:] = .435; b.h[:] = 0; dor = H.dor; hair = ss(-.55, .30, dor + .16 * n2)  # 1 hair side, 0 flesh side
     # the skin itself: whiter and smoother inside, yellower outside, cloudy where it is thin enough for light to come through
-    b.D[:] = den("#cdc3ad"); b.to("#c5b99c", .85 * hair); m1, m2, m3 = noise(P, .10, 611), noise(P, .036, 612), noise(P, .010, 613, "rough"); b.add(BROWN, .045 * m1 + .030 * m2 + .012 * m3 + .010 * noise(P, .0036, 614, "rough")); b.add(YEL, .06 * m2 + .06 * m1); thin = ss(.2, 1.5, .8 * soft(P, .040, 615) + .5 * m2 + .15 * m3); b.to("#b8a47a", .24 * thin); b.S[:] = .22 + .20 * thin; b.R -= .045 * thin
-    grain = np.clip(ss(-.7, 1.0, noise(P, .055, 616) + .35 * m3), .08, 1) * hair; pit = rows_of_hair(b, .000205, .84) * grain; b.to("#b9a67c", .16 * ss(.3, 1., grain)); b.to("#644b2d", .62 * pit); b.h -= .000050 * pit; b.R += .05 * pit
+    b.D[:] = den("#d8ceb4"); b.to("#cfc29d", .85 * hair); m1, m2, m3 = noise(P, .10, 611), noise(P, .036, 612), noise(P, .010, 613, "rough"); b.add(BROWN, .045 * m1 + .030 * m2 + .012 * m3 + .010 * noise(P, .0036, 614, "rough")); b.add(YEL, .06 * m2 + .06 * m1); thin = ss(.2, 1.5, .8 * soft(P, .040, 615) + .5 * m2 + .15 * m3); b.to("#bfa873", .30 * thin); b.S[:] = .22 + .24 * thin; b.R -= .045 * thin
+    grain = np.clip(ss(-.7, 1.0, noise(P, .055, 616) + .35 * m3), .08, 1) * hair; pit = np.maximum(rows_of_hair(b, .000215, .84) * grain, .80 * rows_of_hair(b, .00037, .62, 606, 1.9) * np.clip(ss(-.5, .9, noise(P, .070, 617) + .3 * m3) * hair * (1 + .5 * hand), 0, 1)); b.to("#b9a67c", .16 * ss(.3, 1., grain)); b.to("#644b2d", .62 * pit); b.h -= .000050 * pit; b.R += .05 * pit
     # cockled: long low waves along the arm, stiff, as a page that dried on something round. Finer ones across them where the skin is loose
     U = P - ax * ((P - e) @ ax * .20)[:, None]; cr = (1 - np.minimum(np.abs(soft(P * [1, 1, .8], .034, 626)), 1)) ** 7 * ss(-.4, 1., m1) - (1 - np.minimum(np.abs(soft(P, .027, 627)), 1)) ** 7 * ss(-.4, 1., -m1); b.h += v * (.00013 * (1 - .75 * hand) * cr + .0000025 * noise(P, .0022, 628, "rough") + .00040 * soft(U, .027, 621) + .00010 * soft(P, .012, 622) + .00022 * soft(P, .048, 623)); bone = ss(45, 190, b.cv + 14 * m1); hol = ss(-25, -150, b.cv + 6 * m2); b.R -= .095 * bone; b.R += .085 * hol + .022 * m2 + .030 * m3 + .035 * (1 - hair); b.to("#d0c4a4", .30 * bone * (1 - .4 * hair)); b.to("#94794e", .18 * hol)  # shiny and pale over bone, dust in the hollows
     # the knife that scraped it: short curved strokes, side by side, turning from patch to patch
     q1, q2 = (P - e) @ ax, ph * np.minimum(r, .040); tw = .55 * m1; sc = noise(np.stack([(q1 * np.cos(tw) + q2 * np.sin(tw)) * 9., (q2 * np.cos(tw) - q1 * np.sin(tw)) * .8, .02 * np.floor(m2)], 1).astype(np.float32), .060, 624, "rough") * ss(-.6, .9, noise(P, .032, 625)); b.h += .0000022 * sc; b.R += .018 * sc
     # ruled with a blunt point: furrows along the arm, a little grey from the lead. Two lines round the arm at each end, prick holes where the ruler was laid on
-    ln = ph * .034 / RULE; k = np.round(ln - FIRST); page = (np.abs(k) <= 15) & (t > -.05) & (t < 1.02); rr = np.minimum(r, .034); W_ = lambda s: .00007 * wave(q1, .060, 631 + s); dl = np.abs((ln - FIRST - k) / .034 * RULE * rr + W_(0)); z0, z1 = .035, .925; RK = np.random.default_rng(633).random((64, 4)).astype(np.float32)[(k.astype(int) + 32) % 64]; run = ss(z0 - .035 * RK[:, 0] - .003, z0 - .035 * RK[:, 0] + .003, t) * ss(z1 + .030 * RK[:, 1] + .003, z1 + .030 * RK[:, 1] - .003, t); wl = max(.00018, .6 * b.mpp); fade = np.clip(.50 + .55 * soft(P, .030, 634) + .20 * soft(P, .011, 635) - .4 * hol, .04, 1) * (.55 + .45 * RK[:, 2]); rl = np.exp(-(dl / wl) ** 2) * run * page * fade; bl = 0
-    for tb in (.040, .052, .905, .918): bl = np.maximum(bl, np.exp(-((np.abs(t - tb) * L + .0002 * wave(ph, .5, int(tb * 999))) / wl) ** 2) * (np.abs(ph) < 2.95) * fade)
+    qr = ph * .034; ln = q1 / RULE; k = np.round(ln - FIRST); z0, z1 = .035, .925; tk = (k + FIRST) * RULE / L; page = (tk > z0) & (tk < z1); rr = np.minimum(r, .040); dl = np.abs((ln - FIRST - k) * RULE + .00007 * wave(qr, .060, 631) + .00022 * wave(qr, .150, 632)); RK = np.random.default_rng(633).random((64, 4)).astype(np.float32)[(k.astype(int) + 32) % 64]; pa, pb = PAGE[0] + .022 * wave(q1, .17, 636), PAGE[1] + .022 * wave(q1, .19, 637); run = ss(-.0004, .0004, (ph - pa) * rr + .0080 * RK[:, 0] ** 3) * ss(-.0004, .0004, (pb - ph) * rr + .0095 * RK[:, 1] ** 3); wl = max(.00018, .6 * b.mpp); fade = np.clip(.50 + .55 * soft(P, .030, 634) + .20 * soft(P, .011, 635) - .4 * hol, .04, 1) * (.55 + .45 * RK[:, 2]); rl = np.exp(-(dl / wl) ** 2) * run * page * fade; bl = 0
+    for pe, s_, o_ in ((pa, 1, 641), (pa, 1.55, 642), (pb, -1, 643)): bl = np.maximum(bl, np.exp(-(((ph - pe) * rr - .0052 * s_ + .0002 * wave(q1, .05, o_)) / wl) ** 2) * (t > .012) * (t < .950) * fade)  # and two lines and one line that shut the writing in
     out = np.ones(b.n, np.float32); HO = holes(b, t, float(L))
     for h in HO: out[h["i"]] = np.minimum(out[h["i"]], ss(.0052, .0078, h["d"]))
-    rl = np.maximum(rl, bl) * v * out; b.to("#857d6e", .44 * rl); b.h -= .000060 * rl; b.R += .04 * rl
-    for tp in (.012, .952): pk = np.hypot((t - tp) * L + .0005 * (RK[:, 3] - .5), (ln - FIRST - k) / .034 * RULE * rr); s_ = page * v * out; b.to("#33251a", .88 * np.exp(-(pk / max(.00030, .62 * b.mpp)) ** 2) * s_); b.to("#8d7147", .38 * np.exp(-(pk / .00095) ** 2) * s_); b.h += s_ * (.00010 * np.exp(-((pk - .0007) / .00035) ** 2) - .00030 * np.exp(-(pk / .00034) ** 2))
+    rl = np.maximum(rl, bl) * v * out; b.to("#776c5b", .58 * rl); b.h -= .000070 * rl; b.R += .04 * rl
+    for pe, j in ((pa, 2), (pb, 3)): pk = np.hypot((ph - pe) * rr + .0009 * (RK[:, j] - .5), (ln - FIRST - k) * RULE + .0005 * (RK[:, 5 - j] - .5)); s_ = page * v * out; b.to("#33251a", .88 * np.exp(-(pk / max(.00042, .62 * b.mpp)) ** 2) * s_); b.to("#8d7147", .42 * np.exp(-(pk / .00115) ** 2) * s_); b.h += s_ * (.00010 * np.exp(-((pk - .0007) / .00035) ** 2) - .00030 * np.exp(-(pk / .00034) ** 2))
     # what was written here before: only the uprights are left, in the length of words, and the paler, rougher places where the knife went back twice
-    lw = np.floor(ln); fr = ln - lw - .5; word = ss(-.30, .10, noise(np.stack([q1 * 1.0, lw * .37, 0 * q1], 1).astype(np.float32), .088, 641)); beat = q1 / .00118 + .30 * noise(np.stack([q1, lw * .11, 0 * q1], 1).astype(np.float32), .006, 642) + fr * .55; bi = np.floor(beat); RB = np.random.default_rng(643).random((4096, 3)).astype(np.float32)[(bi * 13 + lw * 311).astype(int) % 4096]; tall = .17 + .15 * (RB[:, 0] > .84); low = -.17 - .15 * (RB[:, 1] > .90); st = np.exp(-((beat - bi - .5) * .00118 / max(.00021, .55 * b.mpp)) ** 2) * ss(tall + .03, tall - .02, fr) * ss(low - .03, low + .02, fr) * (RB[:, 2] < .88)
+    lw = np.floor(ln); fr = ln - lw - .5; word = ss(-.30, .10, noise(np.stack([qr * 1.0, lw * .37, 0 * qr], 1).astype(np.float32), .088, 641)); beat = qr / .00118 + .30 * noise(np.stack([qr, lw * .11, 0 * qr], 1).astype(np.float32), .006, 642) + fr * .55; bi = np.floor(beat); RB = np.random.default_rng(643).random((4096, 3)).astype(np.float32)[(bi * 13 + lw * 311).astype(int) % 4096]; tall = .17 + .15 * (RB[:, 0] > .84); low = -.17 - .15 * (RB[:, 1] > .90); st = np.exp(-((beat - bi - .5) * .00118 / max(.00021, .55 * b.mpp)) ** 2) * ss(tall + .03, tall - .02, fr) * ss(low - .03, low + .02, fr) * (RB[:, 2] < .88)
     u = beat - .5; bj = np.floor(u); u = u - bj; RJ = np.random.default_rng(647).random((4096, 1)).astype(np.float32)[(bj * 17 + lw * 211).astype(int) % 4096, 0]; st = np.maximum(st, .8 * np.exp(-((fr + .14 - .28 * u) / .030) ** 2) * (RJ < .55)); st = np.maximum(st, .9 * np.exp(-((np.abs(fr) - .145) / .030) ** 2) * np.exp(-((beat - bi - .5) / .19) ** 2) * (RB[:, 2] < .88))  # thin strokes that climb from one upright to the next, and thick ends: enough to look like a hand, not enough to read
-    wr = st * word * page * v * out * ss(z0 + .02, z0 + .03, t) * ss(z1 - .005, z1 - .02, t); left_ = np.clip(.30 + .55 * noise(P, .030, 644) + .25 * m3, 0, 1.15); b.to("#6a563c", .19 * wr * left_); b.h -= .000016 * wr * left_; b.R += .05 * wr; again = ss(1.05, 1.7, noise(P, .050, 645) + .35 * m3) * v * out * page * ss(z0, z0 + .05, t); b.to("#d0c5aa", .40 * again); b.R += .10 * again; b.h += .000018 * again * noise(P, .0045, 646, "rough")
+    inner = ss(.0085, .0095, (ph - pa) * rr) * ss(.0060, .0070, (pb - ph) * rr); wr = st * word * page * v * out * inner; left_ = np.clip(.30 + .55 * noise(P, .030, 644) + .25 * m3, 0, 1.15); b.to("#6a563c", .19 * wr * left_); b.h -= .000016 * wr * left_; b.R += .05 * wr; again = ss(1.05, 1.7, noise(P, .050, 645) + .35 * m3) * v * out * page * inner * ss(z0, z0 + .05, t); b.to("#d8cdb0", .40 * again); b.R += .10 * again; b.h += .000018 * again * noise(P, .0045, 646, "rough")
     # stiff folds at wrist and elbow: vellum does not wrinkle, it breaks, and the break is pale with dust in it
     for tj, wd, gp, sd in ((1.005, .055, .0042, 651), (.0, .075, .0060, 652)): z = np.exp(-(((t - tj) * L) / (wd * .45)) ** 2) * v; l = lines(np.stack([q1, q2 * .22 + .15 * q1, 0 * q1], 1).astype(np.float32), gp, sd, .065) * z * ss(-.2, 1.0, m2 + .1); b.h -= .00013 * l; b.to("#7d6540", .26 * l); b.to("#d4c8aa", .22 * ss(.15, .6, lines(np.stack([q1 + .0004, q2 * .22 + .15 * q1, 0 * q1], 1).astype(np.float32), gp, sd, .45) - l) * z)
     k = hand * hair * (1 - ss(.15, .6, np.maximum(np.exp(-((t - 1.005) * L / .02) ** 2), 0))); net = np.maximum(lines(np.stack([q1 * .55 + .3 * q2, q2, .5 * r], 1).astype(np.float32), .0036, 655, .16), .8 * lines(np.stack([q1 * .6 - .5 * q2, q2 * .8, .5 * r], 1).astype(np.float32), .0052, 656, .12)) * ss(-.9, .7, m2 + .5 * m1); b.h -= .000070 * k * net; b.to("#8a7449", .16 * k * net); b.R += .035 * k  # dry skin that still has to move breaks into a fine net
+    if hand.max() > .1:
+        i = np.nonzero(hand > .05)[0]; w_, kn = np.zeros(len(i), np.float32), np.zeros(len(i), np.float32); up_ = -H.pn
+        for f, wd in (("Thumb", .011), ("Index", .0095), ("Middle", .0095), ("Ring", .0090), ("Little", .0085)):
+            for jn, s_ in (("Proximal", 1.25), ("Intermediate", .85), ("Distal", .7)): kn = np.maximum(kn, np.exp(-(np.linalg.norm(P[i] - H.J["Right" + f + jn] - up_ * .010 * s_, axis=1) / (wd * s_)) ** 2))
+        for a_, c_ in zip(FINGERS[:-1], FINGERS[1:]): A_, C_ = H.J["Right" + a_ + "Proximal"], H.J["Right" + c_ + "Proximal"]; A1, C1 = H.J["Right" + a_ + "Intermediate"], H.J["Right" + c_ + "Intermediate"]; web = (.5 * (A_ + C_) * .45 + .5 * (A1 + C1) * .55); w_ = np.maximum(w_, np.exp(-(np.linalg.norm(P[i] - web, axis=1) / .0125) ** 2))
+        lit = J0_ = joints()["RightLittleProximal"]; wr_ = joints()["RightHand"]; ed = np.exp(-(seg(P[i], wr_ * .8 + lit * .2, lit) / .0165) ** 4) * ss(.55, -.25, np.abs(dor[i]) - .1); warm = np.clip(np.maximum.reduce([.75 * kn, w_, .75 * ed]) * (.80 + .30 * m2[i]), 0, 1) * hand[i]; b.to("#c39a6c", .50 * warm, i); b.add(BLOOD, .035 * warm, i); b.S[i] = np.maximum(b.S[i], .55 * warm); b.R[i] -= .05 * warm
     fingers(b, H, hand, dor, m2, m3)
     # ---- the holes: thick dry rims that curl, cracks run out from them, dirt where the thread goes in, and light from below
     for h in HO:
@@ -492,8 +505,8 @@ def vellum(b):
         ck = lines(arc * [1, 1.3, 1], .0034, 661 + h["hi"], .13) * ss(.0066 + .002 * mm, .0010, d) * ss(-.0010, .0004, d); b.to("#3d2a18", .60 * ck, i); b.h[i] -= .00016 * ck
         pull = np.exp(-(h["off"] / (.0007 + .10 * np.maximum(h["run"], 0))) ** 2) * ss(.0, .0015, h["run"]) * np.exp(-np.maximum(h["run"], 0) / .0075); b.h[i] += .00036 * pull; b.R[i] -= .05 * pull  # every stitch pulls a small ridge out of the skin
         b.to("#5b4227", .60 * np.exp(-(ds / .0017) ** 2) * np.clip(.7 + .4 * mm, 0, 1), i); b.to("#221811", .92 * np.exp(-(ds / .00072) ** 2), i); b.h[i] -= .00026 * np.exp(-(ds / .0007) ** 2)
-        ins = ss(.0001, -.0010, d); b.to("#33251a", .92 * ins, i); flo = ss(-.0014, -.0026, d); b.to("#1f1a17", .95 * flo, i); b.R[i] += (.70 - b.R[i]) * ins; b.S[i] *= 1 - ins; b.S[i] += .5 * ins * (1 - flo)
-        b.E[i] = np.maximum(b.E[i], .030 * np.exp(-((d + .00030) / .00022) ** 2) * (1 + .4 * sm))  # the light comes from the cords and catches the inner edge; the wall drops 11 mm within 2 mm, so the band is narrow
+        ins = ss(.0001, -.0010, d); b.to("#33251a", .92 * ins, i); flo = ss(-.0014, -.0026, d); b.to("#15110f", .95 * flo, i); b.R[i] += (.70 - b.R[i]) * ins; b.S[i] *= 1 - ins; b.S[i] += .5 * ins * (1 - flo)
+        deep = ss(-.0026, -.42 * h["lb"], d); veil = np.clip(.72 + .30 * soft(P[i], .0070, 663) + .16 * ray, .12, 1.15); b.E[i] = np.maximum(b.E[i], np.maximum(deep ** 1.3 * veil, .020 * np.exp(-((d + .00030) / .00022) ** 2) * (1 + .4 * sm)))  # it lies on the floor, strongest in the middle, and dies before the rim; only a trace catches the inner edge
     # ---- where the page stops: the brown line of dried water, older lines below it, and above it skin that is sore and comes off in scales
     b.D = D0 + (b.D - D0) * v[:, None]; b.R = R0 + (b.R - R0) * v; b.S = S0 + (b.S - S0) * v; b.h = h0 + (b.h - h0) * v; b.T *= sk; du = up - edge; near = t < .05
     if near.any():
@@ -534,10 +547,10 @@ def nib(b, inside):
 
 
 def sinew(b, k):
-    """What is left of the tendons: long pale strands, dry and slightly twisted, and the Hue shines out between them. Strong in the middle of the hole, gone where the cord runs in under the skin."""
+    """What is left of the tendons: dark, wet strands, slightly twisted. The Hue lies behind them, so they stand before it like bars; only their sides catch a thin line of it."""
     import hero; a, c = axes(b.p); a, c = a[b.co], c[b.co]; t, r, ph, _, (e, ax, L, _, _) = limb(b.P, "Right"); q = b.P - e; out = (b.N * un(q - ax * (q @ ax)[:, None])).sum(1); H = [athole(hero, hi, t, r, ph, L) + (hero.Hero.HOLES[hi][2],) for hi in range(len(hero.Hero.HOLES))]; x, *_, la = min(H, key=lambda h: np.median(np.hypot(h[0], h[1])) / h[5])
     tw = c * 1.0 + .10 * a + .0004 * np.sin(a * 190 + 2 * k); q = lambda gap, sd: soft(np.stack([a * .010, tw, np.full(b.n, .04 * k)], 1).astype(np.float32), gap, sd); f1, f2 = q(.0017, 821), q(.0006, 822); n2 = noise(b.P, .030, 823); gap = np.exp(-((f1 - .15) / .34) ** 2) * (.55 + .45 * ss(-.6, .8, f2)); end = ss(.95, .25, np.abs(x) / la + .05 * f1 + .05 * n2)
-    b.D[:] = den("#a8966c"); b.add(BROWN, .10 * f2 + .06 * n2); b.to("#c3b48c", .45 * ss(.4, 1.5, f1)); b.to("#54422a", .55 * gap); b.h += .00012 * np.abs(f1 - .15) + .000025 * f2; b.to("#241c16", .94 * (1 - end)); b.R[:] = .40 + .05 * n2 + .08 * gap; b.E[:] = np.clip((.05 + .95 * gap) * (.52 + .50 * ss(.92, .35, out + .10 * f1)) * (.03 + .97 * end), 0, 1); b.S[:] = .5; b.T[:] = 0
+    b.D[:] = den("#33241b"); b.add(BROWN, .10 * f2 + .06 * n2); b.to("#5c4632", .45 * ss(.4, 1.5, f1)); b.to("#1c1411", .60 * gap); b.h += .00012 * np.abs(f1 - .15) + .000025 * f2; b.to("#241c16", .94 * (1 - end)); b.R[:] = .24 + .05 * n2 + .08 * gap; b.E[:] = np.clip(.34 * ss(.30, -.35, out + .06 * f1) * (.35 + .65 * end), 0, 1); b.S[:] = .15; b.T[:] = 0
 
 
 def arm_sheet(S):
@@ -545,7 +558,7 @@ def arm_sheet(S):
     for p in S.pieces("arm", "lhand", "nib", "nib:in", "tendons", "armstitch"):
         b = Bits(p); n = p.name.split(".")[0]
         if n == "arm": vellum(b)
-        elif n == "lhand": left(b)
+        elif n == "lhand": left(b); b.D = lift(b.D)
         elif n.startswith("nib"): nib(b, n.endswith("in"))
         elif n == "tendons": sinew(b, k); k += 1
         else:  # one stitch, shared by all: linen thread, twisted, brown at both ends where it goes through the skin

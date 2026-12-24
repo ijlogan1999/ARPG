@@ -19,7 +19,7 @@ def shots():
     head = dict(camera="orbit", target="Head", pitch=2, distance=.75, fov=30, up=.04, look=1, lids=0, width=800, height=800)
     for n, y in (("front", 5), ("left", 60), ("right", -50)): add("face_" + n, yaw=y, **head, **YARD)
     add("arm", camera="orbit", target="RightLowerArm", yaw=-60, pitch=10, distance=.95, fov=30, width=800, height=800, clip="cast", time=.7, **YARD); add("boots", camera="orbit", target="0.25", yaw=-20, pitch=15, distance=1.4, fov=30, width=800, height=800, **YARD)
-    play("play_run", seconds=2.6, keys=[dict(key="c", at=.02, until=.08), dict(key="a", at=.6, until=2.2), dict(key="leftShift", at=.6, until=2.2)]); play("play_roll", seconds=2.6, keys=[dict(key="c", at=.02, until=.08), dict(key="a", at=.5, until=2.2), dict(key="space", at=1.1, until=1.16)])
+    play("play_run", seconds=3.4, keys=[dict(key="c", at=.02, until=.08), dict(key="a", at=1.4, until=3.0), dict(key="leftShift", at=1.4, until=3.0)]); play("play_roll", seconds=3.4, keys=[dict(key="c", at=.02, until=.08), dict(key="a", at=1.3, until=3.0), dict(key="space", at=1.9, until=1.96)])  # the camera needs a second to come near
     return L
 
 
@@ -41,4 +41,4 @@ else:
     sheet(D + "actions.jpg", [row(["act_cast", "act_strike"], 960, 720), row(["act_run", "act_roll"], 960, 720)]); sheet(D + "sets.jpg", [row(["set_%d" % i for i in range(5)], 480, 600), row(["near_%d" % i for i in range(5)], 480, 600)])
     sheet(D + "lights.jpg", [row(["light_yard", "light_lamp", "light_shade"], 640, 800), row(["light_yardback", "light_lampback", "light_shadeback"], 640, 800)]); sheet(D + "close.jpg", [row(["face_front", "face_left", "face_right"], 660, 660), row(["arm", "boots"], 660, 660)])
     for n in ("play_run", "play_roll"):
-        F = sorted(glob.glob(O + n + "/*.jpg")); F = F[len(F) // 5:]; pick = [F[int(i * (len(F) - 1) / 11)] for i in range(12)]; I = [Image.open(f).convert("RGB").resize((500, 375), 3) for f in pick]; o = Image.new("RGB", (4 * 506 - 6, 3 * 381 - 6), (12, 12, 12)); [o.paste(i, (k % 4 * 506, k // 4 * 381)) for k, i in enumerate(I)]; o.save(D + n + ".jpg", quality=90); print(n, o.size)
+        F = sorted(glob.glob(O + n + "/*.jpg")); F = F[int(len(F) * 1.25 / 3.4):]; pick = [F[int(i * (len(F) - 1) / 11)] for i in range(12)]; I = [Image.open(f).convert("RGB").resize((500, 375), 3) for f in pick]; o = Image.new("RGB", (4 * 506 - 6, 3 * 381 - 6), (12, 12, 12)); [o.paste(i, (k % 4 * 506, k // 4 * 381)) for k, i in enumerate(I)]; o.save(D + n + ".jpg", quality=90); print(n, o.size)

@@ -23,6 +23,11 @@ CLOSE = [("face", (0, -.04, 1.70), 0, 0, .34), ("face34", (0, -.03, 1.70), -48, 
 WEAR = [("shirt_f", (0, -.08, 1.40), 0, 2, .56), ("shirt_b", (0, .10, 1.36), 180, 4, .62), ("waist", (0, -.10, 1.10), -14, 4, .50), ("seat", (0, .10, .97), 180, 4, .56),
         ("cuff", (.42, -.04, 1.08), 40, 4, .30), ("sleeve_r", (-.23, 0, 1.36), -50, 5, .44), ("shoes", (0, -.03, .17), 20, 8, .56), ("shoes_b", (0, .02, .17), -110, 6, .56)]  # the plain clothes under everything
 
+# every cloth from so near that its threads can be counted: point, yaw, pitch, width
+MACRO = dict(low_a=[((.165, -.01, 1.535), 25, 38, .17), ((.05, -.15, 1.34), 0, 4, .17), ((.318, .064, 1.240), 125, 4, .19), ((-.05, .13, 1.03), 180, 4, .24), ((-.105, -.05, 1.50), -25, 32, .17), ((-.315, -.01, 1.245), -38, 4, .17), ((-.365, -.04, 1.115), -52, 0, .17), ((-.49, -.10, .945), -62, 8, .19)],
+             low_tweed=[((-.17, -.02, 1.47), -50, 25, .19), ((.30, .00, 1.27), 62, 4, .19), ((.415, -.04, 1.095), 60, 8, .17), ((.085, -.03, 1.545), 18, 36, .17), ((0, -.14, 1.40), 0, 4, .17), ((.13, -.14, .96), 20, 4, .22), ((.315, .07, 1.235), 145, 4, .19), ((-.25, -.05, .92), -40, 10, .24)],
+             low_under=[((.07, -.12, 1.40), 6, 4, .17), ((.42, -.05, 1.065), 40, 4, .15), ((.04, -.05, 1.545), 24, 8, .16), ((-.245, -.01, 1.33), -50, 5, .19), ((.10, -.05, .57), 8, 4, .19), ((-.06, .12, .95), 180, 4, .22), ((.045, .12, 1.36), 180, 4, .18), ((.12, -.03, .13), 35, 10, .24)])
+
 
 def cam(c, w, yaw, pitch, fov=22, only=None):
     d = w / (2 * math.tan(math.radians(fov / 2))); hl.orbit(Vector(c), d, yaw, pitch, fov); bpy.context.scene.camera.data.clip_start = d - only if isinstance(only, float) else .01
@@ -119,6 +124,8 @@ for S in SETS:
     elif S == "close":
         source("color"); hl.lights("neutral", Vector((0, 0, 1.2)), 1.0)
         for k in range(0, len(CLOSE), 8): shots("close%d" % (k // 8 + 1), [(q[1], q[4], q[2], q[3], *q[5:]) for q in CLOSE[k:k + 8]], 4, (720, 720), 48)
+    elif S == "macro":
+        key = os.path.splitext(os.path.basename(SRC))[0]; source("color"); hl.lights("neutral", C, 1.0); shots("macro", [(c, w, y, p) for c, y, p, w in MACRO[key]], 4, (720, 720), 48)
     elif S == "game":
         source("color"); ground((.045, .045, .05), .30, 40); hl.lights("mood", C, 1.9); hl.world((.05, .06, .075), 1.0); ps = []; hl.gpu(48, (480, 300)); s = bpy.context.scene
         for y in (45, 135, 225, 315):      # 1080 px high picture, fov 30, distance 17: she is about 150 px tall

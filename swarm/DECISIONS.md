@@ -405,3 +405,18 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D491 The preview's lamp and night light are as grey as the game's camera makes them. Reason: with the old colours the black coat looked brown in front and navy blue behind, which the game does not show.
 - D492 The Hue behind the tendons glows about twice as strongly. Reason: the art bible wants a few points of it in the lucid stage, and from the game camera there was none to be seen.
 - D493 The herringbone's columns differ by eight percent in brightness. Reason: at arm's length the ribs vanish, and without the columns tweed looks like felt.
+- D494 The coat's dye is neutral black, neither blue nor brown of its own. Reason: a trace of either colour made a navy coat of it in cold light and a khaki one under the lamp.
+- D495 The chained book and the satchel swing at most about 40 degrees, and the last half of that against a spring that grows harder. Reason: in the game the book flew out level when she began to run, and a book of three kilos on a short chain does not do that.
+- D496 The order of the pale things is now vellum, face, shirt, page edges, from light to dark. Reason: all four had one bone colour, so the changed arm seemed to begin at the shoulder and the face came last.
+- D497 The tidemark lies two fingers above the elbow instead of four, and follows the edge of the rolled sleeve. Reason: under the sleeve nobody could see where her own skin ends.
+- D498 The lines on the forearm run across, from prick hole to prick hole along its two long edges. Reason: that is how a scribe rules a page; pricked at wrist and elbow they looked like a tear-off line.
+- D499 The tendons are dark and wet, and the Hue lies on the floor of the hole behind them. Reason: bright tendons looked like stalks of leek laid into the arm and gave the hole no depth.
+- D500 No white lock. Grey starts as single hairs at the roots of both temples, more on the right, and is gone after three or four centimetres. Reason: the lock read as the streak of a stage villain and drew the eye away from the face.
+- D501 Straps are dry and flat, with cracks only where they bend. Reason: crumpled leather in grazing light looked like kitchen foil.
+- D502 The herringbone is twice as coarse, twelve millimetres a column. Reason: the finer one could not be told from corduroy in a bust picture.
+- D503 All brass buttons share one drawing of an eagle, but each is turned by its own angle, and some wear the drawing of a smaller button that is rubbed differently. Reason: identical buttons look made by a machine that day.
+- D504 The tie is wet slate instead of indigo. Reason: the palette has no violet blue except the light of the Hue.
+- D505 The greatcoat's cloth is a felted tile of my own, not a scan. Reason: the scanned "caban" shows its weave at close range and read as canvas; melton is milled until no thread can be seen, only short hairs lying downwards.
+- D506 Her grey sits in thin locks of its own at the temples, more on the side of the changed arm, and in single hairs of the cropped sides. Reason: grey roots under long black hair cannot be seen from any side, and an even grey would look like a wig.
+- D507 The turned-back sleeve of the tweed jacket shows, from the top down, the old tweed hem, then the striped lining. Reason: that is what the inside of a sleeve looks like when it is turned over; the first version had them the wrong way round.
+- D508 The stump of the cut-off right sleeve moves with the arm, not with the shoulder blade. Reason: pinned to the back its torn edge stood up in black spikes behind a raised arm.

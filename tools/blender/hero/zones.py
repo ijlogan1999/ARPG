@@ -3,7 +3,7 @@
 The parts of the texture sheets, sorted by item and by what they are made of. V N F, UV0 (the sheet), UV1 (metres on the cloth, for the weave), mat and mats (<Sheet>_<Kind>),
 part and parts (where a triangle comes from). isl and isls: the piece of the layout a point belongs to. weights.py adds W and bones.
 """
-import os, sys, fnmatch, numpy as np
+import os, sys, time, fnmatch, numpy as np
 WORK = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "../../../hero/work")); G = os.path.join(WORK, "game"); OUT = os.path.join(WORK, "zones")
 BRACES = ("brace*",)
 ZONES = dict(
@@ -18,7 +18,7 @@ LOOKS = dict(a=("Body_Head", "Body_ArmR", "Bound_Coat", "Bound_Covers", "Bound_U
              tweed=("Body_Head", "Body_ArmR", "Body_HandL", "Tweed_Jacket", "Tweed_Under", "Plain_Hips", "Plain_Trousers", "Tweed_Oxfords", "Tweed_Satchel"))
 # Trousers come in three pieces, so that coat, jacket, boots and shoes go together in every mix: the waist (hidden by coat and jacket), the hips (the coat brings its own; they show when a knee comes up and lifts the cloth) and the legs (another pair when they are tucked into the boots).
 # part, height of the cut, side that stays, from which height and how far it lies inside its neighbour; every piece reaches a finger's breadth under the next one
-CUTS = dict(Plain_Waist=(("ptrousers", 1.100, 1),), Plain_Hips=(("ptrousers", .920, 1), ("ptrousers", 1.114, -1, 1.084, .0002)), Plain_Trousers=(("ptrousers", .935, -1, .905, .0002),), Bound_Boots=(("trousers", .998, -1, .925, .0015),), Bound_Under=(("trousers", .920, 1),))
+CUTS = dict(Plain_Waist=(("ptrousers", 1.100, 1),), Plain_Hips=(("ptrousers", .920, 1), ("ptrousers", 1.114, -1, 1.100, .00003)), Plain_Trousers=(("ptrousers", .935, -1, .920, .00003),), Bound_Boots=(("trousers", .998, -1, .925, .0015),), Bound_Under=(("trousers", .920, 1),))
 # what a part is made of, first match counts
 KIND = dict(
     Skin=(("Skin", ("*",)),), Arm=(("Skin", ("lhand",)), ("Hue", ("tendons",)), ("Vellum", ("*",))),
@@ -26,7 +26,7 @@ KIND = dict(
     Kit=(("Metal", ("buckle", "prongs", "chainring", "dees", "studs", "wbuttons", "lcuffb", "sbuttons", "garter", "glovebutton", "*Laces")), ("Wool", ("waistcoat",)), ("Twill", ("trousers",)), ("Linen", ("shirt", "scollar", "lcuff", "rsleeve")), ("Suede", ("glove",)), ("Leather", ("*",))),
     Book=(("Metal", ("shoe*", "frogrivets", "cuffbuttons", "bookchain", "swag", "stumps", "whipping")), ("Paper", ("stubs", "pages", "slips", "leaf")), ("Wool", ("wrap",)), ("Leather", ("frog", "frogstrap")), ("Calf", ("*",))),
     Plain=(("Metal", ("bracebutton*", "lcuffb", "sbuttons", "garter", "*Laces")), ("Linen", ("pshirt", "scollar", "lcuff", "rsleeve")), ("Twill", ("ptrousers", "turnup*", "waistband", "bandend")), ("Leather", ("*Boot", "*Sole?", "bracetab*")), ("Knit", ("*",))),
-    Tweed=(("Metal", ("jbutton*", "pen", "penclip", "jthreads", "jtuckst", "lcuffb", "sbuttons", "satbuckle*", "satrings", "*OxLaces")), ("Tweed", ("jacket", "jlapel*", "jcollar", "jpocket*", "jflap*", "jbreast", "jtuck", "jseam")), ("Lining", ("jlining", "jturn")), ("Linen", ("jshirt", "scollar", "rsleeve", "lcuff")), ("Knit", ("tie*", "*Sock")), ("Canvas", ("satchel",)), ("Leather", ("*",))))
+    Tweed=(("Metal", ("jbutton*", "pen", "penclip", "jthreads", "jtuckst", "lcuffb", "sbuttons", "satbuckle*", "satrings", "*OxLaces")), ("Tweed", ("jacket", "jlapel*", "jcollar", "jpocket*", "jflap*", "jbreast", "jtuck", "jseam", "jturn")), ("Lining", ("jlining",)), ("Linen", ("jshirt", "scollar", "rsleeve", "lcuff")), ("Knit", ("tie*", "*Sock")), ("Canvas", ("satchel",)), ("Leather", ("*",))))
 hit = lambda n, pats: any(fnmatch.fnmatchcase(n, p) for p in pats)
 kind = lambda sheet, part: next(k for k, p in KIND[sheet] if hit(part, p))
 _S = {}
@@ -145,11 +145,60 @@ def bury(D, low, tops, edge=.014, reach=.025):
     D.update(F0=F, mat0=D["mat"], part0=P, F=F[~go], mat=D["mat"][~go], part=P[~go]); print("buried: %d faces of %s under its flaps and lapels" % (go.sum(), low)); return D
 
 
+def tuck(D, low, top, gap, above):
+    """Pushes the part `low` in where it would show through the part `top` that lies on it: every spot of it stays `gap` below the outer side of `top`, as far as that lies higher than `above`."""
+    from scipy.spatial import cKDTree  # not at the top: Blender reads this file too, and has no scipy
+    P = [str(p) for p in D["parts"]]; V = D["V"].astype(float); fl, ft = (D["F"][D["part"] == P.index(k)] for k in (low, top)); r = np.random.default_rng(7); c = V[np.unique(fl)].mean(0); n = np.cross(V[ft[:, 1]] - V[ft[:, 0]], V[ft[:, 2]] - V[ft[:, 0]]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12; ft, n = ft[(n * (V[ft].mean(1) - c)).sum(1) > 0], n[(n * (V[ft].mean(1) - c)).sum(1) > 0]
+    k = (V[ft][:, :, 2] > above).all(1); ft, n = ft[k], n[k]; w = r.dirichlet([1, 1, 1], (len(ft), 14)); S = np.einsum("fkj,fjx->fkx", w, V[ft]).reshape(-1, 3); N = np.repeat(n, 14, 0); t = cKDTree(S); q = np.concatenate([np.eye(3)[None].repeat(len(fl), 0), r.dirichlet([1, 1, 1], (len(fl), 60))], 1); weld = D["weld"]; most = 0.0
+    for _ in range(12):
+        X = np.einsum("fkj,fjx->fkx", q, V[fl]); d, i = t.query(X.reshape(-1, 3), distance_upper_bound=.016); on = np.isfinite(d); i = np.where(on, i, 0); e = X.reshape(-1, 3) - S[i]; h = (e * N[i]).sum(1); side = np.linalg.norm(e - N[i] * h[:, None], axis=1); too = np.where(on & (side < .0035), np.maximum(h + gap, 0), 0).reshape(X.shape[:2]); most = max(most, too.max())
+        if too.max() < .0002: break
+        k = too.argmax(1); f = np.arange(len(fl)); push = -N[i].reshape(*X.shape)[f, k] * too[f, k][:, None]; g = q[f, k]; mv, ct = np.zeros((weld.max() + 1, 3)), np.zeros(weld.max() + 1); s = g / np.maximum((g * g).sum(1), .34)[:, None]
+        for j in range(3): np.add.at(mv, weld[fl[:, j]], push * s[:, j:j + 1] * (too[f, k] > 0)[:, None]); np.add.at(ct, weld[fl[:, j]], (too[f, k] > 0) * 1.0)
+        u = np.unique(fl); V[u] += (mv / np.maximum(ct, 1)[:, None])[weld[u]]
+    print("%s stood up to %.1f mm above the inner side of %s, now %.1f" % (low, most * 1000, top, too.max() * 1000), flush=True); D["V"] = V.astype(D["V"].dtype); return D
+
+
+def core(D, sides=12, t=(.24, .33, .42, .50, .58, .66, .75, .86)):
+    """The changed arm is hollow. A dark wall lies inside, seen only from within, so that no hole lets the light of the other side through. Its colour is a dark spot of the arm's own sheet."""
+    from PIL import Image; import skin
+    P = [str(p) for p in D["parts"]]; J = skin.joints(); e, w = J["RightLowerArm"].astype(float), J["RightHand"].astype(float); L = np.linalg.norm(w - e); ax = (w - e) / L; a = np.cross(ax, [0, 0, 1.0]); a /= np.linalg.norm(a); b = np.cross(ax, a); V = D["V"].astype(float); f = D["F"][D["part"] == P.index("arm")]; i = np.unique(f); X = []; na = sides * 8; A, B_, C = (V[f[:, k]] for k in range(3)); e1, e2 = B_ - A, C - A; s = ((A + B_ + C) / 3 - e) @ ax / L
+    ts = np.linspace(t[0] - .04, t[-1] + .04, 60); g = np.arange(na) * 2 * np.pi / na; d = a * np.cos(g)[:, None] + b * np.sin(g)[:, None]; R = np.full((len(ts), na), np.nan)
+    for j, q in enumerate(ts):  # the skin is what a line from the middle outward meets last; where it meets nothing there is a hole
+        m = np.abs(s - q) < .07; p = np.cross(d[:, None], e2[m][None]); det = (e1[m][None] * p).sum(-1); det = np.where(np.abs(det) < 1e-14, 1e-14, det); t0 = (e + ax * q * L - A[m])[None]; u = (t0 * p).sum(-1) / det; k = np.cross(t0, e1[m][None]); v = (d[:, None] * k).sum(-1) / det; h = (e2[m][None] * k).sum(-1) / det; h = np.where((u >= 0) & (v >= 0) & (u + v <= 1) & (h > 0), h, -1).max(1); R[j] = np.where(h > .010, h, np.nan)
+    for j in range(len(ts)): ok = np.isfinite(R[j]) & (R[j] > .80 * np.nanmedian(R[j])); k = np.nonzero(ok)[0]; R[j] = np.interp(np.arange(na), np.concatenate([k - na, k, k + na]), np.tile(R[j][k], 3))
+    for q in t:
+        w_ = R[np.abs(ts - q) < .05].min(0); X += [e + ax * q * L + d[j * 8] * (np.take(w_, np.arange(j * 8 - 5, j * 8 + 6), mode="wrap").min() * .91 - .0006) for j in range(sides)]
+    X = np.array(X); n = len(t); k = np.arange(n * sides).reshape(n, sides); o = np.roll(k, -1, 1); F = np.concatenate([np.stack([k[:-1], o[:-1], o[1:]], -1).reshape(-1, 3), np.stack([k[:-1], o[1:], k[1:]], -1).reshape(-1, 3)]); mid = e + ax * ((X - e) @ ax)[:, None]; N = mid - X; N /= np.linalg.norm(N, axis=1)[:, None]; fn = np.cross(X[F[:, 1]] - X[F[:, 0]], X[F[:, 2]] - X[F[:, 0]]); F = F if (fn * N[F[:, 0]]).sum() > 0 else F[:, ::-1]
+    for k in range(40):  # the painter may be writing the sheet at this moment
+        try: im, hue = (np.asarray(Image.open(os.path.join(WORK, "tex", "Arm_%s.png" % q)).convert("RGB")).astype(float) for q in "CE"); break
+        except (OSError, SyntaxError): time.sleep(5)
+    h = im.shape[0]; m = h // 16; B = lambda q: q[:m * 16, :m * 16].reshape(m, 16, m, 16, 3); c, sd, hu = B(im).mean((1, 3)), B(im).std((1, 3)).max(-1), B(hue)[..., 0].max((1, 3)); G = im.mean(-1); cost = np.abs(c - [56, 42, 35]).sum(-1) + 3 * sd + (hu > 0) * 999; y0, x0 = np.unravel_index(cost.argmin(), cost.shape); print("dark wall inside the arm: colour %s, spread %.1f" % (c[y0, x0].round(), sd[y0, x0]))
+    U = np.stack([(x0 * 16 + 4 + 8 * np.tile(np.arange(sides), n) / sides) / h, 1 - (y0 * 16 + 4 + 8 * np.repeat(np.arange(n), sides) / n) / h], 1); v0 = len(V); isl = int(D["isl"][i[0]])
+    D.update(V=np.concatenate([D["V"], X.astype(D["V"].dtype)]), N=np.concatenate([D["N"], N.astype(D["N"].dtype)]), F=np.concatenate([D["F"], (F + v0).astype(D["F"].dtype)]), UV0=np.concatenate([D["UV0"], U.astype(D["UV0"].dtype)]), UV1=np.concatenate([D["UV1"], (U * .5).astype(D["UV1"].dtype)]), weld=np.concatenate([D["weld"], D["weld"].max() + 1 + np.arange(len(X), dtype=D["weld"].dtype)]), isl=np.concatenate([D["isl"], np.full(len(X), isl, D["isl"].dtype)]), mat=np.concatenate([D["mat"], np.full(len(F), [str(q) for q in D["mats"]].index("Arm_Vellum"), D["mat"].dtype)]), part=np.concatenate([D["part"], np.full(len(F), P.index("arm"), D["part"].dtype)])); return D
+
+
+def turned(D, seed=31):
+    """All buttons of a kind share one drawing on the sheet. Here each one turns on its thread: first upright, then by its own angle; and some of the six in front wear the drawing of a smaller one that is rubbed differently."""
+    P = [str(p) for p in D["parts"]]; r = np.random.default_rng(seed); own = lambda n: next((i for i, k in enumerate(D["isls"]) if str(k) == n), None); box = {}
+    for n in ("buttons", "flapbLeft", "epbLeft", "epbRight", "cuffbuttons", "jbutton1"):
+        if n in P and (D["part"] == P.index(n)).any(): u = D["UV0"][np.unique(D["F"][D["part"] == P.index(n)])]; box[n] = ((u.min(0) + u.max(0)) / 2, float((u.max(0) - u.min(0)).max()) / 2)
+    U = D["UV0"] = D["UV0"].copy(); I = D["isl"] = D["isl"].copy()
+    for n, (c, h) in box.items():
+        F = D["F"][D["part"] == P.index(n)]; w = D["weld"]; k = np.arange(w.max() + 1)
+        for _ in range(60): m = k[w[F]].min(1); [np.minimum.at(k, w[F[:, j]], m) for j in range(3)]
+        lab = k[w]; got = sorted(np.unique(lab[F]), key=lambda j: -D["V"][lab == j][:, 2].mean())
+        for j, g in enumerate(got):
+            i = np.unique(F[lab[F[:, 0]] == g]); q = U[i] - c; V = D["V"][i] - D["V"][i].mean(0); t = np.cross(D["V"][F[:, 1]] - D["V"][F[:, 0]], D["V"][F[:, 2]] - D["V"][F[:, 0]])[lab[F[:, 0]] == g].sum(0); t = t / np.linalg.norm(t); up = np.array([0, 0, 1.]) if abs(t[2]) < .8 else np.array([-np.sign(D["V"][i][:, 0].mean()), 0, 0]); up = up - t * (up @ t); A = np.linalg.lstsq(q, V, rcond=None)[0]; e = np.linalg.lstsq(A.T, up / np.linalg.norm(up), rcond=None)[0]; a = np.arctan2(e[0], e[1]) + np.radians(r.uniform(-38, 38)); R = np.array([[np.cos(a), np.sin(a)], [-np.sin(a), np.cos(a)]])
+            to = {1: "flapbLeft", 4: "epbRight"}.get(j, n) if n == "buttons" else n; to = to if to in box else n; U[i] = (box[to][0] + (q @ R) * (box[to][1] / h)).astype(U.dtype); I[i] = own(to) if own(to) is not None else I[i]
+    return D
+
+
 def zone(name):
     """One zone as arrays; its points are split wherever the layout or the normal breaks."""
     sh, pats = ZONES[name]; S = sheet(sh); names = [str(n) for n in S["names"]]; on = np.array([hit(n, pats) for n in names]); P = S["LP"][S["LF"][:, 0]]; f = np.nonzero(on[P])[0]; F = S["LF"][f]; u, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 3)
     kinds = [kind(sh, n) for n in names]; mats = sorted({kinds[p] for p in np.unique(P[f])}); mat = np.array([mats.index(kinds[p]) for p in P[f]], np.int32); o = np.argsort(mat, kind="stable")
-    D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = hidden(D) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else D
+    D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = hidden(D) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else D; D = turned(D) if name in ("Bound_Coat", "Bound_Folio", "Tweed_Jacket") else tuck(D, "satchel", "satflap", .0036, .955) if name == "Tweed_Satchel" else core(D) if name == "Body_ArmR" else D
     for c in CUTS.get(name, ()): D = cut(D, *c)
     D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(D) if name == "Bound_Folio" else D
 

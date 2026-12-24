@@ -16,7 +16,7 @@ o.save("C:/Users/ijlog/Documents/ARPG/reviews/%s/lods.jpg"%sys.argv[1],quality=9
 P
 }
 [ $M = lods ] && { lods $1; date; exit; }
-bash rev2.sh low_a $1 a angles close $([ $M = clay ] && echo "net,grid" || echo light) sil,game & wait
-bash rev2.sh low_tweed $1 set2 angles close game & bash rev2.sh low_under $1 plain angles wear & wait
+bash rev2.sh low_a $1 a angles close $([ $M = clay ] && echo "net,grid" || echo light) $([ $M = clay ] && echo sil || echo sil,macro),game & wait
+X=; [ $M = color ] && X=macro; bash rev2.sh low_tweed $1 set2 angles close game $X & bash rev2.sh low_under $1 plain angles wear $X & wait
 [ $M = clay ] && lods $1
 date

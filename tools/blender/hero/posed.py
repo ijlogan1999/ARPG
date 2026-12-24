@@ -14,6 +14,7 @@ import rig
 G9 = np.array([0, 0, -9.81]); STEP = 1 / 120; AIR = 1.5; MAXBEND = np.radians(80)
 # first bone of a chain begins with: swings per second, damping (1 = no swing back), pull of the ground, radius of the cloth
 SPRING = dict(Coat=(1.5, .55, .6, .034), Folio=(1.9, .45, .5, .030), Satchel=(1.8, .45, .5, .040), Cover=(4.5, .35, .15, .010), Hair=(2.8, .40, .2, .004))
+HEAVY = dict(Folio=(.2, (24, 26)), Satchel=(.2, (34,)))  # drag of the air instead of AIR, and how many degrees each joint swings at most: the nearer it comes to that, the harder it gets
 HOLD = dict(Coat=.7, Hair=.5)  # how much a joint wants to its own place at the body, the rest follows the joint above it
 HINGE = dict(Cover=(-14, 165))  # covers turn about their seam only: degrees forward and back
 OVER = ("Coat",)  # cloth that stays on the side of a leg on which it lay at rest: the leg pushes it ahead and never comes through
@@ -62,7 +63,7 @@ def capsules(S, actor=None):
 class Springs:
     def __init__(s, S, chains, caps, links=(), spring=SPRING, floor=0.0):
         """S: bones by name; chains: lists of bone names from the body to the end."""
-        s.S, s.chains, s.floor = S, chains, floor; n = len(chains); m = max(len(c) for c in chains); s.n, s.m = n, m; z = lambda *k: np.zeros((n, m) + k); s.has, s.H, s.D, s.L, s.om, s.da, s.gr, s.ra = np.zeros((n, m), bool), z(3), z(3), z(), z(), z(), z(), z(); s.parent = [S[c[0]]["parent"] for c in chains]; s.hinge = np.zeros(n, bool); s.hold = np.array([HOLD.get(c[0].split("_")[0], 0.0) for c in chains]); s.ax = np.zeros((n, 3)); s.lim = np.zeros((n, 2)); s.corner = [np.array(S[c[0]]["corners"]) - S[c[0]]["head"] if "corners" in S[c[0]] and s.hinge[q] else None for q, c in enumerate(chains)]; s.tips = {(q, j): np.array(S[b]["corners"]) - S[b]["head"] for q, c in enumerate(chains) for j, b in enumerate(c) if "corners" in S[b] and not s.hinge[q]}
+        s.S, s.chains, s.floor = S, chains, floor; n = len(chains); m = max(len(c) for c in chains); s.n, s.m = n, m; z = lambda *k: np.zeros((n, m) + k); s.has, s.H, s.D, s.L, s.om, s.da, s.gr, s.ra = np.zeros((n, m), bool), z(3), z(3), z(), z(), z(), z(), z(); s.parent = [S[c[0]]["parent"] for c in chains]; s.hinge = np.zeros(n, bool); s.hold = np.array([HOLD.get(c[0].split("_")[0], 0.0) for c in chains]); s.ax = np.zeros((n, 3)); s.lim = np.zeros((n, 2)); hv = [HEAVY.get(c[0].split("_")[0]) for c in chains]; s.air = np.array([v[0] if v else AIR for v in hv]); s.most = np.array([[np.radians(v[1][min(j, len(v[1]) - 1)]) if v else 0.0 for j in range(m)] for v in hv]); s.corner = [np.array(S[c[0]]["corners"]) - S[c[0]]["head"] if "corners" in S[c[0]] and s.hinge[q] else None for q, c in enumerate(chains)]; s.tips = {(q, j): np.array(S[b]["corners"]) - S[b]["head"] for q, c in enumerate(chains) for j, b in enumerate(c) if "corners" in S[b] and not s.hinge[q]}
         for i, c in enumerate(chains):
             k, d, g, r = spring[c[0].split("_")[0]]; h = c[0].split("_")[0] in HINGE; s.hinge[i] = h
             if h: s.ax[i] = np.array(S[c[0]]["frame"])[:, 0]; s.lim[i] = np.radians(HINGE[c[0].split("_")[0]])
@@ -139,15 +140,16 @@ class Springs:
         """Keeps the length, the cone round the resting direction, and for covers the hinge."""
         rest = np.einsum("nij,nj->ni", T, s.D[i, j]); w = at - head; h = s.hinge[i]
         if h.any(): a = np.einsum("nij,nj->ni", T, s.ax[i]); w = np.where(h[:, None], w - a * (w * a).sum(1, keepdims=True), w); an = np.arctan2((np.cross(rest, w) * a).sum(1), (rest * w).sum(1)); an = s._ground(i, T, head, np.clip(an, s.lim[i, 0], s.lim[i, 1])); wh = np.einsum("nij,nj->ni", turn(a, an), rest); w = np.where(h[:, None], wh, w)
-        w = un(np.where(np.linalg.norm(w, axis=1, keepdims=True) > 1e-7, w, rest)); c = (rest * w).sum(1); p = un(w - rest * c[:, None]); most = np.where(s.cloth[i], np.radians(105) if j else MAXBEND + np.radians(40) * np.clip(1.5 * (p * np.einsum("nij,nj->ni", T, s.O[i])).sum(1), 0, 1), MAXBEND); far = (c < np.cos(most)) & ~h  # a skirt may rise over a lifted thigh, but not fold through the body
+        w = un(np.where(np.linalg.norm(w, axis=1, keepdims=True) > 1e-7, w, rest)); c = (rest * w).sum(1); p = un(w - rest * c[:, None]); most = np.where(s.cloth[i], np.radians(105) if j else MAXBEND + np.radians(40) * np.clip(1.5 * (p * np.einsum("nij,nj->ni", T, s.O[i])).sum(1), 0, 1), np.where(s.most[i, j] > 0, s.most[i, j], MAXBEND)); far = (c < np.cos(most)) & ~h  # a skirt may rise over a lifted thigh, but not fold through the body
         if far.any(): w = np.where(far[:, None], rest * np.cos(most)[:, None] + p * np.sin(most)[:, None], w)
         return head + w * s.L[i, j][:, None]
 
     def _step(s, R, t, C, h):
         pull = G9 - np.einsum("nij,j->ni", R, G9); up = R[:, :, 2]; tip = np.arctan2(np.linalg.norm(up[:, :2], axis=1), up[:, 2]); lev = LEVEL * (1 - np.clip((tip - 1.05) / 1.05, 0, 1) ** 2 * (3 - 2 * np.clip((tip - 1.05) / 1.05, 0, 1))); Rl = np.where(s.cloth[:, None, None], turn(np.stack([up[:, 1], -up[:, 0], 0 * tip + 1e-9], 1), lev * tip) @ R, R); T = R.copy(); head = np.einsum("nij,nj->ni", R, s.H[:, 0]) + t; start = s.At.copy()
         for j in range(s.m):
-            i = np.nonzero(s.has[:, j])[0]; Ti = T[i]; own = np.einsum("nij,nj->ni", Rl[i], s.D[i, j]); q_ = s.hold[i][:, None]; tg = head[i] + un(np.einsum("nij,nj->ni", Ti, s.D[i, j]) * (1 - q_) + own * q_) * s.L[i, j][:, None]; carried = (tg - s.Tg[i, j]) / h; s.Tg[i, j] = tg; k = s.om[i, j][:, None] ** 2; d = 2 * s.da[i, j][:, None] * s.om[i, j][:, None]
-            s.V[i, j] = (s.V[i, j] + h * (k * (tg - s.At[i, j]) + d * carried + s.gr[i, j][:, None] * pull[i])) / (1 + h * (d + AIR) + h * h * k); at = s._bend(i, Ti, s.At[i, j] + s.V[i, j] * h, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", Ti, s.D[i, j]), at - head[i]) @ Ti; head[i] = at
+            i = np.nonzero(s.has[:, j])[0]; Ti = T[i]; own = np.einsum("nij,nj->ni", Rl[i], s.D[i, j]); q_ = s.hold[i][:, None]; tg = head[i] + un(np.einsum("nij,nj->ni", Ti, s.D[i, j]) * (1 - q_) + own * q_) * s.L[i, j][:, None]; carried = (tg - s.Tg[i, j]) / h; s.Tg[i, j] = tg; k = s.om[i, j][:, None] ** 2; d = 2 * s.da[i, j][:, None] * s.om[i, j][:, None]; air = s.air[i][:, None]; mo = s.most[i, j]
+            if (mo > 0).any(): u0, u1 = un(tg - head[i]), un(s.At[i, j] - head[i]); far = np.clip(np.arccos(np.clip((u0 * u1).sum(1), -1, 1)) / np.where(mo > 0, mo, 9.0) * 2 - 1, 0, 1); far = 1 + 8 * far * far * (3 - 2 * far); k = k * far[:, None]; d = d * np.sqrt(far)[:, None]
+            s.V[i, j] = (s.V[i, j] + h * (k * (tg - s.At[i, j]) + d * carried + s.gr[i, j][:, None] * pull[i])) / (1 + h * (d + air) + h * h * k); at = s._bend(i, Ti, s.At[i, j] + s.V[i, j] * h, head[i], j); s.At[i, j] = at; T[i] = fromto(np.einsum("nij,nj->ni", Ti, s.D[i, j]), at - head[i]) @ Ti; head[i] = at
         for _ in range(2):
             for a, b, j, r, q in s.links:
                 w = s.At[b, j] - s.At[a, j]; n = np.linalg.norm(w); g = min(max(n, r * .8), r * 1.15)
@@ -248,7 +250,7 @@ class Stage:
 
     def _flying(s, N, q):
         R, P = q.folio; m = np.array([.226, 0, .868]); A0, t0 = N["Folio_2"]; far = np.linalg.norm((P + q.root) - (A0 @ m + t0)); f = 1.0; N["Folio_2"] = (R, P + q.root - R @ m); h = s.J["Folio_1"]; a = N["Hips"][0] @ h + N["Hips"][1]; e = R @ s.T["Folio_1"] + N["Folio_2"][1]; A = fromto((N["Hips"][0] @ un(s.T["Folio_1"] - h))[None], (e - a)[None])[0] @ N["Hips"][0]
-        N["Folio_1"] = (R, N["Folio_2"][1]) if far > .06 else (A, a - A @ h)
+        w = min(max((far - .02) / .08, 0), 1); u, _s, v = np.linalg.svd(A * (1 - w) + N["Hips"][0] * w); A = u @ v; N["Folio_1"] = (A, a - A @ h)  # the loop stays at the belt, empty, when she tears the book out of it
 
     def still(s, G=None, L=None, root=(0, 0, 0), feet=None, arms=None, seconds=1.6, ramp=.9):
         """The body in one pose. It moves there from rest within ramp seconds, so that a leg pushes the cloth ahead of it as it does in the game, and the cloth then has some time to come to rest."""

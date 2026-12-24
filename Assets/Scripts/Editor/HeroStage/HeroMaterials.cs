@@ -34,13 +34,13 @@ namespace DrownedStar.Editor.HeroStage
         // Size of one tile of the detail map in metres (as in hero/work/tex/detail.json), strength of its relief, smoothness range, sheen (above 0.1 the folds of dark wet wool begin to show).
         private static readonly Look[] Stuff =
         {
-            new() { slot = "Wool", tile = 0.22f, detailNormal = 0.8f, detailColor = 0.6f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.055f, fuzz = 0.04f },
+            new() { slot = "Wool", tile = 0.11f, detailNormal = 0.9f, detailColor = 0.7f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.7f, sheen = 0.055f, fuzz = 0.08f },
             new() { slot = "Lining", tile = 0.05f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 1, sheen = 0.09f, fuzz = 0 },
-            new() { slot = "Linen", tile = 0.20f, detailNormal = 0.8f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.9f, sheen = 0.08f, fuzz = 0.03f },
+            new() { slot = "Linen", tile = 0.20f, detailNormal = 1.1f, detailColor = 1.0f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.9f, sheen = 0.08f, fuzz = 0.03f },
             new() { slot = "Tweed", tile = 0.048f, detailNormal = 1.0f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.08f, fuzz = 0.10f },
             new() { slot = "Knit", tile = 0.06f, detailNormal = 1.1f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.12f },
             new() { slot = "Suede", tile = 0.16f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.10f },
-            new() { slot = "Leather", tile = 0.28f, detailNormal = 0.7f, detailColor = 0.4f, detailSmooth = 0.6f, smoothMin = 0, smoothMax = 0.72f }, // smoother, and the light behind her burns white patches on the straps
+            new() { slot = "Leather", tile = 0.28f, detailNormal = 0.5f, detailColor = 0.4f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.68f }, // smoother, and the light behind her burns white patches on the straps
             new() { slot = "Calf", tile = 0.22f, detailNormal = 0.9f, detailColor = 0.5f, detailSmooth = 0.5f },
             new() { slot = "Twill", tile = 0.13f, detailNormal = 0.5f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.07f, fuzz = 0.04f },
             new() { slot = "Canvas", tile = 0.16f, detailNormal = 0.8f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.85f, sheen = 0.06f, fuzz = 0.03f },

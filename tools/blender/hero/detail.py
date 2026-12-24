@@ -8,8 +8,8 @@ from PIL import Image
 from scipy.ndimage import gaussian_filter as gauss, zoom
 import tailor as T
 PH = os.environ.get("PH", r"C:/Users/ijlog/AppData/Local/Temp/claude/s/358667208288/scratchpad/dl/ph"); OUT = os.path.join(T.WORK, "tex"); N = 1024
-SCAN = dict(Wool=("caban", .22, 1.0, 1.5, 6), Linen=("rough_linen", .20, .9, .8), Twill=("terlenka", .13, 1.0, .9), Leather=("brown_leather", .28, .9, .7), Suede=("leather_white", .16, .7, .6), Canvas=("hessian_380", .16, 1.0, .9), Calf=("leather_red_02", .22, .8, .6))
-SIZE = {k: v[1] for k, v in SCAN.items()}; SIZE.update(Tweed=.048, Skin=.032, Vellum=.050, Knit=.0384, Lining=.0240)
+SCAN = dict(Linen=("rough_linen", .20, .9, .8), Twill=("terlenka", .13, 1.0, .9), Leather=("brown_leather", .28, .9, .7), Suede=("leather_white", .16, .7, .6), Canvas=("hessian_380", .16, 1.0, .9), Calf=("leather_red_02", .22, .8, .6))
+SIZE = {k: v[1] for k, v in SCAN.items()}; SIZE.update(Wool=.11, Tweed=.048, Skin=.032, Vellum=.050, Knit=.0384, Lining=.0240)
 
 
 def load(i, k):
@@ -41,9 +41,16 @@ def wrapnoise(n, lo, hi, seed): r = np.random.default_rng(seed); k = np.fft.fftf
 def from_height(kind, h, over, sm, size, gain=1.0): m = size / N; gx, gy = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * m), (np.roll(h, 1, 0) - np.roll(h, -1, 0)) / (2 * m); pack(kind, over, np.clip(-gx * gain, -1, 1), np.clip(-gy * gain, -1, 1), sm)
 
 
+def melton():
+    """Milled greatcoat wool: the weave is felted over, what one sees are short hairs, lying mostly downwards, crossing each other, a few of them pale."""
+    s = SIZE["Wool"]; r = np.random.default_rng(12); n = 52000; k = 44; a = np.radians(-90 + 34 * r.standard_t(4, n).clip(-4, 4)); L = r.uniform(.0018, .0062, n); t = np.linspace(-.5, .5, k); bend = r.normal(0, .5, n); w = a[:, None] + bend[:, None] * t[None]; st = (L / k)[:, None]; x = (r.uniform(0, s, n)[:, None] + np.cumsum(np.cos(w) * st, 1)) / s * N; y = (r.uniform(0, s, n)[:, None] - np.cumsum(np.sin(w) * st, 1)) / s * N
+    z = r.uniform(.15, 1, n); hi = (z[:, None] * np.sin(np.pi * (t + .5)) ** .5).ravel(); pale = np.where(r.random(n) < .02, 1.6, r.normal(0, .55, n)); i = (np.floor(y).astype(int) % N * N + np.floor(x).astype(int) % N).ravel(); o = np.argsort(hi, kind="stable"); h, c = np.zeros(N * N), np.zeros(N * N); h[i[o]] = hi[o]; c[i[o]] = np.repeat(pale, k)[o]; h, c = gauss(h.reshape(N, N), .62, mode="wrap"), gauss(c.reshape(N, N), .55, mode="wrap"); soft = wrapnoise(N, 5, 26, 13)
+    from_height("Wool", .00007 * h + .00004 * soft, np.clip(.5 + .085 * (c - c.mean()) + .05 * (h - h.mean()) / h.std() + .010 * soft, .12, .9), np.clip(.5 + .05 * (h - h.mean()) / h.std(), 0, 1), s, .8)
+
+
 def tweed():
     from tex import herring
-    s = SIZE["Tweed"]; y, x = np.meshgrid((N - .5 - np.arange(N)) / N * s, (np.arange(N) + .5) / N * s, indexing="ij"); rib, col = herring(x, y); f = wrapnoise(N, 60, 400, 1); fuzz = wrapnoise(N, 8, 60, 2); k = np.floor(x / .008) % 2; along = np.where(k == 0, x + y * 1.0, x - y * 1.0); yarn = .5 + .5 * np.sin(2 * np.pi * along / .0006); h = .00024 * rib * (.6 + .4 * yarn) + .00004 * f + .00005 * fuzz
+    s = SIZE["Tweed"]; y, x = np.meshgrid((N - .5 - np.arange(N)) / N * s, (np.arange(N) + .5) / N * s, indexing="ij"); rib, col = herring(x, y); f = wrapnoise(N, 60, 400, 1); fuzz = wrapnoise(N, 8, 60, 2); k = np.floor(x / .012) % 2; along = np.where(k == 0, x + y * 1.0, x - y * 1.0); yarn = .5 + .5 * np.sin(2 * np.pi * along / .0006); h = .00024 * rib * (.6 + .4 * yarn) + .00004 * f + .00005 * fuzz
     from_height("Tweed", h, np.clip(.5 + .10 * (yarn - .5) + .07 * f + .05 * fuzz, .15, .85), np.clip(.5 + .05 * f, 0, 1), s, .9)
 
 
@@ -76,4 +83,4 @@ def vellum():
 if __name__ == "__main__":
     os.makedirs(OUT, exist_ok=True)
     for k in SCAN: scan(k)
-    tweed(); knit(); lining(); skin(); vellum(); json.dump(SIZE, open(os.path.join(OUT, "detail.json"), "w")); ims = [np.asarray(Image.open(os.path.join(OUT, "D_%s.png" % k)))[:480, :480] for k in SIZE]; Image.fromarray(np.concatenate([np.concatenate([np.stack([a[..., 0]] * 3, -1), np.stack([a[..., 3], a[..., 1], np.full(a.shape[:2], 255, np.uint8)], -1)], 0) for a in ims], 1)).save(os.path.join(T.WORK, "t", "detail.png"))
+    melton(); tweed(); knit(); lining(); skin(); vellum(); json.dump(SIZE, open(os.path.join(OUT, "detail.json"), "w")); ims = [np.asarray(Image.open(os.path.join(OUT, "D_%s.png" % k)))[:480, :480] for k in SIZE]; Image.fromarray(np.concatenate([np.concatenate([np.stack([a[..., 0]] * 3, -1), np.stack([a[..., 3], a[..., 1], np.full(a.shape[:2], 255, np.uint8)], -1)], 0) for a in ims], 1)).save(os.path.join(T.WORK, "t", "detail.png"))

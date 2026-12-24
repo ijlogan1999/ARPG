@@ -155,7 +155,7 @@ class Rig:
         W = s.wide(W)
         if part in ("coat", "waistcoat", "jacket", "belt", "pshirt", "shirt", "jshirt", "satband", "cross"): W = s.noleg(W)
         if zone in ("Bound_Coat", "Bound_Under") and part in ("coat", "waistcoat", "shirt"):  # over the shoulder blades it hangs from the yoke, under the book covers, and does not ride up with the arm
-            k = step(.285, .195, np.abs(V[:, 0])) * step(1.30, 1.42, V[:, 2]) * step(.03, .07, V[:, 1])
+            k = step(.285, .195, np.abs(V[:, 0])) * step(1.30, 1.42, V[:, 2]) * step(.03, .07, V[:, 1]) * np.array([.15 if "RightSleeve" in q else 1.0 for q in isl])  # the stump of the cut-off sleeve goes with the arm, or its torn edge stands up in spikes behind a raised arm
             for n, i in s.ix.items():
                 if "UpperArm" in n or "Shoulder" in n: g = W[:, i] * k * (1.0 if "UpperArm" in n else .88); W[:, i] -= g; W[:, s.ix["UpperChest"]] += g
         if part in ("coat", "jacket"): t = (step(*HANG, V[:, 2]) * np.array(["Sleeve" not in k for k in isl]))[:, None]; W = W * (1 - t) + s.skirt(V, isl) * t

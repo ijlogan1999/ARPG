@@ -43,7 +43,7 @@ namespace DrownedStar.Game.HeroStage
     /// <summary>While item <c>with</c> is worn, <c>use</c> is shown instead of <c>zone</c>.</summary>
     [Serializable] public sealed class HeroVariant { public string zone, with, use; }
     /// <summary>A hanging chain of bones, from the one at the body to the last.</summary>
-    [Serializable] public sealed class HeroSpring { public string zone; public string[] chain; public float stiffness, damping, gravity, radius, tip, hold; public float[] hinge, corners; public int[] cornerOf; public bool over; }
+    [Serializable] public sealed class HeroSpring { public string zone; public string[] chain; public float stiffness, damping, gravity, radius, tip, hold, drag; public float[] hinge, corners, most; public int[] cornerOf; public bool over; }
     /// <summary>A chain that runs out of a ring at one end and is fixed to something at the other. <c>shown</c> metres hang out at rest, the bones before that lie behind the ring.</summary>
     [Serializable] public sealed class HeroRope { public string zone, from, to, hand; public string[] chain; public float shown; public float[] tail, palm; }
     /// <summary>Two chains sewn to one cloth: their joints of equal number keep about their distance.</summary>
