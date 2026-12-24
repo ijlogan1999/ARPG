@@ -117,6 +117,18 @@ def up(a, cr=False, cc=False):
     q = np.meshgrid(np.arange(2 * nr if cr else 2 * nr - 1) / 2 + o0, np.arange(2 * nc if cc else 2 * nc - 1) / 2 + o1, indexing="ij"); return np.stack([map_coordinates(a[..., k], q, order=3, mode="nearest") for k in range(a.shape[2])], -1)
 
 
+def calm(X, cr=False, cc=False):
+    """The points of a grid taken onto the smooth surface that Catmull-Clark makes of it: what every review picture shows. Edges only move along themselves."""
+    X = np.array(X, float)
+    for ax, ring in ((0, cr), (1, cc)):
+        A = X if ax == 0 else X.transpose(1, 0, 2)
+        if len(A) < 3: continue
+        B = (np.roll(A, 1, 0) + 4 * A + np.roll(A, -1, 0)) / 6
+        if not ring: B[0], B[-1] = A[0], A[-1]
+        X = B if ax == 0 else B.transpose(1, 0, 2)
+    return X
+
+
 def thin(X, tol, lo=2, closed=False):
     """Which rows of a grid are needed so that straight lines between them stay within tol of all the others."""
     n = len(X); A = X.reshape(n, -1, X.shape[-1]); keep = {0, n - 1} if not closed else {0, n // 3, 2 * n // 3}
@@ -175,9 +187,9 @@ class Kit:
         """+1 if the faces look away from the body."""
         n = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]]); c = V[F].mean(1); d, i = s.body.t.query(c); o = c - s.body.V[i]; o = np.where((d < .004)[:, None], s.body.N[i], o); return 1 if (n * o).sum() >= 0 else -1
 
-    def grid(s, name, X, t, L, H, tol=.0007, b=None, cc=False, ups=2, both=False, rim=True, dens=1.0, sign=None, rows=None, cols=None, P=None, I=None, keep=None, inner=None, idens=.5, lo=(2, 2)):
+    def grid(s, name, X, t, L, H, tol=.0007, b=None, cc=False, ups=2, both=False, rim=True, dens=1.0, sign=None, rows=None, cols=None, P=None, I=None, keep=None, inner=None, idens=.5, lo=(2, 2), probe=None):
         """A single sheet given as a grid. cc: the columns close to a ring (cut open for the layout)."""
-        X = np.asarray(X, float); X0 = np.concatenate([X, X[:, :1]], 1) if cc else X; P = T.flatten(X0) if P is None else P; I = s.island(name, dens) if I is None else I; F0 = T.grid_faces(*X0.shape[:2]); sg = sign or s.outward(X0.reshape(-1, 3), F0); R = thin(X, tol, lo[0]) if rows is None else rows; C = thin(X.transpose(1, 0, 2), tol, lo[1], cc) if cols is None else cols; C = np.append(C, X.shape[1]) if cc else C; A, Pa = X, P
+        X = np.asarray(X, float); X0 = np.concatenate([X, X[:, :1]], 1) if cc else X; P = T.flatten(X0) if P is None else P; I = s.island(name, dens) if I is None else I; F0 = T.grid_faces(*X0.shape[:2]); sg = sign or s.outward(X0.reshape(-1, 3), F0 if probe is None else F0.reshape(X0.shape[0] - 1, -1, 4)[slice(*probe)].reshape(-1, 4)); R = thin(X, tol, lo[0]) if rows is None else rows; C = thin(X.transpose(1, 0, 2), tol, lo[1], cc) if cols is None else cols; C = np.append(C, X.shape[1]) if cc else C; A, Pa = X, P
         for _ in range(ups): A = up(A, False, cc); Pa = up(Pa)
         A = np.concatenate([A, A[:, :1]], 1) if cc else A; Pa = Pa[:, :A.shape[1]]; k2 = 2 ** ups; J = s.island(name + ":in", dens * idens) if both or inner is not None else None
         def make(Y, Q, M, hi, kp):
@@ -252,6 +264,8 @@ class Kit:
         if cul is not None: X[ok] = cul[2][wm[ok]]
         else:
             if welded is None: w = np.zeros((wm.max() + 1, 3)); c = np.zeros(wm.max() + 1); np.add.at(w, wm[ok], V[ok]); np.add.at(c, wm[ok], 1); X[ok] = (w / c[:, None])[wm[ok]]
+        for p in g.panels.values(): X[p["id"]] = calm(X[p["id"]])
+        X = mean(X, wm)
         Gf, V2, W0 = g.fine; Gh = f.refine(Gf); Xf = np.zeros((Gf.n, 3)); Xh = np.zeros((Gh.n, 3))
         for n, p in g.panels.items():
             i = Gf.panels[n]["id"]; Xf[i] = V2[i] + f.up2(X[p["id"]] - W0[p["id"]])
@@ -309,10 +323,10 @@ def weldmap(D, n):
 
 
 # ------------------------------------------------------------------------------------------------ which part is what
-THREAD = ("lacing", "whip", "armstitch", "jthreads", "LeftLaces", "RightLaces", "LeftOxLaces", "RightOxLaces")
-DECAL = dict(beltholes="belttail", LeftEyelets="LeftBoot", RightEyelets="RightBoot", gloveslit="glove", LeftOxEyelets="LeftOxford", RightOxEyelets="RightOxford", satrivets="satband")
+THREAD = ("lacing", "whip", "armstitch", "jthreads", "jtuckst", "LeftLaces", "RightLaces", "LeftOxLaces", "RightOxLaces")
+DECAL = dict(beltholes="belttail", LeftEyelets="LeftBoot", RightEyelets="RightBoot", gloveslit="glove", LeftOxEyelets="LeftOxford", RightOxEyelets="RightOxford", satrivets="satband", jholes="jacket")
 DECAL.update({"%sFacing%d" % (S, k): S + "Boot" for S in ("Left", "Right") for k in (-1, 1)})
-SKIP = ("hair", "eyeLeft", "eyeRight", "body", "glove", "shoeL", "lhand")
+SKIP = ("hair", "brow", "eyeLeft", "eyeRight", "body", "glove", "shoeL", "lhand")
 low = lambda c: c[:, 2] < 1.055
 
 
@@ -332,6 +346,7 @@ def convert(P, K, only=None, SPEC={}):
             for a, b in ((0, r), (r, len(G) - 1)): Y = G[a:b + 1]; R = thin(Y, q.get("tol", .0011), 4); boot(K, k, Y, t, L, H, R, C, a == 0, b == len(G) - 1, q.get("dens", 1.0))
             K.close(k, L, H); continue
         if k in P.__dict__.get("sheet", {}):
+            if np.ndim(P.__dict__["sheet"][k][1]) == 3: split_board(K, k, *P.__dict__["sheet"][k], L, H); K.close(k, L, H); continue
             X, th, b, sg = P.__dict__["sheet"][k]; K.grid(k, X, th, L, H, b=b, sign=sg, both=True, idens=1.0, **{**dict(tol=.0009, ups=1), **q}); g_ = grids(V, F)
             for i, cr, cc, rest in g_:
                 if len(i) == 6: wedge(K, k, V[i], [[int(np.nonzero(i == a)[0][0]) for a in z] for z in rest], L, H)
@@ -351,8 +366,17 @@ def convert(P, K, only=None, SPEC={}):
             elif kind == "prism": K.prism(k, X, L, H, **{a: q[a] for a in ("tol", "skip", "dens", "flat", "lowrings") if a in q})
             else:
                 if cr: X = X.transpose(1, 0, 2); cr, cc = cc, cr
+                if sub: X = calm(X, False, cc)
                 K.grid(k, X, t, L, H, cc=cc, **{a: v for a, v in q.items() if a not in ("kind",)})
         K.close(k, L, H)
+
+
+def split_board(K, k, GO, GI, GM, q, L, H, tol=.0009):
+    """A board that broke: two faces of different height, the torn end between them, and the three sawn sides."""
+    B = np.concatenate([GO, GI], 2).reshape(*GO.shape[:2], 2, 3); R = thin(B, tol, 3); C = thin(B.transpose(1, 0, 2, 3), tol, 4); o = GO.reshape(-1, 3).mean(0) - GI.reshape(-1, 3).mean(0); c = (GO.reshape(-1, 3).mean(0) + GI.reshape(-1, 3).mean(0)) / 2
+    def face(name, X, rows, cols, away, dens=1.0):
+        F = T.grid_faces(*X.shape[:2]); V = X.reshape(-1, 3); n = np.cross(V[F[:, 2]] - V[F[:, 0]], V[F[:, 3]] - V[F[:, 1]]); s = 1 if (n.sum(0) @ away if away is not None else (n * (V[F].mean(1) - c)).sum()) > 0 else -1; K.grid(name, X, 0.0, L, H, sign=s, rim=False, ups=0, rows=rows, cols=cols, dens=dens)
+    face(k, GO, R, C, o); face(k + ":inside", GI, R, C, -o); face(k + ":break", np.stack([GO[-1], GM, GI[-1]]), np.arange(3), C, GM.mean(0) - GO[0].mean(0)); face(k + ":saw", np.stack([GO[0], GI[0]]), np.arange(2), C, GO[0].mean(0) - GM.mean(0)); face(k + ":end0", np.stack([GO[:, 0], GI[:, 0]]), np.arange(2), R, GO[:, 0].mean(0) - c); face(k + ":end1", np.stack([GO[:, -1], GI[:, -1]]), np.arange(2), R, GO[:, -1].mean(0) - c)
 
 
 def boot(K, name, Y, t, L, H, R, C, tip, top, dens):

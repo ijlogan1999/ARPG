@@ -7,9 +7,12 @@ import rig, figure as f, tailor as T
 OUT = os.path.join(T.WORK, "game"); D = np.load(os.path.join(T.WORK, "base.npz")); b, J, Tp = f.rest("L0")
 S0, F0, UV0 = D["S0"], D["F0"], D["UV0"]; st = np.append(0, np.cumsum(S0)); nf = len(S0); own = np.repeat(np.arange(nf), S0); V = b.V; Vs = D["VF"][D["L0"]]  # V: her body, Vs: the symmetric original
 c = np.zeros((nf, 3)); np.add.at(c, own, V[F0]); c /= S0[:, None]; see = np.zeros(nf, bool)
-P = np.load(os.path.join(f.FIG, "hero_a.npz")); see = cKDTree(P["body|V"]).query(c)[0] < .009  # her own set shows more skin than any other
+for n in ("hero_a", "hero_under", "hero_tweed"): see |= cKDTree(np.load(os.path.join(f.FIG, n + ".npz"))["body|V"]).query(c)[0] < .009  # what any of her clothes leaves open
 bone = lambda *n: np.bincount(own, b.bone(n)[F0], nf) / S0
-e, w, a_ = J["RightLowerArm"], J["RightHand"], J["RightUpperArm"]; up = (a_ - e) / np.linalg.norm(a_ - e); see &= ~((bone("RightUpperArm", "RightShoulder") > .5) & ((c - e) @ up > .125))  # the rest is inside the rolled sleeve
+if os.path.exists(os.path.join(OUT, "unwrap.npz")):  # exactly: a face is seen if one of its fine faces is
+    o3 = np.load(os.path.join(OUT, "unwrap.npz"))["own3"]; b3 = f.rest("L3")[0]
+    for n in ("hero_a", "hero_under", "hero_tweed"): k = cKDTree(np.load(os.path.join(f.FIG, n + ".npz"))["body|V"]).query(b3.V, distance_upper_bound=.0025, workers=-1)[0] < .0025; see[np.unique(o3[k[b3.F].all(1)])] = True
+e, w, a_ = J["RightLowerArm"], J["RightHand"], J["RightUpperArm"]; up = (a_ - e) / np.linalg.norm(a_ - e); see &= ~((bone("RightUpperArm", "RightShoulder") > .5) & ((c - e) @ up > .125) & (c[:, 0] < -.150))  # the rest is inside the rolled sleeve
 e, w = J["LeftLowerArm"], J["LeftHand"]; ax = (w - e) / np.linalg.norm(w - e); see |= (bone("LeftLowerArm", "LeftHand", "LeftThumb", "LeftIndex", "LeftMiddle", "LeftRing", "LeftLittle") > .5) & ((c - w) @ ax > -.095)
 nxt = np.concatenate([np.arange(1, len(F0)), [0]]); nxt[st[1:] - 1] = st[:-1]; A, B = F0, F0[nxt]; key = np.sort(np.stack([A, B], 1), 1); o = np.lexsort((key[:, 1], key[:, 0])); k = key[o]; same = (k[1:] == k[:-1]).all(1); i, j = o[:-1][same], o[1:][same]  # i, j: the two corners (edges) that meet
 def ring(m, it):

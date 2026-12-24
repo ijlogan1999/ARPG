@@ -86,7 +86,7 @@ class Boot:
         P = L(s.O) + r[..., None] * (np.cos(th)[..., None] * A + np.sin(th)[..., None] * s.l)
         # press everything under the foot onto the last's floor
         d = (P - s.an) @ s.f; fl = s.floor(d)
-        if s.low: P[..., 2] -= s.sink(d) * smoothstep((.085 - P[..., 2]) / .055)
+        if s.low: P[..., 2] -= (s.sink(d) + .012 * smoothstep((.040 - d) / .040)) * (1 - smoothstep((P[..., 2] - s.heelz - .004) / .060))  # the heel cup reaches all the way down and stands flat on its seat
         low = P[..., 2] < fl
         P[..., 2] = np.where(low, fl + (P[..., 2] - fl) * .06, P[..., 2])
         return P
@@ -137,6 +137,14 @@ def topline(b, us, zs):
     u = np.linspace(-1, 1, 161); v = np.linspace(.35, 1, 400); Z = b.p(u[None], v[:, None])[..., 2]; zt = np.interp(np.abs(u), us, zs); k = np.array([np.interp(1, *(lambda m: ([0, 1], [0, v[m]]))(int(np.argmax(Z[:, i] >= zt[i])) if (Z[:, i] >= zt[i]).any() else len(v) - 1)) for i in range(161)])
     for _ in range(6): k = .25 * np.roll(k, 1) + .5 * k + .25 * np.roll(k, -1)
     return lambda q, v=None: np.interp(q, u, k) if v is None else np.where(v < .35, v, .35 + (v - .35) * (np.interp(q, u, k) - .35) / .65)  # with v: rows 0..1 between toe and top edge
+
+
+def lowline(b, ds, zs):
+    """Top edge of a low shoe: its height over the ground for every distance in front of the ankle joint. Same use as topline."""
+    u = np.linspace(-1, 1, 161); v = np.linspace(.12, 1, 700); P = b.p(u[None], v[:, None]); Z, D = P[..., 2], (P - b.an) @ b.f; ok = Z >= np.interp(D, ds, zs); k = np.array([v[int(np.argmax(ok[:, i]))] if ok[:, i].any() else 1.0 for i in range(161)])
+    for _ in range(5): k = .25 * np.roll(k, 1) + .5 * k + .25 * np.roll(k, -1)
+    k[0] = k[-1] = (k[0] + k[-1]) / 2; q0 = .12
+    return lambda q, v=None: np.interp(q, u, k) if v is None else np.where(v < q0, v, q0 + (v - q0) * (np.interp(q, u, k) - q0) / (1 - q0))
 
 
 def sole(b, n=96):

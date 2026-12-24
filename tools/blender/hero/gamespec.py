@@ -5,16 +5,16 @@ from scipy.spatial import cKDTree
 import rig, tailor as T, figure as f, hero, gear, game
 from game import Kit, Mesh, Sheet, convert, save, normals, low, OUT, un
 
-SOLE = dict(kind="prism", skip=(0,), tol=.0010)
+SOLE = dict(kind="prism", tol=.0010)
 SPEC = dict(
     coat={}, lapelLeft=dict(tol=.0007), lapelRight=dict(tol=.0007), turnback=dict(tol=.0010), gusset=dict(rim=False, tol=.0018), cuff=dict(tol=.0010), flapLeft=dict(tol=.0008), flapRight=dict(tol=.0008), epauletteLeft=dict(tol=.0008), epauletteRight=dict(tol=.0008), stand=dict(tol=.0014),
     bands=dict(kind="tube", ring=7, tol=.0009, ups=2), lacing=dict(ring=3, rows=4), whip=dict(ring=3), buttons=dict(rings=4, ring=12),
     shirt=dict(tol=.0020), scollar=dict(tol=.0008), rsleeve=dict(tol=.0020, ups=1), garter=dict(ring=4, tol=.0009), waistband=dict(tol=.0010, ups=1),
     calfR=dict(tol=.0014, ups=1), spine=dict(tol=.0012), stubs=dict(rim=False, tol=.0030, ups=1, lo=(2, 1)), pages=dict(rim=False, tol=.0016, ups=1), slips=dict(rim=False, tol=.002, ups=1), leaf=dict(rim=False, tol=.0012, ups=1), wrap=dict(tol=.0022, ups=1),
     whipping=dict(share=1, ring=4, tol=.0009), bookchain=dict(share=1, ring=4, rows=8), swag=dict(share=1, ring=4, rows=10), cuffbuttons=dict(ring=10),
-    belt=dict(tol=.0009, ups=1), belttail=dict(tol=.0008), buckle=dict(ring=6, tol=.0009), prongs=dict(ring=5, tol=.0008), keeper=dict(tol=.0010), chainring=dict(ring=5, rows=12), deeloop=dict(tol=.0010), cross=dict(tol=.0010), crossend=dict(tol=.0008), dees=dict(ring=5, tol=.0009, share=1), studs=dict(ring=8, rings=3), frog=dict(tol=.0010), frogstrap=dict(tol=.0010),
+    belt=dict(tol=.0009, ups=1), belttail=dict(tol=.0008), buckle=dict(ring=6, tol=.0009), prongs=dict(ring=5, tol=.0008), keeper=dict(tol=.0010), chainring=dict(ring=5, rows=12), deeloop=dict(tol=.0010), cross=dict(tol=.0010), crossend=dict(tol=.0008), dees=dict(ring=5, tol=.0009, share=1), studs=dict(ring=8, rings=3), frog=dict(tol=.0010, both=True), frogstrap=dict(tol=.0010, both=True), calfT=dict(tol=.0009, both=True, ups=1),
     LeftSole0=SOLE, RightSole0=SOLE, LeftSole1=SOLE, RightSole1=SOLE, LeftOxSole0=SOLE, RightOxSole0=SOLE, LeftOxSole1=SOLE, RightOxSole1=SOLE, LeftBoot=dict(tol=.0013), RightBoot=dict(tol=.0013), LeftOxford=dict(tol=.0013), RightOxford=dict(tol=.0013),
-    LeftSock=dict(), tendons=dict(kind="tube", ring=6, tol=.0007, cap=False), armstitch=dict(ring=3, rows=0, tol=.0006),
+    LeftSock=dict(tol=.0016, rim=False, ups=1), RightSock=dict(tol=.0016, rim=False, ups=1), turnupLeft=dict(tol=.0009, ups=1, probe=(4, 9)), turnupRight=dict(tol=.0009, ups=1, probe=(4, 9)), tendons=dict(kind="tube", ring=6, tol=.0007, cap=False), armstitch=dict(ring=3, rows=0, tol=.0006),
     jlapelLeft=dict(tol=.0008, ups=1), jlapelRight=dict(tol=.0008, ups=1), jcollar=dict(tol=.0008), jpocketLeft=dict(tol=.0014, ups=1), jpocketRight=dict(tol=.0014, ups=1), jflapLeft=dict(tol=.0010, ups=1), jbreast=dict(tol=.0010), jelbow=dict(tol=.0014, ups=1), jlining=dict(rim=False, tol=.0010, ups=1), tieknot=dict(kind="tube", ring=10, tol=.0008, ups=2),
     satchel=dict(kind="prism", tol=.0016), satflap=dict(tol=.0010), satband=dict(tol=.0010), satrings=dict(ring=5, rows=14, share=1), satbuckle=dict(ring=5, tol=.0008), pen=dict(ring=8, tol=.0003), satstrap=dict(tol=.0010), sattab=dict(tol=.0010))
 SPEC["satstrap-"] = SPEC["satstrap"]; SPEC["satbuckle-"] = SPEC["satbuckle"]; SPEC["sattab-"] = SPEC["sattab"]
@@ -33,14 +33,16 @@ def bodyparts(K, Vf):
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
     nx = np.arange(len(F0)) + 1; nx[st[1:] - 1] = st[:-1]; k = np.sort(np.stack([F0, F0[nx]], 1), 1); o = np.lexsort((k[:, 1], k[:, 0])); q = k[o]; m = (q[1:] == q[:-1]).all(1); i, j = o[:-1][m], o[1:][m]; uv = U["UV0"]; near = lambda a, b: np.abs(uv[a] - uv[b]).max(1) < 1e-5; same = F0[i] != F0[j]; joined = np.where(same, near(i, nx[j]) & near(nx[i], j), near(i, j) & near(nx[i], nx[j])) & see[own0[i]] & see[own0[j]]
     isl = cc(coo_matrix((np.ones(joined.sum()), (own0[i][joined], own0[j][joined])), (n0, n0)), False)[1]; on = see[own0[i]] & see[own0[j]]; comp = cc(coo_matrix((np.ones(on.sum()), (own0[i][on], own0[j][on])), (n0, n0)), False)[1]
-    P3 = B["F"]; L = {l: (P3 if l == 3 else B["L%d" % l][B["F%d" % l].reshape(-1, 4)]) for l in (1, 2, 3)}; ids, cn = np.unique(comp[see], return_counts=True); big = ids[cn > 100]; names = {}
+    fb = K.fine; P3 = fb.F; L = {l: (P3 if l == 3 else B["L%d" % l][B["F%d" % l].reshape(-1, 4)]) for l in (1, 2, 3)}; ids, cn = np.unique(comp[see], return_counts=True); big = ids[cn > 100]; names = {}
     for q in big: x = c[(comp == q) & see].mean(0); names["head" if x[2] > 1.5 else "arm" if x[0] < 0 else "lhand"] = q
     print("body", {k: int(((comp == v) & see).sum()) for k, v in names.items()}); J = rig_joints(); e, w = J["RightLowerArm"], J["RightHand"]; ax = un(w - e); ln = np.linalg.norm(w - e); A = np.array([0, -1.0, 0]); A = un(A - ax * (A @ ax)); Bx = np.cross(ax, A); holes = [e + ax * t * ln + (np.cos(p) * A + np.sin(p) * Bx) * .030 for t, p, *_ in hero.Hero.HOLES]
     for part, dens in (("head", 1.25), ("arm", 1.0), ("lhand", 1.0)):
         q = names[part]; fs = (comp == q) & see; M = {}; key = {}
         for z in np.unique(isl[fs]): key[z] = K.island("%s.%d" % (part, z), dens)
         def level(l, pick):
-            fa = np.nonzero(pick)[0]; return L[l][fa], U["UV%d" % l][fa].astype(float), isl[U["own%d" % l][fa]]
+            fa = np.nonzero(pick)[0]
+            if l < 3: return L[l][fa], U["UV%d" % l][fa].astype(float), isl[U["own%d" % l][fa]]
+            ch = np.nonzero(pick[fb.par])[0]; u4 = U["UV3"][fb.par[ch]].astype(float); a, b = fb.pc[ch][..., :1], fb.pc[ch][..., 1:]; u4 = u4[:, None, 0] * (1 - a) * (1 - b) + u4[:, None, 1] * a * (1 - b) + u4[:, None, 2] * a * b + u4[:, None, 3] * (1 - a) * b; return L[3][ch], u4, isl[U["own3"][fb.par[ch]]]
         def emit(M, Fv, uv_, ii, V):
             Fv = np.asarray(Fv); k3 = np.concatenate([Fv.reshape(-1, 1).astype(np.float64), np.round(uv_.reshape(-1, 2) * sc[ii].repeat(4)[:, None], 6)], 1); u_, inv = np.unique(k3, axis=0, return_inverse=True); inv = inv.ravel(); v = u_[:, 0].astype(int); W = np.unique(v, return_inverse=True)[1]; I = np.zeros(len(u_), int); I[inv] = np.array([key[z] for z in ii]).repeat(4) if len(ii) < 50 else np.vectorize(key.get)(ii).repeat(4); F = inv.reshape(-1, 4); X = V[v]; M.add(X, normals(X, F, W), u_[:, 1:], I, F, W)
         sc = np.ones(n0); F3, U3, I3 = level(3, fs[U["own3"]]); P = Vf[F3]; a3 = np.linalg.norm(np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]), axis=1) / 2; D1, D2 = U3[:, 2] - U3[:, 0], U3[:, 3] - U3[:, 1]; a2 = np.abs(D1[:, 0] * D2[:, 1] - D1[:, 1] * D2[:, 0]) / 2
@@ -48,17 +50,33 @@ def bodyparts(K, Vf):
         Lo, Hi = Mesh(), Mesh(); emit(Hi, F3, U3, I3, Vf)
         if part == "head": F, uv_ = F0, U["UV0"]; f4 = np.nonzero(fs)[0]; Q = np.stack([np.where(k < S0[f4], st[f4] + np.minimum(k, S0[f4] - 1), st[f4] + S0[f4] - 1) for k in range(4)], 1); emit(Lo, B["L0"][F0[Q]], U["UV0"][Q], isl[f4], Vf)
         else:
-            F1, U1, I1 = level(1, fs[U["own1"]]); V1 = Vf
-            if part == "arm":  # four times the faces round the holes, joined without cracks
-                near_ = np.min([np.linalg.norm(Vf[F1].mean(1) - h, axis=1) for h in holes], 0) < .024; fa = np.nonzero(fs[U["own1"]])[0]; o2 = np.arange(len(U["own2"])) // 4; assert (U["own1"][o2] == U["own2"]).all(); pick = np.isin(o2, fa[near_]); F2, U2, I2 = level(2, pick); V1 = Vf.copy(); E1 = np.sort(np.concatenate([F1[near_][:, [a, (a + 1) % 4]] for a in range(4)]), 1); u1, n1 = np.unique(E1, axis=0, return_counts=True); rim_ = u1[n1 == 1]; e2 = np.sort(np.concatenate([F2[:, [a, (a + 1) % 4]] for a in range(4)]), 1); nb = {}
-                for a, b in np.unique(e2, axis=0): nb.setdefault(a, set()).add(b); nb.setdefault(b, set()).add(a)
-                fixed = 0
-                for a, b in rim_:
-                    m_ = [x for x in nb.get(a, set()) & nb.get(b, set())]; m_ = m_ if len(m_) < 2 else [min(m_, key=lambda x: np.linalg.norm(Vf[x] - (Vf[a] + Vf[b]) / 2))]
-                    for x in m_: V1[x] = (Vf[a] + Vf[b]) / 2; fixed += 1
-                print("arm: round the holes", int(near_.sum()), "faces refined, rim", len(rim_), "closed", fixed); F1 = np.concatenate([F1[~near_], F2]); U1 = np.concatenate([U1[~near_], U2]); I1 = np.concatenate([I1[~near_], I2])
-            emit(Lo, F1, U1, I1, V1)
+            f1 = fs[U["own1"]]; polys = [level(1, f1)]
+            if part == "arm":  # finer and finer towards the holes; the coarse faces beside a finer one take its middle points in, so nothing gapes
+                def oval(Q, g):  # inside the oval of a hole, g wider
+                    x = Vf0[Q].mean(1); t_ = (x - e) @ ax / ln; r_ = x - e - ax * (t_ * ln)[:, None]; rr = np.linalg.norm(r_, axis=1); ph = np.arctan2(r_ @ Bx, r_ @ A); o_ = np.zeros(len(Q), bool)
+                    for t0, p0, la, lb, tilt in hero.Hero.HOLES: du = (t_ - t0) * ln; dv = ((ph - p0 + np.pi) % (2 * np.pi) - np.pi) * rr; q_ = np.radians(tilt); x_, y_ = du * np.cos(q_) + dv * np.sin(q_), -du * np.sin(q_) + dv * np.cos(q_); o_ |= ((x_ / (la + g)) ** 2 + (y_ / (lb + g)) ** 2 < 1) & (rr < .07) & (t_ > 0) & (t_ < 1)
+                    return o_
+                Vf0 = f.rest("L3")[0].V; n2 = np.nonzero(f1)[0][oval(L[1][f1], .0125)]; k1 = f1.copy(); k1[n2] = False; o2 = np.arange(len(U["own2"])) // 4; assert (U["own1"][o2] == U["own2"]).all(); o3 = np.arange(len(U["own3"])); o3 = o3 // 16 * 4 + o3 % 16 // 8 * 2 + o3 % 4 // 2; assert (B["F"][:, :, None] == L[2][o3][:, None]).any((1, 2)).all()  # the finest faces lie in rows of four
+                k2 = np.isin(o2, n2); n3 = np.nonzero(k2)[0][oval(L[2][k2], .0050)]; k2[n3] = False; k3 = np.isin(o3, n3); L3 = B["F"]; A1, A2 = level(1, k1), level(2, k2); f3 = np.nonzero(k3)[0]; A3 = (L3[f3], U["UV3"][f3].astype(float), isl[U["own3"][f3]]); polys = [conform(A1, A2[0], Vf), conform(A2, A3[0], Vf), A3]; print("arm: faces per level", [len(p[0]) for p in polys])
+            for p in polys: emit(Lo, *p, Vf)
         K.close(part, Lo, Hi)
+
+
+def conform(A, fine, V):
+    """Quads next to a finer mesh, cut into triangles so that they use the finer mesh's points on the common edges."""
+    Q, uv, ii = A; nb = {}; fine = np.asarray(fine); E = np.unique(np.sort(np.concatenate([fine[:, [a, (a + 1) % 4]] for a in range(4)]), 1), axis=0)
+    for a, b in E.tolist(): nb.setdefault(a, set()).add(b); nb.setdefault(b, set()).add(a)
+    F_, U_, I_ = [], [], []; plain = np.ones(len(Q), bool)
+    for q in np.nonzero(np.isin(Q, np.fromiter(nb, int)).sum(1) >= 2)[0]:
+        P, W, hit = [], [], None
+        for k in range(4):
+            a, b = int(Q[q, k]), int(Q[q, (k + 1) % 4]); P.append(a); W.append(uv[q, k]); m = [x for x in nb.get(a, set()) & nb.get(b, set())]
+            if m: x = min(m, key=lambda z: np.linalg.norm(V[z] - (V[a] + V[b]) / 2)); hit = len(P) if hit is None else hit; P.append(x); W.append((uv[q, k] + uv[q, (k + 1) % 4]) / 2)
+        if hit is None: continue
+        plain[q] = False; P, W = P[hit:] + P[:hit], W[hit:] + W[:hit]
+        for k in range(1, len(P) - 1): F_.append([P[0], P[k], P[k + 1], P[k + 1]]); U_.append([W[0], W[k], W[k + 1], W[k + 1]]); I_.append(ii[q])
+    if not F_: return A
+    return np.concatenate([Q[plain], np.array(F_)]), np.concatenate([uv[plain], np.array(U_)]), np.concatenate([ii[plain], np.array(I_)])
 
 
 def rig_joints(): return f.rest("L2")[1]
@@ -85,25 +103,25 @@ def covered(V, N, C, reach=.060, off=.010, step=.006):
 
 
 def run(a):
-    t0 = time.time(); f.FINE.update(f.FINEST)
+    t0 = time.time()
     if a == "a":
-        h = hero.build("a"); K = Kit(h.b); L, H = Mesh(), Mesh(); K.garment("coat", h.g, h.V, h.D, .0038, L, H, inner=low, soft=(.55, 7)); K.close("coat", L, H)
+        h = hero.build("a"); K = Kit(h.b); L, H = Mesh(), Mesh(); K.garment("coat", *trip(h.g, h.V, h.D), .0038, L, H, inner=low); K.close("coat", L, H)
         L, H = Mesh(), Mesh(); K.garment("waistcoat", *trip(h.gw, h.Vw, h.Dw), .0028, L, H, cul=h.culled["waistcoat"], step=1); K.close("waistcoat", L, H)
-        L, H = Mesh(), Mesh(); K.garment("trousers", h.gt, h.Vt, h.Dt, .0016, L, H, cul=h.culled["trousers"], step=2, rim=False); K.close("trousers", L, H)
+        L, H = Mesh(), Mesh(); K.garment("trousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, cul=h.culled["trousers"], step=2, rim=False); K.close("trousers", L, H)
         L, H = Mesh(), Mesh(); grids_culled(K, "shirt", h.culled["shirt"], .001, SPEC["shirt"], L, H); K.close("shirt", L, H); glove(K, h); convert(h.P, K, SPEC=SPEC)
     elif a in ("under", "tweed"):
         gear.body("scholar"); h = {"under": gear.Under, "tweed": gear.Tweed}[a](); h.bare(); K = Kit(h.b)
         if a == "under":
-            b3 = f.rest("L3")[0]; Vf = b3.V.copy(); Vf[h.bodyidx] = np.asarray(h.P["body"][0], float); bodyparts(K, Vf)
-            L, H = Mesh(), Mesh(); K.garment("pshirt", h.gs, h.Vs, h.Ds, .0012, L, H, welded=np.asarray(h.P["pshirt"][0], float), faces=h.P["pshirt"][1]); K.close("pshirt", L, H)
-            L, H = Mesh(), Mesh(); K.garment("ptrousers", h.gt, h.Vt, h.Dt, .0016, L, H, welded=np.asarray(h.P["ptrousers"][0], float), faces=h.P["ptrousers"][1], step=2); K.close("ptrousers", L, H); np.savez(os.path.join(OUT, "vf.npz"), V=Vf.astype(np.float32)); convert(h.P, K, SPEC=SPEC)
+            K.fine = h.fineb; Vf = h.fineb.V.copy(); Vf[h.bodyidx] = np.asarray(h.P["body"][0], float); bodyparts(K, Vf)
+            L, H = Mesh(), Mesh(); K.garment("pshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=np.asarray(h.P["pshirt"][0], float), faces=h.P["pshirt"][1]); K.close("pshirt", L, H)
+            L, H = Mesh(), Mesh(); K.garment("ptrousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, welded=np.asarray(h.P["ptrousers"][0], float), faces=h.P["ptrousers"][1], step=2); K.close("ptrousers", L, H); np.savez(os.path.join(OUT, "vf.npz"), V=Vf.astype(np.float32)); convert(h.P, K, SPEC=SPEC)
         else:
-            L, H = Mesh(), Mesh(); K.garment("jacket", h.g, h.V, h.D, .0032, L, H, welded=np.asarray(h.P["jacket"][0], float)); K.close("jacket", L, H); W, F, *r = h.P["pshirt"]; F = np.asarray(F); W = np.asarray(W, float)  # what shows of the shirt
+            L, H = Mesh(), Mesh(); K.garment("jacket", *trip(h.g, h.V, h.D), .0032, L, H, welded=np.asarray(h.P["jacket"][0], float)); K.close("jacket", L, H); W, F, *r = h.P["pshirt"]; F = np.asarray(F); W = np.asarray(W, float)  # what shows of the shirt
             N = T.Body(W, F).N; sg = np.sign((N * (W - [0, 0, 1.2]) * [1, 1, 0]).sum()); cov = covered(W, N * sg, np.concatenate([np.asarray(h.P[k][0], float) for k in ("jacket", "jlapelLeft", "jlapelRight", "jcollar", "satband")])); arm = W[:, 0] > .24; hid = cov | arm
             for _ in range(3): vis = np.zeros(len(W), bool); vis[F[(~hid)[F].any(1)].ravel()] = True; hid = ~vis
             np.savez(os.path.join(OUT, "jshirt.npz"), V=W.astype(np.float32), F=F[~hid[F].all(1)]); h.jshirt = (W, F[~hid[F].all(1)])
-            L, H = Mesh(), Mesh(); convert(h.P, K, SPEC=SPEC, only=[k for k in h.P if k not in ("pshirt", "ptrousers", "rsleeve", "waistband", "scollar") and not k.startswith("brac")])
-            for k in ("pshirt",): L, H = Mesh(), Mesh(); K2 = K; [K.island("pshirt." + n) for n in h.gs.panels]; K.garment("jshirt", h.gs, h.Vs, h.Ds, .0012, L, H, welded=W, faces=h.jshirt[1], alias="pshirt"); K.close("jshirt", L, H)
+            L, H = Mesh(), Mesh(); convert(h.P, K, SPEC=SPEC, only=[k for k in h.P if k not in ("pshirt", "ptrousers", "rsleeve", "waistband", "scollar") and not k.startswith(("brac", "turnup"))])
+            for k in ("pshirt",): L, H = Mesh(), Mesh(); K2 = K; [K.island("pshirt." + n) for n in h.gs.panels]; K.garment("jshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=W, faces=h.jshirt[1], alias="pshirt"); K.close("jshirt", L, H)
             convert({"scollar": h.P["scollar"], "rsleeve": h.P["rsleeve"]}, K, SPEC=SPEC) if 0 else convert(P2(h.P, ("scollar", "rsleeve")), K, SPEC=SPEC)
     K.P = h.P; save(K, "parts_" + a); print(a, "%.0fs" % (time.time() - t0), json.dumps(K.sums())); return K, h
 
