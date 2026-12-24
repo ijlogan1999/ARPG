@@ -200,4 +200,43 @@ namespace DrownedStar.Editor.HeroStage
         // The roll of the arms stays in the bone that has it; HeroTwist spreads it over the twist bones.
         private const float ArmTwist = 0;
     }
+
+    /// <summary>
+    /// The normals of a corrective shape X arrive as a shape X__n, a centimetre for one (tools/blender/hero/stage/export_model.py). Here the two become one.
+    /// Touches the hero's model only.
+    /// </summary>
+    public sealed class HeroShapeImport : AssetPostprocessor
+    {
+        private void OnPostprocessModel(GameObject model)
+        {
+            if (assetPath != HeroStageBuild.Model) return;
+            int made = 0;
+            foreach (SkinnedMeshRenderer r in model.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+            {
+                Mesh m = r.sharedMesh;
+                if (m == null || m.blendShapeCount == 0) continue;
+                int n = m.vertexCount, all = m.blendShapeCount;
+                var shapes = new List<(string name, Vector3[] place, Vector3[] normal)>();
+                for (int k = 0; k < all; k++)
+                {
+                    string name = m.GetBlendShapeName(k);
+                    if (name.EndsWith("__n")) continue;
+                    Vector3[] place = new Vector3[n], normal = new Vector3[n], unused = new Vector3[n];
+                    m.GetBlendShapeFrameVertices(k, 0, place, normal, unused);
+                    int with = m.GetBlendShapeIndex(name + "__n");
+                    if (with >= 0)
+                    {
+                        m.GetBlendShapeFrameVertices(with, 0, normal, new Vector3[n], unused);
+                        for (int i = 0; i < n; i++) normal[i] *= 100;
+                        made++;
+                    }
+                    shapes.Add((name, place, normal));
+                }
+                if (shapes.Count == all) continue;
+                m.ClearBlendShapes();
+                foreach ((string name, Vector3[] place, Vector3[] normal) in shapes) m.AddBlendShapeFrame(name, 100, place, normal, null);
+            }
+            if (made > 0) Debug.Log("[HeroStage] " + made + " corrective shapes with normals of their own");
+        }
+    }
 }

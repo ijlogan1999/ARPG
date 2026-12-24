@@ -7,5 +7,5 @@ bash $T/fine.sh a,under,tweed pack Skin Arm Coat Kit Book Plain Tweed
 mkdir -p $H/game/full; cp $H/game/sheet_*.npz $H/game/full/
 SKINTEX=1 bash $T/fine.sh - slim,seat,tang,bake,tex,zones Skin Arm Coat Kit Book Plain Tweed
 python hair/build.py 2>&1 | tail -n 3
-python weights.py 2>&1 | tail -n 4; python fit.py 2>&1 | tail -n 8
+python weights.py 2>&1 | tail -n 4; python fit.py 2>&1 | tail -n 8; OMP_NUM_THREADS=2 OPENBLAS_NUM_THREADS=2 python shapes.py 2>&1 | grep -v "chain:" | tail -n 3
 for l in a under tweed; do "$B" -b --factory-startup -noaudio -P assemble.py -- $l 2>&1 | grep -E "Error|Trace|triangles|tris" ; done; date

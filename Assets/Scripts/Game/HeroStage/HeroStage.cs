@@ -25,6 +25,7 @@ namespace DrownedStar.Game.HeroStage
         private HeroRopes _ropes;
         private HeroTwist _twist;
         private HeroArms _arms;
+        private HeroShapes _shapes;
         private readonly HashSet<string> _hung = new(); // zones of what hangs at her hip now
         private HeroFeet _feet;
         private HeroFace _face;
@@ -87,6 +88,7 @@ namespace DrownedStar.Game.HeroStage
             _ropes = new HeroRopes(file, Bone, body.transform);
             _twist = new HeroTwist(Bone, body.transform);
             _arms = new HeroArms(file, Bone) { Worn = _hung.Contains };
+            _shapes = new HeroShapes(file, Bone, body.transform, meshes);
             _feet = new HeroFeet(Bone, body.transform);
             _face = new HeroFace(transform, Bone, meshes.Where(m => m.sharedMesh.GetBlendShapeIndex("Blink_L") >= 0).ToArray(), file.eyes);
             Clips = new HeroAnimator(body, clips, HeroClips.Read(clipInfo.text));
@@ -217,6 +219,7 @@ namespace DrownedStar.Game.HeroStage
             _springs.Tick(dt);
             _arms.Tick(1 - Carry());
             _twist.Tick();
+            _shapes.Tick();
             _ropes.Grip = Clips.Held();
             _ropes.Tick();
         }

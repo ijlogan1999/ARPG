@@ -18,6 +18,7 @@ namespace DrownedStar.Game.HeroStage
         public HeroRope[] ropes;
         public HeroBox[] boxes; // what hangs at her hip outside the cloth
         public HeroArm[] arms;  // which arm keeps off it
+        public HeroDrive[] drives; // what switches the corrective shapes on
         public float[] lods;
 
         /// <summary>Reads the file; missing lists come back empty.</summary>
@@ -50,6 +51,8 @@ namespace DrownedStar.Game.HeroStage
     [Serializable] public sealed class HeroBox { public string zone, bone; public float[] at, side, back, up, rangeBack, rangeUp, points; public float turn, cloth, gap; }
     /// <summary>The outer side of such a box and the balls along forearm and hand that stay outside of it. All vectors in the space of their bones.</summary>
     [Serializable] public sealed class HeroArm { public string zone, bone, arm; public float[] side, away, back, up, rangeBack, rangeUp; public float far; public HeroBall[] balls; }
+    /// <summary>Corrective shapes that the direction of a bone, seen from its parent, switches on. ways: directions in the bind pose, in Blender's axes, the first without a shape; matrix: turns the angles to them into shares.</summary>
+    [Serializable] public sealed class HeroDrive { public string parent, bone; public string[] shapes; public float[] ways, matrix; }
     /// <summary>A ball on a bone.</summary>
     [Serializable] public sealed class HeroBall { public string bone; public float[] at; public float r; }
     /// <summary>A chain that runs out of a ring at one end and is fixed to something at the other. <c>shown</c> metres hang out at rest, the bones before that lie behind the ring.</summary>

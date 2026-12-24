@@ -174,6 +174,12 @@ class Rig:
             m = np.array([S + "Sleeve" in k for k in isl]); t = step(.003, reach, d[c.w[m]])[:, None]; w = W[m]; i = [s.ix[S + "UpperArm"], s.ix[S + "LowerArm"]]; o = np.zeros_like(w); o[:, i] = w[:, i]; q = o.sum(1, keepdims=True); W[m] = w * (1 - t) + np.where(q > .05, o / np.maximum(q, 1e-6), np.eye(len(s.names))[i[0]]) * t
         return W
 
+    def joined(s, c, W, to, reach=.045):
+        """Weights of a sleeve that is sewn to a shirt: at its upper edge those of the shirt, from reach on its own, measured along the cloth: under the arm its lower part hangs beside the ribs."""
+        from scipy.sparse.csgraph import dijkstra
+        n = len(c.V); e = np.sort(np.concatenate([c.F[:, [0, 1]], c.F[:, [1, 2]], c.F[:, [2, 0]]]), 1); e, k = np.unique(e, axis=0, return_counts=True); rim = e[k == 1]; g = connected_components(coo_matrix((np.ones(len(rim)), (rim[:, 0], rim[:, 1])), (n, n)), False)[1]; u = np.unique(rim); top = u[g[u] == g[u[c.V[u, 2].argmax()]]]
+        ln = np.linalg.norm(c.V[e[:, 0]] - c.V[e[:, 1]], axis=1); d = dijkstra(coo_matrix((ln, (e[:, 0], e[:, 1])), (n, n)).tocsr(), False, top, min_only=True)[c.w]; t = step(reach, .010, d)[:, None]; return W * (1 - t) + to.give(c.V[c.w]) * t
+
     def zone(s, z, D, full=None):
         V, F, P = D["V"].astype(float), D["F"], D["part"]; parts = [str(k) for k in D["parts"]]; isls = np.array([str(k) for k in D["isls"]]); I = isls[D["isl"]]; pv = np.zeros(len(V), int); pv[F.ravel()] = np.repeat(P, 3); W = np.full((len(V), len(s.names)), np.nan); name = np.array(parts)[pv]
         if z in ("Body_Head", "Body_ArmR", "Body_HandL"):
@@ -192,7 +198,7 @@ class Rig:
             for p, r in MAIN[z].items():
                 fm = S["LP"][S["LF"][:, 0]] == names.index(p)
                 if not fm.any(): continue
-                u, inv = np.unique(S["LF"][fm], return_inverse=True); X = S["LV"][u].astype(float); base = lambda q: np.array([k.split(":")[0] for k in q]); c = Cloth(X, inv.reshape(-1, 3), S["LW"][u], base(si[u])); R_ = s.raw(z, p, X, si[u]); c.even(s.sleeves(c, R_, si[u]) if p == "jacket" else R_, r); C.append((p, c)); m = name == p; W[m] = c.give(V[m], panel=base(I[m]))
+                u, inv = np.unique(S["LF"][fm], return_inverse=True); X = S["LV"][u].astype(float); base = lambda q: np.array([k.split(":")[0] for k in q]); c = Cloth(X, inv.reshape(-1, 3), S["LW"][u], base(si[u])); R_ = s.raw(z, p, X, si[u]); R_ = s.joined(c, R_, dict(C)["shirt"]) if z == "Bound_Under" and p == "rsleeve" else R_; c.even(s.sleeves(c, R_, si[u]) if p == "jacket" else R_, r); C.append((p, c)); s.cloth[z, p] = c; m = name == p; W[m] = c.give(V[m], panel=base(I[m]))
             todo = np.isnan(W[:, 0]); g = pieces(F, len(V))
             if todo.any():
                 X = V[todo]; best = np.full(len(X), 1e9); w = np.zeros((len(X), len(s.names)))

@@ -88,7 +88,7 @@ class Under(Scholar):
         q = X - c[:, None]; al, u, v = ((q * w[:, None]).sum(2) for w in (tg, fr, sd)); L = np.append(0, np.cumsum(np.linalg.norm(np.diff(c, axis=0), axis=1))); Le = L[np.linalg.norm(c - s.J2["LeftLowerArm"], axis=1).argmin()]; e = Le - L[:, None] - al; on = smoothstep((.205 - e) / .060); Z = np.fft.fft((u + 1j * v)[:, :-1], axis=1); o_ = np.abs(np.fft.fftfreq(Z.shape[1], 1 / Z.shape[1])); d2 = np.diff(np.eye(n), 2, axis=0); w = np.where(np.arange(n) < 8, 50.0, 1.0); Z = np.linalg.solve(np.diag(w) + 90 * d2.T @ d2, w[:, None] * Z) * np.where(o_ < 2, 1.0, np.where(o_ < 3, .55, 0)); Z = np.fft.ifft(Z, axis=1); Z = np.concatenate([Z, Z[:, :1]], 1); Z = (u + 1j * v) * (1 - on) + Z * on
         ph, r = np.angle(Z), np.abs(Z); a = np.degrees(ph); b = (L[-1] - L)[:, None]; H = 1.12 * creases(a, e, .046, s.ELBOW, .76) * on * smoothstep((b - .050) / .040); r = r + (.0034 + .0040 * smoothstep(np.cos(ph - 95 * DEG)) * smoothstep((b - .03) / .05)) * on + H; Y = c[:, None] + tg[:, None] * (al + .30 * np.gradient(H, axis=0))[..., None] + (fr[:, None] * np.cos(ph)[..., None] + sd[:, None] * np.sin(ph)[..., None]) * r[..., None]; Y[:, -1] = Y[:, 0]; Y = X * (1 - on[..., None]) + Y * on[..., None]
         for _ in range(3): e_, n_, _c = s.b1.dist(Y, 6); Y = Y + n_ * (np.clip(.0042 - e_, 0, .010) * (s.b1.t.query(Y)[0] < .03) * on)[..., None]
-        V[i] = Y; s.gs, s.Vs = g, V; D = g.pack(); D["F"] = f.outward(D, V, g, s.J2); D["F"] = tucked_in(D, g); s.Ds = D
+        V[i] = Y; s.gs, s.Vs = g, V; D = g.pack(); D["F"] = f.outward(D, V, g, s.J2); s.low_ = 1.105 if type(s) is Under else 1.200; D["F"] = tucked_in(D, g, s.low_); s.Ds = D  # without a jacket the shirt shows when she bends down: there it goes a hand's breadth down into the trousers
 
     def iron(s, name, seeds, V, D):
         s.D = D; V = s.relax(V, seeds); W, F = f.weld(D, V); q = s.P[name]; s.P[name] = (W, F, *q[2:]); return V
@@ -275,6 +275,9 @@ class Under(Scholar):
             if nm == "ptrousers": rr = np.hypot(*(V[:, :2] - c[:2]).T); e_ = np.maximum(zb - .019 - V[:, 2], 0); w_ = (1 - smoothstep(e_ / .030)) * (V[:, 2] < zb - .012) * (rr < .19) * (rr > 1e-6); V[:, :2] += (V[:, :2] - c[:2]) * (w_ * np.maximum(Rb - .0032 + .30 * e_ - rr, 0) / np.maximum(rr, 1e-6))[:, None]; rr = np.hypot(*(V[:, :2] - c[:2]).T); d = V[:, :2] - c[:2]  # every fold is caught in the seam of the band
             if nm == "ptrousers": g_ = on(gp) * smoothstep((V[:, 2] - zb + .060) / .045) * (rr < .19) * (rr < lim); V[:, :2] += d * (g_ * (lim / np.maximum(rr, 1e-6) - 1))[:, None]  # the trousers are sewn to it and stand off with it, the shirt stays on her back
             s.P[nm] = (np.asarray(V, np.float32), F, *r)
+        V, F, *r = s.P["pshirt"]; V = np.array(V, float); B = T.Body(np.asarray(s.P["ptrousers"][0], float), np.asarray(s.P["ptrousers"][1])); B.N *= np.sign((B.N * ((B.V - [0, .02, 1.0]) * [1, 1, 0])).sum()); i = np.nonzero((V[:, 2] < 1.202) & (np.hypot(V[:, 0], V[:, 1]) < .22))[0]
+        for _ in range(5): e, n, _c = B.dist(V[i], 6); V[i] -= n * np.maximum(e + .0036, 0)[:, None]
+        s.P["pshirt"] = (V.astype(np.float32), F, *r)  # what is tucked in stays inside
         th_ = np.linspace(21, -8.5, 15) * DEG; Rf = np.interp(th_, T.TH, R); o_ = np.stack([np.sin(th_), -np.cos(th_), 0 * th_], 1); C_ = c + o_ * (Rf - .0032 + .0052 * smoothstep((19 * DEG - th_) / .13) + .0010 * smoothstep((8 * DEG - th_) / .12))[:, None] + up * s.bandz(th_)[:, None]; q_ = np.linspace(0, 1, 15); s.ribbon("bandend", C_, o_, .0372 * np.where(q_ > .86, np.sqrt(np.clip(1 - ((q_ - .86) / .165) ** 2, .1, 1)), 1), .0021, CLOTHC, .9, up=up)
         k = 11; s.P.put("bracebutton900", *button(C_[k] + o_[k] * .0030, o_[k], .0072), HORN, 0, 0, .35)
 
@@ -300,6 +303,7 @@ class Under(Scholar):
 
 class Tweed(Under):
     """What she owned on the day she was dismissed: a jacket bought for a taller man, the right sleeve unpicked above the elbow."""
+    ROLL = 15  # without the garter the turned-up edge lies straight on the sleeve
     COATKW = dict(d=.0065, pad=(.005, .004), wide=(.026, .024), hem=(lambda a: .7665 + .012 * np.cos(a * DEG) - .047 * np.exp(-((a - 68) / 60) ** 2) + .006 * (a / 180) ** 2, lambda a: .7665 + .012 * np.cos(a * DEG) + .034 * np.exp(-((a - 88) / 46) ** 2) + .004 * (a / 180) ** 2), flare=two(flat(.030), flat(.024)), sleeve=(1.035, .300), scut=(None, None), sopen=(0, 0), overlap=(.046, .036), neck_open=.10, vopen=(.004, .008), zbreak=1.199, roll=True, cut=((1.006, .112, .040), (1.006, .100, .040)), over=.0055, cuffr=.0470, folds=(5.5, .0024, .0060),
                   belt=False, ease_waist=.006, ease_free=(.006, .018), ease_hip=.017, ease_above=.020, sleeve_ease=.024, cuff_ease=.024, vent=.50, sweep=(0, 0), nl=50, zk=1.105, zh=.96, st=((.212, .012, 1.487), (.208, .012, 1.487)))
     CUFF = .018; BTN = (1.244, 1.130, 1.018); GORGE = 6; LAPEL = 7; SOCK = .080; LINE = ([-.066, -.045, -.015, .015, .040, .064, .090], [.106, .103, .094, .093, .104, .127, .142]); LOW = .026; PADS = (.004, .007)

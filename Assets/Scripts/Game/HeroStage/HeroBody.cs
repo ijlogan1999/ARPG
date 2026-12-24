@@ -78,6 +78,62 @@ namespace DrownedStar.Game.HeroStage
         }
     }
 
+    /// <summary>What cloth and skin do at a joint and bones cannot: shapes that the angle of the joint switches on. The same rule as drive() in tools/blender/hero/posed.py, the shapes come from shapes.py.</summary>
+    public sealed class HeroShapes
+    {
+        private sealed class Drive { public Transform Parent, Bone; public Quaternion ParentRest, BoneRest; public Vector3[] Ways; public float[] Matrix, Angles; public List<(SkinnedMeshRenderer mesh, int shape)>[] On; public float[] Now; }
+
+        private readonly List<Drive> _drives = new();
+        private readonly Transform _root;
+
+        public HeroShapes(HeroFile file, Func<string, Transform> find, Transform root, SkinnedMeshRenderer[] meshes)
+        {
+            _root = root;
+            foreach (HeroDrive d in file.drives ?? Array.Empty<HeroDrive>())
+            {
+                if (find(d.parent) == null || find(d.bone) == null) continue;
+                int n = d.ways.Length / 3;
+                var x = new Drive { Parent = find(d.parent), Bone = find(d.bone), Matrix = d.matrix, Ways = new Vector3[n], Angles = new float[n + 1], On = new List<(SkinnedMeshRenderer, int)>[n - 1], Now = new float[n - 1] };
+                x.ParentRest = Quaternion.Inverse(root.rotation) * x.Parent.rotation;
+                x.BoneRest = Quaternion.Inverse(root.rotation) * x.Bone.rotation;
+                for (int i = 0; i < n; i++) x.Ways[i] = new Vector3(-d.ways[i * 3], d.ways[i * 3 + 2], -d.ways[i * 3 + 1]);
+                for (int i = 0; i < n - 1; i++)
+                {
+                    x.On[i] = new List<(SkinnedMeshRenderer, int)>();
+                    foreach (SkinnedMeshRenderer m in meshes)
+                    {
+                        int k = m.sharedMesh.GetBlendShapeIndex(d.shapes[i]);
+                        if (k >= 0) x.On[i].Add((m, k));
+                    }
+                }
+                _drives.Add(x);
+            }
+        }
+
+        /// <summary>Runs last, when every bone of the body is in its place.</summary>
+        public void Tick()
+        {
+            Quaternion root = Quaternion.Inverse(_root.rotation);
+            foreach (Drive d in _drives)
+            {
+                Vector3 way = root * d.Bone.rotation * Quaternion.Inverse(d.BoneRest) * d.Ways[0];
+                way = Quaternion.Inverse(root * d.Parent.rotation * Quaternion.Inverse(d.ParentRest)) * way;
+                int n = d.Ways.Length;
+                for (int i = 0; i < n; i++) d.Angles[i] = Mathf.Acos(Mathf.Clamp(Vector3.Dot(d.Ways[i], way), -1, 1));
+                d.Angles[n] = 1;
+                for (int k = 1; k < n; k++)
+                {
+                    float w = 0;
+                    for (int i = 0; i <= n; i++) w += d.Angles[i] * d.Matrix[i * (n + 1) + k];
+                    w = Mathf.Clamp01(w) * 100;
+                    if (Mathf.Abs(w - d.Now[k - 1]) < 0.05f) continue;
+                    d.Now[k - 1] = w;
+                    foreach ((SkinnedMeshRenderer mesh, int shape) in d.On[k - 1]) mesh.SetBlendShapeWeight(shape, w);
+                }
+            }
+        }
+    }
+
     /// <summary>Her arm passes outside of what hangs at her hip: it is lifted sideways, just so far that the hand clears it. The same rule as Stage._apart in tools/blender/hero/posed.py.</summary>
     public sealed class HeroArms
     {

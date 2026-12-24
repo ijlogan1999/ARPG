@@ -47,9 +47,9 @@ def recols(g, V, name, cs):
     return n, np.concatenate(W)
 
 
-def tucked_in(D, g):
+def tucked_in(D, g, low=1.200):
     """Faces of the shirt above the waistband: the rest is inside the trousers."""
-    t = np.concatenate([(p["X"][..., 2] > (0 if "Sleeve" in k else 1.200)).ravel() for k, p in g.panels.items()]); return D["F"][t[D["F"]].all(1)]
+    t = np.concatenate([(p["X"][..., 2] > (0 if "Sleeve" in k else low)).ravel() for k, p in g.panels.items()]); return D["F"][t[D["F"]].all(1)]
 
 
 def cuffed(s, u0=.016, u1=.078, split=-2.25, down=0.0, slim=1.0, start=.150, twist=0.0, seg=(2, 2, 2, 2, 2, 2, 2, 1), rows=((.128, 0, .0105, .0030, .15), (.110, 0, .0112, .0045, .45), (.096, .002, .0118, .0060, .85), (.0865, .005, .0112, .0070, 1.0), (.0815, .0075, .0092, .0050, .95), (.0808, .0035, .0068, .0012, .8), (.0785, 0, .0040, 0, .4), (.0680, 0, .0034, 0, .1))):
@@ -64,7 +64,7 @@ def cuffed(s, u0=.016, u1=.078, split=-2.25, down=0.0, slim=1.0, start=.150, twi
         k = smoothstep((start - .010 - u) / (.035 if start < .16 else .060)); fold0 = fold(twist * (u - .0785)); fold0[-1] = fold0[0]; u = u - down; uu = u - ov * slim * low ** 1.5; off = .0040 + (off - .0040) * slim if off > .0040 else off; R.append(ring(th, uu, (o0 * (1 - k) + off * k) + lo * slim * low * k + rnd(th, uu) * k + .0046 * am * (.4 + .6 * slim) * pl * fold0))
     R = np.array(R); R[:, -1] = R[:, 0]; l = np.append(0, np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=2).mean(1))); t0 = X[k0] - X[k0 - 2]; t0 /= np.linalg.norm(t0, axis=1)[:, None]; sp = CubicSpline(l, R, axis=0, bc_type=((1, t0), (2, np.zeros_like(t0)))); G = sp(np.concatenate([np.linspace(l[k], l[k + 1], m + 1)[1:] for k, m in enumerate(seg)])); P = p["P"]
     Xn = np.concatenate([X[k0:k0 + 1], G]); arc = np.append(0, np.cumsum(np.linalg.norm(np.diff(Xn, axis=0), axis=2).mean(1)))[1:]; lp = np.append(0, np.cumsum(np.linalg.norm(np.diff(P[k0:], axis=0), axis=2).mean(1))); u = np.interp(arc, lp, np.arange(len(lp))); i = np.minimum(u.astype(int), len(lp) - 2); f_ = (u - i)[:, None, None]; Pn = P[k0:][i] * (1 - f_) + P[k0:][i + 1] * f_; Pn[..., 1] += (np.sign(P[k0 + 1, 0, 1] - P[k0, 0, 1]) * np.maximum(arc - lp[-1], 0))[:, None]
-    s.gs, s.Vs = n, V = regrid(g, V, "LeftSleeve", k0, G, Pn); s.sleeve0 = k0; D = n.pack(); D["F"] = f.outward(D, V, n, s.J2); D["F"] = tucked_in(D, n); s.Ds = D; W, F = f.weld(D, V); a = s.P.get("pshirt"); s.P["pshirt"] = (np.asarray(W, np.float32), F, *a[2:])
+    s.gs, s.Vs = n, V = regrid(g, V, "LeftSleeve", k0, G, Pn); s.sleeve0 = k0; D = n.pack(); D["F"] = f.outward(D, V, n, s.J2); D["F"] = tucked_in(D, n, getattr(s, "low_", 1.200)); s.Ds = D; W, F = f.weld(D, V); a = s.P.get("pshirt"); s.P["pshirt"] = (np.asarray(W, np.float32), F, *a[2:])
     # the band: one turn and a finger's breadth more, the lower corners cut round
     nc, nr = 67, 9; ov = .019 / mean(.045); a = np.linspace(0, 2 * np.pi + ov, nc); al = a * mean(.045); t = split - .35 + a; end = np.minimum(al, al[-1] - al); lo_ = u0 + .0065 * (1 - np.sqrt(1 - np.clip(1 - end / .0065, 0, 1) ** 2)) + .0012 * np.sin(t * 2 + 1); C = []
     for v in np.linspace(1, 0, nr): uu = lo_ + (u1 + .0010 * np.sin(t * 3) - lo_) * v; C.append(ring(t, uu, .0024 + .0030 * v + band_(t, uu) + .0024 * smoothstep((a - 2 * np.pi + .22) / .30) - .0004 * np.exp(-((al[-1] - al) / .006) ** 2) + .0013 * np.exp(-((al - al[-1] + .030) / .0075) ** 2) * np.exp(-((v - .5 - .012 * (al - al[-1])) / .30) ** 2) + .0007 * np.sin(t * 5 + v * 4) * np.sin(np.pi * v)))
@@ -190,8 +190,10 @@ class Scholar(Plain, Hero):
 
     def glove(s, rgb): pass
 
+    ROLL = 12  # the rolled part begins under the garter
+
     def rsleeve(s):
-        super().rsleeve(); X, F, *a = s.P["rsleeve"]; q = np.asarray(X).reshape(-1, 72, 3); n = 12; s.P["rsleeve"] = (q[n:].reshape(-1, 3), T.grid_faces(len(q) - n, 72) if False else np.asarray(F)[np.asarray(F).min(1) >= n * 72] - n * 72, SHIRT, *a[1:])
+        super().rsleeve(); X, F, *a = s.P["rsleeve"]; q = np.asarray(X).reshape(-1, 72, 3); n = s.ROLL; s.P["rsleeve"] = (q[n:].reshape(-1, 3), T.grid_faces(len(q) - n, 72) if False else np.asarray(F)[np.asarray(F).min(1) >= n * 72] - n * 72, SHIRT, *a[1:])
 
     def skin(s):
         super().skin(); b = f.rest("L3")[0]; k = b.bone(("LeftLowerArm", "LeftHand", "LeftThumb", "LeftIndex", "LeftMiddle", "LeftRing", "LeftLittle")) > .5; F = b.F[k[b.F].all(1)]; X = rig.skin(b.V, b.W, s.M, b.names); have = cKDTree(s.P["body"][0]).query(X)[0] < 1e-5; F = F[~have[F].all(1)]; u = np.unique(F)  # the wrist belongs to the body already

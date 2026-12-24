@@ -312,7 +312,7 @@ class Hero:
         """The very shirt she wears without the coat, collar and cuff and all. Only its right upper arm is the gathered piece that shows in the torn armhole; the glove goes over the cuff."""
         import plain, gear; U = gear.Under; old = s.__dict__.get("tag"); s.SH, s.OPEN, s.DEEP, s.tag = U.SH, U.OPEN, U.DEEP, "scholar_a"; d0 = len(s.drafts); plain.Plain.plain_shirt(s); del s.drafts[d0:]; gear.opened(s); plain.cuffed(s, slim=.30, split=.95); plain.Plain.collar_on(s)
         if old is not None: s.tag = old
-        r = s.gs.panels["RightSleeve"]["id"]; D = s.Ds; D["F"] = D["F"][~((D["F"] >= r.min()) & (D["F"] <= r.max())).all(1)]; W, F = f.weld(D, s.Vs); s.P.pop("pshirt"); s.P.put("shirt", W, F, LINEN, .0012, 1, .85); s.rsleeve()
+        r = s.gs.panels["RightSleeve"]["id"]; D = s.Ds; D["F"] = D["F"][~((D["F"] >= r.min()) & (D["F"] <= r.max())).all(1)]; W, F = f.weld(D, s.Vs); s.P.pop("pshirt"); s.P.put("shirt", W, F, LINEN, .0012, 1, .85); s.hole_ = cKDTree(W).query(np.asarray(s.Vs, float)[r[0]])[1]; s.ring_ = W[s.hole_]; s.rsleeve()
         e, w = s.J2["LeftLowerArm"], s.J2["LeftHand"]; ax = (w - e) / np.linalg.norm(w - e); G, FG, *q = s.P["glove"]; G = np.array(G, float); u = (w - G) @ ax; m = u > -.006; C = s.cuffC; B = T.Body(C.reshape(-1, 3), T.grid_faces(*C.shape[:2])); c = w - ax * u[:, None]; o = G - c; o /= np.linalg.norm(o, axis=1)[:, None]; k = B.t.query(c + o * .034, 6)[1]; out = ((B.V[k] - c[:, None]) * o[:, None]).sum(2).max(1); need = s.gloveband(G, w, ax, u, o, m, out); s.P["glove"] = (G + o * need[:, None], FG, *q); t = cKDTree(G)
         R = s.gloveR; X = np.array(s.P["glove"][0], float); out_, rim = R[:-3], X[R[-4]]; Y = np.stack([X[r] for r in out_[::-1]]); l_ = np.cumsum(np.concatenate([np.zeros((1, len(rim))), np.linalg.norm(np.diff(Y, axis=0), axis=2)]), axis=0); o_ = rim - (w - ax * ((w - rim) @ ax)[:, None]); o_ /= np.linalg.norm(o_, axis=1)[:, None]
         for r, d_, h_ in zip(R[-3:], (.0004, .0050, .0170), (.0016, .0025, .0026)): X[r] = np.stack([[np.interp(d_, l_[:, c], Y[:, c, k_]) for k_ in range(3)] for c in range(len(rim))]) - o_ * h_  # the turned edge follows the wall it is glued to
@@ -880,13 +880,15 @@ class Hero:
         def islands(F, vis, few=80):  # a visible speck in the middle of a hidden part is a gap in the test, not a gap in the coat
             from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components as cc
             e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); e = e[vis[e].all(1)]; n = len(vis); _k, l = cc(coo_matrix((np.ones(len(e)), (e[:, 0], e[:, 1])), (n, n)), False); return vis & (np.bincount(l)[l] >= few)
+        def socket(k, V, N):  # round the torn armhole shirt and waistcoat go on under the coat: a raised arm opens it wide
+            return cKDTree(s.ring_).query(V)[0] < dict(waistcoat=.080, shirt=.055)[k] if k in ("waistcoat", "shirt") and hasattr(s, "ring_") else np.zeros(len(V), bool)
         for k in ("waistcoat", "shirt", "trousers", "body"):
             V, F, *a = s.P[k]; V = np.asarray(V, float); F = np.asarray(F); N = T.Body(V, F).N; N = N * (np.sign((N * ((V - s.J2["Chest"]) * [1, 1, 0])).sum()) if k == "shirt" else 1); gap = behind(V, N, Cv); g0 = gap.copy()
             if k == "body": g1 = behind(V, N, np.concatenate([s.Sv, s.Wv])); g1 = np.where(V[:, 2] < 1.545 + s.J2["Neck"][2] - s.J["Neck"][2], g1, 9); gap = np.minimum(gap, g1); far = (np.linalg.norm(V - s.J2["RightHand"], axis=1) > .30) & (np.linalg.norm(V - s.J2["LeftHand"], axis=1) > .16); gap = np.where(far, gap, 9)
             if k == "shirt": gap = np.minimum(gap, behind(V, N, s.Wv))
             if k == "shirt": sh_need = np.maximum(.0048 - behind(V, N, s.Wv), 0)
             if k == "trousers": gap = np.where(V[:, 2] > 1.10, gap, 9)
-            gap = np.where((k == "body") & (np.abs(V[:, 0] - s.J2["Neck"][0]) < .034) & (V[:, 1] < s.J2["Neck"][1] - .03) & (V[:, 2] > s.J2["Neck"][2] - .175), 9, gap); hid = ~islands(F, gap >= 8); d = cKDTree(V[~hid]).query(V)[0] if (~hid).any() else np.zeros(len(V)); go = hid & (d > dict(waistcoat=.040, shirt=.034, body=.010).get(k, .016)); need = np.where(hid & ~go, np.maximum(.0065 - gap, 0), 0); need = np.maximum(need, np.where(~go, np.maximum(.0060 - behind(V, N, Ca), 0), 0)) if k in ("waistcoat", "shirt", "trousers") else need; need = np.maximum(need, np.where(~go, sh_need, 0)) if k == "shirt" else need; e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); q = need.copy()
+            gap = np.where((k == "body") & (np.abs(V[:, 0] - s.J2["Neck"][0]) < .034) & (V[:, 1] < s.J2["Neck"][1] - .03) & (V[:, 2] > s.J2["Neck"][2] - .175), 9, gap); hid = ~islands(F, gap >= 8); d = cKDTree(V[~hid]).query(V)[0] if (~hid).any() else np.zeros(len(V)); go = hid & (d > dict(waistcoat=.040, shirt=.034, body=.010).get(k, .016)) & ~socket(k, V, N); need = np.where(hid & ~go, np.maximum(.0065 - gap, 0), 0); need = np.maximum(need, np.where(~go, np.maximum(.0060 - behind(V, N, Ca), 0), 0)) if k in ("waistcoat", "shirt", "trousers") else need; need = np.maximum(need, np.where(~go, sh_need, 0)) if k == "shirt" else need; e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); q = need.copy()
             for _ in range(6):
                 z = np.zeros(len(V)); c = np.zeros(len(V)); np.add.at(z, e[:, 0], q[e[:, 1]]); np.add.at(z, e[:, 1], q[e[:, 0]]); np.add.at(c, e.ravel(), 1); q = np.where(hid | (need > 0), np.maximum(need, .5 * q + .5 * z / np.maximum(c, 1)), .5 * z / np.maximum(c, 1) * .6)
             hold = np.zeros(len(V))
@@ -900,8 +902,30 @@ class Hero:
                     wc = T.Body(np.asarray(s.P["waistcoat"][0], float), np.asarray(s.P["waistcoat"][1]))
                     for _ in range(4): e_, n_, c_ = wc.dist(V, 5); bad = (e_ > -.0052) & (e_ < .030) & (np.linalg.norm(V - c_ - n_ * e_[:, None], axis=1) < .010); V = V - n_ * (np.where(bad, e_ + .0056, 0))[:, None]
                 for _ in range(3): e_, n_, c_ = t.dist(V, 4); d_, i_ = t.t.query(V); bad = (e_ > -.0050) & (e_ < .030) & (np.linalg.norm(V - c_ - n_ * e_[:, None], axis=1) < .008) & ~rim_[i_]; V = V - n_ * (np.where(bad & (hold <= 0), e_ + .0055, 0))[:, None]
-            s.__dict__.setdefault("culled", {})[k] = (F.copy(), go.copy(), V.copy()); F = F[~go[F].all(1)]; u = np.unique(F); m = np.full(len(V), -1); m[u] = np.arange(len(u)); s.P[k] = (V[u].astype(np.float32), m[F], *a); vc = s.P.__dict__.get("vc", {})
+            s.__dict__.setdefault("culled", {})[k] = (F.copy(), go.copy(), V.copy()); F = F[~go[F].all(1)]; u = np.unique(F); m = np.full(len(V), -1); m[u] = np.arange(len(u)); s.hole_ = m[s.hole_] if k == "shirt" and hasattr(s, "hole_") else getattr(s, "hole_", None); s.P[k] = (V[u].astype(np.float32), m[F], *a); vc = s.P.__dict__.get("vc", {})
             if k in vc: vc[k] = tuple(None if q_ is None else q_[u] for q_ in vc[k])
+
+    def cap(s, m=10, j=8):
+        """The gathered sleeve goes on up to the armhole of the shirt: a raised arm opens the torn shoulder of the coat, and between shirt and sleeve there was nothing."""
+        if s.pose != "a" or getattr(s, "hole_", None) is None: return
+        S, W = (T.Body(np.asarray(s.P[k][0], float), np.asarray(s.P[k][1])) for k in ("shirt", "waistcoat")); C = T.Body(np.asarray(s.W, float), s.F); e0 = s.J2["RightUpperArm"]; ax = s.J2["RightLowerArm"] - e0; ax = ax / np.linalg.norm(ax); A1 = np.array([0, -1.0, 0]); A1 -= ax * (A1 @ ax); A1 /= np.linalg.norm(A1); B1 = np.cross(ax, A1)
+        cyl = lambda P: ((P - e0) @ ax, np.arctan2((P - e0) @ B1, (P - e0) @ A1), np.hypot((P - e0) @ A1, (P - e0) @ B1)); back = lambda t, a, r: e0 + ax * t[..., None] + A1 * (np.cos(a) * r)[..., None] + B1 * (np.sin(a) * r)[..., None]
+        for B in (S, C, W): B.N *= np.sign((B.N * ((B.V - [0, .01, 1.35]) * [1, 1, 0])).sum())
+        V, F, *q = s.P["rsleeve"]; X = np.asarray(V, float).reshape(-1, 72, 3); t, a, r = cyl(X); a0 = np.angle(np.exp(1j * a[:j + 1]).mean(0)); h = s.hole_[s.hole_ >= 0]; assert len(h) > 30, "the armhole of the shirt is gone"
+        tR, aR, rR = cyl(S.V[h]); o = np.argsort(aR); sm = lambda v, k: [v := .25 * np.roll(v, 1) + .5 * v + .25 * np.roll(v, -1) for _ in range(k)][-1]; tg, rg = (sm(np.interp(a0, aR[o], v[o], period=2 * np.pi), 3) for v in (tR, rR))
+        t1, r1 = t[j], r[j]; way = np.abs(t1 - tg) + np.abs(r1 - rg); Y = []
+        for k in range(m):
+            u = k / m; tk = tg + (t1 - tg) * u; tube_ = np.array([np.interp(tk[c], t[:j + 1, c], r[:j + 1, c]) for c in range(72)]); w = smoothstep(u * way / np.minimum(.055, way)); Y.append(back(tk, a0, rg + (tube_ - rg) * w))
+        Y = np.array(Y + [X[j]])
+        for _ in range(6): Y[1:-1] = .5 * Y[1:-1] + .25 * (Y[:-2] + Y[2:]); Y[1:-1] = .5 * Y[1:-1] + .25 * (np.roll(Y[1:-1], 1, 1) + np.roll(Y[1:-1], -1, 1))
+        def under(P, B, gap):  # stays below a layer wherever one lies over it
+            for _ in range(4): e, n, c = B.dist(P, 5); b = (e > -gap) & (e < .035) & (np.linalg.norm(P - c - n * e[..., None], axis=-1) < .009); P = P - n * np.where(b, e + gap + .0004, 0)[..., None]
+            return P
+        M = Y[1:-1]
+        for _ in range(3): M = under(under(M, W, .0032), C, .0058); N = np.concatenate([Y[:1], M, Y[-1:]]); M = .6 * M + .2 * (N[:-2] + N[2:])
+        Y[1:-1] = under(under(M, W, .0030), C, .0055); d = Y[0] - Y[1]; d /= np.linalg.norm(d, axis=1)[:, None]; L = Y[0] + d * .008; e, n, _c = S.dist(L, 4); L -= n * (e + .0016)[:, None]; Y[0] -= S.dist(Y[0], 4)[1] * .0009  # its edge lies a finger's breadth below the shirt
+        X = np.concatenate([L[None], Y, X[j + 1:]]); i = np.arange(len(X) * 72).reshape(-1, 72); G = np.stack([i[:-1], i[1:], np.roll(i, -1, 1)[1:], np.roll(i, -1, 1)[:-1]], -1).reshape(-1, 4); f0 = [int(v) for v in F[0]]; G = G if f0[1] == f0[0] + 72 else G[:, ::-1]; s.P["rsleeve"] = (X.reshape(-1, 3).astype(np.float32), G, *q)
+        print("sleeve joined to the shirt: way from the armhole to the gathers %.0f to %.0f mm, %d rows" % (1e3 * way.min(), 1e3 * way.max(), len(X)))
 
     def wbcull(s):
         V, F, *a = s.P["wbuttons"]; t = cKDTree(s.W); n = 140; keep = [k for k in range(len(V) // n) if t.query(V[k * n:(k + 1) * n].mean(0))[0] > .022]; L = [(V[k * n:(k + 1) * n], [[i - k * n for i in f_] for f_ in F if k * n <= f_[0] < (k + 1) * n]) for k in keep]
@@ -1315,7 +1339,7 @@ def anchors(h):
 
 def build(pose="lucid"):
     h = Hero(pose); t = time.time()
-    for k in ("skin", "eyes", "shirt", "boots", "trousers", "waistcoat", "coat", "collar", "stubs", "book", "hair", "cull", "wbcull", "rawedges"):
+    for k in ("skin", "eyes", "shirt", "boots", "trousers", "waistcoat", "coat", "collar", "stubs", "book", "hair", "cull", "wbcull", "rawedges", "cap"):
         getattr(h, k)(); print("%-10s %.1fs" % (k, time.time() - t), flush=True)
     return h
 

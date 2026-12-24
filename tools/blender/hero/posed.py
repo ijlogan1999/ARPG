@@ -64,6 +64,47 @@ def capsules(S, actor=None):
     return C
 
 
+# Corrective shapes (shapes.py): the joints and their key poses. arm: degrees up from hanging straight down, degrees from sideways to the front; hip: degrees forward, degrees outward; elbow, knee: degrees about the bone's own x axis.
+JOINTS = dict(arm=("UpperChest", "UpperArm", dict(A=(95, 0), B=(130, 8), C=(163, 20), F=(90, 90), D=(115, 48))), elbow=("UpperArm", "LowerArm", dict(E=70, G=130)), hip=("Hips", "UpperLeg", dict(H=(85, 5), I=(98, 26))), jaw=("Head", "Jaw", dict(O=16)), neck=("UpperChest", "Neck", dict(U=-24)), knee=("UpperLeg", "LowerLeg", dict(K=-70, N=-125)))
+
+
+def aim(up, front, sg):
+    """Direction of an upper arm in the space of the upper chest. sg: 1 left, -1 right."""
+    a, b = np.radians(up), np.radians(front); return np.array([sg * np.sin(a) * np.cos(b), -np.sin(a) * np.sin(b), -np.cos(a)])
+
+
+def way(S, joint, key, s, sg):
+    """Direction of a bone in a key pose, in the axes of the bind pose."""
+    if joint == "arm": return aim(*key, sg)
+    b = S[s + JOINTS[joint][1]]; d = un(np.array(b["tail"]) - b["head"])
+    if joint == "hip": return turn(np.array([0, 0, 1.0]), sg * np.radians(key[1]))[0] @ turn(np.array([1.0, 0, 0]), -np.radians(key[0]))[0] @ d
+    return turn(np.array(b["frame"])[:, 0], np.radians(key))[0] @ d
+
+
+DRIVES = []
+MIDDLE = ("jaw", "neck")  # joints that are there only once
+
+
+def drives():
+    """What switches the shapes on: the direction of a bone seen from its parent. Each entry: parent, bone, names of the shapes, directions (the first is the bind pose), and the matrix that turns angles to these directions into shares."""
+    if not DRIVES:
+        S = {b["name"]: b for b in json.load(open(os.path.join(RIG, "skeleton.json")))}
+        for joint, (parent, bone, keys) in JOINTS.items():
+            for s, sg in (("Left", 1), ("Right", -1)) if joint not in MIDDLE else (("", 1),):
+                D = np.array([un(np.array(S[s + bone]["tail"]) - S[s + bone]["head"])] + [way(S, joint, k, s, sg) for k in keys.values()]); A = np.arccos(np.clip(D @ D.T, -1, 1)); n = len(D)
+                DRIVES.append((parent if parent + "" in S else s + parent, s + bone, ["%s_%s" % (k, s[0] if s else "M") for k in keys], D, np.linalg.inv(np.block([[A, np.ones((n, 1))], [np.ones((1, n)), np.zeros((1, 1))]]))))
+    return DRIVES
+
+
+def drive(M):
+    """How much of every corrective shape a frame needs: {name: share}. Between the key poses the shares go over into each other in straight lines (radial basis functions with the angle itself as kernel)."""
+    o = {}
+    for parent, bone, names, D, I in drives():
+        d = M[parent][0].T @ (M[bone][0] @ D[0]); w = np.r_[np.arccos(np.clip(D @ d, -1, 1)), 1] @ I
+        for k, q in zip(names, w[1:]): o[k] = float(np.clip(q, 0, 1))
+    return o
+
+
 class Springs:
     def __init__(s, S, chains, caps, links=(), spring=SPRING, floor=0.0, worn=()):
         """S: bones by name; chains: lists of bone names from the body to the end; worn: bones of the boxes that hang at her hip."""
@@ -365,6 +406,8 @@ def hang(a, b, L, n=0, g=(0, 0, -1.0), at=None):
 def skin(D, M, keys=("V", "N")):
     """Points and normals of a zone (arrays V, N, W, bones) in a frame."""
     V, W, B = np.asarray(D["V"], float), D["W"], [str(b) for b in D["bones"]]; o = np.zeros_like(V); N = np.zeros_like(V); n0 = np.asarray(D["N"], float)
+    for k, w in drive(M).items():
+        if w > .004 and "shape_" + k in D: V = V + w * D["shape_" + k]; n0 = n0 + w * D["nshape_" + k]
     for k, b in enumerate(B):
         i = np.nonzero(W[:, k] > 1e-5)[0]
         if len(i): A, t = M[b]; w = W[i, k, None]; o[i] += w * (V[i] @ A.T + t); N[i] += w * (n0[i] @ A.T)

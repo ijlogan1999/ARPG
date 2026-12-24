@@ -55,7 +55,9 @@ def mesh(name, D, arm, materials):
     shapes = [k for k in D if k.startswith("shape_")]
     if shapes:
         o.shape_key_add(name="Basis")
-        for k in shapes: s = o.shape_key_add(name=k[6:]); s.data.foreach_set("co", (V + D[k].astype(np.float32)).ravel())
+        for k in shapes:
+            s = o.shape_key_add(name=k[6:]); s.data.foreach_set("co", (V + D[k].astype(np.float32)).ravel())
+            if "n" + k in D: s = o.shape_key_add(name=k[6:] + "__n"); s.data.foreach_set("co", (V + .01 * D["n" + k].astype(np.float32)).ravel())  # FBX has no room for the normals of a shape: they travel as a shape of their own, a centimetre for one, see HeroImport.cs
     o.parent = arm; m = o.modifiers.new("Armature", "ARMATURE"); m.object = arm; return o
 
 

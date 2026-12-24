@@ -4,8 +4,8 @@ F4 = ("Index", "Middle", "Ring", "Little")
 
 
 # how far index, middle, ring and little finger bend until their tips press into the palm, measured on the finished hands (the glove is thicker, the bare fingers are longer)
-FIST = dict(Right=((93, 115, 64), (96, 116, 66), (99, 118, 68), (105, 126, 74)), Left=((92, 112, 64), (94, 112, 66), (97, 114, 68), (103, 122, 74)))
-THUMB = dict(Right=(-6, 39, 20, 58, 36), Left=(-21, -30, -25, 63, 42))  # its root (x, y, z), its middle and its last joint: it lies across index and middle finger from outside
+FIST = dict(Right=((88, 120, 57), (92, 121, 58), (95, 121, 60), (101, 125, 70)), Left=((88, 112, 62), (91, 113, 64), (94, 114, 66), (100, 121, 73)))
+THUMB = dict(Right=(12, 15, -27, 34, 52), Left=(8, -21, 25, 35, 60))  # its root (x, y, z), its middle and its last joint: it lies across index and middle finger from outside
 
 
 def fist(S, k=1.0):
@@ -24,6 +24,7 @@ def arms(up, fwd=0.0, elbow=0.0, shrug=.33):
 
 POSES = dict(
     rest=dict(), overhead=dict(G=dict(arms(164, -18), UpperChest=[("X", -6)], Head=[("X", -8)])), sides=dict(G=arms(90)), down=dict(G=arms(6)),
+    cast=dict(G={**{k: v for k, v in arms(130, -40).items() if k[0] == "R"}, "LeftUpperArm": [("Y", 8), ("X", -22)], "LeftLowerArm": [("X", -58)], "Chest": [("Z", 8)], "Head": [("Z", -8), ("X", -6)]}),
     front=dict(G={"LeftShoulder": [("Z", -14)], "RightShoulder": [("Z", 14)], "LeftUpperArm": [("Y", 27), ("X", -90)], "RightUpperArm": [("Y", -27), ("X", -90)]}),
     crouch=dict(root=(0, .10, -.52), feet={"Left": (.05, -.05, 14), "Right": (-.05, .02, -14)}, G={"Hips": [("X", 22)], "Spine": [("X", 16)], "Chest": [("X", 14)], "Neck": [("X", -18)], "Head": [("X", -20)], "LeftUpperArm": [("Y", 14), ("X", -42)], "RightUpperArm": [("Y", -14), ("X", -42)], "LeftLowerArm": [("X", -62)], "RightLowerArm": [("X", -62)]}),
     twist=dict(G={"Spine": [("Z", 14)], "Chest": [("Z", 16)], "UpperChest": [("Z", 16)], "Neck": [("Z", 22)], "Head": [("Z", 30)], "LeftUpperArm": [("Y", 10), ("X", 28)], "RightUpperArm": [("Y", -10), ("X", -34)]}),

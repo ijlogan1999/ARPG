@@ -68,6 +68,11 @@ def _place(b, p):
     return np.round((np.array(p, float) - b["head"]) @ np.array(b["frame"]), 5)
 
 
+def drives():
+    """What switches the corrective shapes on, see posed.drives(). Directions stand in Blender's axes of the bind pose."""
+    return [dict(parent=p, bone=b, shapes=n, ways=D.round(5).ravel().tolist(), matrix=I.round(6).ravel().tolist()) for p, b, n, D, I in posed.drives()]
+
+
 def boxes(bones):
     """What hangs at her hip as a box: inner side, edges and sample points in the space of its bone, see posed.BOX. The legs push it out, it holds the cloth."""
     L = []
@@ -97,5 +102,5 @@ def ropes():
 
 if __name__ == "__main__":
     if os.path.exists(OUT) and "--force" not in sys.argv: sys.exit(OUT + " is there already, --force replaces it")
-    S, L, N = springs(); C = [b for i, a in enumerate(sys.argv) if a == "--bones" for b in json.load(open(sys.argv[i + 1]))]; D = dict(slots=SLOTS, base=BASE, full=FULL, items=ITEMS, variants=VARIANTS, springs=S, links=L, near=N, ropes=ropes(), boxes=boxes(C), arms=arms(C), colliders=capsules(), lamps=lamps(), eyes=eyes(), lods=[.25, .10, .04, .008])
+    S, L, N = springs(); C = [b for i, a in enumerate(sys.argv) if a == "--bones" for b in json.load(open(sys.argv[i + 1]))]; D = dict(slots=SLOTS, base=BASE, full=FULL, items=ITEMS, variants=VARIANTS, springs=S, links=L, near=N, ropes=ropes(), boxes=boxes(C), arms=arms(C), drives=drives(), colliders=capsules(), lamps=lamps(), eyes=eyes(), lods=[.25, .10, .04, .008])
     json.dump(D, open(OUT, "w"), indent=1); print("wrote", OUT); print(json.dumps(D["colliders"]))
