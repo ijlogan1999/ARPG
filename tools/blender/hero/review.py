@@ -28,10 +28,13 @@ def source(mode):
     hl.reset()
     if SRC.endswith(".blend"):
         with bpy.data.libraries.load(SRC) as (a, b): b.collections = ["HERO"]
-        bpy.context.scene.collection.children.link(b.collections[0])
+        bpy.context.scene.collection.children.link(b.collections[0]); own = [m for m in bpy.data.materials if m.node_tree and "CLAY" in m.node_tree.nodes]
+        if mode == "clay" and own:  # the fine model shows its baked relief in plain clay; hair and eyes stay what they are
+            for m in own: m.node_tree.nodes["CLAY"].outputs[0].default_value = 1
+            return
         if mode != "color":
             m = MAT[mode]()
-            for o in b.collections[0].all_objects:
+            for o in list(b.collections[0].objects):
                 if o.type == "MESH":
                     if not o.material_slots: o.data.materials.append(m)
                     for s in o.material_slots: s.link = "OBJECT"; s.material = m

@@ -55,7 +55,7 @@ class Hero:
         return T.Body(np.concatenate(V), np.concatenate(F))
 
     STN = (12, 9, 7)
-    HOLES = ((.68, .55, .0335, .0145, 12), (.40, .14, .0225, .0112, -14), (.545, -1.10, .0145, .0088, 8)); WRITE = 0.0; CORDS = 5; STRAPS = ("Left", "Right"); LOOSE = 1.0; WLONG = 0.0; WOPEN = (.030, .034)
+    HOLES = ((.68, .55, .0335, .0145, 12), (.40, .14, .0225, .0112, -14), (.500, -1.27, .0145, .0088, 8)); WRITE = 0.0; CORDS = 5; STRAPS = ("Left", "Right"); LOOSE = 1.0; WLONG = 0.0; WOPEN = (.030, .034)
 
     # ---------------------------------------------------------------- body
     def skin(s):
@@ -127,6 +127,11 @@ class Hero:
         h += bk * ridge(y_ + .043 + .42 * x_ - .0030 * np.sin(x_ * 70), .0042, .0026) * smoothstep((x_ + .042) / .012) * smoothstep((.034 - x_) / .012)  # and one long fold runs from the thumb across the back
         tw = (b.V[u] - w) @ ax; c_ = b.V[u] - w - ax * tw[:, None]; ph = np.arctan2(c_ @ np.cross(ax, dors), c_ @ dors); near = smoothstep((tw + .014) / .008) * (1 - smoothstep((tw - .020) / .016)); h += near * (.0013 * np.sin(tw * 900 + 1.6 * np.sin(ph * 1 + .6)) * (.55 + .45 * np.cos(ph - 2.6)) + .0006 * np.sin(tw * 1500 + 2 * np.sin(ph * 2)))
         X = X.V + nn * h[:, None]
+        for k, len_ in (("Thumb", .0055), ("Index", .0060), ("Middle", .0050), ("Ring", .0062), ("Little", .0070)):  # cut for a bigger hand: the last half inch of every finger is air, blunt and a little flat
+            d, tp = J[f"Left{k}Distal"], s.Tp[f"Left{k}Distal"]; a_ = (tp - d) / np.linalg.norm(tp - d); m_ = np.nonzero(b.bone((f"Left{k}Distal",))[u] > .30)[0]; q_ = X[m_] - d; v_ = q_ @ a_; rv = q_ - np.outer(v_, a_); r0 = np.linalg.norm(rv, axis=1); end = v_.max(); mid_ = (v_ > .35 * end) & (v_ < .55 * end); cen_ = rv[mid_].mean(0); rv = rv - cen_ * smoothstep(v_ / (.4 * end))[:, None]; R_ = np.quantile(np.linalg.norm(rv[mid_], axis=1), .6) * 1.10; vc = end - R_ * .92; r0 = np.maximum(np.linalg.norm(rv, axis=1), 1e-6); th_ = np.arctan2(r0, v_ - vc); cap = v_ > vc; c_, s_ = np.abs(np.cos(th_)) ** .86, np.abs(np.sin(th_)) ** .80; rn = np.where(cap, R_ * s_, r0 + (R_ - r0) * smoothstep((v_ - .30 * end) / (.35 * end))); vn = np.where(cap, vc + R_ * .92 * c_, v_); g_ = smoothstep((v_ - .25 * end) / (.5 * end)); vn = vn + len_ * g_; e_ = rv / r0[:, None] * rn[:, None]; pd = e_ @ dors; e_ = e_ - np.outer(pd, dors) * (.26 * g_)[:, None]; e_ = e_ + np.outer(.0013 * np.sin(vn * 620 + len(k)) * g_ * smoothstep(pd / .004), dors); w_ = smoothstep((b.bone((f"Left{k}Distal",))[u][m_] - .30) / .4)[:, None]; X[m_] = X[m_] * (1 - w_) + (d + cen_ * smoothstep(v_ / (.4 * end))[:, None] + np.outer(vn, a_) + e_) * w_
+        for k, amp_, o_ in (("Index", .0021, -.0015), ("Ring", .0024, .0010)):  # too long as well: one flat fold lies round the root of two fingers
+            p, i = J[f"Left{k}Proximal"], J[f"Left{k}Intermediate"]; al = (i - p) / np.linalg.norm(i - p); s_ = (b.V[u] - p) @ al - .0165 - o_; mk = smoothstep((b.bone((f"Left{k}Proximal", f"Left{k}Intermediate"))[u] - .45) / .3); X += nn * (mk * amp_ * np.where(s_ < 0, np.exp(-(s_ / .0065) ** 2), np.exp(-(s_ / .0028) ** 2)) * np.clip(.35 + .65 * (nn @ dors) + .3 * np.sin(np.arange(1) + len(k)), 0, 1))[:, None]
+        web = (J["LeftThumbIntermediate"] * .45 + J["LeftIndexProximal"] * .55); q_ = b.V[u] - web; pd = q_ @ dors; X += (nn * .0052 + .0030 * (web - J["LeftHand"]) / np.linalg.norm(web - J["LeftHand"])) * (np.exp(-(np.linalg.norm(q_, axis=1) / .0205) ** 2) * (1 + .45 * np.sin(pd * 420 + 1)))[:, None]  # and the crook of the thumb is a loose web
         ed = np.sort(np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]), 1); E, c = np.unique(ed, axis=0, return_counts=True); E = E[c == 1]; nb = {}
         for a, q in E: nb.setdefault(a, []).append(q); nb.setdefault(q, []).append(a)
         lp = [E[0, 0]]; prev = -1
@@ -199,12 +204,19 @@ class Hero:
     def waistcoat(s):
         b, J = s.b, s.J; hem = lambda a: np.interp(a, [0, 10, 40, 95, 180], [1.120, 1.100, 1.140, 1.155, 1.155]) - s.WLONG
         g = C.coat(b, s.tr, J, d=.0080, pad=.001, wide=-.050, hem=hem, flare=flat(.02), folds=(0, 0, 0), belt=False, overlap=(.012, .012), sleeves=False, vent=1.0, zk=1.215, zh=1.05, zwaist=1.135, nl=20, ease_hip=.012, ease_waist=.004, ease_free=.008, vopen=s.WOPEN, zbreak=1.292, neck_open=.0)
-        D, V = f.drape("h_waist_" + s.pose, g, s.M, [(s.b1.V, s.b1.F)], frames=24, quality=6, bend=.05, gsm=.35); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); D["F"] = f.outward(D, V, g, s.J2); s.Dw = D; W, F = f.weld(D, V); s.waistF = F; s.P.put("waistcoat", W, F, TOB, .0028, 1, .85); s.gw, s.Vw = g, V
+        D, V = f.drape("h_waist_" + s.pose, g, s.M, [(s.b1.V, s.b1.F)], frames=24, quality=6, bend=.05, gsm=.35); s.drafts.append(np.concatenate([p["X"].reshape(-1, 3) for p in g.panels.values()])); D["F"] = f.outward(D, V, g, s.J2); s.Dw = D; W, F = f.weld(D, V); s.waistF = F; s.gw, s.Vw = g, V; V = s.gape(V) if s.pose == "a" else V; s.Vw = V; W, F = f.weld(D, V); s.P.put("waistcoat", W, F, TOB, .0036, 1, .85)
         L = []
         G = V[g.ids["LeftF"]]
         for z in np.linspace(1.350, 1.190, 5):
             r = np.abs(g.panels["LeftFront"]["X"][:, 0, 2] - z).argmin(); p = G[r, 1]; n = T.Body(W, F).dist(p[None])[1][0]; L.append(button(p + n * .003, n, .0075))
         v, F2 = join(L); s.P.put("wbuttons", v, F2, "#3a2f24", 0, 0, .4)
+
+    def gape(s, V):
+        """She has lost eleven kilos since it was cut: from the top button up the front edges stand a finger's width off the shirt."""
+        V = V.copy()
+        for S in ("Left", "Right"):
+            i = s.gw.ids[S + "F"]; X = V[i]; arc = np.concatenate([np.zeros((len(X), 1)), np.cumsum(np.linalg.norm(np.diff(X, axis=1), axis=2), axis=1)], 1); z = X[..., 2]; h = .0150 * smoothstep((z - 1.300) / .075) * (1 - smoothstep((z - 1.455) / .045)) * np.exp(-(arc / (.050 + .012 * (S == "Right"))) ** 2) * (1.15 if S == "Left" else .9); n = np.array([0, -1.0, 0]) + .35 * np.array([1.0 if S == "Left" else -1.0, 0, 0]); V[i] = X + (n / np.linalg.norm(n)) * h[..., None]
+        return V
 
     def shirt(s):
         """Linen: what shows between the lapels, the soft collar, and the rolled right sleeve."""
@@ -233,7 +245,7 @@ class Hero:
 
     def oneshirt(s):
         """The very shirt she wears without the coat, collar and cuff and all. Only its right upper arm is the gathered piece that shows in the torn armhole; the glove goes over the cuff."""
-        import plain, gear; U = gear.Under; old = s.__dict__.get("tag"); s.SH, s.OPEN, s.DEEP, s.tag = U.SH, U.OPEN, U.DEEP, "scholar_a"; d0 = len(s.drafts); plain.Plain.plain_shirt(s); del s.drafts[d0:]; gear.opened(s); plain.cuffed(s); plain.Plain.collar_on(s)
+        import plain, gear; U = gear.Under; old = s.__dict__.get("tag"); s.SH, s.OPEN, s.DEEP, s.tag = U.SH, U.OPEN, U.DEEP, "scholar_a"; d0 = len(s.drafts); plain.Plain.plain_shirt(s); del s.drafts[d0:]; gear.opened(s); plain.cuffed(s, slim=.30); plain.Plain.collar_on(s)
         if old is not None: s.tag = old
         r = s.gs.panels["RightSleeve"]["id"]; D = s.Ds; D["F"] = D["F"][~((D["F"] >= r.min()) & (D["F"] <= r.max())).all(1)]; W, F = f.weld(D, s.Vs); s.P.pop("pshirt"); s.P.put("shirt", W, F, LINEN, .0012, 1, .85); s.rsleeve()
         e, w = s.J2["LeftLowerArm"], s.J2["LeftHand"]; ax = (w - e) / np.linalg.norm(w - e); G, FG, *q = s.P["glove"]; G = np.array(G, float); u = (w - G) @ ax; m = u > .010; C = s.cuffC; B = T.Body(C.reshape(-1, 3), T.grid_faces(*C.shape[:2])); c = w - ax * u[:, None]; o = G - c; o /= np.linalg.norm(o, axis=1)[:, None]; k = B.t.query(c + o * .034, 6)[1]; out = ((B.V[k] - c[:, None]) * o[:, None]).sum(2).max(1); gap = .0030 + .0020 * smoothstep((u - .030) / .020); need = np.where(m, np.maximum(out + gap - ((G - c) * o).sum(1), 0) * smoothstep((u - .010) / .010) * smoothstep((.075 - u) / .004), 0); s.P["glove"] = (G + o * need[:, None], FG, *q); t = cKDTree(G)
@@ -243,7 +255,7 @@ class Hero:
         for nm in ("glovebutton", "gloveslit"): V, F, *a = s.P[nm]; V = np.asarray(V, float); i = t.query(V.mean(0) if nm == "glovebutton" else V)[1]; s.P[nm] = (V + o[i] * need[i][..., None] if nm == "gloveslit" else V + o[i] * need[i], F, *a)
 
     # ---------------------------------------------------------------- the coat
-    IRON = (((.182, .085, 1.385), .050, 40), ((-.176, .074, 1.396), .066, 110), ((-.190, -.034, 1.378), .040, 50), ((-.176, -.056, 1.423), .040, 50))
+    IRON = (((.182, .085, 1.385), .050, 40), ((.160, .095, 1.412), .046, 60), ((.030, .090, 1.330), .060, 12), ((-.176, .074, 1.396), .066, 110), ((-.190, -.034, 1.378), .040, 50), ((-.176, -.056, 1.423), .040, 50))
     SAG, TIGHT, CROSS = .037, .010, .004
     TAIL = staticmethod(lambda z: (np.interp(z, [.09, .16, .24, .34, .46, .60, .75, .86, .925], [140, 138, 136, 133, 128, 122, 113, 103, 95]), np.interp(z, [.09, .16, .24, .34, .46, .53, .60, .70, .80, .88, .95, 1.05, 1.12, 1.16], [161.5, 159.5, 157.5, 154.5, 150, 148.5, 152, 160, 170, 180, 187, 190, 186, 180])))  # the right half of the back: closed to the seat, from there one blade a hand wide that parts from the left half and hangs behind the leg; its outer edge is a single cut from the hip down
     LAP = staticmethod(lambda z: (np.full_like(z, 95.0), np.interp(z, [.30, .53, .70, .80, .90, 1.05, 1.12, 1.16], [175, 176, 181, 186, 191, 190, 185, 180])))  # the left half laps over it as far as the pleats are sewn down; from mid-thigh on the vent opens
@@ -257,7 +269,7 @@ class Hero:
 
     def coat(s, frames=75, **kw):
         m2, m1 = s.mannequin("L2"), s.mannequin("L1"); a = {**s.COAT, **kw}; col = [(rig.skin(m1.V, m1.W, s.M, m1.names), m1.F)]; t2 = T.Trunk(m2); g = C.coat(m2, t2, s.J, **a); D, V = f.drape("h_coat_" + s.pose, g, s.M, col, legs=.15, frames=frames, quality=8, **s.CLOTH); D["F"] = f.outward(D, V, g, s.J2)
-        s.g, s.D = g, D; V = s.armhole(s.relax(V, s.IRON if s.pose == "a" else ())); lay = s.cinch(V); V = lay(V); V = s.hug(V); V = s.fall(V) if s.pose == "a" else V; s.bookframe(V); V = s.dent(s.sway(V)) if s.pose == "a" else V; s.V = s.tight(s.strain(V)); W, F = f.weld(D, s.V)
+        s.g, s.D = g, D; V = s.armhole(s.relax(V, s.IRON if s.pose == "a" else ())); V = s.sleevehead(V) if s.pose == "a" else V; lay = s.cinch(V); V = lay(V); V = s.hug(V); V = s.fall(V) if s.pose == "a" else V; s.bookframe(V); V = s.dent(s.sway(V)) if s.pose == "a" else V; s.V = s.tight(s.strain(V)); W, F = f.weld(D, s.V)
         i = s.g.panels["RightFront"]["id"]; s.cuts["RightFront"] = (i[-1], np.tile([0, 0, -1.0], (i.shape[1], 1)), 5); s.P.put("coat", W, F, WOOL, .0038, 1, .9); s.P.inside("coat", "#46442f"); s.W, s.F = W, F; s.dye(); s.lapels(); s.turnback(); s.back(); s.belt(); s.buttons(); s.cuff(); s.flaps()
 
     def dye(s):
@@ -330,6 +342,13 @@ class Hero:
         """Cloth never hangs along a ruler: the long front edge swings out over the thigh and in below the knee; the lead in the hem pulls the last two hands straight."""
         i = s.g.panels["LeftFront"]["id"]; X = V[i]; l = np.concatenate([np.zeros((len(X), 1)), np.cumsum(np.linalg.norm(np.diff(X, axis=1), axis=2), 1)], 1); z = X[..., 2]; k = (.024 * np.exp(-((z - .800) / .120) ** 2) - .017 * np.exp(-((z - .505) / .105) ** 2)) * np.exp(-(l / .125) ** 2) * smoothstep((1.12 - z) / .10); V = V.copy(); V[i] = X + k[..., None] * np.array([-.62, -.95, 0]); return V
 
+    def sleevehead(s, V):
+        """Round 8 said: the left shoulder looks like a sleeveless coat over a jacket. The head of the sleeve is padded and carries the corner: it goes on round from the shoulder instead of hanging straight down from it."""
+        V = V.copy(); i = s.g.panels["LeftSleeve"]["id"]; X = V[i]; e0, e1 = s.J2["LeftUpperArm"], s.J2["LeftLowerArm"]; d = (e1 - e0) / np.linalg.norm(e1 - e0); out = np.array([1.0, 0, .15]); out -= d * (out @ d); out /= np.linalg.norm(out); c = X.mean(1, keepdims=True); q = X - c; q -= (q @ d)[..., None] * d; r = np.maximum(np.linalg.norm(q, axis=2, keepdims=True), 1e-6); f_ = (q @ out)[..., None] / r; l = np.append(0, np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=2).max(1)))[:, None, None]; top = np.append(0, np.cumsum(np.linalg.norm(np.diff(X, axis=0), axis=2)[:, X.shape[1] // 2]))[:, None, None]
+        h = .0290 * smoothstep(top / .022) * (1 - smoothstep((top - .050) / .150)) * smoothstep((f_ - .05) / .75); g = h[..., 0]
+        for _ in range(6): e = np.pad(g, 1, mode="edge"); g = .5 * g + .125 * (e[:-2, 1:-1] + e[2:, 1:-1] + e[1:-1, :-2] + e[1:-1, 2:])
+        g[0] = 0; V[i] = X + (q / r * .55 + out * .45) * g[..., None]; print("sleeve head filled by", g.max().round(4)); return V
+
     def hug(s, V):
         """Under the belt the pleats are sewn down for a hand's breadth: the wool follows the pelvis and only opens from the seat."""
         m = s.mannequin("L2"); t = T.Trunk(T.Body(rig.skin(m.V, m.W, s.M, m.names), m.F, m.W, m.names, s.J2), zmin=.70, zmax=1.35); V = V.copy(); kt = cKDTree(s.L[:, :2])
@@ -351,15 +370,16 @@ class Hero:
         # a pipe is round outside and sharp inside, like cloth over a rope
         pipe = lambda p: 1 - 2 * np.abs(np.sin(np.pi * p)) ** 1.35
         i = s.g.panels["RightBack"]["id"]; X = V[i]; a, r = pol(X, -1, t); D = s.g.panels["RightBack"]["X"]; ad, _r = pol(D, -1, t0); z = X[..., 2]; k = smoothstep((1.035 - z) / .13); a1 = a * (1 - k) + ad * k; z1 = z * (1 - k) + (D[..., 2] - .006) * k; w = smoothstep((1.150 - z) / .10) * smoothstep((a1 - 99) / 14 + smoothstep((.955 - z1) / .05))
-        T_ = ip(z1, [.08, .30, .55, .78, .90, 1.00, 1.06, 1.11, 1.16], [.030, .036, .042, .046, .041, .030, .020, .0115, .0055]); A = ip(z1, [.10, .35, .60, .85, 1.00, 1.08, 1.14], [.0040, .0090, .0130, .0135, .0105, .0055, 0])
-        arc = np.abs(np.cumsum(np.linalg.norm(np.diff(D, axis=1, prepend=D[:, :1]), axis=2), axis=1)); arc = arc if a1[-1, 0] < a1[-1, -1] else arc[:, -1:] - arc; near = np.exp(-(arc / .085) ** 2) * smoothstep((z1 - .30) / .35); T_ = T_ * (1 - .72 * near); A = A * (1 - .8 * near)  # at the cut edge the panel lies closer, or it stands off like a pocket full of stones
+        T_ = ip(z1, [.08, .30, .55, .78, .90, 1.00, 1.06, 1.11, 1.16], [.062, .066, .068, .064, .056, .042, .027, .0140, .0060]); A = ip(z1, [.10, .35, .60, .85, 1.00, 1.08, 1.14], [.0040, .0090, .0130, .0135, .0105, .0055, 0])
+        arc = np.abs(np.cumsum(np.linalg.norm(np.diff(D, axis=1, prepend=D[:, :1]), axis=2), axis=1)); arc = arc if a1[-1, 0] < a1[-1, -1] else arc[:, -1:] - arc; near = np.exp(-(arc / .085) ** 2) * smoothstep((z1 - .30) / .35); T_ = T_ * (1 - .42 * near); A = A * (1 - .8 * near)  # at the cut edge the panel lies closer, or it stands off like a pocket full of stones
         r1 = r * (1 - w) + (t.r(-a1 * DEG, at(z1)) + T_ + A * pipe((a1 - 171 + 3.0 * np.sin((z1 - .3) * 4.0)) / 33.0)) * w; put(i, a1, r1, z1, -1)
         Y = V[i].copy(); c = 0 if a1[-1, 0] < a1[-1, -1] else -1; e = Y[:, c]; q = np.argmin(np.abs(e[:, 2] - .930)); g = np.interp(-e[q:, 2], [-e[q, 2], -e[-1, 2]], [e[q, 0], e[-1, 0]]) - e[q:, 0]; arc = np.abs(np.cumsum(np.linalg.norm(np.diff(Y, axis=1, prepend=Y[:, :1]), axis=2), axis=1)); arc = arc if c == 0 else arc[:, -1:] - arc  # the shears went through in one straight line
         for _ in range(12): g[1:-1] = .25 * g[:-2] + .5 * g[1:-1] + .25 * g[2:]
         Y[q:, :, 0] += (g * smoothstep(np.arange(len(g)) / 8.0))[:, None] * np.exp(-(arc[q:] / .075) ** 2); V[i] = Y; a1, r1 = pol(Y, -1, t); shut = lambda a, z, e: a + (np.maximum(np.interp(z[:, e], [.90, .96, 1.10, 1.14, 1.17], [180, 187, 189, 187, 183]) - a[:, e], 0) * smoothstep((z[:, e] - .895) / .06) * smoothstep((1.172 - z[:, e]) / .02))[:, None] * np.exp(-((a[:, [e]] - a) / 26.0) ** 2); e_ = 0 if a1[:, 0].mean() > a1[:, -1].mean() else -1; a1 = shut(a1, Y[..., 2], e_); put(i, a1, r1, Y[..., 2], -1); print("blade edge moved", np.abs(g).max().round(4)); R = LinearNDInterpolator(np.stack([(a1 * .0026).ravel(), z1.ravel()], 1), r1.ravel()); R_ = lambda a, z: R(np.stack([((360 - a) * .0026).ravel(), z.ravel()], 1)).reshape(a.shape)
-        i = s.g.panels["LeftBack"]["id"]; X = V[i]; a, r = pol(X, 1, t); z = X[..., 2]; o = r - t.r(a * DEG, at(z)); T_ = ip(z, [.28, .50, .75, .90, 1.00, 1.06, 1.11, 1.16], [.076, .074, .069, .061, .0450, .0290, .0150, .0065]); A = ip(z, [.30, .55, .80, .95, 1.03, 1.09, 1.14], [.0270, .0250, .0205, .0155, .0100, .0045, 0]); drift = 4.0 * np.sin((z - .4) * 5.0)
+        i = s.g.panels["LeftBack"]["id"]; X = V[i]; a, r = pol(X, 1, t); z = X[..., 2]; o = r - t.r(a * DEG, at(z)); D = s.g.panels["LeftBack"]["X"]; ad, _r = pol(D, 1, t0); k = .92 * smoothstep((1.035 - z) / .13) * smoothstep((ad - 104) / 30); a = a * (1 - k) + ad * k; z = z * (1 - k) + (D[..., 2] - .006) * k; T_ = ip(z, [.28, .50, .75, .90, 1.00, 1.06, 1.11, 1.16], [.082, .080, .075, .068, .0530, .0350, .0175, .0070]); A = ip(z, [.30, .55, .80, .95, 1.03, 1.09, 1.14], [.0270, .0250, .0205, .0155, .0100, .0045, 0]); drift = 4.0 * np.sin((z - .4) * 5.0)
         lap = 1 - .75 * smoothstep((a - 172) / 12); w = np.where(z > .70, smoothstep((a - 110) / 20), smoothstep((a - 97) / 24)); w = soft(w, 6) * smoothstep((1.150 - z) / .10); fine = o - soft(o, 14); a0 = soft(a, 10); a1 = a * (1 - w) + a0 * w; e_ = 0 if a1[:, 0].mean() > a1[:, -1].mean() else -1; a1 = shut(a1, z, e_)
         r1 = r * (1 - w) + (t.r(a1 * DEG, at(z)) + T_ + A * pipe((a1 + drift - 131) / 31.0 + .13 * np.sin((a1 - 118) * DEG * 3.7)) * lap + .25 * np.clip(fine, -.006, .006)) * w; under = R_(a1, z); r1 = np.where(np.isfinite(under), np.maximum(r1, np.nan_to_num(under) + .0065 * smoothstep((1.13 - z) / .05)), r1); put(i, a1, r1, z, 1)
+        i = s.g.panels["RightBack"]["id"]; X = V[i]; k = np.clip((.840 - X[..., 2]) / .760, 0, 1)[..., None]; ln = X.mean(1, keepdims=True); tu = 14 * DEG * k[..., 0] ** 1.15; q = X - ln; V[i] = np.stack([ln[..., 0] + q[..., 0] * np.cos(tu) + q[..., 1] * np.sin(tu), ln[..., 1] - q[..., 0] * np.sin(tu) + q[..., 1] * np.cos(tu) + .038 * k[..., 0] ** 1.9, X[..., 2] + .006 * k[..., 0] ** 2], -1)  # wool that has hung in the rain for years: towards the tip the blade turns a little and curves to the back
         return V
 
     def belt(s):
@@ -473,9 +493,9 @@ class Hero:
             s.P.put("flapb" + S, *button(p + n * .003, n, .0105), "#2b241c" if S == "Right" else BRASS, 0, 0, .4, 0.0 if S == "Right" else 1.0)
         S_ = s.surface("coat"); C_ = s.surface("coat", "cross")
         for S in s.STRAPS:  # along the shoulder seam, sewn into the sleeve head, buttoned near the collar
-            q = resample(s.V[s.g.ids[S + "F"][0]][::-1], 60); B = C_ if S == "Right" else S_; nt, nw = 22, 8; G = np.zeros((nt + 1, nw + 1, 3)); ln = .118 if S == "Left" else .150
+            q = resample(s.V[s.g.ids[S + "F"][0]][::-1], 60); B = C_ if S == "Right" else S_; nt, nw = 22, 8; G = np.zeros((nt + 1, nw + 1, 3)); ln, ov_ = (.112, .0015) if S == "Left" else (.150, .013)
             for a, t in enumerate(np.linspace(0, 1, nt + 1)):
-                k = min((t * (ln + .013) - .013) / np.linalg.norm(q[1] - q[0]), 58.0); m = max(int(k), 0); c = q[m] + (q[m + 1] - q[m]) * (k - m); d = q[m + 1] - q[m]; side = np.cross(d, [0, 0, 1.0]); side /= np.linalg.norm(side); w = .0225 - .0035 * t; u = np.linspace(-1, 1, nw + 1); G[a] = c + side * (u * w)[:, None] - d / np.linalg.norm(d) * (.013 * np.abs(u) ** 1.3 * smoothstep((t - .80) / .2))[:, None]
+                k = min((t * (ln + ov_) - ov_) / np.linalg.norm(q[1] - q[0]), 58.0); m = max(int(k), 0); c = q[m] + (q[m + 1] - q[m]) * (k - m); d = q[m + 1] - q[m]; side = np.cross(d, [0, 0, 1.0]); side /= np.linalg.norm(side); w = .0225 - .0035 * t; u = np.linspace(-1, 1, nw + 1); G[a] = c + side * (u * w)[:, None] - d / np.linalg.norm(d) * (.013 * np.abs(u) ** 1.3 * smoothstep((t - .80) / .2))[:, None]
             G = B.drop(G, .0036, 5); e, n, _c = B.dist(G)
             for _ in range(5): G[1:-1, 1:-1] = .2 * (G[1:-1, 1:-1] + G[2:, 1:-1] + G[:-2, 1:-1] + G[1:-1, 2:] + G[1:-1, :-2]); G[1:-1, 0], G[1:-1, -1] = .25 * G[:-2, 0] + .5 * G[1:-1, 0] + .25 * G[2:, 0], .25 * G[:-2, -1] + .5 * G[1:-1, -1] + .25 * G[2:, -1]
             G[0] -= n[0] * .0072; G[1] -= n[1] * .0034; G[2] -= n[2] * .0008; G[-3:] += (n[-3:] * np.array([.0008, .0028, .0060])[:, None, None]); s.P.put("epaulette" + S, G.reshape(-1, 3), T.grid_faces(nt + 1, nw + 1), WOOL, .0044, 1, .9); p = G[-5, nw // 2]; nn = np.cross(G[-4, nw // 2] - G[-6, nw // 2], G[-5, nw // 2 + 1] - G[-5, nw // 2 - 1]); nn *= np.sign(nn[2]); nn /= np.linalg.norm(nn); s.P.put("epb" + S, *button(p + nn * .0030, nn, .0092), BRASS, 0, 0, .4, 1.0)
@@ -509,8 +529,8 @@ class Hero:
                 F = np.concatenate([F0[:, ::-1], F0 + m, quad(i[0], i[0] + m), quad(i[:, -1], i[:, -1] + m), quad(i[::-1, 0], i[::-1, 0] + m), quad(i[-1, ::-1], mi[::-1]), quad(mi[::-1], i[-1, ::-1] + m)])[:, ::-1].tolist() + [[i[-1, -1], i[-1, -1] + m, mi[-1]], [i[-1, 0] + m, i[-1, 0], mi[0]]]; F = [p[::-1] for p in F] if q > 0 else F; L = [(V, F)]; s.P.__dict__["sheet"]["board" + S] = (at(GO.reshape(-1, 3)).reshape(GO.shape), at(GI.reshape(-1, 3)).reshape(GI.shape), at(GM), q)
             v_, F_ = join(L); s.P.put("board" + S, at(v_), F_, CALF, 0, 0, .74, 0, 0)
             rgb = np.tile(hexc("#38231b"), (len(v_), 1)); nn = noise(v_, .06, 31 + q); rgb *= (1 + .18 * nn)[:, None]; u, y = v_[:, 0] / width, v_[:, 1]; tp = np.interp(u, U, top); bt = a_ + b_ * u; ed = np.minimum(np.minimum((1 - u) * width, y - bt), tp - y); wear = smoothstep((.007 + .003 * nn - ed) / .006); rgb = rgb * (1 - .6 * wear[:, None]) + hexc("#79593b") * .6 * wear[:, None]
-            n1 = len(V); inner = np.zeros(len(v_), bool); inner[m:n1] = True; full = np.minimum(np.minimum((1 - u) * width, u * width + .02), h - y); fr = np.maximum(np.exp(-((full - .021) / .0022) ** 2), .7 * np.exp(-((full - .030) / .0014) ** 2)) * (np.arange(len(v_)) < m); mar = marble(v_[:, :2]); s.P.__dict__.setdefault("mar", {})["board" + S] = np.c_[v_[:, :2], inner * (1 - .5 * wear)]; rgb = np.where(inner[:, None], mar * (1 - .5 * wear[:, None]), rgb * (1 - .6 * fr[:, None]) + hexc("#7d6a42") * .6 * fr[:, None])
-            if True: gr = noise(v_ * [1, .06, 1], .0022, 9); wood = hexc("#6f5d43") * (1 + .16 * gr)[:, None]; tear = np.where(inner, smoothstep((.0055 + .0035 * nn - (tp - y)) / .0015), 1.0) if q < 0 else smoothstep((.0070 + .0050 * nn - (tp - y)) / .0015) * smoothstep((.44 * KL - u) / .02); rgb = rgb * (1 - tear[:, None]) + wood * tear[:, None]
+            n1 = len(V); inner = np.zeros(len(v_), bool); inner[m:n1] = True; full = np.minimum(np.minimum((1 - u) * width, u * width + .02), h - y); fr = np.maximum(np.exp(-((full - .021) / .0022) ** 2), .7 * np.exp(-((full - .030) / .0014) ** 2)) * (np.arange(len(v_)) < m); brk_ = np.nonzero(tI < h - .001)[0]; d2 = cKDTree(resample(np.stack([U[brk_] * width, tI[brk_]], 1), 900)).query(v_[:, :2])[0]; torn = inner * smoothstep((.0078 + .0036 * nn - d2) / .0014); mar = marble(v_[:, :2], width); s.P.__dict__.setdefault("mar", {})["board" + S] = np.c_[v_[:, :2], inner * (1 - .5 * wear) * (1 - torn)]; rgb = np.where(inner[:, None], mar * (1 - .5 * wear[:, None]), rgb * (1 - .6 * fr[:, None]) + hexc("#7d6a42") * .6 * fr[:, None])
+            if True: gr = noise(v_ * [1, .06, 1], .0022, 9); wood = hexc("#6f5d43") * (1 + .16 * gr)[:, None]; tear = np.where(inner, torn, 1.0 if q < 0 else smoothstep((.0070 + .0050 * nn - (tp - y)) / .0015) * smoothstep((.44 * KL - u) / .02)); rgb = rgb * (1 - tear[:, None]) + wood * tear[:, None]
             s.P.paint("board" + S, rgb)
             if q < 0:  # the leather outside: lies on the oak, hangs over the break in one place and is short of it in another
                 Uc = np.linspace(0, 1, 61); topc = np.interp(Uc, U, top); tcp = topc - np.interp(Uc, np.array([0, .08, .17, .24, .33, .41, .468, .478, .552, .562, .66 / KR, .76 / KR, .86 / KR, .93 / KR, 1.0 / KR]) * KR, [.006, .012, .021, .009, .024, .016, .010, .0012, .0012, .012, .019, .008, .023, .014, .017]) + .0013 * noise(np.stack([Uc * width, 0 * Uc, 0 * Uc], 1), .010, 5) * (np.abs(Uc - .515 * KR) > .045); nv2 = 12; bt = a_ + b_ * Uc; tcp = np.maximum(tcp, bt + .010); over = 0 * Uc
@@ -666,12 +686,17 @@ class Hero:
             gap = np.where((k == "body") & (np.abs(V[:, 0] - s.J2["Neck"][0]) < .034) & (V[:, 1] < s.J2["Neck"][1] - .03) & (V[:, 2] > s.J2["Neck"][2] - .175), 9, gap); hid = ~islands(F, gap >= 8); d = cKDTree(V[~hid]).query(V)[0] if (~hid).any() else np.zeros(len(V)); go = hid & (d > dict(waistcoat=.040, shirt=.034, body=.010).get(k, .016)); need = np.where(hid & ~go, np.maximum(.0065 - gap, 0), 0); need = np.maximum(need, np.where(~go, np.maximum(.0060 - behind(V, N, Ca), 0), 0)) if k in ("waistcoat", "shirt", "trousers") else need; need = np.maximum(need, np.where(~go, sh_need, 0)) if k == "shirt" else need; e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); q = need.copy()
             for _ in range(6):
                 z = np.zeros(len(V)); c = np.zeros(len(V)); np.add.at(z, e[:, 0], q[e[:, 1]]); np.add.at(z, e[:, 1], q[e[:, 0]]); np.add.at(c, e.ravel(), 1); q = np.where(hid | (need > 0), np.maximum(need, .5 * q + .5 * z / np.maximum(c, 1)), .5 * z / np.maximum(c, 1) * .6)
+            hold = np.zeros(len(V))
+            if k == "shirt":  # the last hand's breadth of the left sleeve is gathered into its cuff: pressed flat as a whole, never point by point, and never taken away
+                w_ = s.J2["LeftHand"]; ax_ = w_ - s.J2["LeftLowerArm"]; ax_ = ax_ / np.linalg.norm(ax_); u_ = (w_ - V) @ ax_; hold = (np.linalg.norm(V - w_ + ax_ * u_[:, None], axis=1) < .080) * (u_ > -.04) * (1 - smoothstep((u_ - .125) / .030)); go &= hold <= 0; pr = np.clip(.0062 - behind(V, N, Ca), 0, .02) * (hold > 0); out_ = V - w_ + ax_ * u_[:, None]; out_ /= np.maximum(np.linalg.norm(out_, axis=1), 1e-6)[:, None]
+                for _ in range(24): z = np.zeros(len(V)); c = np.zeros(len(V)); np.add.at(z, e[:, 0], pr[e[:, 1]]); np.add.at(z, e[:, 1], pr[e[:, 0]]); np.add.at(c, e.ravel(), 1); pr = np.maximum(.985 * pr, z / np.maximum(c, 1)) * (hold > 0)
+                print("sleeve at the cuff pressed in by at most %.1f mm, %d points" % (pr.max() * 1000, (pr > .0005).sum())); pr = pr * hold * smoothstep((u_ - .0800) / .0060); V = V - out_ * np.minimum(pr, np.maximum(np.linalg.norm(V - w_ + ax_ * u_[:, None], axis=1) - .0335, 0))[:, None]; q = q * (1 - hold)
             V = V - N * q[:, None]
             if k != "body":
                 if k == "shirt":
                     wc = T.Body(np.asarray(s.P["waistcoat"][0], float), np.asarray(s.P["waistcoat"][1]))
                     for _ in range(4): e_, n_, c_ = wc.dist(V, 5); bad = (e_ > -.0052) & (e_ < .030) & (np.linalg.norm(V - c_ - n_ * e_[:, None], axis=1) < .010); V = V - n_ * (np.where(bad, e_ + .0056, 0))[:, None]
-                for _ in range(3): e_, n_, c_ = t.dist(V, 4); d_, i_ = t.t.query(V); bad = (e_ > -.0050) & (e_ < .030) & (np.linalg.norm(V - c_ - n_ * e_[:, None], axis=1) < .008) & ~rim_[i_]; V = V - n_ * (np.where(bad, e_ + .0055, 0))[:, None]
+                for _ in range(3): e_, n_, c_ = t.dist(V, 4); d_, i_ = t.t.query(V); bad = (e_ > -.0050) & (e_ < .030) & (np.linalg.norm(V - c_ - n_ * e_[:, None], axis=1) < .008) & ~rim_[i_]; V = V - n_ * (np.where(bad & (hold <= 0), e_ + .0055, 0))[:, None]
             s.__dict__.setdefault("culled", {})[k] = (F.copy(), go.copy(), V.copy()); F = F[~go[F].all(1)]; u = np.unique(F); m = np.full(len(V), -1); m[u] = np.arange(len(u)); s.P[k] = (V[u].astype(np.float32), m[F], *a); vc = s.P.__dict__.get("vc", {})
             if k in vc: vc[k] = tuple(None if q_ is None else q_[u] for q_ in vc[k])
 
@@ -884,7 +909,7 @@ SPLINT = ((.172, .287, -.10, .13), (.392, .507, .06, .20))  # from, to, how far 
 TORN = np.array([(0, .100), (.0400, .120), (.0440, .180), (.1000, .165), (.1040, .215), (.1700, .235), (.1740, .160), (.2500, .175), (.2540, .250), (.3300, .300), (.3600, .380), (.3680, .360), (.3900, .270), (.3940, .240), (.4100, .250), (.4140, .400), (.4300, .440), (.4330, .620), (.4460, .660), (.4490, .850), (.4620, .905), (.4660, 1.10), (1.0, 1.30)])  # the left board split clean along the grain, a hand's breadth from the spine
 
 
-KL, KR = .64, .86; OAK, TORN = (np.stack([np.where(K[:, 0] < .9999, K[:, 0] * k, K[:, 0]), K[:, 1]], 1) for K, k in ((OAK, KR), (TORN, KL))); SPLINT = tuple((a * KR, b * KR, c, d) for a, b, c, d in SPLINT)  # how much of its width each board lost
+KL, KR = .33, .86; OAK, TORN = (np.stack([np.where(K[:, 0] < .9999, K[:, 0] * k, K[:, 0]), K[:, 1]], 1) for K, k in ((OAK, KR), (TORN, KL))); SPLINT = tuple((a * KR, b * KR, c, d) for a, b, c, d in SPLINT)  # how much of its width each board lost
 
 
 def bites(n, seed):
@@ -1010,18 +1035,25 @@ def frame_ring(c, a, b, n, wa, wb, r):
     P = np.array([c + a * x * wa + b * y * wb + n * .0015 * (1 - abs(y)) for x, y in ((-1, -1), (0, -1.03), (1, -1), (1.03, 0), (1, 1), (0, 1.03), (-1, 1), (-1.03, 0))]); Q = resample(np.vstack([P, P[:1]]), 49)[:-1]; return tube(Q, r, 6, True)
 
 
-def stones(x, y, seed, cell=.0125, vein=.0010):
-    """Veined marbled paper: a pale bath, broken by thin oxblood and slate veins where one drop pushed the other away. Returns colours 0..1 (sRGB)."""
-    r = np.random.default_rng(seed); x0, x1, y0, y1 = x.min() - .05, x.max() + .05, y.min() - .05, y.max() + .05; Q = np.c_[x.ravel(), y.ravel()]
-    def net(cell): n = int((x1 - x0) * (y1 - y0) / cell ** 2) + 8; d, i = cKDTree(np.c_[r.uniform(x0, x1, n), r.uniform(y0, y1, n)]).query(Q, k=2, workers=-1); return n, d[:, 1] - d[:, 0], i[:, 0]
-    pal = np.array([hexc(h) for h in ("#b3a88f", "#aa9e83", "#a09175", "#8f7d60")]); n, e, i = net(cell); c = pal[r.choice(4, n, p=[.40, .32, .20, .08])[i]] * r.uniform(.95, 1.04, n)[i][:, None]; _n, e2, _i = net(cell * 2.6)
-    for q, w_, a, h in ((e2, vein * 2.0, .75, "#4d5656"), (e, vein, .70, "#54362a")): w = a * np.exp(-(q / w_) ** 2); c = c + (np.array(hexc(h)) - c) * w[:, None]
-    return c.reshape(*x.shape, 3)
+def combed(x, y, seed, calm=0.0):
+    """Combed marbled paper: colours thrown on the bath in drops of every size, drawn out into bands, then a comb pulled through once, crosswise. Returns colours 0..1 (sRGB); calm 0..1 lets it fade into the bath."""
+    r = np.random.default_rng(seed); x, y = np.asarray(x, float), np.asarray(y, float); wob = lambda p, q, k: sum(np.sin((p * np.cos(o) + q * np.sin(o)) * w + h) for o, w, h in zip(r.uniform(0, 6.28, k), r.uniform(28, 95, k), r.uniform(0, 6.28, k))) / k ** .5
+    s = y + .0042 * wob(x, y, 5); t = x + .0016 * wob(x, y, 5); lo, hi = t.min() - .03, t.max() + .03; tk = np.arange(lo, hi, .0105); tk = tk + r.normal(0, .0009, len(tk)); am = np.where(np.arange(len(tk)) % 2, .85, 1.0) * r.uniform(.8, 1.15, len(tk)) * .0190
+    j = np.clip(np.searchsorted(tk, t), 1, len(tk) - 1); s = s + am[j - 1] * np.exp(-np.abs(t - tk[j - 1]) / .0030) + am[j] * np.exp(-np.abs(tk[j] - t) / .0030)  # every tooth drags the colour along and leaves the rest behind in arches
+    n = 900; wd = np.exp(r.normal(np.log(.0036), .62, n)); ed = np.cumsum(np.clip(wd, .0009, .0125)); ed = ed - ed[n // 2] + (s.min() + s.max()) / 2; pal = np.array([[.690, .640, .520], [.640, .585, .465], [.395, .175, .140], [.255, .305, .340], [.520, .415, .265], [.735, .690, .575]]); pick = r.choice(6, n, p=(.34, .20, .15, .13, .08, .10)); pick = np.where(np.append(False, pick[1:] == pick[:-1]), (pick + 1) % 6, pick)
+    k = np.clip(np.searchsorted(ed, s), 1, n - 1); d0, d1 = s - ed[k - 1], ed[k] - s; w = np.clip(.5 + np.minimum(d0, d1) / .0005, 0, 1)[..., None]; near = np.where(d0 < d1, pick[k - 1], pick[np.minimum(k + 1, n - 1)]); c = pal[pick[k]] * w + pal[near] * (1 - w); spot = np.clip(.5 + .8 * wob(x, y, 6), 0, 1)[..., None]
+    c = c * (1 - .16 * spot) + pal[1] * .16 * spot; f_ = np.clip(.40 + .47 * np.asarray(calm, float), 0, 1); return c * (1 - f_[..., None]) + np.array([.640, .590, .470]) * f_[..., None]
 
 
-def marble(P):
-    """Endpaper, warped a little by the hand that laid the sheet on the bath."""
-    x, y = P[:, 0], P[:, 1]; return stones(x + .0040 * np.sin(y * 120 + 2 * np.sin(x * 70)) + .0020 * np.sin(x * 260 + y * 90 + 1.3), y + .0040 * np.sin(x * 110 + 1.7 * np.sin(y * 64)) + .0020 * np.sin(y * 240 + x * 100 + 2), 31, vein=.0022) * .96
+def marble(P, width=.21):
+    """The endpaper of the folio, quieter where it stands next to her face."""
+    return combed(P[:, 0], P[:, 1], 31, 1 - smoothstep((P[:, 0] / width - .15) / .65)) * .94
+
+
+def papersheet(path):
+    """The same paper as a picture for the preview: x -20..240 mm, y -30..270 mm, five dots to the millimetre."""
+    from PIL import Image
+    g = np.stack(np.meshgrid((np.arange(1300) + .5) / 5000 - .02, .27 - (np.arange(1500) + .5) / 5000), -1); Image.fromarray((np.clip(marble(g.reshape(-1, 2)), 0, 1).reshape(1500, 1300, 3) * 255).astype(np.uint8)).save(path)
 
 
 def anchors(h):

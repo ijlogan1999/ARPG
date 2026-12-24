@@ -52,6 +52,15 @@ class Limb:
         for o, a in ((.0, 1.0), (.0052, .6), (-.0085, .5)): s.line([s.wr - dors * .018 + uln * .018 + s.ax * o, s.wr - dors * .021 + s.ax * (o + .001), s.wr - dors * .017 - uln * .018 + s.ax * (o - .002)], .0010, -.0008 * a, -dors, .4)
         for pts, h in (((s.on(20, .30), s.on(52, .46), s.on(48, .64), s.on(66, .84)), .0011), ((s.on(-60, .28), s.on(-88, .44), s.on(-70, .62), s.on(-52, .80)), .0010), ((s.on(110, .42), s.on(84, .58), s.on(66, .70)), .0008)): s.line(pts, .0017, h * k)     # veins
 
+    def elbow(s, k):
+        """Round 8 said: from the front the bare arm is a tube. The boniest spot of a gaunt arm: a knob towards the body, a hollow with one tendon in the crook, then the only muscle that is left, then nothing but bone down to the wrist."""
+        u, d, m = s.u, lambda a: np.cos(np.radians(a)) * s.A + np.sin(np.radians(a)) * s.B, smoothstep((s.w[s.i] - .5) / .4); g = lambda a, w: np.exp(-(s.ang(a) / w) ** 2); on = lambda c, w: np.exp(-((u - c) / w) ** 2)
+        s.h -= m * k * .0036 * on(-.01, .085) * (1 - .8 * g(180, 40))                                                     # the joint itself is narrow
+        s.h += m * k * (.0046 * on(.185, .100) * g(62, 52) + .0050 * on(.165, .095) * g(-82, 50)) - m * k * .0030 * smoothstep((u - .34) / .14) * (1 - smoothstep((u - .86) / .10)) * (g(75, 60) + g(-80, 60))  # thickest five centimetres below, then thin
+        s.bump(s.e + d(-104) * .033 - s.ax * .014, .0270, .0074 * k, (1, 1, 1), p=1.3); s.bump(s.e + d(-96) * .034 + s.ax * .0100, .0150, -.0020 * k); s.bump(s.e + d(84) * .031 - s.ax * .010, .0165, .0046 * k)  # inner knob, dip below it, outer knob
+        s.bump(s.e + d(-12) * .036 + s.ax * .004, .0300, -.0052 * k, (1, 1, 1)); s.line([s.e + d(-16) * .036 - s.ax * .052, s.e + d(-14) * .035 - s.ax * .020, s.e + d(-10) * .034 + s.ax * .010, s.e + d(-2) * .034 + s.ax * .030], .0046, .0034 * k, ends=.9)  # hollow of the crook, tendon across it
+        s.line([s.e + d(-40) * .036 - s.ax * .030, s.e + d(-22) * .035 + s.ax * .012, s.e + d(8) * .034 + s.ax * .052], .0016, .0011 * k)  # the vein doctors look for
+
     def hand(s, k):
         S = s.side; J, T, H = s.J, s.T, s.fr[S + "Hand"]; palm, y = H[:, 2], H[:, 1]; dors = -palm; kn = {f: J[S + f + "Proximal"] for f in FING}; uln = kn["Little"] - kn["Index"]; uln = uln - y * (uln @ y); uln /= np.linalg.norm(uln); wr = s.wr
         th0, th1 = J[S + "ThumbProximal"], J[S + "ThumbIntermediate"]
@@ -85,5 +94,5 @@ class Limb:
 
 def arms(V, F, W, names, J, T):
     for S, k in (("Right", 1.0), ("Left", .55)):
-        m = Limb(V, F, W, names, J, T, S); m.forearm(k); m.hand(.55 + .45 * k); m.fingers(.6 + .4 * k); V = m.done()
+        m = Limb(V, F, W, names, J, T, S); m.forearm(k); m.elbow(k ** 1.6); m.hand(.55 + .45 * k); m.fingers(.6 + .4 * k); V = m.done()
     return V

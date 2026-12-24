@@ -1,0 +1,45 @@
+"""blender -b --factory-startup -noaudio -P pose_shot.py -- out.png look=a mode=clay res=480 cols=4 [light=neutral] [skip=Name,Name] "clip=walk t=0,.25,.5" | "test=overhead" ... views="x,y,z,width,yaw,pitch;..."
+
+An assembled look (hero/work/fig/low_<look>.blend) in moments of a clip or in test poses, one row for every view. The camera travels with her. Test poses are written in tests.py.
+film=1 writes every picture as a file of its own (out_0000.png ...) for ffmpeg.
+"""
+import sys, os
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import hl, bpy, math, numpy as np
+from mathutils import Vector
+import posed, tests
+
+
+class Dressed:
+    """The objects of a look, bound to the zones' weights."""
+    def __init__(s, look, clay=False, skip=()):
+        with bpy.data.libraries.load(os.path.join(hl.WORK, "fig", "low_%s.blend" % look)) as (A, B): B.collections = ["HERO"]
+        col = B.collections[0]; bpy.context.scene.collection.children.link(col); s.obs = []; H = dict(np.load(os.path.join(hl.WORK, "hair", "hair.npz"), allow_pickle=True))
+        for m in bpy.data.materials:
+            if clay and m.node_tree and "CLAY" in m.node_tree.nodes: m.node_tree.nodes["CLAY"].outputs[0].default_value = 1
+        for o in list(col.objects):
+            if o.name.startswith(tuple(skip)) and skip: o.hide_render = True; continue
+            if o.name.startswith("Hair_"):
+                k = o.name[5:]; n = len(o.data.vertices); W = H.get(k + "|W"); V = np.empty(n * 3, np.float32); o.data.vertices.foreach_get("co", V); V = V.reshape(-1, 3)
+                if W is None or len(W) != n: W, B_ = np.ones((n, 1)), ["Head"]
+                else: B_ = [str(b) for b in H[k + "|B"]]
+                Nn = H[k + "|N"] if len(H.get(k + "|N", ())) == n else np.zeros((n, 3)) + [0, 0, 1]; D = dict(V=V, N=Nn, W=W, bones=B_)
+            else: D = dict(np.load(os.path.join(posed.ZON, o.name + "_LOD0.npz"))); assert len(D["V"]) == len(o.data.vertices), (o.name, "weights are of another mesh")
+            s.obs.append((o, D))
+
+    def move(s, M):
+        for o, D in s.obs:
+            V, N = posed.skin(D, M); me = o.data; me.vertices.foreach_set("co", V.astype(np.float32).ravel()); me.normals_split_custom_set_from_vertices(N.tolist()); me.update()
+
+
+if __name__ == "__main__":
+    a = hl.args(); out = a[0]; K = dict(q.split("=", 1) for q in a[1:] if "=" in q and " " not in q and not q.startswith(("clip=", "test="))); jobs = [q for q in a[1:] if q.startswith(("clip=", "test="))]; hl.reset(); st = posed.Stage(); D = Dressed(K.get("look", "a"), K.get("mode", "clay") == "clay", tuple(q for q in K.get("skip", "").split(",") if q)); r = int(K.get("res", 480)); hl.gpu(int(K.get("spp", 32)), (r, r)); views = [list(map(float, v.split(","))) for v in K.get("views", "0,0,.94,2.1,30,6").split(";")]; F = []
+    for q in jobs:
+        w = dict(z.split("=", 1) for z in q.split())
+        if "clip" in w: F += st.play(w["clip"], [float(t) for t in w["t"].split(",")] if "," in w["t"] or ":" not in w["t"] else np.arange(*[float(t) for t in w["t"].split(":")]).tolist())
+        else: F += [tests.pose(st, n) for n in w["test"].split(",")]
+    rows = [[] for _ in views]; film = K.get("film") == "1"
+    for i, M in enumerate(F):
+        D.move(M); c = Vector((M["root"][0], M["root"][1], 0)) + (Vector((0, 0, 0)))
+        for j, (x, y, z, w, yaw, p) in enumerate(views): t = Vector((x, y, z)) + c; hl.lights(K.get("light", "neutral"), t, max(w, .5)); hl.orbit(t, w / (2 * math.tan(math.radians(11))), yaw, p, 22); rows[j].append(hl.render(out.replace(".png", "_%d_%04d.png" % (j, i))))
+    if not film: n = min(len(F), int(K.get("cols", 8))); ps = [p for q in rows for p in q]; hl.sheet(ps, out, n); [os.remove(p) for p in ps]

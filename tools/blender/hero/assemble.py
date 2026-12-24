@@ -1,0 +1,88 @@
+"""blender -b --factory-startup -noaudio -P assemble.py -- <a|under|tweed> [out=.blend] [lod=0] [hair=1] [zones=Zone,Zone]
+
+Puts one look together from what goes into the game: the light meshes of its zones, their painted sheets, the weave tiles, hair cards and eyes.
+-> hero/work/fig/low_<look>.blend with the collection HERO, which review.py and shot.py take. Every material has a value node CLAY: 1 shows plain clay with the baked relief.
+"""
+import sys, os, json, importlib.util
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, HERE)
+import hl, bpy, numpy as np
+from zones import LOOKS
+W = hl.WORK; TEX, ZON = os.path.join(W, "tex"), os.path.join(W, "zones")
+# strength of the weave tile: relief, colour, shine
+WEAVE = dict(Wool=(.80, 1.0, .5), Linen=(.70, .7, .4), Twill=(.70, .9, .4), Leather=(.60, .6, .5), Suede=(.70, .8, .4), Canvas=(.60, .9, .4), Calf=(.55, .6, .5), Tweed=(.90, 1.0, .4), Skin=(.80, 1.2, .6), Vellum=(.80, 1.2, .6))
+SHEEN = dict(Wool=(.10, .5), Tweed=(.12, .5), Twill=(.08, .5), Suede=(.18, .4), Knit=(.14, .5), Linen=(.05, .5))  # cloth has short hairs that catch light at the edge
+SSS = dict(Skin=(.42, (.0080, .0034, .0017)), Vellum=(.40, (.0050, .0036, .0018)))
+TILE = json.load(open(os.path.join(TEX, "detail.json"))) if os.path.exists(os.path.join(TEX, "detail.json")) else {}
+
+
+def picture(name, colour):
+    im = bpy.data.images.load(os.path.join(TEX, name), check_existing=True); im.colorspace_settings.name = "sRGB" if colour else "Non-Color"; im.alpha_mode = "CHANNEL_PACKED"; return im
+
+
+class Net:
+    """A few words to build a node tree with."""
+    def __init__(s, m): s.t = m.node_tree; s.n = s.t.nodes; s.b = s.n["Principled BSDF"]
+    def on(s, v, q):
+        if hasattr(v, "is_output"): s.t.links.new(v, q)
+        else: q.default_value = v
+    def tex(s, im, uv): q = s.n.new("ShaderNodeTexImage"); q.image = im; s.t.links.new(uv, q.inputs[0]); return q
+    def m(s, op, *a):
+        q = s.n.new("ShaderNodeMath"); q.operation = op
+        for i, v in enumerate(a): s.on(v, q.inputs[i])
+        return q.outputs[0]
+    def split(s, c): q = s.n.new("ShaderNodeSeparateColor"); s.t.links.new(c, q.inputs[0]); return q.outputs
+    def join(s, *a):
+        q = s.n.new("ShaderNodeCombineColor")
+        for i, v in enumerate(a): s.on(v, q.inputs[i])
+        return q.outputs[0]
+    def mix(s, f, a, b):
+        q = s.n.new("ShaderNodeMix"); q.data_type = "RGBA"; s.on(f, q.inputs[0]); s.on(a, q.inputs[6]); s.on(b, q.inputs[7]); return q.outputs[2]
+
+
+def painted(slot):
+    """The maps of a sheet the way the game's material reads them."""
+    sheet, kind = slot.split("_"); m = hl.principled(slot, (.5, .5, .5), .5); k = Net(m); clay = k.n.new("ShaderNodeValue"); clay.name = "CLAY"; clay.outputs[0].default_value = 0; q = k.n.new("ShaderNodeUVMap"); q.uv_map = "UVMap"; uv = q.outputs[0]
+    C, N, M, E = (k.tex(picture("%s_%s.png" % (sheet, c), c == "C"), uv) for c in "CNME"); met, ao, det = k.split(M.outputs[0])[:3]; sm = M.outputs[1]; hue, thin = k.split(E.outputs[0])[:2]; nx, ny, nz = k.split(N.outputs[0])[:3]; col = C.outputs[0]; rough = k.m("SUBTRACT", 1.0, sm)
+    if kind in WEAVE and kind in TILE:
+        q = k.n.new("ShaderNodeUVMap"); q.uv_map = "Metres"; sc = k.n.new("ShaderNodeVectorMath"); sc.operation = "SCALE"; sc.inputs[3].default_value = 1 / TILE[kind]; k.t.links.new(q.outputs[0], sc.inputs[0]); d = k.tex(picture("D_%s.png" % kind, False), sc.outputs[0]); dr, dg, db = k.split(d.outputs[0])[:3]; dn = d.outputs[1]; sn, sc_, ss = WEAVE[kind]; amt = k.m("MULTIPLY", det, sn)
+        nx = k.m("MULTIPLY_ADD", k.m("SUBTRACT", dn, .5), amt, nx); ny = k.m("MULTIPLY_ADD", k.m("SUBTRACT", dg, .5), amt, ny); f = k.m("MULTIPLY_ADD", k.m("SUBTRACT", dr, .5), k.m("MULTIPLY", det, 2 * sc_), 1.0); x = k.n.new("ShaderNodeVectorMath"); x.operation = "SCALE"; k.t.links.new(col, x.inputs[0]); k.t.links.new(f, x.inputs[3]); col = x.outputs[0]
+        rough = k.m("SUBTRACT", rough, k.m("MULTIPLY", k.m("SUBTRACT", db, .5), k.m("MULTIPLY", det, ss)))
+    nm = k.n.new("ShaderNodeNormalMap"); nm.uv_map = "UVMap"; k.t.links.new(k.join(nx, ny, nz), nm.inputs["Color"]); k.t.links.new(nm.outputs[0], k.b.inputs["Normal"]); cl = clay.outputs[0]; no = k.m("SUBTRACT", 1.0, cl)
+    k.t.links.new(k.mix(cl, col, (.42, .40, .38, 1)), k.b.inputs["Base Color"]); k.t.links.new(k.m("ADD", k.m("MULTIPLY", rough, no), k.m("MULTIPLY", cl, .55)), k.b.inputs["Roughness"]); k.t.links.new(k.m("MULTIPLY", met, no), k.b.inputs["Metallic"])
+    if kind in SHEEN: w, r = SHEEN[kind]; k.t.links.new(k.m("MULTIPLY", no, w), k.b.inputs["Sheen Weight"]); k.b.inputs["Sheen Roughness"].default_value = r
+    if kind in SSS: w, rad = SSS[kind]; k.b.inputs["Subsurface Radius"].default_value = [q / rad[0] for q in rad]; k.b.inputs["Subsurface Scale"].default_value = rad[0]; k.t.links.new(k.m("MULTIPLY", k.m("MULTIPLY", w, no), k.m("MULTIPLY_ADD", thin, .6, .4)), k.b.inputs["Subsurface Weight"]); k.b.inputs["Specular IOR Level"].default_value = .42
+    if sheet == "Arm":  # the Hue: sick green straight on, magenta at a graze
+        lw = k.n.new("ShaderNodeLayerWeight"); lw.inputs[0].default_value = .45; q = k.n.new("ShaderNodeValToRGB"); q.color_ramp.interpolation = "EASE"; q.color_ramp.elements[0].color = (*hl.srgb("#b8ff2e"), 1); q.color_ramp.elements[1].color = (*hl.srgb("#e040ff"), 1); q.color_ramp.elements[0].position = .12; q.color_ramp.elements[1].position = .62
+        k.t.links.new(lw.outputs["Facing"], q.inputs[0]); k.t.links.new(q.outputs[0], k.b.inputs["Emission Color"]); k.t.links.new(k.m("MULTIPLY", hue, no), k.b.inputs["Emission Strength"])
+    return m
+
+
+def put(name, D, col, mats):
+    """A zone as an object: normals as stored, both layouts, one slot for every material."""
+    V, F, U0, U1 = D["V"], D["F"], D["UV0"], D["UV1"]; o = hl.fast_mesh(name, V, F, U0[F], None, True); me = o.data; me.uv_layers.new(name="Metres").data.foreach_set("uv", U1[F].astype(np.float32).ravel()); me.uv_layers.active_index = 0
+    for s in D["mats"]: me.materials.append(mats.setdefault(str(s), None) or mats.__setitem__(str(s), painted(str(s))) or mats[str(s)])
+    me.polygons.foreach_set("material_index", D["mat"].astype(np.int32)); me.normals_split_custom_set_from_vertices(D["N"].astype(float).tolist()); me.update()
+    for c in list(o.users_collection): c.objects.unlink(o)
+    col.objects.link(o); return o
+
+
+def hair(col, lod=0):
+    """Cards, brows, lashes and eyes from the hair workshop, with its own materials."""
+    p = os.path.join(W, "hair", "hair.npz")
+    if not os.path.exists(p): return 0
+    a, sys.argv = sys.argv, ["x", "--", "--lod", str(lod)]; sp = importlib.util.spec_from_file_location("hairlook", os.path.join(HERE, "hair", "look.py")); H = importlib.util.module_from_spec(sp); sp.loader.exec_module(H); O = H.load(lod); sys.argv = a; n = 0
+    for k, o in O.items():
+        n += len(o.data.polygons)
+        for c in list(o.users_collection): c.objects.unlink(o)
+        col.objects.link(o); o.name = "Hair_" + k
+    return n
+
+
+def look(a, lod=0, withhair=True, only=None):
+    col = bpy.data.collections.new("HERO"); bpy.context.scene.collection.children.link(col); mats = {}; n = 0
+    for z in only or LOOKS[a]: D = np.load(os.path.join(ZON, "%s_LOD%d.npz" % (z, lod))); put(z, D, col, mats); n += len(D["F"])
+    h = hair(col, lod) if withhair else 0; print("ASSEMBLED", a, "LOD%d" % lod, n, "triangles +", h, "hair and eyes =", n + h); return col
+
+
+if __name__ == "__main__":
+    A = hl.args(); K = dict(q.split("=", 1) for q in A if "=" in q); hl.reset(); a = A[0]; look(a, int(K.get("lod", 0)), K.get("hair", "1") == "1", K["zones"].split(",") if "zones" in K else None); bpy.ops.wm.save_as_mainfile(filepath=K.get("out", os.path.join(W, "fig", "low_%s.blend" % a)), compress=False)

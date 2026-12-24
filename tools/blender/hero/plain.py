@@ -29,15 +29,16 @@ def tucked_in(D, g):
     t = np.concatenate([(p["X"][..., 2] > (0 if "Sleeve" in k else 1.200)).ravel() for k, p in g.panels.items()]); return D["F"][t[D["F"]].all(1)]
 
 
-def cuffed(s, u0=.016, u1=.078, split=-2.25):
-    """The left sleeve is pleated into a real cuff: a doubled band of linen, buttoned on the outside of the wrist. u counts up the arm from the wrist."""
+def cuffed(s, u0=.016, u1=.078, split=-2.25, down=0.0, slim=1.0):
+    """The left sleeve is pleated into a real cuff: a doubled band of linen, buttoned on the outside of the wrist. u counts up the arm from the wrist; down moves cuff and sleeve together towards the hand, slim presses the fullness flat under a heavy coat."""
+    u0, u1 = u0 - down, u1 - down
     g, V = s.gs, s.Vs; p = g.panels["LeftSleeve"]; X = V[p["id"]]; e, w = s.J2["LeftLowerArm"], s.J2["LeftHand"]; L = np.linalg.norm(w - e); ax = (w - e) / L; lm = T.Limb(s.b1, [e, e + ax * L * .5, w, w + ax * .02], s.b1.bone(("LeftLowerArm", "LeftHand", "LeftUpperArm")) > .4)
     tt = np.linspace(0, 1, len(lm.ax)); at = lambda u: np.interp(L - np.asarray(u, float), lm.len, tt); A, B = lm.A[40], lm.B[40]; cen = lambda u: w - ax * np.asarray(u, float)[..., None]; ring = lambda th, u, off: lm.p(th, at(u), off); mean = lambda u: np.interp(at(u), tt, lm.R.mean(1)); rad = lambda th, u: np.linalg.norm(ring(th, u, 0 * th) - cen(u + 0 * th), axis=-1); rnd = lambda th, u: .55 * np.maximum(mean(u) - rad(th, u), 0)
-    U = ((w - X) @ ax); k0 = int(np.argmin(np.abs(U.mean(1) - .150))); q = X[k0] - cen(U[k0]); th = np.unwrap(np.arctan2(q @ B, q @ A)); dn = np.array([0, 0, -1.0]); dn -= ax * (dn @ ax); pd = np.arctan2(dn @ B, dn @ A); low = .5 + .5 * np.cos(th - pd)
-    pl = (.40 + .60 * np.exp(-(np.angle(np.exp(1j * (th - split - .75))) / .95) ** 2)); fold = lambda sh: 1 - 2.2 * (1 - np.abs(np.sin(3.5 * (th - split) + .5 * np.sin(th + 1) + sh))) ** 1.6; fold0 = fold(0); fold0[-1] = fold0[0]
+    U = ((w - X) @ ax); k0 = int(np.argmin(np.abs(U.mean(1) - .150 + down))); q = X[k0] - cen(U[k0]); th = np.unwrap(np.arctan2(q @ B, q @ A)); dn = np.array([0, 0, -1.0]); dn -= ax * (dn @ ax); pd = np.arctan2(dn @ B, dn @ A); low = .5 + .5 * np.cos(th - pd)
+    pl = (.45 + .95 * np.exp(-(np.angle(np.exp(1j * (th - split - .75))) / .95) ** 2)); fold = lambda sh: 1 - 2.2 * (1 - np.abs(np.sin(3.5 * (th - split) + .5 * np.sin(th + 1) + sh))) ** 1.6; fold0 = fold(0); fold0[-1] = fold0[0]
     R = [X[k0]]; o0 = np.linalg.norm(q, axis=1) - rad(th, U[k0].mean() + 0 * th)
     for u, ov, off, lo, am in ((.128, 0, .0105, .0030, .15), (.110, 0, .0112, .0045, .45), (.096, .002, .0118, .0060, .85), (.0865, .005, .0112, .0070, 1.0), (.0815, .0075, .0092, .0050, .95), (.0808, .0035, .0068, .0012, .8), (.0785, 0, .0040, 0, .4), (.0680, 0, .0034, 0, .1)):
-        uu = u - ov * low ** 1.5; k = smoothstep((.140 - u) / .035); R.append(ring(th, uu, (o0 * (1 - k) + off * k) + lo * low * k + rnd(th, uu) * k + .0046 * am * pl * fold0))
+        k = smoothstep((.140 - u) / .035); u = u - down; uu = u - ov * slim * low ** 1.5; off = .0040 + (off - .0040) * slim if off > .0040 else off; R.append(ring(th, uu, (o0 * (1 - k) + off * k) + lo * slim * low * k + rnd(th, uu) * k + .0046 * am * (.4 + .6 * slim) * pl * fold0))
     R = np.array(R); R[:, -1] = R[:, 0]; l = np.append(0, np.cumsum(np.linalg.norm(np.diff(R, axis=0), axis=2).mean(1))); t0 = X[k0] - X[k0 - 2]; t0 /= np.linalg.norm(t0, axis=1)[:, None]; sp = CubicSpline(l, R, axis=0, bc_type=((1, t0), (2, np.zeros_like(t0)))); G = sp(np.concatenate([np.linspace(l[k], l[k + 1], m + 1)[1:] for k, m in enumerate((2, 2, 2, 2, 2, 2, 2, 1))])); P = p["P"]
     Xn = np.concatenate([X[k0:k0 + 1], G]); arc = np.append(0, np.cumsum(np.linalg.norm(np.diff(Xn, axis=0), axis=2).mean(1)))[1:]; lp = np.append(0, np.cumsum(np.linalg.norm(np.diff(P[k0:], axis=0), axis=2).mean(1))); u = np.interp(arc, lp, np.arange(len(lp))); i = np.minimum(u.astype(int), len(lp) - 2); f_ = (u - i)[:, None, None]; Pn = P[k0:][i] * (1 - f_) + P[k0:][i + 1] * f_; Pn[..., 1] += (np.sign(P[k0 + 1, 0, 1] - P[k0, 0, 1]) * np.maximum(arc - lp[-1], 0))[:, None]
     s.gs, s.Vs = n, V = regrid(g, V, "LeftSleeve", k0, G, Pn); s.sleeve0 = k0; D = n.pack(); D["F"] = f.outward(D, V, n, s.J2); D["F"] = tucked_in(D, n); s.Ds = D; W, F = f.weld(D, V); a = s.P.get("pshirt"); s.P["pshirt"] = (np.asarray(W, np.float32), F, *a[2:])
@@ -73,16 +74,22 @@ class Plain:
             L.append(button(q[0] + n * .0004, n, .0051))
         if L: v, F = join(L); s.P.put("sbuttons", v, F, "#cfc6ae", 0, 0, .35)
 
-    def collar_on(s, stand=.030, leaf=.046, point=.026, gapw=.0):
+    def collar_on(s, stand=.030, leaf=.046, point=.026, gapw=.0, sink=0.0):
         """A soft turn-down collar sewn to the neckline as the cloth hangs: stand, fold, leaf."""
         g, V = s.gs, s.Vs; R = []
         for S in ("Right", "Left"):
             p = g.panels[S + "Front"]; X = p["X"][:, 0]; n = g.nt; r = np.concatenate([V[p["id"][:n + 1, 0]][::-1], V[g.panels[S + "Back"]["id"][0, :g.ids[S + "nk"] + 1]][::-1][1:]]); R.append(r if S == "Right" else r[::-1])
-        r = np.concatenate([R[0], R[1][1:]]); n = 73; r = T.resample(r, n)
+        r = np.concatenate([R[0], R[1][1:]]); n = 73; r = T.resample(r, n); lev = lambda zt: (lambda c_: np.where(np.arange(n) <= c_, (np.max(zt[:c_ + 1]) - zt) * (np.arange(n) >= np.argmax(zt[:c_ + 1])), (np.max(zt[c_:]) - zt) * (np.arange(n) <= c_ + np.argmax(zt[c_:]))))(n // 2)
         for _ in range(8): r[1:-1] = .25 * r[:-2] + .5 * r[1:-1] + .25 * r[2:]
-        ax = s.J2["Head"] - s.J2["Neck"]; ax = ax / np.linalg.norm(ax) + [0, 0, 1.2]; ax /= np.linalg.norm(ax); c = r.mean(0); o = r - c; o -= ax * (o @ ax)[:, None]; o /= np.linalg.norm(o, axis=1)[:, None]; tg = np.gradient(r, axis=0); tg /= np.linalg.norm(tg, axis=1)[:, None]; ph = np.linspace(-1, 1, n); f1 = np.abs(ph); e = np.sign(ph)[:, None] * tg
-        L = leaf * (.72 + .28 * f1 ** 3); rows = [r - ax * .004 - o * .002, r + ax * stand * .35 - o * .001, r + ax * stand * .9 - o * .002, r + ax * stand * 1.12 + o * .002]
-        for t in (.2, .45, .7, .9, 1.0): rows.append(r + ax * (stand * 1.05 - L * t)[:, None] + o * (.0055 + .010 * t + .003 * np.sin(ph * 6 + 1) * t)[:, None] + (e * .55 - ax * .45) * (f1 ** 9 * t * point)[:, None])
+        ax = s.J2["Head"] - s.J2["Neck"]; ax = ax / np.linalg.norm(ax) + [0, 0, 1.2]; ax /= np.linalg.norm(ax); c = r.mean(0); o = r - c; o -= ax * (o @ ax)[:, None]; o /= np.linalg.norm(o, axis=1)[:, None]; tg = np.gradient(r, axis=0); tg /= np.linalg.norm(tg, axis=1)[:, None]; ph = np.linspace(-1, 1, n); f1 = np.abs(ph); e = np.sign(ph)[:, None] * tg; up_ = .62 * np.maximum(lev(r[:, 2]), 0)
+        for _ in range(12): up_[1:-1] = .25 * up_[:-2] + .5 * up_[1:-1] + .25 * up_[2:]  # behind the neck the collar is cut higher: its upper edge runs level, it does not sag between the shoulders
+        if sink:  # the fold runs down from the side of the neck into the fold of the lapel; in front the leaf lies on the chest, nothing stands up
+            st = (stand * (1 - sink * smoothstep((f1 - .42) / .46)) * (1 - .22 * np.exp(-((f1 - .38) / .16) ** 2)) + up_)[:, None]; L = leaf * (.86 - .20 * smoothstep((f1 - .55) / .4)) + .9 * up_; rows = [r - ax * .004 - o * .002, r + ax * st * .35 - o * .001, r + ax * st * .9 - o * .0016, r + ax * st * 1.12 + o * .0018]; b = T.Body(*f.weld(s.Ds, V)); lay = smoothstep((f1 - .50) / .34)[:, None]; dn = -ax + o * .30; dn = dn / np.linalg.norm(dn, axis=1)[:, None]
+            for t in (.2, .45, .7, .9, 1.0):
+                q = r + ax * (st[:, 0] * 1.05 - L * t)[:, None] + o * (.0050 + .0085 * t + .002 * np.sin(ph * 6 + 1) * t)[:, None] + e * (f1 ** 6 * t * point)[:, None]; g_ = r + dn * (L * t)[:, None] + e * (.010 * t * f1 ** 4)[:, None]; d_, N_, c_ = b.dist(g_, 10); N_ = N_ * np.sign((N_ * o).sum(1))[:, None]; rows.append(q * (1 - lay) + (c_ + N_ * (.0046 + .0014 * np.sin(np.pi * t))) * lay)
+            X = np.array(rows); X[4:] = .5 * X[4:] + .25 * (np.roll(X[4:], 1, 1) + np.roll(X[4:], -1, 1)) * np.where((np.arange(n) > 0) & (np.arange(n) < n - 1), 1, 0)[None, :, None] + .5 * X[4:] * np.where((np.arange(n) > 0) & (np.arange(n) < n - 1), 0, 1)[None, :, None]; q = X[5:].reshape(-1, 3); d, N, _c = b.dist(q, 10); sg = np.sign((N * np.repeat(o[None], len(X) - 5, 0).reshape(-1, 3)).sum(1))[:, None]; d = d * sg[:, 0]; X[5:] = (q + N * sg * np.maximum(.0038 - d, 0)[:, None]).reshape(len(X) - 5, n, 3); s.P.put("scollar", X.reshape(-1, 3), T.grid_faces(len(X), n), SHIRT, .0014, 1, .85); return
+        st = (stand + up_)[:, None]; L = leaf * (.72 + .28 * f1 ** 3) + .9 * up_; rows = [r - ax * .004 - o * .002, r + ax * st * .35 - o * .001, r + ax * st * .9 - o * .002, r + ax * (st + stand * .12) + o * .002]
+        for t in (.2, .45, .7, .9, 1.0): rows.append(r + ax * (st[:, 0] + stand * .05 - L * t)[:, None] + o * (.0055 + .010 * t + .003 * np.sin(ph * 6 + 1) * t)[:, None] + (e * .55 - ax * .45) * (f1 ** 9 * t * point)[:, None])
         X = np.array(rows); b = T.Body(*f.weld(s.Ds, V)); q = X[5:].reshape(-1, 3); d, N, _c = b.dist(q, 10); sg = np.sign((N * o.repeat(1, 0)[None].repeat(len(X) - 5, 0).reshape(-1, 3)).sum(1))[:, None]; d = d * sg[:, 0]; X[5:] = (q + N * sg * np.maximum(.0035 - d, 0)[:, None]).reshape(len(X) - 5, n, 3); s.P.put("scollar", X.reshape(-1, 3), T.grid_faces(len(X), n), SHIRT, .0014, 1, .85)
 
     def trousers(s, frames=40):

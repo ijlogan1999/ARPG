@@ -385,9 +385,9 @@ def leathers(S):
 
 
 def marble(p, u, v, seed=0):
-    """Marbled paper, sprinkled, not combed: the prettiest thing she owns, and it is on the inside of what she tore."""
-    from hero import stones
-    m = p.m; n1, n2, n3, n4 = p.n(.032, 401 + seed), p.n(.009, 402 + seed), p.n(.032, 403 + seed), p.n(.009, 404 + seed); c = np.zeros((*m.shape, 3), np.float32); k = m > 0; c[k] = stones((u + .0036 * n1 + .0008 * n2)[k], (v + .0036 * n3 + .0008 * n4)[k], seed + 31, vein=.0008); fade = ss(-.4, 1.6, p.n(.11, 405 + seed)); c = lay(c, hx("#a8987a"), .16 + .14 * fade); return c
+    """Combed marbled paper: the prettiest thing she owns, and it is on the inside of what she tore."""
+    from hero import combed
+    m = p.m; n1, n2, n3, n4 = p.n(.032, 401 + seed), p.n(.009, 402 + seed), p.n(.032, 403 + seed), p.n(.009, 404 + seed); c = np.zeros((*m.shape, 3), np.float32); k = m > 0; c[k] = combed((u + .0009 * n1 + .0003 * n2)[k], (v + .0012 * n3 + .0003 * n4)[k], 31, 1 - ss(.15, .80, u[k] / .21)); fade = ss(-.4, 1.6, p.n(.11, 405 + seed)); c = lay(c, hx("#a8987a"), .16 + .14 * fade); return c
 
 
 def book_sheet(S):
@@ -403,7 +403,7 @@ def book_sheet(S):
             else: c, R = wood(p, p.P[..., 2], p.P[..., 0] + p.P[..., 1], fresh=.9 if kind == "break" else .2); saw = np.sin(2 * np.pi * p.P[..., 2] / .0016) if kind == "saw" else 0; p.h += .0001 * saw; p.put(c, R, 0, 0)
     for p in S.pieces("turnL", "turnR", "calfR"): d, t, _ = p.edge(0); c, R, D = hide(p, CALF, worn="#94573c", dark="#1c0e0a", rough=.50, crack=.5, crease=0, seed=9); sk = ss(.0030, .0004, d) * np.clip(.7 + .4 * p.n(.02, 5), 0, 1); c = lay(c, hx("#8a553c"), .7 * sk); p.put(c, np.clip(R + .25 * sk, .3, 1), 0, D * .5)
     for p in S.pieces("shoeL"): d, t, _ = p.edge(0); p.h -= .0004 * bump(d - .0030, .0006); c, R, M = brass(p, seed=2, rough=.42); p.put(c, R, M, 0)
-    for p in S.pieces("shoepinL"): c, R, M = brass(p, seed=3); p.put(c, R, M, 0)
+    for p in S.pieces("shoepinL", "frogrivets"): c, R, M = brass(p, seed=3); p.put(c, R, M, 0)
     for p in S.pieces("stumps"): c, R, _ = cord(p, "#7a6748", ply=.0030, dirty=.6); p.put(c, .85, 0, 0)
     for p in S.pieces("spine"):  # raised bands, and a label nobody can read any more
         a, b = axes(p); c, R, D = hide(p, "#3a2018", worn="#8e5238", dark="#140a07", rough=.50, crack=1.1, crease=0, seed=12); d, t, _ = p.edge(0); sk = ss(.0040, .0004, d) * np.clip(.7 + .4 * p.n(.02, 5), 0, 1); c = lay(c, hx("#8a553c"), .8 * sk); p.put(c, np.clip(R + .25 * sk, .3, 1), 0, D * .5)

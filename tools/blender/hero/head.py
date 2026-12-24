@@ -131,18 +131,37 @@ def hers(V, F):
     m.push((.0, -.146, 1.6843), .0105, .0013, (2.0, 1, .50)); m.push((.0, -.144, 1.6752), .0105, .0017, (1.8, 1, .55)); return m.V
 
 
+def corner(m):
+    """Round 8 said: from the side the lower jaw is a mask. Measured: the opening of the ear lies at y -50 mm, the corner sat behind it at -36. Now it is at -65, a little higher, with a hollow behind it
+    that runs down from the ear in front of the neck muscle. The table gives half widths in millimetres, seen from the side: rows from under the ear to under the chin, columns from the nape to the chin."""
+    from scipy.interpolate import RegularGridInterpolator; from scipy.ndimage import gaussian_filter
+    ys = np.arange(0, -.1376, -.0125); zs = np.arange(1.7150, 1.6240, -.0075); o = np.nan; v = m.V
+    want = np.array([[o] * 12, [o] * 12, [o, o, 56.6, 56.4, o, o, o, o, o, o, o, o],
+                     [o, 48.0, 53.8, 52.2, 49.8, 52.6, 53.4, 50.4, o, o, o, o], [o, 44.6, 50.2, 46.8, 45.2, 52.2, 52.4, 48.2, 44.8, o, o, o], [o, 42.0, 47.2, 43.0, 41.6, 51.4, 51.2, 46.6, 43.4, o, o, o],
+                     [o, 40.2, 44.8, 40.4, 38.8, 49.2, 49.6, 45.4, 42.8, o, o, o], [o, 39.0, 42.8, 38.5, 36.4, 45.0, 47.4, 44.0, 41.2, o, o, o], [o, 38.4, 41.2, 37.0, 34.4, 37.0, 43.0, 41.0, 37.6, o, o, o],
+                     [o, 38.2, 39.9, 35.8, 32.3, 30.2, 34.6, 35.6, 32.2, o, o, o], [o, 38.2, 38.9, 35.0, 30.4, 24.0, 22.0, 26.0, 26.8, o, o, o], [o, o, 38.2, 34.7, 28.0, 20.2, 16.7, o, o, o, o, o], [o] * 12]) / 1000
+    P = v[v[:, 0] > .012]; t = cKDTree(P[:, 1:3]); base = np.zeros(want.shape)
+    for i, z in enumerate(zs):
+        for j, y in enumerate(ys): k = t.query_ball_point([y, z], .0022); base[i, j] = np.quantile(P[k, 0], .92) if len(k) else np.nan
+    D = np.where(np.isfinite(want) & np.isfinite(base), want - base, 0.0); B = np.where(np.isfinite(base), base, .015); g = np.meshgrid(np.arange(zs[-1], zs[0], .0015), np.arange(ys[-1], ys[0], .0015), indexing="ij"); on = lambda G: RegularGridInterpolator((zs[::-1], ys[::-1]), G[::-1, ::-1], bounds_error=False, fill_value=None)(np.stack(g, -1)); fine = lambda G: RegularGridInterpolator((g[0][:, 0], g[1][0]), G, bounds_error=False, fill_value=None); S, Bs = fine(gaussian_filter(on(D), 2.2)), fine(gaussian_filter(on(B), 1.0))
+    for s in (1, -1):
+        ax, y, z = v[:, 0] * s, v[:, 1], v[:, 2]; k = np.nonzero((ax > .010) & (y < .0) & (y > -.1370) & (z > 1.6255) & (z < 1.7145))[0]; q = np.stack([z[k], y[k]], 1); out = smoothstep((ax[k] - Bs(q) + .0120) / .0070); lobe = smoothstep((ax[k] - .0585) / .003) * smoothstep((z[k] - 1.6915) / .003); v[k, 0] += s * S(q) * out * (1 - lobe)
+    ax = np.abs(v[:, 0]); y, z = v[:, 1], v[:, 2]; w = smoothstep((ax - .012) / .01) * smoothstep((1.6940 - z) / .006) * smoothstep((z - 1.6300) / .008) * smoothstep((-.004 - y) / .010) * smoothstep((y + .100) / .014); m.smooth(w * .8, 14); m.refresh()
+
+
 def jawline(m):
     """Round 7 said: as soon as she turns her head the jaw runs into the neck. One edge from below the ear to the chin, one long hollow in front of the chewing muscle, no small lumps beside it."""
     def onto(pts, s, n=40):
         P = spline(np.array(pts, float) * [s, 1, 1], n); vi = np.nonzero(m.V[:, 0] * s > -.002)[0]; P = m.V[vi][cKDTree(m.V[vi]).query(P)[1]]
         for _ in range(8): P[1:-1] = .25 * P[:-2] + .5 * P[1:-1] + .25 * P[2:]
         return P
+    corner(m)
     for s in (1, -1):
         v = m.V; ax = v[:, 0] * s; free = (1 - smoothstep((ax - .0550) / .0035) * smoothstep((v[:, 1] + .062) / .010) * smoothstep((v[:, 2] - 1.676) / .006)) * smoothstep((1.6880 - v[:, 2]) / .008); w = (1 - smoothstep((v[:, 2] - 1.668) / .010) * smoothstep((v[:, 1] + .070) / .014)) * smoothstep((ax - .028) / .010) * smoothstep((v[:, 2] - 1.646) / .010) * smoothstep((1.710 - v[:, 2]) / .012) * smoothstep((v[:, 1] + .104) / .016) * smoothstep((-.020 - v[:, 1]) / .012); m.smooth(w * .85, 46)
-        P = onto([(.0560, -.0150, 1.6800), (.0545, -.0230, 1.6660), (.0500, -.0400, 1.6530), (.0410, -.0680, 1.6420), (.0300, -.0930, 1.6335), (.0160, -.1150, 1.6280), (.0040, -.1240, 1.6260)], s); d, u = m.curve_dist(P); near = P[cKDTree(P).query(m.V)[1]]; e = (m.V - near) @ np.array([.60 * s, 0, .80]); ok = np.isfinite(d); d = np.where(ok, d, 1.0); a = np.interp(u, [0, .06, .26, .78, .95, 1], [0, 0, 1, .85, 0, 0]) * ok * (ax > 0) * free
-        lo = smoothstep((d - .0015) / .0060) * np.exp(-(np.maximum(d - .0080, 0) / .0130) ** 2) * (e < 0) * a; up = np.exp(-((d * np.sign(e) - .0020) / .0050) ** 2) * a; n = m.normals(); m.V += n * (.0013 * up - .0050 * lo)[:, None]; m.smooth(np.exp(-((d - .012) / .008) ** 2) * (e < 0) * a * .6, 4)
-        C = onto([(.0590, -.0500, 1.7060), (.0545, -.0600, 1.6900), (.0480, -.0670, 1.6720), (.0425, -.0720, 1.6560)], s); d, u = m.curve_dist(C); f = np.where(np.isfinite(d), np.exp(-(np.where(np.isfinite(d), d, 1) / .0100) ** 2) * np.sin(np.pi * np.clip(u * .86 + .10, 0, 1)) ** .7, 0) * (ax > 0); m.V -= m.normals() * (f * (.0040 + .0004 * s))[:, None]
-        q = onto([(.0565, -.0340, 1.6800), (.0545, -.0390, 1.6710), (.0510, -.0440, 1.6600)], s); d, u = m.curve_dist(q); f = np.where(np.isfinite(d), np.exp(-(np.where(np.isfinite(d), d, 1) / .0085) ** 2) * np.sin(np.pi * np.clip(u, 0, 1)) ** .6, 0) * (ax > 0) * free; m.V += m.normals() * (f * .0012)[:, None]  # the muscle itself, behind the hollow
+        P = onto([(.0530, -.0585, 1.6900), (.0520, -.0605, 1.6750), (.0480, -.0665, 1.6610), (.0430, -.0800, 1.6500), (.0330, -.0970, 1.6390), (.0180, -.1140, 1.6300), (.0040, -.1240, 1.6260)], s); d, u = m.curve_dist(P); near = P[cKDTree(P).query(m.V)[1]]; e = (m.V - near) @ np.array([.60 * s, 0, .80]); ok = np.isfinite(d); d = np.where(ok, d, 1.0); a = np.interp(u, [0, .06, .26, .78, .95, 1], [0, 0, 1, .85, 0, 0]) * ok * (ax > 0) * free
+        lo = smoothstep((d - .0015) / .0060) * np.exp(-(np.maximum(d - .0080, 0) / .0130) ** 2) * (e < 0) * a; up = np.exp(-((d * np.sign(e) - .0020) / .0050) ** 2) * a; n = m.normals(); m.V += n * (.0007 * up - .0026 * lo)[:, None]; m.smooth(np.exp(-((d - .012) / .008) ** 2) * (e < 0) * a * .6, 4)
+        C = onto([(.0590, -.0700, 1.7070), (.0530, -.0820, 1.6920), (.0480, -.0900, 1.6750), (.0425, -.0960, 1.6600)], s); d, u = m.curve_dist(C); f = np.where(np.isfinite(d), np.exp(-(np.where(np.isfinite(d), d, 1) / .0100) ** 2) * np.sin(np.pi * np.clip(u * .86 + .10, 0, 1)) ** .7, 0) * (ax > 0); m.V -= m.normals() * (f * (.0024 + .0004 * s))[:, None]
+        q = onto([(.0545, -.0640, 1.6900), (.0535, -.0690, 1.6780), (.0500, -.0750, 1.6660)], s); d, u = m.curve_dist(q); f = np.where(np.isfinite(d), np.exp(-(np.where(np.isfinite(d), d, 1) / .0085) ** 2) * np.sin(np.pi * np.clip(u, 0, 1)) ** .6, 0) * (ax > 0) * free; m.V += m.normals() * (f * .0012)[:, None]  # the muscle itself, behind the hollow
     m.refresh()
 
 
@@ -178,7 +197,7 @@ def eyeballs():
 
 if __name__ == "__main__":
     t = time.time(); D = np.load(os.path.join(WORK, "base.npz")); B = dict(np.load(os.path.join(WORK, "body0.npz"))); V, F = B["V"].astype(float), D["F"]; H = np.load(os.path.join(WORK, "t", "head0.npz")); i = H["idx"]; f = H["F"]
-    P = V[i].copy(); Q = last(hers(sculpt(P, f), f), f); w = smoothstep((P[:, 2] - 1.455) / .03) * smoothstep((.17 - np.abs(P[:, 0])) / .05); V[i] = P + (Q - P) * w[:, None]; k = smoothstep((V[:, 1] - .015) / .05) * np.exp(-((V[:, 2] - .995) / .075) ** 2) * (np.abs(V[:, 0]) < .20); V[:, 1] -= .024 * k; h = np.exp(-((V[:, 2] - .985) / .080) ** 2) * smoothstep((np.abs(V[:, 0]) - .035) / .085) * (np.abs(V[:, 0]) < .27); V[:, 0] += np.sign(V[:, 0]) * .0150 * h; import anatomy; nm_ = [str(n) for n in B["names"]]; V = anatomy.arms(V, F, np.load(os.path.join(WORK, "w3.npy")), nm_, {n: B["J"][k_] for k_, n in enumerate(nm_)}, {str(n): B["T"][k_] for k_, n in enumerate(B["Tn"])}); V, J_, T_ = longer(V, np.load(os.path.join(WORK, "w3.npy")), nm_, {n: B["J"][k_] for k_, n in enumerate(nm_)}, {str(n): B["T"][k_] for k_, n in enumerate(B["Tn"])}); B["J"] = np.array([J_[n] for n in nm_]).astype(B["J"].dtype); B["T"] = np.array([T_[str(n)] for n in B["Tn"]]).astype(B["T"].dtype); B["V"] = V.astype(np.float32); np.savez(os.path.join(WORK, "body1.npz"), **B)
+    P = V[i].copy(); Q = last(hers(sculpt(P, f), f), f); w = smoothstep((P[:, 2] - 1.455) / .03) * smoothstep((.17 - np.abs(P[:, 0])) / .05); V[i] = P + (Q - P) * w[:, None]; k = smoothstep((V[:, 1] - .015) / .05) * np.exp(-((V[:, 2] - .995) / .075) ** 2) * (np.abs(V[:, 0]) < .20); V[:, 1] -= .024 * k; h = np.exp(-((V[:, 2] - .985) / .080) ** 2) * smoothstep((np.abs(V[:, 0]) - .035) / .085) * (np.abs(V[:, 0]) < .27); V[:, 0] += np.sign(V[:, 0]) * -.0030 * h; import anatomy; nm_ = [str(n) for n in B["names"]]; V = anatomy.arms(V, F, np.load(os.path.join(WORK, "w3.npy")), nm_, {n: B["J"][k_] for k_, n in enumerate(nm_)}, {str(n): B["T"][k_] for k_, n in enumerate(B["Tn"])}); V, J_, T_ = longer(V, np.load(os.path.join(WORK, "w3.npy")), nm_, {n: B["J"][k_] for k_, n in enumerate(nm_)}, {str(n): B["T"][k_] for k_, n in enumerate(B["Tn"])}); B["J"] = np.array([J_[n] for n in nm_]).astype(B["J"].dtype); B["T"] = np.array([T_[str(n)] for n in B["Tn"]]).astype(B["T"].dtype); B["V"] = V.astype(np.float32); np.savez(os.path.join(WORK, "body1.npz"), **B)
     from hero import uvsphere
     EV, EF, IV, IF, n, n2 = [], [], [], [], 0, 0
     for s, (c, r) in eyeballs().items():
