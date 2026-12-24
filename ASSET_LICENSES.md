@@ -6,12 +6,16 @@ Everything in `hero/`, `concepts/`, `renders/` and `Assets/Art/Characters/occult
 | Material | Used for | Source | Licence | Checked |
 |---|---|---|---|---|
 | Human Base Meshes 1.4.1, Blender Studio: "Body Female - Realistic" and "Body Male - Realistic" by Dan Ulrich | anatomy under everything: the two bodies are blended, given new proportions, a new face and new hands | download.blender.org/demo/asset-bundles/human-base-meshes | CC0 | the licence field inside the file says CC0 for every mesh, read on 23 December 2026 |
-| 100STYLE motion capture, Ian Mason, Sebastian Starke, Taku Komura | source for idle, walk and run | [zenodo.org/records/8127870](https://zenodo.org/records/8127870), DOI 10.1145/3522618 | **CC BY 4.0: the credit below must be in the game's credits** | licence field of the record, 23 December 2026 |
+| 100STYLE motion capture, Ian Mason, Sebastian Starke, Taku Komura | the small sway of the idle (`Neutral_ID`) | [zenodo.org/records/8127870](https://zenodo.org/records/8127870), DOI 10.1145/3522618 | **CC BY 4.0: the credit below must be in the game's credits** | licence field of the record, 23 December 2026 |
+| CMU Graphics Lab Motion Capture Database: 07_08 (walk), 16_45 (run), 128_11 (roll) | source for walk, run and dodge roll, retargeted and reworked | mocap.cs.cmu.edu; the BVH conversion from github.com/una-dinosauria/cmu-mocap | own terms: "free for all uses", may be part of products that are sold; **the captures themselves may not be resold, also not converted**. They ask for the line below | the site did not answer on 24 December 2026, so the terms were read in the Internet Archive's copies of its home page (7 January 2025) and FAQ (2024) |
+| Scanned cloth and leather from Poly Haven: caban, rough_linen, terlenka, brown_leather, leather_white, hessian_380, leather_red_02 | the small repeating weave and grain on top of the painted sheets | polyhaven.com/a/<name> | CC0 | polyhaven.com/license, 23 December 2026 |
 
-## Credit line the game has to show
+## Credit lines for the game (the first one must be shown)
 
 > Contains motion capture from the 100STYLE dataset by Ian Mason, Sebastian Starke and Taku Komura, used under CC BY 4.0
 > (https://creativecommons.org/licenses/by/4.0/). The motion was retargeted and changed.
+
+> The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
 ## Looked at, not used
 
