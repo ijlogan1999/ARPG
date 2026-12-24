@@ -12,6 +12,7 @@ namespace DrownedStar.Game.HeroStage
         private const float Step = 1f / 120;
         private const int MaxSteps = 12;
         private const float Air = 1.5f, Jump = 1.2f, MaxBend = 80;
+        private const float Level = 0.9f; // how far cloth keeps hanging straight down when the hips tip, instead of going with them like a board
         private const float Wide = 1.6f; // so many times wider than it is counts a leg for cloth with a side, so that it does not slip between two chains
 
         private sealed class Joint
@@ -38,6 +39,7 @@ namespace DrownedStar.Game.HeroStage
             public float Hold;            // how much a joint wants to its own place at the body; the rest follows the joint above
             public bool Hinged;           // turns about one axis only, between Low and High
             public float Low, High;
+            public bool Cloth;
             public Vector3 Side;          // the way out of the body in the bind pose, for cloth that never lets a leg through
         }
 
@@ -104,7 +106,7 @@ namespace DrownedStar.Game.HeroStage
                         j.KeepMid[c] = Share((j.At + j.Bone.position) * 0.5f, _capsules[c], j.Clear[c], side);
                     }
                 }
-                var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side };
+                var chain = new Chain { Zone = s.zone, Parent = parent, Joints = joints.ToArray(), Upright = Quaternion.Inverse(parent.rotation) * root.rotation, Hold = Mathf.Clamp01(s.hold), Side = side, Cloth = s.over };
                 if (s.hinge is { Length: 2 }) { chain.Hinged = true; chain.Low = s.hinge[0]; chain.High = s.hinge[1]; }
                 _chains.Add(chain);
                 byName[s.chain[0]] = chain;
@@ -166,10 +168,11 @@ namespace DrownedStar.Game.HeroStage
                 Quaternion body = Quaternion.Slerp(c.FromTurn, c.ToTurn, f), turn = body;
                 // What hangs still in the bind pose stays as it was made; gravity only counts as far as the body leans.
                 Vector3 pull = Physics.gravity - turn * c.Upright * Physics.gravity;
+                if (c.Cloth) body = Quaternion.Slerp(Quaternion.identity, Quaternion.FromToRotation(body * c.Upright * Vector3.up, Vector3.up), Level) * body;
                 for (int i = 0; i < c.Joints.Length; i++)
                 {
                     Joint j = c.Joints[i];
-                    head += turn * j.Head;
+                    if (i == 0) head += turn * j.Head; // every other joint begins where the one above it ends
                     turn *= j.Rest;
                     Vector3 way = Vector3.Lerp(turn * Vector3.up, body * j.Own * Vector3.up, c.Hold);
                     Vector3 target = head + way.normalized * j.Length, carried = (target - j.Target) / h;
@@ -201,7 +204,7 @@ namespace DrownedStar.Game.HeroStage
                     Quaternion turn = Quaternion.Slerp(c.FromTurn, c.ToTurn, f);
                     foreach (Joint j in c.Joints)
                     {
-                        head += turn * j.Head;
+                        if (j == c.Joints[0]) head += turn * j.Head;
                         turn *= j.Rest;
                         for (int i = 0; i < _capsules.Length; i++)
                         {
@@ -280,6 +283,19 @@ namespace DrownedStar.Game.HeroStage
             }
             float d = way.magnitude;
             return d >= clear || d < 1e-5f ? p : q + way * (clear / d);
+        }
+
+        /// <summary>Where every joint is, where it was in the bind pose and where it wants to be, seen from her, for tests.</summary>
+        public string Report(Transform hero)
+        {
+            var s = new System.Text.StringBuilder();
+            foreach (Chain c in _chains)
+            {
+                s.Append(c.Zone).Append(' ').Append(c.Joints[0].Bone.name).Append(" hips lean ").Append((Quaternion.Inverse(hero.rotation) * c.Parent.rotation * c.Upright).eulerAngles.ToString("0")).Append('\n');
+                foreach (Joint j in c.Joints)
+                    s.Append("   ").Append(j.Bone.name).Append(" end ").Append(hero.InverseTransformPoint(j.At).ToString("0.000")).Append(" wants ").Append(hero.InverseTransformPoint(j.Target).ToString("0.000")).Append(" head ").Append(hero.InverseTransformPoint(j.Bone.position).ToString("0.000")).Append(" length ").Append(j.Length.ToString("0.000")).Append(" rest ").Append(j.Rest.eulerAngles.ToString("0")).Append('\n');
+            }
+            return s.ToString();
         }
 
         /// <summary>Draws joints and capsules in the editor.</summary>

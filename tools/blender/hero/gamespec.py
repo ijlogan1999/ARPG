@@ -11,8 +11,8 @@ SPEC = dict(
     bands=dict(kind="tube", ring=7, tol=.0009, ups=2), lacing=dict(ring=3, rows=3), whip=dict(ring=3, rows=3), buttons=dict(rings=4, ring=12),
     shirt=dict(tol=.0020), scollar=dict(tol=.0008), rsleeve=dict(tol=.0020, ups=1), garter=dict(ring=4, tol=.0009), waistband=dict(tol=.0010, ups=1),
     calfR=dict(tol=.0014, ups=1), spine=dict(tol=.0012), shoeL=dict(tol=.0004, ups=1, own=True, both=True, idens=.6), shoepinL=dict(ring=8, rings=3), stumps=dict(ring=7, tol=.0007), stubs=dict(rim=False, tol=.0030, ups=1, lo=(2, 1)), pages=dict(rim=False, tol=.0016, ups=1), slips=dict(rim=False, tol=.002, ups=1), leaf=dict(rim=False, tol=.0012, ups=1), wrap=dict(tol=.0030, ups=1, cut=-8),
-    whipping=dict(share=1, ring=4, tol=.0009), bookchain=dict(share=1, ring=3, rows=6), swag=dict(share=1, ring=4, rows=8), cuffbuttons=dict(ring=10),
-    belt=dict(tol=.0009, ups=1), belttail=dict(tol=.0008), buckle=dict(ring=6, tol=.0009), prongs=dict(ring=5, tol=.0008), keeper=dict(tol=.0010), chainring=dict(ring=5, rows=12), deeloop=dict(tol=.0010), cross=dict(tol=.0010), crossend=dict(tol=.0008), dees=dict(ring=5, tol=.0009, share=1), studs=dict(ring=8, rings=3), frog=dict(tol=.0010, both=True), frogstrap=dict(tol=.0010, both=True), frogrivets=dict(ring=8, rings=3), turnL=dict(tol=.0008, ups=1), turnR=dict(tol=.0008, ups=1), welt=dict(tol=.0014, ups=1), lcuff=dict(tol=.0008, ups=1), lcuffb=dict(ring=10), sbuttons=dict(ring=10, share=1),
+    whipping=dict(share=1, ring=4, tol=.0009), bookchain=dict(share=1, ring=4, rows=10), swag=dict(share=1, ring=5, rows=12), cuffbuttons=dict(ring=10),
+    belt=dict(tol=.0009, ups=1), belttail=dict(tol=.0008), buckle=dict(ring=6, tol=.0009), prongs=dict(ring=5, tol=.0008), keeper=dict(tol=.0010), chainring=dict(ring=6, rows=18), deeloop=dict(tol=.0010), cross=dict(tol=.0010), crossend=dict(tol=.0008), dees=dict(ring=5, tol=.0009, share=1), studs=dict(ring=8, rings=3), frog=dict(tol=.0010, both=True), frogstrap=dict(tol=.0010, both=True), frogrivets=dict(ring=8, rings=3), turnL=dict(tol=.0008, ups=1), turnR=dict(tol=.0008, ups=1), welt=dict(tol=.0014, ups=1), lcuff=dict(tol=.0008, ups=1), lcuffb=dict(ring=10), sbuttons=dict(ring=10, share=1),
     LeftLaces=dict(ring=3, rows=0, tol=.0012), RightLaces=dict(ring=3, rows=0, tol=.0012),
     LeftSole0=SOLE, RightSole0=SOLE, LeftSole1=SOLE, RightSole1=SOLE, LeftOxSole0=SOLE, RightOxSole0=SOLE, LeftOxSole1=SOLE, RightOxSole1=SOLE, LeftBoot=dict(tol=.0013), RightBoot=dict(tol=.0013), LeftOxford=dict(tol=.0013), RightOxford=dict(tol=.0013),
     LeftSock=dict(tol=.0016, rim=False, ups=1), RightSock=dict(tol=.0016, rim=False, ups=1), turnupLeft=dict(tol=.0009, ups=1, probe=(4, 9)), turnupRight=dict(tol=.0009, ups=1, probe=(4, 9)), jturn=dict(tol=.0009, ups=1, probe=(4, 9)), jseam=dict(tol=.0008, ups=1, probe=(3, 8)), jtuck=dict(tol=.0009, ups=1), tendons=dict(kind="tube", ring=6, tol=.0007, cap=False), armstitch=dict(ring=3, rows=0, tol=.0006),
@@ -104,6 +104,17 @@ def conform(A, fine, V):
 def rig_joints(): return f.rest("L2")[1]
 
 
+MEND = (((.0230, -.1398, 1.6782), .0052, 120), ((-.4520, -.0715, .9515), .0070, 40), ((-.4590, -.0768, .9418), .0100, 70), ((-.5080, -.0650, .8880), .0060, 40), ((.0650, -.0530, 1.7012), .0105, 40))
+
+
+def mend(V, F):
+    """Pits too small and too deep for the relief: the left corner of the mouth, the heel of the right palm, the furrow under the ear lobe. The skin is drawn smooth there."""
+    from sculpt import Mesh as M; V = V.copy(); F = np.asarray(F)
+    for c, r, it in MEND:
+        d = np.linalg.norm(V - c, axis=1); fs = np.nonzero((d < r * 1.6)[F].all(1))[0]; u, inv = np.unique(F[fs], return_inverse=True); m = M(V[u], inv.reshape(-1, 4)); rim = np.bincount(m.E.ravel(), minlength=len(u)) < 4; w = np.clip(1 - (d[u] / r) ** 2, 0, 1) ** .5 * ~rim; m.smooth(w, it); print("mended", c, len(u), "points, by up to %.1f mm" % (1000 * np.linalg.norm(m.V - V[u], axis=1).max())); V[u] = m.V
+    return V
+
+
 def glove(K, h):
     """The glove: hand from the layout of her own hand, cuff as a strip. The light version is made by Blender (decimate) later."""
     V, F, *_ = h.P["glove"]; V = np.asarray(V, float); F = np.asarray(F); U = np.load(os.path.join(OUT, "unwrap.npz")); nf = len(h.glovef); uv = U["UV2"][h.glovef].astype(float); P = V[F[:nf]]; a3 = np.linalg.norm(np.cross(P[:, 2] - P[:, 0], P[:, 3] - P[:, 1]), axis=1).sum(); D1, D2 = uv[:, 2] - uv[:, 0], uv[:, 3] - uv[:, 1]; a2_ = np.abs(D1[:, 0] * D2[:, 1] - D1[:, 1] * D2[:, 0]).sum(); uv *= np.sqrt(a3 / a2_); L, H = Mesh(), Mesh(); W_ = np.arange(len(V)); Nn = normals(V, F, W_)
@@ -117,6 +128,11 @@ def glove(K, h):
     B = np.load(os.path.join(T.WORK, "base.npz")); n3 = len(B["VF"]); C1, C2 = (B["L%d" % l][B["F%d" % l].reshape(-1, 4)] for l in (1, 2)); pa = parents(C1, C2, B["L1"], n3)[h.glovef]; g2 = C2[h.glovef]; to = np.full(n3, -1); to[g2.ravel()] = F[:nf].ravel(); assert (to[g2] == F[:nf]).all()
     u, cn = np.unique(pa, return_counts=True); full = u[cn == 4]; big = np.isin(pa, full); uv1 = U["UV1"][full].astype(float) * np.sqrt(a3 / a2_); i2 = I[inv]; one = np.zeros(len(C1), int); one[pa] = i2[:, 0]; A1 = (to[C1[full]], uv1, one[full]); fine = np.concatenate([F[:nf][~big], F[nf:]]); parts = [conform(A1, fine, V), (F[:nf][~big], uv[~big], i2[~big, 0])]
     for Q_, u_, i_ in parts: k = np.concatenate([Q_.reshape(-1, 1).astype(float), np.round(u_.reshape(-1, 2), 6)], 1); q, iv = np.unique(k, axis=0, return_inverse=True); iv = iv.ravel(); vi = q[:, 0].astype(int); ii = np.zeros(len(q), int); ii[iv] = np.repeat(i_, 4); L.add(V[vi], Nn[vi], q[:, 1:], ii, iv.reshape(-1, 4), vi)
+    G1 = np.concatenate([G, G[:, :1]], 1); st = max(m // 26, 1); c_ = np.unique(np.append(np.arange(0, m - st // 2, st), m)); r_ = [2, 4, 6, 7, nr]; W3 = np.concatenate([G1[0], G1[np.ix_(r_, c_)].ravel()]); P3 = np.concatenate([Pc[0], Pc[np.ix_(r_, c_)].reshape(-1, 2)]); X3 = V[W3]; q = []  # the wrist has the corners of the hand, below it two dozen are enough
+    o0 = m + 1; nc = len(c_)
+    for j in range(nc - 1):  # a fan from the many corners to the few
+        a, b = c_[j], c_[j + 1]; h = (a + b) // 2; q += [(i, i + 1, o0 + j, o0 + j) for i in range(a, h)] + [(h, o0 + j + 1, o0 + j, o0 + j)] + [(i, i + 1, o0 + j + 1, o0 + j + 1) for i in range(h, b)]
+    q += [(o0 + r * nc + j, o0 + r * nc + j + 1, o0 + (r + 1) * nc + j + 1, o0 + (r + 1) * nc + j) for r in range(len(r_) - 1) for j in range(nc - 1)]; Q3 = np.array(q); d1, d2 = X3[Q3[:, 2]] - X3[Q3[:, 0]], X3[Q3[:, 1]] - X3[Q3[:, 0]]; sg = (np.cross(d2, d1) * Nn[W3[Q3[:, 0]]]).sum(); L.add(X3, Nn[W3], P3, Ic, Q3 if sg > 0 else Q3[:, ::-1], W3); K.close("glove", L, H); return
     r_ = [0, *range(2, nr, 3), nr]; X3 = X1[r_]; W3 = np.concatenate([G, G[:, :1]], 1)[r_].ravel(); Q3 = T.grid_faces(*X3.shape[:2]); Q3 = Q3 if (np.cross(X3.reshape(-1, 3)[Q3[:, 2]] - X3.reshape(-1, 3)[Q3[:, 0]], X3.reshape(-1, 3)[Q3[:, 3]] - X3.reshape(-1, 3)[Q3[:, 1]]) * Nn[W3[Q3[:, 0]]]).sum() > 0 else Q3[:, ::-1]; L.add(V[W3], Nn[W3], Pc[r_].reshape(-1, 2), Ic, Q3, W3); K.close("glove", L, H)
 
 
@@ -138,7 +154,7 @@ def run(a):
     elif a in ("under", "tweed"):
         gear.body("scholar"); h = {"under": gear.Under, "tweed": gear.Tweed}[a](); h.bare(); K = Kit(h.b)
         if a == "under":
-            K.fine = h.fineb; Vf = h.fineb.V.copy(); Vf[h.bodyidx] = np.asarray(h.P["body"][0], float); bodyparts(K, Vf)
+            K.fine = h.fineb; Vf = h.fineb.V.copy(); Vf[h.bodyidx] = np.asarray(h.P["body"][0], float); Vf = mend(Vf, K.fine.F); bodyparts(K, Vf)
             L, H = Mesh(), Mesh(); K.garment("pshirt", *trip(h.gs, h.Vs, h.Ds), .0012, L, H, welded=np.asarray(h.P["pshirt"][0], float), faces=h.P["pshirt"][1]); K.close("pshirt", L, H)
             L, H = Mesh(), Mesh(); K.garment("ptrousers", *trip(h.gt, h.Vt, h.Dt), .0016, L, H, welded=np.asarray(h.P["ptrousers"][0], float), faces=h.P["ptrousers"][1], step=2); K.close("ptrousers", L, H); np.savez(os.path.join(OUT, "vf.npz"), V=Vf.astype(np.float32)); convert(h.P, K, SPEC=SPEC)
         else:

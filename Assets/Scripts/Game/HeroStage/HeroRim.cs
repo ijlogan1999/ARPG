@@ -2,15 +2,18 @@ using UnityEngine;
 
 namespace DrownedStar.Game.HeroStage
 {
-    /// <summary>The small light behind and above her as the camera sees her (ART_DIRECTION 3: 2200 K, 60 lm, 1.5 m, no shadow), so that she never sinks into the murk.</summary>
+    /// <summary>
+    /// The small light behind and above her as the camera sees her, so that she never sinks into the murk: a cold sheen on the wet stones
+    /// round her against which the dark coat stands, and a thin edge on shoulders and hair. It stands for the open sky; no lamp, no glow.
+    /// </summary>
     [DefaultExecutionOrder(210)]
     [RequireComponent(typeof(Light))]
     public sealed class HeroRim : MonoBehaviour
     {
         [SerializeField] private Transform hero;
         [SerializeField] private Camera eye;
-        [SerializeField, Tooltip("Metres behind her and above her chest")] private Vector2 away = new(1.05f, 1.07f);
-        [SerializeField, Tooltip("Metres it keeps from a wall")] private float clear = 0.8f;
+        [SerializeField, Tooltip("Metres behind her and above her chest")] private Vector2 away = new(2.1f, 1.75f);
+        [SerializeField, Tooltip("Metres it keeps from a wall")] private float clear = 1.5f;
         private Light _light;
         private float _full;
 

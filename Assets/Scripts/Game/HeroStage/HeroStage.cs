@@ -16,7 +16,7 @@ namespace DrownedStar.Game.HeroStage
         [SerializeField] private HeroClipSlot[] clips;
         [SerializeField] private Animator body;
         [SerializeField] private HeroCamera eye;
-        [SerializeField] private Vector3 wind = new(0.24f, 0, 0.12f);
+        [SerializeField] private Vector3 wind = new(0.8f, 0, 0.4f);
         [SerializeField, Tooltip("Seconds she stands before she grows restless")] private Vector2 restless = new(7, 13);
 
         private readonly Dictionary<string, Transform> _bones = new();
@@ -119,7 +119,8 @@ namespace DrownedStar.Game.HeroStage
             if (Clips.Busy)
             {
                 Vector2 way = Clips.Way(dt);
-                _mover.Follow(way, _facing, dt, Clips.Action == "roll" && wish.sqrMagnitude > 0.1f ? (w.Run ? _mover.Run : _mover.Walk) * 0.8f : 0);
+                bool roll = Clips.Action == "roll";
+                _mover.Follow(way, _facing, dt, roll && wish.sqrMagnitude > 0.1f ? (w.Run ? _mover.Run : _mover.Walk) * 0.8f : 0, !roll);
             }
             else
             {
@@ -127,9 +128,9 @@ namespace DrownedStar.Game.HeroStage
                 if (wish.sqrMagnitude > 0.01f && Clips.Action == "idle_restless") Clips.Leave();
             }
             Restless(dt);
-            Clips.Tick(Clips.Busy && Clips.Action != "roll" ? 0 : _mover.Speed, dt);
+            Clips.Tick(_mover.Speed, dt);
             if (eye != null) { eye.Eyes = _face.Middle - transform.position; eye.Tick(transform.position, w, Grabbed || Manual, dt); }
-            After(Interest(w), dt);
+            After(Interest(w), dt, wish.sqrMagnitude < 0.01f && !Clips.Busy && _mover.Speed < _mover.Walk * 1.02f);
         }
 
         private void Begin(in HeroIntent w, Vector3 wish)
@@ -137,11 +138,14 @@ namespace DrownedStar.Game.HeroStage
             if (w.Roll && Clips.Has("roll"))
             {
                 _facing = wish.sqrMagnitude > 0.01f ? Yaw(wish) : transform.eulerAngles.y;
-                Clips.Play("roll", 0.07f, 0.2f, 0.84f);
+                Clips.Play("roll", 0.1f, 0.2f, 0.84f);
             }
-            else if (w.Cast && Clips.Has("cast")) { _facing = Toward(w); Clips.Play("cast", 0.1f, 0.25f, 0.82f); }
-            else if (w.Strike && Clips.Has("strike")) { _facing = Toward(w); Clips.Play("strike", 0.08f, 0.22f, 0.8f); }
+            else if (w.Cast && Clips.Has("cast")) { _facing = Toward(w); Clips.Play("cast", Into(0.1f), 0.25f, 0.82f); }
+            else if (w.Strike && Clips.Has("strike")) { _facing = Toward(w); Clips.Play("strike", Into(0.08f), 0.22f, 0.8f); }
         }
+
+        // Out of a run the legs still make the steps in which she brakes.
+        private float Into(float fade) => Mathf.Lerp(fade, 0.32f, _mover.Speed / _mover.Run);
 
         // A press shortly before the end of a clip still counts.
         private void Remember(ref HeroIntent w, float dt)
@@ -190,9 +194,9 @@ namespace DrownedStar.Game.HeroStage
             return new Vector4(_interest.x, _interest.y, _interest.z, care);
         }
 
-        private void After(Vector4 interest, float dt)
+        private void After(Vector4 interest, float dt, bool stands)
         {
-            _feet.Tick(dt, transform.position.y, _mover.Speed < 0.05f && !Clips.Busy);
+            _feet.Tick(dt, transform.position.y, Clips.Down, stands);
             _twist.Tick();
             _face.Tick(interest, interest.w, dt);
             Hang(dt);

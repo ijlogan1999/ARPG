@@ -32,14 +32,16 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 3:30 AM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 4:10 AM New York. If the work stops, exactly here it goes on:**
 
-1. Step 3 passed (round 10). Its small faults are corrected in all three looks (`hero.py`, `gear.py`), and the game meshes and textures are rebuilt from that
-   (`run/part.sh`, log `hero/work/t/part_b.log`).
-2. Step 4, the fine model: the pictures for review round 1 come from `run/round4.sh step4_round1 clay`, the order for the reviewer is `reviews/step4_round1/ORDER.md`.
-   At least three rounds, each with a fresh reviewer who sees only pictures, art bible, brief and order.
-3. Game scene: feet, colours, hair, eyes, wind are being corrected. Job text: `tools/blender/hero/run/NEXT_unity_stage.md`. After that `stage/deliver.sh` with the new zones.
-4. Prepared for later steps: `run/round4.sh <folder> color` (step 5), `run/round6.sh` (test poses), `run/round7.sh` (frames of every clip).
+1. Step 4, the fine model. Review round 1 (`reviews/step4_round1/REVIEW.md`) found 9 major and 11 minor faults. All of them are corrected in the code (fault 18, the
+   squeezed layout of the folded corner, was only the slanted view: its layout is true to 1 %). Rebuild: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed
+   Coat Kit Book Plain Tweed Skin Arm`, then `python lods.py` (logs `hero/work/t/part_e.log`, `lods.log`).
+2. Next: `bash run/round4.sh step4_round2 clay`, look at every picture, fresh reviewer with `reviews/step4_round2/ORDER.md`. At least three rounds, each with a reviewer who
+   sees only pictures, art bible, brief and order.
+3. The jaw opens the mouth and the lids stay with the head since `headw.py` (called by `weights.py`); the test poses `nod, up, side, jaw` have not been looked at yet.
+4. Unity: scripts are committed. After the next `stage/deliver.sh` remove the stand-in tints of repainted slots from `materials.json`, or they are corrected twice.
+   Prepared for later steps: `run/round4.sh <folder> color` (step 5), `run/round6.sh` (test poses), `run/round7.sh` (frames of every clip).
 5. Known faults: the book's strap stands 1 to 2 cm off the belt over the plain shirt (`fit.py`), book covers dip into the ground in the roll.
 6. Not in git yet, only on Ian's PC: `Assets/Scenes/HeroStage.unity`, `Assets/Art/HeroStage` (87 MB), `Assets/Art/Characters/occult_scholar_hero` (about 440 MB, compress first).
    Not made yet: `/hero`, `/renders`, `MORNING_REPORT.md`. The task text is `ARPG_ART_PROMPT.md` (Ian's desktop folder).

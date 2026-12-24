@@ -34,16 +34,17 @@ namespace DrownedStar.Editor.HeroStage
         // Size of one tile of the detail map in metres (as in hero/work/tex/detail.json), strength of its relief, smoothness range, sheen (above 0.1 the folds of dark wet wool begin to show).
         private static readonly Look[] Stuff =
         {
-            new() { slot = "Wool", tile = 0.22f, detailNormal = 0.8f, detailColor = 0.6f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.07f, fuzz = 0.05f },
+            new() { slot = "Wool", tile = 0.22f, detailNormal = 0.8f, detailColor = 0.6f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.055f, fuzz = 0.04f },
             new() { slot = "Lining", tile = 0.05f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 1, sheen = 0.09f, fuzz = 0 },
             new() { slot = "Linen", tile = 0.20f, detailNormal = 0.8f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.9f, sheen = 0.08f, fuzz = 0.03f },
             new() { slot = "Tweed", tile = 0.096f, detailNormal = 1, detailColor = 0.9f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.75f, sheen = 0.08f, fuzz = 0.10f },
             new() { slot = "Knit", tile = 0.06f, detailNormal = 1.1f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.12f },
             new() { slot = "Suede", tile = 0.16f, detailNormal = 0.5f, detailColor = 0.5f, detailSmooth = 0.3f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.12f, fuzz = 0.10f },
-            new() { slot = "Leather", tile = 0.28f, detailNormal = 0.7f, detailColor = 0.4f, detailSmooth = 0.6f },
+            new() { slot = "Leather", tile = 0.28f, detailNormal = 0.7f, detailColor = 0.4f, detailSmooth = 0.6f, smoothMin = 0, smoothMax = 0.72f }, // smoother, and the light behind her burns white patches on the straps
             new() { slot = "Calf", tile = 0.22f, detailNormal = 0.6f, detailColor = 0.4f, detailSmooth = 0.5f },
             new() { slot = "Twill", tile = 0.13f, detailNormal = 0.8f, detailColor = 0.7f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.8f, sheen = 0.07f, fuzz = 0.04f },
             new() { slot = "Canvas", tile = 0.16f, detailNormal = 0.8f, detailColor = 0.8f, detailSmooth = 0.4f, smoothMin = 0, smoothMax = 0.85f, sheen = 0.06f, fuzz = 0.03f },
+            new() { slot = "Eye", tint = new[] { 0.94f, 0.87f, 0.81f } }, // tired: neither white nor blue
             new() { slot = "Skin", tile = 0.032f, detailNormal = 0.6f, detailColor = 0.6f, detailSmooth = 0.5f },
             new() { slot = "Vellum", tile = 0.05f, detailNormal = 0.6f, detailColor = 0.6f, detailSmooth = 0.5f },
         };
@@ -88,7 +89,7 @@ namespace DrownedStar.Editor.HeroStage
                 "Hair" => Hair(sheet),
                 "Hue" => new Material(Shader.Find("DrownedStar/Hero Hue")),
                 "Cornea" => Clear(0.985f, 0.02f),
-                "Tear" => Clear(0.97f, 0.05f),
+                "Tear" => Clear(0.78f, 0.04f),
                 "Eye" => Eye(sheet),
                 "Shadow" => Shade(sheet),
                 "Skin" => Flesh(sheet, l, 0.75f, 6, false),
@@ -101,7 +102,7 @@ namespace DrownedStar.Editor.HeroStage
         private static void Late(string slot, Material m)
         {
             if (slot.EndsWith("_Cornea")) m.renderQueue += 1;
-            if (slot.EndsWith("_Skin") || slot.EndsWith("_Eye")) HDMaterial.SetDiffusionProfile(m, Profile("HeroSkin", new Color(0.62f, 0.20f, 0.11f), 1.0f, new Color(0.85f, 0.35f, 0.22f)));
+            if (slot.EndsWith("_Skin")) HDMaterial.SetDiffusionProfile(m, Profile("HeroSkin", new Color(0.62f, 0.20f, 0.11f), 1.0f, new Color(0.85f, 0.35f, 0.22f)));
             if (m.HasProperty("_Diffusion_Profile")) HDMaterial.SetDiffusionProfileShaderGraph(m, Profile("HeroCloth", new Color(0.30f, 0.27f, 0.24f), 0.6f, new Color(0.9f, 0.8f, 0.7f)), "_Diffusion_Profile");
             if (slot.EndsWith("_Vellum")) HDMaterial.SetDiffusionProfile(m, Profile("HeroVellum", new Color(0.72f, 0.42f, 0.20f), 1.6f, new Color(1, 0.62f, 0.32f)));
         }
@@ -162,7 +163,7 @@ namespace DrownedStar.Editor.HeroStage
             m.SetFloat("_SmoothnessMin", Or(l.smoothMin, 0));
             m.SetFloat("_SmoothnessMax", Or(l.smoothMax, 0.8f));
             float sheen = Or(l.sheen, 0.04f);
-            m.SetColor("_SpecularColor", new Color(sheen, sheen, sheen * 1.05f).gamma);
+            m.SetColor("_SpecularColor", (kind == "Wool" ? new Color(sheen * 0.77f, sheen * 0.97f, sheen * 1.23f) : new Color(sheen, sheen, sheen * 1.05f)).gamma); // black wool stays cooler than leather in the gas light
             Texture d = Load("T_Detail_" + kind);
             m.SetFloat("_useThreadMap", d != null ? 1 : 0);
             if (d != null) m.SetTexture("_ThreadMap", d);
@@ -207,10 +208,8 @@ namespace DrownedStar.Editor.HeroStage
             m.SetTexture("_BaseColorMap", Own(sheet, "Eye", "BaseColor") ?? Map(sheet, "BaseColor"));
             m.SetTexture("_NormalMap", Own(sheet, "Eye", "Normal"));
             m.SetTexture("_MaskMap", Own(sheet, "Eye", "MaskMap"));
-            m.SetFloat("_Smoothness", 0.55f);
-            m.SetFloat("_MaterialID", (float)MaterialId.LitSSS);
-            m.SetFloat("_SubsurfaceMask", 0.35f);
-            m.SetFloat("_TransmissionEnable", 0);
+            m.SetFloat("_Smoothness", 0.55f); // no scatter: that of skin takes the red out of a grey-green iris and leaves turquoise
+            m.SetColor("_BaseColor", Tint(Of(sheet + "_Eye", "Eye")));
             return m;
         }
 
@@ -256,7 +255,7 @@ namespace DrownedStar.Editor.HeroStage
             }
             var m = new Material(s);
             m.SetTexture("_BaseColorMap", cards);
-            m.SetColor("_BaseColor", Color.white);
+            m.SetColor("_BaseColor", new Color(0.85f, 0.85f, 0.86f));
             m.SetTexture("_NormalMap", Own(sheet, "Hair", "Normal"));
             m.SetTexture("_MaskMap", Own(sheet, "Hair", "AO")); // the graph reads nothing but openness from it
             m.SetFloat("_Alpha", 1);
@@ -271,13 +270,14 @@ namespace DrownedStar.Editor.HeroStage
             {
                 m.SetTexture("_SmoothnessMask", data);
                 m.SetVector("_uvSmoothnessST", new Vector4(1, 1, 0, 0));
-                m.SetFloat("_SmoothnessMin", 0.62f);
-                m.SetFloat("_SmoothnessMax", 0.42f);
+                m.SetFloat("_SmoothnessMin", 0.50f);
+                m.SetFloat("_SmoothnessMax", 0.33f);
             }
-            m.SetColor("_SpecularColor", new Color(0.30f, 0.29f, 0.28f));
-            m.SetFloat("_Specular", 0.75f);
+            // little shine: a bright one shows every card as a flat ribbon and makes black hair grey
+            m.SetColor("_SpecularColor", new Color(0.26f, 0.26f, 0.27f));
+            m.SetFloat("_Specular", 0.45f);
             m.SetFloat("_SpecularShift", 0.10f);
-            m.SetFloat("_SecondarySpecular", 0.4f);
+            m.SetFloat("_SecondarySpecular", 0.18f);
             m.SetFloat("_SecondarySpecularShift", -0.12f);
             m.SetColor("_TransmissionColor", new Color(0.15f, 0.13f, 0.115f));
             m.SetFloat("_TransmissionRim", 0.12f);

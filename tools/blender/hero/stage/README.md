@@ -55,16 +55,17 @@ Names the stage knows: `idle, idle_restless, walk, run, roll, cast, strike`. It 
 | `id, file, fps, frames, seconds, loop` | |
 | `speed` | m/s of a loop; the controller takes walking and running speed from here |
 | `forward[], side[]` | travel per frame in metres for clips that do not loop |
-| `left[], right[]` | 1 while that foot stands; both gaits are laid over each other by the left heel |
+| `left[], right[]` | 1 while that foot stands; both gaits are laid over each other by the left heel, and `HeroFeet` holds a foot on its spot only while these marks say so |
 | `events[]` | `name, time` in seconds (`release`, `hit`) |
 | `props[]` | `bone, track[]`: 7 numbers per frame, place and rotation (x y z w) of the bone relative to the hero, Unity axes |
 
 **Textures**: `T_Hero_<Sheet>_{BaseColor,MaskMap,Normal}.png`, mask R metal, G openness, B detail, A smoothness, normals Y+. `T_Detail_<Kind>.png` in HDRP's detail format (R colour, G normal y, B smoothness, A normal x): the tiles `hero/work/tex/D_<Kind>.png` as they are; their size in metres stands in `HeroMaterials.cs` (`Stuff`) and has to agree with `detail.json`. `T_Hero_<Sheet>_Extra.png` (optional, the `_E` sheet of the painter): green says how much light passes through skin and vellum.
 Hair and eyes bring maps named after their slot: `Hair_Hair` reads `T_Hair_{BaseColor,Normal,AO,Data}.png` (Data: red from root to tip makes the ends dry), `Eyes_Eye` and `Eyes_Shadow` read `T_Eye_{BaseColor,Normal,MaskMap,Shadow}.png`. In general `T_<Sheet>_<Map>` counts before `T_Hero_<Sheet>_<Map>`. The painter's sheets fit as they are: `_C` BaseColor, `_N` Normal, `_M` MaskMap, `_E` Extra.
-Kinds: `Wool, Twill, Canvas, Lining, Linen, Tweed, Knit, Suede` HDRP's fabric graph; `Leather, Calf, Metal, Paper, Horn` Lit; `Skin, Vellum, Eye` with light under the surface; `Hair`, `Cornea`, `Tear`, `Shadow` (dark strip under the lid), `Hue` (own shader). An unknown kind becomes Lit.
+Kinds: `Wool, Twill, Canvas, Lining, Linen, Tweed, Knit, Suede` HDRP's fabric graph; `Leather, Calf, Metal, Paper, Horn` Lit; `Skin, Vellum` with light under the surface; `Eye` plain (the scatter of skin made a grey-green iris turquoise); `Hair`, `Cornea`, `Tear`, `Shadow` (dark strip under the lid), `Hue` (own shader). An unknown kind becomes Lit.
 
 **`materials.json`** beside the model (optional) changes numbers without code: `{"looks":[{"slot":"Wool","sheen":0.2}, {"slot":"Coat_Wool","smoothMax":0.6}]}`. `slot` is a kind or a whole slot; the slot wins.
-`tile` metres of one tile of the detail map, `normal, detailNormal, detailColor, detailSmooth` strengths, `smoothMin, smoothMax` range of the mask's smoothness, `sheen` and `fuzz` of cloth, `tint[3]` factor on the colour.
+`tile` metres of one tile of the detail map, `normal, detailNormal, detailColor, detailSmooth` strengths, `smoothMin, smoothMax` range of the mask's smoothness, `sheen` and `fuzz` of cloth, `tint[3]` factor on the colour (as an sRGB value; above 1 is allowed).
+The `tint`s in it now only stand in for a repaint of linen, coat wool, paper and strap leather: take a slot out as soon as its sheet has the right colour, or it is corrected twice.
 
 ## hero.json
 
@@ -94,17 +95,22 @@ The file: `{"output":"C:/...","width":1600,"height":900,"format":"jpg","shots":[
 | `gear` | `full`, `none`, or item ids with commas |
 | `clip, time, settle` | moment of a clip that is held; frames before the picture |
 | `x, z, heroYaw` | where she stands; without them where she is |
-| `camera` | `game` or `orbit`; for `orbit`: `yaw` 0 looks into her face, plus is her left side, `pitch, distance, fov, side, up`, `target` a bone or a height |
+| `camera` | `game` or `orbit`; for `play` also `beside`: goes with her at the angle of `orbit` and keeps the direction of the start, to look at legs and cloth; for `orbit`: `yaw` 0 looks into her face, plus is her left side, `pitch, distance, fov, side, up`, `target` a bone or a height |
 | `look, lids` | 0..1 how far she looks into the camera; 0..1 holds the lids |
 | `list` | lays the key list over the picture |
 | `lod, frames, width, height` | level that is forced; pictures of a turntable |
-| `tweak[]` | `"M_Coat_Wool _SmoothnessMax 0.9"` for this shot only; colours as shown in the inspector |
+| `tweak[]` | `"M_Coat_Wool _SmoothnessMax 0.9"` for this shot only; colours as shown in the inspector. Also film `"@WhiteBalance temperature -20"`, light `"!Gas lamp kelvin 3000"` (`kelvin`, `times`, `range`, `color r g b`), the light at her back `"~away 2.1 1.75"`, cloth `"#wind 0 0 0"`, `"#legs 0"`, `"#links 0"` (these three last until the end of the run) and `"#print"` (every joint into the log) |
 | `seconds, step, every, keys[]` | play: length, seconds per frame (1/60), every n-th frame is saved, `key, at, until, x, y`. Keys as in the Input System (`w, leftShift, space, 1, c, h, escape`), or `mouse, right, wheel, aim` (0..1 in the picture), `drag` |
 
-A played scene also writes `<name>.csv`: place, speed, clip, gear, list and mouse, feet and chain ends for every frame, and the events of the clips.
+A played scene also writes `<name>.csv`: place, speed, clip, gear, list and mouse, feet, knees, how far each foot is held back and how much it bears, and chain ends for every frame, and the events of the clips.
 Turntable to film: `ffmpeg -framerate 24 -i <output>/<name>/%04d.jpg -c:v libx264 -pix_fmt yuv420p -crf 18 turn.mp4`
 
 `HeroCheck.Clips` (with `-quit`) compares every joint of every clip in Unity with the arrays and prints millimetres.
+
+## Feet and cloth
+`HeroFeet.cs` works after the clips: a foot that bears by the marks in `clips.json` keeps its spot and its direction (up to 34 degrees), the leg bends to it, the heel comes up when the leg is too short, then the hips sink. More than 20 cm behind it takes a quick step, at most 44 cm are allowed while the other foot is in the air. When the wish to walk ends and she is no faster than a walk, both feet are placed: one that touches stays, one in the air goes to its place, and what is left too far out is gathered. Casting or striking out of a run she brakes along her old course and the legs run out (`Into` in `HeroStage.cs`).
+`HeroSprings.cs`: cloth (`over`) hangs straight down when the hips tip (`Level`) and is pushed ahead by the legs. The wind stands in `HeroStage.cs`; a scene keeps the old number until it is rebuilt.
+Lids and face have to hang on `Head` alone: whatever hangs on `Neck` stays behind when she turns her head, and a dark gap opens beside the eyeball.
 
 ## The set
 ```
@@ -113,8 +119,9 @@ python -I $S/set_textures.py FOLDER...        # scans as fetched: <id>/{diff,nor
 ```
 `set.py` also writes `Stage_Solids.json`: upright blocks she cannot walk through, one for each thing that stands about. The shapes themselves have no colliders.
 Light, air, exposure and film are in `HeroSceneBuilder.cs`, lamp, night, water, mirrors and rain in `HeroSet.cs`. All light is in physical units, the exposure is fixed.
+Colour comes out right only as a whole: lamp 2800 K, night and sky nearly grey (a slate light turns old linen olive), film balanced for the yard (white balance -10, tint 2) with saturation -14 because ACES drives lamplight on dark cloth towards red, cloth x 1.6 (`Matte`) because HDRP's fabric gives back less light. `HeroRim` is the cold light behind her: its sheen on the wet stones shows her outline from the game camera. It stays small (`shapeRadius`), a wide one lies as a white blotch in the puddles.
 
 ## Stand-ins
 `python $S/standin.py chains zones clips textures` makes model, chains, clips and flat textures with the names of the real ones, to test the stage without them. It writes into the hero's `Textures` folder: do not run it once the real textures are there.
 `hero_json.py`, `export_model.py` and `export_clips.py` take `--bones` several times: `--bones chains.json --bones hero/work/hair/hair_bones.json`. All three need the same list, or the lock over the forehead does not swing.
-What stands in the hero's folder now (00:20): the real sheets, tiles, hair, eyes and clips as they were at that time; made up are only the weights of everything that hangs and its chains, and the levels LOD1 to LOD3 are cut down by the exporter.
+What stands in the hero's folder now: the real model with all items and levels, sheets, hair, eyes and clips (24 December, 01:54), and `materials.json` with the tints named above.

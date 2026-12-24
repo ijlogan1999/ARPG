@@ -11,6 +11,7 @@ from scipy.sparse.linalg import splu
 from scipy.sparse.csgraph import connected_components
 import rig, figure as f, tailor as T
 from zones import rope, park, CHAIN
+from headw import headweights
 WORK = os.path.normpath(T.WORK); ZON, RIG, GAME = (os.path.join(WORK, k) for k in ("zones", "rig", "game")); C0 = np.array([0, .012])
 un = lambda v: v / np.maximum(np.linalg.norm(v, axis=-1, keepdims=True), 1e-12)
 step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
@@ -49,7 +50,7 @@ def chains():
 # ------------------------------------------------------------------------------------------------ weights of the body
 class Skin:
     def __init__(s):
-        s.b3, s.J, s.Tp = f.rest("L3"); s.b = f.rest("L2")[0]; s.names = list(s.b.names); g = lambda *k: [i for i, n in enumerate(s.names) if any(q in n for q in k)]; W = s.b.W; s.arm = {S: W[:, [i for i in g("UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little") if s.names[i].startswith(S)]].sum(1) for S in ("Left", "Right")}; s.leg = {S: W[:, [i for i in g("UpperLeg", "LowerLeg", "Foot", "Toes") if s.names[i].startswith(S)]].sum(1) for S in ("Left", "Right")}
+        s.b3, s.J, s.Tp = f.rest("L3"); s.b3.W = headweights(s.b3); s.b = f.rest("L2")[0]; s.names = list(s.b.names); g = lambda *k: [i for i, n in enumerate(s.names) if any(q in n for q in k)]; W = s.b.W; s.arm = {S: W[:, [i for i in g("UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little") if s.names[i].startswith(S)]].sum(1) for S in ("Left", "Right")}; s.leg = {S: W[:, [i for i in g("UpperLeg", "LowerLeg", "Foot", "Toes") if s.names[i].startswith(S)]].sum(1) for S in ("Left", "Right")}
         s.sets = dict(all=np.ones(len(s.b.V), bool), LeftArm=s.arm["Left"] > .30, RightArm=s.arm["Right"] > .30, trunk=(s.arm["Left"] < .55) & (s.arm["Right"] < .55), LeftLeg=(s.leg["Right"] < .02) & (s.arm["Left"] + s.arm["Right"] < .01), RightLeg=(s.leg["Left"] < .02) & (s.arm["Left"] + s.arm["Right"] < .01)); s.t = {}; s.i3 = None
 
     def at(s, V, own="all", k=10):

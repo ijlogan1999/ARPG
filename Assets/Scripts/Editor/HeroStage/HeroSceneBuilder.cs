@@ -70,7 +70,7 @@ namespace DrownedStar.Editor.HeroStage
             return HeroStageBuild.Keep(p, HeroStageBuild.Settings + "/HeroStagePanel.asset");
         }
 
-        // The rim light of ART_DIRECTION 3. It reaches just past her, so the ground hardly notices.
+        // The light at her back. ART_DIRECTION 3 has 60 lm of 2200 K; that turned hair and coat brown, so it is cold here and lies mostly on the ground.
         private static void Rim(Transform hero, HeroCamera eye)
         {
             var g = new GameObject("Hero rim");
@@ -78,11 +78,11 @@ namespace DrownedStar.Editor.HeroStage
             l.type = LightType.Point;
             HDAdditionalLightData d = g.AddComponent<HDAdditionalLightData>();
             l.lightUnit = LightUnit.Lumen;
-            l.intensity = LightUnitUtils.ConvertIntensity(l, 60, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
-            l.range = 2.8f;
+            l.intensity = LightUnitUtils.ConvertIntensity(l, 620, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
+            l.range = 5.5f;
             l.useColorTemperature = true;
-            l.colorTemperature = 2200;
-            d.shapeRadius = 0.12f;
+            l.colorTemperature = 6800;
+            d.shapeRadius = 0.12f; // a wide one lies as a white blotch in the puddles
             d.volumetricDimmer = 0;
             d.EnableShadows(false);
             HeroRim r = g.AddComponent<HeroRim>();
@@ -166,7 +166,7 @@ namespace DrownedStar.Editor.HeroStage
             AssetDatabase.CreateAsset(p, path);
             Exposure e = p.Add<Exposure>(true);
             e.mode.value = ExposureMode.Fixed;
-            e.fixedExposure.value = 2.1f;
+            e.fixedExposure.value = 1.85f;
             e.compensation.value = 0;
             VisualEnvironment v = p.Add<VisualEnvironment>(true);
             v.skyType.value = (int)SkyType.HDRI;
@@ -201,6 +201,12 @@ namespace DrownedStar.Editor.HeroStage
             b.threshold.value = 0;
             b.intensity.value = 0.15f;
             b.scatter.value = 0.65f;
+            // the film is balanced for the lamplit yard, not for daylight: lamps stay warm without turning wool and leather red
+            WhiteBalance w = p.Add<WhiteBalance>(true);
+            w.temperature.value = -10;
+            w.tint.value = 2;
+            ColorAdjustments k = p.Add<ColorAdjustments>(); // ACES drives lamplight on dark cloth towards red
+            k.saturation.Override(-14);
             Tonemapping t = p.Add<Tonemapping>(true);
             t.mode.value = TonemappingMode.ACES;
             Vignette g = p.Add<Vignette>(true);

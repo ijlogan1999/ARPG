@@ -41,6 +41,8 @@ namespace DrownedStar.Game.HeroStage
         public bool Busy => _now != null && !_now.Leaves && !_now.Soft;
         /// <summary>Seconds she has been standing.</summary>
         public float Standing { get; private set; }
+        /// <summary>0..1: how much each foot bears in the clips as they lie over each other now: left, right.</summary>
+        public Vector2 Down { get; private set; } = Vector2.one;
         /// <summary>0..1 through the current step.</summary>
         public float Phase => _phase;
 
@@ -127,7 +129,7 @@ namespace DrownedStar.Game.HeroStage
         public void Tick(float speed, float dt)
         {
             if (!_graph.IsValid()) return;
-            Gaits(speed, dt);
+            Vector2 walks = Gaits(speed, dt), down = Vector2.zero;
             float left = 1;
             for (int i = _shots.Count - 1; i >= 0; i--)
             {
@@ -143,10 +145,12 @@ namespace DrownedStar.Game.HeroStage
                 s.Play.SetTime(Mathf.Min(s.Time, s.Info.seconds - 0.001f));
                 float w = Smooth(s.Weight) * left;
                 left -= w;
+                down += s.Info.Down(s.Time) * w;
                 _mix.SetInputWeight(s.Port, w);
             }
             if (_now is { Leaves: true } && !_shots.Contains(_now)) _now = null;
             _mix.SetInputWeight(0, left);
+            Down = down + walks * left;
             _graph.Evaluate(0);
         }
 
@@ -174,8 +178,10 @@ namespace DrownedStar.Game.HeroStage
             _graph.Evaluate(0);
         }
 
-        private void Gaits(float speed, float dt)
+        // Returns how much each foot bears in this blend.
+        private Vector2 Gaits(float speed, float dt)
         {
+            Vector2 down = Vector2.zero;
             float walk = Mathf.Max(0.1f, SpeedOf("walk", 1.4f)), run = Mathf.Max(walk + 0.1f, SpeedOf("run", 4.2f));
             Standing = speed < 0.05f && _shots.Count == 0 ? Standing + dt : 0;
             _moving = Mathf.MoveTowards(_moving, Mathf.Clamp01(speed / (walk * 0.55f)), dt / Fade);
@@ -194,8 +200,11 @@ namespace DrownedStar.Game.HeroStage
                 if (!_gaits[i].IsValid()) continue;
                 _gait.SetInputWeight(i, w[i]);
                 float length = _gaitInfo[i].seconds;
-                _gaits[i].SetTime(i == Idle ? Mathf.Repeat(_idle, length) : Mathf.Repeat(_phase + _down[i], 1) * length);
+                float time = i == Idle ? Mathf.Repeat(_idle, length) : Mathf.Repeat(_phase + _down[i], 1) * length;
+                _gaits[i].SetTime(time);
+                down += _gaitInfo[i].Down(time) * w[i];
             }
+            return down;
         }
 
         private int FreePort() { int p = 1; while (_shots.Exists(s => s.Port == p)) p++; return p; }

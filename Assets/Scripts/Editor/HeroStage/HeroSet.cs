@@ -268,7 +268,7 @@ namespace DrownedStar.Editor.HeroStage
             m.intensity = 13;
             m.useColorTemperature = true;
             m.colorTemperature = 6500;
-            m.color = new Color(0.72f, 0.80f, 0.90f); // slate, not blue
+            m.color = new Color(0.87f, 0.87f, 0.87f); // no more blue than that: under a slate light old linen turns olive
             md.angularDiameter = 2.5f;
             md.volumetricDimmer = 1.5f;
             md.EnableShadows(true);
@@ -285,7 +285,7 @@ namespace DrownedStar.Editor.HeroStage
             l.intensity = LightUnitUtils.ConvertIntensity(l, 6300, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
             l.range = 18;
             l.useColorTemperature = true;
-            l.colorTemperature = 2650; // tobacco, not orange (ART_BIBLE)
+            l.colorTemperature = 2800; // a gas mantle; tobacco, not orange (ART_BIBLE)
             ld.shapeRadius = 0.03f;
             ld.volumetricDimmer = 1.2f;
             ld.useContactShadow.useOverride = true;

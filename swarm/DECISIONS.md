@@ -302,3 +302,12 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D388 The tweed jacket keeps its old shoulder pads and has no waist. Reason: it was bought for a taller man; the square outline over the thin arm tells it even in black, and it can no longer be mistaken for the coat.
 - D389 Cloth that is turned back on itself (cuff of the wrapped book) is two sheets in the game mesh. Reason: one folded sheet shows its back, and backs are not drawn in the game, so there was a hole.
 - D390 Grey hair is neutral grey, not beige. Reason: beside dark brown hair beige reads as blond streaks and not as age.
+- D391 Wear follows the folds: edges and ridges are rubbed light, valleys keep dirt, and flat cloth stays calm. Reason: clouds of random dirt read as camouflage and take the eye away from hand and face.
+- D392 Only the leather of the book is red. Belts, boots, satchel and patches are brown without red. Reason: under the gas lamps every brown turned red and the covers lost their place as the second accent.
+- D393 The left sleeve of the coat is set in by a tailor's rule after the drape: a rounded head, an even seam, one long fold at the armpit, three at the elbow. Reason: the draped sleeve had a dozen equal dents and no shoulder.
+- D394 Straps are seated in the light mesh by pushing the cloth under them in, never by lifting the strap. Reason: a loaded strap presses into cloth; lifted, it floats.
+- D395 The rolled right sleeve is the same crumpled roll in every look. Reason: it is her own shirt, and she rolls it the same way every morning.
+- D396 Boots get a sewn cap over the toes, waxed stitches along the welt and dry cracks only where leather bends (ankle, ball of the foot). Reason: without a trace of work they read as rubber.
+- D397 The tweed jacket's shoulders are padded, but the sleeve hangs from the edge of the pad. No dents in the body except where a button, the strap or a full pocket pulls. Reason: dents without a cause read as a mistake.
+- D398 Skin of head, jaw and neck is shared out along the surface, not by heat. Reason: heat jumps over the slit of the mouth, so the jaw bone moved nothing and the lids moved with the neck.
+- D399 Lighter versions keep their open edges longer than their inner faces, and straps are seated again in each of them. Reason: from afar a gap at wrist or ankle is seen before a missing fold.

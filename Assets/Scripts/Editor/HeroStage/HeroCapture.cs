@@ -50,7 +50,10 @@ namespace DrownedStar.Editor.HeroStage
             public float lids = -1;
             /// <summary>Lays the key list over the picture.</summary>
             public bool list;
-            /// <summary>Numbers of materials for this picture only: "M_Coat_Wool _SmoothnessMax 0.9" or with four numbers for a colour.</summary>
+            /// <summary>
+            /// Numbers for this picture only. Materials: "M_Coat_Wool _SmoothnessMax 0.9" or with four numbers for a colour; film: "@WhiteBalance temperature -20";
+            /// light: "!Gas lamp kelvin 3000" (kelvin, times, range or a colour with three numbers); the light at her back: "~away 3 2.2"; hanging things: "#wind 0 0 0", "#legs 0", "#links 0"; "#print" writes where every joint hangs into the log.
+            /// </summary>
             public string[] tweak = Array.Empty<string>();
             /// <summary>time: without the mirror of the puddles, to see what it costs.</summary>
             public bool noMirror;
@@ -174,6 +177,7 @@ namespace DrownedStar.Editor.HeroStage
 
             private static void Tweak(string line, List<Action> back)
             {
+                if (line[0] is '@' or '!' or '~' or '#') { Set(line, back); return; }
                 string[] w = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
                 float[] v = w.Skip(2).Select(q => float.Parse(q, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
                 Material[] all = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).SelectMany(r => r.sharedMaterials).Where(m => m != null && m.name.Replace(" (Instance)", "") == w[0]).Distinct().ToArray();
@@ -183,6 +187,54 @@ namespace DrownedStar.Editor.HeroStage
                     if (!m.HasProperty(w[1])) { Debug.LogWarning("[HeroStage] " + w[0] + " has no " + w[1]); continue; }
                     if (v.Length == 1) { float was = m.GetFloat(w[1]); back.Add(() => m.SetFloat(w[1], was)); m.SetFloat(w[1], v[0]); }
                     else { Vector4 was = m.GetVector(w[1]); back.Add(() => m.SetVector(w[1], was)); m.SetVector(w[1], new Vector4(v[0], v[1], v.Length > 2 ? v[2] : 0, v.Length > 3 ? v[3] : 1)); }
+                }
+            }
+
+            private static void Set(string line, List<Action> back)
+            {
+                List<string> w = line[1..].Split(' ', StringSplitOptions.RemoveEmptyEntries).ToList();
+                float[] v = w.SkipWhile(q => !float.TryParse(q, System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out _)).Select(q => float.Parse(q, System.Globalization.CultureInfo.InvariantCulture)).ToArray();
+                w.RemoveRange(w.Count - v.Length, v.Length);
+                const System.Reflection.BindingFlags all = System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+                if (line[0] == '@')
+                {
+                    VolumeProfile p = UnityEngine.Object.FindFirstObjectByType<Volume>().profile; // a copy that lives as long as the play mode
+                    VolumeComponent c = p.components.First(q => q.GetType().Name == w[0]);
+                    object field = c.GetType().GetField(w[1], all).GetValue(c);
+                    if (field is VolumeParameter<float> f) { float was = f.value; f.Override(v[0]); back.Add(() => f.value = was); }
+                    else if (field is VolumeParameter<Color> k) { Color was = k.value; k.Override(new Color(v[0], v[1], v[2])); back.Add(() => k.value = was); }
+                    else if (field is VolumeParameter<TonemappingMode> t) { TonemappingMode was = t.value; t.Override((TonemappingMode)(int)v[0]); back.Add(() => t.value = was); }
+                    return;
+                }
+                if (line[0] == '#')
+                {
+                    object springs = typeof(Stage).GetField("_springs", all).GetValue(UnityEngine.Object.FindFirstObjectByType<Stage>());
+                    if (w[0] == "print") { back.Add(() => Debug.Log("[HeroStage] hanging\n" + ((HeroSprings)springs).Report(UnityEngine.Object.FindFirstObjectByType<Stage>().transform))); return; }
+                    if (w[0] == "wind") ((HeroSprings)springs).Wind = new Vector3(v[0], v[1], v[2]);
+                    else if (w[0] == "links") ((System.Collections.IList)springs.GetType().GetField("_links", all).GetValue(springs)).Clear();
+                    else foreach (object c in (System.Collections.IEnumerable)springs.GetType().GetField("_chains", all).GetValue(springs))
+                        foreach (object j in (Array)c.GetType().GetField("Joints").GetValue(c))
+                            foreach (string f in w[0] == "legs" ? new[] { "Clear", "Keep", "KeepMid" } : new[] { "Keep", "KeepMid" }) Array.Clear((float[])j.GetType().GetField(f).GetValue(j), 0, 5);
+                    return; // stays for the pictures after it
+                }
+                if (line[0] == '~')
+                {
+                    HeroRim rim = UnityEngine.Object.FindFirstObjectByType<HeroRim>();
+                    System.Reflection.FieldInfo f = typeof(HeroRim).GetField(w[0], all);
+                    object was = f.GetValue(rim);
+                    f.SetValue(rim, v.Length == 2 ? new Vector2(v[0], v[1]) : v[0]);
+                    back.Add(() => f.SetValue(rim, was));
+                    return;
+                }
+                string name = string.Join(" ", w.Take(w.Count - 1));
+                foreach (Light l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None).Where(q => q.name == name))
+                {
+                    (float intensity, float kelvin, float range, Color color, bool heat) = (l.intensity, l.colorTemperature, l.range, l.color, l.useColorTemperature);
+                    back.Add(() => (l.intensity, l.colorTemperature, l.range, l.color, l.useColorTemperature) = (intensity, kelvin, range, color, heat));
+                    if (w[^1] == "kelvin") l.colorTemperature = v[0];
+                    else if (w[^1] == "times") l.intensity *= v[0];
+                    else if (w[^1] == "range") l.range = v[0];
+                    else l.color = new Color(v[0], v[1], v[2]);
                 }
             }
 
@@ -209,15 +261,13 @@ namespace DrownedStar.Editor.HeroStage
                 {
                     Aim(s, 0);
                     _stage.Pose(s.clip, s.time, _lens.transform.position, s.look);
-                    if (i > s.settle - 12) _lens.Render();
                     yield return true;
                 }
                 for (int f = 0; f < total; f++)
                 {
                     Aim(s, 360f * f / total);
                     _stage.Pose(s.clip, s.time, _lens.transform.position, s.look);
-                    yield return true;
-                    _lens.Render();
+                    yield return true; // the player has drawn it; a second picture in the same frame would comb the edges of a skinned body
                     Save(rt, read, total == 1 ? s.name : s.name + "/" + f.ToString("0000"));
                 }
             }

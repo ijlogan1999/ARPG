@@ -11,7 +11,7 @@ OUT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "Assets", "Art"
 Z = 5.2       # the cannery stands at z = 5.2 and looks towards -z
 XW = 5.6      # the yard wall stands at x = 5.6 and looks towards -x
 # middle x, z, half length, half width, turn in degrees
-PUDDLES = ((-2.2, 2.1, 2.1, 1.1, 35), (-1.0, 1.1, 1.0, .5, -20), (2.2, -1.7, 1.5, .8, -30), (1.1, -2.5, 1.1, .45, 15), (-4.9, -2.6, 2.4, 1.2, 60), (-3.6, -3.9, 1.3, .7, 10), (3.2, 3.2, 1.2, .9, 40), (2.7, -6.0, 2.3, 1.2, 20), (4.2, -4.9, 1.2, .8, 70), (-8.4, 2.4, 2.1, 1.1, -15), (-1.3, -7.0, 2.4, 1.1, -35), (-11, -4, 2.6, 1.6, 25), (-6.2, 4.2, 1.5, .45, 3), (.6, 4.1, 1.1, .4, -4), (4.4, .1, .9, .5, 80))
+PUDDLES = ((-2.2, 2.1, 2.1, 1.1, 35), (-1.0, 1.1, 1.0, .5, -20), (2.2, -1.7, 1.5, .8, -30), (1.1, -2.5, 1.1, .45, 15), (-4.9, -2.6, 2.4, 1.2, 60), (-3.6, -3.9, 1.3, .7, 10), (3.4, 3.65, .85, .7, 40), (2.7, -6.0, 2.3, 1.2, 20), (4.2, -4.9, 1.2, .8, 70), (-8.4, 2.4, 2.1, 1.1, -15), (-1.3, -7.0, 2.4, 1.1, -35), (-11, -4, 2.6, 1.6, 25), (-6.2, 4.2, 1.5, .45, 3), (.6, 4.1, 1.1, .4, -4), (4.4, .1, .9, .5, 80))
 step = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((np.asarray(x, float) - a) / (b - a), 0, 1))
 
 
@@ -89,7 +89,7 @@ def sky(n=1024):
     el, az = np.meshgrid((np.arange(n) + .5) / n * np.pi - np.pi / 2, (np.arange(2 * n) + .5) / n * np.pi - np.pi, indexing="ij"); up = np.sin(el); d = np.stack([np.cos(el) * np.sin(az), up, np.cos(el) * np.cos(az)], -1); k = 1 / (np.maximum(up, 0) + .16); x, z = d[..., 0] * k, d[..., 2] * k
     x, z = x + .22 * noise(x * 1.7 + 9, z * 1.7, 71, 4), z + .22 * noise(x * 1.7, z * 1.7 + 4, 72, 4); big = noise(x * 1.15 + 3, z * 1.15 + 8, 73, 6); small = noise(x * 4.2, z * 4.2, 74, 5); m = np.array([math.cos(.92) * math.sin(1.0), math.sin(.92), math.cos(.92) * math.cos(1.0)]); near = np.exp(-(np.degrees(np.arccos(np.clip(d @ m, -1, 1))) / 38) ** 2)
     hole = step(.02, .42, big + .30 * small + .10 * near); body = 1.35 + .75 * step(-.7, .5, big + .5 * small); L = body + hole * (1.1 + 9.5 * near); haze = np.exp(-np.maximum(up, 0) / .10); L = L * (1 - haze) + 1.75 * haze; L = np.where(up < 0, .62 + (1.75 - .62) * np.exp(up / .05), L)
-    thin = (hole * near)[..., None]; c = np.array([.86, .97, 1.06]) * (1 - thin) + np.array([.95, .99, 1.0]) * thin; im = bpy.data.images.new("sky", 2 * n, n, alpha=False, float_buffer=True); im.colorspace_settings.name = "Linear Rec.709"; im.pixels.foreach_set(np.concatenate([c * L[..., None], np.ones_like(L)[..., None]], -1).astype(np.float32).ravel())
+    thin = (hole * near)[..., None]; c = np.array([.93, .97, 1.01]) * (1 - thin) + np.array([.97, .99, 1.0]) * thin; im = bpy.data.images.new("sky", 2 * n, n, alpha=False, float_buffer=True); im.colorspace_settings.name = "Linear Rec.709"; im.pixels.foreach_set(np.concatenate([c * L[..., None], np.ones_like(L)[..., None]], -1).astype(np.float32).ravel())
     im.filepath_raw = os.path.join(OUT, "Textures", "T_Stage_Sky.exr"); r = bpy.context.scene.render.image_settings; r.file_format = "OPEN_EXR"; r.color_mode = "RGB"; r.color_depth = "16"; r.exr_codec = "ZIP"; bpy.context.scene.view_settings.view_transform = "Raw"; im.save_render(im.filepath_raw); w = np.cos(el) * (up > 0); print("SKY mean of the upper half %.2f nits, brightest %.1f" % ((L * w).sum() / w.sum(), L.max()), flush=True)
 
 

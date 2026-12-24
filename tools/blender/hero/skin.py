@@ -289,8 +289,8 @@ def face(b, H):
         if len(C): d, j = cKDTree(C).query(Pk, distance_upper_bound=.004, workers=4); g = np.isfinite(d); b.add(BROWN, ss(1.4, .5, d[g] * (1 + .3 * n3[k[g]]) / rd[j[g]]) * kk[j[g]], k[g])
     # ---- ears: thin, cold, red at the rim; light passes through
     er = b.ear * ss(20, 160, b.cv); b.add(BLOOD, .22 * er + .05 * b.ear * n2); b.S = np.maximum(b.S, .85 * b.ear); b.R += (.48 - b.R) * .6 * b.ear; b.to("#5f3c33", .60 * b.ear * ss(.40, .12, b.ao))
-    # ---- scalp: paler and duller than the face; along the hair line the short hairs that do not reach the knot, grey at the temples
-    hl, no, grey = hairline(P); on = ss(-.006, .022, hl + .003 * n2) * (1 - no) * (z > 1.60); b.to("#b8a591", .50 * on); b.R += (.63 - b.R) * .8 * on; hl = hl + .0022 * n2 + .0016 * n3; near = ss(-.0070, .006, hl) * (1 - no) * (z > 1.60) * ss(.095, .045, y); g = np.nonzero(near > .02)[0]
+    # ---- scalp: full of dark roots, so the parting is no chalk line; along the hair line the short hairs that do not reach the knot, grey at the temples
+    hl, no, grey = hairline(P); on = ss(-.006, .022, hl + .003 * n2) * (1 - no) * (z > 1.60); b.to("#75665a", .70 * on); b.R += (.63 - b.R) * .8 * on; hl = hl + .0022 * n2 + .0016 * n3; near = ss(-.0070, .006, hl) * (1 - no) * (z > 1.60) * ss(.095, .045, y); g = np.nonzero(near > .02)[0]
     if len(g):
         C = b.scatter(g, .00086, 491, near[g] ** 1.5 * (.16 + .84 * ss(-.006, .014, hl[g]))); hc = den("#3a2f28") * (1 - grey[g, None]) + den("#8d867d") * grey[g, None]
         if len(C):

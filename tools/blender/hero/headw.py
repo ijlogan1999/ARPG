@@ -1,0 +1,26 @@
+"""Weights of head, jaw and neck.
+
+The heat that gives all other weights does not know that a mouth is a slit: chin and lids moved with the neck and the jaw moved nothing.
+Here the skin is shared out by the way along its surface to three places that surely belong to one bone: the skull, the jaw, the neck.
+The way from the upper to the lower lip leads round the corner of the mouth, so the lips part.
+"""
+import numpy as np
+from scipy.sparse import coo_matrix, diags
+from scipy.sparse.csgraph import dijkstra
+
+step = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
+
+
+def headweights(b, log=False):
+    """b: the finest body at rest (V, F, W, names). Returns its weights with the head made new."""
+    V, F, n = np.asarray(b.V, float), np.asarray(b.F), list(b.names); W = np.asarray(b.W, float); arm = W[:, [i for i, q in enumerate(n) if "Arm" in q or "Hand" in q]].sum(1); k = (V[:, 2] > 1.49) & (np.abs(V[:, 0]) < .13) & (arm < .3); u = np.nonzero(k)[0]; m = np.full(len(V), -1); m[u] = np.arange(len(u)); P = V[u]; x, y, z = np.abs(P[:, 0]), P[:, 1], P[:, 2]
+    E = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 3]], F[:, [3, 0]]]); E = np.unique(np.sort(m[E[k[E].all(1)]], 1), axis=0); E = E[E[:, 0] != E[:, 1]]; N = len(u); G = coo_matrix((np.linalg.norm(P[E[:, 0]] - P[E[:, 1]], axis=1) + 1e-7, (E[:, 0], E[:, 1])), (N, N)).tocsr()
+    a, c = np.array([.016, -.128, 1.644]), np.array([.057, -.064, 1.660]); q = np.stack([x, y, z], 1); t = np.clip(((q - a) @ (c - a)) / ((c - a) @ (c - a)), 0, 1); line = np.linalg.norm(q - a - t[:, None] * (c - a), axis=1)
+    skull = (z > 1.712) | ((y > .02) & (z > 1.668)) | ((x < .019) & (y < -.128) & (z > 1.6845)); jaw = ((x < .019) & (y < -.122) & (z > 1.636) & (z < 1.6715)) | ((line < .008) & (z < 1.669)); neck = z < 1.602
+    d = np.stack([dijkstra(G, directed=False, indices=np.nonzero(s)[0], min_only=True) for s in (skull, jaw, neck)], 1); d = np.where(np.isfinite(d), d, 1.0); w = (1 / (d + .002)) ** 2.6; w /= w.sum(1, keepdims=True)
+    A = coo_matrix((np.ones(len(E) * 2), (np.r_[E[:, 0], E[:, 1]], np.r_[E[:, 1], E[:, 0]])), (N, N)).tocsr(); A = diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A
+    for _ in range(24): w = .5 * w + .5 * (A @ w)
+    w /= w.sum(1, keepdims=True); f = step((z - 1.560) / .045)[:, None]; R = np.zeros((N, len(n))); R[:, [n.index("Head"), n.index("Jaw"), n.index("Neck")]] = w; out = W.copy(); out[u] = W[u] * (1 - f) + R * f
+    if log:
+        for nm, c0 in (("chin", (0, -.140, 1.650)), ("lower lip", (0, -.152, 1.671)), ("upper lip", (0, -.153, 1.686)), ("mouth corner", (.026, -.142, 1.678)), ("jaw corner", (.057, -.064, 1.660)), ("under the chin", (0, -.095, 1.632)), ("cheek", (.050, -.105, 1.690)), ("lid", (.032, -.134, 1.752)), ("nape", (0, .045, 1.640)), ("throat", (0, -.045, 1.590))): i = np.linalg.norm(V - c0, axis=1).argmin(); print("%-15s %s" % (nm, "  ".join("%s %.2f" % (n[j], out[i, j]) for j in np.argsort(-out[i])[:4] if out[i, j] > .01)))
+    return out

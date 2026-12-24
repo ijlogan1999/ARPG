@@ -101,6 +101,19 @@ namespace DrownedStar.Game.HeroStage
             return 0;
         }
 
+        /// <summary>0..1: how much each foot bears at a time: left, right.</summary>
+        public Vector2 Down(float time) => new(Mark(left, time * fps, loop), Mark(right, time * fps, loop));
+
+        private static float Mark(int[] v, float f, bool loop)
+        {
+            if (v == null || v.Length == 0) return 1;
+            int n = v.Length, i = Mathf.FloorToInt(f), j = i + 1;
+            float t = f - i;
+            i = loop ? (i % n + n) % n : Mathf.Clamp(i, 0, n - 1);
+            j = loop ? (j % n + n) % n : Mathf.Clamp(j, 0, n - 1);
+            return Mathf.Lerp(v[i], v[j], t);
+        }
+
         private static float At(float[] v, float f)
         {
             if (v == null || v.Length == 0) return 0;

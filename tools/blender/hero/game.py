@@ -338,7 +338,7 @@ def weldmap(D, n):
 
 # ------------------------------------------------------------------------------------------------ which part is what
 THREAD = ("lacing", "whip", "armstitch", "jthreads", "jtuckst", "LeftLaces", "RightLaces", "LeftOxLaces", "RightOxLaces", "bthreads")
-DECAL = dict(beltholes="belttail", LeftEyelets="LeftBoot", RightEyelets="RightBoot", gloveslit="glove", LeftOxEyelets="LeftOxford", RightOxEyelets="RightOxford", satrivets="satband", jholes="jacket")
+DECAL = dict(pleatlow="coat", pleathigh="coat", beltholes="belttail", LeftEyelets="LeftBoot", RightEyelets="RightBoot", gloveslit="glove", LeftOxEyelets="LeftOxford", RightOxEyelets="RightOxford", satrivets="satband", jholes="jacket")
 DECAL.update({"%sFacing%d" % (S, k): S + "Boot" for S in ("Left", "Right") for k in (-1, 1)})
 SKIP = ("hair", "brow", "eyeLeft", "eyeRight", "body", "glove", "lhand")
 low = lambda c: c[:, 2] < 1.055

@@ -14,7 +14,7 @@ import tailor as T
 import paint
 from paint import hx, ss, bump, cells, lay, dim, un, Sheet
 OUT = os.path.join(T.WORK, "tex")
-TAR, OLIVE, LINEN, TOBACCO, SLATE, STRAP, CALF, BRASS, VERDI, IRON, PAPER, OAK = "#201f1f", "#45432f", "#b5ab95", "#4a382a", "#35393b", "#3a261b", "#4a261c", "#8a7440", "#4f6b5c", "#4b443a", "#b9ad92", "#7c6040"
+TAR, OLIVE, LINEN, TOBACCO, SLATE, STRAP, CALF, BRASS, VERDI, IRON, PAPER, OAK = "#1d1f22", "#45432f", "#c4b49a", "#4a382a", "#35393b", "#37291f", "#4a261c", "#8a7440", "#4f6b5c", "#4b443a", "#b9ad92", "#7c6040"
 
 
 # ------------------------------------------------------------------------------------------------ small tools
@@ -93,14 +93,19 @@ def splash(p, size, seed, share):
     n = p.n(size * 24, seed, "spot") + .5 * p.n(size * 60, seed + 1, "spot"); return ss(2.2 - 1.6 * share, 2.6 - 1.6 * share, n)
 
 
+def folds(p, n=0.0):
+    """Where the cloth itself stands out and rubs (ridge), and where it falls in and keeps dust and dye (valley). Wear follows the folds, not a cloud."""
+    return level(p.cv + 4 * n, p.m, .72, .985), 1 - level(p.cv + 4 * n, p.m, .015, .26)
+
+
 # ------------------------------------------------------------------------------------------------ cloth
-def wool(p, S, tone=None, inside=False, wet=True, fade=1.0, threads=(), rawm=None, olive=None, rub=None):
+def wool(p, S, tone=None, inside=False, wet=True, fade=1.0, threads=(), rawm=None, olive=None, rub=None, nap=1.0):
     """Greatcoat wool, dyed black over olive in a bathtub. The dye did not reach into seams, folds and under flaps, and it bleaches on the shoulders first.
     The hem drinks water: dark and shiny below, a salt line where it dried, mud where her heels throw it."""
-    P, z = p.P, p.P[..., 2]; n1, n2, n3 = p.n(.55, 41), p.n(.13, 42), p.n(.03, 43, "rough"); p.h += .00010 * p.n(.05, 44, "rough") + .00014 * n2
-    if inside: c = dim(np.broadcast_to(hx("#403f2f"), p.m.shape + (3,)), 1 + .07 * n1 + .05 * n2 + .05 * n3); c = lay(c, hx("#2b2a24"), .45 * ss(.4, 1.6, n1 + .5 * n2)); R = .93 + .02 * n3
+    P, z = p.P, p.P[..., 2]; n1, n2, n3 = p.n(.55, 41), p.n(.13, 42), p.n(.03, 43, "rough"); p.h += .00010 * nap * p.n(.05, 44, "rough") + .00014 * n2
+    if inside: c = dim(np.broadcast_to(hx("#403f2f"), p.m.shape + (3,)), 1 + .045 * n1 + .03 * n2 + .05 * n3); c = lay(c, hx("#2b2a24"), .22 * ss(.4, 1.6, n1 + .5 * n2)); ri, va = folds(p, n3); c = lay(c, hx("#59573f"), .22 * ri); c = lay(c, hx("#29281f"), .35 * va); R = .93 + .02 * n3
     else:
-        c = dim(np.broadcast_to(hx(tone or TAR), p.m.shape + (3,)), 1 + .09 * n1 + .07 * n2 + .06 * n3); c = lay(c, hx("#34342b"), .40 * ss(.5, 1.9, n1 * .8 + .6 * n2)); f = fade * ss(.2, .8, p.N[..., 2]) * ss(1.34, 1.50, z) * np.clip(.8 + .25 * n1, 0, 1); c = lay(c, hx("#4b483c"), .50 * f); R = .91 + .02 * n3 - .03 * f
+        c = dim(np.broadcast_to(hx(tone or TAR), p.m.shape + (3,)), 1 + .05 * n1 + .03 * n2 + .06 * n3); c = lay(c, hx("#303130"), .15 * ss(.5, 1.9, n1 * .8 + .6 * n2)); ri, va = folds(p, n3); c = lay(c, hx("#454641"), .34 * ri * np.clip(.75 + .3 * n2, 0, 1)); c = lay(c, hx("#1c1c1c"), .45 * va); f = fade * ss(.2, .8, p.N[..., 2]) * ss(1.34, 1.50, z) * np.clip(.8 + .25 * n1, 0, 1); c = lay(c, hx("#494842"), .45 * f); R = .91 + .02 * n3 - .03 * f
         o = np.zeros(p.m.shape, np.float32)
         for d in (olive if olive is not None else [p.edge(1)[0], p.edge(0)[0]]): a = np.abs(d); o = np.maximum(o, np.exp(-(a / .0045) ** 1.2) * np.clip(.62 + .35 * n2 + .15 * n3, 0, 1))
         c = lay(c, hx(OLIVE), .75 * o); deep = ss(.50, .18, p.ao) * np.clip(.5 + .3 * n1, 0, 1); c = lay(c, hx("#38372b"), .5 * deep)
@@ -108,7 +113,7 @@ def wool(p, S, tone=None, inside=False, wet=True, fade=1.0, threads=(), rawm=Non
     if rub is not None: c = dim(c, 1 - .10 * rub); R = R - .24 * rub; p.h -= .00012 * rub
     D = np.ones(p.m.shape, np.float32)
     if wet:
-        top = .40 + .10 * p.n(.55, 41, up=.1) + .020 * p.n(.13, 42, up=.1) + .004 * p.n(.03, 43, up=.1); w = ss(0, .30, top - z); c = dim(c, 1 - .22 * w); R = R - .34 * w * np.clip(.8 + .3 * n2, 0, 1); D = D - .55 * w; tide = lambda q, k: k * np.exp(-np.maximum(-q, 0) / .011) * ss(.0030, -.0006, q) * np.clip(.30 + .75 * p.n(.22, 47), 0, 1); line = tide(z - top - .003, .30) + tide(z - top + .11 + .03 * p.n(.4, 49, up=.1), .18); c = lay(c, hx("#7d796a"), line)  # sharp where the water stopped, soft below
+        top = .40 + .10 * p.n(.55, 41, up=.1) + .013 * p.n(.13, 42, up=.1); w = ss(0, .30, top - z); c = dim(c, 1 - .22 * w); R = R - .34 * w * np.clip(.8 + .3 * n2, 0, 1); D = D - .55 * w; tide = lambda q, k: k * np.exp(-np.maximum(-q, 0) / .013) * ss(.0042, -.0010, q) * np.clip(.30 + .75 * p.n(.22, 47), 0, 1); line = tide(z - top - .003, .30) + tide(z - top + .11 + .03 * p.n(.4, 49, up=.1), .18); c = lay(c, hx("#7d796a"), line)  # sharp where the water stopped, soft below
         back = ss(-.25, .7, p.N[..., 1]); mud = ss(.35, .10, z + .05 * n1) * np.clip(.35 + .30 * n2 + .20 * n3 + .25 * back, 0, 1); dr = splash(p, .006, 48, .38 * np.exp(-np.maximum(z - .12, 0) / .16)) * ss(.75, .30, z); mud = np.maximum(mud * .75, dr * .7); c = lay(c, hx("#4f4536"), .72 * mud); R = R + .18 * mud * (1 - .5 * w); p.h += .00025 * dr
     for th, col in threads: c = lay(c, hx(col), .9 * th); R = R - .10 * th
     dirt = ss(.75, .30, p.ao); return c, np.clip(R - .02 * dirt, .30, 1), D
@@ -121,7 +126,7 @@ def pocketmark(p, c0, c1, z0, z1):
 def linen(p, S, grime=(), seed=0, top=(), base=LINEN, creases=1.0, topcol="#8f866f"):
     """Linen washed for twenty years. Yellow where it touches her, grey where the world does, sharp little creases that never leave."""
     n1, n2, n3 = p.n(.35, 61 + seed), p.n(.09, 62 + seed), p.n(.022, 63 + seed, "rough"); r1 = 1 - np.minimum(np.abs(p.n(.16, 64 + seed)), 1); r2 = 1 - np.minimum(np.abs(p.n(.10, 65 + seed)), 1); p.h += creases * (.00055 * r1 ** 5 * ss(-.4, .8, n1) + .00035 * r2 ** 6 * ss(-.2, 1, -n1)) + .00005 * n3
-    c = dim(np.broadcast_to(hx(base), p.m.shape + (3,)), 1 + .035 * n1 + .03 * n2 + .03 * n3); c = lay(c, hx("#9d8f73"), .30 * ss(.3, 1.8, n1 - .4 * n2)); c = lay(c, hx("#8b8370"), .45 * ss(.80, .35, p.ao))
+    c = dim(np.broadcast_to(hx(base), p.m.shape + (3,)), 1 + .025 * n1 + .015 * n2 + .03 * n3); c = lay(c, hx("#9d8f73"), .13 * ss(.3, 1.8, n1 - .4 * n2)); ri, va = folds(p, n3); c = lay(c, hx("#c8bfa9"), .25 * ri); c = lay(c, hx("#8f8770"), .30 * va); c = lay(c, hx("#8b8370"), .45 * ss(.80, .35, p.ao))
     for m, col, k in grime: c = lay(c, hx(col), k * np.clip(m * (1 + .35 * n2 + .2 * n3), 0, 1))
     for th in top: c = lay(c, hx(topcol), .55 * th)
     return c, np.clip(.82 + .03 * n3, .5, 1), np.ones(p.m.shape, np.float32)
@@ -129,7 +134,7 @@ def linen(p, S, grime=(), seed=0, top=(), base=LINEN, creases=1.0, topcol="#8f86
 
 def twill(p, S, col=SLATE, wet=.0, seed=0, threads=(), rub=None, shine=0.0):
     """Trouser cloth. Shiny where she sits and kneels, dusty at the turn-ups."""
-    z = p.P[..., 2]; n1, n2, n3 = p.n(.45, 71 + seed), p.n(.10, 72 + seed), p.n(.026, 73 + seed, "rough"); p.h += .00010 * n2 + .00006 * n3; c = dim(np.broadcast_to(hx(col), p.m.shape + (3,)), 1 + .06 * n1 + .05 * n2 + .05 * n3); c = lay(c, hx("#4a463c"), .35 * ss(.4, 1.8, n1 + .5 * n2)); R = .88 + .02 * n3
+    z = p.P[..., 2]; n1, n2, n3 = p.n(.45, 71 + seed), p.n(.10, 72 + seed), p.n(.026, 73 + seed, "rough"); p.h += .00010 * n2 + .00006 * n3; c = dim(np.broadcast_to(hx(col), p.m.shape + (3,)), 1 + .035 * n1 + .02 * n2 + .05 * n3); c = lay(c, hx("#4a463c"), .10 * ss(.4, 1.8, n1 + .5 * n2)); ri, va = folds(p, n3); c = lay(c, hx("#565b59"), .30 * ri); c = lay(c, hx("#24262a"), .32 * va); R = .88 + .02 * n3
     knee = np.exp(-((z - .56) / .07) ** 2) * ss(.2, .8, -p.N[..., 1]); seat = np.exp(-((z - .93) / .08) ** 2) * ss(.2, .8, p.N[..., 1]); s = np.clip(knee * .8 + seat, 0, 1) * np.clip(.8 + .3 * n2, 0, 1); c = lay(c, hx("#54524d"), .22 * s); R = R - .14 * s
     if rub is not None: R = R - .15 * rub
     if wet: w = ss(wet + .08 + .04 * n1, wet - .10, z); c = dim(c, 1 - .2 * w); R = R - .25 * w; m = np.maximum(ss(wet, wet - .12, z + .03 * n1) * np.clip(.4 + .4 * n2, 0, 1), splash(p, .005, 78 + seed, .35) * ss(wet + .15, wet - .02, z)); c = lay(c, hx("#5a4e3c"), .6 * m); R = R + .1 * m
@@ -146,7 +151,7 @@ def herring(x, y, w=.0080, pitch=.096 / 36):
 def tweed(p, S, threads=(), rub=None, seed=0, dirt=None):
     """Harris tweed from 1911: brown and near-black yarn, with odd nubs of rust, moss and blue that a cheap cloth does not have."""
     n1, n2, n3 = p.n(.40, 81 + seed), p.n(.10, 82 + seed), p.n(.018, 83 + seed, "rough"); rib, col = herring(p.x, p.y); far = p.mpp > .0011; k = .30 if far else .5
-    c = np.broadcast_to(hx("#59492f"), p.m.shape + (3,)) * (1 - k * rib)[..., None] + hx("#2d2720") * (k * rib)[..., None]; c = dim(c, 1 + .07 * n1 + .06 * n2 + .08 * n3)
+    c = np.broadcast_to(hx("#59492f"), p.m.shape + (3,)) * (1 - k * rib)[..., None] + hx("#2d2720") * (k * rib)[..., None]; c = dim(c, 1 + .035 * n1 + .02 * n2 + .08 * n3); ri, va = folds(p, n3); c = lay(c, hx("#7c6a48"), .24 * ri); c = lay(c, hx("#2a241b"), .30 * va)
     nub = p.n(.05, 87 + seed, "spot"); who = p.n(.31, 88 + seed)
     for col_, lo, hi in (("#7a4423", .45, 9), ("#5d6334", -.45, .45), ("#46515c", -9, -.45)): c = lay(c, hx(col_), .75 * ss(2.25, 2.7, nub) * ((who > lo) & (who <= hi)))
     c = lay(c, hx("#8a7a5c"), .55 * ss(2.4, 2.9, p.n(.047, 89 + seed, "spot"))); p.h += .00016 * (rib - .5) * (0 if far else 1) + .00012 * n2 + .00025 * ss(2.2, 2.8, nub); R = .93 + .02 * n3
@@ -250,6 +255,8 @@ def coat_sheet(S):
                 q = P - b; dist = np.linalg.norm(q, axis=-1); de = p.edge(0, sides=(3,))[0]; near = dist < .06
                 if not near[p.m].any() or de[p.m & (dist < .02)].size == 0 or de[p.m & (dist < .02)].min() > .05: continue
                 x = np.where(near, q[..., 0], 9.); z = q[..., 2]; hole = (np.abs(x - .004) < .017); lip = bump(np.abs(z) - .0014, .0009) * hole; p.h += .0005 * lip - .0008 * bump(z, .0007) * hole; c = lay(c, hx("#3f3d2e"), .8 * lip); c = lay(c, hx("#0c0c0d"), .8 * bump(z, .0007) * hole)
+        if part in ("LeftBack", "RightBack") and "pleatlow|DV" in S.Z:  # the pleats sewn down under the belt: one sheet of wool really lies on the other, with a pressed lip and a dark line under it
+            lo_, hi_ = away(p, S.Z["pleatlow|DV"]), away(p, S.Z["pleathigh|DV"]); x_ = (lo_ ** 2 - hi_ ** 2) / .0068; on = np.exp(-(np.minimum(lo_, hi_) / .0085) ** 2); p.h += (.0013 * ss(-.0007, .0004, x_) + .0005 * bump(x_ - .0011, .0010) - .0007 * bump(x_ + .0010, .0006)) * on; c = lay(c, hx("#121213"), .75 * bump(x_ + .0010, .0008) * on); c = lay(c, hx("#474842"), .45 * bump(x_ - .0010, .0010) * on)
         for (b, r) in but:  # the cloth sinks under each button
             dist = np.linalg.norm(P - b, axis=-1); p.h -= .0010 * np.exp(-(dist / .016) ** 2); c = dim(c, 1 - .35 * ss(.0155, .0115, dist))
         p.put(c, R, 0, D)
@@ -278,20 +285,36 @@ def eagle(p):
     r, c_ = np.nonzero(p.m); x, y = p.x - p.x[r, c_].mean(), p.y - p.y[r, c_].mean(); s = np.hypot(x, y)[p.m].max() * .60; x, y = x / s, y / s; q = np.hypot(x, y); f = ss(.97, .90, q); body = ss(1.1, .7, np.hypot(x / .15, (y + .04) / .36)); head = ss(1.1, .6, np.hypot((x - .03) / .09, (y - .38) / .10)); ax = np.abs(x); wing = ss(.11, .05, np.abs(y - .10 - .75 * ax + .80 * ax ** 2)) * ss(.78, .66, ax) * ss(.08, .16, ax); feat = wing * (.75 + .25 * np.sin(ax * 46)); legs = ss(.07, .03, np.abs(y + .42 + .55 * ax)) * ss(.50, .42, ax); e = np.clip(np.maximum.reduce([body, head, feat, legs * .8]), 0, 1); p.h += .00042 * e + .0007 * bump(q - .97, .05); n = p.n(.02, 3); c, R, M = brass(p, seed=int(p.k), rough=.40, bright=.55 * e * ss(-.6, .8, n)); low = (1 - e) * f * np.clip(.65 + .3 * n, 0, 1); c = lay(c, hx("#4e3c22"), .55 * low); return c, np.clip(R + .10 * low, .2, .95), M, 0
 
 
-def sole(p, mudz=.03):
-    """Stacked leather, resoled twice: layers at the side, nails below."""
-    N, z = p.N, p.P[..., 2]; side = 1 - np.abs(N[..., 2]); n2, n3 = p.n(.03, 201), p.n(.008, 202, "rough"); lay_ = np.sin(2 * np.pi * z / .0055); p.h += .00012 * lay_ * (side > .5) + .0002 * n3; c = dim(np.broadcast_to(hx("#2b211a"), p.m.shape + (3,)), 1 + .12 * n2 + .10 * n3 + .10 * lay_ * (side > .5)); under = ss(-.6, -.85, N[..., 2]); c = lay(c, hx("#4a3d2f"), .6 * under * np.clip(.7 + .3 * n2, 0, 1)); d1, d2, _ = cells(p.P[..., 0] + 3, p.P[..., 1] + 3, .016, 4, .25); nail = ss(.17, .13, d1) * under; p.h += .0004 * nail; c = lay(c, hx("#6e675d"), .8 * nail); mud = np.clip(ss(.022, .004, z + .006 * n2) + .4 * under * ss(-.3, .9, n2), 0, 1); c = lay(c, hx("#51463a"), .55 * mud); up = ss(.6, .9, N[..., 2]); st = 0
+def outline(S, name):
+    """The edge a sole shows from above: a tree over dense points of it and how far along the edge each one lies."""
+    I = [k for k, q in enumerate(S.Z["isl"]) if str(q).split(":")[0].split(".")[0] == name]; V, H = S.Z["HV"].astype(float), S.Z["HI"]; key = lambda k: np.unique(np.round(V[H == k] / 2e-5).astype(np.int64), axis=0); K = [key(k) for k in I]; K = [k for k in K if len(k)]
+    A = np.concatenate(K); u, c = np.unique(A, axis=0, return_counts=True); P = u[c > 1] * 2e-5
+    if len(P) < 12: return None
+    m = P.mean(0); a = np.arctan2(P[:, 0] - m[0], P[:, 1] - m[1]); top = np.array([P[j, 2] >= np.median(P[np.abs(np.angle(np.exp(1j * (a - q)))) < .12][:, 2]) - .0005 for j, q in enumerate(a)]); P, a = P[top], a[top]; P = P[np.argsort(a)]; P = np.concatenate([P, P[:1]]); l = np.append(0, np.cumsum(np.linalg.norm(np.diff(P[:, :2], axis=0), axis=1))); t = np.arange(0, l[-1], .0006); from scipy.spatial import cKDTree
+    return cKDTree(np.stack([np.interp(t, l, P[:, k]) for k in range(3)], 1)), t
+
+
+def sole(p, S=None, name=None, mudz=.03):
+    """Stacked leather, resoled twice: layers at the side, nails below, waxed thread along the welt."""
+    N, z = p.N, p.P[..., 2]; side = 1 - np.abs(N[..., 2]); n2, n3 = p.n(.03, 201), p.n(.008, 202, "rough"); lay_ = np.sin(2 * np.pi * z / .0055); p.h += .00012 * lay_ * (side > .5) + .0002 * n3; c = dim(np.broadcast_to(hx("#2b211a"), p.m.shape + (3,)), 1 + .12 * n2 + .10 * n3 + .10 * lay_ * (side > .5)); under = ss(-.6, -.85, N[..., 2]); c = lay(c, hx("#4a3d2f"), .6 * under * np.clip(.7 + .3 * n2, 0, 1)); d1, d2, _ = cells(p.P[..., 0] + 3, p.P[..., 1] + 3, .016, 4, .25); nail = ss(.17, .13, d1) * under; p.h += .0004 * nail; c = lay(c, hx("#6e675d"), .8 * nail); mud = np.clip(ss(.022, .004, z + .006 * n2) + .4 * under * ss(-.3, .9, n2), 0, 1); c = lay(c, hx("#51463a"), .55 * mud); up = ss(.6, .9, N[..., 2]); o = outline(S, name) if S is not None else None
+    if o is not None and up.max() > 0: d, i = np.full(p.m.shape, 9., np.float32), np.zeros(p.m.shape, int); m = p.m & (up > 0); d[m], i[m] = o[0].query(p.P[m]); th = rows(p, d, o[1][np.minimum(i, len(o[1]) - 1)], (.0026,), pitch=.0042, wide=.0011, high=.0005, sink=.0004) * up; c = lay(c, hx("#8a7a58"), .75 * th)
     return c, np.clip(.70 + .05 * n3 + .1 * mud - .2 * nail, .3, 1), .8 * nail, .3 * np.ones(p.m.shape, np.float32)
 
 
-def boot(p, S, name, tall, col="#33221a"):
+def boot(p, S, name, tall, col="#32271e"):
     """Her own, resoled twice. Creased over the ankle and the ball, scuffed at the toe, a salt line where the street was deeper than she thought."""
     P, z = p.P, p.P[..., 2]; side = "Left" if name.startswith("Left") else "Right"; cx = .111 if side == "Left" else -.111; n1, n2 = p.n(.16, 211), p.n(.035, 212); th = np.zeros(p.m.shape, np.float32); foot = p.name.endswith("foot")
     d, t, _ = p.edge(0); s = rows(p, d, t, (.0030, .0062) if tall else (.0025,), pitch=.0026, wide=.0007, high=.00028); th = np.maximum(th, s); yb = P[..., 1]
     seam = np.where((p.N[..., 1] > .2) & (z > .075), np.abs(P[..., 0] - cx * (1.0 if tall else .97)), 9.); p.h += -.0005 * bump(seam, .0008) + .0005 * ss(.0105, .0092, seam); th = np.maximum(th, bump(seam - .0075, .0006) * (np.sin(2 * np.pi * z / .0026) > -.3)); p.h += .0002 * bump(seam - .0075, .0007)
     heel = P[..., 1] - (.050 if tall else .045) - .35 * (z - .06); hc = np.where(z < .130, heel, 9.);
     if foot or not tall: th = np.maximum(th, bump(heel, .0006) * (z < .115) * (z > .045) * (np.sin(2 * np.pi * z / .0026) > -.3)); p.h += .0004 * ss(-.0012, .0012, heel) * ss(.118, .112, z)
-    c, R, D = hide(p, col, worn="#8b6a4c", dark="#120c09", rough=.40, crack=.6, edge=False, seed=3 if side == "Left" else 5, wear=1.0)
+    q_ = 1 if side == "Left" else -1; ax_ = np.array([q_ * .178, -.984]); fo, la = (P[..., 0] - q_ * .111) * ax_[0] + (yb - .052) * ax_[1], (P[..., 0] - q_ * .111) * -ax_[1] * q_ + (yb - .052) * ax_[0] * q_  # along the foot from the ankle, and across it
+    if tall:  # the cap over the toes is a piece of its own, sewn on with two rows
+        dc = np.where(p.m, fo - .1500 + 3.2 * la ** 2, 9.); on = ss(.020, .030, z); p.h += .00065 * ss(-.0007, .0007, dc) * on; p.h -= .00030 * bump(dc + .0012, .0009) * on; h0 = p.h.copy(); s = rows(p, np.where(p.m, dc, 9.), la, (.0022, .0048), pitch=.0027, wide=.0008, high=.00032); p.h = h0 + (p.h - h0) * on; th = np.maximum(th, s * on)
+    c, R, D = hide(p, col, worn="#80694f", dark="#120d0a", rough=.46, crack=.6, edge=False, seed=3 if side == "Left" else 5, wear=1.0, grain=1.7)
+    dry = np.zeros(p.m.shape, np.float32); m = p.m
+    for a_, b_, w_, k_ in ((z, la + .3 * yb, np.exp(-((z - .150) / .036) ** 2), 1), (fo, la, np.exp(-((fo - .118) / .020) ** 2) * ss(.030, .055, z), 2)): r_ = np.zeros(p.m.shape, np.float32); r_[m] = 1 - np.minimum(np.abs(paint.noise(np.stack([a_[m] * 8.0, b_[m] * 1.4, np.full(m.sum(), k_ * 1.7)], -1), .16, 230 + k_ + (q_ > 0) * 5)), 1); dry = np.maximum(dry, r_ ** 11 * w_ * np.clip(.7 + .6 * n2, 0, 1.3))
+    p.h -= .00050 * np.clip(dry, 0, 1); c = lay(c, hx("#0f0b08"), .62 * np.clip(dry, 0, 1)); c = lay(c, hx("#6d5840"), .22 * np.clip(bump(dry - .30, .16), 0, 1)); R = R + .16 * np.clip(dry, 0, 1)  # dry leather breaks across the folds of ankle and ball
     toe = ss(-.095, -.150, P[..., 1]) * ss(.13, .06, z); sc = toe * ss(.1, 1.2, n2 + .5 * n1); c = lay(c, hx("#7c5f45"), .50 * sc); R = R + .22 * sc
     top = .098 + .012 * n1 + .004 * n2; salt = bump(z - top, .0030) * np.clip(.6 + .5 * n2, 0, 1); c = lay(c, hx("#8f8774"), .40 * salt); R = R + .2 * salt; mud = ss(.060, .035, z + .010 * n2) * np.clip(.6 + .4 * n1, 0, 1); c = lay(c, hx("#4c4132"), .55 * mud); R = R + .25 * mud; dr = splash(p, .004, 217, .30) * ss(.22, .08, z); c = lay(c, hx("#574b3a"), .6 * dr); R = R + .2 * dr
     c = lay(c, hx("#7b6c50"), .75 * th); R = R + .15 * th; M = np.zeros(p.m.shape, np.float32)
@@ -319,7 +342,7 @@ def kit_sheet(S):
     glove(S)
     for q in ("Left", "Right"):
         for p in S.pieces(q + "Boot"): c, R, M, D = boot(p, S, q + "Boot", True); p.put(c, R, M, D)
-        for p in S.pieces(q + "Sole0", q + "Sole1"): p.put(*sole(p))
+        for p in S.pieces(q + "Sole0", q + "Sole1"): p.put(*sole(p, S, p.name.split(":")[0].split(".")[0]))
         for p in S.pieces(q + "Laces"): c, R, _ = cord(p, "#1c1815" if q == "Left" else "#8d7c5c", dirty=.25 if q == "Left" else .5); p.put(c, R, 0, 0)  # the right lace is binder's cord
     for p in S.pieces("wbuttons"): c, R = button(p, "#3a2f24"); p.put(c, R, 0, 0)
     small(S); leathers(S)
@@ -329,12 +352,12 @@ def glove(S):
     """The reading room's handling glove: thin grey leather a size too big. Three raised lines on the back, seams along the fingers, grey-brown at the tips."""
     for p in S.pieces("glove"):
         P = p.P; n1, n2, n3 = p.n(.10, 311), p.n(.026, 312), p.n(.007, 313, "rough"); d, t, th = seams(p, kinds=(2, 1), allow=.0035, lift=.0003, pucker=.00025, groove=.0004, w=.0008, top=(.0018,), pitch=.0021, high=.0002, wide=.0006); d0, t0, th0 = hem(p, allow=.010, fell=0, lift=.0004, top=(.0085,), pitch=.0022); d1, d2, _ = cells(p.x + .002 * n2, p.y, .0016, 3); p.h += .00005 * ss(0, .5, d2 - d1) + .00018 * (1 - np.minimum(np.abs(p.n(.035, 314)), 1)) ** 6
-        c = dim(np.broadcast_to(hx("#5a5953"), p.m.shape + (3,)), 1 + .07 * n1 + .06 * n2 + .05 * n3); J = joints(); tip = 0
+        c = dim(np.broadcast_to(hx("#565550"), p.m.shape + (3,)), 1 + .035 * n1 + .02 * n2 + .05 * n3); ri, va = folds(p, n3); c = lay(c, hx("#74726a"), .40 * ri); c = lay(c, hx("#34322d"), .45 * va); J = joints(); tip = 0
         for f in ("Thumb", "Index", "Middle", "Ring", "Little"): e = J["Left%sDistal" % f]; k = J["Left%sIntermediate" % f]; tp = e + (e - k) * .85; tip = np.maximum(tip, ss(.030, .008, np.linalg.norm(P - tp, axis=-1)))
-        c = lay(c, hx("#3b3730"), .60 * tip * np.clip(.75 + .3 * n2, 0, 1)); H, M_ = J["LeftHand"], J["LeftMiddleProximal"]; ax = un(M_ - H); pn = palm(J); inn = ss(0, .8, p.N @ pn); c = lay(c, hx("#45413a"), .45 * inn * np.clip(.6 + .4 * n1, 0, 1)); back = ss(.35, .7, -(p.N @ pn)); pts = 0
+        c = lay(c, hx("#2c2822"), .78 * tip * np.clip(.80 + .3 * n2, 0, 1)); c = lay(c, hx("#3a362e"), .55 * ss(.016, .002, np.abs(d0)) * np.clip(.7 + .4 * n2, 0, 1)); H, M_ = J["LeftHand"], J["LeftMiddleProximal"]; ax = un(M_ - H); pn = palm(J); inn = ss(0, .8, p.N @ pn); c = lay(c, hx("#3c3831"), .62 * inn * np.clip(.7 + .3 * n1, 0, 1)); c = lay(c, hx("#2f2c27"), .50 * bump(d, .0011)); back = ss(.35, .7, -(p.N @ pn)); pts = 0
         for f in ("Index", "Middle", "Ring"):  # the three points on the back
             a = J["Left%sProximal" % f]; b = H + (a - H) * .28; u = un(a - b); q = P - b; l = q @ u; off = np.linalg.norm(q - l[..., None] * u - ((q - l[..., None] * u) @ pn)[..., None] * pn, axis=-1); w = back * ss(0, .006, l) * ss(np.linalg.norm(a - b) * .93, np.linalg.norm(a - b) * .86, l); p.h += w * (.0007 * bump(off, .0010) - .0002 * bump(off - .0022, .0010)); pts = np.maximum(pts, w * bump(off, .0010) * (np.sin(2 * np.pi * l / .0022) > -.2))
-        c = lay(c, hx("#403e39"), .5 * pts); c = lay(c, hx("#77746a"), .5 * np.maximum(th, th0)); c = lay(c, hx("#2a2824"), .5 * ss(.7, .3, p.ao)); R = .70 - .16 * tip - .08 * inn + .03 * n3
+        c = lay(c, hx("#403e39"), .5 * pts); c = lay(c, hx("#77746a"), .5 * np.maximum(th, th0)); c = lay(c, hx("#2a2824"), .5 * ss(.7, .3, p.ao)); R = .72 - .24 * tip - .12 * inn - .08 * ri + .03 * n3
         for (e, r) in [(np.array(q[0]), q[1]) for q in comps(S, "gloveslit")] if "gloveslit|DV" in S.Z else []:
             q = away(p, S.Z["gloveslit|DV"]); m = ss(.0016, .0006, q); c = lay(c, hx("#131210"), .85 * m); p.h -= .0006 * m
         p.put(c, np.clip(R, .35, 1), 0, .8)
@@ -377,7 +400,7 @@ def small(S):
 def leathers(S):
     """An officer's belt out of a pawn shop: somebody else's holes, and hers, one further in."""
     for p in S.pieces("belt", "belttail", "keeper", "deeloop0", "deeloop1", "cross", "crossend0", "crossend1"):
-        nm = p.name; st = (.0045,) if nm in ("belt", "belttail", "cross", "crossend0", "crossend1") else None; c, R, D = hide(p, STRAP, stitches=st, seed=len(nm), crack=1.0 if nm in ("belt", "belttail", "cross") else .5); M = 0
+        nm = p.name; st = (.0045,) if nm in ("belt", "belttail", "cross", "crossend0", "crossend1") else None; c, R, D = hide(p, STRAP, stitches=st, seed=len(nm), crack=1.0 if nm in ("belt", "belttail", "cross") else .5, rough=.56); M = 0
         if nm == "belttail" and "beltholes|DV" in S.Z:
             H = comps(S, "beltholes")
             for i, (e, r, nn) in enumerate(H): q = np.linalg.norm(p.P - e, axis=-1); w = q * (1 + .0 * q); hole = ss(r * .85, r * .60, w); p.h += -.0011 * hole + .0003 * bump(w - r * 1.15, r * .3); c = lay(c, hx("#050403"), .95 * hole); c = lay(c, hx("#160e0a"), .6 * ss(r * 2.2, r, w)); R = R - .08 * ss(r * 2.4, r, w)
@@ -409,10 +432,10 @@ def book_sheet(S):
         a, b = axes(p); c, R, D = hide(p, "#3a2018", worn="#8e5238", dark="#140a07", rough=.50, crack=1.1, crease=0, seed=12); d, t, _ = p.edge(0); sk = ss(.0040, .0004, d) * np.clip(.7 + .4 * p.n(.02, 5), 0, 1); c = lay(c, hx("#8a553c"), .8 * sk); p.put(c, np.clip(R + .25 * sk, .3, 1), 0, D * .5)
     for p in S.pieces("stubs"): c, R = paper(p, seed=int(p.k) % 7, edge=.006); a, b = axes(p); lines = tick(a, .0062, .0004) * .25; c = lay(c, hx("#4c4232"), lines * np.clip(.5 + .8 * p.n(.02, 7), 0, 1)); p.put(c, R, 0, 0)
     for p in S.pieces("pages"):  # the fore edge: hundreds of leaves, swollen by damp
-        a, b = axes(p); n1, n2 = p.n(.12, 421), p.n(.03, 422); w = b + .0012 * wave(a, .03, 5) + .0006 * wave(a, .011, 6); l1, l2, l3 = wave(w, .00085, 1), wave(w, .0021, 2), wave(w, .0058, 3); p.h += .00035 * l2 + .0006 * l3 + .00012 * l1; c = dim(np.broadcast_to(hx("#a99b7b"), p.m.shape + (3,)), 1 + .07 * l1 + .10 * l2 + .08 * l3 + .05 * n1); gap = ss(.35, .85, -l2 * .7 - l3 * .5); c = lay(c, hx("#4a3a26"), .65 * gap); st = ss(.2, 1.3, n1 + .4 * n2); c = lay(c, hx("#6e5636"), .45 * st); c = lay(c, hx("#2a2019"), .55 * ss(.75, .35, p.ao)); p.put(c, .90, 0, 0)
+        a, b = axes(p); n1, n2 = p.n(.12, 421), p.n(.03, 422); w = b + .0012 * wave(a, .03, 5) + .0006 * wave(a, .011, 6); l1, l2, l3 = wave(w, .00085, 1), wave(w, .0021, 2), wave(w, .0058, 3); p.h += .00035 * l2 + .0006 * l3 + .00012 * l1; c = dim(np.broadcast_to(hx("#d0bda0"), p.m.shape + (3,)), 1 + .07 * l1 + .10 * l2 + .08 * l3 + .05 * n1); gap = ss(.35, .85, -l2 * .7 - l3 * .5); c = lay(c, hx("#4a3a26"), .65 * gap); st = ss(.2, 1.3, n1 + .4 * n2); c = lay(c, hx("#6e5636"), .45 * st); c = lay(c, hx("#2a2019"), .55 * ss(.75, .35, p.ao)); p.put(c, .90, 0, 0)
     for p in S.pieces("slips", "leaf"): c, R = paper(p, "#c4b48c" if p.name == "slips" else "#a3926e", seed=int(p.k) % 5, edge=.003); ink = 0; p.put(c, R, 0, 0)
     for p in S.pieces("wrap"):  # the sleeve she cut from her own coat; damp where it hangs lowest
-        d, t, rm = raw(p, reach=.004); dc = away(p, cloud("bookchain", n=8)); rub = ss(.007, .001, dc); c, R, D = wool(p, S, wet=False, rawm=rm, rub=rub, olive=[d]); s = np.sin(2 * np.pi * (t / .011)); ru = ss(.006, .0005, dc) * np.clip(.5 + .6 * p.n(.03, 8), 0, 1); c = lay(c, hx("#5a3a24"), .55 * ru); lo = ss(.86, .74, p.P[..., 2] + .02 * p.n(.1, 9)); c = dim(c, 1 - .15 * lo); R = R - .22 * lo; p.put(c, np.clip(R, .3, 1), 0, D - .3 * lo)
+        d, t, rm = raw(p, reach=.004); dc = away(p, cloud("bookchain", n=8)); rub = ss(.007, .001, dc); c, R, D = wool(p, S, wet=False, rawm=rm, rub=rub, olive=[d], nap=.3); s = np.sin(2 * np.pi * (t / .011)); ru = ss(.006, .0005, dc) * np.clip(.5 + .6 * p.n(.03, 8), 0, 1); c = lay(c, hx("#5a3a24"), .55 * ru); lo = ss(.86, .74, p.P[..., 2] + .02 * p.n(.1, 9)); c = dim(c, 1 - .15 * lo); R = R - .22 * lo; p.put(c, np.clip(R, .3, 1), 0, D - .3 * lo)
     for p in S.pieces("whipping"): c, R, _ = cord(p, "#a89a78", dirty=.5); p.put(c, R, 0, 0)
     for p in S.pieces("frog", "frogstrap"): c, R, D = hide(p, STRAP, stitches=(.0040,), seed=5); p.put(c, R, 0, D)
     for p in S.pieces("cuffbuttons"): p.put(*eagle(p))
@@ -428,8 +451,8 @@ def plain_sheet(S):
         c, R, D = twill(p, S, threads=ths); c = lay(c, hx("#0e0d0c"), .8 * pk); dust = ss(.22, .13, z) * np.clip(.4 + .4 * p.n(.05, 5), 0, 1); c = lay(c, hx("#5a5142"), .35 * dust); p.put(c, R, 0, D)
     for p in S.pieces("turnupLeft", "turnupRight", "waistband"): d, t, th = hem(p, allow=.012, fell=0, lift=.0002, top=(.0030,) if p.name == "waistband" else (), pitch=.003); c, R, D = twill(p, S, threads=[(th, "#5a5446")]); dust = ss(.0, 1.2, p.n(.05, 5)) * (0 if p.name == "waistband" else 1); c = lay(c, hx("#5a5142"), .40 * dust); p.put(c, R, 0, D)
     for q in ("Left", "Right"):
-        for p in S.pieces(q + "Boot"): c, R, M, D = boot(p, S, q + "Boot", False, "#241a14"); p.put(c, R, M, D)
-        for p in S.pieces(q + "Sole0", q + "Sole1"): p.put(*sole(p))
+        for p in S.pieces(q + "Boot"): c, R, M, D = boot(p, S, q + "Boot", False, "#261f19"); p.put(c, R, M, D)
+        for p in S.pieces(q + "Sole0", q + "Sole1"): p.put(*sole(p, S, p.name.split(":")[0].split(".")[0]))
     for p in S.pieces("LeftSock", "RightSock"): c, R, D = knit(p, S, "#6a675f"); p.put(c, R, 0, D)
     for p in S.pieces("brace0", "brace1"):  # webbing with two dark lines
         a, b = axes(p); w = np.ptp(b[p.m]); n2 = p.n(.05, 5); rib = np.sin(2 * np.pi * a / .0016); p.h += .0002 * rib; c = dim(np.broadcast_to(hx("#55534a"), p.m.shape + (3,)), .92 + .08 * rib + .05 * n2); ln = bump(np.abs(b) - .0078, .0011) + bump(np.abs(b) - .0110, .0005); c = lay(c, hx("#3a2420"), .8 * np.clip(ln, 0, 1)); c = lay(c, hx("#2c2a25"), .4 * ss(.7, .3, p.ao)); p.put(c, .86, 0, 0)
@@ -459,14 +482,14 @@ def tweed_sheet(S):
                     de = p.edge(0, sides=(3,))[0]
                     if (dist[p.m] < .02).any() and de[p.m & (dist < .015)].size and de[p.m & (dist < .015)].min() < .03: hole = np.abs(q[..., 0] - .004) < .013; hole &= dist < .03; lip = bump(np.abs(q[..., 2]) - .0013, .0009) * hole; p.h += .0004 * lip - .0008 * bump(q[..., 2], .0006) * hole; c = lay(c, hx("#33291c"), .8 * lip); c = lay(c, hx("#0c0a08"), .8 * bump(q[..., 2], .0006) * hole)
         p.put(c, R, 0, D)
-    for p in S.pieces("jelbow"): d, t, _ = p.edge(0); c, R, D = hide(p, "#46301f", stitches=(.0035,), thread="#2a2018", crack=.8, seed=6); mid = np.exp(-(np.linalg.norm(p.P - p.P[p.m].mean(0), axis=-1) / .045) ** 2); c = lay(c, hx("#7a5a3d"), .30 * mid); p.put(c, np.clip(R - .08 * mid, .25, 1), 0, D)
+    for p in S.pieces("jelbow"): d, t, _ = p.edge(0); c, R, D = hide(p, "#413022", stitches=(.0035,), thread="#2a2018", crack=.8, seed=6, rough=.58); mid = np.exp(-(np.linalg.norm(p.P - p.P[p.m].mean(0), axis=-1) / .045) ** 2); c = lay(c, hx("#7a5a3d"), .30 * mid); p.put(c, np.clip(R - .08 * mid, .25, 1), 0, D)
     for p in S.pieces("jlining"): n1, n2 = p.n(.12, 5), p.n(.03, 6); a, b = axes(p); st = bump((b / .011 % 1 - .5) * .011, .0006); c = dim(np.broadcast_to(hx("#aea388"), p.m.shape + (3,)), 1 + .05 * n1 + .04 * n2); c = lay(c, hx("#5b5a63"), .55 * st); c = lay(c, hx("#7a6d50"), .4 * ss(.2, 1.4, n1)); p.h += .0002 * n2; p.put(c, .50, 0, .3)
     for p in S.pieces("jturn"):  # the sleeve turned back: first the tweed of the old hem, then the striped lining that was felled to it, shiny from two owners' wrists
         J = joints(); ax = np.asarray(J["LeftHand"], float) - J["LeftLowerArm"]; ax = ax / np.linalg.norm(ax); q = p.P - J["LeftHand"]; s_ = q @ ax; u0 = np.cross(ax, [0, 1.0, 0]); u0 = u0 / np.linalg.norm(u0); v0 = np.cross(ax, u0); ph = np.arctan2(q @ v0, q @ u0); g = (ph + np.pi) / (2 * np.pi) * 72; m_ = np.asarray(p.m) > 0
         e_ = np.full(72, -9.0); np.maximum.at(e_, g[m_].astype(int) % 72, s_[m_]); e_ = np.where(e_ < -8, np.median(e_), e_); low = np.interp(g.ravel(), np.arange(-1, 74) + .5, np.take(e_, np.arange(-1, 74), mode="wrap")).reshape(g.shape) - s_ + .0010 * p.n(.06, 19); band = ss(.0245, .0235, low); arc = ph * .046
-        d, t, th = hem(p, allow=.010, fell=0, lift=.0002, top=(.0025,), pitch=.003); n1, n2 = p.n(.12, 15), p.n(.03, 16); a, b = axes(p); st = bump((b / .011 % 1 - .5) * .011, .0007); c = dim(np.broadcast_to(hx("#6b6050"), p.m.shape + (3,)), 1 + .06 * n1 + .05 * n2); c = lay(c, hx("#2f3338"), .55 * st); rub = ss(.008, .0008, np.abs(d)) * np.clip(.7 + .5 * p.n(.03, 17), 0, 1); c = lay(c, hx("#9a8d74"), .45 * rub); c = lay(c, hx("#2c2620"), .40 * ss(.8, .35, p.ao))
+        d, t, th = hem(p, allow=.010, fell=0, lift=.0002); n1, n2 = p.n(.12, 15), p.n(.03, 16); a, b = axes(p); st = bump((b / .011 % 1 - .5) * .011, .0007); c = dim(np.broadcast_to(hx("#6b6050"), p.m.shape + (3,)), 1 + .06 * n1 + .05 * n2); c = lay(c, hx("#2f3338"), .55 * st); rub = ss(.008, .0008, np.abs(d)) * np.clip(.7 + .5 * p.n(.03, 17), 0, 1); c = lay(c, hx("#9a8d74"), .45 * rub); c = lay(c, hx("#2c2620"), .40 * ss(.8, .35, p.ao))
         rib, _c = herring(p.x, p.y); tw = np.broadcast_to(hx("#59492f"), c.shape) * (1 - .5 * rib)[..., None] + hx("#2d2720") * (.5 * rib)[..., None]; c = c * (1 - band[..., None]) + dim(tw, 1 + .07 * n1 + .08 * n2) * band[..., None]; c = lay(c, hx("#7a6c50"), .45 * rub * band); fell_ = tick(arc + .5 * (low - .024), .0052, .0011) * bump(low - .0238, .0019); c = lay(c, hx("#a59775"), .7 * fell_)
-        cr = (1 - np.minimum(np.abs(p.n(.050, 20)), 1)) ** 6; pk = np.sin(arc / .0052 * 2 * np.pi * .5 + 2 * n1); p.h += (1 - band) * (.00055 * cr + .00022 * n2 + .00030 * pk * np.exp(-((low - .0285) / .0045) ** 2) + .0005) + band * .00016 * (rib - .5) - .0006 * bump(low - .0242, .0010) + .0003 * fell_
+        cr = (1 - np.minimum(np.abs(p.n(.050, 20)), 1)) ** 6; pk = np.sin(arc / .0052 * 2 * np.pi * .5 + 2 * n1); p.h += (1 - band) * (.00018 * cr + .00007 * n2 + .00010 * pk * np.exp(-((low - .0285) / .0045) ** 2) + .0002) + band * .00016 * (rib - .5) - .0004 * bump(low - .0242, .0010) + .0003 * fell_
         p.put(c, .62 - .10 * rub + .26 * band, 0, .6 + .4 * band)
     for p in S.pieces("jthreads"): c, R, _ = cord(p, "#54452f"); p.put(c, R, 0, 0)
     for p in S.pieces("jtuckst"): c, R, _ = cord(p, "#2a2320"); p.put(c, R, 0, 0)
@@ -475,14 +498,14 @@ def tweed_sheet(S):
     for p in S.pieces("jbutton1"): p.put(*eagle(p))
     for p in S.pieces("pen"): c, R, D = hide(p, "#19151a", crack=0, edge=False, rough=.24, wear=.3, grain=0); p.put(c, R, 0, 0)
     for q in ("Left", "Right"):
-        for p in S.pieces(q + "Oxford", q + "OxTongue"): c, R, M, D = boot(p, S, q + "Oxford", False, "#40281a"); p.put(c, R, M, D)
-        for p in S.pieces(q + "OxSole0", q + "OxSole1"): p.put(*sole(p))
+        for p in S.pieces(q + "Oxford", q + "OxTongue"): c, R, M, D = boot(p, S, q + "Oxford", False, "#412f23"); p.put(c, R, M, D)
+        for p in S.pieces(q + "OxSole0", q + "OxSole1"): p.put(*sole(p, S, p.name.split(":")[0].split(".")[0]))
         for p in S.pieces(q + "OxLaces"): c, R, _ = cord(p, "#8d7c5c" if q == "Left" else "#1c1815"); p.put(c, R, 0, 0)
     for p in S.pieces("LeftSock", "RightSock"): c, R, D = knit(p, S, "#6a675f"); p.put(c, R, 0, D)
     for p in S.pieces("satchel"):  # canvas; twelve years of lecture notes have pushed its corners out
         n1, n2, n3 = p.n(.25, 501), p.n(.05, 502), p.n(.012, 503, "rough"); w = np.sin(2 * np.pi * p.x / .0011) * np.sin(2 * np.pi * p.y / .0011); d, t, th = seams(p, kinds=(2, 1), allow=.010, lift=.0006, pucker=.0005, top=(.0040, .0080), pitch=.0035); c = dim(np.broadcast_to(hx("#64583e"), p.m.shape + (3,)), 1 + .06 * n1 + .06 * n2 + .06 * n3); c = lay(c, hx("#8a7d5f"), .5 * level(p.cv + 20 * n2, p.m, .9, .995)); c = lay(c, hx("#3a3224"), .5 * ss(.2, 1.6, n1 + .5 * n2)); c = lay(c, hx("#26201a"), .5 * ss(.7, .3, p.ao)); c = lay(c, hx("#9a8d6d"), .6 * th); p.h += .0001 * n2; p.put(c, .88, 0, 1)
     for p in S.pieces("satflap", "satstrap*", "satband", "sattab*"):
-        nm = p.name; c, R, D = hide(p, "#4a3122" if nm == "satflap" else STRAP, stitches=(.0050,), seed=len(nm), crack=.9); M = np.zeros(p.m.shape, np.float32)
+        nm = p.name; c, R, D = hide(p, "#463526" if nm == "satflap" else STRAP, stitches=(.0050,), seed=len(nm), crack=.9, rough=.60); M = np.zeros(p.m.shape, np.float32)
         if nm.startswith("satband") and "satrivets|DV" in S.Z:
             for (e, r, nn) in comps(S, "satrivets"): q = np.linalg.norm(p.P - e, axis=-1); m = ss(r * 1.0, r * .8, q); p.h += .0008 * np.sqrt(np.clip(1 - (q / r) ** 2, 0, 1)); c = lay(c, hx(BRASS), .95 * m); R = np.where(m > .5, .40, R); M = np.maximum(M, m)
         p.put(c, R, M, D)

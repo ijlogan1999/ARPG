@@ -2,12 +2,12 @@
 
 simplify(V, F, W, U, N, target, tol): V points (split at seams), F triangles, W number of the place of every point (points on a seam share it), U layout, N normals.
 Only points that exist are used again, so layout, normals and weights of what is left stay exactly right. Returns the new triangles (numbers of old points).
-lock: points that stay. maxlen: longest edge allowed at every point (joints need short ones to bend). tol: how far the surface may move (metres), uvtol: how far an edge of the layout may move (units of U).
+rimw: how much more an open edge counts than the surface (a sleeve must still meet its glove from far away). lock: points that stay. maxlen: longest edge allowed at every point (joints need short ones to bend). tol: how far the surface may move (metres), uvtol: how far an edge of the layout may move (units of U).
 """
 import heapq, json, os, sys, numpy as np
 
 
-def simplify(V, F, W, U=None, N=None, target=0, tol=.0005, uvtol=1e9, lock=None, flat=.25, maxlen=None):
+def simplify(V, F, W, U=None, N=None, target=0, tol=.0005, uvtol=1e9, lock=None, flat=.25, maxlen=None, rimw=1.0):
     V = np.asarray(V, float); F = np.asarray(F, int); W = np.unique(W, return_inverse=True)[1]; m = W.max() + 1; P = np.zeros((m, 3)); P[W] = V; f = W[F]; ok = (f[:, 0] != f[:, 1]) & (f[:, 1] != f[:, 2]) & (f[:, 2] != f[:, 0]); F, f = F[ok], f[ok]; nf = len(F)
     # what kind of place a point is: 0 free, 1 on an open edge or a seam (moves along it only), 2 stays
     e = np.concatenate([F[:, [0, 1]], F[:, [1, 2]], F[:, [2, 0]]]); n = len(V); k = np.minimum(e[:, 0], e[:, 1]) * n + np.maximum(e[:, 0], e[:, 1]); _u, inv, cn = np.unique(k, return_inverse=True, return_counts=True); single = cn[inv] == 1; se = e[single]
@@ -19,7 +19,7 @@ def simplify(V, F, W, U=None, N=None, target=0, tol=.0005, uvtol=1e9, lock=None,
     # quadrics: ten numbers a point, and their weight
     x = P[f]; nn = np.cross(x[:, 1] - x[:, 0], x[:, 2] - x[:, 0]); ar = np.linalg.norm(nn, axis=1); nn /= np.maximum(ar, 1e-18)[:, None]; d = -(nn * x[:, 0]).sum(1); q4 = np.concatenate([nn, d[:, None]], 1); Q = np.zeros((m, 4, 4)); Wt = np.zeros(m); K = q4[:, :, None] * q4[:, None] * ar[:, None, None] / 2
     for j in range(3): np.add.at(Q, f[:, j], K); np.add.at(Wt, f[:, j], ar / 2)
-    a, b = W[e[single, 0]], W[e[single, 1]]; own = np.tile(np.arange(nf), 3)[single]; t = P[b] - P[a]; ln = np.linalg.norm(t, axis=1); p = np.cross(t, nn[own]); p /= np.maximum(np.linalg.norm(p, axis=1), 1e-18)[:, None]; q4 = np.concatenate([p, -(p * P[a]).sum(1)[:, None]], 1); K = q4[:, :, None] * q4[:, None] * (ln ** 2)[:, None, None] * 1.0
+    a, b = W[e[single, 0]], W[e[single, 1]]; own = np.tile(np.arange(nf), 3)[single]; t = P[b] - P[a]; ln = np.linalg.norm(t, axis=1); p = np.cross(t, nn[own]); p /= np.maximum(np.linalg.norm(p, axis=1), 1e-18)[:, None]; q4 = np.concatenate([p, -(p * P[a]).sum(1)[:, None]], 1); K = q4[:, :, None] * q4[:, None] * (ln ** 2 * np.where(cw[iw][single] == 1, rimw, 1.0))[:, None, None]
     for j in (a, b): np.add.at(Q, j, K)
     Fl = F.tolist(); fl = f.tolist(); alive = [True] * nf; inc = [set() for _ in range(m)]
     for i, t in enumerate(fl):
