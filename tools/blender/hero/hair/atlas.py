@@ -13,19 +13,19 @@ N = 2048; PAD = 5
 LOW = 4  # so many rows of the drawing become one of the file. A card has three times as many rows as columns to the millimetre, and the game's hair shader picks the smaller picture by the denser way: strands of a sixth of a millimetre ran together to ribs of one and a half
 hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) / 255
 ss = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
-DARK, WARM, GREY, WHITE = hx("#302d2a"), hx("#3b3733"), hx("#747372"), hx("#a3a3a2")
+DARK, WARM, GREY, WHITE = hx("#302d2a"), hx("#3b3733"), hx("#7c7b79"), hx("#c2c1be")
 
 # name: width in pixels, width in metres, share of grey strands, how it is made
 CARDS = dict(
     under_a=(272, .026, .60, dict(old=.92, n=560, clumps=5, ropes=10, pinch=.90, short=.24, opaque=1)),
     under_b=(256, .025, .68, dict(old=.94, n=520, clumps=4, ropes=10, pinch=.90, short=.30, opaque=1)),
     under_c=(224, .021, .62, dict(old=.92, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
-    mid_a=(200, .0170, .68, dict(old=.94, n=511, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.25, opaque=2)),
-    mid_b=(184, .0155, .70, dict(old=.96, n=465, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.25, opaque=2)),
-    mid_g=(176, .0150, .75, dict(n=434, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=.97, wide=1.25, opaque=2, old=1.04)),
-    lock_a=(116, .0095, .68, dict(old=.94, n=201, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.25, opaque=2)),
-    lock_b=(108, .0090, .70, dict(old=.96, n=179, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.25, opaque=2)),
-    lock_g=(100, .0085, .75, dict(n=167, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=.94, wide=1.25, opaque=2, old=1.04)),
+    mid_a=(200, .0170, .68, dict(old=.94, n=243, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
+    mid_b=(184, .0155, .70, dict(old=.96, n=221, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
+    mid_g=(176, .0150, .75, dict(n=206, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=.97, wide=2.9, opaque=2, old=1.04)),
+    lock_a=(116, .0095, .68, dict(old=.94, n=95, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
+    lock_b=(108, .0090, .70, dict(old=.96, n=85, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
+    lock_g=(100, .0085, .75, dict(n=79, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=.94, wide=2.9, opaque=2, old=1.04)),
     thin_a=(80, .0065, .55, dict(old=.96, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
     thin_g=(68, .0058, .92, dict(old=1.04, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .70, dict(n=3)),
@@ -96,7 +96,7 @@ def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=
     return even(S.done())
 
 
-def even(q, wide=3.5, share=.48):
+def even(q, wide=8.0, share=.70):
     """Single hairs differ, bundles a millimetre wide do not: what is lighter or darker over more than a few hairs is taken back toward the mean of its row. Otherwise every bundle reads as a carved rib."""
     a, c, n, d = q; k = np.exp(-.5 * (np.arange(-15, 16) / wide) ** 2); blur = lambda m: sum(g * np.roll(m, i - 15, 1) for i, g in enumerate(k)) / k.sum(); L, A = c.mean(2), a[..., 0]; near = blur(L) / np.maximum(blur(A), 1e-3); row = L.sum(1) / np.maximum(A.sum(1), 1e-3); K = np.exp(-.5 * (np.arange(-60, 61) / 25) ** 2); row = np.convolve(np.pad(row, 60, mode="edge"), K / K.sum(), "valid")
     return a, c * (np.clip(row[:, None] / np.maximum(near, 1e-3), .5, 2) ** share)[..., None], n, d

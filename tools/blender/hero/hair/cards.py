@@ -8,7 +8,7 @@ import groom as G
 from groom import ss, un
 from scipy.spatial import cKDTree
 # triangles are 2 * steps * columns per card. layer: cards, steps, columns, width factor
-LOD = [dict(under=(84, 8, 1, 1.0), mid=(190, 8, 1, 1.0), lock=(280, 7, 1, 1.0), free=(15, 14, 1, 1.0), thin=(160, 5, 1, 1.0), fly=(180, 4, 1, 1.0), baby=(420, 2, 1, 1.0)),
+LOD = [dict(under=(84, 8, 1, 1.0), mid=(190, 10, 1, 1.0), lock=(280, 8, 1, 1.0), free=(15, 14, 1, 1.0), thin=(160, 5, 1, 1.0), fly=(180, 4, 1, 1.0), baby=(420, 2, 1, 1.0)),
        dict(under=(66, 7, 1, 1.10), mid=(130, 6, 1, 1.12), lock=(88, 5, 1, 1.18), free=(12, 8, 1, 1.12), thin=(44, 5, 1, 1.25), fly=(0, 3, 1, 1.0), baby=(90, 2, 1, 1.2)),
        dict(under=(50, 5, 1, 1.35), mid=(88, 4, 1, 1.40), lock=(52, 4, 1, 1.7), free=(8, 6, 1, 1.5), thin=(0, 3, 1, 1.0), fly=(0, 3, 1, 1.0), baby=(0, 2, 1, 1.0))]
 CHAIN = ("Hair_F_1", "Hair_F_2")
@@ -83,7 +83,7 @@ def plan(h, seed=5):
     O = G.longer(G.even(list(O), A.shape[1]), .22); white = [STREAK] * 5; keep = np.concatenate([over, white, hero, rest]).astype(int); n0 = len(over) + len(white); side_ = r.normal(0, 1, (len(white), 1, 3)) * .0016 + np.linspace(-.0062, .0062, len(white))[:, None, None] * [0, .8, .6]
     K = np.concatenate([O, A[white] + side_ * ss(np.linspace(0, 1, A.shape[1]) / .3)[None, :, None], A[keep[n0:]]]); s2, r2 = seam[keep], root[keep]; s2[:len(over)], r2[:len(over)] = False, 0  # the streak lies side by side in five locks that every level keeps
     free = loose + loose + [486, 501, 353, 209, 209]; nf = len(free); cut = np.append(np.ones(5), r.uniform(.70, .96, nf - 5)); Z = gather(G.even([p[:max(int(round(len(p) * f)), 9)] for p, f in zip(A[free], cut)], A.shape[1]) + np.where(np.arange(nf) < 5, 0, 1)[:, None, None] * r.normal(0, .0034, (nf, 1, 3)) * [1, 1, .6] * ss(np.linspace(0, 1, A.shape[1]) / .4)[None, :, None], free, 19)
-    layer("free", Z, .0092, ["lock_a", "lock_b", "lock_g"], W3(g[free], st[free]), range(nf), .16, .0010, r.uniform(.006, .016, nf), seam=np.ones(nf, bool)); L["free"]["roll"][5:10] += np.array([1, -1, 1, 1, -1]) * 1.05  # some are turned, or she has no forelock from the side
+    layer("free", Z, .0082, ["lock_a", "thin_a", "thin_g"], np.tile([.35, .40, .45], (nf, 1)), range(nf), .16, .0010, r.uniform(.006, .016, nf), seam=np.ones(nf, bool)); L["free"]["roll"][5:10] += np.array([1, -1, 1, 1, -1]) * 1.05  # some are turned, or she has no forelock from the side
     layer("mid", A[m], .0112 * np.clip(r.lognormal(0, .28, len(m)), .6, 1.6) * np.where(ln[m] < .040, .82, 1.0) * np.where(seam[m], 1.12, 1.0) * rim(A[m, 0]), ["mid_a", "mid_b", "mid_g"], W3(g[m], st[m]), range(len(hero)), .10, .0010 + .0030 * st[m], root[m], seam=seam[m])
     layer("lock", K + r.normal(0, .0009, (len(keep), 1, 3)) * (np.arange(len(keep)) >= n0)[:, None, None], .0066 * np.where(np.arange(len(keep)) < n0 + len(hero), 1.3, np.clip(r.lognormal(0, .35, len(keep)), .5, 1.8)), ["lock_a", "lock_b", "lock_g"], W3(g[keep], st[keep]), range(n0 + len(hero)), .22, np.clip(R[keep] * .30, .0008, .0018) + .0032 * st[keep], r2, seam=s2)
     # ---- thin locks and single hairs that left the mass: crown, over the ears, nape, along the parting
