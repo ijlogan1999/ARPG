@@ -291,7 +291,7 @@ namespace DrownedStar.Editor.HeroStage
             }
             var m = new Material(s);
             m.SetTexture("_BaseColorMap", cards);
-            m.SetColor("_BaseColor", new Color(0.87f, 0.85f, 0.82f));
+            m.SetColor("_BaseColor", new Color(0.89f, 0.85f, 0.80f));
             m.SetTexture("_NormalMap", Own(sheet, "Hair", "Normal"));
             m.SetFloat("_NormalScale", 0.12f); // at full strength every strand is a ridge and the locks are ribbons of plastic
             m.SetTexture("_MaskMap", Own(sheet, "Hair", "AO")); // the graph reads nothing but openness from it

@@ -18,10 +18,10 @@ def shots():
     for i, g in enumerate(("full", TWEED, "none", MIX, MIX2)): add("set_%d" % i, gear=g, camera="orbit", yaw=-12, pitch=50, distance=9, fov=15, target="0.95", width=640, height=800, **YARD); add("near_%d" % i, gear=g, camera="orbit", yaw=25, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **YARD)
     for n, w, y in (("yard", YARD, 25), ("yardback", YARD, 205), ("lamp", LIT, -30), ("lampback", LIT, 200), ("shade", SHADE, 25), ("shadeback", SHADE, 215)): add("light_" + n, camera="orbit", yaw=y, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **w)
     head = dict(camera="orbit", target="Head", pitch=2, distance=.75, fov=30, up=.04, look=1, lids=0, width=800, height=800)
-    for n, y in (("front", 5), ("left", 60), ("right", -50)): add("face_" + n, yaw=y, **head, **YARD)
+    for n, y in (("front", 5), ("left", 60), ("right", -50)): add("face_" + n, yaw=y, **{**head, "width": 1600, "height": 1600}, **YARD)
     near = lambda name, target, yaw, pitch, distance, **k: add(name, camera="orbit", target=target, yaw=yaw, pitch=pitch, distance=distance, fov=30, width=800, height=800, **dict(final.QUAY, **k))
     near("arm", "RightLowerArm", 10, 5, .85, up=-.08); near("arm_cast", "RightLowerArm", 50, 10, 1.0, clip="cast", time=.95, x=.2, z=1.6, heroYaw=240); near("glove", "LeftHand", 50, 10, 1.05, up=-.08); near("collar", "1.52", 195, 14, 1.35, **final.BACK); near("belt", "1.10", 5, 5, 1.2); near("boots", "0.25", -20, 15, 1.4)
-    [add(n, **dict(k, camera="orbit", settle=40, width=k["width"] * 2 // 3, height=k["height"] * 2 // 3)) for n, k in final.STILLS.items() if n.startswith("beauty")]
+    [add(n, **dict(k, camera="orbit", settle=40)) for n, k in final.STILLS.items() if n.startswith("beauty")]
     [L.append(dict(name="turn_" + n, kind="turn", frames=8, gear=g, clip="idle", time=1, settle=40, spin=True, pitch=3, distance=5.1, fov=28, target="0.95", width=500, height=625, **final.TURN)) for n, g in (("own", "full"), ("gear", TWEED))]
     play("play_run", seconds=3.4, keys=[dict(key="c", at=.02, until=.08), dict(key="a", at=1.4, until=3.0), dict(key="leftShift", at=1.4, until=3.0)]); play("play_roll", seconds=3.4, keys=[dict(key="c", at=.02, until=.08), dict(key="a", at=1.3, until=3.0), dict(key="space", at=1.9, until=1.96)])  # the camera needs a second to come near
     return L
@@ -46,7 +46,7 @@ else:
     sheet(D + "actions.jpg", [row(["cut_cast", "cut_strike"], 960, 720), row(["cut_run", "cut_roll"], 960, 720)]); sheet(D + "sets.jpg", [row(["set_%d" % i for i in range(5)], 480, 600), row(["near_%d" % i for i in range(5)], 480, 600)])
     sheet(D + "lights.jpg", [row(["light_yard", "light_lamp", "light_shade"], 640, 800), row(["light_yardback", "light_lampback", "light_shadeback"], 640, 800)]); sheet(D + "faces.jpg", [row(["face_front", "face_left", "face_right"], 660, 660)]); sheet(D + "close.jpg", [row(["arm", "arm_cast", "glove"], 660, 660), row(["collar", "belt", "boots"], 660, 660)])
     for n in final.STILLS:
-        if n.startswith("beauty") and os.path.exists(O + n + ".jpg"): Image.open(O + n + ".jpg").convert("RGB").save(D + n + ".jpg", quality=92)
+        if n.startswith("beauty") and os.path.exists(O + n + ".jpg"): I = Image.open(O + n + ".jpg").convert("RGB"); I.thumbnail((1600, 1750), 3); I.save(D + n + ".jpg", quality=92)
     T = [[Image.open(f).convert("RGB") for f in sorted(glob.glob(O + "turn_%s/*.jpg" % n))[:8]] for n in ("own", "gear")]
     if all(T): o = Image.new("RGB", (8 * 250 - 4, 2 * 312 - 4), (12, 12, 12)); [o.paste(i.resize((246, 308), 3), (k * 250, j * 312)) for j, r in enumerate(T) for k, i in enumerate(r)]; o.save(D + "turn.jpg", quality=92); print("turn", o.size)
     for n in ("play_run", "play_roll"):

@@ -576,3 +576,5 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D662. Spell and blow are shown in the lamp's light against sky and sheds, spell at the moment of release. Reason: eighth scene review, face dull and hand limp against the wall.
 - D663. Spell and blow stand beside the cannery wall, with the lamp's light on it in the picture. Replaces the places of D662. Reason: before the open yard nothing explained the warm light, she looked pasted in.
 - D664. In the hair sheet bundles are evened out and single hairs keep their difference, and the hair rises more slowly from the parting. Reason: ninth scene review, ribs and a dark notch looked carved.
+- D665. Her hair is lighter at the roots, and the parting shows skin. Reason: tenth scene review, a black notch; and somebody who stopped caring for herself goes gray from the root.
+- D666. The blow is shown from her front, both hands and the open pages in view. Reason: from her right side the changed arm pointed at the camera and became a stump.
