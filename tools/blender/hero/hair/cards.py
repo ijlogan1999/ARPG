@@ -18,7 +18,7 @@ def greyness(P):
     """Where it went grey first: the temples, less over the ears, hardly at the back. P: strands, seen from the head joint."""
     def f(q): x, y, z = np.abs(q[..., 0]), q[..., 1], q[..., 2]; d = np.hypot((y + .058) / .036, (z - .082) / .040); return ss((x - .036) / .022) * np.maximum(ss(1.75 - d), .42 * ss((.10 - z) / .04) * ss((.05 - y) / .04))
     q = P[:, 0]; top = .46 * ss((q[:, 2] - .060) / .040) * (1 - .55 * ss((q[:, 1] - .015) / .05)) + .12  # the rest is pepper and salt, more of it in front and on top: she is fifty-two, and from above a black head between two boards is a hat
-    return np.clip(np.maximum(f(q) * np.where(q[:, 0] < 0, 1.0, .62), top), 0, 1)  # it starts at the roots there, more on the side of the changed arm
+    lie = P[:, int(P.shape[1] * .72)]; own = np.maximum(f(q), .95 * f(lie)); return np.clip(np.maximum(own * np.where(q[:, 0] < 0, 1.0, .80), top), 0, 1)  # it starts at the roots there, more on the side of the changed arm
 
 
 STREAK = 149  # the approved lock in its middle
