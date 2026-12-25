@@ -98,8 +98,8 @@ namespace DrownedStar.Editor.HeroStage
                 "Hair" => Hair(sheet),
                 "Hue" => Hue(sheet, "DrownedStar/Hero Hue"),
                 "Glow" => Hue(sheet, "DrownedStar/Hero Glow"),
-                "Cornea" => Clear(0.985f, 0.02f, 0.075f),
-                "Tear" => Clear(0.78f, 0.04f, 0.09f),
+                "Cornea" => Clear(0.985f, 0.02f, 0.026f), // more, and a lit wall lies on the iris like a veil; the glint is a light of its own (HeroSpark)
+                "Tear" => Clear(0.78f, 0.04f, 0.045f),
                 "Eye" => Eye(sheet),
                 "Shadow" => Shade(sheet),
                 "Skin" => Flesh(sheet, l, 0.75f, 6, false),
@@ -195,7 +195,7 @@ namespace DrownedStar.Editor.HeroStage
             m.SetFloat("_SmoothnessMin", Or(l.smoothMin, 0));
             m.SetFloat("_SmoothnessMax", Or(l.smoothMax, 0.8f));
             float sheen = Or(l.sheen, 0.04f);
-            m.SetColor("_SpecularColor", (kind == "Wool" ? new Color(sheen, sheen * 0.94f, sheen * 0.85f) : new Color(sheen, sheen, sheen * 1.05f)).gamma); // black dye over olive: moonlight must not make a navy coat of it
+            m.SetColor("_SpecularColor", (kind == "Wool" ? new Color(sheen, sheen * 0.98f, sheen * 0.95f) : new Color(sheen, sheen, sheen * 1.05f)).gamma); // black dye over olive: moonlight must not make a navy coat of it
             Texture d = Load("T_Detail_" + kind);
             m.SetFloat("_useThreadMap", d != null ? 1 : 0);
             if (d != null) m.SetTexture("_ThreadMap", d);
@@ -293,6 +293,7 @@ namespace DrownedStar.Editor.HeroStage
             m.SetTexture("_BaseColorMap", cards);
             m.SetColor("_BaseColor", new Color(0.85f, 0.85f, 0.86f));
             m.SetTexture("_NormalMap", Own(sheet, "Hair", "Normal"));
+            m.SetFloat("_NormalScale", 0.35f); // at full strength every strand is a ridge and the locks are ribbons of plastic
             m.SetTexture("_MaskMap", Own(sheet, "Hair", "AO")); // the graph reads nothing but openness from it
             m.SetFloat("_Alpha", 1);
             m.SetFloat("_AlphaClipThreshold", 0.06f);
@@ -310,10 +311,10 @@ namespace DrownedStar.Editor.HeroStage
                 m.SetFloat("_SmoothnessMax", 0.33f);
             }
             // little shine: a bright one shows every card as a flat ribbon and makes black hair grey
-            m.SetColor("_SpecularColor", new Color(0.26f, 0.26f, 0.27f));
-            m.SetFloat("_Specular", 0.45f);
+            m.SetColor("_SpecularColor", new Color(0.13f, 0.13f, 0.135f));
+            m.SetFloat("_Specular", 0.25f);
             m.SetFloat("_SpecularShift", 0.10f);
-            m.SetFloat("_SecondarySpecular", 0.18f);
+            m.SetFloat("_SecondarySpecular", 0.08f);
             m.SetFloat("_SecondarySpecularShift", -0.12f);
             m.SetColor("_TransmissionColor", new Color(0.0065f, 0.0053f, 0.0043f)); // tiny, and still seen: with the lamp behind her a tenth of this grey made black hair blond
             m.SetFloat("_TransmissionRim", 0.04f);

@@ -259,6 +259,7 @@ namespace DrownedStar.Editor.HeroStage
             private IEnumerable<bool> Hold(Shot s, RenderTexture rt, Texture2D read)
             {
                 int total = s.kind == "turn" ? Mathf.Max(2, s.frames) : 1;
+                HeroShade shade = UnityEngine.Object.FindFirstObjectByType<HeroShade>();
                 for (int i = 0; i < s.settle; i++)
                 {
                     Aim(s, 0);
@@ -276,6 +277,7 @@ namespace DrownedStar.Editor.HeroStage
                         if (s.spin) _stage.transform.rotation = Quaternion.Euler(0, heading - 360f * (f - 1 + (k + 1f) / stand) / total, 0);
                         if (s.spin) Aim(s, 0, heading); else Aim(s, 360f * f / total);
                         _stage.Pose(s.clip, s.time, _lens.transform.position, s.look);
+                        if (total == 1 && shade != null) shade.Still();
                         yield return true; // the player has drawn it; a second picture in the same frame would comb the edges of a skinned body
                     }
                     Save(rt, read, total == 1 ? s.name : s.name + "/" + f.ToString("0000"));

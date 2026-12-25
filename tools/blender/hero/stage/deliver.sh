@@ -16,7 +16,6 @@ PY
 mkdir -p "$T" "$W/stage/logs"
 for s in Skin Arm Coat Kit Book Plain Tweed; do for k in C:BaseColor N:Normal; do cp "$W/tex/${s}_${k%%:*}.png" "$T/T_Hero_${s}_${k##*:}.png"; done; done
 python "$S/masks.py" "$W/tex" "$T"
-for s in Skin Arm; do cp "$W/tex/${s}_E.png" "$T/T_Hero_${s}_Extra.png"; done
 python - "$W/tex/Arm_E.png" "$T/T_Hero_Arm_Emissive.png" <<'PY'
 # where the arm shines, as a picture of its own: the importer keeps only the green of the extra map. Green: how strongly the floor of the holes shines (HeroHue.shader). The rest: the violet it throws on walls and tendons, in its own colour. Written the way a colour is, so that faint light keeps its steps
 import sys, numpy as np; from PIL import Image

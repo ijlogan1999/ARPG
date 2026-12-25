@@ -34,8 +34,8 @@ Shader "Hidden/DrownedStar/Hero Rings"
                 slope += way / max(far, 1e-3) * wave;
             }
         }
-        // The wind: low waves a hand or two long that draw a mirrored lamp out into a broken streak. Whole numbers of waves, or the tile would show.
-        const float3 swell[5] = { float3(9, 4, 2.6), float3(-5, 11, 3.1), float3(13, -3, 3.4), float3(7, 14, 3.9), float3(-16, 9, 4.3) };
+        // The wind: low waves three to five centimetres long, more does not fit into a puddle behind a wall. Whole numbers of waves, or the tile would show.
+        const float3 swell[5] = { float3(41, 28, 5.2), float3(-33, 52, 5.9), float3(58, -17, 5.6), float3(24, 63, 6.4), float3(-71, 31, 7.1) };
         // They come in gusts, and their crests are bent: straight waves of one strength look woven where the edge of a roof is mirrored.
         const float2 gust[5] = { float2(1, 2), float2(2, -1), float2(-1, 1), float2(3, 1), float2(1, -3) };
         float2 bent = i.uv + float2(sin(6.2831853 * (i.uv.x + 2 * i.uv.y) + _Clock * 0.5), sin(6.2831853 * (3 * i.uv.x - i.uv.y) + _Clock * 0.37 + 1.3)) * 0.032;

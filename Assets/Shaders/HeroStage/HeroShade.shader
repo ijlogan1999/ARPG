@@ -1,5 +1,6 @@
 // What she takes away from the light on the ground round her: the open sky, the lamp, and what wet stone would mirror if she did not stand there.
 // She is a string of balls (HeroShade.cs); the ground is found again from the depth of the picture and what is there is multiplied. Shadow maps alone do not show on wet stone, it lives from reflections.
+// In a puddle there is no shade: the water mirrors her itself. There the feet draw a thin dark line and send out rings.
 Shader "DrownedStar/Hero Shade"
 {
     Properties
@@ -9,6 +10,9 @@ Shader "DrownedStar/Hero Shade"
         _Least("What is left in the darkest place", Range(0, 1)) = 0.14
         _Lamp("Shadow of the lamp", Range(0, 1)) = 0.8
         _Rough("Width of the mirror image per metre", Float) = 0.26
+        _Pond("Depth of the puddles", 2D) = "black" {}
+        _Line("Dark line where she stands in the water", Range(0, 1)) = 0.45
+        _Wave("Rings round her feet", Range(0, 1)) = 0.55
     }
     SubShader
     {
@@ -17,7 +21,7 @@ Shader "DrownedStar/Hero Shade"
         {
             Name "ForwardOnly"
             Tags { "LightMode" = "ForwardOnly" }
-            Blend Zero SrcColor, Zero One
+            Blend DstColor SrcColor, Zero One // twice the product: a half leaves the picture as it is
             ZWrite Off
             ZTest Always
             Cull Front
@@ -28,10 +32,12 @@ Shader "DrownedStar/Hero Shade"
             #include "Packages/com.unity.render-pipelines.core/ShaderLibrary/Common.hlsl"
             #include "Packages/com.unity.render-pipelines.high-definition/Runtime/ShaderLibrary/ShaderVariables.hlsl"
             CBUFFER_START(UnityPerMaterial)
-            float _Sky, _Mirror, _Lamp, _Rough, _Least;
+            float _Sky, _Mirror, _Lamp, _Rough, _Least, _Line, _Wave;
             CBUFFER_END
             float4 _Balls[64], _LampAt, _Middle; // _LampAt.w: light of the lamp against that of the sky at one metre; _Middle.w: half the width of the patch
+            float4 _Rings[8], _PondSize; // x, z, age, strength; metres of the picture, height of the water
             float _Count;
+            TEXTURE2D(_Pond);
 
             float4 Vert(float3 at : POSITION) : SV_POSITION { return TransformWorldToHClip(TransformObjectToWorld(at)); }
 
@@ -39,8 +45,24 @@ Shader "DrownedStar/Hero Shade"
             {
                 float3 near = ComputeWorldSpacePosition(clip.xy * _ScreenSize.zw, LoadCameraDepth(uint2(clip.xy)), UNITY_MATRIX_I_VP), at = GetAbsolutePositionWS(near);
                 float low = (1 - smoothstep(0.035, 0.075, at.y - _Middle.y)) * (1 - smoothstep(0.7, 1, length(at.xz - _Middle.xz) / _Middle.w));
-                if (low <= 0) return 1;
+                if (low <= 0) return 0.5;
                 float3 view = normalize(-near), ray = float3(-view.x, view.y, -view.z), lamp = _LampAt.xyz - at;
+                float pond = at.y < _PondSize.y ? smoothstep(0.05, 0.12, SAMPLE_TEXTURE2D_LOD(_Pond, s_linear_clamp_sampler, at.xz / _PondSize.x + 0.5, 0).r) : 0;
+                if (pond > 0)
+                {
+                    float3 top = at - view * ((_PondSize.y - at.y) / min(view.y, -0.05)); // the place on the water through which this stone is seen
+                    float gap = 1;
+                    for (int b = 0; b < (int)_Count; b++) { float up = _Balls[b].y - top.y, r = _Balls[b].w; if (abs(up) < r) gap = min(gap, length(_Balls[b].xz - top.xz) - sqrt(r * r - up * up)); }
+                    float wave = 0;
+                    for (int k = 0; k < 8; k++)
+                    {
+                        float age = _Rings[k].z, front = 0.075 + 0.36 * age, s = length(top.xz - _Rings[k].xy) - front, left = saturate(1 - age / 1.1);
+                        wave += _Rings[k].w * left * left * sin(s * 6.2831853 / 0.042) * exp(-s * s / 0.0011);
+                    }
+                    float still = (1 - _Line * exp(-max(gap, 0) / 0.022)) * (1 + _Wave * wave);
+                    if (pond >= 1) return lerp(1, max(still, 0), low) * 0.5;
+                    low *= 1 - pond;
+                }
                 float far = length(lamp), sky = 1, image = 1, dark = 1;
                 lamp /= far;
                 for (int i = 0; i < (int)_Count; i++)
@@ -55,7 +77,7 @@ Shader "DrownedStar/Hero Shade"
                 }
                 float share = _LampAt.w * lamp.y / (far * far); share /= 1 + share; // how much of the light here comes from the lamp
                 float left = lerp(1, sky, _Sky) * lerp(1, image, _Mirror) * (1 - _Lamp * share * (1 - dark));
-                return lerp(1, _Least + (1 - _Least) * left, low);
+                return lerp(1, _Least + (1 - _Least) * left, low) * 0.5;
             }
             ENDHLSL
         }

@@ -8,8 +8,8 @@ import groom as G
 from groom import ss, un
 from scipy.spatial import cKDTree
 # triangles are 2 * steps * columns per card. layer: cards, steps, columns, width factor
-LOD = [dict(under=(84, 8, 1, 1.0), mid=(168, 8, 1, 1.0), lock=(149, 8, 1, 1.0), free=(15, 14, 1, 1.0), thin=(92, 6, 1, 1.0), fly=(40, 6, 1, 1.0), baby=(120, 2, 1, 1.0)),
-       dict(under=(66, 7, 1, 1.10), mid=(130, 6, 1, 1.12), lock=(88, 5, 1, 1.18), free=(12, 8, 1, 1.12), thin=(44, 5, 1, 1.25), fly=(0, 3, 1, 1.0), baby=(60, 2, 1, 1.2)),
+LOD = [dict(under=(84, 8, 1, 1.0), mid=(168, 8, 1, 1.0), lock=(149, 8, 1, 1.0), free=(15, 14, 1, 1.0), thin=(92, 6, 1, 1.0), fly=(36, 6, 1, 1.0), baby=(180, 2, 1, 1.0)),
+       dict(under=(66, 7, 1, 1.10), mid=(130, 6, 1, 1.12), lock=(88, 5, 1, 1.18), free=(12, 8, 1, 1.12), thin=(44, 5, 1, 1.25), fly=(0, 3, 1, 1.0), baby=(75, 2, 1, 1.2)),
        dict(under=(50, 5, 1, 1.35), mid=(88, 4, 1, 1.40), lock=(52, 4, 1, 1.7), free=(8, 6, 1, 1.5), thin=(0, 3, 1, 1.0), fly=(0, 3, 1, 1.0), baby=(0, 2, 1, 1.0))]
 CHAIN = ("Hair_F_1", "Hair_F_2")
 
@@ -46,7 +46,7 @@ def plan(h, seed=5):
     root: cards at the parting pass the first third of the sheet, where the strands begin one by one, within these few metres; elsewhere 0. tail: the last metres that carry the ragged end of a long strip."""
     r = np.random.default_rng(seed); J = h.J; L = {}; A, R = G.locks(h); h.mass = G.Mass(h, A); S = A[STREAK] - J; rim = lambda p: np.clip((h.border(p) + .004) / .018, .42, 1)  # narrow cards at the hair line, or their corners show
     def layer(name, P, W, kinds, weight, first=(), roll=.10, up=0.0, root=0.0, tail=0.0, order=None, seam=0):
-        if name not in ("under", "baby"):  # what the shears left of a lock over the ear is not worth a card
+        if name not in ("under", "baby", "temple"):  # what the shears left of a lock over the ear is not worth a card
             q = P[:, 1] - J; ok = (np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1) > (.030 if name in ("mid", "lock") else .026)) & ((kink(P) < 40) | (name == "free")) & ~((np.abs(q[:, 0]) > .060) & (np.hypot((q[:, 1] + .011) / .019, (q[:, 2] - .037) / .034) < 1.0)); cut = lambda a: a if np.ndim(a) == 0 else np.asarray(a)[ok]; P, W, weight, up, root, tail, seam = P[ok], cut(W), weight[ok], cut(up), cut(root), cut(tail), cut(seam)
         n = len(P); o = G.spread_order(P[:, len(P[0]) // 3], first) if order is None else order; k = pick(P[:, len(P[0]) // 3] - J, kinds, weight, r); f = lambda a: np.broadcast_to(a, n)[o]
         L[name] = dict(P=P[o], W=f(W) * r.uniform(.86, 1.14, n), K=k[o], flip=r.random(n) < .5, roll=r.normal(0, roll, n), up=f(up), root=f(root), tail=f(tail), seam=f(seam))
@@ -98,6 +98,12 @@ def plan(h, seed=5):
     # ---- the hair line: short fine hairs, thinner and shorter outward. Over the forehead they grow back into the mass, elsewhere they lie with it
     p = G.scatter(h, r, lambda q: .0052, lambda q: (G.density(q, .014) > .33) & (G.density(q, .014) < .86)); q = p - J; p = p[(q[:, 2] > -.03) & ~G.on_ear(h, p, 1.25) & ((q[:, 1] > -.074) | ((G.density(q, .014) > .74) & (np.abs(q[:, 0] - .02) > .035)))]; q = p - J; brow = ss((-.060 - q[:, 1]) / .02)[:, None] * [[-.10, .30, .22]]; P = G.grow(h, p, r.uniform(.011, .030, len(p)), r.uniform(.0004, .0014, len(p)), r, wild=.50, down=.15, pull=brow); layer("baby", P, .0056, ["baby0", "baby1", "baby2", "baby3"], np.exp(-((np.arange(4)[None] - 3.3 * (1 - (G.density(q, .014) - .33) / .50)[:, None]) / .7) ** 2) + .02, (), .15)
     for k in ("mid", "lock", "thin"): L[k]["P"] = h.mass.press(L[k]["P"])
+    # ---- before the ears, in the corner between the locks over the forehead and the ear: cropped hair, mostly grey, two centimetres long. With bare skin there the hair sat on her like a cap
+    r = np.random.default_rng(seed + 77)
+    def temple(q): x, y, z = np.abs(q[..., 0]), q[..., 1], q[..., 2]; low = np.interp(y, (-.080, -.074, -.066, -.058, -.050, -.043, -.036), (.112, .106, .092, .076, .060, .046, .040)); return ss((z - low) / .012) * (z < .118) * (x > .040) * (y > -.082) * (y < -.032)
+    p = G.scatter(h, r, lambda q: .0062, temple); p = p[~G.on_ear(h, p, 1.15)]; q = p - J; n = len(p); g = np.clip(.35 + .75 * greyness(np.repeat(q[:, None], 2, 1)), 0, 1)
+    P = G.grow(h, p, r.uniform(.015, .027, n) * (.65 + .35 * temple(q)), r.uniform(.0006, .0018, n), r, wild=.34, down=.16); layer("temple", P, .0066, ["thin_g", "thin_a", "baby0", "baby1"], np.stack([g, 1.02 - .7 * g, .75 - .5 * g, .45 * (1 - temple(q)) + .02], 1), (), .15)
+    a, b = L.pop("temple"), L["baby"]; nt, nb = min(60, n), len(b["P"]); o = np.argsort(np.concatenate([np.arange(nt) * 3, np.arange(nb) // 2 * 3 + 1 + np.arange(nb) % 2]), kind="stable"); L["baby"] = {k: np.concatenate([a[k][:nt], b[k]])[o] for k in b}; print("temples: %d cards of %d" % (nt, n), flush=True)
     return L
 
 

@@ -12,9 +12,9 @@ LAMP, SHADE, YARD = dict(x=-1.2, z=2.0, heroYaw=150), dict(x=.5, z=-3.0, heroYaw
 
 
 def shots():
-    L = []; add = lambda name, **k: L.append(dict(dict(name=name, kind="still", clip="idle", time=.5, settle=30), **k)); play = lambda name, **k: L.append(dict(dict(name=name, kind="play", every=6, camera="game", width=800, height=600, x=2.4, z=1.0, heroYaw=215), **k))
+    L = []; add = lambda name, **k: L.append(dict(dict(name=name, kind="still", clip="idle", time=.5, settle=30, lids=0), **k)); play = lambda name, **k: L.append(dict(dict(name=name, kind="play", every=6, camera="game", width=800, height=600, x=2.4, z=1.0, heroYaw=215), **k))
     add("game_far", camera="game", width=1920, height=1080, **YARD); add("game_lamp", camera="game", width=1920, height=1080, **LAMP)
-    for n, c, t in (("cast", "cast", .95), ("strike", "strike", .55), ("run", "run", .2), ("roll", "roll", .42)): add("act_" + n, clip=c, time=t, camera="game", distance=16.5, width=1920, height=1080, **YARD)
+    for n, c, t in (("cast", "cast", .95), ("strike", "strike", .48), ("run", "run", .2), ("roll", "roll", .42)): add("act_" + n, clip=c, time=t, camera="game", distance=16.5, width=1920, height=1080, **YARD)
     for i, g in enumerate(("full", TWEED, "none", MIX, MIX2)): add("set_%d" % i, gear=g, camera="orbit", yaw=-12, pitch=50, distance=9, fov=15, target="0.95", width=640, height=800, **YARD); add("near_%d" % i, gear=g, camera="orbit", yaw=25, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **YARD)
     for n, w, y in (("yard", YARD, 25), ("yardback", YARD, 205), ("lamp", LAMP, -30), ("lampback", LAMP, 200), ("shade", SHADE, 25), ("shadeback", SHADE, 215)): add("light_" + n, camera="orbit", yaw=y, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **w)
     head = dict(camera="orbit", target="Head", pitch=2, distance=.75, fov=30, up=.04, look=1, lids=0, width=800, height=800)
@@ -22,7 +22,7 @@ def shots():
     near = lambda name, target, yaw, pitch, distance, **k: add(name, camera="orbit", target=target, yaw=yaw, pitch=pitch, distance=distance, fov=30, width=800, height=800, **dict(final.QUAY, **k))
     near("arm", "RightLowerArm", 10, 5, .85, up=-.08); near("arm_cast", "RightLowerArm", 50, 10, 1.0, clip="cast", time=.95, x=.2, z=1.6, heroYaw=240); near("glove", "LeftHand", 50, 10, 1.05, up=-.08); near("collar", "1.52", 195, 14, 1.35, **final.BACK); near("belt", "1.10", 5, 5, 1.2); near("boots", "0.25", -20, 15, 1.4)
     [add(n, **dict(k, camera="orbit", settle=40, width=k["width"] * 2 // 3, height=k["height"] * 2 // 3)) for n, k in final.STILLS.items() if n.startswith("beauty")]
-    [L.append(dict(name="turn_" + n, kind="turn", frames=8, gear=g, clip="idle", time=1, settle=40, spin=True, yaw=20, pitch=5, distance=4.6, fov=28, target="0.95", width=500, height=625, **final.QUAY)) for n, g in (("own", "full"), ("gear", TWEED))]
+    [L.append(dict(name="turn_" + n, kind="turn", frames=8, gear=g, clip="idle", time=1, settle=40, spin=True, pitch=3, distance=5.1, fov=28, target="0.95", width=500, height=625, **final.TURN)) for n, g in (("own", "full"), ("gear", TWEED))]
     play("play_run", seconds=3.4, keys=[dict(key="c", at=.02, until=.08), dict(key="a", at=1.4, until=3.0), dict(key="leftShift", at=1.4, until=3.0)]); play("play_roll", seconds=3.4, keys=[dict(key="c", at=.02, until=.08), dict(key="a", at=1.3, until=3.0), dict(key="space", at=1.9, until=1.96)])  # the camera needs a second to come near
     return L
 

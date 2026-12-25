@@ -14,28 +14,31 @@ def at(x, z, az, yaw, **k):
     return dict(x=x, z=z, heroYaw=(az + yaw) % 360, yaw=yaw, **k)
 
 
+TURN = at(-.6, 1.9, 68, 20)  # the lamp from the side, sheds and sky behind: the one place where the black coat keeps its outline all the way round
+
+
 wide, tall, near = dict(width=2400, height=1520), dict(width=1800, height=2250), dict(clip="idle", time=.5, width=2000, height=2000); lamp = at(-.6, 1.4, 140, 25)
 STILLS = {
     "beauty_1_lamp": dict(clip="idle", time=.5, distance=4.5, fov=34, target="1.25", pitch=-2, side=.7, **lamp, **wide),
     "beauty_2_quay": dict(clip="idle", time=2.4, distance=4.6, fov=36, target="1.3", pitch=-6, side=.7, **at(-5, -4, 96, 25), **wide),
     "beauty_3_back": dict(clip="idle", time=.5, yaw=200, pitch=6, distance=4.6, fov=28, target="0.98", **BACK, **tall),
-    "beauty_4_cast": dict(clip="cast", time=.95, distance=3.1, fov=36, target="1.6", pitch=-4, side=-.4, **at(.2, 1.6, 190, 55), **wide),
-    "beauty_5_strike": dict(clip="strike", time=.51, distance=5.2, fov=33, target="1.3", pitch=-3, side=.1, **at(.9, 1.4, 160, -66), **wide),
+    "beauty_4_cast": dict(clip="cast", time=.95, distance=3.8, fov=36, target="1.36", pitch=-2, side=-.4, **at(.9, 1.4, 165, 55), **wide),
+    "beauty_5_strike": dict(clip="strike", time=.48, distance=5.2, fov=33, target="1.24", pitch=-1, side=.1, **at(.9, 1.4, 160, -66), **wide),
     "beauty_6_bust": dict(clip="idle", time=.5, distance=1.32, fov=30, target="1.625", pitch=-2, look=.7, lids=0, **at(-.8, 1.2, 150, 25), **tall),
     "beauty_7_yard": dict(clip="walk", time=.3, distance=7.5, fov=34, target="1.9", pitch=-3, side=1.3, **at(-1.5, -1.5, 71, 30), **wide),
-    "beauty_8_masts": dict(clip="idle", time=.5, distance=4.6, fov=34, target="1.3", pitch=-9, side=.6, **at(-5, -4, 354, 25), **wide),
+    "beauty_8_masts": dict(clip="idle", time=.5, distance=4.9, fov=34, target="1.18", pitch=-9, side=.6, **at(-5, -4, 354, 25), **wide),
     "close_1_face": dict(yaw=14, pitch=1, distance=.95, fov=28, target="Head", up=.03, look=1, lids=0, **near, x=.2, z=1.6, heroYaw=74),
     "close_2_arm": dict(clip="cast", time=.95, pitch=10, distance=.92, fov=30, side=-.17, target="RightLowerArm", width=2000, height=2000, **at(.2, 1.6, 190, 50)),
     "close_3_collar": dict(yaw=195, pitch=12, distance=1.6, fov=30, target="1.5", **near, **BACK),
     "close_4_folio": dict(yaw=48, pitch=6, distance=1.5, fov=30, target="0.98", **near, **QUAY),
     "close_5_boots": dict(yaw=-20, pitch=14, distance=1.4, fov=30, target="0.22", **near, **BRICK),
     **{n: dict(gear=g, clip="idle", time=.5, distance=4.6, fov=31, target="1.12", pitch=0, side=.28, **lamp, **tall) for n, g in (("set_starting_gear", TWEED), ("set_nothing_equipped", "none"), ("set_mixed", MIX))}}
-GAME = {"game_1_idle": ("idle", .5, YARD), "game_2_cast": ("cast", .95, YARD), "game_3_strike": ("strike", .55, YARD), "game_4_run": ("run", .2, LAMP), "game_5_shade": ("idle", 2.4, SHADE)}
+GAME = {"game_1_idle": ("idle", .5, YARD), "game_2_cast": ("cast", .95, YARD), "game_3_strike": ("strike", .48, YARD), "game_4_run": ("run", .2, LAMP), "game_5_shade": ("idle", 2.4, SHADE)}
 
 
 def shots():
-    L = [dict(dict(name=n, kind="still", camera="orbit", settle=40), **k) for n, k in STILLS.items()] + [dict(name=n, kind="still", camera="game", clip=c, time=t, settle=40, width=1920, height=1080, **w) for n, (c, t, w) in GAME.items()]
-    L += [dict(name="turn_" + n, kind="turn", frames=192, gear=g, clip="idle", time=1, settle=40, spin=True, yaw=20, pitch=5, distance=4.6, fov=28, target="0.95", width=1080, height=1350, **QUAY) for n, g in (("bound", "full"), ("starting_gear", TWEED))]
+    L = [dict(dict(name=n, kind="still", camera="orbit", settle=40, lids=0), **k) for n, k in STILLS.items()] + [dict(name=n, kind="still", camera="game", clip=c, time=t, settle=40, lids=0, width=1920, height=1080, **w) for n, (c, t, w) in GAME.items()]
+    L += [dict(name="turn_" + n, kind="turn", frames=192, gear=g, clip="idle", time=1, settle=40, spin=True, pitch=3, distance=5.1, fov=28, target="0.95", width=1080, height=1350, **TURN) for n, g in (("bound", "full"), ("starting_gear", TWEED))]
     k = lambda key, at, until, **q: dict(dict(key=key, at=at, until=until), **q)
     # The film: first as the player sees her (walk, run, turn, roll, blow, spell), then close by: the arm that moves by itself, her things one by one, once round her, her face.
     wheel = lambda at, n, y: [k("wheel", at + .12 * i, at + .12 * i, y=y) for i in range(n)]

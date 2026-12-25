@@ -32,13 +32,13 @@
 
 Type "continue" in the art thread, or give this section to a new one.
 
-**State on 2026-12-24, 7:45 PM New York. If the work stops, exactly here it goes on:**
+**State on 2026-12-24, 9:00 PM New York. If the work stops, exactly here it goes on:**
 
 1. Steps 3 to 7 have passed their reviews (table below). What is left of the last animation review (four small points) stands in D594.
    After a change of shape: `bash tools/blender/hero/run/part.sh a,under,tweed a,under,tweed Coat Kit Book Plain Tweed Skin Arm` (looks with commas, sheets with spaces), then `python lods.py`.
    After a change of paint, zones, weights or shapes: `bash run/chain.sh "<sheets to paint>|-"` (paints, zones, hair, weights, fit, correcting shapes, assembles the looks, lighter versions; about four minutes without painting). Both go on when a step fails:
    look for "Error" in the output, in `hero/work/game/log_<look>.txt`, in `hero/work/tex/log_<Sheet>.txt` and in `hero/work/t/shapes.log`.
-2. Now: step 8, the Unity scene and the final pictures. `python run/round8.py write`, then `HeroCapture.Run` with `review8.json`, then `python run/round8.py sheets step8_round<n>`; the order for the reviewer is `ORDER.md` in that folder. At least three rounds, each with a fresh reviewer who sees only the pictures, the art bible, `reviews/REVIEW_BRIEF.md` and the order. Round 1 is worked in (D595 to D614), round 2 is running since 7:41 PM. New helpers: `stage/masks.py` (mask maps with a rest of light in the shade, part of the delivery), `stage/shed_textures.py` (boards, shingles, tar paper, painted letters, nets), `stage/look_set.py` (pictures of the set without Unity).
+2. Now: step 8, the Unity scene and the final pictures. `python run/round8.py write`, then `HeroCapture.Run` with `review8.json`, then `python run/round8.py sheets step8_round<n>`; the order for the reviewer is `ORDER.md` in that folder. At least three rounds, each with a fresh reviewer who sees only the pictures, the art bible, `reviews/REVIEW_BRIEF.md` and the order. Round 1 is worked in (D595 to D614), round 2 as well (D615 to D625), round 3 is running since 9:00 PM. New helpers: `stage/masks.py` (mask maps with a rest of light in the shade, part of the delivery), `stage/shed_textures.py` (boards, shingles, tar paper, painted letters, nets), `stage/look_set.py` (pictures of the set without Unity).
 3. After a change of a clip: `python motion/clips.py <clip>`, pictures with `run/round7.sh <folder>`, then a delivery (point 4).
 4. Unity: `bash tools/blender/hero/stage/deliver.sh C:/Users/ijlog/Documents/ARPG/hero/work/zones C:/Users/ijlog/Documents/ARPG/hero/work/rig/chains.json` brings model, clips and textures into the scene and rebuilds it (about 90 seconds, Unity must be closed).
    After the last round: `python run/final.py write`, `HeroCapture.Run` with `final.json`, `python run/final.py collect` (fills `/renders`), `python run/hero.py` (fills `/hero`, must run again after the last delivery).
@@ -55,7 +55,7 @@ Type "continue" in the art thread, or give this section to a new one.
 | 5 Textures and materials | seven sheets, hair and eyes; passed in round 5 (`reviews/step5_round5/REVIEW.md`, nothing above minor) |
 | 6 Rig, weights, deformation tests | rig, weights, moving cloth, correcting shapes; passed in round 3 (`reviews/step6_round3/REVIEW.md`, nothing above minor) |
 | 7 Seven clips | idle, restless idle, walk, run, dodge roll, spell, blow; passed in round 3 (`reviews/step7_round3/REVIEW.md`, nothing above minor) |
-| 8 Unity scene and final renders | scene `Assets/Scenes/HeroStage.unity` runs with the finished model, moving cloth and item swapping; round 1 (`reviews/step8_round1/REVIEW.md`: 7 major, 8 minor) is worked in, round 2 runs since 7:41 PM, final renders open |
+| 8 Unity scene and final renders | scene `Assets/Scenes/HeroStage.unity` runs with the finished model, moving cloth and item swapping; round 1 (`reviews/step8_round1/REVIEW.md`: 7 major, 8 minor) and round 2 (`reviews/step8_round2/REVIEW.md`: 4 major, 8 minor) are worked in, round 3 runs since 9:00 PM, final renders open |
 
 How it is built: `tools/blender/hero/`, results in `hero/work/fig/*.npz` (temporary, not in git).
 

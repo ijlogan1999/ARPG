@@ -31,6 +31,7 @@ namespace DrownedStar.Editor.HeroStage
                 t.mipmapEnabled = true;
                 t.streamingMipmaps = false;
                 t.anisoLevel = 8;
+                t.isReadable = name == "T_Stage_Depth"; // her feet ask it how deep the water is
                 t.wrapMode = name.StartsWith("T_Hero") || name.StartsWith("T_Hair") || name.StartsWith("T_Eye") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
                 t.filterMode = FilterMode.Trilinear;
                 t.maxTextureSize = size;
@@ -38,7 +39,7 @@ namespace DrownedStar.Editor.HeroStage
                 t.alphaIsTransparency = cards || name is "T_Stage_Marks_BaseColor" or "T_Stage_Net_BaseColor";
                 t.mipMapsPreserveCoverage = cards && name.StartsWith("T_Hero"); // blended cards get thick square ends from it
                 t.alphaTestReferenceValue = 0.5f;
-                t.textureCompression = height ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
+                t.textureCompression = height || name == "T_Stage_Depth" ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;
                 t.npotScale = TextureImporterNPOTScale.None;
                 if (name.EndsWith("_Extra")) t.swizzleR = TextureImporterSwizzle.G; // green: how much light passes through; HDRP reads red
                 if (EditorJsonUtility.ToJson(t) == before) continue;

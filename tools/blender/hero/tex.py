@@ -17,6 +17,7 @@ from paint import hx, ss, bump, cells, lay, dim, un, Sheet
 OUT = os.path.join(T.WORK, "tex")
 TAR, OLIVE, LINEN, TOBACCO, SLATE, STRAP, CALF, BRASS, VERDI, IRON, PAPER, OAK = "#1d1f22", "#484233", "#978e7c", "#4a382a", "#3b3e3e", "#433226", "#3b2019", "#8a7440", "#4f6b5c", "#4b443a", "#b9ad92", "#7c6040"
 DYED = "#21201f"  # black dye over olive leans to olive. A breath of blue in it, and the moon makes a navy coat of it
+BOARD = "#39241e"  # the covers: the same calf a hundred years older. In the light of the lamp anything redder is rust
 SEWN, HAND = "#2c2c2a", "#6d6950"  # the thread of the factory was dyed with the cloth; the pale one is hers, and it is only where her own hand has sewn
 
 
@@ -281,6 +282,13 @@ def button(p, col, holes=4, seed=0, r0=.0085, rough=.34, streak=True):
     c = lay(c, hx("#7d7052"), .9 * th); return c, np.clip(rough + .06 * n2 + .4 * th, .2, 1)
 
 
+def scuffs(p, seed, wide=.00042, long=.011, lo=1.5, hi=2.3):
+    """Fine short scratches in two or three directions, as a book gets them on shelves and tables: thin and pale, never blotches."""
+    m = p.m; o = np.zeros(m.shape, np.float32); a, b = axes(p)
+    for k, w in enumerate((18, 71, 128)): s_, c_ = np.sin(np.radians(w)), np.cos(np.radians(w)); Q = np.stack([(a[m] * c_ + b[m] * s_) / wide, (b[m] * c_ - a[m] * s_) / long, np.full(int(m.sum()), p.seed * .37 + 9 * k)], -1).astype(np.float32); o[m] = np.maximum(o[m], ss(lo, hi, paint.noise(Q, 24., seed + k, "spot")))
+    return o * np.clip(.55 + .6 * p.n(.045, seed + 5), .1, 1)
+
+
 def paper(p, col=PAPER, seed=0, edge=.004, stain=1.0):
     """Paper that got damp: brown at the edges, foxed."""
     n1, n2, n3 = p.n(.12, 161 + seed), p.n(.03, 162 + seed), p.n(.008, 163 + seed, "rough"); d = p.edge(0)[0]; e = np.exp(-np.maximum(d, 0) / edge) * np.clip(.7 + .4 * n2, 0, 1); c = dim(np.broadcast_to(hx(col), p.m.shape + (3,)), 1 + .04 * n1 + .04 * n2 + .03 * n3); c = lay(c, hx("#7b6341"), .55 * e); c = lay(c, hx("#8a6a3e"), .45 * stain * ss(1.7, 2.6, p.n(.09, 164 + seed, "spot"))); t = bump(n1 - .6, .10); c = lay(c, hx("#80683f"), .40 * stain * t); c = lay(c, hx("#4a3a26"), .5 * ss(.6, .2, p.ao)); p.h += .00010 * n2; return c, np.clip(.88 + .03 * n3, 0, 1)
@@ -356,7 +364,7 @@ def coat_sheet(S):
     for p in S.pieces("flapLeft", "flapRight", "epauletteLeft", "epauletteRight"):
         d, t, th = hem(p, allow=.011, fell=0, lift=.0004, top=(.0060,)); up = p.name.startswith("epau"); rub = ss(.012, .001, away(p, cross)) if up else None; c, R, D = wool(p, S, wet=False, threads=[(th, SEWN)], olive=[d], rub=rub, dye=0 if up else .25); p.put(c, R, 0, D)
     for p in S.pieces("stand", "welt"):  # what is left of the old collar: olive where it was folded under in the dye bath
-        d, t, rm = raw(p, reach=.003)
+        d, t, rm = raw(p, reach=.0012) if p.name.startswith("stand") else (*p.edge(0)[:2], np.zeros(p.m.shape, np.float32))  # the strip under the covers is turned in and sewn down, nothing frays there
         if p.name == "stand": p.h -= .0007 * bump(d - .0042, .0034) * np.clip(.55 + .6 * wave(t, .0075, 5), 0, 1)  # every stitch pulls the edge down to the back
         if True:
             c, R, D = wool(p, S, wet=False, rawm=rm, olive=[d], dye=.35); a, b = axes(p); m = p.m; hw = .5 * np.ptp(b[m]); s1, s2 = (np.zeros(m.shape, np.float32) for _ in range(2))
@@ -694,7 +702,7 @@ def book_sheet(S):
             if kind == "out":
                 d, t, _ = p.edge(0, 2, 1); cd = p.edge(0)[0]; fr = np.zeros(p.m.shape, np.float32)
                 for o in (.0125, .0150, .0270): fr = np.maximum(fr, bump(d - o, .00055))
-                p.h -= .00055 * fr; c, R, D = hide(p, CALF, worn="#94573c", dark="#1c0e0a", rough=.46, crack=.35, edge=False, seed=7, wear=1.2); gold = fr * ss(.5, 1.3, n1 + .4 * n2); c = lay(c, hx("#a5873f"), .8 * gold); c = lay(c, hx("#20100b"), .55 * fr * (1 - gold)); cn = near_corner(S, p, nm); bruise = ss(.012, .002, np.abs(d)) * ss(-.2, 1.1, n2) * (.22 + .78 * cn); c = lay(c, hx("#8e5a42"), .62 * bruise); R = R + .22 * bruise; dr = 1 - np.minimum(np.abs(p.n(.30, 416, "rough")), 1); c = lay(c, hx("#8e5a40"), .30 * dr ** 16); ho = ss(.0030, .0006, away(p, whip)); p.h -= .0004 * ho; c = dim(c, 1 - .45 * ho); p.put(c, np.clip(R + .1 * ho, .25, 1), .8 * gold, D)  # the thread of the collar has pressed itself into the boards
+                p.h -= .00055 * fr; c, R, D = hide(p, BOARD, worn="#66463a", dark="#1c0f0c", rough=.46, crack=.35, edge=False, seed=7, wear=.40, cloud=.6); gold = fr * ss(.5, 1.3, n1 + .4 * n2); c = lay(c, hx("#a5873f"), .8 * gold); c = lay(c, hx("#20100b"), .55 * fr * (1 - gold)); cn = near_corner(S, p, nm); bruise = ss(.012, .002, np.abs(d)) * ss(-.2, 1.1, n2) * (.10 + .90 * cn); c = lay(c, hx("#80533f"), .62 * bruise); sf = scuffs(p, 451); c = lay(c, hx("#80655a"), .42 * sf); p.h -= .00004 * sf; R = R + .16 * sf; R = R + .22 * bruise; dr = 1 - np.minimum(np.abs(p.n(.30, 416, "rough")), 1); c = lay(c, hx("#7d5f52"), .22 * dr ** 34); ho = ss(.0030, .0006, away(p, whip)); p.h -= .0004 * ho; c = dim(c, 1 - .45 * ho); p.put(c, np.clip(R + .1 * ho, .25, 1), .8 * gold, D)  # the thread of the collar has pressed itself into the boards
             elif kind == "inside":
                 r, q = np.nonzero(p.m); c = marble(p, p.x, p.y, 3 if S_ == "L" else 8, .34 if S_ == "L" else .13); d = p.edge(0, 1, 2)[0]; fox = ss(1.8, 2.6, p.n(.09, 414, "spot")); c = lay(c, hx("#6a573d"), .35 * fox); w = ss(.4, 1.6, n1); c = lay(c, hx("#43382f"), .25 * w); rub = 1 - np.minimum(np.abs(p.n(.22, 415, "rough")), 1); c = lay(c, hx("#8a7f69"), .34 * rub ** 14)
                 # the leather comes round the edge a thumb wide, cut by hand; the paper was pasted over it, and in one corner it has come away
@@ -708,17 +716,17 @@ def book_sheet(S):
     for p in S.pieces("spine"):  # raised bands, and a label nobody can read any more
         if p.name.endswith(":in"):  # inside: the gauze and the glue that held the leaves
             a, b = axes(p); n1, n2 = p.n(.06, 31), p.n(.012, 32, "rough"); q = np.clip(tick(a, .0021, .0007) + tick(b, .0021, .0007), 0, 1); gl = ss(.1, 1.3, n1 + .5 * n2); c = dim(np.broadcast_to(hx("#77684c"), p.m.shape + (3,)), 1 + .08 * n1 + .08 * n2); c = lay(c, hx("#a0916f"), .35 * q); c = lay(c, hx("#3b2918"), .6 * gl); c = lay(c, hx("#1c1512"), .5 * ss(.7, .3, p.ao)); p.h += .00012 * q + .00020 * n2; p.put(c, np.clip(.80 - .28 * gl, .3, 1), 0, 0); continue
-        a, b = axes(p); c, R, D = hide(p, "#3a2018", worn="#8e5238", dark="#140a07", rough=.50, crack=1.1, crease=0, seed=12); d, t, _ = p.edge(0); sk = ss(.0040, .0004, d) * np.clip(.7 + .4 * p.n(.02, 5), 0, 1); c = lay(c, hx("#8a553c"), .8 * sk); p.put(c, np.clip(R + .25 * sk, .3, 1), 0, D * .5)
+        a, b = axes(p); c, R, D = hide(p, BOARD, worn="#6e4a3c", dark="#140a07", rough=.50, crack=1.1, crease=0, seed=12, wear=.7); d, t, _ = p.edge(0); sk = ss(.0040, .0004, d) * np.clip(.7 + .4 * p.n(.02, 5), 0, 1); c = lay(c, hx("#8a553c"), .8 * sk); p.put(c, np.clip(R + .25 * sk, .3, 1), 0, D * .5)
     for p in S.pieces("stubs"): c, R = paper(p, "#bdb196", seed=int(p.k) % 7, edge=.0016, stain=.45); d_ = p.edge(0)[0]; c = lay(c, hx("#d8cdb4"), .85 * np.exp(-np.maximum(d_ + .0012 * p.n(.008, 33, "rough"), 0) / .0018)); a, b = axes(p); lines = tick(a, .0062, .0004) * .25; c = lay(c, hx("#4c4232"), lines * np.clip(.5 + .8 * p.n(.02, 7), 0, 1)); p.put(c, R, 0, 0)
     for p in S.pieces("pages"):  # the fore edge: hundreds of leaves, swollen by damp
-        a, b = axes(p); n1, n2, n3 = p.n(.12, 421), p.n(.03, 422), p.n(.006, 423, "rough"); wet_ = ss(.835, .745, p.P[..., 2] + .012 * n1); w = b + (.0006 + .0016 * wet_) * wave(a, .085, 5) + .0005 * wet_ * wave(a, .030, 6); sg = .0052; k = np.floor(w / sg); w = w + (.00034 + .0006 * wet_) * wave(a + 3.1 * p.rnd(k, 9), .060, 8); k = np.floor(w / sg); u = w / sg - k;  # every gathering has dried in a wave of its own
-        Q_ = np.zeros(p.m.shape + (2,), np.float32); Q_[p.m] = np.stack([paint.noise(np.stack([w[p.m] / g_, a[p.m] / l_, np.full(p.m.sum(), g_ * 900, np.float32)], -1).astype(np.float32), 24., s_, "spot") for g_, l_, s_ in ((.00046, .30, 431), (.00105, .45, 432))], -1); f1, f2 = np.clip(Q_[..., 0], -2, 2), np.clip(Q_[..., 1], -2, 2)  # leaves: hundreds of fine straight lines from end to end; as soon as they waver or stop, it is wood
-        kb = np.where(u < .5, k, k + 1); du = np.minimum(u, 1 - u); wide = np.clip(.03 + .16 * p.rnd(kb, 4) + .13 * wave(a + 2.3 * p.rnd(kb, 14), .040, 15) + .06 * wet_, .012, .30); gr = ss(wide, .35 * wide, du) * np.clip(.35 + 3.2 * wide, 0, 1); gr = gr * np.where(p.rnd(kb, 44) > .72, .85, .34) * np.clip(.8 + .5 * wave(a + 5 * p.rnd(kb, 45), .11, 46), .15, 1.2); p.h += .000030 * f1 + .000040 * f2 - .00045 * gr + .00022 * np.sqrt(np.clip(1 - (2 * u - 1) ** 2, 0, 1)) + .0010 * wet_ * bump(b, .5 * np.ptp(b[p.m]) * .8)  # sewn gatherings of eight leaves each lie close together; only a few stand open
-        c = dim(np.broadcast_to(hx("#8f8875"), p.m.shape + (3,)), 1 + .045 * f1 + .014 * f2 + .075 * (p.rnd(k, 3) - .5) + .02 * n1 + .010 * n3); c = lay(c, hx("#776d5b"), .20 * ss(.1, 1.3, n1 + .4 * n2)); c = lay(c, hx("#241e18"), .90 * gr)
-        for z0, am, dk, kk in ((.838, .0052, .20, 1), (.797, .0064, .30, 2), (.758, .0046, .38, 3)):  # three times it stood in water, each time a little less: scallops across the leaves, sharp above, soft below
-            z = p.P[..., 2] - z0 + am * wave(b + .013 * kk, .031, 424 + kk) + .45 * am * wave(b, .0125, 434 + kk) + .0006 * (p.rnd(k, 30 + kk) - .5) * 2 + .0009 * n2; c = lay(c, hx("#6b5b45"), dk * ss(.0006, -.0040, z)); c = lay(c, hx("#4d3b28"), (.50 + .1 * kk) * np.exp(-np.maximum(-z, 0) / .0024) * ss(.0009, -.0003, z) * np.clip(.75 + .4 * n2, .2, 1))
+        a, b = axes(p); n1, n2, n3 = p.n(.12, 421), p.n(.03, 422), p.n(.006, 423, "rough"); wet_ = ss(.835, .745, p.P[..., 2] + .012 * n1); w = b + (.0004 + .0008 * wet_) * wave(a, .085, 5) + .0002 * wet_ * wave(a, .030, 6); sg = .0040; k = np.floor(w / sg); w = w + (.00008 + .00020 * wet_) * wave(a + 3.1 * p.rnd(k, 9), .060, 8); k = np.floor(w / sg); u = w / sg - k  # every gathering has dried in a wave of its own
+        kb = np.where(u < .5, k, k + 1); du = np.minimum(u, 1 - u) * sg; op = p.rnd(kb, 44) > .80; wide = np.where(op, .00070 + .00055 * p.rnd(kb, 4) + .00030 * wave(a + 2.3 * p.rnd(kb, 14), .090, 15), .00025 + .00012 * p.rnd(kb, 4)); gr = ss(wide, .4 * wide, du) * np.where(op, .95, .40 + .22 * p.rnd(kb, 45)); bu = np.sqrt(np.clip(1 - (2 * u - 1) ** 2, 0, 1))  # sewn gatherings of eight leaves, all equally thick, each a little round, a dark line between any two; that is what tells a book from a plank. A few stand open
+        q9 = w / .00066; i9 = np.floor(q9); lf = bump((q9 - i9 - .5) * .00066, .00022) * (.70 + .30 * p.rnd(i9, 62)); f1, f2 = n3, n3; p.h += .00020 * bu - .00002 * lf - .00030 * gr + .0010 * wet_ * bump(b, .5 * np.ptp(b[p.m]) * .8)  # the leaves: straight lines from end to end, close together and nearly alike. With uneven ones it was pine
+        c = dim(np.broadcast_to(hx("#afaa9d"), p.m.shape + (3,)), 1 - .10 * lf + .07 * (bu - .8) + .024 * (p.rnd(k, 3) - .5) + .015 * n1 + .010 * n3); c = lay(c, hx("#857d6d"), .12 * ss(.1, 1.3, n1 + .4 * n2)); c = lay(c, hx("#352e26"), .85 * gr)
+        for z0, am, dk, kk in ((.838, .0052, .10, 1), (.797, .0064, .16, 2), (.758, .0046, .24, 3)):  # three times it stood in water, each time a little less: scallops across the leaves, sharp above, soft below
+            z = p.P[..., 2] - z0 + am * wave(b + .013 * kk, .031, 424 + kk) + .45 * am * wave(b, .0125, 434 + kk) + .0006 * (p.rnd(k, 30 + kk) - .5) * 2 + .0009 * n2; c = lay(c, hx("#6b5b45"), dk * ss(.0006, -.0040, z)); c = lay(c, hx("#5c4a35"), (.30 + .06 * kk) * np.exp(-np.maximum(-z, 0) / .0024) * ss(.0009, -.0003, z) * np.clip(.75 + .4 * n2, .2, 1))
         for s_ in (-1, 1):  # damp crept up from the end that hangs lowest and in from both boards, and left its lines. Only a strip in the middle has stayed pale
-            e_ = s_ * b; hw_ = np.quantile(e_[p.m], .995); q = hw_ - e_ + .0056 * wave(a, .046, 426 + s_) + .0024 * wave(a, .017, 428 + s_) - (.0135 if s_ > 0 else .0095); c = lay(c, hx("#6f614c"), .30 * ss(.0010, -.0060, q)); c = lay(c, hx("#57462f"), .40 * np.exp(-np.maximum(-q, 0) / .0022) * ss(.0009, -.0004, q) * np.clip(.7 + .5 * n2, .1, 1))
+            e_ = s_ * b; hw_ = np.quantile(e_[p.m], .995); q = hw_ - e_ + .0056 * wave(a, .046, 426 + s_) + .0024 * wave(a, .017, 428 + s_) - (.0135 if s_ > 0 else .0095); c = lay(c, hx("#77694f"), .22 * ss(.0010, -.0060, q)); c = lay(c, hx("#625139"), .30 * np.exp(-np.maximum(-q, 0) / .0022) * ss(.0009, -.0004, q) * np.clip(.7 + .5 * n2, .1, 1))
         fr = ss(.45, .75, -p.N[..., 1]) * p.m; m = fr > .5
         if m.sum() > 999:  # in a chained library the books stood with this side out, and the shelf mark was written across the leaves. Without covers it is what tells a book from a plank
             sa, sb = (np.sign(np.corrcoef(k[m], q[m])[0, 1]) for k, q in ((a, p.P[..., 2]), (b, p.P[..., 0]))); at = np.abs(p.P[..., 2] - .945) < .002; a0, b0 = np.median(a[m & at]), np.median(b[m]); un_ = .0235; ink, _l = inked("M.ix.4", (a0 - a) * sa / un_, (b - b0) * sb / un_ + .70); ink = ink * fr * np.clip(.80 + .22 * f1 + .30 * n2, .15, 1); c = lay(c, hx("#33281c"), .54 * ink * np.clip(.85 + .3 * n2, 0, 1))
@@ -731,7 +739,7 @@ def book_sheet(S):
     for p in S.pieces("whipping"): c, R, _ = cord(p, "#a89a78", dirty=.5); p.put(c, R, 0, 0)
     for p in S.pieces("frog", "frogstrap"): c, R, D = hide(p, STRAP, stitches=(.0040,), seed=5, **STRAPS); c, R = bends(p, c, R, seed=5 + int(p.k), deep=.6); p.put(c, R, 0, D)
     for p in S.pieces("cuffbuttons"): p.put(*eagle(p))
-    for p in S.pieces("bookchain", "swag"): c, R, M = iron(p, rust=.12, base="#38312b", lo=.90, hi=.995, shine=.85); p.put(c, R, M, 0)
+    for p in S.pieces("bookchain", "swag"): c, R, M = iron(p, rust=.10, base="#57524a", lo=.86, hi=.99, shine=1.0); p.put(c, np.clip(R - .14, .20, 1), M, 0)  # wet and rubbed: a dark chain on dark stones is not there
 
 
 def plain_sheet(S):

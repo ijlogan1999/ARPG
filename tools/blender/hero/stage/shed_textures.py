@@ -1,9 +1,10 @@
-"""SET_OUT=FOLDER python -I shed_textures.py SCANS   -> SET_OUT/Textures/T_Stage_{Grey,Paint,Tar,Shingle,TarPaper,Pane}_{BaseColor,MaskMap,Normal}.png, T_Stage_{Marks,Net}_BaseColor.png
+"""SET_OUT=FOLDER python -I shed_textures.py SCANS   -> SET_OUT/Textures/T_Stage_{Grey,Paint,Tar,Shingle,TarPaper,Pane,Sign,Heap}_{BaseColor,MaskMap,Normal}.png, T_Stage_{Marks,Net}_BaseColor.png
 
 Surfaces of the sheds beyond the yard. SCANS holds the Poly Haven scans wood_planks_grey and wood_peeling_paint_weathered (2K, folders as set_textures.py wants them).
 Grey, Paint, Tar: 4 x 4 m, 16 boards one above the other, grain along u, each without joints and different from the rest; set.py lays every board of a wall on
 one of them (ROW, FOOT, FACE below), moved along by whole NAILs, so that nails stand in lines and nothing repeats. Shingle 8 x 8 m, TarPaper 4 x 4 m.
-Pane: 4 x 4 single panes. Marks: colour and cover of paint and dirt on the boards, top half the company name, below eight runs and bills. Net: colour and cover, 1 x 1 m.
+Pane: 4 x 4 single panes. Marks: colour and cover of paint and dirt on the boards, top half the company name, below eight runs and bills, last quarter the stencils of the fish
+boxes. Net: colour and cover, 1 x 1 m. Sign: the enamel sign over the arch, 2.3 x .74 m. Heap: a net thrown on a heap, 1 x 1 m.
 """
 import os, sys
 import numpy as np
@@ -27,8 +28,8 @@ FLOOR = dict(Grey=.0262, Paint=.0329, Tar=.0167, Shingle=.0357, TarPaper=.0191) 
 
 
 def write(name, c, h, smooth, ao, size, metal=0.0):
-    """c linear, h in metres, size of the tile in metres."""
-    n = len(h); px = size / n; gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * px); gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * px); v = np.stack([-gx, gy, np.ones_like(h)], -1); v /= np.linalg.norm(v, axis=-1, keepdims=True)
+    """c linear, h in metres, size of the tile in metres, or its width and height."""
+    px, py = np.broadcast_to(size, 2) / h.shape[::-1]; gx = (np.roll(h, -1, 1) - np.roll(h, 1, 1)) / (2 * px); gy = (np.roll(h, -1, 0) - np.roll(h, 1, 0)) / (2 * py); v = np.stack([-gx, gy, np.ones_like(h)], -1); v /= np.linalg.norm(v, axis=-1, keepdims=True)
     c = np.clip(c, .0025, .62); c = c * np.maximum(1, FLOOR.get(name, 0) / (c @ np.float32([.2126, .7152, .0722])))[..., None]; save(name + "_BaseColor", srgb(c)); save(name + "_Normal", v * .5 + .5); save(name + "_MaskMap", np.stack([np.broadcast_to(np.float32(metal), h.shape), np.clip(ao, 0, 1), np.full_like(h, .5), np.clip(smooth, 0, 1)], -1))
     print("%-9s mean %s smooth %.2f" % (name, np.round(srgb(c.reshape(-1, 3).mean(0)) * 255).astype(int).tolist(), float(np.mean(smooth))), flush=True)
 
@@ -109,11 +110,12 @@ LETTERS = dict(C=(.78, [[(1, .24), (1, .16), (.8, 0), (.2, 0), (0, .16), (0, .84
 LETTERS["&"] = (.86, [[(1, 1), (.16, .30), (.16, .13), (.32, 0), (.58, 0), (.72, .13), (.72, .28), (.04, .66), (.04, .87), (.22, 1), (.62, 1), (1, .62)]])
 
 
-def words(d, s, x0, x1, y, h, w):
-    """Block letters of a sign painter, spread from x0 to x1, h high, stroke w."""
+def words(d, s, x0, x1, y, h, w, cut=0):
+    """Block letters of a sign painter, spread from x0 to x1, h high, stroke w. cut: the bridges of a stencil."""
     wide = [LETTERS[c][0] * .6 * h if c != " " else .12 * h for c in s]; gap = (x1 - x0 - w - sum(wide)) / (len(s) - 1); x = x0 + w / 2
     for c, b in zip(s, wide):
         for line in ([] if c == " " else LETTERS[c][1]): q = [(x + p * b, y + w / 2 + t * (h - w)) for p, t in line]; d.line(q, fill=255, width=int(w), joint="curve"); [d.rectangle([a - w / 2, e - w / 2, a + w / 2, e + w / 2], fill=255) for a, e in (q[0], q[-1])] if c not in "&N" else None
+        if cut and c in "COSA&": d.rectangle([x + b / 2 - cut / 2, y - 2, x + b / 2 + cut / 2, y + h + 2], fill=0)
         x += b + gap
 
 
@@ -130,10 +132,28 @@ def marks():
         else:
             wide = {4: .34, 5: .42, 7: .46}.get(i, .10 + .05 * (i % 3)); mid = np.exp(-(np.abs(X - .5) / wide) ** (2 if i < 4 else 6)); long = np.clip(1 - Y / (.65 + .30 * step(-1, 1.5, b)), 0, 1); A = mid * long ** (.8 if i < 4 else .55) * step(-.9 if i < 4 else -.2, 1.5, a + .35 * g) * (.85 if i in (4, 5) else .92) * step(0, .03, e) * step(0, .015, Y); c = np.broadcast_to(col, (512, 256, 3)) * (1 + .14 * g[..., None])
         C[1024:1536, s, :3], C[1024:1536, s, 3] = c, A
-    C = C[:1536]; out = np.concatenate([srgb(np.maximum(C[..., :3], .0025)), C[..., 3:]], -1); full = np.zeros((n, n, 4), np.float32); full[:1536] = out; full[1536:, :, :3] = out[1500:1501, :, :3].mean((0, 1)); save("Marks_BaseColor", full)
+    C = C[:1536]; out = np.concatenate([srgb(np.maximum(C[..., :3], .0025)), C[..., 3:]], -1); full = np.zeros((n, n, 4), np.float32); full[:1536] = out; full[1536:, :, :3] = srgb(hx("#847c69") * (1 + .10 * field(200, 12, 69)[:512, :, None]))
+    # stencils: SALT over FISH for a lid, .56 x .36 m, and the firm for the side, .66 x .10 m
+    im = Image.new("L", (n * 2, 1024)); d = ImageDraw.Draw(im); words(d, "SALT", 40, 1520, 30, 440, 100, 44); words(d, "FISH", 60, 1500, 550, 440, 100, 44); words(d, "COFFIN & SONS", 1660, 4040, 60, 230, 44, 20); w = np.asarray(im.resize((n, 512), Image.LANCZOS), np.float32) / 255; full[1536:, :, 3] = w * step(.80, .15, .42 * field(150, 7, 74)[:512] + .42 * field(260, 160, 75)[:512]) * .84; save("Marks_BaseColor", full)
     n = 1024; k = 24; y, x = np.mgrid[0:n, 0:n].astype(np.float32); x, y = x + 5 * field(120, 120, 71, 1.5, n), y + 5 * field(120, 120, 72, 1.5, n); a, b = ((x + y) / n * k) % 1, ((x - y) / n * k) % 1; t = .055; near = lambda q: np.minimum(q, 1 - q); twine = np.maximum(step(t + .03, t - .02, near(a)), step(t + .03, t - .02, near(b))); knot = step(.17, .11, np.hypot(near(a), near(b))); al = np.clip(np.maximum(twine, knot), 0, 1); c = hx("#3a342a") * (1 + .16 * field(6, 6, 73, 1.1, n) + .1 * knot)[..., None]; save("Net_BaseColor", np.concatenate([srgb(np.maximum(c, .0025)), al[..., None]], -1)); print("Net cover %.2f" % al.mean())
 
 
+def yard():
+    """Sign: slate enamel with bone letters, knocked off at rim, screws and where stones have hit it, rust round every wound and in runs below. Heap: four nets over each other."""
+    w, h = 2.3, .74; nx, ny = 2048, 512; X, Y = np.meshgrid((np.arange(nx) + .5) / nx * w, (np.arange(ny) + .5) / ny * h); f = lambda a, b, q, e=1.3: field(a, b, q, e)[:ny]; im = Image.new("L", (nx * 2, ny * 4)); d = ImageDraw.Draw(im); m = nx * 2 / w     # drawn with square pixels
+    words(d, "COFFIN & SONS", .14 * m, 2.16 * m, .115 * m, .238 * m, .042 * m); words(d, "SALT FISH & ICE", .40 * m, 1.90 * m, .475 * m, .140 * m, .028 * m); e = .042 * m; d.rectangle([e, e, w * m - e, h * m - e], outline=255, width=int(.011 * m)); L = np.asarray(im.crop((0, 0, nx * 2, int(h * m))).resize((nx, ny), Image.LANCZOS), np.float32) / 255
+    r = np.random.default_rng(81); n1, n2, n3, n4 = f(90, 90, 82), f(26, 26, 83), f(8, 260, 84), f(300, 120, 85); hurt = np.full((ny, nx), -1.0, np.float32); run = np.zeros((ny, nx), np.float32)
+    wounds = [(x, y, r.uniform(.028, .050)) for x in (.10, 1.15, 2.20) for y in (.085, .655)] + [(0, .74, .21), (2.3, .0, .15), (2.3, .74, .11), (.62, .0, .085), (1.72, .74, .12), (0, .20, .060), (1.35, .0, .045)] + [(.83, .40, .062), (1.62, .24, .050), (1.98, .47, .034), (.44, .55, .026)]
+    for x, y, q in wounds: g = 1 - np.hypot(X - x, (Y - y) * 1.1) / (q * (1 + .28 * n1 + .16 * n2)).clip(.2 * q); hurt = np.maximum(hurt, g); below = Y - y; l = r.uniform(3.5, 7) * q + .05; run = np.maximum(run, np.exp(-((X - x + .004 * n1) / (q * .72)) ** 2) * step(-.2 * q, .3 * q, below) * np.clip(1 - below / l, 0, 1) ** .8 * step(-1.0, 1.1, n3))
+    bare = step(.0, .05, hurt); halo = step(-.75, .02, hurt + .10 * n2) * (1 - bare); dirt = np.clip(.45 * step(.2, 2.0, n4) + .5 * step(.10, .0, np.minimum(np.minimum(X, w - X), np.minimum(Y, h - Y))) + .22 * step(.0, 1.8, n3), 0, 1)
+    c = mix(hx("#353f45") * (1 + .05 * n4)[..., None], hx("#b4aa92") * (1 + .04 * n1)[..., None], L); c = mix(c, hx("#4b463a"), dirt * .42); stain = np.clip(.85 * run + .60 * halo, 0, 1); c = mix(c, hx("#4d3f32"), stain * .82); rust = mix(hx("#352e29") * (1 + .10 * n2)[..., None], hx("#4b382a") * (1 + .12 * n1)[..., None], step(-.4, 1.2, n2 + .4 * n1)); c = mix(c, rust, bare)
+    write("Sign", np.maximum(c, .0125), .0007 * (1 - bare) + .00012 * L * (1 - bare) + .00016 * n2 * bare + .0012 * f(420, 300, 86), np.clip(.80 - .30 * dirt - .34 * stain, 0, 1) * (1 - bare) + .22 * bare, 1 - .35 * halo * (1 - bare) * .5, (w, h))
+    n = 1024; y, x = np.mgrid[0:n, 0:n].astype(np.float32); c = np.broadcast_to(hx("#25221d"), (n, n, 3)).copy(); hh = np.zeros((n, n), np.float32); ao = np.full((n, n), .30, np.float32); near = lambda q: np.minimum(q % 1, 1 - q % 1)
+    for i, (k, tone) in enumerate((("#2f2b25", 19), ("#37322a", 22), ("#423c32", 17), ("#50493b", 20))):
+        u = x + 24 * field(300, 300, 90 + i, 1.7, n) + 4 * field(60, 60, 95 + i, 1.4, n); v = y + 24 * field(300, 300, 100 + i, 1.7, n) + 4 * field(60, 60, 105 + i, 1.4, n); a, b = near((u + v) / n * tone), near((u - v) / n * tone); t = np.maximum(step(.100, .045, a), step(.100, .045, b)); t = np.maximum(t, step(.24, .15, np.hypot(a, b))) * step(-1.5, -.7, field(200, 200, 110 + i, 1.5, n)); c = mix(c, hx(k) * (1 + .10 * field(5, 5, 115 + i, 1.1, n))[..., None], t); ao = np.where(t > .4, .45 + .17 * i, ao * (1 - .10 * t)); hh = np.maximum(hh, t * (.0035 * (i + 1)))
+    write("Heap", np.maximum(c, .0125), hh, .34 + .12 * field(120, 120, 120, 1.4, n).clip(-1, 1), ao, 1.0)
+
+
 if __name__ == "__main__":
-    os.makedirs(OUT, exist_ok=True); want = sys.argv[2:] or ("boards", "shingle", "paper", "pane", "marks")
+    os.makedirs(OUT, exist_ok=True); want = sys.argv[2:] or ("boards", "shingle", "paper", "pane", "marks", "yard")
     for w in want: boards(sys.argv[1]) if w == "boards" else globals()[w]()

@@ -54,6 +54,7 @@ namespace DrownedStar.Editor.HeroStage
             Light gas = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).First(l => l.name == "Gas lamp");
             Rim(root.transform, eye, gas);
             Shade(stage, gas);
+            Spark(stage, gas);
             Wet(root.transform);
             HeroClipSlot[] clips = HeroClips.Read(clipsJson.text).clips.Select(k => new HeroClipSlot { id = k.id, clip = HeroImport.ClipOf(HeroStageBuild.Hero + "/Anim_" + k.id + ".fbx") }).Where(k => k.clip != null).ToArray();
             stage.Wire(json, clipsJson, clips, animator, eye);
@@ -80,16 +81,21 @@ namespace DrownedStar.Editor.HeroStage
         {
             var g = new GameObject("Hero rim");
             Light l = g.AddComponent<Light>();
-            l.type = LightType.Point;
+            l.type = LightType.Spot;
+            l.spotAngle = 112; // turned to her by HeroRim: all of her and little else
+            l.innerSpotAngle = 90;
             HDAdditionalLightData d = g.AddComponent<HDAdditionalLightData>();
-            l.lightUnit = LightUnit.Lumen;
-            l.intensity = LightUnitUtils.ConvertIntensity(l, 820, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
+            l.lightUnit = LightUnit.Candela;
+            l.intensity = 65;
             l.range = 3.9f; // not much further than to her: it should not run about on the stones
             l.useColorTemperature = true;
             l.colorTemperature = 6800;
             d.shapeRadius = 0.12f; // a wide one lies as a white blotch in the puddles
             d.volumetricDimmer = 0;
-            d.EnableShadows(false);
+            d.EnableShadows(true); // without them it shone into her lids, her nose and the inside of her clothes
+            d.shadowNearPlane = 0.2f;
+            d.SetShadowResolutionOverride(true);
+            d.SetShadowResolution(1024);
             HeroRim r = g.AddComponent<HeroRim>();
             r.Wire(hero, eye.GetComponent<Camera>(), gas);
             r.Follow();
@@ -110,11 +116,24 @@ namespace DrownedStar.Editor.HeroStage
             g.AddComponent<HeroShade>().Wire(stage, gas);
         }
 
+        // The glint in her eyes.
+        private static void Spark(Stage stage, Light gas)
+        {
+            var g = new GameObject("Light in her eyes") { layer = 4 };
+            g.AddComponent<MeshFilter>();
+            MeshRenderer r = g.AddComponent<MeshRenderer>();
+            r.sharedMaterial = HeroStageBuild.Keep(new Material(Shader.Find("DrownedStar/Hero Spark")) { name = "M_Hero_Spark" }, HeroStageBuild.Materials + "/M_Hero_Spark.mat");
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            g.AddComponent<HeroSpark>().Wire(stage, gas, Object.FindObjectsByType<Light>(FindObjectsSortMode.None).First(l => l.name == "Night from above"));
+        }
+
         // She stands in the rain: hem, boots and the foot of the book are soaked from below, shoulders, covers and book edges from above. Two decals that go with her; a dry place would leave them out.
         private static void Wet(Transform hero)
         {
-            Wet(hero, "Wet from below", 0, 0.62f, (h, n) => Mathf.Max(1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.035f, 0.055f, h + 0.012f * n)), 0.72f * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.10f, 0.56f, h + 0.10f * n)))), 0.40f, 0.70f);
-            Wet(hero, "Wet from above", 1.26f, 0.72f, (h, n) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.02f, 0.26f, h + 0.05f * n)), 0.22f, 0.62f);
+            Wet(hero, "Wet from below", 0, 0.62f, (h, n) => Mathf.Max(1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.035f, 0.055f, h + 0.012f * n)), 0.85f * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.17f, 0.46f, h + 0.11f * n)))), 0.52f, 0.74f);
+            Wet(hero, "Wet from above", 1.26f, 0.72f, (h, n) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.02f, 0.26f, h + 0.05f * n)), 0.32f, 0.67f);
         }
 
         private static void Wet(Transform hero, string name, float from, float high, System.Func<float, float, float> wet, float darker, float smooth)

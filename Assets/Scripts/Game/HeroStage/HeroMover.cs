@@ -16,7 +16,7 @@ namespace DrownedStar.Game.HeroStage
         [SerializeField, Tooltip("Seconds in which the body follows its course, from standing and once she goes")] private float turnStand = 0.13f, turnSmooth = 0.085f;
 
         private CharacterController _body;
-        private float _speed, _free = 1, _course, _glide, _yaw, _yawSpeed;
+        private float _speed, _free = 1, _course, _glide, _yaw, _yawSpeed, _fall;
 
         /// <summary>Metres per second over the ground, as far as walls let her: the legs follow the way really made.</summary>
         public float Speed => _speed * _free;
@@ -43,6 +43,8 @@ namespace DrownedStar.Game.HeroStage
         public void Place(Vector3 at, float yaw)
         {
             _body.enabled = false;
+            at.y = HeroGround.Level(at, at.y);
+            _fall = 0;
             transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             _body.enabled = true;
             _yaw = _course = yaw;
@@ -71,7 +73,7 @@ namespace DrownedStar.Game.HeroStage
             _speed = Mathf.MoveTowards(_speed, want, rate * dt);
             Turn(_course, dt);
             _glide = _course;
-            float made = Go(Quaternion.Euler(0, _course, 0) * Vector3.forward * (_speed * dt));
+            float made = Go(Quaternion.Euler(0, _course, 0) * Vector3.forward * (_speed * dt), dt);
             if (made < 0) return;
             _free = Mathf.MoveTowards(_free, made, 7 * dt);
             if (made < 0.4f) _speed = Mathf.MoveTowards(_speed, Mathf.Min(_speed, Walk), 3 * brake * dt); // head-on into a wall: the run is lost, she still pushes
@@ -83,7 +85,7 @@ namespace DrownedStar.Game.HeroStage
             _course = yaw;
             Turn(yaw, dt);
             Vector3 rest = brakes ? Quaternion.Euler(0, _glide, 0) * Vector3.forward * (_speed * dt) : Vector3.zero;
-            Go(Quaternion.Euler(0, _course, 0) * new Vector3(way.x, 0, way.y) + rest);
+            Go(Quaternion.Euler(0, _course, 0) * new Vector3(way.x, 0, way.y) + rest, dt);
             if (dt > 0) _speed = Mathf.MoveTowards(_speed, keep, brake * dt);
         }
 
@@ -95,14 +97,15 @@ namespace DrownedStar.Game.HeroStage
         }
 
         // Returns the share of the way that was free, or -1 if it is too short to tell.
-        private float Go(Vector3 way)
+        private float Go(Vector3 way, float dt)
         {
             Vector3 before = transform.position;
             if (way.sqrMagnitude > 0) _body.Move(way);
             Vector3 at = transform.position;
-            at.y = before.y; // the yard is flat
+            at.y = dt > 0 ? Mathf.SmoothDamp(before.y, HeroGround.Level(at, before.y), ref _fall, 0.07f, 2, dt) : before.y; // the yard is flat but for the puddles
             transform.position = at;
             float wanted = way.magnitude;
+            at.y = before.y;
             return wanted > 0.002f ? Mathf.Clamp01((at - before).magnitude / wanted) : -1;
         }
     }

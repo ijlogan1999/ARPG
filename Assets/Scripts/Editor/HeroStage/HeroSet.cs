@@ -81,7 +81,7 @@ namespace DrownedStar.Editor.HeroStage
                     if (piece == "Ground") r.gameObject.layer = Unmirrored;
                 }
             }
-            Solid(root, "Floor", new Vector3(0, -0.5f, 0), new Vector3(60, 1, 60)).layer = 2;
+            Solid(root, "Floor", new Vector3(0, -0.57f, 0), new Vector3(60, 1, 60)).layer = 2;
             Solid(root, "Cannery", new Vector3(-5, 2, 5.6f), new Vector3(40, 6, 1));
             Solid(root, "Yard wall", new Vector3(6, 2, -5), new Vector3(1, 6, 40));
             Solid(root, "End left", new Vector3(-13.5f, 2, 0), new Vector3(1, 6, 40));
@@ -95,6 +95,7 @@ namespace DrownedStar.Editor.HeroStage
             }
             Light lamp = Lights(root);
             Renderer water = Water(root);
+            water.gameObject.AddComponent<HeroGround>().Wire(AssetDatabase.LoadAssetAtPath<Texture2D>(Textures + "/T_Stage_Depth.png"));
             Mirrors(root);
             Rain(root, water, lamp);
         }
@@ -127,7 +128,12 @@ namespace DrownedStar.Editor.HeroStage
                 "Stage_Brick" => Plain("BrickOne", 1.3f, 1, new Color(0.68f, 0.77f, 0.80f)),
                 "Stage_Stone" => Plain("Stone", 2),
                 "Stage_Iron" or "Stage_LampFrame" => Plain("Iron", 2),
-                "Stage_Rust" => Plain("Rust", 1.6f),
+                "Stage_OldIron" => Layers("HDRP/LayeredLit", ("Iron", 1.2f, new Color(0.88f, 0.81f, 0.75f), 0, 0.8f), ("Rust", 1.2f, new Color(0.74f, 0.84f, 0.92f), 0, 0.5f), ("Rust", 1.2f, new Color(0.74f, 0.84f, 0.92f), 0, 0.5f)),
+                "Stage_Sign" => Plain("Sign", 1),
+                "Stage_Heap" => Boards("Heap", 1, new Color(0.97f, 0.97f, 0.97f), new Color(0.87f, 0.87f, 0.88f), new Color(0.95f, 0.93f, 0.85f)),
+                "Stage_Cable" => Smooth(new Color(0.0128f, 0.0122f, 0.0116f), 0.38f),
+                "Stage_Porcelain" => Smooth(new Color(0.33f, 0.31f, 0.26f), 0.74f),
+                "Stage_Sail" => Smooth(new Color(0.066f, 0.059f, 0.047f), 0.2f),
                 "Stage_Wood" => Plain("Wood", 2),
                 "Stage_ShedPaint" => Boards("Paint", 4, new Color(0.89f, 0.89f, 0.88f), new Color(0.74f, 0.74f, 0.74f), new Color(0.67f, 0.64f, 0.59f)),
                 "Stage_ShedTar" => Boards("Tar", 4, new Color(0.98f, 0.98f, 0.98f), new Color(0.87f, 0.87f, 0.88f), new Color(0.99f, 0.95f, 0.90f)),
@@ -318,7 +324,7 @@ namespace DrownedStar.Editor.HeroStage
             l.intensity = LightUnitUtils.ConvertIntensity(l, 5000, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
             l.range = 18;
             l.useColorTemperature = true;
-            l.colorTemperature = 3300; // a gas mantle; tobacco, not orange (ART_BIBLE)
+            l.colorTemperature = 3500; // a gas mantle; tobacco, not orange (ART_BIBLE)
             ld.shapeRadius = 0.03f;
             ld.volumetricDimmer = 1.2f;
             ld.useContactShadow.useOverride = true;
@@ -326,7 +332,7 @@ namespace DrownedStar.Editor.HeroStage
             ld.EnableShadows(true);
             ld.shadowNearPlane = 0.05f;
             ld.SetShadowResolutionOverride(true);
-            ld.SetShadowResolution(512);
+            ld.SetShadowResolution(1024); // HeroRim takes a finer one while the camera is close to her
             ld.SetCookie(Shade());
             lamp.gameObject.AddComponent<LampFlicker>().Configure(0.04f);
             Bounce(root, "Light off the wall", new Vector3(Flame.x, 2.1f, Flame.z + 0.3f), Quaternion.Euler(0, 180, 0), new Vector2(3, 2.4f), 380);
@@ -395,10 +401,12 @@ namespace DrownedStar.Editor.HeroStage
             var m = new Material(Shader.Find("HDRP/Lit")) { name = "M_Stage_Water" };
             HDMaterial.SetSurfaceType(m, true);
             m.SetFloat("_MaterialID", (float)MaterialId.LitSpecular);
-            m.SetColor("_SpecularColor", new Color(0.16f, 0.16f, 0.16f).gamma);
+            m.SetColor("_SpecularColor", new Color(0.085f, 0.085f, 0.085f).gamma);
             m.SetFloat("_EnergyConservingSpecularColor", 1);
             m.SetFloat("_BlendMode", 0);
-            m.SetFloat("_EnableBlendModePreserveSpecularLighting", 0); // no water, no shine
+            m.SetFloat("_EnableBlendModePreserveSpecularLighting", 1); // one sees the stones through it, and it mirrors all the same
+            m.SetFloat("_AlphaCutoffEnable", 1); // no water, no shine: its edge are the stones that rise out of it
+            m.SetFloat("_AlphaCutoff", 0.14f);
             m.SetFloat("_EnableFogOnTransparent", 1);
             m.SetFloat("_TransparentZWrite", 0);
             m.SetTexture("_BaseColorMap", Map("Puddle_BaseColor"));
@@ -446,7 +454,8 @@ namespace DrownedStar.Editor.HeroStage
             p.frameSettingsOverrideMask.mask[(uint)FrameSettingsField.LODBiasMode] = p.frameSettingsOverrideMask.mask[(uint)FrameSettingsField.LODBias] = true;
             p.frameSettings.lodBiasMode = LODBiasMode.OverrideQualitySettings;
             p.frameSettings.lodBias = 0.45f;
-            foreach (FrameSettingsField f in new[] { FrameSettingsField.Volumetrics, FrameSettingsField.SSAO, FrameSettingsField.ContactShadows, FrameSettingsField.Decals, FrameSettingsField.TransparentPrepass, FrameSettingsField.TransparentPostpass })
+            foreach (FrameSettingsField f in new[] { FrameSettingsField.Volumetrics, FrameSettingsField.SSAO, FrameSettingsField.ContactShadows, FrameSettingsField.Decals, FrameSettingsField.TransparentPrepass, FrameSettingsField.TransparentPostpass,
+                         FrameSettingsField.AtmosphericScattering }) // its mist would be blue even under the lamp, and lie on the water like a film
             {
                 p.frameSettingsOverrideMask.mask[(uint)f] = true;
                 p.frameSettings.SetEnabled(f, false);

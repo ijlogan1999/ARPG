@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.Rendering.HighDefinition;
 
 namespace DrownedStar.Game.HeroStage
 {
@@ -18,11 +19,16 @@ namespace DrownedStar.Game.HeroStage
         [SerializeField, Tooltip("Metres it keeps from a wall")] private float clear = 1.5f;
         [SerializeField, Tooltip("The lamp that may stand behind her")] private Light lamp;
         [SerializeField, Tooltip("Metres from the lamp in which she is wholly in its light, and where that ends")] private Vector2 reach = new(3.2f, 7);
-        [SerializeField, Tooltip("Metres from her towards the lamp and above her chest, and how much stronger it is there")] private Vector3 warm = new(1.6f, 1.0f, 5);
+        [SerializeField, Tooltip("Metres from her towards the lamp and above her chest, and how much stronger it is there")] private Vector3 warm = new(1.6f, 1.0f, 3);
         [SerializeField, Tooltip("Least angle in degrees between the warm light and the way straight behind her: from there no edge would be lit")] private float beside = 70;
         [SerializeField, Tooltip("How far the warm light reaches: to her, not to the stones, or the puddle would show a second lamp")] private float brief = 2.8f;
+        [SerializeField, Tooltip("How much less yellow it is than the lamp: black wool turns tobacco brown soon enough")] private float pale = 1.4f;
+        [SerializeField, Tooltip("Metres from the camera to her between which this light grows to its full strength, and what is left of it close by: there it burned her brow white and turned leather to chalk")] private Vector3 grow = new(2, 7, 0.4f);
+        [SerializeField, Tooltip("Metres from the camera to her below which the lamp draws a finer shadow: with the coarse one the edges on cloth and skin look combed")] private float close = 7;
         private Light _light;
+        private HDAdditionalLightData _shade;
         private float _full, _cold, _long;
+        private int _fine;
 
         /// <summary>Set by the scene builder.</summary>
         public void Wire(Transform body, Camera lens, Light gas) { hero = body; eye = lens; lamp = gas; }
@@ -34,6 +40,8 @@ namespace DrownedStar.Game.HeroStage
         {
             if (hero == null || eye == null) return;
             if (_light == null) { _light = GetComponent<Light>(); _full = _light.intensity; _cold = _light.colorTemperature; _long = _light.range; }
+            int fine = (hero.position - eye.transform.position).magnitude < close ? 2048 : 1024;
+            if (fine != _fine && lamp != null && (_shade != null || lamp.TryGetComponent(out _shade))) _shade.SetShadowResolution(_fine = fine);
             Vector3 back = Vector3.ProjectOnPlane(hero.position - eye.transform.position, Vector3.up).normalized;
             Vector3 chest = hero.position + Vector3.up * 1.3f, way = Vector3.up * away.y + Quaternion.Euler(0, aside.x, 0) * back * away.x;
             float lit = 0;
@@ -45,13 +53,14 @@ namespace DrownedStar.Game.HeroStage
                 way = Vector3.Lerp(way, Quaternion.Euler(0, turn < 0 ? -wide : wide, 0) * back * Mathf.Min(warm.x, to.magnitude) + Vector3.up * warm.y, lit);
             }
             _light.range = Mathf.Lerp(_long, brief, lit);
-            _light.colorTemperature = Mathf.Lerp(_cold, lamp != null ? lamp.colorTemperature * 1.12f : _cold, lit); // a little less yellow than the lamp: black wool turns tobacco brown soon enough
-            float full = _full * Mathf.Lerp(aside.y, warm.z, lit);
+            _light.colorTemperature = Mathf.Lerp(_cold, lamp != null ? lamp.colorTemperature * pale : _cold, lit);
+            float full = _full * Mathf.Lerp(aside.y, warm.z, lit) * Mathf.Lerp(grow.z, 1, Mathf.InverseLerp(grow.x, grow.y, (chest - eye.transform.position).magnitude));
             float far = way.magnitude, room = far;
             // Close to a wall it comes nearer to her and fades, or it would burn a spot into the bricks.
             if (Physics.Raycast(chest, way / far, out RaycastHit wall, far + 3 * clear, 1, QueryTriggerInteraction.Ignore))
                 room = Mathf.Clamp(wall.distance - clear / Mathf.Max(0.3f, -Vector3.Dot(way / far, wall.normal)), 0, far);
             transform.position = chest + way * (room / far);
+            transform.rotation = Quaternion.LookRotation(hero.position + Vector3.up * 0.95f - transform.position);
             _light.intensity = full * Mathf.SmoothStep(0, 1, room / far);
         }
     }

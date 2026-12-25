@@ -259,6 +259,8 @@ namespace DrownedStar.Game.HeroStage
             Spell = clip == "cast" ? Gathered(time) : 0;
             if (!_posed) _springs.Reset();
             _posed = true;
+            _feet.Reset();
+            _feet.Tick(0, transform.position.y, Vector2.one, false); // each foot has its own depth in a puddle
             _arms.Look(1);
             _twist.Tick();
             _face.Tick(lookAt, care, 1f / 30);

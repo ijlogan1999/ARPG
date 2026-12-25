@@ -74,11 +74,11 @@ def turn(axis, deg): a = math.radians(deg); c, s = math.cos(a), math.sin(a); ret
 
 
 # ------------------------------------------------------------------------------------------------ ground
-def dip(x, z):
-    """0..1: how deep the ground lies here."""
+def dip(x, z, rim=.28):
+    """0..1: how deep the ground lies here. A smaller rim reaches further out."""
     x, z = x + .30 * noise(x * .9, z * .9, 61) + .10 * noise(x * 3.1, z * 3.1, 62), z + .30 * noise(x * .9, z * .9, 63) + .10 * noise(x * 3.1, z * 3.1, 64); d = 0
-    for a, b, l, w, g in PUDDLES: c, s = math.cos(math.radians(g)), math.sin(math.radians(g)); u, v = (x - a) * c + (z - b) * s, (z - b) * c - (x - a) * s; d = np.maximum(d, np.exp(-((u / l) ** 2 + (v / w) ** 2) ** 1.3))
-    d = np.maximum(d, .75 * np.exp(-((z - 4.55) / .22) ** 2) * (x < 3.2)); return step(.28, .80, d + .22 * noise(x * .8, z * .8, 5) + .12 * noise(x * 2.7, z * 2.7, 6))
+    for a, b, l, w, g in PUDDLES: c, s = math.cos(math.radians(g)), math.sin(math.radians(g)); u, v = (x - a) * c + (z - b) * s, (z - b) * c - (x - a) * s; d = 1 - (1 - d) * (1 - np.exp(-((u / l) ** 2 + (v / w) ** 2) ** 1.3))
+    d = np.maximum(d, .75 * np.exp(-((z - 4.55) / .22) ** 2) * (x < 3.2)); return step(rim, .80, d + .22 * noise(x * .8, z * .8, 5) + .12 * noise(x * 2.7, z * 2.7, 6))
 
 
 def ground():
@@ -88,11 +88,21 @@ def ground():
     silt = np.clip(.60 * step(1.7, .3, foot + .5 * noise(x * .7, z * .7, 23)) + .42 * step(.9, .1, wall) + .62 * step(.1, .75, noise(x * .33, z * .33, 21) + .25 * noise(x * 1.7, z * 1.7, 4)) + .35 * d, 0, 1); C = np.stack([d, silt, np.zeros_like(d)], -1); p.grid(np.stack([x, y, z], -1), np.stack([x, z], -1), "Stage_Ground", C, flip=True); return p.object()
 
 
+def twice(q):
+    """The same smooth picture with twice as many points each way."""
+    for ax in (0, 1): p = np.concatenate([np.take(q, [0], ax), q, np.take(q, [-1], ax)], ax); k = q.shape[ax]; q = np.stack([.75 * q + .25 * np.take(p, np.arange(0, k), ax), .75 * q + .25 * np.take(p, np.arange(2, k + 2), ax)], ax + 1).reshape((2 * k, -1) if ax == 0 else (q.shape[0], 2 * k))
+    return q
+
+
 def puddles(n=2048, size=40.0):
-    """Colour and cover of the water as one picture of the yard, size x size metres round the middle."""
-    a = (np.arange(n) + .5) / n * size - size / 2; x, z = np.meshgrid(a, a); d = dip(x, z); r = noise(x * 2.1, z * 2.1, 12) + .5 * noise(x * 9, z * 9, 13); cover = np.clip(step(.02, .30, d + .07 * r) * (.48 + .22 * step(.3, 1, d)), 0, 1)
-    scum = step(.35, .8, noise(x * 1.1, z * 1.1, 40) + .35 * r) * .5; c = np.array([.0095, .0090, .0078]) * (1 - scum[..., None]) + np.array([.024, .023, .018]) * scum[..., None]; im = bpy.data.images.new("puddles", n, n, alpha=True); im.alpha_mode = "CHANNEL_PACKED"; s = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
+    """Two pictures of the yard, size x size metres round the middle. Puddle: colour and cover of the water, clear at the rim and murkier the deeper it is. Depth: how deep it stands, white is 4.6 cm (HeroGround lets her stand in it)."""
+    a = (np.arange(n) + .5) / n * size - size / 2; x, z = np.meshgrid(a, a); d = dip(x, z); r = noise(x * 2.1, z * 2.1, 12) + .5 * noise(x * 9, z * 9, 13)
+    # at the rim the water stands in the joints first and the stones rise out of it, so the line follows the stones (Ground(): they are 2 m a tile and 3 cm high)
+    d, r = twice(d), twice(r); n *= 2; im = bpy.data.images.load(os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "Assets", "Art", "HeroStage", "Textures", "T_Stage_Cobble_Height.png"))); im.colorspace_settings.name = "Non-Color"; m = im.size[0]; h = np.empty(m * m * 4, np.float32); im.pixels.foreach_get(h); f = m // 256; h = h[::4].reshape(256, f, 256, f).mean((1, 3)); i = (np.arange(n) + .5) / n * size / 2 * 256 - .5; i0 = np.floor(i).astype(int); g = (i - i0).astype(np.float32); q = lambda u, v: h[np.ix_(u % 256, v % 256)]; g1, g2 = g[:, None], g[None]; h = (q(i0, i0) * (1 - g2) + q(i0, i0 + 1) * g2) * (1 - g1) + (q(i0 + 1, i0) * (1 - g2) + q(i0 + 1, i0 + 1) * g2) * g1
+    e = twice(dip(x, z, .06)); over = -.021 + .050 * e + .0012 * r - .030 * (h - .5); cover = np.clip(.14 + .20 * over / .003, 0, .34 + .40 * step(.08, .75, d)) * (e > .02)
+    scum = step(.35, .8, twice(noise(x * 1.1, z * 1.1, 40)) + .35 * r) * .5; c = np.array([.030, .028, .0235]) * (1 - scum[..., None]) + np.array([.052, .049, .040]) * scum[..., None]; im = bpy.data.images.new("puddles", n, n, alpha=True); im.alpha_mode = "CHANNEL_PACKED"; s = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
     im.pixels.foreach_set(np.concatenate([s, cover[..., None]], -1).astype(np.float32).ravel()); im.filepath_raw = os.path.join(OUT, "Textures", "T_Stage_Puddle_BaseColor.png"); im.file_format = "PNG"; im.save()
+    m = n // 4; g = d.reshape(m, 4, m, 4).mean((1, 3)); im = bpy.data.images.new("depth", m, m); im.colorspace_settings.name = "Non-Color"; im.pixels.foreach_set(np.stack([g, g, g, 1 + 0 * g], -1).astype(np.float32).ravel()); im.filepath_raw = os.path.join(OUT, "Textures", "T_Stage_Depth.png"); im.file_format = "PNG"; im.save()
 
 
 def sky(n=1024):
@@ -175,6 +185,7 @@ def walls():
         for k in range(n): h = 2.62 + own.normal(0, .012); last = own.choice([q for q in clean if q != last]); up = own.choice([(.42, .60), (.42, 1.41), (2.18, .60), (2.18, 1.41)]); p.box((XW + .10 + own.normal(0, .003), h / 2 + .05, gz + sgn * (w * (k + .5) + .004)), (.035, h, w - .006), "Stage_Wood", turn("x", own.normal(0, .15)), .003, along=1, C=(.4, 0, 0), shift=(last, h / 2 + .05 - up[0] + up[1]))
         for h in (.42, 2.18): p.box((XW + .065, h, gz + sgn * gw / 2), (.035, .16, gw - .08), "Stage_Wood", None, .004, along=2, C=(.4, 0, 0), shift=(own.choice(clean), own.uniform(0, 2))); p.box((XW + .042, h, gz + sgn * (gw - .42)), (.012, .055, .80), "Stage_Iron", None, .003); [p.lathe((XW + .036, h, gz + sgn * (gw - .12 - .19 * q)), ((.0, -.006), (.012, -.005), (.014, .0)), "Stage_Iron", 8, (1, 0, 0)) for q in range(4)]
     p.box((XW + .04, 1.30, gz), (.05, .07, .52), "Stage_Iron", None, .006); p.box((XW + .068, 1.355, gz + .004), (.028, 2.60, .076), "Stage_Wood", None, .004, along=1, C=(.4, 0, 0), shift=(.673, 1.1)); p.box((XW + .124, 1.26, gz), (.010, 2.60, 2 * gw - .02), "Stage_Wood", None, 0, along=1, C=(.6, 0, 0), shift=(.3, .2))      # cover strip over the gap, and felted boards behind, so that no light comes through
+    sign(p); wire(p)
     rng.bit_generator.state = dict(bit_generator="PCG64", state=dict(state=196831426691689328393960115514804673584, inc=7937318808080196428804369945471644491), has_uint32=0, uinteger=0)      # crates and barrels stay as they were before arch and gate were mended
     return p.object()
 
@@ -203,7 +214,9 @@ def barrel(p, c, r=.29, h=.86, tilt=None):
     y = np.linspace(0, 1, 11); prof = [(r * (.82 + .18 * math.sin(np.pi * q)), q * h) for q in y]; n = 20; R = np.eye(3) if tilt is None else tilt; c = np.asarray(c, float); a = R @ np.array([0, h, 0]); solid("Barrel", c, 2 * r, 2 * r, None, True) if tilt is None else solid("Barrel", c + a / 2, h, 2 * r, np.stack([a / h, a, a], 1))
     for k in range(n):
         a = np.linspace(2 * np.pi * k / n + .008, 2 * np.pi * (k + 1) / n - .008, 3); P = np.array([[(q * math.cos(s), hh, q * math.sin(s)) for s in a] for q, hh in prof]); u = rng.uniform(0, 3); U = np.array([[(u + (s - a[0]) * r, hh + u) for s in a] for q, hh in prof]); p.grid(P @ R.T + c, U, "Stage_Wood", np.tile([.5 + .2 * rng.random(), 0, 0], (11, 3, 1)), flip=False)
-    for q in (.07, .27, .73, .93): i = r * (.82 + .18 * math.sin(np.pi * q)) + .004; ring = [(i - .003, q * h - .022), (i + .002, q * h - .021), (i + .003, q * h + .021), (i - .003, q * h + .022)]; t = np.linspace(0, 2 * np.pi, 41); P = np.array([[(a * math.cos(s), hh, a * math.sin(s)) for s in t] for a, hh in ring]); p.grid(P @ R.T + c, np.array([[(s * i, hh) for s in t] for a, hh in ring]), "Stage_Rust", flip=False)
+    for j, q in enumerate((.07, .27, .73, .93)):      # iron, black with age; rust only where the water stands, along the lower edge
+        i = r * (.82 + .18 * math.sin(np.pi * q)) + .004; t = np.linspace(0, 2 * np.pi, 41); ring = ((i - .003, -.022, 1), (i + .002, -.021, 1), (i + .0026, -.007, .52), (i + .003, .021, .0), (i - .003, .022, .15)); P = np.array([[(a * math.cos(s), q * h + d, a * math.sin(s)) for s in t] for a, d, _ in ring])
+        w = np.array([[np.clip(k + .30 * noise(math.cos(s) * 2.1 + c[0], math.sin(s) * 2.1 + j * 3.7, 41) * (k > 0), 0, 1) for s in t] for _, _, k in ring]); p.grid(P @ R.T + c, np.array([[(s * i, q * h + d) for s in t] for _, d, _ in ring]), "Stage_OldIron", np.stack([w, 0 * w, 0 * w], -1), flip=False)
     t = np.linspace(0, 2 * np.pi, 25); rr = r * .80; top = np.array([(rr * math.cos(s), h - .03, rr * math.sin(s)) for s in t[:-1]]); p.add(top @ R.T + c, [list(range(24))[::-1]], [top[::-1][:, [0, 2]]], "Stage_Wood", np.tile([.8, 0, 0], (24, 1)))
 
 
@@ -226,6 +239,9 @@ def things():
     for x0, l, lean, deg, d in ((1.30, 2.35, 11.5, 4.5, 0), (1.44, 2.90, 9.0, -1.5, .035), (1.66, 2.55, 10.5, 1.0, 0), (1.79, 2.05, 13.0, -6.0, .03)): c = math.cos(math.radians(lean)); p.box((x0, l * c / 2 + .01, Z - .10 - l * math.sin(math.radians(lean)) / 2 - d), (.155, l, .028), "Stage_Wood", turn("z", deg) @ turn("x", lean), .003, along=1, C=(.6, 0, 0))
     t = np.linspace(0, 2 * np.pi * 9, 420); k = t / t[-1]; r = np.where(k < .55, .225 - .15 * k / .55, .085 + .125 * (k - .55) / .45); p.tube([(4.25 + (b + .006 * math.sin(3 * q)) * math.cos(q), .795 + (.012 if s < .55 else .042) + .003 * math.sin(5 * q), 4.66 + (b + .006 * math.cos(2 * q)) * math.sin(q)) for q, b, s in zip(t, r, k)], .0145, "Stage_Rope", 8)
     for c in ((-9.5, -6.5), (-4.4, -9.8), (1.4, -12.2)): solid("Bollard", (c[0], 0, c[1]), .40, .40, None, True); p.lathe((c[0], -.05, c[1]), ((.20, 0), (.20, .05), (.135, .10), (.115, .50), (.13, .56), (.18, .60), (.185, .66), (.14, .72), (.0, .745)), "Stage_Iron", 20)
+    # the port comes in: lobster pots and a net thrown down along the yard wall, boxes of salt fish under the switch and by the crates; the dice go on afterwards as if nothing had been
+    state = rng.bit_generator.state; pot(p, (5.07, -.02, .80), 91); pot(p, (5.04, -.02, -.10), 86); pot(p, (5.08, .385, .37), 98); coil(p, (4.50, -.01, .02), .19, 4); solid("Lobster pots", (5.06, 0, .35), 1.75, .56, turn("y", 90)); heap(p, (4.88, -.02, -1.22), 1.20, .92, .40, 70); solid("Net", (4.90, 0, -1.22), .92, .92, None, True)
+    fishbox(p, (3.02, -.02, 4.54), 94, 31); fishbox(p, (-7.25, -.02, 4.64), -4, 32); fishbox(p, (-7.31, .272, 4.67), 9, 33); solid("Fish box", (3.02, 0, 4.54), .82, .52, turn("y", 94)); solid("Fish boxes", (-7.28, 0, 4.65), .86, .56, turn("y", 2)); solid("Switch box", (3.30, 0, 5.08), .28, .24); rng.bit_generator.state = state
     return p.object()
 
 
@@ -471,6 +487,109 @@ def net(f, a0, a1, h, drop, out=.17, seed=3, swags=3):
     for i in range(3, len(P) - 2, 5): f.p.lathe(P[i, -1] - .05 * f.r, ((.0, 0), (.034, .006), (.042, .05), (.034, .094), (.0, .10)), "Stage_Wood", 6, f.r)
 
 
+def fishbox(p, c, yaw, seed, L=.80, W=.50, H=.27):
+    """Box of salt fish with its lid nailed on: raw boards, stencilled on the lid and in front."""
+    R = turn("y", yaw); c = np.asarray(c, float)
+    for k, (n, d, l) in enumerate((((0, 0, -1), (0, 0, -W / 2), L), ((0, 0, 1), (0, 0, W / 2), L), ((-1, 0, 0), (-L / 2 + .022, 0, 0), W - .02), ((1, 0, 0), (L / 2 - .022, 0, 0), W - .02))):
+        f = Face(p, c + R @ np.array(d), R @ np.array(n, float), seed=seed * 7 + k)
+        for i in range(2): f.stick(f.rng.normal(0, .003), H * (i + .5) / 2, 0, l, H / 2 - .005, .018, "Stage_ShedGrey", f.rng.normal(0, .25))
+        if k == 0: f.flat(-.31, .31, .092, .150, .0125, "Stage_Marks", (.402, .989, .1772, .2370)); [f.stick(x, H / 2, .015, .045, H - .03, .014, "Stage_ShedGrey", 0) for x in (-L / 2 + .03, L / 2 - .03)]
+        if k > 1: f.flat(-.055, .055, .165, .195, .0125, "Stage_Black")
+    f = Face(p, c + [0, H + .009, 0], (0, 1, 0), R @ np.array([0, 0, 1.0]), seed * 7 + 5); first = len(p.C)
+    for i in (-1, 0, 1): f.stick(f.rng.normal(0, .004), i * W / 3, 0, L + .024, W / 3 - .006, .018, "Stage_ShedGrey", f.rng.normal(0, .3))
+    for x in (-L / 2 + .05, L / 2 - .05): f.stick(x, 0, .016, .05, W - .03, .016, "Stage_ShedGrey", f.rng.normal(0, .6))
+    p.C[first:] = [[.80, .12, 0]] * (len(p.C) - first); f.flat(-.29, .29, -.185, .185, .0125, "Stage_Marks", (0, .375, .002, .248))      # the rain stands on the lid
+
+
+def heap(p, c, L, W, H, yaw, seed=5):
+    """A net thrown down in folds, its head rope with the corks lying over it."""
+    R = turn("y", yaw); c = np.asarray(c, float)
+    def at(A, Q, up=0.0):
+        m = 1 + .13 * np.sin(2 * A + seed) + .08 * np.sin(3 * A + 2.1 * seed) + .05 * np.sin(7 * A + seed); x, z = L / 2 * m * Q * np.cos(A), W / 2 * m * Q * np.sin(A); w = noise(x * 2.3, z * 2.3, seed + 1); fold = lambda k, q: np.clip(2.8 * np.abs(noise(x * k + 1.3 * w, z * k - 1.3 * w, q)), 0, 1) ** .7
+        f = fold(3.0, seed + 2); y = (H * np.clip(1 - np.minimum(Q, 1) ** 3.2, 0, 1) ** .75 * (.66 + .62 * noise(x * 1.9 + 9, z * 1.9, seed)) + .105 * f + .035 * fold(7.5, seed + 3)) * np.clip((1.03 - Q) * 6, 0, 1); return np.stack([x, np.maximum(y, .006) + up, z], -1), f
+    A, Q = np.meshgrid(np.linspace(0, 2 * np.pi, 73), np.linspace(0, 1, 19) ** .85); P, f = at(A, Q); lay = lambda P: np.stack([P[..., 0] + .5 * P[..., 1], P[..., 2] + .6 * P[..., 1]], -1); C = np.stack([np.clip(.92 - .75 * f, 0, 1), .8 * step(.78, 1.0, Q), 0 * Q], -1); p.grid(P @ R.T + c, lay(P), "Stage_Heap", C, flip=True)
+    A, Q = np.meshgrid(np.linspace(0, 2 * np.pi, 41), (.90, 1.02, 1.24)); P = at(A, Q, .010)[0]; p.grid(P @ R.T + c, lay(P), "Stage_Net", flip=True); t = np.linspace(0, 1, 60); q = at(3.5 + 4.6 * t, 1.12 - 1.02 * np.sin(np.pi * np.clip(t * 1.05, 0, 1)) ** .7 + .10 * np.sin(9 * t), .016)[0] @ R.T + c; q[1:-1] = (q[:-2] + 2 * q[1:-1] + q[2:]) / 4; p.tube(q, .0095, "Stage_Rope", 6)
+    for i in range(3, 58, 4): d = q[i + 1] - q[i - 1]; p.lathe(q[i] + [0, .012, 0], ((.0, -.047), (.030, -.040), (.037, 0), (.030, .040), (.0, .047)), "Stage_Wood", 9, d)
+
+
+def sign(p):
+    """The firm's name in enamel over the arch: domed sheet on two iron bars, one corner bent off the wall, rust running down the brick."""
+    k = math.radians(-.8); f = Face(p, (-3.30, 4.80, Z), (0, 0, -1), (math.sin(k), math.cos(k), 0), 9); a, h = (np.concatenate([[-w], np.linspace(-w, w, n), [w]]) for w, n in ((1.15, 17), (.37, 7))); A, H = np.meshgrid(a, h); rim = (np.abs(np.arange(len(a)) - (len(a) - 1) / 2) > len(a) / 2 - 1)[None] | (np.abs(np.arange(len(h)) - (len(h) - 1) / 2) > len(h) / 2 - 1)[:, None]
+    out = .046 + .012 * (1 - (A / 1.15) ** 2) * (1 - (H / .37) ** 2) + .075 * np.clip((-A / 1.15 - H / .37 - 1.40) / .60, 0, 1) ** 1.6 - .020 * rim; p.grid(f.at(A, H, out), np.stack([(A + 1.15) / 2.3, (H + .37) / .74], -1), "Stage_Sign")
+    for x in (-1.05, 0, 1.05): f.p.box(f.at(x, 0, .015), (.045, .86, .026), "Stage_OldIron", f.R, .003, 1, (.45, 0, 0), (0, 0)); [p.lathe(f.at(x, y, .043), ((.013, 0), (.013, .005), (.008, .010), (.0, .011)), "Stage_OldIron", 8, (0, 0, -1)) for y in (-.285, .285) if (x, y) != (-1.05, -.285)]
+    for x, w, l, c in ((-1.05, .20, .66, 1), (.02, .13, .42, 0), (1.05, .16, .55, 2)): f.flat(x - w / 2, x + w / 2, -.36 - l, -.36, .004, "Stage_Marks", (c / 8 + .002, (c + 1) / 8 - .002, .252, .498))
+
+
+def wire(p):
+    """Electric light came late to the cannery: a wire on porcelain under the string course, down an iron pipe to the switch."""
+    own = np.random.default_rng(23); xs = 2.90 - np.arange(14) * 1.86 + own.normal(0, .07, 14); xs[0] = 2.90; ys = 5.52 + own.normal(0, .012, 14); zi, zw = Z - .135, Z - .135 - .044; path = []
+    for x, y in zip(xs, ys):
+        p.box((x, y - .055, Z - .004), (.050, .13, .008), "Stage_OldIron", None, 0, 1, (.35, 0, 0), (0, 0)); p.tube([(x, y - .085, Z - .004), (x, y - .088, Z - .10), (x, y - .078, zi + .008), (x, y - .055, zi), (x, y - .01, zi)], .0095, "Stage_OldIron", 6)
+        p.lathe((x, y - .045, zi), ((.024, .010), (.046, .0), (.050, .012), (.044, .036), (.031, .046), (.030, .058), (.044, .070), (.040, .094), (.0, .104)), "Stage_Porcelain", 10)
+    for i in range(13): u = np.linspace(0, 1, 11)[:-1]; s = .085 + .06 * own.random(); path += [(xs[i] + (xs[i + 1] - xs[i]) * q, ys[i] + (ys[i + 1] - ys[i]) * q + .007 - 4 * s * q * (1 - q), zw) for q in u]
+    X = 3.30; path = [(X - .012, 5.265, Z - .20), (X - .016, 5.225, Z - .222), (X - .05, 5.205, Z - .222), (X - .16, 5.26, Z - .205), (X - .29, 5.41, Z - .19)] + path + [(xs[-1], ys[-1] + .007, zw)]; p.tube(path, .0098, "Stage_Cable", 5)
+    g = .0225; b = Z - .046; pipe = np.array([(X, 5.27, Z - .205), (X, 5.315, Z - .195), (X, 5.345, Z - .16), (X, 5.355, Z - .115), (X, 5.335, Z - .070), (X, 5.29, b - .004), (X, 5.23, b), (X, 3.4, b), (X, 1.70, b)]); p.tube(pipe, g, "Stage_Iron", 12); p.tube([(X, 1.36, b), (X, .90, b), (X, .84, b + .004), (X, .805, b + .020), (X, .795, Z + .01)], g, "Stage_Iron", 12)
+    p.lathe((X, 5.275, Z - .205), ((.0, .0), (.030, .0), (.036, -.0), (.036, .034), (.026, .046)), "Stage_OldIron", 12, (0, 1, 0))
+    for y in (4.72, 3.02): p.lathe((X, y, b), ((.021, -.036), (.0305, -.034), (.0315, .034), (.021, .036)), "Stage_OldIron", 12)
+    for y in (5.08, 3.85, 2.45, 1.18, 1.85): p.lathe((X, y, b), ((.022, -.014), (.0265, -.013), (.0265, .013), (.022, .014)), "Stage_OldIron", 12); [p.box((X + q * .050, y, Z - .006), (.050, .027, .012), "Stage_OldIron", None, .002, 0, (.55, 0, 0), (0, 0)) for q in (-1, 1)]
+    p.box((X, 1.53, Z - .062), (.25, .34, .115), "Stage_Iron", None, .012); p.box((X, 1.53, Z - .127), (.272, .362, .018), "Stage_OldIron", None, .006, 1, (.22, 0, 0), (.3, .2)); p.box((X, 1.53, Z - .138), (.20, .29, .010), "Stage_OldIron", None, .005, 1, (.10, 0, 0), (.7, .9))
+    for y in (1.42, 1.64): p.tube([(X - .137, y - .03, Z - .125), (X - .137, y + .03, Z - .125)], .010, "Stage_OldIron", 7)
+    p.tube([(X + .125, 1.56, Z - .070), (X + .150, 1.56, Z - .070)], .017, "Stage_OldIron", 9); p.tube([(X + .150, 1.55, Z - .070), (X + .155, 1.62, Z - .085), (X + .157, 1.69, Z - .110)], .009, "Stage_OldIron", 7); p.lathe((X + .157, 1.685, Z - .108), ((.0, -.004), (.014, .002), (.016, .016), (.010, .030), (.0, .033)), "Stage_Cable", 9)
+
+
+def schooner(p, c, yaw, L, B, masts, seed, near=True):
+    """A fishing vessel laid up for the winter. s runs from her stern forwards, y up, t across; masts: (s, height of the crosstrees, of the masthead, of the topmast or 0, length of the boom)."""
+    g = np.random.default_rng(seed); R = turn("y", yaw) @ turn("x", g.uniform(.6, 1.2)); c = np.asarray(c, float); c = c - R @ np.zeros(3); W = lambda s, y, t: c + np.stack(np.broadcast_arrays(np.asarray(s, float), np.asarray(y, float), np.asarray(t, float)), -1) @ R.T; ramp = lambda x: np.clip(x, 0, 1)
+    half = lambda s: B / 2 * np.maximum(np.where(s < .45 * L, 1 - .40 * ramp((.45 - s / L) / .45) ** 2.2, 1 - ramp((s / L - .45) / .55) ** 2.4), .012); rail = lambda s: 1.32 + .42 * ramp((.40 - s / L) / .40) ** 2 + 1.35 * ramp((s / L - .40) / .60) ** 2; line = lambda a, b, r, m="Stage_Cable", n=4: p.tube(W(*np.array([a, b], float).T), r, m, n)
+    S = L * np.linspace(0, 1, 25 if near else 11); skin = lambda d, o=0.0: (S - d * .45 * ramp((S / L - .72) / .28) ** 1.5 + d * .5 * ramp((.18 - S / L) / .18), rail(S) - d, half(S) * np.interp(d, (0, .6, 1.2, 2.2, 3.0), (.975, 1, .985, .90, .70)) + o); wet = lambda P, v=.45: np.tile([v, 0, 0], (*P.shape[:2], 1))
+    def sheet(rows, m, v, flip, smooth=True): P = np.stack(rows); p.grid(P, np.stack(np.broadcast_arrays(S[None] + .4 * int(g.integers(10)), np.asarray(v, float)[:, None]), -1), m, wet(P), smooth, flip)
+    for e in (-1, 1):
+        put = lambda q: W(q[0], q[1], e * q[2]); D = (0, .16, .32, .48, .64, .78, 1.0, 1.25, 1.6, 2.1, 2.7)
+        for i in range(len(D) - 1): i != 4 and sheet([put(skin(D[i + 1])), put(skin(D[i]))], "Stage_ShedTar", VG(int(g.integers(16)), (0, 1)), e > 0)
+        if near: sheet([put(skin(.165, .006)), put(skin(.115, .006))], "Stage_TrimBone", VG(int(g.integers(16)), (.2, .5)), e > 0)
+        sheet([put(skin(.78)), put(skin(.77, .055)), put(skin(.65, .055)), put(skin(.64))], "Stage_ShedTar", VG(int(g.integers(16)), (0, .1, .9, 1)), e > 0, False); y, b = rail(S), half(S); sheet([W(S, y - .01, e * (b + .06)), W(S, y + .065, e * (b + .06)), W(S, y + .065, e * np.maximum(b - .17, 0)), W(S, y - .01, e * np.maximum(b - .17, 0))], "Stage_ShedGrey", VG(int(g.integers(16)), (0, .2, .8, 1)), e > 0, False)
+        sheet([W(S, y - .64, e * np.maximum(b - .12, 0)), W(S, y, e * np.maximum(b - .12, 0))], "Stage_ShedGrey", (0, .64), e < 0)
+    P = np.stack([W(S, rail(S) - .62, -half(S)), W(S, rail(S) - .62, half(S))]); p.grid(P, np.stack([np.stack([S, k * half(S)], -1) for k in (-1, 1)]), "Stage_ShedGrey", wet(P)); P = np.stack([W(*(np.full(2, q[0]) for q in skin(d)[:2]), skin(d)[2][0] * np.array([-1, 1])) for d in (2.7, 1.6, .78, 0)]); p.grid(P, np.stack([np.stack([skin(d)[2][0] * np.array([-1, 1]), np.full(2, -d)], -1) for d in (2.7, 1.6, .78, 0)]), "Stage_ShedTar", wet(P), False, True)
+    p.tube(W(*np.array([(L - 1.6, rail(L) - .22, 0), (L + 1.5, rail(L) + .25, 0), (L + 4.9, rail(L) + .85, 0)]).T), (.17, .15, .08), "Stage_Wood", 9); heads = []
+    for j, (s0, hounds, head, top, lb) in enumerate(masts):
+        m = lambda y, a=0.0, t=0.0: (s0 - .034 * (y - .5) + a, y, t); y = np.array([.4, 2.4, hounds * .6, hounds - .35, hounds, hounds + .06, head]); p.tube(W(*np.array([m(v) for v in y]).T), (.17, .178, .160, .142, .138, .098, .088), "Stage_Wood", 10); heads.append((m(hounds + .1), m(head - .1)))
+        for t in (-.15, .15): p.box(W(*m(hounds, .10, t)), (1.0, .13, .075), "Stage_Wood", R, .012, 0, shift=(j, .3))
+        for a in (-.26, .30): q = np.linspace(-1.05, 1.05, 7); p.tube(W(m(hounds)[0] + a - .10 * q ** 2, hounds + .10, q), .042, "Stage_Wood", 6)
+        p.box(W(*m(head - .10, .13)), (.50, .11, .20), "Stage_Iron", R, .02)
+        if top: p.tube(W(*np.array([m(v, .27) for v in (hounds - .12, head, (head + top) / 2, top)]).T), (.085, .085, .070, .036), "Stage_Wood", 8); p.lathe(W(*m(top, .27)), ((.036, 0), (.07, .02), (.07, .05), (.0, .08)), "Stage_Wood", 8, R @ np.array([0, 1.0, 0])); [line(m(top - .2, .27), (m(hounds)[0] - .3, hounds + .1, e * 1.0), .011) for e in (-1, 1)]
+        for e in (-1, 1):      # four shrouds on deadeyes, the ratlines of tarred line
+            foot = np.array([(s0 - .12 - .50 * i, rail(s0 - .12 - .50 * i) - .05, e * (half(s0 - .12 - .50 * i) + .10)) for i in range(4)]); up = np.array([m(hounds + .05, -.05 * i, e * .13) for i in range(4)])
+            for a, b in zip(foot, up): line(a, b, .018, n=5)
+            if near: n = np.linalg.norm(up - foot, axis=1)[:, None]; [p.lathe(W(*(a + (b - a) * k / l)), ((.0, -.04), (.078, -.02), (.078, .02), (.0, .04)), "Stage_Cable", 7, R @ np.array([0, 0, 1.0])) for k in (.24, .74) for a, b, l in zip(foot, up, n)]; [line(a + (b - a) * .28 / l, a + (b - a) * .70 / l, .034, n=5) for a, b, l in zip(foot, up, n)]; f = foot + (up - foot) * .92 / n; line(f[0] + (f[0] - f[3]) * .05, f[3] - (f[0] - f[3]) * .05, .020, n=5)
+            for h in np.arange(1.30 if near else 5.8, hounds - 2.2, .41): k = (h + g.normal(0, .02)) / (hounds - rail(s0)); q = foot + (up - foot) * k; q[1:3, 1] -= .012; p.tube(W(*q.T), .0095, "Stage_Cable", 3)
+        if near:
+            yb = 2.42 + .10 * j; a, b = np.array(m(yb, -.30)), np.array(m(yb + .42, -lb)); p.tube(W(*np.array([a + (b - a) * k for k in (0, .5, 1.06)]).T), (.105, .115, .070), "Stage_Wood", 9); furl(p, W, a, a + (b - a) * .90, seed * 10 + j)
+            u, v = np.array(m(yb + .80, -.22)), a + (b - a) * .84 + [0, .56, 0]; p.tube(W(*np.array([u, (u + v) / 2, v]).T), (.085, .080, .050), "Stage_Wood", 8); line(m(hounds + .25, -.12), u + (v - u) * .02, .014); [line(m(head - .1 - .35 * i, -.10), u + (v - u) * k, .012) for i, k in enumerate(((.80, .48), (.50, .25))[j])]; j or [line(m(hounds + .1, -.1, e * .12), b + [.4, .06, e * .06], .010) for e in (-1, 1)]      # no lines to the end of the fore boom: they would run into the head of whoever is portrayed before the gap
+            for i in range(5): t = np.linspace(0, 2 * np.pi, 11); y = yb + .92 + .07 * i; p.tube(W(m(y)[0] + .215 * np.cos(t), y + .02 * np.cos(t + i), .215 * np.sin(t)), .021, "Stage_Wood", 3)
+    line(heads[0][1], heads[1][1], .014); line(heads[1][0], (L + 1.4, rail(L) + .30, 0), .017); line(heads[1][1], (L + 4.7, rail(L) + .86, 0), .015); masts[0][3] and line((masts[0][0] - .4, masts[0][3] - .6, 0), heads[1][1], .010)
+    if not near: return
+    # galley house behind the foremast, with stove pipe and one port light; dories nested on deck
+    s1, w, h, y = masts[1][0] - 3.4, 2.5, 1.02, float(rail(masts[1][0] - 3.4)) - .62; p.box(W(s1, y + h / 2, 0), (3.1, h, w), "Stage_ShedGrey", R, .02, shift=(1.2, .7)); p.box(W(s1, y + h + .035, 0), (3.36, .075, w + .24), "Stage_RoofPaper", R, .02, shift=(.4, .9)); p.tube(W(*np.array([(s1 + .75, y + h, .55), (s1 + .75, y + h + .50, .55), (s1 + .74, y + h + .66, .55)]).T), (.075, .075, .072), "Stage_ShedIron", 10); p.lathe(W(s1 + .74, y + h + .64, .55), ((.072, 0), (.125, .02), (.115, .05), (.03, .13), (.0, .135)), "Stage_ShedIron", 10, R @ np.array([0, 1.0, 0]))
+    for a in (-.85, .55): p.box(W(s1 + a, y + h * .70, w / 2 + .012), (.40, .24, .03), "Stage_Black", R, .01); p.box(W(s1 + a, y + h * .70 + .145, w / 2 + .02), (.48, .05, .05), "Stage_TrimBone", R, .008, shift=(.4, .3)); p.box(W(s1 + a, y + h * .70 - .145, w / 2 + .02), (.48, .05, .05), "Stage_TrimBone", R, .008, shift=(.8, .55))
+    for t, n in ((.95, 3), (-.95, 2)):
+        for k in range(n): dory(p, lambda s, y, z: W(s, y, z), (masts[0][0] + 3.6 + g.normal(0, .05), float(rail(12.0)) - .60 + .19 * k, t), k == n - 1)
+
+
+def dory(p, W, c, top, l=4.9, w=1.42, h=.54):
+    q = np.linspace(-1, 1, 13); b = w / 2 * (1 - np.abs(q) ** 2.4); y = h + .30 * np.abs(q) ** 2.2; low = .07 * q ** 2; U = lambda P, v: np.stack(np.broadcast_arrays(q[None] * l / 2, np.asarray(v)[:, None]), -1); wet = np.tile([.5, 0, 0], (3, 13, 1)); f = np.array([.52, .80, 1.0]); H = np.array([0, .52, 1.0]); s = q * l / 2
+    for e in (-1, 1):
+        P = np.stack([W(c[0] + s * (.90 + .10 * v), c[1] + low + (y - low) * v, c[2] + e * b * k) for k, v in zip(f, H)]); p.grid(P, U(P, VG(4, (0, .5, 1))), "Stage_ShedPaint", wet, flip=e > 0); p.tube(W(c[0] + s, c[1] + y, c[2] + e * (b + .012)), .025, "Stage_ShedGrey", 3)
+        if top: P = np.stack([W(c[0] + s * (.88 + .10 * v), c[1] + .03 + low + (y - low) * v, c[2] + e * np.maximum(b * k - .03, 0)) for k, v in zip(f, H)]); p.grid(P, U(P, VG(9, (0, .5, 1))), "Stage_ShedGrey", wet, flip=e < 0)
+
+
+def furl(p, W, a, b, seed):
+    """A sail bundled on its boom a-b: thick at the mast, thin at the end, long folds with creases between them, pressed in where it is lashed."""
+    g = np.random.default_rng(seed); l = np.linalg.norm(b - a); u = np.linspace(0, l, int(l * 6.4)); tie = np.arange(.55, l - .2, 1.05); tie = tie + g.normal(0, .13, len(tie)); t = np.linspace(0, 2 * np.pi, 14); T, Q = np.meshgrid(t, u); pinch = np.exp(-((Q[..., None] - tie) / .13) ** 2).max(-1); end = np.clip(np.minimum(Q + .06, l - Q + .02) / .30, 0, 1) ** .5; size = (.37 - .13 * Q / l) * end; w = lambda k, i: 1.7 * noise(Q * k, 0 * Q + 4 * i, seed + i)
+    k = size * (1 + .10 * noise(Q * 1.0, 0 * Q, seed)) * (1 - .13 * pinch) * (.80 + .22 * np.abs(np.sin(1.5 * T + w(.55, 1))) + .13 * np.abs(np.sin(2.5 * T + w(.8, 2))) + .10 * noise(Q * 1.6 + np.cos(T), np.sin(T) + 7, seed + 3)); sag = .07 * (1 - pinch) * np.clip(-np.sin(T), 0, 1) * end * (1 + noise(Q * 1.2, 0 * Q + 9, seed + 4)); f = Q / l; at = lambda f, y, z: W(a[0] + (b[0] - a[0]) * f, a[1] + (b[1] - a[1]) * f + y, a[2] + (b[2] - a[2]) * f + z); mid = .06 + size
+    P = at(f, mid + k * np.sin(T) - sag, .66 * k * np.cos(T)); n = np.cross(P[21, 3] - P[20, 3], P[20, 4] - P[20, 3]); p.grid(P, np.stack([Q, T * .3], -1), "Stage_Sail", flip=bool(n @ (P[20, 3] - P[20, :-1].mean(0)) < 0))
+    for v in tie: i = int(np.argmin(np.abs(u - v))); p.tube(at(np.full(11, v / l), mid[i, 0] + (k[i, 0] * .98 + .02) * np.sin(t[:11] / t[10] * 2 * np.pi), (.68 * k[i, 0] + .02) * np.cos(t[:11] / t[10] * 2 * np.pi)), .014, "Stage_ShedRope", 3)
+
+
 def far():
     """What stands in the fog beyond the yard: the sheds of a port that still works a little, a chimney, masts."""
     p = Piece("Far"); kept = len(SOLID)
@@ -512,8 +631,11 @@ def far():
     patch(F["slope2"], -1.9, -1.4, 2.4, 1.0, cedar, False); patch(F["slope2"], 2.6, -2.9, 1.1, 1.0, bare, False); [crate(p, low(f.at(1.75 + x, y, .62)), 88 + t, 0) for x, y, t in ((0, 0, 86), (0, .212, 95), (.02, .424, 80), (.62, 0, 92))]; coil(p, low(f.at(-1.75, .02, .75)), .34, 6); [pot(p, low(f.at(-3.4 + x, y, .6)), 88 + t) for x, y, t in ((0, 0, 2), (0, .44, -5), (.9, 0, 6))]
     F = shed(p, 14, 7, 10, 8, 5.8, 80, 2.6, tar, brown, felt, 67, e=.18, sag=.12, felt=True, look=("back", "left", "right"), gutters=("back",), wins=dict(back=[(-3.4, 1.35, 1.05, 1.35, ""), (3.4, 1.35, 1.05, 1.35, "b"), (-3.4, 3.9, 1.0, 1.15, ""), (0, 3.9, 1.0, 1.15, "x"), (3.4, 3.9, 1.0, 1.15, "")], right=[(-2.2, 1.35, 1.05, 1.35, "x"), (2.2, 1.35, 1.05, 1.35, "")]), doors=dict(back=[(.2, 2.4, 2.7, "slide", .3)], right=[(0, 1.4, 1.75, "hatch", 0, 4.3)])); f = F["back"]; [run(f, *q) for q in ((-3.0, 3.8, .4, .9, 1), (3.0, 3.8, .4, 1.0, 0), (1.9, 3.0, .5, .9, 2), (4.5, 5.6, .8, 2.2, 4))]; patch(F["slope2"], 1.4, -1.6, 2.2, 1.4, bare, False)
     p.lathe((-15.5, 0, -19), ((.95, -.2), (.95, 1.2), (.84, 1.3), (.70, 7), (.60, 12), (.70, 12.15), (.74, 12.5), (.66, 12.9), (.45, 12.9), (.45, 12.2)), "Stage_Wall1", 16); [p.lathe((-15.5, y, -19), ((r + .012, -.04), (r + .02, -.035), (r + .02, .035), (r + .012, .04)), "Stage_ShedIron", 16) for y, r in ((3.5, .795), (6.0, .735), (8.6, .67), (10.8, .625))]
-    for cx, cz, h in ((1.5, -25, 15), (-2.0, -26, 12.5), (18, -14, 14)):
-        p.tube([(cx, -1, cz), (cx, h / 2, cz), (cx, h, cz)], (.16, .13, .06), "Stage_Wood", 8); p.tube([(cx - 2.6, h * .72, cz), (cx, h * .73, cz), (cx + 2.6, h * .72, cz)], .06, "Stage_Wood", 6); [p.tube([(cx + s * 2.2, -1, cz + .6), (cx, h * .95, cz)], .018, "Stage_ShedRope", 4) for s in (-1, 1)]; t = np.linspace(-1, 1, 25); p.tube(np.stack([cx + 2.35 * t, h * (.73 - .01 * np.abs(t)) - .06 - .10 * (1 - t ** 4), 0 * t + cz], -1), .03 + .11 * (1 - t ** 4) * (.72 + .28 * np.abs(np.sin(t * 6 * np.pi))), "Stage_ShedRope", 7)
+    # two schooners at the quay: the near one between the shack and the fish house, her masts to both sides of whoever stands before the gap; the other lies outside her, only her spars rise over the roof
+    schooner(p, (-13.0, -.12, -30.3), 1.0, 27.5, 5.1, ((8.6, 12.6, 14.0, 19.8, 9.6), (18.3, 11.3, 12.9, 0, 6.2)), 3); schooner(p, (-6.4, -.12, -37.6), 176, 27.0, 5.0, ((8.2, 14.2, 15.8, 21.5, 9), (17.6, 13.4, 14.8, 19.5, 7)), 8, False)
+    for x, l in ((-.6, 5.3), (4.75, 5.2)): p.box((x, .02, -25.80), (l, .30, .30), "Stage_ShedGrey", turn("y", .3 * l - 1.5), .02, None, (.6, .25, 0), (.4 * int(l * 3), .1), .006)
+    # her line to the nearest bollard: three turns round its waist, then low over the stones and up to the rail
+    e = np.array([1.4, -.05, -12.2]); a = np.linspace(0, 2 * np.pi * 2.75, 56); d = np.array([-1.35, 1.36, -27.85]); k0 = math.atan2(d[2] - e[2], d[0] - e[0]) + math.pi / 2; q = np.stack([e[0] + .143 * np.cos(k0 - a[::-1]), e[1] + .20 + .20 * a / a[-1] + .012 * np.sin(3 * a), e[2] + .143 * np.sin(k0 - a[::-1])], -1); u = np.linspace(0, 1, 34)[1:, None]; w = q[-1] + (d - q[-1]) * u; w[:, 1] -= 1.7 * u[:, 0] * (1 - u[:, 0]); w[:, 1] = np.maximum(w[:, 1], [low((x, y, z))[1] + .03 - y for x, y, z in w]); p.tube(np.vstack([q, w]), .020, "Stage_ShedRope", 6)
     del SOLID[kept:]; return p.object()      # nobody walks here, so nothing of it is solid
 
 

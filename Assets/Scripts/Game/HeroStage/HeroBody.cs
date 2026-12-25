@@ -357,6 +357,12 @@ namespace DrownedStar.Game.HeroStage
         /// <summary>The point between her eyes.</summary>
         public Vector3 Middle => _eyes[0] == null || _eyes[1] == null ? _head.position + _root.up * 0.1f : (_eyes[0].TransformPoint(_eyeMiddle[0]) + _eyes[1].TransformPoint(_eyeMiddle[1])) / 2;
 
+        /// <summary>Where her eyes look, in the world.</summary>
+        public Vector3 Gaze { get; private set; } = Vector3.forward;
+
+        /// <summary>The middle of one eyeball: 0 left, 1 right.</summary>
+        public Vector3 Eye(int i) => _eyes[i] == null ? Middle : _eyes[i].TransformPoint(_eyeMiddle[i]);
+
         /// <summary>Closes the eyes now.</summary>
         public void Blink() => _blink = 0;
 
@@ -406,6 +412,7 @@ namespace DrownedStar.Game.HeroStage
             to = Vector2.Lerp(new Vector2(0, -2), to, w) + _dart;
             to = new Vector2(Mathf.Clamp(to.x, -EyeYaw, EyeYaw), Mathf.Clamp(to.y, -EyePitch, EyePitch * 0.7f));
             _look = Vector2.MoveTowards(_look, to, 420 * dt);
+            Gaze = face * Quaternion.Euler(-_look.y, _look.x, 0) * Vector3.forward;
             for (int i = 0; i < _eyes.Length; i++)
             {
                 Transform e = _eyes[i];

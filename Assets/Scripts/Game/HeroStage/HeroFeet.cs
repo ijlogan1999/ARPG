@@ -23,12 +23,12 @@ namespace DrownedStar.Game.HeroStage
             public Vector3 HeelWas, BallWas, Goal;  // where the sole really was at the end of the last frame, and where the ankle goes now
             public Vector3 Off, OffSpeed, From;
             public Quaternion Turn;
-            public float Yaw, YawSpeed, FaceFrom, FaceWas, Side, Borne, Low, Clear, Step = -1, Time, Rise;
+            public float Yaw, YawSpeed, FaceFrom, FaceWas, Side, Borne, Low, Clear, Deep, Step = -1, Time, Rise;
         }
 
         private readonly Leg[] _legs = new Leg[2];
         private readonly Transform _hips, _body;
-        private float _sunk, _still;
+        private float _sunk, _deep, _still;
         private bool _known, _stood;
 
         /// <summary>How far each foot is held back from its place in the clip, in metres: left, right.</summary>
@@ -62,7 +62,7 @@ namespace DrownedStar.Game.HeroStage
         public void Reset()
         {
             _known = _stood = false;
-            _sunk = _still = 0;
+            _sunk = _deep = _still = 0;
             foreach (Leg l in _legs) if (l != null) Free(l);
         }
 
@@ -70,6 +70,7 @@ namespace DrownedStar.Game.HeroStage
         public void Tick(float dt, float ground, Vector2 down, bool still)
         {
             if (_legs[1] == null) return;
+            bool first = !_known; // nothing to hold on to yet: the feet go to their ground at once
             _still = still ? _still + dt : 0;
             if (_known && dt > 0) Steps(still);
             _stood = still;
@@ -77,9 +78,12 @@ namespace DrownedStar.Game.HeroStage
             _known = true;
             Part(_legs[0], _legs[1]);
             Part(_legs[1], _legs[0]);
-            float need = 0;
+            float need = 0, deep = 0;
+            foreach (Leg l in _legs) deep = Mathf.Max(deep, l.Deep * l.Borne);
+            _deep = Mathf.MoveTowards(_deep, deep, first ? 1 : 0.25f * dt); // with one foot in a hollow she stands lower, not on her toes
+            if (_deep > 1e-5f) _hips.position += Vector3.down * _deep;
             foreach (Leg l in _legs) { Vector3 at = Raise(l, out _); need = Mathf.Max(need, Lack(l, at) * l.Borne); }
-            _sunk = Mathf.MoveTowards(_sunk, Mathf.Min(need, Sink), 0.45f * dt);
+            _sunk = Mathf.MoveTowards(_sunk, Mathf.Min(need, Sink), first ? 1 : 0.45f * dt);
             if (_sunk > 1e-5f) _hips.position += Vector3.down * _sunk;
             foreach (Leg l in _legs)
             {
@@ -120,7 +124,11 @@ namespace DrownedStar.Game.HeroStage
         {
             Vector3 a = l.Ankle.position, heel = l.Ankle.TransformPoint(l.Heel) - a, ball = l.Toe.TransformPoint(l.Ball) - a, tip = l.Toe.TransformPoint(l.Tip) - a;
             float h = a.y + heel.y - ground, b = a.y + Mathf.Min(ball.y, tip.y) - ground, low = Mathf.Min(h, b), face = Face(l), rise = 0;
-            if (!_known || dt <= 0 || (a + l.Off + ball - l.BallWas).sqrMagnitude > 0.36f) Free(l);
+            if (!_known || dt <= 0 || (a + l.Off + ball - l.BallWas).sqrMagnitude > 0.36f)
+            {
+                Free(l);
+                l.Borne = down * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(Near, 0.035f, low)));
+            }
             else if (l.Step >= 0)
             {
                 l.Step += dt / l.Time;
@@ -159,6 +167,8 @@ namespace DrownedStar.Game.HeroStage
             l.Low = low;
             l.Turn = Quaternion.AngleAxis(l.Yaw, Vector3.up);
             l.Goal = a + l.Off + Vector3.up * (rise + l.Clear + (low < 0 ? -low : -low * l.Borne));
+            l.Deep = ground - HeroGround.Level(l.Goal + ball, ground); // each foot finds its own depth in a puddle
+            l.Goal.y -= l.Deep;
         }
 
         // A foot in the air goes round the one that stands.
