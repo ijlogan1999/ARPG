@@ -578,3 +578,5 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D664. In the hair sheet bundles are evened out and single hairs keep their difference, and the hair rises more slowly from the parting. Reason: ninth scene review, ribs and a dark notch looked carved.
 - D665. Her hair is lighter at the roots, and the parting shows skin. Reason: tenth scene review, a black notch; and somebody who stopped caring for herself goes gray from the root.
 - D666. The blow is shown from her front, both hands and the open pages in view. Reason: from her right side the changed arm pointed at the camera and became a stump.
+- D667. The hair sheet is 2048 by 512 with thinner strands, no gaps in the upper part of a card and a soft shine. Reason: the game's hair shader chose too small a picture level and ran single strands together to ribs.
+- D668. The blow is shown from below and close by. Replaces the view of D666. Reason: eleventh scene review, no force in it.

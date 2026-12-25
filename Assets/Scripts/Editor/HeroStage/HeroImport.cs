@@ -31,7 +31,7 @@ namespace DrownedStar.Editor.HeroStage
                 t.mipmapEnabled = true;
                 t.streamingMipmaps = false;
                 t.anisoLevel = 8;
-                t.mipMapBias = name.StartsWith("T_Hair") ? -0.5f : 0; // strands two pixels wide run together to flat strokes otherwise; the camera's temporal smoothing takes the flicker
+                t.mipMapBias = name.StartsWith("T_Hair") ? -0.2f : 0; // strands two pixels wide run together to flat strokes otherwise; the camera's temporal smoothing takes the flicker
                 t.isReadable = name == "T_Stage_Depth"; // her feet ask it how deep the water is
                 t.wrapMode = name.StartsWith("T_Hero") || name.StartsWith("T_Hair") || name.StartsWith("T_Eye") ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
                 t.filterMode = FilterMode.Trilinear;

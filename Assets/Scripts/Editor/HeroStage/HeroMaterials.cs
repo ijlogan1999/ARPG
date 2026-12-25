@@ -307,14 +307,14 @@ namespace DrownedStar.Editor.HeroStage
             {
                 m.SetTexture("_SmoothnessMask", data);
                 m.SetVector("_uvSmoothnessST", new Vector4(1, 1, 0, 0));
-                m.SetFloat("_SmoothnessMin", 0.50f);
-                m.SetFloat("_SmoothnessMax", 0.33f);
+                m.SetFloat("_SmoothnessMin", 0.58f);
+                m.SetFloat("_SmoothnessMax", 0.45f);
             }
-            // little shine: a bright one shows every card as a flat ribbon and makes black hair grey
+            // a soft band of shine; without any, gray hair is clay
             m.SetColor("_SpecularColor", new Color(0.135f, 0.13f, 0.12f)); // a breath warmer than grey: the light of the sky made blue-black hair of it
-            m.SetFloat("_Specular", 0.18f);
+            m.SetFloat("_Specular", 0.7f);
             m.SetFloat("_SpecularShift", 0.10f);
-            m.SetFloat("_SecondarySpecular", 0.08f);
+            m.SetFloat("_SecondarySpecular", 0.4f);
             m.SetFloat("_SecondarySpecularShift", -0.12f);
             m.SetColor("_TransmissionColor", new Color(0.0065f, 0.0053f, 0.0043f)); // tiny, and still seen: with the lamp behind her a tenth of this grey made black hair blond
             m.SetFloat("_TransmissionRim", 0.04f);

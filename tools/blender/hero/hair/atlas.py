@@ -10,6 +10,7 @@ import numpy as np
 from PIL import Image
 HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "hero", "work", "hair")); TEX = os.path.join(OUT, "tex")
 N = 2048; PAD = 5
+LOW = 4  # so many rows of the drawing become one of the file. A card has three times as many rows as columns to the millimetre, and the game's hair shader picks the smaller picture by the denser way: strands of a sixth of a millimetre ran together to ribs of one and a half
 hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) / 255
 ss = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
 DARK, WARM, GREY, WHITE = hx("#302d2a"), hx("#3b3733"), hx("#747372"), hx("#a3a3a2")
@@ -19,12 +20,12 @@ CARDS = dict(
     under_a=(272, .026, .46, dict(old=.92, n=560, clumps=5, ropes=10, pinch=.90, short=.24, opaque=1)),
     under_b=(256, .025, .68, dict(old=.94, n=520, clumps=4, ropes=10, pinch=.90, short=.30, opaque=1)),
     under_c=(224, .021, .52, dict(old=.92, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
-    mid_a=(200, .0170, .60, dict(old=.94, n=330, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.9)),
-    mid_b=(184, .0155, .68, dict(old=.96, n=300, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.9)),
-    mid_g=(176, .0150, .80, dict(n=280, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=.97, wide=1.9, old=1.12)),
-    lock_a=(116, .0095, .60, dict(old=.94, n=130, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.9)),
-    lock_b=(108, .0090, .68, dict(old=.96, n=116, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.9)),
-    lock_g=(100, .0085, .80, dict(n=108, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=.94, wide=1.9, old=1.12)),
+    mid_a=(200, .0170, .60, dict(old=.94, n=511, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.25, opaque=2)),
+    mid_b=(184, .0155, .68, dict(old=.96, n=465, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.25, opaque=2)),
+    mid_g=(176, .0150, .80, dict(n=434, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=.97, wide=1.25, opaque=2, old=1.12)),
+    lock_a=(116, .0095, .60, dict(old=.94, n=201, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.25, opaque=2)),
+    lock_b=(108, .0090, .68, dict(old=.96, n=179, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.25, opaque=2)),
+    lock_g=(100, .0085, .80, dict(n=167, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=.94, wide=1.25, opaque=2, old=1.12)),
     thin_a=(80, .0065, .55, dict(old=.96, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
     thin_g=(68, .0058, .92, dict(old=1.12, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .70, dict(n=3)),
@@ -88,14 +89,14 @@ def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=
         x = way + rope + o * (fold if not stray else 1 + .3 * t) + (bend * (1.0 if stray else .10)) * r.normal(0, .42) * t ** 1.9 + r.uniform(.002, .010) * np.sin(t * r.uniform(9, 24) + r.uniform(0, 6.28)) * (.02 + 1.2 * t * ss(t / .5)); x = mid + half * np.where(np.abs(x) < .86, x, np.sign(x) * (.86 + .14 * np.tanh((np.abs(x) - .86) / .14)))
         end = np.clip(gl[k] * ce[j] * (1 - .35 * short * r.uniform(0, 1) ** 1.5) + r.normal(0, .012), .12, .995); start = enter * (.70 * cs[j] + .30 * r.random()); z = np.clip(.20 * gz[k] + .12 * cz[j] + .38 * r.random() + .30 * (1 - min(abs(o) * M * .9, 1)) * r.uniform(.6, 1), 0, 1); w0 = wide * r.uniform(.78, 1.25); cut = r.random() < .30
         u = np.clip((t - start) / (end - start), 0, 1); W = w0 * (.25 + .75 * ss(u / .07)) * (1 - (.60 if cut else .88) * ss((u - (.80 if cut else .42)) / (.20 if cut else .58))); gk = np.clip(grey + (.02 * cg[j] if .1 < grey < .97 else 0), 0, 1); H.append((z, x, W, start, end, color(r, gk, z, tone=1 + .4 * (gt[k] * ct[j] - 1), old=old), r.random(), .30 * np.clip(o * M * .8, -1, 1) + .10 * np.clip((c[j] - g[k]) * clumps, -1, 1)))
-    if opaque:  # what lies below in a dense card: no light comes through its upper two thirds
+    if opaque:  # what lies below in a dense card: no light comes through its upper two thirds. In the cards above it (2) gaps between the strands were seen as dark grooves
         m = int(w * .75)
-        for i in range(m): x0 = (i + .5) / m * 2 - 1; e = r.uniform(.60, .82); H.append((-.1, mid + half * .985 * x0 * (1 - .05 * t) + .8 * np.sin(t * 9 + i), np.full(h, 2.9) * (1 - .8 * ss((t - e + .2) / .2)), enter * (.30 + .70 * r.random()), e, color(r, grey * .5, 0), r.random(), 0))
+        for i in range(m): x0 = (i + .5) / m * 2 - 1; e = r.uniform(.60, .82) if opaque == 1 else r.uniform(.30, .74) * (1 - .35 * x0 * x0); H.append((-.1, mid + half * (.985 if opaque == 1 else .93) * x0 * (1 - .05 * t) + .8 * np.sin(t * 9 + i), np.full(h, 2.9) * (1 - .8 * ss((t - e + .2) / .2)), enter * (.30 + .70 * r.random()), e, color(r, grey * (.5 if opaque == 1 else .95), 0 if opaque == 1 else .6, old=0 if opaque == 1 else old), r.random(), 0))
     for z, x, W, a, b, c_, rnd, tl in sorted(H, key=lambda q: q[0]): S.strand(x, W, a, b, c_, rnd, max(z, 0), tl)
     return even(S.done())
 
 
-def even(q, wide=9.0, share=.65):
+def even(q, wide=3.5, share=.68):
     """Single hairs differ, bundles a millimetre wide do not: what is lighter or darker over more than a few hairs is taken back toward the mean of its row. Otherwise every bundle reads as a carved rib."""
     a, c, n, d = q; k = np.exp(-.5 * (np.arange(-15, 16) / wide) ** 2); blur = lambda m: sum(g * np.roll(m, i - 15, 1) for i, g in enumerate(k)) / k.sum(); L, A = c.mean(2), a[..., 0]; near = blur(L) / np.maximum(blur(A), 1e-3); row = L.sum(1) / np.maximum(A.sum(1), 1e-3); K = np.exp(-.5 * (np.arange(-60, 61) / 25) ** 2); row = np.convolve(np.pad(row, 60, mode="edge"), K / K.sum(), "valid")
     return a, c * (np.clip(row[:, None] / np.maximum(near, 1e-3), .5, 2) ** share)[..., None], n, d
@@ -134,7 +135,7 @@ def build(seed=11):
     def put(x, y, q): h, w = q[0].shape[:2]; s = np.s_[y:y + h, x:x + w]; k = np.maximum(q[0], 1e-6); a[s] = q[0][..., 0]; c[s], n[s], d[s] = q[1] / k, q[2] / k, q[3] / k
     for i, (k, (w, _m, g, o)) in enumerate(CARDS.items()): m = PARTS.get(k, 1); [put(x, j * (N // m), (single if k in PARTS else card)(w, N // m, np.random.default_rng(seed + i + 50 * j), g, **{**o, "n": o["n"][j] if isinstance(o["n"], tuple) else o["n"]})) for j in range(m)]; x += w
     for i, (k, j) in enumerate(CELLS): put(x + (i % 2) * SMALL // 2, (i // 2) * (N // 12), cell(k, SMALL // 2, N // 12, np.random.default_rng(seed + 100 + i), j))
-    c, d = spread(c, a), spread(d, a); n = spread(n, a) + [0, 0, 1e-3]; n = n + np.array([0, 0, 1]) * (1 - np.minimum(a * 4, 1))[..., None] * .5; n /= np.linalg.norm(n, axis=-1, keepdims=True); os.makedirs(TEX, exist_ok=True); q8 = lambda v: (np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)
+    c, d = spread(c, a), spread(d, a); n = spread(n, a) + [0, 0, 1e-3]; n = n + np.array([0, 0, 1]) * (1 - np.minimum(a * 4, 1))[..., None] * .5; m = np.maximum(a, 1e-4)[..., None]; low = lambda v: v.reshape(N // LOW, LOW, N, -1).mean(1); c, n, d, a = low(c * m) / low(m), low(n * m) / low(m), low(d * m) / low(m), low(a)[..., 0]; n /= np.linalg.norm(n, axis=-1, keepdims=True); os.makedirs(TEX, exist_ok=True); q8 = lambda v: (np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)
     Image.fromarray(np.dstack([q8(c), q8(a)])).save(os.path.join(TEX, "T_Hair_BaseColor.png"), compress_level=4); Image.fromarray(q8(n * .5 + .5)).save(os.path.join(TEX, "T_Hair_Normal.png"), compress_level=4); Image.fromarray(np.dstack([q8(d), q8(a)])).save(os.path.join(TEX, "T_Hair_Data.png"), compress_level=4); Image.fromarray(q8((.96 + .04 * ss(d[..., 0] / .30)) * (.92 + .08 * ss(d[..., 2] * 1.5)))).convert("RGB").save(os.path.join(TEX, "T_Hair_AO.png"), compress_level=4)
     print("atlas %.1fs" % (time.time() - t0), flush=True); return a
 
