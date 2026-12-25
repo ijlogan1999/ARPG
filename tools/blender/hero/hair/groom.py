@@ -58,7 +58,7 @@ class Mass:
     def __init__(s, h, A):
         e, _n, f = h.skull(A[:, 2:]); e, f = e.ravel(), f.reshape(-1, 3); s.h = h; u = np.nonzero(density(h.V - h.J) > .3)[0]; u = u[::max(len(u) // 7000, 1)]; V = h.V[u]; E = e[cKDTree(f).query(V, k=45, workers=2)[1]]; m, o = np.percentile(E, 45, axis=1), np.percentile(E, 74, axis=1); s.t = cKDTree(V); nb = s.t.query(V, k=40, workers=2)[1]; s.o = o
         for _ in range(3): m, s.o = m[nb].mean(1), s.o[nb].mean(1)
-        q = V - h.J; x, y = q[:, 0], q[:, 1]; d = np.where(y < .030, np.abs(x - part(y)), np.hypot(x - part(.030), y - .030)); s.m = np.clip(.90 * m + .0008 * ss((q[:, 2] - .085) / .02) + .0008, .0006, .0140) * np.where(q[:, 2] > .085, .10 + .90 * ss((d - .0005) / .022), 1) * (.12 + .88 * ss((h.border(V) - .002) / .024))
+        q = V - h.J; x, y = q[:, 0], q[:, 1]; d = np.where(y < .030, np.abs(x - part(y)), np.hypot(x - part(.030), y - .030)); s.m = np.clip(.90 * m + .0008 * ss((q[:, 2] - .085) / .02) + .0008, .0006, .0140) * np.where(q[:, 2] > .085, .08 + .92 * ss((d - .0005) / .034), 1) * (.12 + .88 * ss((h.border(V) - .002) / .024))
 
     def __call__(s, P, top=False):
         q = P.reshape(-1, 3); d, i = s.t.query(q, k=6, workers=2); w = 1 / (d + 1e-3) ** 2; return (((s.o if top else s.m)[i] * w).sum(1) / w.sum(1)).reshape(P.shape[:-1])

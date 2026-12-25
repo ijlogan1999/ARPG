@@ -17,7 +17,7 @@ SOFT = np.array([.45, .75, 1.0])  # normals for the light lean less to the sides
 
 def opening(y):
     """Half the width of bare scalp along the parting: widest over the forehead, never even, closed behind the crown."""
-    return ss((.016 - y) / .050) * np.clip(.0016 + .0009 * np.sin(y * 230 + 1) + .0006 * np.sin(y * 610), .0004, None)
+    return ss((.028 - y) / .090) * np.clip(.0010 + .0004 * np.sin(y * 230 + 1) + .0003 * np.sin(y * 610), .0004, None)
 
 
 def greyness(P):
@@ -90,7 +90,7 @@ def plan(h, seed=5):
     K = np.concatenate([O, A[white] + side_ * ss(np.linspace(0, 1, A.shape[1]) / .3)[None, :, None], A[keep[n0:]]]); s2, r2 = seam[keep], root[keep]; s2[:len(over)], r2[:len(over)] = False, 0  # the streak lies side by side in five locks that every level keeps
     free = loose + loose + [486, 501, 353, 209, 209] + [486, 501, 353, 743, 486, 501, 209, 353]; nf = len(free); cut = np.append(np.ones(5), r.uniform(.70, .96, nf - 5)); Z = gather(G.even([p[:max(int(round(len(p) * f)), 9)] for p, f in zip(A[free], cut)], A.shape[1]) + np.where(np.arange(nf) < 5, 0, 1)[:, None, None] * r.normal(0, .0046, (nf, 1, 3)) * [1, 1, .6] * ss(np.linspace(0, 1, A.shape[1]) / .4)[None, :, None], free, 19)
     layer("free", Z, np.where(np.arange(nf) < 10, .0056, .0042), ["thin_a", "thin_g"], np.tile([1.0, .0], (nf, 1)), range(nf), .16, .0010, r.uniform(.006, .016, nf), seam=np.ones(nf, bool)); L["free"]["roll"][5:10] += np.array([1, -1, 1, 1, -1]) * 1.05  # some are turned, or she has no forelock from the side
-    slim = lambda i: 1 - .42 * ss((q[i, 1] + .035) / .045)  # narrow locks behind the crown: broad ones lay there like shingles (D693)
+    slim = lambda i: .76 - .18 * ss((q[i, 1] + .035) / .045)  # narrow locks behind the crown: broad ones lay there like shingles (D693)
     layer("mid", A[m], slim(m) * .0112 * np.clip(r.lognormal(0, .28, len(m)), .6, 1.6) * np.where(ln[m] < .040, .82, 1.0) * np.where(seam[m], 1.12, 1.0) * rim(A[m, 0]), ["mid_a", "mid_b", "mid_g"], W3(g[m], st[m]), range(len(hero)), .10, .0010 + .0030 * st[m], root[m], seam=seam[m])
     layer("lock", K + r.normal(0, .0009, (len(keep), 1, 3)) * (np.arange(len(keep)) >= n0)[:, None, None], slim(keep) * .0066 * np.where(np.arange(len(keep)) < n0 + len(hero), 1.3, np.clip(r.lognormal(0, .35, len(keep)), .5, 1.8)), ["lock_a", "lock_b", "lock_g"], W3(g[keep], st[keep]), range(n0 + len(hero)), .22, np.clip(R[keep] * .30, .0008, .0018) + .0032 * st[keep], r2, seam=s2)
     # ---- thin locks and single hairs that left the mass: crown, over the ears, nape, along the parting
@@ -139,7 +139,7 @@ def ribbons(h, C, n, seg, cols, wide, layer, U, far=1.0):
     x = np.linspace(-1, 1, cols + 1); arch = dict(mid=.13)[layer] if layer == "mid" else 0; pale = np.array([str(q).endswith("_g") for q in C["K"][:n]])[:, None]; up = (C["up"][:n, None] + .0007 * pale) * np.where(C["root"][:n, None] > 0, ss(t / np.where(pale, .07, .25)), 1); V = P[:, :, None] + B[:, :, None] * (w[..., None] / 2 * x)[..., None] + Nf[:, :, None] * (up[..., None] + arch * w[..., None] * (.5 - np.abs(x)) * (ss(t / .2) * (1 - .9 * even))[..., None])[..., None]
     seam = C["seam"][:n].astype(bool)
     if seam.any():  # the parting is one line: the first edge of every card that begins there runs along it, not across the card
-        X = V[seam] - h.J; t0 = T[seam][:, 0]; t0 = un(t0 - sk[seam][:, 0] * (t0 * sk[seam][:, 0]).sum(1)[:, None]); k = np.sign(X[:, 2, :, 0].mean(1) - G.part(X[:, 2, :, 1].mean(1)))[:, None]; gap = np.random.default_rng(seg).uniform(-.0015, .0014, (len(X), 1)) + opening(X[:, 0, :, 1]) + np.random.default_rng(seg + 9).uniform(-.0006, .0006, X[:, 0, :, 0].shape); s0 = 0 * gap  # each begins a little beyond the line or short of it, and in front they leave a finger-drawn line of scalp open: closed, the two halves were two caps that met in a ridge (D697)
+        X = V[seam] - h.J; t0 = T[seam][:, 0]; t0 = un(t0 - sk[seam][:, 0] * (t0 * sk[seam][:, 0]).sum(1)[:, None]); k = np.sign(X[:, 2, :, 0].mean(1) - G.part(X[:, 2, :, 1].mean(1)))[:, None]; gap = np.random.default_rng(seg).uniform(-.0010, .0009, (len(X), 1)) + opening(X[:, 0, :, 1]) + np.random.default_rng(seg + 9).uniform(-.0006, .0006, X[:, 0, :, 0].shape); s0 = 0 * gap  # each begins a little beyond the line or short of it, and in front they leave a finger-drawn line of scalp open: closed, the two halves were two caps that met in a ridge (D697)
         for _ in range(3): q = X[:, 0] + t0[:, None] * s0[..., None]; s0 = np.clip(s0 + (G.part(q[..., 1]) + k * gap - q[..., 0]) / (k * np.maximum(k * t0[:, None, 0], .35)), -.012, .012)
         s0 = s0 * ss((.026 - X[:, 0, :, 1]) / .010); V[seam] += (t0[:, None, None] * s0[:, None, :, None]) * (1 - ss((t[seam] * ln[seam][:, None] - .024) / .045))[..., None, None]  # flat on the head and until the hair has bent over, or every card shows its own corner on the crest
     least = dict(under=.0005, mid=.0009, lock=.0015, thin=.0019, fly=.0019, baby=.0003)[layer] + np.minimum((ln / seg) ** 2 / .75, .003)[:, None, None] * (1 if layer != "baby" else 0); low = 0 if layer in ("under", "baby") else h.mass(V); own = (C["root"][:n] == 0) & (layer not in ("under", "baby")); V[:, 1:] = h.clear(V[:, 1:], least + (low if np.ndim(low) == 0 else low[:, 1:]))
