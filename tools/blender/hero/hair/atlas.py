@@ -29,7 +29,7 @@ CARDS = dict(
     thin_a=(80, .0065, 0.24, dict(old=1.00, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
     thin_g=(68, .0058, 0.62, dict(old=1.00, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .60, dict(n=3)),
-    baby=(52, .0060, .90, dict(n=(8, 6, 4, 2), wide=1.7, lo=.25, white=0, light=1.0)))  # baby0 stands in the hair line, baby3 farthest out
+    baby=(52, .0060, .50, dict(n=(8, 6, 4, 2), wide=1.7, lo=.25, white=0, light=1.0)))  # baby0 stands in the hair line, baby3 farthest out
 PARTS = dict(fly=2, baby=4)  # these columns hold several short cards one above the other: fly0, fly1, baby0 ...
 FULL = {k: 1 - o.get("enter", .30) for k, (_w, _m, _g, o) in CARDS.items()}  # v at which all strands of a column have left the skin
 SMALL = 164  # the last column: two rows of 12 cells for brows and lashes
