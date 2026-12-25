@@ -20,12 +20,12 @@ CARDS = dict(
     under_a=(272, .026, 0.10, dict(old=0.95, n=560, clumps=5, ropes=10, pinch=.90, short=.24, opaque=1)),
     under_b=(256, .025, 0.16, dict(old=0.95, n=520, clumps=4, ropes=10, pinch=.90, short=.30, opaque=1)),
     under_c=(224, .021, 0.10, dict(old=0.95, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
-    mid_a=(200, .0170, 0.20, dict(old=1.00, n=243, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
-    mid_b=(184, .0155, 0.34, dict(old=1.00, n=221, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
-    mid_g=(176, .0150, 0.50, dict(n=206, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=1.00, wide=2.9, opaque=2, old=1.04)),
-    lock_a=(116, .0095, 0.20, dict(old=1.00, n=95, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
-    lock_b=(108, .0090, 0.34, dict(old=1.00, n=85, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
-    lock_g=(100, .0085, 0.50, dict(n=79, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=1.00, wide=2.9, opaque=2, old=1.04)),
+    mid_a=(200, .0170, 0.25, dict(old=1.00, n=243, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
+    mid_b=(184, .0155, 0.33, dict(old=1.00, n=221, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
+    mid_g=(176, .0150, 0.41, dict(n=206, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=1.00, wide=2.9, opaque=2, old=1.04)),
+    lock_a=(116, .0095, 0.25, dict(old=1.00, n=95, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
+    lock_b=(108, .0090, 0.33, dict(old=1.00, n=85, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
+    lock_g=(100, .0085, 0.41, dict(n=79, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=1.00, wide=2.9, opaque=2, old=1.04)),
     thin_a=(80, .0065, 0.24, dict(old=1.00, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
     thin_g=(68, .0058, 0.62, dict(old=1.00, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .60, dict(n=3)),
@@ -84,9 +84,9 @@ def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=
     m = max(int(ropes), 1); c = np.concatenate([g[k] + ((np.arange(m) + U(.2, .8, m)) / m * 2 - 1) * 1.04 / clumps for k in range(clumps)]); ck = np.repeat(np.arange(clumps), m); M = len(c); cz, ct, ca, cf, cp, ce = U(0, 1, M), U(.86, 1.14, M), U(.006, .028, M), U(.3, 1.0, M), U(0, 6.28, M), 1 - short * U(0, .55, M) ** 1.3; cg = r.normal(0, 1, M); cs = U(0, 1, M)
     fold = 1 - (1 - fold) * ss((t - .02) / .55)
     for i in range(n):
-        x0 = np.clip((i + r.random()) / n * 2 - 1, -1, 1); j = int(np.argmin(np.abs(c - x0) + np.abs(r.normal(0, .10 / clumps, M)))); k = ck[j]; stray = r.random() < (.11 if n > 30 else .22); o = x0 - c[j]; gather = 1 - (1 - (pinch if not stray else 1.05)) * ss((t - .03) / .92) ** .85
+        x0 = np.clip((i + r.random()) / n * 2 - 1, -1, 1); j = int(np.argmin(np.abs(c - x0) + np.abs(r.normal(0, .10 / clumps, M)))); k = ck[j]; stray = r.random() < (.30 if n > 30 else .22); o = x0 - c[j]; gather = 1 - (1 - (pinch if not stray else 1.05)) * ss((t - .03) / .92) ** .85
         way = g[k] * (1 - .10 * ss(t)) + .16 * go[k] * t ** 1.6 / clumps ** .5 + .04 * np.sin(t * 4.4 * gg[k] + gp[k]) * t; rope = (c[j] - g[k]) * gather + ca[j] * np.sin(6.28 * cf[j] * t + cp[j]) * t ** .6 * ss(t / .5) / clumps ** .3
-        x = way + rope + o * (fold if not stray else 1 + .3 * t) + (bend * (1.0 if stray else .10)) * r.normal(0, .42) * t ** 1.9 + r.uniform(.002, .010) * np.sin(t * r.uniform(9, 24) + r.uniform(0, 6.28)) * (.02 + 1.2 * t * ss(t / .5)); x = mid + half * np.where(np.abs(x) < .86, x, np.sign(x) * (.86 + .14 * np.tanh((np.abs(x) - .86) / .14)))
+        x = way + rope + o * (fold if not stray else 1 + .3 * t) + (bend * (1.0 if stray else .10)) * r.normal(0, .42) * t ** 1.9 + (r.uniform(.008, .045) if n > 30 else r.uniform(.002, .010)) * np.sin(t * r.uniform(5, 16) + r.uniform(0, 6.28)) * (.02 + 1.2 * t * ss(t / .5)); x = mid + half * np.where(np.abs(x) < .86, x, np.sign(x) * (.86 + .14 * np.tanh((np.abs(x) - .86) / .14)))
         end = np.clip(gl[k] * ce[j] * (1 - .35 * short * r.uniform(0, 1) ** 1.5) + r.normal(0, .012), .12, .995); start = enter * (.70 * cs[j] + .30 * r.random()); z = np.clip(.20 * gz[k] + .12 * cz[j] + .38 * r.random() + .30 * (1 - min(abs(o) * M * .9, 1)) * r.uniform(.6, 1), 0, 1); w0 = wide * r.uniform(.42, 1.25); cut = r.random() < .30
         u = np.clip((t - start) / (end - start), 0, 1); W = w0 * (.25 + .75 * ss(u / .07)) * (1 - (.60 if cut else .88) * ss((u - (.80 if cut else .42)) / (.20 if cut else .58))); gk = np.clip(grey + (.02 * cg[j] if .1 < grey < .97 else 0), 0, 1); H.append((z, x, W, start, end, color(r, gk, z, tone=1 + .4 * (gt[k] * ct[j] - 1), old=old), r.random(), .30 * np.clip(o * M * .8, -1, 1) + .10 * np.clip((c[j] - g[k]) * clumps, -1, 1)))
     if opaque:  # what lies below in a dense card: no light comes through its upper two thirds. In the cards above it (2) gaps between the strands were seen as dark grooves
@@ -96,8 +96,8 @@ def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=
     return even(S.done())
 
 
-def even(q, wide=6.0, share=.75):
-    """Single hairs differ, bundles a millimetre wide do not: what is lighter or darker over more than a few hairs is taken back toward the mean of its row. Otherwise every bundle reads as a carved rib."""
+def even(q, wide=2.6, share=.92):
+    """Single hairs differ, bundles of half a millimetre do not (D690: shrunk to the size of a portrait they were regular grooves): what is lighter or darker over more than a few hairs is taken back toward the mean of its row. Otherwise every bundle reads as a carved rib."""
     a, c, n, d = q; k = np.exp(-.5 * (np.arange(-15, 16) / wide) ** 2); blur = lambda m: sum(g * np.roll(m, i - 15, 1) for i, g in enumerate(k)) / k.sum(); L, A = c.mean(2), a[..., 0]; near = blur(L) / np.maximum(blur(A), 1e-3); row = L.sum(1) / np.maximum(A.sum(1), 1e-3); K = np.exp(-.5 * (np.arange(-60, 61) / 25) ** 2); row = np.convolve(np.pad(row, 60, mode="edge"), K / K.sum(), "valid")
     return a, c * (np.clip(row[:, None] / np.maximum(near, 1e-3), .5, 2) ** share)[..., None], n, d
 
