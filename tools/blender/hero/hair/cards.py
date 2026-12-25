@@ -8,11 +8,16 @@ import groom as G
 from groom import ss, un
 from scipy.spatial import cKDTree
 # triangles are 2 * steps * columns per card. layer: cards, steps, columns, width factor
-LOD = [dict(under=(84, 8, 1, 1.0), mid=(230, 10, 1, 1.0), lock=(330, 8, 1, 1.0), free=(23, 14, 1, 1.0), thin=(290, 5, 1, 1.0), fly=(180, 4, 1, 1.0), baby=(420, 2, 1, 1.0)),
+LOD = [dict(under=(84, 8, 1, 1.0), mid=(230, 10, 1, 1.0), lock=(330, 8, 1, 1.0), free=(23, 14, 1, 1.0), thin=(290, 5, 1, 1.0), fly=(180, 4, 1, 1.0), baby=(500, 2, 1, 1.0)),
        dict(under=(66, 7, 1, 1.10), mid=(130, 6, 1, 1.12), lock=(88, 5, 1, 1.18), free=(12, 8, 1, 1.12), thin=(44, 5, 1, 1.25), fly=(0, 3, 1, 1.0), baby=(90, 2, 1, 1.2)),
        dict(under=(50, 5, 1, 1.35), mid=(88, 4, 1, 1.40), lock=(52, 4, 1, 1.7), free=(8, 6, 1, 1.5), thin=(0, 3, 1, 1.0), fly=(0, 3, 1, 1.0), baby=(0, 2, 1, 1.0))]
 CHAIN = ("Hair_F_1", "Hair_F_2")
 SOFT = np.array([.45, .75, 1.0])  # normals for the light lean less to the sides than the head does: beside a low lamp the edge between light and dark fell on the parting, and she had two colours of hair (D695)
+
+
+def opening(y):
+    """Half the width of bare scalp along the parting: widest over the forehead, never even, closed behind the crown."""
+    return ss((.016 - y) / .050) * np.clip(.0016 + .0009 * np.sin(y * 230 + 1) + .0006 * np.sin(y * 610), .0004, None)
 
 
 def greyness(P):
@@ -119,6 +124,9 @@ def plan(h, seed=5):
     n = 40; k = np.where(np.arange(n) % 5 < 3, 1.0, -1.0); S = root_(np.append(r.uniform(-.086, -.034, 26), r.uniform(-.034, .020, 14)), k * r.uniform(.002, .009, n)); e = h.mass(S, True) + r.uniform(.0010, .0032, n)
     P = G.grow(h, S, r.uniform(.028, .050, n), e, r, wild=.35, down=.10, end=e * r.uniform(.8, 1.5, n), pull=np.stack([-2.0 * k, r.uniform(-.1, .8, n), 0 * k], 1)); layer("cross", P, .0062, ["fly0", "fly1"], np.ones((n, 2)), (), .3); a = L.pop("cross"); L["fly"] = {q: np.concatenate([a[q], L["fly"][q]]) for q in a}
     n = 48; S = root_(np.append(r.uniform(-.090, -.030, 32), r.uniform(-.030, .024, 16)), r.uniform(-.0016, .0016, n)); P = G.grow(h, S, r.uniform(.009, .019, n), r.uniform(.0022, .0060, n), r, wild=1.1, down=0, end=r.uniform(.0014, .0052, n)); layer("new", P, .0054, ["baby0", "baby1", "baby2"], np.ones((n, 3)), (), .4); a = L.pop("new"); L["baby"] = {q: np.concatenate([a[q], L["baby"][q]]) for q in a}
+    # ---- her left of the parting the hair begins at the edge of the forehead and lies away from it, so the edge was a cut: fine short hairs of every length grow in front of it (D697)
+    r = np.random.default_rng(seed + 307); seen = cKDTree(h.skull(F)[2]); p = G.scatter(h, r, lambda q: .0022, lambda q: (G.density(q, .014) > .30) & (np.abs(seen.query(q + J)[0] - .0030) < .0022) & (q[:, 0] > .0395) & (q[:, 0] < .072) & (q[:, 1] < -.044) & (q[:, 2] > .070)); p = p[r.permutation(len(p))][:80]; n = len(p)
+    P = G.grow(h, p, r.uniform(.012, .030, n), r.uniform(.0010, .0030, n), r, wild=.42, down=.12); layer("new", P, r.uniform(.0034, .0056, n), ["baby1", "baby2", "baby3"], np.ones((n, 3)), (), .3); a = L.pop("new"); L["baby"] = {q: np.concatenate([a[q], L["baby"][q]]) for q in a}; print("edge on her left: %d cards" % n, flush=True)
     return L
 
 
@@ -131,7 +139,7 @@ def ribbons(h, C, n, seg, cols, wide, layer, U, far=1.0):
     x = np.linspace(-1, 1, cols + 1); arch = dict(mid=.13)[layer] if layer == "mid" else 0; pale = np.array([str(q).endswith("_g") for q in C["K"][:n]])[:, None]; up = (C["up"][:n, None] + .0007 * pale) * np.where(C["root"][:n, None] > 0, ss(t / np.where(pale, .07, .25)), 1); V = P[:, :, None] + B[:, :, None] * (w[..., None] / 2 * x)[..., None] + Nf[:, :, None] * (up[..., None] + arch * w[..., None] * (.5 - np.abs(x)) * (ss(t / .2) * (1 - .9 * even))[..., None])[..., None]
     seam = C["seam"][:n].astype(bool)
     if seam.any():  # the parting is one line: the first edge of every card that begins there runs along it, not across the card
-        X = V[seam] - h.J; t0 = T[seam][:, 0]; t0 = un(t0 - sk[seam][:, 0] * (t0 * sk[seam][:, 0]).sum(1)[:, None]); k = np.sign(X[:, 2, :, 0].mean(1) - G.part(X[:, 2, :, 1].mean(1)))[:, None]; gap = np.random.default_rng(seg).uniform(-.0045, .0016, (len(X), 1)) + np.random.default_rng(seg + 9).uniform(-.0006, .0006, X[:, 0, :, 0].shape); s0 = 0 * gap  # each begins a little beyond the line or short of it: cut at one line they met in a crack
+        X = V[seam] - h.J; t0 = T[seam][:, 0]; t0 = un(t0 - sk[seam][:, 0] * (t0 * sk[seam][:, 0]).sum(1)[:, None]); k = np.sign(X[:, 2, :, 0].mean(1) - G.part(X[:, 2, :, 1].mean(1)))[:, None]; gap = np.random.default_rng(seg).uniform(-.0015, .0014, (len(X), 1)) + opening(X[:, 0, :, 1]) + np.random.default_rng(seg + 9).uniform(-.0006, .0006, X[:, 0, :, 0].shape); s0 = 0 * gap  # each begins a little beyond the line or short of it, and in front they leave a finger-drawn line of scalp open: closed, the two halves were two caps that met in a ridge (D697)
         for _ in range(3): q = X[:, 0] + t0[:, None] * s0[..., None]; s0 = np.clip(s0 + (G.part(q[..., 1]) + k * gap - q[..., 0]) / (k * np.maximum(k * t0[:, None, 0], .35)), -.012, .012)
         s0 = s0 * ss((.026 - X[:, 0, :, 1]) / .010); V[seam] += (t0[:, None, None] * s0[:, None, :, None]) * (1 - ss((t[seam] * ln[seam][:, None] - .024) / .045))[..., None, None]  # flat on the head and until the hair has bent over, or every card shows its own corner on the crest
     least = dict(under=.0005, mid=.0009, lock=.0015, thin=.0019, fly=.0019, baby=.0003)[layer] + np.minimum((ln / seg) ** 2 / .75, .003)[:, None, None] * (1 if layer != "baby" else 0); low = 0 if layer in ("under", "baby") else h.mass(V); own = (C["root"][:n] == 0) & (layer not in ("under", "baby")); V[:, 1:] = h.clear(V[:, 1:], least + (low if np.ndim(low) == 0 else low[:, 1:]))
