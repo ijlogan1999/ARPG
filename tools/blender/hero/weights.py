@@ -289,6 +289,13 @@ def vent(D, W, reach=.17):
     k = (step(top[2] - reach, top[2] - .01, z[on]) * step(top[2] + .08, top[2] + .02, z[on]) * step(.13, .06, np.abs(V[on, 0] - top[0])))[:, None]; W = W.copy(); W[on] = W[on] * (1 - k) + T * k; print("vent opens from", top.round(3), int(on.sum()), "points"); return W
 
 
+def buttoned(D, W):
+    """Below the belt the right front lies under the left one and is buttoned to it: where they overlap both go with the same joints, or one rubs through the other."""
+    from scipy.spatial import cKDTree
+    V, I = D["V"].astype(float), np.array([str(k) for k in D["isls"]])[D["isl"]]; a, b = (np.nonzero(np.isin(I, ("coat." + n, "coat." + n + ":in")))[0] for n in ("RightFront", "LeftFront")); k = step(-.062, -.030, V[a, 0]) * step(1.15, 1.10, V[a, 2]) * (V[a, 1] < 0); a, k = a[k > 0], k[k > 0][:, None]
+    d, i = cKDTree(V[b][:, [0, 2]]).query(V[a][:, [0, 2]], k=6); g = 1 / (d + .002); T = np.einsum("ij,ijk->ik", g / g.sum(1, keepdims=True), W[b[i]]); W = W.copy(); W[a] = W[a] * (1 - k) + T * k; print("buttoned front:", len(a), "points"); return W
+
+
 def hems(D):
     """Corners of the cloth that the joints of the coat carry, so that no tip of the hem dips into the ground between two chains."""
     p = os.path.join(RIG, "chains.json"); B = json.load(open(p)); V, W, N = D["V"].astype(float), D["W"], [str(b) for b in D["bones"]]; ways = np.array([(a, b, c) for a in (-1, 0, 1) for b in (-1, 0, 1) for c in (-1, 0, 1) if a or b or c])
@@ -306,5 +313,5 @@ if __name__ == "__main__":
         if (sys.argv[1:] and z not in sys.argv[1:]) or z == "Bound_Hipstrap" or re.search("_[PTC]$", z): continue
         D = dict(np.load(p))
         if "part" not in D: continue  # hair and eyes bring their own
-        W = R.zone(z, D); W = knuckles(D, W, R.names, R.S); assert np.isfinite(W).all(), z; W = web(D, W, R.names) if z == "Bound_Glove" else vent(D, W) if z == "Bound_Coat" else W; W = limit(W); u = np.nonzero(W.max(0) > 0)[0]; D["W"], D["bones"] = W[:, u].astype(np.float32), np.array([R.names[k] for k in u]); np.savez(p, **D); print("%-20s %6d points, %2d bones" % (os.path.basename(p), len(W), len(u)), flush=True)
+        W = R.zone(z, D); W = knuckles(D, W, R.names, R.S); assert np.isfinite(W).all(), z; W = web(D, W, R.names) if z == "Bound_Glove" else buttoned(D, vent(D, W)) if z == "Bound_Coat" else W; W = limit(W); u = np.nonzero(W.max(0) > 0)[0]; D["W"], D["bones"] = W[:, u].astype(np.float32), np.array([R.names[k] for k in u]); np.savez(p, **D); print("%-20s %6d points, %2d bones" % (os.path.basename(p), len(W), len(u)), flush=True)
         if z == "Bound_Coat": hems(D)

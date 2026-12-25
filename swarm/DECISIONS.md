@@ -564,3 +564,7 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D650. Rain in twice as many streaks, half as long and fainter, none in front of a portrait. Reason: single long ones looked like scratches in the picture.
 - D651. A chain link that sinks into the cloth of the parcel is lifted onto it when the pieces are put together; the grime inside the shirt collar ends before the open front. Reason: one link was missing in the row, and the grime looked like a black sliver beside her throat.
 - D652. The painting tool now writes the smoothed relief of a piece back into its map. Reason: for the page edges and the glove it had been thrown away, together with all painted seams; that was why one looked like wood and the other like a bare hand.
+- D653. The two fronts of the greatcoat hang on the same joints where they are buttoned over each other. Reason: the torn right one rubbed through the left one in the spell.
+- D654. One more shape for the shoulder: the arm across the body. Reason: when her glove grips the changed arm, cap and sleeve broke apart into a notch.
+- D655. No puddles in the walled part of the yard, only out on the quay. Reason: from the game's camera water between dark walls mirrors nothing but walls and reads as a stain; wet stones carry the lamp better.
+- D656. Hair in thinner strands with less shadow between them, coat dye between blue and brown, portraits with the lamp in the picture or at her side. Reason: fifth scene review.

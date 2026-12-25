@@ -19,12 +19,12 @@ CARDS = dict(
     under_a=(272, .026, .46, dict(old=.92, n=560, clumps=5, ropes=10, pinch=.55, short=.24, opaque=1)),
     under_b=(256, .025, .68, dict(old=.94, n=520, clumps=4, ropes=10, pinch=.50, short=.30, opaque=1)),
     under_c=(224, .021, .52, dict(old=.92, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
-    mid_a=(200, .0170, .46, dict(old=.94, n=225, clumps=3, ropes=11, pinch=.42, short=.46, enter=.38, fold=.58)),
-    mid_b=(184, .0155, .70, dict(old=.96, n=200, clumps=3, ropes=11, pinch=.40, short=.46, enter=.38, fold=.58)),
-    mid_g=(176, .0150, .92, dict(n=185, clumps=3, ropes=11, pinch=.40, short=.42, enter=.36, fold=.58, old=1.12)),
-    lock_a=(116, .0095, .44, dict(old=.94, n=92, clumps=2, ropes=9, pinch=.30, short=.48, enter=.44, fold=.50)),
-    lock_b=(108, .0090, .70, dict(old=.96, n=80, clumps=2, ropes=9, pinch=.30, short=.48, enter=.44, fold=.50)),
-    lock_g=(100, .0085, .92, dict(n=76, clumps=1, ropes=12, pinch=.34, short=.40, enter=.40, fold=.50, old=1.12)),
+    mid_a=(200, .0170, .46, dict(old=.94, n=330, clumps=3, ropes=17, pinch=.58, short=.50, enter=.46, fold=.84, wide=1.9)),
+    mid_b=(184, .0155, .70, dict(old=.96, n=300, clumps=3, ropes=17, pinch=.56, short=.50, enter=.46, fold=.84, wide=1.9)),
+    mid_g=(176, .0150, .92, dict(n=280, clumps=3, ropes=17, pinch=.56, short=.46, enter=.44, fold=.84, wide=1.9, old=1.12)),
+    lock_a=(116, .0095, .44, dict(old=.94, n=130, clumps=2, ropes=13, pinch=.44, short=.52, enter=.50, fold=.78, wide=1.9)),
+    lock_b=(108, .0090, .70, dict(old=.96, n=116, clumps=2, ropes=13, pinch=.44, short=.52, enter=.50, fold=.78, wide=1.9)),
+    lock_g=(100, .0085, .92, dict(n=108, clumps=1, ropes=15, pinch=.46, short=.46, enter=.46, fold=.78, wide=1.9, old=1.12)),
     thin_a=(80, .0065, .55, dict(old=.96, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
     thin_g=(68, .0058, .92, dict(old=1.12, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .70, dict(n=3)),
@@ -129,7 +129,7 @@ def build(seed=11):
     for i, (k, (w, _m, g, o)) in enumerate(CARDS.items()): m = PARTS.get(k, 1); [put(x, j * (N // m), (single if k in PARTS else card)(w, N // m, np.random.default_rng(seed + i + 50 * j), g, **{**o, "n": o["n"][j] if isinstance(o["n"], tuple) else o["n"]})) for j in range(m)]; x += w
     for i, (k, j) in enumerate(CELLS): put(x + (i % 2) * SMALL // 2, (i // 2) * (N // 12), cell(k, SMALL // 2, N // 12, np.random.default_rng(seed + 100 + i), j))
     c, d = spread(c, a), spread(d, a); n = spread(n, a) + [0, 0, 1e-3]; n = n + np.array([0, 0, 1]) * (1 - np.minimum(a * 4, 1))[..., None] * .5; n /= np.linalg.norm(n, axis=-1, keepdims=True); os.makedirs(TEX, exist_ok=True); q8 = lambda v: (np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)
-    Image.fromarray(np.dstack([q8(c), q8(a)])).save(os.path.join(TEX, "T_Hair_BaseColor.png"), compress_level=4); Image.fromarray(q8(n * .5 + .5)).save(os.path.join(TEX, "T_Hair_Normal.png"), compress_level=4); Image.fromarray(np.dstack([q8(d), q8(a)])).save(os.path.join(TEX, "T_Hair_Data.png"), compress_level=4); Image.fromarray(q8((.30 + .70 * ss(d[..., 0] / .38)) * (.45 + .55 * ss(d[..., 2] * 1.5)))).convert("RGB").save(os.path.join(TEX, "T_Hair_AO.png"), compress_level=4)
+    Image.fromarray(np.dstack([q8(c), q8(a)])).save(os.path.join(TEX, "T_Hair_BaseColor.png"), compress_level=4); Image.fromarray(q8(n * .5 + .5)).save(os.path.join(TEX, "T_Hair_Normal.png"), compress_level=4); Image.fromarray(np.dstack([q8(d), q8(a)])).save(os.path.join(TEX, "T_Hair_Data.png"), compress_level=4); Image.fromarray(q8((.55 + .45 * ss(d[..., 0] / .30)) * (.62 + .38 * ss(d[..., 2] * 1.5)))).convert("RGB").save(os.path.join(TEX, "T_Hair_AO.png"), compress_level=4)
     print("atlas %.1fs" % (time.time() - t0), flush=True); return a
 
 
