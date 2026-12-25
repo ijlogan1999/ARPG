@@ -568,3 +568,4 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D654. One more shape for the shoulder: the arm across the body. Reason: when her glove grips the changed arm, cap and sleeve broke apart into a notch.
 - D655. No puddles in the walled part of the yard, only out on the quay. Reason: from the game's camera water between dark walls mirrors nothing but walls and reads as a stain; wet stones carry the lamp better.
 - D656. Hair in thinner strands with less shadow between them, coat dye between blue and brown, portraits with the lamp in the picture or at her side. Reason: fifth scene review.
+- D657. Hair with little shadow between its strands, hardly any relief and less shine. Reason: sixth scene review; seen from close by, dark gaps and ridges made molded strips of it.

@@ -65,14 +65,14 @@ class Sheet:
         f = lambda q: q.reshape(s.h, s.w // s.X, s.X, -1).mean(2); return f(s.a), f(s.c), f(s.n), f(s.d)
 
 
-def color(r, grey, z, root=.40, tone=1.0, old=0):
+def color(r, grey, z, root=.62, tone=1.0, old=0):
     """Colour along one strand: dark and a little uneven, dry and browner to the tip, darker where it lies deep and near the root."""
     if r.random() < grey:  # a hair that went grey: from the root on, unevenly, and only the few centimetres that have grown since. Further out it is as dark as the others
-        b = DARK + (GREY + (WHITE - GREY) * r.uniform(0, 1) ** 1.4 - DARK) * (r.uniform(.88, 1.10) * old if old else r.uniform(.55, 1)); d = DARK + (WARM - DARK) * r.uniform(0, .7); t0, t1 = (r.uniform(.70, 1.0) if old else r.uniform(.22, .40)), r.uniform(.12, .30); f, p, k = r.uniform(5, 14), r.uniform(0, 6.28), r.uniform(.06, .20); b, d = b * r.uniform(.90, 1.05) * tone, d * tone; deep = (.86 + .14 * z) if old else (.66 + .34 * z)
+        b = DARK + (GREY + (WHITE - GREY) * r.uniform(0, 1) ** 1.4 - DARK) * (r.uniform(.88, 1.10) * old if old else r.uniform(.55, 1)); d = DARK + (WARM - DARK) * r.uniform(0, .7); t0, t1 = (r.uniform(.70, 1.0) if old else r.uniform(.22, .40)), r.uniform(.12, .30); f, p, k = r.uniform(5, 14), r.uniform(0, 6.28), r.uniform(.06, .20); b, d = b * r.uniform(.90, 1.05) * tone, d * tone; deep = (.90 + .10 * z) if old else (.66 + .34 * z)
         return lambda t: np.maximum((d + (b - d) * ((1 - ss((t - t0) / t1)) * (1 - k + k * np.sin(f * t * 6.28 + p)))[:, None]) * (.86 + .14 * ss(t / .20))[:, None] * deep, .110)
     else: b = DARK + (WARM - DARK) * r.uniform(0, .7) ** 1.5; b = b * r.uniform(.92, 1.08) * tone; tip = b * 1.08 + (WARM - DARK) * r.uniform(.1, 1.1)
-    deep = .50 + .50 * z
-    return lambda t: np.maximum((b + (tip - b) * ss((t - .45) / .5)[:, None]) * (root + (1 - root) * ss(t / .30))[:, None] * deep, .110)  # nothing darker than #1C1C1C
+    deep = .80 + .20 * z
+    return lambda t: np.maximum((b + (tip - b) * ss((t - .45) / .5)[:, None]) * (root + (1 - root) * ss(t / .16))[:, None] * deep, .110)  # nothing darker than #1C1C1C
 
 
 def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=0, bend=.35, ropes=6, enter=.30, old=0, fold=.34):
@@ -86,8 +86,8 @@ def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=
         x0 = np.clip((i + r.random()) / n * 2 - 1, -1, 1); j = int(np.argmin(np.abs(c - x0) + np.abs(r.normal(0, .10 / clumps, M)))); k = ck[j]; stray = r.random() < (.11 if n > 30 else .22); o = x0 - c[j]; gather = 1 - (1 - (pinch if not stray else 1.05)) * ss((t - .03) / .92) ** .85
         way = g[k] * (1 - .10 * ss(t)) + .16 * go[k] * t ** 1.6 / clumps ** .5 + .04 * np.sin(t * 4.4 * gg[k] + gp[k]) * t; rope = (c[j] - g[k]) * gather + ca[j] * np.sin(6.28 * cf[j] * t + cp[j]) * t ** .6 * ss(t / .5) / clumps ** .3
         x = way + rope + o * (fold if not stray else 1 + .3 * t) + (bend * (1.0 if stray else .10)) * r.normal(0, .42) * t ** 1.9 + r.uniform(.002, .010) * np.sin(t * r.uniform(9, 24) + r.uniform(0, 6.28)) * (.02 + 1.2 * t * ss(t / .5)); x = mid + half * np.where(np.abs(x) < .86, x, np.sign(x) * (.86 + .14 * np.tanh((np.abs(x) - .86) / .14)))
-        end = np.clip(gl[k] * ce[j] * (1 - .35 * short * r.uniform(0, 1) ** 1.5) + r.normal(0, .012), .12, .995); start = enter * (.70 * cs[j] + .30 * r.random()); z = np.clip(.34 * gz[k] + .36 * cz[j] + .30 * (1 - min(abs(o) * M * .9, 1)) * r.uniform(.6, 1), 0, 1); w0 = wide * r.uniform(.78, 1.25); cut = r.random() < .30
-        u = np.clip((t - start) / (end - start), 0, 1); W = w0 * (.25 + .75 * ss(u / .07)) * (1 - (.60 if cut else .88) * ss((u - (.80 if cut else .42)) / (.20 if cut else .58))); gk = np.clip(grey + (.16 * cg[j] if .1 < grey < .97 else 0), 0, 1); H.append((z, x, W, start, end, color(r, gk, z, tone=gt[k] * ct[j], old=old), r.random(), .30 * np.clip(o * M * .8, -1, 1) + .10 * np.clip((c[j] - g[k]) * clumps, -1, 1)))
+        end = np.clip(gl[k] * ce[j] * (1 - .35 * short * r.uniform(0, 1) ** 1.5) + r.normal(0, .012), .12, .995); start = enter * (.70 * cs[j] + .30 * r.random()); z = np.clip(.20 * gz[k] + .12 * cz[j] + .38 * r.random() + .30 * (1 - min(abs(o) * M * .9, 1)) * r.uniform(.6, 1), 0, 1); w0 = wide * r.uniform(.78, 1.25); cut = r.random() < .30
+        u = np.clip((t - start) / (end - start), 0, 1); W = w0 * (.25 + .75 * ss(u / .07)) * (1 - (.60 if cut else .88) * ss((u - (.80 if cut else .42)) / (.20 if cut else .58))); gk = np.clip(grey + (.05 * cg[j] if .1 < grey < .97 else 0), 0, 1); H.append((z, x, W, start, end, color(r, gk, z, tone=1 + .4 * (gt[k] * ct[j] - 1), old=old), r.random(), .30 * np.clip(o * M * .8, -1, 1) + .10 * np.clip((c[j] - g[k]) * clumps, -1, 1)))
     if opaque:  # what lies below in a dense card: no light comes through its upper two thirds
         m = int(w * .75)
         for i in range(m): x0 = (i + .5) / m * 2 - 1; e = r.uniform(.60, .82); H.append((-.1, mid + half * .985 * x0 * (1 - .05 * t) + .8 * np.sin(t * 9 + i), np.full(h, 2.9) * (1 - .8 * ss((t - e + .2) / .2)), enter * (.30 + .70 * r.random()), e, color(r, grey * .5, 0), r.random(), 0))
@@ -129,7 +129,7 @@ def build(seed=11):
     for i, (k, (w, _m, g, o)) in enumerate(CARDS.items()): m = PARTS.get(k, 1); [put(x, j * (N // m), (single if k in PARTS else card)(w, N // m, np.random.default_rng(seed + i + 50 * j), g, **{**o, "n": o["n"][j] if isinstance(o["n"], tuple) else o["n"]})) for j in range(m)]; x += w
     for i, (k, j) in enumerate(CELLS): put(x + (i % 2) * SMALL // 2, (i // 2) * (N // 12), cell(k, SMALL // 2, N // 12, np.random.default_rng(seed + 100 + i), j))
     c, d = spread(c, a), spread(d, a); n = spread(n, a) + [0, 0, 1e-3]; n = n + np.array([0, 0, 1]) * (1 - np.minimum(a * 4, 1))[..., None] * .5; n /= np.linalg.norm(n, axis=-1, keepdims=True); os.makedirs(TEX, exist_ok=True); q8 = lambda v: (np.clip(v, 0, 1) * 255 + .5).astype(np.uint8)
-    Image.fromarray(np.dstack([q8(c), q8(a)])).save(os.path.join(TEX, "T_Hair_BaseColor.png"), compress_level=4); Image.fromarray(q8(n * .5 + .5)).save(os.path.join(TEX, "T_Hair_Normal.png"), compress_level=4); Image.fromarray(np.dstack([q8(d), q8(a)])).save(os.path.join(TEX, "T_Hair_Data.png"), compress_level=4); Image.fromarray(q8((.55 + .45 * ss(d[..., 0] / .30)) * (.62 + .38 * ss(d[..., 2] * 1.5)))).convert("RGB").save(os.path.join(TEX, "T_Hair_AO.png"), compress_level=4)
+    Image.fromarray(np.dstack([q8(c), q8(a)])).save(os.path.join(TEX, "T_Hair_BaseColor.png"), compress_level=4); Image.fromarray(q8(n * .5 + .5)).save(os.path.join(TEX, "T_Hair_Normal.png"), compress_level=4); Image.fromarray(np.dstack([q8(d), q8(a)])).save(os.path.join(TEX, "T_Hair_Data.png"), compress_level=4); Image.fromarray(q8((.55 + .45 * ss(d[..., 0] / .30)) * (.80 + .20 * ss(d[..., 2] * 1.5)))).convert("RGB").save(os.path.join(TEX, "T_Hair_AO.png"), compress_level=4)
     print("atlas %.1fs" % (time.time() - t0), flush=True); return a
 
 

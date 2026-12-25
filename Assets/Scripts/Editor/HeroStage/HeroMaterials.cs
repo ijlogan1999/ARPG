@@ -291,9 +291,9 @@ namespace DrownedStar.Editor.HeroStage
             }
             var m = new Material(s);
             m.SetTexture("_BaseColorMap", cards);
-            m.SetColor("_BaseColor", new Color(0.86f, 0.85f, 0.83f));
+            m.SetColor("_BaseColor", new Color(0.90f, 0.85f, 0.79f));
             m.SetTexture("_NormalMap", Own(sheet, "Hair", "Normal"));
-            m.SetFloat("_NormalScale", 0.22f); // at full strength every strand is a ridge and the locks are ribbons of plastic
+            m.SetFloat("_NormalScale", 0.12f); // at full strength every strand is a ridge and the locks are ribbons of plastic
             m.SetTexture("_MaskMap", Own(sheet, "Hair", "AO")); // the graph reads nothing but openness from it
             m.SetFloat("_Alpha", 1);
             m.SetFloat("_AlphaClipThreshold", 0.06f);
@@ -312,7 +312,7 @@ namespace DrownedStar.Editor.HeroStage
             }
             // little shine: a bright one shows every card as a flat ribbon and makes black hair grey
             m.SetColor("_SpecularColor", new Color(0.135f, 0.13f, 0.12f)); // a breath warmer than grey: the light of the sky made blue-black hair of it
-            m.SetFloat("_Specular", 0.25f);
+            m.SetFloat("_Specular", 0.18f);
             m.SetFloat("_SpecularShift", 0.10f);
             m.SetFloat("_SecondarySpecular", 0.08f);
             m.SetFloat("_SecondarySpecularShift", -0.12f);

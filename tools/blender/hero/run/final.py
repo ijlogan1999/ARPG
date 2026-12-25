@@ -20,10 +20,10 @@ TURN = at(-.6, 1.9, 68, 20)  # the lamp from the side, sheds and sky behind: the
 wide, tall, near = dict(width=2400, height=1520), dict(width=1800, height=2250), dict(clip="idle", time=.5, width=2000, height=2000); lit = at(-2.2, 1.6, 75, -30)  # the lamp on her, the cold yard behind
 STILLS = {
     "beauty_1_lamp": dict(clip="idle", time=2.4, distance=4.3, fov=34, target="1.10", pitch=-2, side=.55, **at(-2.2, 1.4, 95, -20), **wide),
-    "beauty_2_corner": dict(clip="idle", time=2.4, distance=4.6, fov=40, target="1.45", pitch=-6, side=.6, **at(.6, .6, 200, 25), **wide),
+    "beauty_2_corner": dict(clip="idle", time=2.4, distance=4.7, fov=40, target="1.50", pitch=-6, side=.45, **at(.4, 2.2, 215, 35), **wide),
     "beauty_3_back": dict(clip="idle", time=.5, yaw=200, pitch=6, distance=4.6, fov=28, target="0.98", **BACK, **tall),
-    "beauty_4_cast": dict(clip="cast", time=.80, distance=2.3, fov=34, target="1.47", pitch=-4, side=.12, **at(0, 2.2, 245, -28), **wide),
-    "beauty_5_strike": dict(clip="strike", time=.45, distance=4.1, fov=36, target="1.00", pitch=-2, side=.25, lids=.3, **at(-2.4, 1.4, 140, -45), **wide),
+    "beauty_4_cast": dict(clip="cast", time=.66, distance=2.4, fov=36, target="1.42", pitch=-4, side=.12, **at(0, 2.2, 245, -28), **wide),
+    "beauty_5_strike": dict(clip="strike", time=.42, distance=3.5, fov=36, target="1.04", pitch=-2, side=.05, lids=.3, **at(-2.4, 1.4, 140, -65), **wide),
     "beauty_6_bust": dict(clip="idle", time=.5, distance=1.32, fov=30, target="1.64", pitch=-2, side=-.05, look=.7, lids=0, **at(-.8, 1.2, 150, 25), **tall),
     "beauty_7_hold": dict(clip="idle_restless", time=4.1, distance=2.15, fov=34, target="1.36", pitch=9, side=0, **at(-1.6, 1.4, 125, -15), **wide),
     "beauty_8_masts": dict(clip="idle", time=.5, distance=4.9, fov=34, target="1.18", pitch=-9, side=.6, **at(-5, -4, 354, 25), **wide),
