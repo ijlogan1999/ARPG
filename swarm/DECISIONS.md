@@ -574,3 +574,5 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D660. The chain of the folio ends on the chain round the book, also when it flies. Reason: the last bone sat on links the chain had already passed, and in the blow two links hung in the air.
 - D661. All hair cards carry nearly the same share of gray and flatter shading, and their textures stay sharp for longer. Reason: from close by each card stood out as a flat blade.
 - D662. Spell and blow are shown in the lamp's light against sky and sheds, spell at the moment of release. Reason: eighth scene review, face dull and hand limp against the wall.
+- D663. Spell and blow stand beside the cannery wall, with the lamp's light on it in the picture. Replaces the places of D662. Reason: before the open yard nothing explained the warm light, she looked pasted in.
+- D664. In the hair sheet bundles are evened out and single hairs keep their difference, and the hair rises more slowly from the parting. Reason: ninth scene review, ribs and a dark notch looked carved.
