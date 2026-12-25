@@ -580,3 +580,6 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D666. The blow is shown from her front, both hands and the open pages in view. Reason: from her right side the changed arm pointed at the camera and became a stump.
 - D667. The hair sheet is 2048 by 512 with thinner strands, no gaps in the upper part of a card and a soft shine. Reason: the game's hair shader chose too small a picture level and ran single strands together to ribs.
 - D668. The blow is shown from below and close by. Replaces the view of D666. Reason: eleventh scene review, no force in it.
+- D669. Her hair has about twice as many locks, narrower, of uneven width and pointed; hairs cross the parting and the dark layer below is lighter. Costs about 3,000 triangles more at LOD0. Reason: twelfth scene review, carved slabs and a crack at the crown.
+- D670. The blow is shown from her side with the book flying on its chain and both boots on the ground. Replaces D668. Reason: twelfth scene review, the book hung like a bag.
+- D671. The arch is filled with bricks the size of the wall's, the rain rings are weaker. Reason: both were named in several reviews.

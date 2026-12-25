@@ -23,7 +23,7 @@ STILLS = {
     "beauty_2_corner": dict(clip="idle_restless", time=2.4, distance=3.5, fov=38, target="1.04", pitch=-3, side=.3, **at(-2.2, 1.8, 120, 30), **wide),
     "beauty_3_back": dict(clip="idle", time=.5, yaw=200, pitch=6, distance=4.6, fov=28, target="0.98", **BACK, **tall),
     "beauty_4_cast": dict(clip="cast", time=.95, distance=2.5, fov=36, target="1.38", pitch=-4, side=-.12, **at(-2.2, 2.2, 125, 40), **wide),
-    "beauty_5_strike": dict(clip="strike", time=.46, distance=2.2, fov=52, target="1.05", pitch=-13, side=.12, lids=.45, **at(-2.0, 2.0, 120, -25), **wide),
+    "beauty_5_strike": dict(clip="strike", time=.52, distance=2.75, fov=45, target=".95", pitch=-9, side=.12, lids=0, **at(-2.0, 2.0, 120, 20), **wide),
     "beauty_6_bust": dict(clip="idle", time=.5, distance=1.32, fov=30, target="1.64", pitch=-2, side=-.05, look=.7, lids=0, **at(-.8, 1.2, 150, 25), **tall),
     "beauty_7_hold": dict(clip="idle_restless", time=4.1, distance=2.15, fov=34, target="1.36", pitch=9, side=0, **at(-1.6, 1.4, 125, -15), **wide),
     "beauty_8_masts": dict(clip="idle", time=.5, distance=4.9, fov=34, target="1.18", pitch=-9, side=.6, **at(-5, -4, 354, 25), **wide),
