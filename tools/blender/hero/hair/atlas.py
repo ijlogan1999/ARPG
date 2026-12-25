@@ -12,23 +12,23 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.abspath(os.path
 N = 2048; PAD = 5
 hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) / 255
 ss = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
-DARK, WARM, GREY, WHITE = hx("#292421"), hx("#3a2f28"), hx("#7d7a74"), hx("#a8a59d")
+DARK, WARM, GREY, WHITE = hx("#2b2826"), hx("#36322f"), hx("#7e7d7c"), hx("#b6b6b5")
 
 # name: width in pixels, width in metres, share of grey strands, how it is made
 CARDS = dict(
-    under_a=(272, .026, .17, dict(old=.84, n=560, clumps=5, pinch=.55, short=.24, opaque=1)),
-    under_b=(256, .025, .46, dict(old=.86, n=520, clumps=4, pinch=.50, short=.30, opaque=1)),
-    under_c=(224, .021, .24, dict(old=.84, n=330, clumps=5, pinch=.34, short=.42)),
-    mid_a=(200, .0170, .18, dict(old=.86, n=225, clumps=3, pinch=.42, short=.46, enter=.38, fold=.58)),
-    mid_b=(184, .0155, .48, dict(old=.88, n=200, clumps=3, pinch=.40, short=.46, enter=.38, fold=.58)),
-    mid_g=(176, .0150, .66, dict(n=185, clumps=3, pinch=.40, short=.42, enter=.36, fold=.58, old=.92)),
-    lock_a=(116, .0095, .17, dict(old=.86, n=92, clumps=2, pinch=.30, short=.48, enter=.44, fold=.50)),
-    lock_b=(108, .0090, .46, dict(old=.88, n=80, clumps=2, pinch=.30, short=.48, enter=.44, fold=.50)),
-    lock_g=(100, .0085, .64, dict(n=76, clumps=1, pinch=.34, short=.40, enter=.40, fold=.50, old=.92)),
-    thin_a=(80, .0065, .30, dict(old=.90, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
-    thin_g=(68, .0058, .62, dict(old=1, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
-    fly=(48, .0085, .45, dict(n=3)),
-    baby=(52, .0060, .36, dict(n=(8, 6, 4, 2), wide=1.7, lo=.25, white=0, light=1.0)))  # baby0 stands in the hair line, baby3 farthest out
+    under_a=(272, .026, .46, dict(old=.92, n=560, clumps=5, ropes=10, pinch=.55, short=.24, opaque=1)),
+    under_b=(256, .025, .68, dict(old=.94, n=520, clumps=4, ropes=10, pinch=.50, short=.30, opaque=1)),
+    under_c=(224, .021, .52, dict(old=.92, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
+    mid_a=(200, .0170, .46, dict(old=.94, n=225, clumps=3, ropes=11, pinch=.42, short=.46, enter=.38, fold=.58)),
+    mid_b=(184, .0155, .70, dict(old=.96, n=200, clumps=3, ropes=11, pinch=.40, short=.46, enter=.38, fold=.58)),
+    mid_g=(176, .0150, .92, dict(n=185, clumps=3, ropes=11, pinch=.40, short=.42, enter=.36, fold=.58, old=1.12)),
+    lock_a=(116, .0095, .44, dict(old=.94, n=92, clumps=2, ropes=9, pinch=.30, short=.48, enter=.44, fold=.50)),
+    lock_b=(108, .0090, .70, dict(old=.96, n=80, clumps=2, ropes=9, pinch=.30, short=.48, enter=.44, fold=.50)),
+    lock_g=(100, .0085, .92, dict(n=76, clumps=1, ropes=12, pinch=.34, short=.40, enter=.40, fold=.50, old=1.12)),
+    thin_a=(80, .0065, .55, dict(old=.96, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
+    thin_g=(68, .0058, .92, dict(old=1.12, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
+    fly=(48, .0085, .70, dict(n=3)),
+    baby=(52, .0060, .60, dict(n=(8, 6, 4, 2), wide=1.7, lo=.25, white=0, light=1.0)))  # baby0 stands in the hair line, baby3 farthest out
 PARTS = dict(fly=2, baby=4)  # these columns hold several short cards one above the other: fly0, fly1, baby0 ...
 FULL = {k: 1 - o.get("enter", .30) for k, (_w, _m, _g, o) in CARDS.items()}  # v at which all strands of a column have left the skin
 SMALL = 164  # the last column: two rows of 12 cells for brows and lashes

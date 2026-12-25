@@ -208,6 +208,16 @@ namespace DrownedStar.Editor.HeroStage
                     else if (field is VolumeParameter<TonemappingMode> t) { TonemappingMode was = t.value; t.Override((TonemappingMode)(int)v[0]); back.Add(() => t.value = was); }
                     return;
                 }
+                if (line[0] == '#' && w[0] == "mirror") // height of the slab of air in which things mirror, rough 0 or 1, times as bright
+                {
+                    PlanarReflectionProbe q = UnityEngine.Object.FindFirstObjectByType<PlanarReflectionProbe>();
+                    (Vector3 box, bool rough, float times) = (q.influenceVolume.boxSize, q.settingsRaw.roughReflections, q.multiplier);
+                    back.Add(() => { q.influenceVolume.boxSize = box; q.settingsRaw.roughReflections = rough; q.multiplier = times; });
+                    q.influenceVolume.boxSize = new Vector3(box.x, v[0], box.z);
+                    q.settingsRaw.roughReflections = v[1] > 0;
+                    q.multiplier = v[2];
+                    return;
+                }
                 if (line[0] == '#')
                 {
                     object springs = typeof(Stage).GetField("_springs", all).GetValue(UnityEngine.Object.FindFirstObjectByType<Stage>());
@@ -221,7 +231,7 @@ namespace DrownedStar.Editor.HeroStage
                 }
                 if (line[0] == '~')
                 {
-                    MonoBehaviour rim = new MonoBehaviour[] { UnityEngine.Object.FindFirstObjectByType<HeroRim>(), UnityEngine.Object.FindFirstObjectByType<HeroFar>(), UnityEngine.Object.FindFirstObjectByType<HeroIris>() }.First(q => q.GetType().GetField(w[0], all) != null);
+                    MonoBehaviour rim = new MonoBehaviour[] { UnityEngine.Object.FindFirstObjectByType<HeroRim>(), UnityEngine.Object.FindFirstObjectByType<HeroFar>(), UnityEngine.Object.FindFirstObjectByType<HeroIris>(), UnityEngine.Object.FindFirstObjectByType<HeroWeather>() }.First(q => q.GetType().GetField(w[0], all) != null);
                     System.Reflection.FieldInfo f = rim.GetType().GetField(w[0], all);
                     object was = f.GetValue(rim);
                     f.SetValue(rim, v.Length == 3 ? new Vector3(v[0], v[1], v[2]) : v.Length == 2 ? new Vector2(v[0], v[1]) : v[0]);

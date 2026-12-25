@@ -5,10 +5,10 @@ Shader "DrownedStar/Hero Rain"
     {
         _Box("Size of the falling box in metres", Vector) = (30, 12, 30, 0)
         _Fall("Speed in m/s", Float) = 8.5
-        _Long("Length of a streak in metres", Float) = 0.20
+        _Long("Length of a streak in metres", Float) = 0.12
         _Wide("Width of a streak in metres", Float) = 0.0017
-        _Sky("Light of the sky in nits", Color) = (0.62, 0.70, 0.76, 1)
-        _LampGain("Light of the lamp", Float) = 0.30
+        _Sky("Light of the sky in nits", Color) = (0.44, 0.49, 0.53, 1)
+        _LampGain("Light of the lamp", Float) = 0.20
     }
     HLSLINCLUDE
     #pragma target 4.5
@@ -37,7 +37,7 @@ Shader "DrownedStar/Hero Rain"
         // Before a camera close to her nothing falls between the two: a single lit streak over black cloth looks like a scratch in it.
         float2 her = _Middle.xz - _WorldSpaceCameraPos.xz, it = at.xz;
         float clear = smoothstep(0.5, 1.1, length(it - her * saturate(dot(it, her) / max(dot(her, her), 0.01))));
-        clear = lerp(clear, 1, saturate((length(her) - 6) / 4));
+        clear = lerp(clear, 1, saturate((length(her) - 6) / 4)) * saturate((length(her) - 1.4) / 1.2); // and none at all in a portrait of her face
         o.light = (_LampColour.rgb * _LampGain / max(dot(way, way), 0.05) + _Sky.rgb) * (_Wide / wide) * saturate((away - 1) / 1.5) * saturate(2 - _Long / pixel / 90) * saturate((p.y - _Middle.y) * 4 + 1) * clear;
         o.corner = v.corner;
         return o;

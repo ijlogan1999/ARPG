@@ -13,7 +13,7 @@ LAMP, SHADE, YARD, LIT = dict(x=-1.2, z=2.0, heroYaw=150), dict(x=.5, z=-3.0, he
 
 def shots():
     L = []; add = lambda name, **k: L.append(dict(dict(name=name, kind="still", clip="idle", time=.5, settle=30, lids=0), **k)); play = lambda name, **k: L.append(dict(dict(name=name, kind="play", every=6, camera="game", width=800, height=600, x=2.4, z=1.0, heroYaw=215), **k))
-    add("game_far", camera="game", width=1920, height=1080, **YARD); add("game_lamp", camera="game", width=1920, height=1080, **LAMP)
+    add("game_far", camera="game", distance=16.5, width=1920, height=1080, **YARD); add("game_lamp", camera="game", distance=16.5, width=1920, height=1080, **LAMP)
     for n, c, t in (("cast", "cast", .95), ("strike", "strike", .48), ("run", "run", .2), ("roll", "roll", .42)): add("act_" + n, clip=c, time=t, camera="game", distance=16.5, width=1920, height=1080, **YARD)
     for i, g in enumerate(("full", TWEED, "none", MIX, MIX2)): add("set_%d" % i, gear=g, camera="orbit", yaw=-12, pitch=50, distance=9, fov=15, target="0.95", width=640, height=800, **YARD); add("near_%d" % i, gear=g, camera="orbit", yaw=25, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **YARD)
     for n, w, y in (("yard", YARD, 25), ("yardback", YARD, 205), ("lamp", LIT, -30), ("lampback", LIT, 200), ("shade", SHADE, 25), ("shadeback", SHADE, 215)): add("light_" + n, camera="orbit", yaw=y, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **w)

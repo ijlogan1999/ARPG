@@ -322,13 +322,13 @@ namespace DrownedStar.Editor.HeroStage
             HDRISky s = p.Add<HDRISky>(true);
             s.hdriSky.value = AssetDatabase.LoadAssetAtPath<Cubemap>(HeroSet.SkyPath);
             s.skyIntensityMode.value = SkyIntensityMode.Exposure; // the picture is already in nits
-            s.exposure.value = 0;
+            s.exposure.value = -1; // stops. Seen past her the sky is no lamp; what it sends down is raised by as much further below
             s.multiplier.value = 1;
             s.updateMode.value = EnvironmentUpdateMode.OnChanged;
             Fog f = p.Add<Fog>(true);
             f.enabled.value = true;
             f.enableVolumetricFog.value = true;
-            f.meanFreePath.value = 27;
+            f.meanFreePath.value = 34;
             f.baseHeight.value = 0;
             f.maximumHeight.value = 9;
             f.albedo.value = new Color(0.70f, 0.74f, 0.73f);
@@ -341,8 +341,8 @@ namespace DrownedStar.Editor.HeroStage
             f.tint.value = new Color(0.86f, 0.92f, 0.94f);
             // the sky itself stays night, what it sends down is a little more than that
             IndirectLightingController i = p.Add<IndirectLightingController>(true);
-            i.indirectDiffuseLightingMultiplier.value = 3.2f;
-            i.reflectionLightingMultiplier.value = 1.6f;
+            i.indirectDiffuseLightingMultiplier.value = 6.4f;
+            i.reflectionLightingMultiplier.value = 2.3f;
             i.reflectionProbeIntensityMultiplier.value = 1;
             Bloom b = p.Add<Bloom>(true);
             b.quality.value = (int)ScalableSettingLevelParameter.Level.High;

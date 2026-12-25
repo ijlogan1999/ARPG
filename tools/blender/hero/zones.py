@@ -63,6 +63,19 @@ def lean(D, w):
     return out
 
 
+def afloat(D, high=.0036):
+    """A link of the chain round the book that has sunk into the cloth is lifted until it lies on it. It may be pressed in to half its width, not vanish."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components; from scipy.spatial import cKDTree
+    V, F, w = D["V"].astype(float), D["F"], D["weld"]; P = np.array([str(p) for p in D["parts"]])[D["part"]]; f = P == "bookchain"; e = np.concatenate([F[f][:, :2], F[f][:, 1:]]); g = connected_components(coo_matrix((np.ones(len(e)), (w[e[:, 0]], w[e[:, 1]])), (w.max() + 1,) * 2), False)[1][w]; own = np.unique(F[f])
+    q = F[P == "wrap"]; n = np.cross(V[q[:, 1]] - V[q[:, 0]], V[q[:, 2]] - V[q[:, 0]]); n /= np.linalg.norm(n, axis=1)[:, None] + 1e-12; r = np.random.default_rng(0); S = np.concatenate([np.einsum("ij,ijk->ik", r.dirichlet((1, 1, 1), len(q)), V[q]) for _ in range(12)]); S_n = np.tile(n, (12, 1)); T = cKDTree(S); k = 0
+    for c in np.unique(g[own]):
+        u = own[g[own] == c]; d, i = T.query(V[u])
+        if d.min() > .004: continue
+        m = np.median(S_n[i], 0); m /= np.linalg.norm(m); top = ((V[u] - S[i]) * S_n[i]).sum(1).max()
+        if top < high: V[u] += m * (high - top); k += 1
+    print("chain round the book: %d links lifted out of the cloth" % k); D["V"] = V.astype(D["V"].dtype); return D
+
+
 def payout(D):
     """The links that lie in the chest: copies of those that hang out, turned by a quarter from one to the next like them."""
     from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
@@ -217,6 +230,14 @@ def sunk(D, deep=.008, near=.014, reach=.024):
     open_ = skin & ~hid & (V[:, 2] > 1.0); d = cKDTree(V[open_]).query(V)[0]; s = deep * np.clip((d - .004) / reach, 0, 1) ** 2 * (3 - 2 * np.clip((d - .004) / reach, 0, 1)) * hid; D["V"] = (V - N * s[:, None]).astype(D["V"].dtype); print("skin under the shirt: %d of %d points hidden, %d deeper than 3 mm" % (hid.sum(), skin.sum(), (s > .003).sum())); return D
 
 
+def covered(D, room=.050):
+    """The waistcoat is there only where the open coat shows it, and a hand's breadth further. The rest lay unseen under the front of the coat and came through it beside the armhole as soon as she drew the left arm back."""
+    S = sheet("Coat"); nm = np.array([str(q) for q in S["isl"]])[S["LI"]]; V = S["LV"]; zs = np.linspace(1.28, 1.58, 16); e = []
+    for n, sg in (("Left", 1), ("Right", -1)): X = V[(np.char.startswith(nm, "coat.%sFront" % n) | np.char.startswith(nm, "lapel" + n)) & (V[:, 1] < .02)]; e.append([(sg * X[np.abs(X[:, 2] - z) < .02, 0]).min() for z in zs])
+    c = D["V"][D["F"]].mean(1); lim = np.where(c[:, 0] > 0, np.interp(c[:, 2], zs, e[0]), np.interp(c[:, 2], zs, e[1])) + room; own = D["part"] == [str(p) for p in D["parts"]].index("waistcoat"); m = ~own | (c[:, 2] > 1.50) | ((np.abs(c[:, 0]) < lim) & (c[:, 1] < 0) & (c[:, 2] > 1.25)); u, inv = np.unique(D["F"][m], return_inverse=True); print("waistcoat: %d of %d faces lie deep under the coat and are left out" % ((~m).sum(), own.sum()))
+    return {**D, "F": inv.reshape(-1, 3).astype(np.int32), **{k: D[k][m] for k in ("mat", "part")}, **{k: D[k][u] for k in ("V", "N", "UV0", "UV1", "isl")}, "weld": np.unique(D["weld"][u], return_inverse=True)[1].astype(np.int32)}
+
+
 def shining(D, twin):
     """The bottom of the three holes becomes a material of its own, the one that shines; the painted sheet says how strongly. twin: faces that lie on others and look the other way. They get a hair's breadth of room, or whoever draws them has to guess which of the two is meant."""
     import skin, hero
@@ -261,9 +282,10 @@ def zone(name):
     D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = torso(sunk(hidden(D))) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else D; D = turned(D) if name in ("Bound_Coat", "Bound_Folio", "Tweed_Jacket") else tuck(D, "satchel", "satflap", .0036, .955) if name == "Tweed_Satchel" else core(shining(D, S["LX"][f][o])) if name == "Body_ArmR" else D
     for c in CUTS.get(name, ()): D = cut(D, *c)
     if name in ("Bound_Boots", "Bound_Under"): D = thin(D)
+    if name == "Bound_Under": D = covered(D)
     if name == "Bound_Coat": D = rolled(D)
     if name == "Bound_Covers": D = papered(D)
-    D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(D) if name == "Bound_Folio" else D
+    D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(afloat(D)) if name == "Bound_Folio" else D
 
 
 if __name__ == "__main__":

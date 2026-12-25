@@ -61,7 +61,7 @@ class Sheet:
     def normal(s, relief=1.0):
         """Tangent space normals: the baked shape with the painted relief on top."""
         N = np.array(s.m["nrm"], np.float32)
-        for k, b in s.box.items(): m = s.id[b] == k + 1; mpp = 1 / (s.px * 1000 / s.q * s.dens[k]); h = s.H[b]; gy, gx = np.gradient(h); w = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1); g = np.stack([-gx, -gy], -1) * (relief / mpp) * w[..., None]; q = s.calm(N[b], k, b); z = np.maximum(q[..., 2:], .2); t = np.concatenate([q[..., :2] / z + g, np.ones_like(z)], -1); q[m] = un(t)[m]
+        for k, b in s.box.items(): m = s.id[b] == k + 1; mpp = 1 / (s.px * 1000 / s.q * s.dens[k]); h = s.H[b]; gy, gx = np.gradient(h); w = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1); g = np.stack([-gx, -gy], -1) * (relief / mpp) * w[..., None]; q = s.calm(N[b], k, b); z = np.maximum(q[..., 2:], .2); t = np.concatenate([q[..., :2] / z + g, np.ones_like(z)], -1); q[m] = un(t)[m]; N[b] = q  # calm() gives back a new picture
         N[s.id == 0] = [0, 0, 1]; return N
 
 

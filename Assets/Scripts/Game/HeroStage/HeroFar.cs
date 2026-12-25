@@ -23,7 +23,7 @@ namespace DrownedStar.Game.HeroStage
         [SerializeField] private Part[] parts = Array.Empty<Part>();
         [SerializeField, Tooltip("Times as light as painted: close by, far away")] private Vector2 arm = new(0.72f, 1);
         [SerializeField, Tooltip("Times as light as painted: close by, far away")] private Vector2 paper = new(1.3f, 3);
-        [SerializeField, Tooltip("Times as light as painted: close by, far away")] private Vector2 hair = new(1.5f, 2);
+        [SerializeField, Tooltip("Times as light as painted: close by, far away")] private Vector2 hair = new(1.15f, 1.5f);
         private const float Tall = 1.86f;
         private static readonly int Colour = Shader.PropertyToID("_BaseColor");
         private MaterialPropertyBlock _block;

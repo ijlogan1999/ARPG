@@ -73,7 +73,7 @@ def capsules(S, actor=None):
 
 
 # Corrective shapes (shapes.py): the joints and their key poses. arm: degrees up from hanging straight down, degrees from sideways to the front; hip: degrees forward, degrees outward; elbow, knee: degrees about the bone's own x axis.
-JOINTS = dict(arm=("UpperChest", "UpperArm", dict(A=(95, 0), B=(130, 8), C=(163, 20), F=(90, 90), D=(115, 48))), elbow=("UpperArm", "LowerArm", dict(E=70, J=100, G=130)), hip=("Hips", "UpperLeg", dict(H=(85, 5), I=(98, 26))), wrist=("LowerArm", "Hand", dict(P=55, Q=-55)), jaw=("Head", "Jaw", dict(O=16)), neck=("UpperChest", "Neck", dict(U=-24)), knee=("UpperLeg", "LowerLeg", dict(K=-70, N=-125)))
+JOINTS = dict(arm=("UpperChest", "UpperArm", dict(A=(95, 0), B=(130, 8), C=(163, 20), F=(90, 90), D=(115, 48), V=(60, -55), W=(70, -90))), elbow=("UpperArm", "LowerArm", dict(E=70, J=100, G=130)), hip=("Hips", "UpperLeg", dict(H=(85, 5), I=(98, 26))), wrist=("LowerArm", "Hand", dict(P=55, Q=-55)), jaw=("Head", "Jaw", dict(O=16)), neck=("UpperChest", "Neck", dict(U=-24)), knee=("UpperLeg", "LowerLeg", dict(K=-70, N=-125)))
 
 
 def aim(up, front, sg):

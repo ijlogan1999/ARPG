@@ -112,11 +112,12 @@ outdoor scene at night:
   enough in colour that a black coat stays black on both sides. The lamp has a tin back: it lights people, not the wall it hangs on. The lit wall
   and the lit stones give a little back (380 and 260 lm, 3700 K).
 * Whoever matters stands with the lamp before or beside them. Cover up the wall in a picture: if you can still tell where the lamp hangs, the light is right.
-* Fog that lets you see about 27 m, up to 9 m high.
+* Fog that lets you see about 34 m, up to 9 m high. The sky behind a figure is never the lightest thing in the picture.
 * A cold edge light stands behind the player's figure as the camera sees it, and takes the lamp's colour near a lamp. Without it a black coat sinks
   into the wet stones. It fades when the camera comes close.
 * A close camera under the lamp gets up to one stop darker, as an eye would. The game's camera never does.
-* Water is clear and shows what lies under it, mirrors about a tenth of what stands above it, and its line follows the stones.
+* Water is clear and shows what lies under it, mirrors about a tenth of what stands above it, softly and broken by ripples, and its line follows the stones.
+  No puddle in the light of a lamp: from the game's camera it mirrors the dark wall and becomes a stain.
 
 ## 7. Horror
 

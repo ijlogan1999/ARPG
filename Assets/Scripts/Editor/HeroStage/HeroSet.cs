@@ -140,7 +140,7 @@ namespace DrownedStar.Editor.HeroStage
                 "Stage_ShedGrey" => Boards("Grey", 4, new Color(0.89f, 0.89f, 0.88f), new Color(0.74f, 0.74f, 0.75f), new Color(0.74f, 0.71f, 0.65f)),
                 "Stage_ShedShingle" => Boards("Shingle", 8, new Color(0.85f, 0.85f, 0.84f), new Color(0.71f, 0.72f, 0.72f), new Color(0.68f, 0.67f, 0.61f)),
                 "Stage_RoofShingle" => Boards("Shingle", 8, new Color(0.72f, 0.72f, 0.72f), new Color(0.62f, 0.62f, 0.63f), new Color(0.63f, 0.64f, 0.57f), 0.05f, 0.75f),
-                "Stage_RoofPaper" => Boards("TarPaper", 4, new Color(0.95f, 0.95f, 0.95f), new Color(0.82f, 0.82f, 0.83f), new Color(0.88f, 0.87f, 0.80f), 0.05f, 0.85f),
+                "Stage_RoofPaper" => Boards("TarPaper", 4, new Color(0.95f, 0.95f, 0.95f), new Color(0.82f, 0.82f, 0.83f), new Color(0.88f, 0.87f, 0.80f), 0.05f, 0.55f), // glossier, and every lap is a white stripe
                 "Stage_Footing" => Boards("Stone", 2, new Color(0.93f, 0.93f, 0.93f), new Color(0.77f, 0.77f, 0.77f), new Color(0.78f, 0.76f, 0.69f), 0, 0.8f),
                 "Stage_TrimSlate" => Plain("Paint", 4, 0.7f, new Color(0.74f, 0.77f, 0.75f)),
                 "Stage_TrimBrown" => Plain("Paint", 4, 0.7f, new Color(0.71f, 0.67f, 0.62f)),
@@ -412,7 +412,7 @@ namespace DrownedStar.Editor.HeroStage
             m.SetTexture("_BaseColorMap", Map("Puddle_BaseColor"));
             m.SetTextureScale("_BaseColorMap", Vector2.one / 40);
             m.SetTextureOffset("_BaseColorMap", Vector2.one * 0.5f);
-            m.SetFloat("_Smoothness", 0.97f);
+            m.SetFloat("_Smoothness", 0.93f); // rain and wind never let it lie as still as glass
             m.SetTexture("_NormalMap", Map("Silt_Normal"));
             m.SetFloat("_NormalScale", 0);
             m.SetTexture("_DetailMap", Map("Patches_Mask")); // the rings of the rain take its place at play time
@@ -441,12 +441,13 @@ namespace DrownedStar.Editor.HeroStage
             g.transform.position = new Vector3(0, -0.007f, 0);
             PlanarReflectionProbe p = g.AddComponent<PlanarReflectionProbe>();
             p.influenceVolume.shape = InfluenceShape.Box;
-            p.influenceVolume.boxSize = new Vector3(44, 0.05f, 44);
+            p.influenceVolume.boxSize = new Vector3(44, 0.006f, 44); // the water only: a stone that stands out of it is no mirror
             p.settingsRaw.proxySettings.useInfluenceVolumeAsProxyVolume = false;
             p.mode = ProbeSettings.Mode.Realtime;
             p.realtimeMode = ProbeSettings.RealtimeMode.EveryFrame;
             p.settingsRaw.resolutionScalable = new ProbeSettings.PlanarReflectionAtlasResolutionScalableSettingValue { useOverride = false, level = 1 };
-            p.settingsRaw.roughReflections = false;
+            p.settingsRaw.roughReflections = true; // without it every window lay in the puddles as if cut with a knife
+            p.multiplier = 0.5f; // the reflections of the yard are raised for the wet stones; in the water the sky must not be brighter than the sky
             p.settingsRaw.cameraSettings.culling.useOcclusionCulling = false;
             p.settingsRaw.cameraSettings.culling.cullingMask = ~(1 << Unmirrored);
             p.settingsRaw.cameraSettings.customRenderingSettings = true;
@@ -476,7 +477,7 @@ namespace DrownedStar.Editor.HeroStage
         // ------------------------------------------------------------------ rain
         private static void Rain(Transform root, Renderer water, Light lamp)
         {
-            const int count = 9000;
+            const int count = 16000;
             var rng = new System.Random(5);
             var v = new List<Vector3>(); var c = new List<Vector2>(); var k = new List<Vector2>(); var t = new List<int>();
             for (int i = 0; i < count; i++)

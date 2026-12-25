@@ -8,7 +8,7 @@ import groom as G
 from groom import ss, un
 from scipy.spatial import cKDTree
 # triangles are 2 * steps * columns per card. layer: cards, steps, columns, width factor
-LOD = [dict(under=(84, 8, 1, 1.0), mid=(168, 8, 1, 1.0), lock=(149, 8, 1, 1.0), free=(15, 14, 1, 1.0), thin=(92, 6, 1, 1.0), fly=(48, 6, 1, 1.0), baby=(206, 2, 1, 1.0)),
+LOD = [dict(under=(84, 8, 1, 1.0), mid=(168, 8, 1, 1.0), lock=(149, 8, 1, 1.0), free=(15, 14, 1, 1.0), thin=(92, 5, 1, 1.0), fly=(100, 5, 1, 1.0), baby=(420, 2, 1, 1.0)),
        dict(under=(66, 7, 1, 1.10), mid=(130, 6, 1, 1.12), lock=(88, 5, 1, 1.18), free=(12, 8, 1, 1.12), thin=(44, 5, 1, 1.25), fly=(0, 3, 1, 1.0), baby=(90, 2, 1, 1.2)),
        dict(under=(50, 5, 1, 1.35), mid=(88, 4, 1, 1.40), lock=(52, 4, 1, 1.7), free=(8, 6, 1, 1.5), thin=(0, 3, 1, 1.0), fly=(0, 3, 1, 1.0), baby=(0, 2, 1, 1.0))]
 CHAIN = ("Hair_F_1", "Hair_F_2")
@@ -97,7 +97,7 @@ def plan(h, seed=5):
     ok &= ((un(np.gradient(P, axis=1))[:, 1:k] * un(way[near].mean(2))).sum(-1).mean(1) > .90) | (P[:, 0, 2] - J[2] < .10)  # on top none lies across the combed locks
     P, e, p = P[ok], e[ok], p[ok]; layer("fly", P, .0058, ["fly0", "fly1"], np.ones((len(p), 2)), (), .5)
     # ---- the hair line: short fine hairs, thinner and shorter outward. Over the forehead they grow back into the mass, elsewhere they lie with it
-    p = G.scatter(h, r, lambda q: .0052, lambda q: (G.density(q, .014) > .33) & (G.density(q, .014) < .86)); q = p - J; p = p[(q[:, 2] > -.03) & ~G.on_ear(h, p, 1.25) & ((q[:, 1] > -.074) | ((G.density(q, .014) > .74) & (np.abs(q[:, 0] - .02) > .035)))]; q = p - J; brow = ss((-.060 - q[:, 1]) / .02)[:, None] * [[-.10, .30, .22]]; P = G.grow(h, p, r.uniform(.011, .030, len(p)), r.uniform(.0004, .0014, len(p)), r, wild=.50, down=.15, pull=brow); layer("baby", P, .0056, ["baby0", "baby1", "baby2", "baby3"], np.exp(-((np.arange(4)[None] - 3.3 * (1 - (G.density(q, .014) - .33) / .50)[:, None]) / .7) ** 2) + .02, (), .15)
+    p = G.scatter(h, r, lambda q: .0043, lambda q: (G.density(q, .014) > .33) & (G.density(q, .014) < .86)); q = p - J; p = p[(q[:, 2] > -.03) & ~G.on_ear(h, p, 1.25) & ((q[:, 1] > -.074) | ((G.density(q, .014) > .74) & (np.abs(q[:, 0] - .02) > .035)))]; q = p - J; brow = ss((-.060 - q[:, 1]) / .02)[:, None] * [[-.10, .30, .22]]; P = G.grow(h, p, r.uniform(.011, .030, len(p)), r.uniform(.0004, .0014, len(p)), r, wild=.50, down=.15, pull=brow); layer("baby", P, .0056, ["baby0", "baby1", "baby2", "baby3"], np.exp(-((np.arange(4)[None] - 3.3 * (1 - (G.density(q, .014) - .33) / .50)[:, None]) / .7) ** 2) + .02, (), .15)
     for k in ("mid", "lock", "thin"): L[k]["P"] = h.mass.press(L[k]["P"])
     # ---- before the ears, in the corner between the locks over the forehead and the ear: cropped hair, mostly grey, two centimetres long. With bare skin there the hair sat on her like a cap
     r = np.random.default_rng(seed + 77)

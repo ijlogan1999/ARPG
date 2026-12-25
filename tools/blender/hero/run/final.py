@@ -19,13 +19,13 @@ TURN = at(-.6, 1.9, 68, 20)  # the lamp from the side, sheds and sky behind: the
 
 wide, tall, near = dict(width=2400, height=1520), dict(width=1800, height=2250), dict(clip="idle", time=.5, width=2000, height=2000); lit = at(-2.2, 1.6, 75, -30)  # the lamp on her, the cold yard behind
 STILLS = {
-    "beauty_1_lamp": dict(clip="idle", time=2.4, distance=4.9, fov=38, target="1.42", pitch=-6, side=1.0, **at(-2.6, 3.0, 150, -40), **wide),
+    "beauty_1_lamp": dict(clip="idle", time=2.4, distance=4.3, fov=34, target="1.10", pitch=-2, side=.55, **at(-2.2, 1.4, 95, -20), **wide),
     "beauty_2_quay": dict(clip="idle", time=2.4, distance=4.6, fov=36, target="1.3", pitch=-6, side=.7, **at(-5, -4, 96, 25), **wide),
     "beauty_3_back": dict(clip="idle", time=.5, yaw=200, pitch=6, distance=4.6, fov=28, target="0.98", **BACK, **tall),
     "beauty_4_cast": dict(clip="cast", time=.80, distance=2.15, fov=34, target="1.49", pitch=-4, side=.12, **at(-1.6, 1.4, 70, -28), **wide),
-    "beauty_5_strike": dict(clip="strike", time=.48, distance=4.6, fov=34, target="1.1", pitch=4, side=-.1, **at(-2.6, 1.8, 100, -30), **wide),
+    "beauty_5_strike": dict(clip="strike", time=.45, distance=3.7, fov=36, target="1.12", pitch=-2, side=.25, lids=.3, **at(-2.6, 1.6, 60, -45), **wide),
     "beauty_6_bust": dict(clip="idle", time=.5, distance=1.32, fov=30, target="1.64", pitch=-2, side=-.05, look=.7, lids=0, **at(-.8, 1.2, 150, 25), **tall),
-    "beauty_7_hold": dict(clip="idle_restless", time=3.4, distance=4.8, fov=34, target="1.2", pitch=-4, side=.7, **at(-2.0, 1.2, 290, 25), **wide),
+    "beauty_7_hold": dict(clip="idle_restless", time=3.4, distance=2.15, fov=34, target="1.36", pitch=9, side=.05, **at(-2.0, 1.2, 95, 10), **wide),
     "beauty_8_masts": dict(clip="idle", time=.5, distance=4.9, fov=34, target="1.18", pitch=-9, side=.6, **at(-5, -4, 354, 25), **wide),
     "close_1_face": dict(yaw=14, pitch=1, distance=.95, fov=28, target="Head", up=.03, look=1, lids=0, **near, x=.2, z=1.6, heroYaw=74),
     "close_2_arm": dict(clip="cast", time=.95, pitch=10, distance=.92, fov=30, side=-.17, target="RightLowerArm", width=2000, height=2000, **at(.2, 1.6, 190, 50)),
