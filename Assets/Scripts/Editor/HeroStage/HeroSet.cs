@@ -325,7 +325,7 @@ namespace DrownedStar.Editor.HeroStage
             l.range = 18;
             l.useColorTemperature = true;
             l.colorTemperature = 4200; // a gas mantle; tobacco, not orange (ART_BIBLE). Yellower, and the black coat is chocolate on this side and navy on the other
-            ld.shapeRadius = 0.03f;
+            ld.shapeRadius = 0.07f;
             ld.volumetricDimmer = 1.2f;
             ld.useContactShadow.useOverride = true;
             ld.useContactShadow.@override = true;

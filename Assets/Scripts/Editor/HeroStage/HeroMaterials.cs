@@ -229,6 +229,7 @@ namespace DrownedStar.Editor.HeroStage
             Detail(m, thin ? "Vellum" : "Skin", l); // pores, where the mask lets them
             Texture through = Map(sheet, "Extra");
             m.SetFloat("_SupportDecals", 0); // rain on skin would be oil
+            if (!thin) m.SetFloat("_SmoothnessRemapMax", 0.72f); // seen from the side against the lamp a fat forehead burned out to a white plate
             m.SetTexture("_TransmissionMaskMap", through);
             m.SetFloat("_TransmissionMask", through != null ? 1 : thin ? 0.8f : 0.35f);
             m.SetFloat("_Thickness", 1);

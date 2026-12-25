@@ -599,3 +599,4 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D685. The portrait of the spell is taken from slightly below. Reason: same review, the far shoulder strap touched her chin.
 - D686. Her hair is dark brown with single gray strands and a little gray at the temples, no longer pepper and salt; ART_BIBLE.md §10 says so now. Reason: reviews 16 to 22, every mix with much gray turned into clay near the camera and into a pale cap under the lamp. Age is told by the face.
 - D687. The portrait at the harbour shows her walking. Reason: several reviews, three portraits in one stance.
+- D688. The light at her back falls to a tenth when the camera is nearer than 3.4 m, her skin shines less, and the lamp's flame is wider. Reason: twenty-third scene review, her forehead burned out to a white plate in side light.
