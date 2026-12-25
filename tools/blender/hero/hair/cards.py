@@ -8,7 +8,7 @@ import groom as G
 from groom import ss, un
 from scipy.spatial import cKDTree
 # triangles are 2 * steps * columns per card. layer: cards, steps, columns, width factor
-LOD = [dict(under=(84, 8, 1, 1.0), mid=(230, 10, 1, 1.0), lock=(330, 8, 1, 1.0), free=(23, 14, 1, 1.0), thin=(290, 5, 1, 1.0), fly=(180, 4, 1, 1.0), baby=(500, 2, 1, 1.0)),
+LOD = [dict(under=(84, 8, 1, 1.0), mid=(230, 10, 1, 1.0), lock=(330, 8, 1, 1.0), free=(23, 14, 1, 1.0), thin=(345, 5, 1, 1.0), fly=(290, 4, 1, 1.0), baby=(500, 2, 1, 1.0)),
        dict(under=(66, 7, 1, 1.10), mid=(130, 6, 1, 1.12), lock=(88, 5, 1, 1.18), free=(12, 8, 1, 1.12), thin=(44, 5, 1, 1.25), fly=(0, 3, 1, 1.0), baby=(90, 2, 1, 1.2)),
        dict(under=(50, 5, 1, 1.35), mid=(88, 4, 1, 1.40), lock=(52, 4, 1, 1.7), free=(8, 6, 1, 1.5), thin=(0, 3, 1, 1.0), fly=(0, 3, 1, 1.0), baby=(0, 2, 1, 1.0))]
 CHAIN = ("Hair_F_1", "Hair_F_2")
@@ -108,7 +108,7 @@ def plan(h, seed=5):
     for k in ("mid", "lock", "thin"): L[k]["P"] = h.mass.press(L[k]["P"])
     # ---- the edge over the forehead: the combed locks run along it, so it was one straight cut. Short thin hairs leave them there and fall onto the skin (D692)
     r = np.random.default_rng(seed + 211); F = G.resample(np.concatenate([L["mid"]["P"], L["lock"]["P"]]), 40); way_ = un(np.gradient(F, axis=1)).reshape(-1, 3); F = F.reshape(-1, 3); q = F - J; c = np.array([0, 0, .070]); a = np.arctan2(q[:, 2] - c[2], q[:, 0]); rad = np.hypot(q[:, 0], q[:, 2] - c[2]); on = np.nonzero((q[:, 1] < -.052) & (rad > .020))[0]; at = []
-    for b in np.radians(np.linspace(4, 176, 130)):
+    for b in np.radians(np.linspace(4, 176, 185)):
         k = on[np.abs(a[on] - b) < .030]
         if len(k) > 5: at.append(k[np.argsort(rad[k])[r.integers(1, 5)]])
     at = np.array(at); n = len(at); T0 = way_[at]; In = c - q[at]; In[:, 1] = 0; In = un(In); s = np.linspace(0, 1, 19)[None, :, None]; ln_ = r.uniform(.016, .040, (n, 1, 1)); turn = r.uniform(.10, .85, (n, 1, 1)); P = F[at][:, None] - T0[:, None] * .006 + T0[:, None] * ln_ * s * (1 - .25 * s) + In[:, None] * ln_ * turn * s ** 1.5 + r.normal(0, .0022, (n, 1, 3)) * s; low = .0006 + .0016 * (1 - s[..., 0]); P = h.clear(P, np.broadcast_to(low, P.shape[:2])); e, nn, _f = h.skull(P); P = P - nn * (np.maximum(e - .0045, 0) * ss(s[..., 0] / .6))[..., None]
@@ -121,8 +121,8 @@ def plan(h, seed=5):
     a, b = L.pop("temple"), L["baby"]; nt, nb = min(60, n), len(b["P"]); o = np.argsort(np.concatenate([np.arange(nt) * 3, np.arange(nb) // 2 * 3 + 1 + np.arange(nb) % 2]), kind="stable"); L["baby"] = {k: np.concatenate([a[k][:nt], b[k]])[o] for k in b}; print("temples: %d cards of %d" % (nt, n), flush=True)
     # ---- the parting: single hairs that fell to the wrong side, and short new ones that stand up from the line. Without them the two halves meet in a hard ridge, like two caps
     r = np.random.default_rng(seed + 131); root_ = lambda y, x: crown[cKDTree(crown[:, :2]).query(np.stack([G.part(y) + x, y], 1) + J[:2])[1]]
-    n = 40; k = np.where(np.arange(n) % 5 < 3, 1.0, -1.0); S = root_(np.append(r.uniform(-.086, -.034, 26), r.uniform(-.034, .020, 14)), k * r.uniform(.002, .009, n)); e = h.mass(S, True) + r.uniform(.0010, .0032, n)
-    P = G.grow(h, S, r.uniform(.028, .050, n), e, r, wild=.35, down=.10, end=e * r.uniform(.8, 1.5, n), pull=np.stack([-2.0 * k, r.uniform(-.1, .8, n), 0 * k], 1)); layer("cross", P, .0062, ["fly0", "fly1"], np.ones((n, 2)), (), .3); a = L.pop("cross"); L["fly"] = {q: np.concatenate([a[q], L["fly"][q]]) for q in a}
+    n = 150; k = np.where(np.arange(n) % 5 < 3, 1.0, -1.0); lock_ = np.arange(n) % 3 > 0; S = root_(r.permutation(np.append(np.linspace(-.092, -.034, 105), np.linspace(-.034, .020, 45))) + r.uniform(-.0006, .0006, n), k * r.uniform(.001, .007, n)); e = h.mass(S, True) * r.uniform(.4, 1, n) + r.uniform(.0008, .0024, n)  # thin locks too: a clean line was a scar on a head cropped with shears; now it shows only in places (D699)
+    P = G.grow(h, S, np.where(lock_, r.uniform(.016, .034, n), r.uniform(.028, .050, n)), e, r, wild=.35, down=.10, end=e * r.uniform(.6, 1.3, n), pull=np.stack([-2.0 * k * r.uniform(.55, 1, n), r.uniform(.1, 1.3, n), 0 * k], 1)); layer("cross", P, np.where(lock_, .0046, .0062), ["fly0", "fly1", "thin_a"], np.stack([1 - lock_ + .001, 1 - lock_ + .001, lock_ + .001], 1), (), .3); a = L.pop("cross"); L["fly"] = {q: np.concatenate([a[q], L["fly"][q]]) for q in a}
     n = 48; S = root_(np.append(r.uniform(-.090, -.030, 32), r.uniform(-.030, .024, 16)), r.uniform(-.0016, .0016, n)); P = G.grow(h, S, r.uniform(.009, .019, n), r.uniform(.0022, .0060, n), r, wild=1.1, down=0, end=r.uniform(.0014, .0052, n)); layer("new", P, .0054, ["baby0", "baby1", "baby2"], np.ones((n, 3)), (), .4); a = L.pop("new"); L["baby"] = {q: np.concatenate([a[q], L["baby"][q]]) for q in a}
     # ---- her left of the parting the hair begins at the edge of the forehead and lies away from it, so the edge was a cut: fine short hairs of every length grow in front of it (D697)
     r = np.random.default_rng(seed + 307); seen = cKDTree(h.skull(F)[2]); p = G.scatter(h, r, lambda q: .0022, lambda q: (G.density(q, .014) > .30) & (np.abs(seen.query(q + J)[0] - .0030) < .0022) & (q[:, 0] > .0395) & (q[:, 0] < .072) & (q[:, 1] < -.044) & (q[:, 2] > .070)); p = p[r.permutation(len(p))][:80]; n = len(p)
