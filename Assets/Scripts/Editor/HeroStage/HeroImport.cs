@@ -35,7 +35,7 @@ namespace DrownedStar.Editor.HeroStage
                 t.filterMode = FilterMode.Trilinear;
                 t.maxTextureSize = size;
                 t.alphaSource = TextureImporterAlphaSource.FromInput;
-                t.alphaIsTransparency = cards;
+                t.alphaIsTransparency = cards || name is "T_Stage_Marks_BaseColor" or "T_Stage_Net_BaseColor";
                 t.mipMapsPreserveCoverage = cards && name.StartsWith("T_Hero"); // blended cards get thick square ends from it
                 t.alphaTestReferenceValue = 0.5f;
                 t.textureCompression = height ? TextureImporterCompression.Uncompressed : TextureImporterCompression.CompressedHQ;

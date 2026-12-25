@@ -308,10 +308,10 @@ namespace DrownedStar.Game.HeroStage
     /// <summary>Head and eyes follow something of interest within limits; the eyes go first. She blinks, and her eyes are never quite still.</summary>
     public sealed class HeroFace
     {
-        private const float HeadYaw = 62, HeadUp = 24, HeadDown = 32, EyeYaw = 24, EyePitch = 16;
+        private const float HeadYaw = 62, HeadUp = 24, HeadDown = 32, EyeYaw = 24, EyePitch = 16, TrunkLead = 0.2f, HeadLead = 0.36f;
 
         private readonly Transform _root, _neck, _head;
-        private readonly Transform[] _eyes = new Transform[2];
+        private readonly Transform[] _eyes = new Transform[2], _trunk;
         private readonly Vector3[] _eyeAt = new Vector3[2], _eyeMiddle = new Vector3[2];
         private readonly Quaternion[] _straight = { Quaternion.identity, Quaternion.identity };
         private readonly Quaternion _neckIn, _headIn;
@@ -319,6 +319,7 @@ namespace DrownedStar.Game.HeroStage
         private readonly SkinnedMeshRenderer[] _faces;
         private readonly int[,] _lids;
         private Vector2 _aim, _aimSpeed, _dart, _look;
+        private float _lead, _leadSpeed;
         private float _nextBlink = 2, _blink = -1, _nextDart = 1, _weight;
 
         /// <summary>Finds eyes and lids in the bind pose.</summary>
@@ -327,6 +328,7 @@ namespace DrownedStar.Game.HeroStage
             _root = root;
             _neck = find("Neck");
             _head = find("Head");
+            _trunk = new[] { find("Spine"), find("Chest"), find("UpperChest") };
             _eyes[0] = find("LeftEye");
             _eyes[1] = find("RightEye");
             for (int i = 0; i < _eyes.Length; i++)
@@ -361,6 +363,13 @@ namespace DrownedStar.Game.HeroStage
         /// <summary>Holds the lids at 0 (open) to 1 (shut), for pictures; below 0 they move by themselves.</summary>
         public float Lid { get; set; } = -1;
 
+        /// <summary>Before the arms: in a turn the head goes first, then the shoulders, then the hips. <paramref name="ahead"/> are the degrees the body still has to turn.</summary>
+        public void Lead(float ahead, float dt)
+        {
+            _lead = Mathf.SmoothDamp(_lead, Mathf.Clamp(ahead, -75, 75), ref _leadSpeed, 0.05f, 2400, Mathf.Max(dt, 1e-4f));
+            for (int i = 0; i < _trunk.Length; i++) _trunk[i].rotation = Quaternion.AngleAxis(_lead * TrunkLead / _trunk.Length, _root.up) * _trunk[i].rotation;
+        }
+
         /// <summary>After the animation. <paramref name="want"/> 0..1 is how much she cares for the point.</summary>
         public void Tick(Vector3 point, float want, float dt)
         {
@@ -373,9 +382,10 @@ namespace DrownedStar.Game.HeroStage
             Vector2 goal = new Vector2(Mathf.Clamp(yaw, -HeadYaw, HeadYaw), Mathf.Clamp(pitch, -HeadDown, HeadUp)) * (0.72f * w);
             _aim = Vector2.SmoothDamp(_aim, goal, ref _aimSpeed, 0.22f, 260, Mathf.Max(dt, 1e-4f));
             Vector3 up = _root.up;
-            Quaternion half = Quaternion.AngleAxis(_aim.x * 0.4f, up) * Quaternion.AngleAxis(-_aim.y * 0.35f, _root.right);
+            float turn = Mathf.Clamp(_aim.x + _lead * HeadLead, -HeadYaw, HeadYaw);
+            Quaternion half = Quaternion.AngleAxis(turn * 0.4f, up) * Quaternion.AngleAxis(-_aim.y * 0.35f, _root.right);
             _neck.rotation = half * _neck.rotation;
-            Quaternion rest = Quaternion.AngleAxis(_aim.x * 0.6f, up) * Quaternion.AngleAxis(-_aim.y * 0.65f, Quaternion.AngleAxis(_aim.x * 0.4f, up) * _root.right);
+            Quaternion rest = Quaternion.AngleAxis(turn * 0.6f, up) * Quaternion.AngleAxis(-_aim.y * 0.65f, Quaternion.AngleAxis(turn * 0.4f, up) * _root.right);
             _head.rotation = rest * _head.rotation;
             Eyes(point, w, dt);
             Lids(dt);

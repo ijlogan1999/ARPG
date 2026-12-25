@@ -98,8 +98,8 @@ namespace DrownedStar.Editor.HeroStage
                 "Hair" => Hair(sheet),
                 "Hue" => Hue(sheet, "DrownedStar/Hero Hue"),
                 "Glow" => Hue(sheet, "DrownedStar/Hero Glow"),
-                "Cornea" => Clear(0.985f, 0.02f),
-                "Tear" => Clear(0.78f, 0.04f),
+                "Cornea" => Clear(0.985f, 0.02f, 0.075f),
+                "Tear" => Clear(0.78f, 0.04f, 0.09f),
                 "Eye" => Eye(sheet),
                 "Shadow" => Shade(sheet),
                 "Skin" => Flesh(sheet, l, 0.75f, 6, false),
@@ -228,6 +228,7 @@ namespace DrownedStar.Editor.HeroStage
             m.SetFloat("_TransmissionEnable", 1);
             Detail(m, thin ? "Vellum" : "Skin", l); // pores, where the mask lets them
             Texture through = Map(sheet, "Extra");
+            m.SetFloat("_SupportDecals", 0); // rain on skin would be oil
             m.SetTexture("_TransmissionMaskMap", through);
             m.SetFloat("_TransmissionMask", through != null ? 1 : thin ? 0.8f : 0.35f);
             m.SetFloat("_Thickness", 1);
@@ -259,12 +260,14 @@ namespace DrownedStar.Editor.HeroStage
             return m;
         }
 
-        // Clear water: only its reflections are seen.
-        private static Material Clear(float smooth, float alpha)
+        // Clear water: only its reflections are seen. They are twice as strong as those of water, because the light from the sky is three times as strong on everything matt (see the volume); without that her eyes have no spark.
+        private static Material Clear(float smooth, float alpha, float shine)
         {
             var m = new Material(Shader.Find("HDRP/Lit"));
             HDMaterial.SetSurfaceType(m, true);
             m.SetColor("_BaseColor", new Color(0.02f, 0.02f, 0.02f, alpha));
+            m.SetFloat("_MaterialID", (float)MaterialId.LitSpecular);
+            m.SetColor("_SpecularColor", new Color(shine, shine, shine).gamma);
             m.SetFloat("_Smoothness", smooth);
             m.SetFloat("_BlendMode", 0);
             m.SetFloat("_EnableBlendModePreserveSpecularLighting", 1);
@@ -312,8 +315,8 @@ namespace DrownedStar.Editor.HeroStage
             m.SetFloat("_SpecularShift", 0.10f);
             m.SetFloat("_SecondarySpecular", 0.18f);
             m.SetFloat("_SecondarySpecularShift", -0.12f);
-            m.SetColor("_TransmissionColor", new Color(0.15f, 0.13f, 0.115f));
-            m.SetFloat("_TransmissionRim", 0.12f);
+            m.SetColor("_TransmissionColor", new Color(0.0065f, 0.0053f, 0.0043f)); // tiny, and still seen: with the lamp behind her a tenth of this grey made black hair blond
+            m.SetFloat("_TransmissionRim", 0.04f);
             DoubleSided(m);
             return m;
         }

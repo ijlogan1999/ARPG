@@ -6,7 +6,7 @@ the palette of ART_DIRECTION and everything is wet: darker, smoother in the holl
 import os, sys
 import numpy as np
 from PIL import Image
-OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "Assets", "Art", "HeroStage", "Textures")
+OUT = os.path.join(os.environ.get("SET_OUT") or os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "..", "..", "Assets", "Art", "HeroStage"), "Textures")   # SET_OUT: another folder than the project's
 # name: scan, mean colour wanted, how far towards it, colourfulness kept, wetness 0..1, metal
 WANT = dict(
     Cobble=("cobblestone_floor_08", "#45433f", .85, .75, .75, 0), Brick=("red_bricks_04", "#54413a", .9, .36, .4, 0), BrickFill=("brick_wall_001", "#574c45", .85, .32, .45, 0),

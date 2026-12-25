@@ -51,6 +51,8 @@ namespace DrownedStar.Game.HeroStage
         public bool ShowKeys { get; set; } = true;
         /// <summary>The mouse belongs to the stage.</summary>
         public bool Grabbed { get; private set; }
+        /// <summary>How strong the spell in her arm is now, 0 to 1: it gathers until it leaves her and dies away slowly.</summary>
+        public float Spell { get; private set; }
         /// <summary>When true nothing runs by itself; a tool calls <see cref="Tick"/> or <see cref="Pose"/>.</summary>
         public bool Manual { get; set; }
         /// <summary>Things that happened in clips, newest last.</summary>
@@ -145,6 +147,7 @@ namespace DrownedStar.Game.HeroStage
             }
             Restless(dt);
             Clips.Tick(_mover.Speed, dt);
+            Spell = Mathf.Max(Spell * Mathf.Exp(-dt / 0.4f), Clips.Action == "cast" ? Gathered(Clips.ActionTime) : 0);
             if (eye != null) { eye.Eyes = _face.Middle - transform.position; eye.Tick(transform.position, w, Grabbed || Manual, dt); }
             After(Interest(w), dt, wish.sqrMagnitude < 0.01f && !held && _mover.Speed < _mover.Walk * 1.02f);
         }
@@ -194,6 +197,9 @@ namespace DrownedStar.Game.HeroStage
             return way.sqrMagnitude > 0.04f ? Yaw(way) : transform.eulerAngles.y;
         }
 
+        // The spell leaves her at 0.95 s (clips.json, "release").
+        private static float Gathered(float t) => t < 0.95f ? Mathf.Pow(Mathf.InverseLerp(0.2f, 0.95f, t), 2.2f) : Mathf.Exp(-(t - 0.95f) / 0.3f);
+
         private static float Yaw(Vector3 v) => Mathf.Atan2(v.x, v.z) * Mathf.Rad2Deg;
 
         // The cursor in the game view, the camera in the close one.
@@ -212,6 +218,7 @@ namespace DrownedStar.Game.HeroStage
         private void After(Vector4 interest, float dt, bool stands)
         {
             _feet.Tick(dt, transform.position.y, Clips.Down, stands);
+            _face.Lead(_mover.Ahead, dt);
             _arms.Look(dt);
             _twist.Tick();
             _face.Tick(interest, interest.w, dt);
@@ -249,6 +256,7 @@ namespace DrownedStar.Game.HeroStage
         public void Pose(string clip, float time, Vector3 lookAt, float care)
         {
             Clips.Pose(clip, time);
+            Spell = clip == "cast" ? Gathered(time) : 0;
             if (!_posed) _springs.Reset();
             _posed = true;
             _arms.Look(1);

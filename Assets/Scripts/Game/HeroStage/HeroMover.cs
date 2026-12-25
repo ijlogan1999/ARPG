@@ -22,6 +22,8 @@ namespace DrownedStar.Game.HeroStage
         public float Speed => _speed * _free;
         /// <summary>Degrees per second the body turns right now.</summary>
         public float Turning => _yawSpeed;
+        /// <summary>Degrees the body still has to turn until it looks along its course.</summary>
+        public float Ahead => Mathf.DeltaAngle(_yaw, _course);
         /// <summary>Walking and running speed in use.</summary>
         public float Walk { get; private set; } = 1.4f;
         public float Run { get; private set; } = 4.2f;

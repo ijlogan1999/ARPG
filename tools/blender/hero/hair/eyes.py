@@ -136,7 +136,7 @@ def tear(side, X, E, n=30):
 
 def shade(side, X, E, n=30):
     """Soft dark strip under the upper lid. Alpha is in the point colour and, for a material without it, in T_Eye_Shadow.png."""
-    x = np.linspace(X[0] * .97, X[-1] * .97, n); f, b = (np.stack([np.interp(x, X, E[:, k, j]) for j in (0, 1)], 1) for k in (0, 1)); C3 = np.column_stack([x, gaussian_filter1d(touch(x, f, b), 1.0, axis=0, mode="nearest")]); end = np.minimum(ss((x - X[0]) / .005), ss((X[-1] - x) / .005)); reach = np.array([-.0011, 0, .0006, .0013, .0022, .0034]); a = np.array([.50, .46, .28, .13, .05, 0]); th = np.arctan2(C3[:, 2], -C3[:, 1]); P = np.zeros((n, 6, 3))
+    x = np.linspace(X[0] * .97, X[-1] * .97, n); f, b = (np.stack([np.interp(x, X, E[:, k, j]) for j in (0, 1)], 1) for k in (0, 1)); C3 = np.column_stack([x, gaussian_filter1d(touch(x, f, b), 1.0, axis=0, mode="nearest")]); end = np.minimum(ss((x - X[0]) / .005), ss((X[-1] - x) / .005)); reach = np.array([-.0011, 0, .0006, .0013, .0022, .0034]); a = np.array([.78, .72, .44, .20, .07, 0]); th = np.arctan2(C3[:, 2], -C3[:, 1]); P = np.zeros((n, 6, 3))
     for j, d in enumerate(reach): t = th - d * (.45 + .55 * end) / R; h_ = np.hypot(C3[:, 1], C3[:, 2]); P[:, j] = on_ball(side, np.stack([x, -np.cos(t) * h_, np.sin(t) * h_], 1), .00005)
     N = un(P); A = a[None] * (.25 + .75 * end[:, None]); C = np.concatenate([np.zeros((n, 6, 3)), A[..., None]], -1); UV = np.stack(np.broadcast_arrays(((x - x[0]) / (x[-1] - x[0]))[:, None], (1 - (reach - reach[0]) / (reach[-1] - reach[0]))[None]), -1); o = grid(P, N, UV, C); o["V"] = o["V"] + MID[side]; return o
 
@@ -175,7 +175,7 @@ def lashes(edges, r, seg=3):
                 else: ln = r.uniform(.0022, .0036); y = -.66 * t; z = -.80 * t + .30 * t ** 2
                 P = e + ln * (np.concatenate([0 * t, y, z], 1) + tg * fan * t * (.6 + .4 * t)); D = un(np.gradient(P, axis=0)); B = np.broadcast_to(tg, D.shape); B = un(B - D * (B * D).sum(1, keepdims=True)); N = np.cross(B, D); N *= np.sign(N[:, 2:] * (1 if up else -1) + 1e-9); N = un(N * .6 + [0, -.8, .35 if up else -.1]); c = "%s%d" % (("lash", r.integers(10)) if up else ("lower", r.integers(6)))
                 while c == last: c = "%s%d" % (("lash", r.integers(10)) if up else ("lower", r.integers(6)))
-                last = c; K.append(c); L.append((P + MID[side], B, .0017 if up else .0012, .0030 if up else .0018, N))
+                last = c; K.append(c); L.append((P + MID[side], B, .0023 if up else .0013, .0030 if up else .0018, N))
     return cards(L, K, r)
 
 
@@ -271,14 +271,14 @@ def paint_one(side, X, E, N=2048):
     ring = (.27 if side == "L" else .20) + .030 * per(26, .8); H = H * (1 - .35 * ss((ring - t) / .05)) + .22 * np.exp(-((t - ring) / .026) ** 2) * np.clip(.5 + .7 * per(40, .3), 0, 1.4); pit = np.zeros_like(H)
     for i in range(16): c0, r0, w, l = r.uniform(0, turns), r.uniform(.30, .52), r.uniform(14, 40), r.uniform(.05, .13); d = np.abs((np.arange(turns) - c0 + turns / 2) % turns - turns / 2); pit = np.maximum(pit, np.exp(-((d / w) ** 2 + np.abs((t - r0) / l) ** 2.4)) * r.uniform(.4, 1))
     for rf, k in ((.62, .5), (.74, .8), (.86, .7)): pit = np.maximum(pit, k * .55 * np.exp(-((t - rf - .012 * per(9)) / .011) ** 2) * np.clip(.4 + per(7), 0, 1))
-    stops = np.array([0, .10, .28, .50, .78, 1.0]); tone = np.stack([np.interp(t[:, 0], stops, [hx(c)[j] for c in ("#6e6650", "#85826b", "#9a9d88", "#8b9282", "#747c74", "#555d59")]) for j in range(3)], 1)[:, None] * (1 + .05 * per(12))[None, :, None]; H = np.clip(H * (1 - .8 * pit), 0, 1); C = tone * (.40 + .82 * H ** .8)[..., None]; C = mix(C, hx("#c9ccbf"), .34 * H ** 3)
+    stops = np.array([0, .10, .28, .50, .78, 1.0]); tone = np.stack([np.interp(t[:, 0], stops, [hx(c)[j] for c in ("#4a4434", "#5e5b48", "#6d705d", "#5f665a", "#48514c", "#2f3735")]) for j in range(3)], 1)[:, None] * (1 + .05 * per(12))[None, :, None]; H = np.clip(H * (1 - .8 * pit), 0, 1); C = tone * (.40 + .82 * H ** .8)[..., None]; C = mix(C, hx("#a9ae9f"), .26 * H ** 3)
     for i in range(2 if side == "L" else 3): c0, r0, w = r.uniform(0, turns), r.uniform(.35, .8), r.uniform(10, 26); d = np.abs((np.arange(turns) - c0 + turns / 2) % turns - turns / 2); C = mix(C, hx("#5c4a36") * (.7 + .5 * H[..., None]), .75 * ss(1.5 - np.hypot(d / w, (t - r0) / .035)))
     rr = np.clip((mm - pu) / (lim - pu), 0, 1) * (rows - 1); cc = (f / 6.28319 % 1) * turns + 8; wrap = lambda A: np.concatenate([A[:, -8:], A, A[:, :8]], 1); take = lambda A: map_coordinates(wrap(A).astype(np.float32), [rr, cc], order=1, mode="nearest"); I = np.stack([take(C[..., j]) for j in range(3)], -1); Hi = take(H)
-    I = mix(I, hx("#2b3032"), .86 * ss((mm - lim + .95 + .10 * cloud(N, 160, r)) / .75)); edge = pu * (1 + .006 * np.sin(f * 5 + 1) + .005 * np.sin(f * 11)); I = mix(I, hx("#2a2320"), .85 * ss((edge + .16 - mm) / .12)); I = mix(I, np.full(3, .035), ss((edge + .02 - mm) / .06))
+    I = mix(I, hx("#1d2122"), .93 * ss((mm - lim + 1.30 + .10 * cloud(N, 160, r)) / .95)); edge = pu * (1 + .006 * np.sin(f * 5 + 1) + .005 * np.sin(f * 11)); I = mix(I, hx("#2a2320"), .85 * ss((edge + .16 - mm) / .12)); I = mix(I, np.full(3, .035), ss((edge + .02 - mm) / .06))
     I = I * (1 + .10 * np.clip(-b / .56, -1, 1) * ss((mm - pu) / .5))[..., None]  # light that falls in from above collects at the bottom of the iris
     # white of the eye: never white
     M = turn(side); d = np.stack([np.sin(th) * np.cos(f), -np.cos(th), np.sin(th) * np.sin(f)], -1) @ M.T * R; x, z = d[..., 0], d[..., 2]; up, lo = (np.interp(x, X, E[:, k, 1]) - z for k in (1, 3)); up, lo = up * 1e3, -lo * 1e3; temple = a * corner(side); n1, n2 = cloud(N, 300, r), cloud(N, 70, r)
-    W = mix(np.broadcast_to(hx("#aca396"), I.shape), hx("#a99a7c"), np.clip(.80 * ss((np.abs(a) - .56) / .36) * (.75 + .25 * n1) + .10 * n2, 0, 1)); W = mix(W, hx("#a28072"), .42 * np.clip(ss((.8 - lo) / 1.6) + .7 * ss((.4 - up) / 1.6) + .9 * ss((-temple - .74) / .20), 0, 1)); W = W * (1 + .035 * n1 + .025 * n2)[..., None]; W = mix(W, hx("#8f9496"), .30 * ss((lim + 1.1 - mm) / 1.1))
+    W = mix(np.broadcast_to(hx("#9f978b"), I.shape), hx("#a99a7c"), np.clip(.80 * ss((np.abs(a) - .56) / .36) * (.75 + .25 * n1) + .10 * n2, 0, 1)); W = mix(W, hx("#a28072"), .42 * np.clip(ss((.8 - lo) / 1.6) + .7 * ss((.4 - up) / 1.6) + .9 * ss((-temple - .74) / .20), 0, 1)); W = W * (1 + .035 * n1 + .025 * n2)[..., None]; W = mix(W, hx("#8f9496"), .30 * ss((lim + 1.1 - mm) / 1.1))
     if side == "L": v1, v2 = veins(r, 14, N, .62, .42, .0034), veins(r, 10, N, .3, .7, .0024)
     else: v1, v2 = veins(r, 21, N, .30, .50, .0037), veins(r, 18, N, .55, .9, .0025)
     fine = np.maximum(v1, .7 * v2); deep = gaussian_filter(v1, 14 * N / 2048) * 3.2; W = mix(W, hx("#a5705f"), np.clip(deep, 0, 1) * (.26 if side == "L" else .40)); W = mix(W, hx("#85423a"), np.clip(fine * (.62 if side == "L" else .72), 0, 1)); fold = ss((-temple - .600 - .012 * n1 - .10 * b * b) / .085); W = mix(W, hx("#a5786c"), .85 * fold); t = ss((mm - lim + .28) / .62); col = mix(I, W, t); hgt = (Hi - .5) * .050 * ss((mm - pu) / .15) * (1 - t) + t * (.020 * n1 + .010 * n2 + .012 * gaussian_filter(fine, 1.2)); ao = (.42 + .58 * ss(up / 3.0)) * (.72 + .28 * ss(lo / 1.6)); smo = .35 * (1 - t) + .82 * t
@@ -294,7 +294,7 @@ def paint(edges, N=1024):
     for s in "LR": c, h_, ao, sm = paint_one(s, *edges[s], N=N * 2); px = N / 2 / (LIMB * 1e3 / .56); h1 = half(h_); gy, gx = np.gradient(h1 * px); n = un(np.stack([-gx, gy, np.ones_like(gx)], -1)); S.append((half(c), n * .5 + .5, np.stack([0 * h1, half(ao), 0 * h1 + 1, half(sm)], -1)))
     q8 = lambda v: (np.clip(v, 0, 1) * 255 + .5).astype(np.uint8); os.makedirs(atlas.TEX, exist_ok=True)
     for i, k in enumerate(("BaseColor", "Normal", "MaskMap")): Image.fromarray(q8(np.concatenate([S[0][i], S[1][i]], 1))).save(os.path.join(atlas.TEX, "T_Eye_%s.png" % k), compress_level=4)
-    u, v = np.meshgrid((np.arange(64) + .5) / 64, 1 - (np.arange(64) + .5) / 64); al = np.interp((1 - v) * 4.5 - 1.1, [-1.1, 0, .6, 1.3, 2.2, 3.4], [.50, .46, .28, .13, .05, 0]) * (.25 + .75 * np.minimum(ss(u / .23), ss((1 - u) / .23))); Image.fromarray(q8(np.dstack([np.full((64, 64), .04), np.full((64, 64), .025), np.full((64, 64), .02), al]))).save(os.path.join(atlas.TEX, "T_Eye_Shadow.png"))
+    u, v = np.meshgrid((np.arange(64) + .5) / 64, 1 - (np.arange(64) + .5) / 64); al = np.interp((1 - v) * 4.5 - 1.1, [-1.1, 0, .6, 1.3, 2.2, 3.4], [.78, .72, .44, .20, .07, 0]) * (.25 + .75 * np.minimum(ss(u / .23), ss((1 - u) / .23))); Image.fromarray(q8(np.dstack([np.full((64, 64), .04), np.full((64, 64), .025), np.full((64, 64), .02), al]))).save(os.path.join(atlas.TEX, "T_Eye_Shadow.png"))
 
 
 if __name__ == "__main__":

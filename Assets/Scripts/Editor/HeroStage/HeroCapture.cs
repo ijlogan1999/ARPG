@@ -224,7 +224,7 @@ namespace DrownedStar.Editor.HeroStage
                     HeroRim rim = UnityEngine.Object.FindFirstObjectByType<HeroRim>();
                     System.Reflection.FieldInfo f = typeof(HeroRim).GetField(w[0], all);
                     object was = f.GetValue(rim);
-                    f.SetValue(rim, v.Length == 2 ? new Vector2(v[0], v[1]) : v[0]);
+                    f.SetValue(rim, v.Length == 3 ? new Vector3(v[0], v[1], v[2]) : v.Length == 2 ? new Vector2(v[0], v[1]) : v[0]);
                     back.Add(() => f.SetValue(rim, was));
                     return;
                 }

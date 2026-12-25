@@ -122,13 +122,28 @@ namespace DrownedStar.Editor.HeroStage
             {
                 "Stage_Ground" => Ground(),
                 "Stage_Wall" or "Stage_Wall1" => Wall("Brick", 2.5f),
-                "Stage_Fill" => Wall("BrickFill", 1.6f),
+                "Stage_Fill" => Layers("HDRP/LayeredLit", // bricks as large as those of the wall; its own tints, those of the wall make these pale bricks olive
+                    ("BrickFill", 1.1f, new Color(0.78f, 0.81f, 0.80f), 0.05f, 0.75f), ("BrickFill", 1.1f, new Color(0.565f, 0.585f, 0.58f), 0.22f, 0.62f), ("Lime", 2.1f, new Color(0.8f, 0.8f, 0.78f), 0, 0.6f)),
                 "Stage_Brick" => Plain("BrickOne", 1.3f, 1, new Color(0.68f, 0.77f, 0.80f)),
                 "Stage_Stone" => Plain("Stone", 2),
                 "Stage_Iron" or "Stage_LampFrame" => Plain("Iron", 2),
                 "Stage_Rust" => Plain("Rust", 1.6f),
                 "Stage_Wood" => Plain("Wood", 2),
-                "Stage_Boards" => Plain("Boards", 2, 0.45f),
+                "Stage_ShedPaint" => Boards("Paint", 4, new Color(0.89f, 0.89f, 0.88f), new Color(0.74f, 0.74f, 0.74f), new Color(0.67f, 0.64f, 0.59f)),
+                "Stage_ShedTar" => Boards("Tar", 4, new Color(0.98f, 0.98f, 0.98f), new Color(0.87f, 0.87f, 0.88f), new Color(0.99f, 0.95f, 0.90f)),
+                "Stage_ShedGrey" => Boards("Grey", 4, new Color(0.89f, 0.89f, 0.88f), new Color(0.74f, 0.74f, 0.75f), new Color(0.74f, 0.71f, 0.65f)),
+                "Stage_ShedShingle" => Boards("Shingle", 8, new Color(0.85f, 0.85f, 0.84f), new Color(0.71f, 0.72f, 0.72f), new Color(0.68f, 0.67f, 0.61f)),
+                "Stage_RoofShingle" => Boards("Shingle", 8, new Color(0.72f, 0.72f, 0.72f), new Color(0.62f, 0.62f, 0.63f), new Color(0.63f, 0.64f, 0.57f), 0.05f, 0.75f),
+                "Stage_RoofPaper" => Boards("TarPaper", 4, new Color(0.95f, 0.95f, 0.95f), new Color(0.82f, 0.82f, 0.83f), new Color(0.88f, 0.87f, 0.80f), 0.05f, 0.85f),
+                "Stage_Footing" => Boards("Stone", 2, new Color(0.93f, 0.93f, 0.93f), new Color(0.77f, 0.77f, 0.77f), new Color(0.78f, 0.76f, 0.69f), 0, 0.8f),
+                "Stage_TrimSlate" => Plain("Paint", 4, 0.7f, new Color(0.74f, 0.77f, 0.75f)),
+                "Stage_TrimBrown" => Plain("Paint", 4, 0.7f, new Color(0.71f, 0.67f, 0.62f)),
+                "Stage_TrimBone" => Plain("Paint", 4, 0.7f, new Color(0.91f, 0.90f, 0.88f)),
+                "Stage_ShedIron" => Plain("Rust", 1.6f, 0.8f, new Color(0.74f, 1, 1)),
+                "Stage_Pane" => Plain("Pane", 1),
+                "Stage_ShedRope" => Smooth(new Color(0.045f, 0.036f, 0.026f), 0.3f),
+                "Stage_Marks" => Cover("Marks"),
+                "Stage_Net" => Cover("Net"),
                 "Stage_Glass" => Smooth(new Color(0.012f, 0.014f, 0.016f), 0.93f),
                 "Stage_Black" => Smooth(new Color(0.002f, 0.002f, 0.002f), 0.3f),
                 "Stage_Rope" => Smooth(new Color(0.09f, 0.066f, 0.040f), 0.35f),
@@ -218,11 +233,29 @@ namespace DrownedStar.Editor.HeroStage
             return m;
         }
 
-        // Dry, wet (darker and smoother), and lime. A little less red than the scans: the world is slate and tobacco (ART_BIBLE).
+        // Dry, wet (darker and smoother), and lime. Less red than the scans, and more so than by eye in daylight: under a cold sky red brick turns mauve, and the world is slate and tobacco (ART_BIBLE).
         private static Material Wall(string set, float size) => Layers("HDRP/LayeredLit",
-            (set, size, new Color(0.84f, 0.92f, 0.94f), 0.05f, 0.75f),
-            (set, size, new Color(0.60f, 0.655f, 0.68f), 0.22f, 0.62f), // wet brick shines broadly, it does not mirror the lamp
+            (set, size, new Color(0.76f, 0.90f, 0.86f), 0.05f, 0.75f),
+            (set, size, new Color(0.55f, 0.645f, 0.625f), 0.22f, 0.62f), // wet brick shines broadly, it does not mirror the lamp
             ("Lime", 2.1f, new Color(0.8f, 0.8f, 0.78f), 0, 0.6f));
+
+        // Boards and shingles: dry, wet (vertex red) and with mud on them (vertex green). The same boards three times, so the grain stays.
+        private static Material Boards(string set, float size, Color dry, Color wet, Color mud, float min = 0, float max = 0.62f) => Layers("HDRP/LayeredLit",
+            (set, size, dry, min, max), (set, size, wet, 0.18f, 0.80f), (set, size, mud, 0, 0.45f));
+
+        // Painted letters and hanging nets: thin things with holes, drawn over what is behind them.
+        private static Material Cover(string set)
+        {
+            var m = new Material(Shader.Find("HDRP/Lit"));
+            HDMaterial.SetSurfaceType(m, true);
+            m.SetTexture("_BaseColorMap", Map(set + "_BaseColor"));
+            m.SetFloat("_Smoothness", 0.3f);
+            m.SetFloat("_EnableFogOnTransparent", 1);
+            m.SetFloat("_TransparentZWrite", 0);
+            m.SetFloat("_EnableBlendModePreserveSpecularLighting", 0);
+            m.SetShaderPassEnabled("ShadowCaster", false);
+            return m;
+        }
 
         // Cobbles that stand out of the silt; both are raised by tessellation, the higher one is seen.
         private static Material Ground()
@@ -230,7 +263,7 @@ namespace DrownedStar.Editor.HeroStage
             Material m = Layers("HDRP/LayeredLitTessellation",
                 ("Cobble", 2, new Color(0.80f, 0.80f, 0.80f), 0.20f, 0.98f),
                 ("Cobble", 2, new Color(0.52f, 0.53f, 0.55f), 0.45f, 1),
-                ("Silt", 1.3f, Color.white, 0.25f, 1));
+                ("Silt", 1.3f, Color.white, 0.05f, 0.40f)); // dull: under a puddle the lamp glittered in its ripples like on foil
             m.SetFloat("_UseHeightBasedBlend", 1);
             m.SetFloat("_HeightTransition", 0.10f);
             m.SetFloat("_DisplacementMode", 3);
@@ -282,7 +315,7 @@ namespace DrownedStar.Editor.HeroStage
             l.type = LightType.Point;
             HDAdditionalLightData ld = lamp.gameObject.AddComponent<HDAdditionalLightData>();
             l.lightUnit = LightUnit.Lumen;
-            l.intensity = LightUnitUtils.ConvertIntensity(l, 6300, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
+            l.intensity = LightUnitUtils.ConvertIntensity(l, 5000, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
             l.range = 18;
             l.useColorTemperature = true;
             l.colorTemperature = 3300; // a gas mantle; tobacco, not orange (ART_BIBLE)
@@ -296,22 +329,23 @@ namespace DrownedStar.Editor.HeroStage
             ld.SetShadowResolution(512);
             ld.SetCookie(Shade());
             lamp.gameObject.AddComponent<LampFlicker>().Configure(0.04f);
-            Bounce(root);
+            Bounce(root, "Light off the wall", new Vector3(Flame.x, 2.1f, Flame.z + 0.3f), Quaternion.Euler(0, 180, 0), new Vector2(3, 2.4f), 380);
+            Bounce(root, "Light off the stones", new Vector3(Flame.x, 0.02f, Flame.z - 2.1f), Quaternion.Euler(-90, 0, 0), new Vector2(4.4f, 3.4f), 260);
             return l;
         }
 
-        // What the lit wall gives back into the yard. Without it a face beside the lamp has black holes for cheeks.
-        private static void Bounce(Transform root)
+        // What the lit wall and the lit wet ground give back into the yard. Without them a face beside the lamp has black holes for cheeks, and whoever stands before the lit wall looks cut out.
+        private static void Bounce(Transform root, string name, Vector3 at, Quaternion turn, Vector2 size, float lumen)
         {
-            Transform wall = new GameObject("Light off the wall").transform;
+            Transform wall = new GameObject(name).transform;
             wall.SetParent(root, false);
-            wall.SetPositionAndRotation(new Vector3(Flame.x, 2.1f, Flame.z + 0.3f), Quaternion.Euler(0, 180, 0));
+            wall.SetPositionAndRotation(at, turn);
             Light l = wall.gameObject.AddComponent<Light>();
             l.type = LightType.Rectangle;
             HDAdditionalLightData d = wall.gameObject.AddComponent<HDAdditionalLightData>();
-            l.areaSize = new Vector2(3, 2.4f);
+            l.areaSize = size;
             l.lightUnit = LightUnit.Lumen;
-            l.intensity = LightUnitUtils.ConvertIntensity(l, 380, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Rectangle));
+            l.intensity = LightUnitUtils.ConvertIntensity(l, lumen, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Rectangle));
             l.range = 9;
             l.useColorTemperature = true;
             l.colorTemperature = 3100;
@@ -375,10 +409,10 @@ namespace DrownedStar.Editor.HeroStage
             m.SetFloat("_NormalScale", 0);
             m.SetTexture("_DetailMap", Map("Patches_Mask")); // the rings of the rain take its place at play time
             m.SetFloat("_LinkDetailsWithBase", 0);
-            m.SetTextureScale("_DetailMap", Vector2.one / 1.4f);
+            m.SetTextureScale("_DetailMap", Vector2.one / 2.4f);
             m.SetFloat("_DetailAlbedoScale", 0);
             m.SetFloat("_DetailSmoothnessScale", 0);
-            m.SetFloat("_DetailNormalScale", 0.35f);
+            m.SetFloat("_DetailNormalScale", 0.16f); // more, and the lamp breaks into a thousand sparks like on crumpled foil
             m = HeroStageBuild.Keep(m, path);
             HDMaterial.ValidateMaterial(m);
             var g = new GameObject("Puddles") { layer = Unmirrored };
@@ -433,7 +467,7 @@ namespace DrownedStar.Editor.HeroStage
         // ------------------------------------------------------------------ rain
         private static void Rain(Transform root, Renderer water, Light lamp)
         {
-            const int count = 2600;
+            const int count = 9000;
             var rng = new System.Random(5);
             var v = new List<Vector3>(); var c = new List<Vector2>(); var k = new List<Vector2>(); var t = new List<int>();
             for (int i = 0; i < count; i++)

@@ -48,8 +48,13 @@ namespace DrownedStar.Editor.HeroStage
             TextAsset json = AssetDatabase.LoadAssetAtPath<TextAsset>(HeroStageBuild.Json), clipsJson = AssetDatabase.LoadAssetAtPath<TextAsset>(HeroStageBuild.ClipsJson);
             HeroFile file = HeroFile.Read(json.text);
             Meshes(root, body, file);
-            foreach (HeroLamp k in file.lamps) Glow(body, k);
-            Rim(root.transform, eye);
+            Light arm = null;
+            foreach (HeroLamp k in file.lamps) arm = Glow(body, k);
+            root.AddComponent<HeroSpell>().Wire(stage, arm, body.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r => r.sharedMaterials.Any(m => m != null && m.name.EndsWith("_Glow"))).Append(Glint(body)).ToArray());
+            Light gas = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).First(l => l.name == "Gas lamp");
+            Rim(root.transform, eye, gas);
+            Shade(stage, gas);
+            Wet(root.transform);
             HeroClipSlot[] clips = HeroClips.Read(clipsJson.text).clips.Select(k => new HeroClipSlot { id = k.id, clip = HeroImport.ClipOf(HeroStageBuild.Hero + "/Anim_" + k.id + ".fbx") }).Where(k => k.clip != null).ToArray();
             stage.Wire(json, clipsJson, clips, animator, eye);
             HeroSet.Follow(root.transform);
@@ -71,7 +76,7 @@ namespace DrownedStar.Editor.HeroStage
         }
 
         // The light at her back. ART_DIRECTION 3 has 60 lm of 2200 K; that turned hair and coat brown, so it is cold here and lies mostly on the ground.
-        private static void Rim(Transform hero, HeroCamera eye)
+        private static void Rim(Transform hero, HeroCamera eye, Light gas)
         {
             var g = new GameObject("Hero rim");
             Light l = g.AddComponent<Light>();
@@ -79,21 +84,126 @@ namespace DrownedStar.Editor.HeroStage
             HDAdditionalLightData d = g.AddComponent<HDAdditionalLightData>();
             l.lightUnit = LightUnit.Lumen;
             l.intensity = LightUnitUtils.ConvertIntensity(l, 820, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
-            l.range = 5.5f;
+            l.range = 3.9f; // not much further than to her: it should not run about on the stones
             l.useColorTemperature = true;
             l.colorTemperature = 6800;
             d.shapeRadius = 0.12f; // a wide one lies as a white blotch in the puddles
             d.volumetricDimmer = 0;
             d.EnableShadows(false);
             HeroRim r = g.AddComponent<HeroRim>();
-            r.Wire(hero, eye.GetComponent<Camera>());
+            r.Wire(hero, eye.GetComponent<Camera>(), gas);
             r.Follow();
         }
 
-        private static void Glow(GameObject body, HeroLamp k)
+        // What she takes away from the light on the ground.
+        private static void Shade(Stage stage, Light gas)
+        {
+            GameObject g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            g.name = "Shade of the hero";
+            g.layer = 4; // the puddles need not mirror it
+            Object.DestroyImmediate(g.GetComponent<Collider>());
+            MeshRenderer r = g.GetComponent<MeshRenderer>();
+            r.sharedMaterial = HeroStageBuild.Keep(new Material(Shader.Find("DrownedStar/Hero Shade")) { name = "M_Hero_Shade" }, HeroStageBuild.Materials + "/M_Hero_Shade.mat");
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            g.AddComponent<HeroShade>().Wire(stage, gas);
+        }
+
+        // She stands in the rain: hem, boots and the foot of the book are soaked from below, shoulders, covers and book edges from above. Two decals that go with her; a dry place would leave them out.
+        private static void Wet(Transform hero)
+        {
+            Wet(hero, "Wet from below", 0, 0.62f, (h, n) => Mathf.Max(1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.035f, 0.055f, h + 0.012f * n)), 0.72f * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.10f, 0.56f, h + 0.10f * n)))), 0.40f, 0.70f);
+            Wet(hero, "Wet from above", 1.26f, 0.72f, (h, n) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.02f, 0.26f, h + 0.05f * n)), 0.22f, 0.62f);
+        }
+
+        private static void Wet(Transform hero, string name, float from, float high, System.Func<float, float, float> wet, float darker, float smooth)
+        {
+            const int w = 128, h = 256;
+            string id = name.Replace(" ", "");
+            Texture2D colour = new(w, h, TextureFormat.RGBA32, true, false) { name = id + "_Colour", wrapMode = TextureWrapMode.Clamp }, mask = new(w, h, TextureFormat.RGBA32, true, true) { name = id + "_Mask", wrapMode = TextureWrapMode.Clamp };
+            var a = new Color[w * h];
+            var b = new Color[w * h];
+            for (int i = 0; i < a.Length; i++)
+            {
+                float u = (i % w + 0.5f) / w, v = (i / w + 0.5f) / h, n = Mathf.PerlinNoise(u * 9, v * 4 + from * 7) + 0.5f * Mathf.PerlinNoise(u * 27, v * 9 + 3) - 0.75f, k = wet(v * high, n);
+                a[i] = new Color(0.13f, 0.12f, 0.11f, k * darker);
+                b[i] = new Color(0, 1, k, smooth);
+            }
+            colour.SetPixels(a); colour.Apply(true);
+            mask.SetPixels(b); mask.Apply(true);
+            var m = new Material(Shader.Find("HDRP/Decal")) { name = "M_Hero_" + id };
+            m.SetTexture("_BaseColorMap", HeroStageBuild.Keep(colour, HeroStageBuild.Materials + "/" + id + "_Colour.asset"));
+            m.SetTexture("_MaskMap", HeroStageBuild.Keep(mask, HeroStageBuild.Materials + "/" + id + "_Mask.asset"));
+            foreach ((string p, float v) in new[] { ("_AffectAlbedo", 1f), ("_AffectNormal", 0f), ("_AffectMetal", 0f), ("_AffectAO", 0f), ("_AffectSmoothness", 1f), ("_AffectEmission", 0f), ("_MaskBlendSrc", 1f), ("_SmoothnessRemapMin", 0f), ("_SmoothnessRemapMax", 1f) }) m.SetFloat(p, v);
+            m = HeroStageBuild.Keep(m, HeroStageBuild.Materials + "/M_Hero_" + id + ".mat");
+            HDMaterial.ValidateMaterial(m);
+            EditorUtility.SetDirty(m);
+            var g = new GameObject(name);
+            g.transform.SetParent(hero, false);
+            g.transform.localPosition = new Vector3(0, from + high / 2, 0);
+            DecalProjector d = g.AddComponent<DecalProjector>();
+            d.material = m;
+            d.size = new Vector3(1.9f, high, 1.9f);
+            d.pivot = Vector3.zero;
+            d.drawDistance = 60;
+        }
+
+        // The far point of each hole in her arm: a square that the shader turns to the camera, fixed to the lower arm.
+        private static Renderer Glint(GameObject body)
+        {
+            SkinnedMeshRenderer arm = body.GetComponentsInChildren<SkinnedMeshRenderer>(true).First(r => r.name == "Body_ArmR_LOD0");
+            Mesh all = arm.sharedMesh;
+            int part = System.Array.FindIndex(arm.sharedMaterials, m => m != null && m.name.EndsWith("_Hue"));
+            Transform bone = arm.bones.First(b => b.name == "RightLowerArm");
+            Matrix4x4 into = all.bindposes[System.Array.IndexOf(arm.bones, bone)];
+            Vector3[] points = all.vertices;
+            var home = new Dictionary<Vector3Int, int>();
+            int[] f = all.GetTriangles(part).Select(i => { Vector3Int k = Vector3Int.RoundToInt(points[i] * 20000); if (!home.TryGetValue(k, out int h)) home[k] = h = i; return h; }).ToArray();
+            var of = f.Distinct().ToDictionary(i => i, i => i); // what hangs together
+            int Root(int i) { while (of[i] != i) i = of[i]; return i; }
+            for (int i = 0; i < f.Length; i += 3) { of[Root(f[i + 1])] = Root(f[i]); of[Root(f[i + 2])] = Root(f[i]); }
+            var holes = new List<(Vector3 mid, Vector3 up, float sum)>(); // pieces of floor whose middles lie within 22 mm belong to one hole
+            var bits = Enumerable.Range(0, f.Length / 3).GroupBy(i => Root(f[3 * i])).Select(g => g.Select(i =>
+            {
+                Vector3 a = into.MultiplyPoint3x4(points[f[3 * i]]), b = into.MultiplyPoint3x4(points[f[3 * i + 1]]), d = into.MultiplyPoint3x4(points[f[3 * i + 2]]), mid = (a + b + d) / 3, x = Vector3.Cross(b - a, d - a);
+                return (mid, up: Vector3.Dot(x, new Vector3(mid.x, 0, mid.z)) < 0 ? -x : x); // some floors have two sides; the bone runs along y, out is away from it
+            }).Aggregate((mid: Vector3.zero, up: Vector3.zero, sum: 0f), (q, e) => (q.mid + e.mid * e.up.magnitude, q.up + e.up, q.sum + e.up.magnitude))).OrderByDescending(q => q.sum).ToArray();
+            foreach ((Vector3 mids, Vector3 up, float area) in bits)
+            {
+                Vector3 mid = mids / area;
+                int at = holes.FindIndex(h => (h.mid / h.sum - mid).magnitude < 0.022f);
+                if (at < 0) { if (area > 1e-4f) holes.Add((mid * area, up, area)); } else holes[at] = (holes[at].mid + mid * area, holes[at].up + up, holes[at].sum + area);
+            }
+            var v = new List<Vector3>(); var n = new List<Vector3>(); var c = new List<Vector2>(); var z = new List<Vector2>(); var t = new List<int>();
+            foreach ((Vector3 mid, Vector3 up, float sum) in holes)
+            {
+                float wide = Mathf.Sqrt(sum / 2);
+                Vector3 at = mid / sum, open = up.normalized;
+                Debug.Log($"[HeroStage] hole in the arm at {at.ToString("F4")}, open towards {open.ToString("F2")}, {sum / 2 * 1e6f:F0} square mm");
+                for (int q = 0; q < 4; q++) { v.Add(at + open * 0.008f); n.Add(open); c.Add(new Vector2(q % 2 * 2 - 1, q / 2 * 2 - 1)); z.Add(new Vector2(wide, wide)); }
+                int k = v.Count - 4;
+                t.AddRange(new[] { k, k + 1, k + 2, k + 2, k + 1, k + 3 });
+            }
+            var mesh = new Mesh { name = "Arm far points" };
+            mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, c); mesh.SetUVs(1, z); mesh.SetTriangles(t, 0);
+            mesh.bounds = new Bounds(new Vector3(0, 0.15f, 0), Vector3.one * 0.6f);
+            var g = new GameObject("Far points of the arm");
+            g.transform.SetParent(bone, false);
+            g.AddComponent<MeshFilter>().sharedMesh = HeroStageBuild.Keep(mesh, HeroStageBuild.SetArt + "/ArmFar.asset");
+            MeshRenderer r = g.AddComponent<MeshRenderer>();
+            r.sharedMaterial = HeroStageBuild.Keep(new Material(Shader.Find("DrownedStar/Hero Glint")) { name = "M_Arm_Far" }, HeroStageBuild.Materials + "/M_Arm_Far.mat");
+            r.shadowCastingMode = ShadowCastingMode.Off;
+            r.receiveShadows = false;
+            r.lightProbeUsage = LightProbeUsage.Off;
+            r.allowOcclusionWhenDynamic = false;
+            return r;
+        }
+
+        private static Light Glow(GameObject body, HeroLamp k)
         {
             Transform bone = body.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == k.bone);
-            if (bone == null || !ColorUtility.TryParseHtmlString(k.color, out Color c)) { Debug.LogWarning("[HeroStage] no place or colour for the light of " + k.zone); return; }
+            if (bone == null || !ColorUtility.TryParseHtmlString(k.color, out Color c)) { Debug.LogWarning("[HeroStage] no place or colour for the light of " + k.zone); return null; }
             var g = new GameObject(k.zone);
             g.transform.SetParent(bone, false);
             g.transform.localPosition = new Vector3(-k.at[0], k.at[1], k.at[2]);
@@ -109,6 +219,7 @@ namespace DrownedStar.Editor.HeroStage
             d.affectSpecular = true;
             d.volumetricDimmer = 0;
             d.EnableShadows(false);
+            return l;
         }
 
         // Renderers by level, bounds wide enough for every pose, shadows from all.
@@ -207,7 +318,7 @@ namespace DrownedStar.Editor.HeroStage
             // the film is balanced for the lamplit yard, not for daylight: lamps stay warm without turning wool and leather red
             WhiteBalance w = p.Add<WhiteBalance>(true);
             w.temperature.value = -10;
-            w.tint.value = 2;
+            w.tint.value = -4; // cold light on skin and brick must not turn mauve
             ColorAdjustments k = p.Add<ColorAdjustments>(); // ACES drives lamplight on dark cloth towards red
             k.saturation.Override(-14);
             Tonemapping t = p.Add<Tonemapping>(true);
