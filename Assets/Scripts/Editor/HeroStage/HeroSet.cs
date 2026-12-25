@@ -132,7 +132,7 @@ namespace DrownedStar.Editor.HeroStage
                 "Stage_Sign" => Plain("Sign", 1),
                 "Stage_Heap" => Boards("Heap", 1, new Color(0.97f, 0.97f, 0.97f), new Color(0.87f, 0.87f, 0.88f), new Color(0.95f, 0.93f, 0.85f)),
                 "Stage_Cable" => Smooth(new Color(0.0128f, 0.0122f, 0.0116f), 0.38f),
-                "Stage_Porcelain" => Smooth(new Color(0.33f, 0.31f, 0.26f), 0.74f),
+                "Stage_Porcelain" => Smooth(new Color(0.17f, 0.12f, 0.085f), 0.55f), // brown glaze: white ones were a string of small lamps on the darkest wall
                 "Stage_Sail" => Smooth(new Color(0.066f, 0.059f, 0.047f), 0.2f),
                 "Stage_Wood" => Plain("Wood", 2),
                 "Stage_ShedPaint" => Boards("Paint", 4, new Color(0.89f, 0.89f, 0.88f), new Color(0.74f, 0.74f, 0.74f), new Color(0.67f, 0.64f, 0.59f)),
@@ -271,7 +271,7 @@ namespace DrownedStar.Editor.HeroStage
                 ("Cobble", 2, new Color(0.52f, 0.53f, 0.55f), 0.45f, 1),
                 ("Silt", 1.3f, Color.white, 0.05f, 0.40f)); // dull: under a puddle the lamp glittered in its ripples like on foil
             m.SetFloat("_UseHeightBasedBlend", 1);
-            m.SetFloat("_HeightTransition", 0.10f);
+            m.SetFloat("_HeightTransition", 0.008f); // metres: dirt ends where a stone rises out of it
             m.SetFloat("_DisplacementMode", 3);
             m.SetFloat("_DisplacementLockTilingScale", 0);
             (string set, float high, float middle)[] relief = { ("Cobble", 0.030f, 0.5f), ("Cobble", 0.030f, 0.5f), ("Silt", 0.014f, 1.1f) };
@@ -306,7 +306,7 @@ namespace DrownedStar.Editor.HeroStage
             m.lightUnit = LightUnit.Lux;
             m.intensity = 13;
             m.useColorTemperature = true;
-            m.colorTemperature = 6500;
+            m.colorTemperature = 5600;
             m.color = new Color(0.87f, 0.87f, 0.87f); // no more blue than that: under a slate light old linen turns olive
             md.angularDiameter = 2.5f;
             md.volumetricDimmer = 1.5f;
@@ -321,10 +321,10 @@ namespace DrownedStar.Editor.HeroStage
             l.type = LightType.Point;
             HDAdditionalLightData ld = lamp.gameObject.AddComponent<HDAdditionalLightData>();
             l.lightUnit = LightUnit.Lumen;
-            l.intensity = LightUnitUtils.ConvertIntensity(l, 5000, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
+            l.intensity = LightUnitUtils.ConvertIntensity(l, 6000, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
             l.range = 18;
             l.useColorTemperature = true;
-            l.colorTemperature = 3500; // a gas mantle; tobacco, not orange (ART_BIBLE)
+            l.colorTemperature = 4200; // a gas mantle; tobacco, not orange (ART_BIBLE). Yellower, and the black coat is chocolate on this side and navy on the other
             ld.shapeRadius = 0.03f;
             ld.volumetricDimmer = 1.2f;
             ld.useContactShadow.useOverride = true;
@@ -354,7 +354,7 @@ namespace DrownedStar.Editor.HeroStage
             l.intensity = LightUnitUtils.ConvertIntensity(l, lumen, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Rectangle));
             l.range = 9;
             l.useColorTemperature = true;
-            l.colorTemperature = 3100;
+            l.colorTemperature = 3700;
             l.color = new Color(1, 0.86f, 0.76f);
             d.affectSpecular = false;
             d.volumetricDimmer = 0;
@@ -380,7 +380,7 @@ namespace DrownedStar.Editor.HeroStage
                     }).normalized;
                     float up = Mathf.Asin(d.y) * Mathf.Rad2Deg, round = Mathf.Repeat(Mathf.Atan2(d.x, d.z) * Mathf.Rad2Deg, 90) - 45;
                     float roof = 1 - 0.94f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(4, 52, up)), floor = 1 - 0.5f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(-62, -84, up));
-                    float bar = 1 - 0.22f * Mathf.Exp(-round * round / 40) * Mathf.Cos(up * Mathf.Deg2Rad), v = roof * floor * bar;
+                    float bar = 1 - 0.22f * Mathf.Exp(-round * round / 40) * Mathf.Cos(up * Mathf.Deg2Rad), tin = 1 - 0.62f * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.05f, 0.75f, d.z)), v = roof * floor * bar * tin; // the side to the wall is tin: it spares the bricks, and whoever stands before them is no longer cut out of a glowing wall
                     px[i] = new Color(v, v, v, v);
                 }
                 c.SetPixels(px, face);

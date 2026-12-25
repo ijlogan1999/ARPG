@@ -242,6 +242,15 @@ def turned(D, seed=31):
     return D
 
 
+def papered(D):
+    """The marbled paper inside the covers is paper and not leather: where she is small in the picture the game makes it lighter (HeroFar), or head and covers run together to a three-cornered hat."""
+    names, mats = [str(q) for q in D["parts"]], [str(q) for q in D["mats"]]; on = np.isin(D["part"], [names.index(p) for p in ("boardL", "boardR")]); V, F, mat = D["V"], D["F"], D["mat"].copy(); t = np.cross(V[F[:, 1]] - V[F[:, 0]], V[F[:, 2]] - V[F[:, 0]]); i = D["isl"][F[:, 0]]
+    for k in np.unique(i[on]):
+        s = on & (i == k)
+        if t[s].sum(0)[1] < -.9 * np.linalg.norm(t[s], axis=1).sum(): mat[s] = mats.index("Book_Paper")
+    o = np.argsort(mat, kind="stable"); print("covers: %d faces of marbled paper" % (mat != D["mat"]).sum()); D.update(F=F[o], mat=mat[o], part=D["part"][o]); return D
+
+
 def zone(name):
     """One zone as arrays; its points are split wherever the layout or the normal breaks."""
     sh, pats = ZONES[name]; S = sheet(sh); names = [str(n) for n in S["names"]]; on = np.array([hit(n, pats) for n in names]); P = S["LP"][S["LF"][:, 0]]; f = np.nonzero(on[P])[0]; F = S["LF"][f]; u, inv = np.unique(F, return_inverse=True); F = inv.reshape(-1, 3)
@@ -253,6 +262,7 @@ def zone(name):
     for c in CUTS.get(name, ()): D = cut(D, *c)
     if name in ("Bound_Boots", "Bound_Under"): D = thin(D)
     if name == "Bound_Coat": D = rolled(D)
+    if name == "Bound_Covers": D = papered(D)
     D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(D) if name == "Bound_Folio" else D
 
 

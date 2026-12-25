@@ -221,8 +221,8 @@ namespace DrownedStar.Editor.HeroStage
                 }
                 if (line[0] == '~')
                 {
-                    HeroRim rim = UnityEngine.Object.FindFirstObjectByType<HeroRim>();
-                    System.Reflection.FieldInfo f = typeof(HeroRim).GetField(w[0], all);
+                    MonoBehaviour rim = new MonoBehaviour[] { UnityEngine.Object.FindFirstObjectByType<HeroRim>(), UnityEngine.Object.FindFirstObjectByType<HeroFar>(), UnityEngine.Object.FindFirstObjectByType<HeroIris>() }.First(q => q.GetType().GetField(w[0], all) != null);
+                    System.Reflection.FieldInfo f = rim.GetType().GetField(w[0], all);
                     object was = f.GetValue(rim);
                     f.SetValue(rim, v.Length == 3 ? new Vector3(v[0], v[1], v[2]) : v.Length == 2 ? new Vector2(v[0], v[1]) : v[0]);
                     back.Add(() => f.SetValue(rim, was));
@@ -381,6 +381,8 @@ namespace DrownedStar.Editor.HeroStage
             {
                 float heading = _stage.transform.eulerAngles.y;
                 HeroRim rim = UnityEngine.Object.FindFirstObjectByType<HeroRim>();
+                HeroFar far = UnityEngine.Object.FindFirstObjectByType<HeroFar>();
+                HeroIris iris = UnityEngine.Object.FindFirstObjectByType<HeroIris>();
                 Vector3 at = default;
                 Quaternion turn = default;
                 float fov = 0, near = 0;
@@ -390,6 +392,8 @@ namespace DrownedStar.Editor.HeroStage
                     (at, turn, fov, near) = (_lens.transform.position, _lens.transform.rotation, _lens.fieldOfView, _lens.nearClipPlane);
                     Aim(s, 0, heading);
                     if (rim != null) rim.Follow();
+                    if (far != null) far.Follow();
+                    if (iris != null) iris.Follow();
                 }
                 void After(ScriptableRenderContext _, List<Camera> all)
                 {

@@ -299,7 +299,7 @@ namespace DrownedStar.Editor.HeroStage
             m.SetFloat("_AlphaClipThreshold", 0.06f);
             m.SetFloat("_AlphaClipThresholdDepthPrepass", 0.75f);
             m.SetFloat("_AlphaClipThresholdDepthPostpass", 0.45f);
-            m.SetFloat("_AlphaThresholdShadow", 0.4f);
+            m.SetFloat("_AlphaThresholdShadow", 0.7f);
             m.SetFloat("_SmoothnessMin", 0.42f);
             m.SetFloat("_SmoothnessMax", 0.68f);
             Texture data = Own(sheet, "Hair", "Data");

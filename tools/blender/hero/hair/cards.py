@@ -8,8 +8,8 @@ import groom as G
 from groom import ss, un
 from scipy.spatial import cKDTree
 # triangles are 2 * steps * columns per card. layer: cards, steps, columns, width factor
-LOD = [dict(under=(84, 8, 1, 1.0), mid=(168, 8, 1, 1.0), lock=(149, 8, 1, 1.0), free=(15, 14, 1, 1.0), thin=(92, 6, 1, 1.0), fly=(36, 6, 1, 1.0), baby=(180, 2, 1, 1.0)),
-       dict(under=(66, 7, 1, 1.10), mid=(130, 6, 1, 1.12), lock=(88, 5, 1, 1.18), free=(12, 8, 1, 1.12), thin=(44, 5, 1, 1.25), fly=(0, 3, 1, 1.0), baby=(75, 2, 1, 1.2)),
+LOD = [dict(under=(84, 8, 1, 1.0), mid=(168, 8, 1, 1.0), lock=(149, 8, 1, 1.0), free=(15, 14, 1, 1.0), thin=(92, 6, 1, 1.0), fly=(48, 6, 1, 1.0), baby=(206, 2, 1, 1.0)),
+       dict(under=(66, 7, 1, 1.10), mid=(130, 6, 1, 1.12), lock=(88, 5, 1, 1.18), free=(12, 8, 1, 1.12), thin=(44, 5, 1, 1.25), fly=(0, 3, 1, 1.0), baby=(90, 2, 1, 1.2)),
        dict(under=(50, 5, 1, 1.35), mid=(88, 4, 1, 1.40), lock=(52, 4, 1, 1.7), free=(8, 6, 1, 1.5), thin=(0, 3, 1, 1.0), fly=(0, 3, 1, 1.0), baby=(0, 2, 1, 1.0))]
 CHAIN = ("Hair_F_1", "Hair_F_2")
 
@@ -17,7 +17,8 @@ CHAIN = ("Hair_F_1", "Hair_F_2")
 def greyness(P):
     """Where it went grey first: the temples, less over the ears, hardly at the back. P: strands, seen from the head joint."""
     def f(q): x, y, z = np.abs(q[..., 0]), q[..., 1], q[..., 2]; d = np.hypot((y + .058) / .036, (z - .082) / .040); return ss((x - .036) / .022) * np.maximum(ss(1.75 - d), .42 * ss((.10 - z) / .04) * ss((.05 - y) / .04))
-    return np.clip(f(P[:, 0]) * np.where(P[:, 0, 0] < 0, 1.0, .62), 0, 1)  # it starts at the roots there, more on the side of the changed arm
+    q = P[:, 0]; top = .46 * ss((q[:, 2] - .060) / .040) * (1 - .55 * ss((q[:, 1] - .015) / .05)) + .12  # the rest is pepper and salt, more of it in front and on top: she is fifty-two, and from above a black head between two boards is a hat
+    return np.clip(np.maximum(f(q) * np.where(q[:, 0] < 0, 1.0, .62), top), 0, 1)  # it starts at the roots there, more on the side of the changed arm
 
 
 STREAK = 149  # the approved lock in its middle
@@ -46,7 +47,7 @@ def plan(h, seed=5):
     root: cards at the parting pass the first third of the sheet, where the strands begin one by one, within these few metres; elsewhere 0. tail: the last metres that carry the ragged end of a long strip."""
     r = np.random.default_rng(seed); J = h.J; L = {}; A, R = G.locks(h); h.mass = G.Mass(h, A); S = A[STREAK] - J; rim = lambda p: np.clip((h.border(p) + .004) / .018, .42, 1)  # narrow cards at the hair line, or their corners show
     def layer(name, P, W, kinds, weight, first=(), roll=.10, up=0.0, root=0.0, tail=0.0, order=None, seam=0):
-        if name not in ("under", "baby", "temple"):  # what the shears left of a lock over the ear is not worth a card
+        if name not in ("under", "baby", "temple", "new", "cross"):  # what the shears left of a lock over the ear is not worth a card
             q = P[:, 1] - J; ok = (np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1) > (.030 if name in ("mid", "lock") else .026)) & ((kink(P) < 40) | (name == "free")) & ~((np.abs(q[:, 0]) > .060) & (np.hypot((q[:, 1] + .011) / .019, (q[:, 2] - .037) / .034) < 1.0)); cut = lambda a: a if np.ndim(a) == 0 else np.asarray(a)[ok]; P, W, weight, up, root, tail, seam = P[ok], cut(W), weight[ok], cut(up), cut(root), cut(tail), cut(seam)
         n = len(P); o = G.spread_order(P[:, len(P[0]) // 3], first) if order is None else order; k = pick(P[:, len(P[0]) // 3] - J, kinds, weight, r); f = lambda a: np.broadcast_to(a, n)[o]
         L[name] = dict(P=P[o], W=f(W) * r.uniform(.86, 1.14, n), K=k[o], flip=r.random(n) < .5, roll=r.normal(0, roll, n), up=f(up), root=f(root), tail=f(tail), seam=f(seam))
@@ -104,6 +105,11 @@ def plan(h, seed=5):
     p = G.scatter(h, r, lambda q: .0062, temple); p = p[~G.on_ear(h, p, 1.15)]; q = p - J; n = len(p); g = np.clip(.35 + .75 * greyness(np.repeat(q[:, None], 2, 1)), 0, 1)
     P = G.grow(h, p, r.uniform(.015, .027, n) * (.65 + .35 * temple(q)), r.uniform(.0006, .0018, n), r, wild=.34, down=.16); layer("temple", P, .0066, ["thin_g", "thin_a", "baby0", "baby1"], np.stack([g, 1.02 - .7 * g, .75 - .5 * g, .45 * (1 - temple(q)) + .02], 1), (), .15)
     a, b = L.pop("temple"), L["baby"]; nt, nb = min(60, n), len(b["P"]); o = np.argsort(np.concatenate([np.arange(nt) * 3, np.arange(nb) // 2 * 3 + 1 + np.arange(nb) % 2]), kind="stable"); L["baby"] = {k: np.concatenate([a[k][:nt], b[k]])[o] for k in b}; print("temples: %d cards of %d" % (nt, n), flush=True)
+    # ---- the parting: single hairs that fell to the wrong side, and short new ones that stand up from the line. Without them the two halves meet in a hard ridge, like two caps
+    r = np.random.default_rng(seed + 131); root_ = lambda y, x: crown[cKDTree(crown[:, :2]).query(np.stack([G.part(y) + x, y], 1) + J[:2])[1]]
+    n = 14; k = np.where(np.arange(n) % 5 < 3, 1.0, -1.0); S = root_(np.append(r.uniform(-.086, -.034, 9), r.uniform(-.034, .020, 5)), k * r.uniform(.002, .009, n)); e = h.mass(S, True) + r.uniform(.0010, .0032, n)
+    P = G.grow(h, S, r.uniform(.028, .050, n), e, r, wild=.35, down=.10, end=e * r.uniform(.8, 1.5, n), pull=np.stack([-2.0 * k, r.uniform(-.1, .8, n), 0 * k], 1)); layer("cross", P, .0062, ["fly0", "fly1"], np.ones((n, 2)), (), .3); a = L.pop("cross"); L["fly"] = {q: np.concatenate([a[q], L["fly"][q]]) for q in a}
+    n = 26; S = root_(np.append(r.uniform(-.090, -.030, 17), r.uniform(-.030, .024, 9)), r.uniform(-.0016, .0016, n)); P = G.grow(h, S, r.uniform(.009, .019, n), r.uniform(.0022, .0060, n), r, wild=1.1, down=0, end=r.uniform(.0014, .0052, n)); layer("new", P, .0054, ["baby0", "baby1", "baby2"], np.ones((n, 3)), (), .4); a = L.pop("new"); L["baby"] = {q: np.concatenate([a[q], L["baby"][q]]) for q in a}
     return L
 
 

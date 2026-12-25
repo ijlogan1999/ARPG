@@ -22,8 +22,8 @@ namespace DrownedStar.Game.HeroStage
         [SerializeField, Tooltip("Metres from her towards the lamp and above her chest, and how much stronger it is there")] private Vector3 warm = new(1.6f, 1.0f, 3);
         [SerializeField, Tooltip("Least angle in degrees between the warm light and the way straight behind her: from there no edge would be lit")] private float beside = 70;
         [SerializeField, Tooltip("How far the warm light reaches: to her, not to the stones, or the puddle would show a second lamp")] private float brief = 2.8f;
-        [SerializeField, Tooltip("How much less yellow it is than the lamp: black wool turns tobacco brown soon enough")] private float pale = 1.4f;
-        [SerializeField, Tooltip("Metres from the camera to her between which this light grows to its full strength, and what is left of it close by: there it burned her brow white and turned leather to chalk")] private Vector3 grow = new(2, 7, 0.4f);
+        [SerializeField, Tooltip("How much less yellow it is than the lamp: black wool turns tobacco brown soon enough")] private float pale = 1.2f;
+        [SerializeField, Tooltip("Metres from the camera to her between which this light grows to its full strength, and what is left of it close by: there it burned her brow white and turned leather to chalk")] private Vector3 grow = new(2, 7, 0.28f);
         [SerializeField, Tooltip("Metres from the camera to her below which the lamp draws a finer shadow: with the coarse one the edges on cloth and skin look combed")] private float close = 7;
         private Light _light;
         private HDAdditionalLightData _shade;

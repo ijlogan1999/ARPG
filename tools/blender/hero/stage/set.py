@@ -85,7 +85,8 @@ def ground():
     p = Piece("Ground"); e = np.concatenate([np.arange(-26, -12, 1.0), np.arange(-12, 9, .25), np.arange(9, 24.1, 1.0)]); x, z = np.meshgrid(e, e, indexing="ij"); d = dip(x, z); y = -.015 - .046 * d + .006 * noise(x * .5, z * .5, 8); y -= np.maximum(0, np.hypot(x, z) - 14) * .01
     wall = np.minimum(np.abs(z - Z), np.abs(x - XW)); foot = np.full(x.shape, 9.0)
     for a, b, w, l, g in SHEDS: c, s = math.cos(math.radians(g)), math.sin(math.radians(g)); u, v = np.abs((x - a) * c - (z - b) * s) - w / 2, np.abs((x - a) * s + (z - b) * c) - l / 2; foot = np.minimum(foot, np.hypot(np.maximum(u, 0), np.maximum(v, 0)))
-    silt = np.clip(.60 * step(1.7, .3, foot + .5 * noise(x * .7, z * .7, 23)) + .42 * step(.9, .1, wall) + .62 * step(.1, .75, noise(x * .33, z * .33, 21) + .25 * noise(x * 1.7, z * 1.7, 4)) + .35 * d, 0, 1); C = np.stack([d, silt, np.zeros_like(d)], -1); p.grid(np.stack([x, y, z], -1), np.stack([x, z], -1), "Stage_Ground", C, flip=True); return p.object()
+    silt = .52 * np.clip(.80 * step(1.7, .3, foot + .5 * noise(x * .7, z * .7, 23)) + .60 * step(.9, .1, wall) + .80 * step(.1, .75, noise(x * .33, z * .33, 21) + .25 * noise(x * 1.7, z * 1.7, 4)) + .25 * d, 0, 1);  # about half at most: it fills the joints and never lies over the stones. Whole stones under it were soft brown blots beside sharp ones
+    C = np.stack([d, silt, np.zeros_like(d)], -1); p.grid(np.stack([x, y, z], -1), np.stack([x, z], -1), "Stage_Ground", C, flip=True); return p.object()
 
 
 def twice(q):
@@ -99,8 +100,8 @@ def puddles(n=2048, size=40.0):
     a = (np.arange(n) + .5) / n * size - size / 2; x, z = np.meshgrid(a, a); d = dip(x, z); r = noise(x * 2.1, z * 2.1, 12) + .5 * noise(x * 9, z * 9, 13)
     # at the rim the water stands in the joints first and the stones rise out of it, so the line follows the stones (Ground(): they are 2 m a tile and 3 cm high)
     d, r = twice(d), twice(r); n *= 2; im = bpy.data.images.load(os.path.abspath(os.path.join(HERE, "..", "..", "..", "..", "Assets", "Art", "HeroStage", "Textures", "T_Stage_Cobble_Height.png"))); im.colorspace_settings.name = "Non-Color"; m = im.size[0]; h = np.empty(m * m * 4, np.float32); im.pixels.foreach_get(h); f = m // 256; h = h[::4].reshape(256, f, 256, f).mean((1, 3)); i = (np.arange(n) + .5) / n * size / 2 * 256 - .5; i0 = np.floor(i).astype(int); g = (i - i0).astype(np.float32); q = lambda u, v: h[np.ix_(u % 256, v % 256)]; g1, g2 = g[:, None], g[None]; h = (q(i0, i0) * (1 - g2) + q(i0, i0 + 1) * g2) * (1 - g1) + (q(i0 + 1, i0) * (1 - g2) + q(i0 + 1, i0 + 1) * g2) * g1
-    e = twice(dip(x, z, .06)); over = -.021 + .050 * e + .0012 * r - .030 * (h - .5); cover = np.clip(.14 + .20 * over / .003, 0, .34 + .40 * step(.08, .75, d)) * (e > .02)
-    scum = step(.35, .8, twice(noise(x * 1.1, z * 1.1, 40)) + .35 * r) * .5; c = np.array([.030, .028, .0235]) * (1 - scum[..., None]) + np.array([.052, .049, .040]) * scum[..., None]; im = bpy.data.images.new("puddles", n, n, alpha=True); im.alpha_mode = "CHANNEL_PACKED"; s = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
+    e = twice(dip(x, z, .06)); over = -.021 + .050 * e + .0012 * r - .030 * (h - .5); cover = np.clip(.14 + .12 * over / .003, 0, .24 + .16 * step(.08, .85, d)) * (e > .02)
+    scum = step(.35, .8, twice(noise(x * 1.1, z * 1.1, 40)) + .35 * r) * .5; c = np.array([.0145, .0140, .0125]) * (1 - scum[..., None]) + np.array([.026, .0245, .021]) * scum[..., None]; im = bpy.data.images.new("puddles", n, n, alpha=True); im.alpha_mode = "CHANNEL_PACKED"; s = np.where(c <= .0031308, c * 12.92, 1.055 * c ** (1 / 2.4) - .055)
     im.pixels.foreach_set(np.concatenate([s, cover[..., None]], -1).astype(np.float32).ravel()); im.filepath_raw = os.path.join(OUT, "Textures", "T_Stage_Puddle_BaseColor.png"); im.file_format = "PNG"; im.save()
     m = n // 4; g = d.reshape(m, 4, m, 4).mean((1, 3)); im = bpy.data.images.new("depth", m, m); im.colorspace_settings.name = "Non-Color"; im.pixels.foreach_set(np.stack([g, g, g, 1 + 0 * g], -1).astype(np.float32).ravel()); im.filepath_raw = os.path.join(OUT, "Textures", "T_Stage_Depth.png"); im.file_format = "PNG"; im.save()
 
@@ -254,6 +255,7 @@ def lamp():
         c, s = math.cos(a * np.pi / 2), math.sin(a * np.pi / 2); n = np.array([c, 0, s]); b = np.array([-s, 0, c]); o = np.array([x, 0, z]); Q = [o + n * low * .93 - b * low * .93 + [0, y0, 0], o + n * top * .93 - b * top * .93 + [0, y0 + h, 0], o + n * top * .93 + b * top * .93 + [0, y0 + h, 0], o + n * low * .93 + b * low * .93 + [0, y0, 0]]; f.add(Q, [[0, 1, 2, 3]], [[(0, 0), (0, 1), (1, 1), (1, 0)]], "Stage_LampGlass")
         for yy, r in ((y0, low), (y0 + h, top)): f.box(o + n * r * .95 + [0, yy, 0], (.014, .016, 2 * r) if a % 2 == 0 else (2 * r, .016, .014), "Stage_LampFrame", None, .002)
     p.lathe((x, y0 + h, z), ((.185, 0), (.18, .02), (.115, .09), (.075, .12), (.075, .16), (.095, .165), (.06, .205), (.018, .22), (.012, .27), (.0, .275)), "Stage_Iron", 24); f.lathe((x, y0 - .06, z), ((.0, 0), (.02, .005), (.05, .03), (.10, .058), (.10, .064), (.0, .066)), "Stage_Iron", 20); p.tube([(x, y0, z), (x, y0 + .16, z)], .007, "Stage_Iron", 8); f.lathe((x, y0 + .16, z), ((.0, 0), (.016, .006), (.024, .04), (.022, .085), (.012, .115), (.0, .12)), "Stage_Mantle", 14)
+    o = np.array([x, 0, z]) + [0, 0, .012]; p.add([o + [-low * .95, y0, low], o + [low * .95, y0, low], o + [top * .95, y0 + h, top], o + [-top * .95, y0 + h, top]], [[0, 1, 2, 3]], [[(0, 0), (.2, 0), (.2, .4), (0, .4)]], "Stage_Iron")  # the side to the wall is tin: it throws the light into the yard and spares the bricks (HeroSet.Shade)
     return p.object(), f.object()
 
 

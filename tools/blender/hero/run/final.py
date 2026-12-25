@@ -10,29 +10,29 @@ TWEED = "base_tweed_jacket,base_worn_oxfords,base_satchel_strap"; MIX = "base_tw
 LAMP, SHADE, YARD = dict(x=-1.2, z=2.0, heroYaw=150), dict(x=.5, z=-3.0, heroYaw=60), dict(x=1.5, z=1.2, heroYaw=215)
 QUAY, BRICK, BACK = dict(x=-2.6, z=2.2, heroYaw=90), dict(x=.6, z=2.4, heroYaw=270), dict(x=-1.2, z=2.0, heroYaw=140)  # the lamp on her and the cold houses behind; the lamp on her and the brick behind; seen from behind with nothing in the way
 def at(x, z, az, yaw, **k):
-    """She stands at x, z, the camera in the direction az from her (degrees on the map, 0 = towards the cannery, 180 = on the side of the quay) and sees her from yaw. A picture is made for the light: the lamp stands behind her or beside her, never behind the camera, and the only other light is the sky."""
+    """She stands at x, z, the camera in the direction az from her (degrees on the map, 0 = towards the cannery, 180 = on the side of the quay) and sees her from yaw. A picture is made for the light: the lamp stands before her or beside her, so that face and arm are the lightest things in it and one could tell where it hangs with the wall covered up; never behind the camera, and the only other light is the sky."""
     return dict(x=x, z=z, heroYaw=(az + yaw) % 360, yaw=yaw, **k)
 
 
 TURN = at(-.6, 1.9, 68, 20)  # the lamp from the side, sheds and sky behind: the one place where the black coat keeps its outline all the way round
 
 
-wide, tall, near = dict(width=2400, height=1520), dict(width=1800, height=2250), dict(clip="idle", time=.5, width=2000, height=2000); lamp = at(-.6, 1.4, 140, 25)
+wide, tall, near = dict(width=2400, height=1520), dict(width=1800, height=2250), dict(clip="idle", time=.5, width=2000, height=2000); lit = at(-2.2, 1.6, 75, -30)  # the lamp on her, the cold yard behind
 STILLS = {
-    "beauty_1_lamp": dict(clip="idle", time=.5, distance=4.5, fov=34, target="1.25", pitch=-2, side=.7, **lamp, **wide),
+    "beauty_1_lamp": dict(clip="idle", time=2.4, distance=4.9, fov=38, target="1.42", pitch=-6, side=1.0, **at(-2.6, 3.0, 150, -40), **wide),
     "beauty_2_quay": dict(clip="idle", time=2.4, distance=4.6, fov=36, target="1.3", pitch=-6, side=.7, **at(-5, -4, 96, 25), **wide),
     "beauty_3_back": dict(clip="idle", time=.5, yaw=200, pitch=6, distance=4.6, fov=28, target="0.98", **BACK, **tall),
-    "beauty_4_cast": dict(clip="cast", time=.95, distance=3.8, fov=36, target="1.36", pitch=-2, side=-.4, **at(.9, 1.4, 165, 55), **wide),
-    "beauty_5_strike": dict(clip="strike", time=.48, distance=5.2, fov=33, target="1.24", pitch=-1, side=.1, **at(.9, 1.4, 160, -66), **wide),
-    "beauty_6_bust": dict(clip="idle", time=.5, distance=1.32, fov=30, target="1.625", pitch=-2, look=.7, lids=0, **at(-.8, 1.2, 150, 25), **tall),
-    "beauty_7_yard": dict(clip="walk", time=.3, distance=7.5, fov=34, target="1.9", pitch=-3, side=1.3, **at(-1.5, -1.5, 71, 30), **wide),
+    "beauty_4_cast": dict(clip="cast", time=.80, distance=2.15, fov=34, target="1.49", pitch=-4, side=.12, **at(-1.6, 1.4, 70, -28), **wide),
+    "beauty_5_strike": dict(clip="strike", time=.48, distance=4.6, fov=34, target="1.1", pitch=4, side=-.1, **at(-2.6, 1.8, 100, -30), **wide),
+    "beauty_6_bust": dict(clip="idle", time=.5, distance=1.32, fov=30, target="1.64", pitch=-2, side=-.05, look=.7, lids=0, **at(-.8, 1.2, 150, 25), **tall),
+    "beauty_7_hold": dict(clip="idle_restless", time=3.4, distance=4.8, fov=34, target="1.2", pitch=-4, side=.7, **at(-2.0, 1.2, 290, 25), **wide),
     "beauty_8_masts": dict(clip="idle", time=.5, distance=4.9, fov=34, target="1.18", pitch=-9, side=.6, **at(-5, -4, 354, 25), **wide),
     "close_1_face": dict(yaw=14, pitch=1, distance=.95, fov=28, target="Head", up=.03, look=1, lids=0, **near, x=.2, z=1.6, heroYaw=74),
     "close_2_arm": dict(clip="cast", time=.95, pitch=10, distance=.92, fov=30, side=-.17, target="RightLowerArm", width=2000, height=2000, **at(.2, 1.6, 190, 50)),
     "close_3_collar": dict(yaw=195, pitch=12, distance=1.6, fov=30, target="1.5", **near, **BACK),
     "close_4_folio": dict(yaw=48, pitch=6, distance=1.5, fov=30, target="0.98", **near, **QUAY),
     "close_5_boots": dict(yaw=-20, pitch=14, distance=1.4, fov=30, target="0.22", **near, **BRICK),
-    **{n: dict(gear=g, clip="idle", time=.5, distance=4.6, fov=31, target="1.12", pitch=0, side=.28, **lamp, **tall) for n, g in (("set_starting_gear", TWEED), ("set_nothing_equipped", "none"), ("set_mixed", MIX))}}
+    **{n: dict(gear=g, clip="idle", time=.5, distance=4.6, fov=31, target="1.02", pitch=0, side=0, **lit, **tall) for n, g in (("set_starting_gear", TWEED), ("set_nothing_equipped", "none"), ("set_mixed", MIX))}}
 GAME = {"game_1_idle": ("idle", .5, YARD), "game_2_cast": ("cast", .95, YARD), "game_3_strike": ("strike", .48, YARD), "game_4_run": ("run", .2, LAMP), "game_5_shade": ("idle", 2.4, SHADE)}
 
 
@@ -52,7 +52,7 @@ if __name__ != "__main__": pass
 elif sys.argv[1] == "write":
     p = R + "hero/work/stage/shots/final.json"; json.dump(dict(output=O, width=1600, height=900, format="jpg", shots=shots()), open(p, "w"), indent=1); print(p, len(shots()), "shots")
 else:
-    os.makedirs(D, exist_ok=True)
+    os.makedirs(D, exist_ok=True); [os.remove(f) for q in ("beauty_", "close_", "set_", "game_") for f in glob.glob(D + q + "*.jpg") if os.path.basename(f)[:-4] not in {**STILLS, **GAME}]  # pictures of an earlier run that have another name now
     for n in list(STILLS) + list(GAME):
         if os.path.exists(O + n + ".jpg"): Image.open(O + n + ".jpg").convert("RGB").save(D + n + ".jpg", quality=94)
         else: print("missing", n)

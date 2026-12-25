@@ -45,7 +45,7 @@ Shader "DrownedStar/Hero Glow"
                 }
                 float steep = sqrt(saturate(1 - facing * facing)) / max(facing, 0.05);
                 loose *= saturate(1 - steep * 11.2 / 40);          // the holes are 11 mm deep and about 40 mm long
-                float seen = lerp(close, loose, saturate((pixel - 1.5) / 2.5));
+                float seen = lerp(close, loose, saturate((pixel - 2.4) / 2.6));
 
                 float far = clamp(pixel / 0.8, 1, 2);                // the holes get smaller with distance, their light does not
                 return float4(min(hue * mask.x * far + Violet * 0.10 * mask.y, 1) * (seen * _Glow), 0);

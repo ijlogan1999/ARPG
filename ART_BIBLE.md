@@ -104,6 +104,20 @@ Each material has a story of use. Wear appears where hands, straps, weather and 
 * The darkest third of the picture still has shapes in it.
 * No light without a source you could switch off, blow out or bury.
 
+**The same rules as numbers.** They come from the hero's test yard in Unity (`Assets/Scenes/HeroStage.unity`) and are a starting point for every
+outdoor scene at night:
+
+* Fixed exposure of 1.85 EV, so that a dark place stays dark. ACES, saturation -14, white balance -10 / -1, vignette 0.25, grain 0.15, bloom 0.15.
+* The night comes from above and slightly from behind: 13 lux, 5600 K. One gas lamp: 6000 lm, 4200 K, tobacco and not orange. The two are close
+  enough in colour that a black coat stays black on both sides. The lamp has a tin back: it lights people, not the wall it hangs on. The lit wall
+  and the lit stones give a little back (380 and 260 lm, 3700 K).
+* Whoever matters stands with the lamp before or beside them. Cover up the wall in a picture: if you can still tell where the lamp hangs, the light is right.
+* Fog that lets you see about 27 m, up to 9 m high.
+* A cold edge light stands behind the player's figure as the camera sees it, and takes the lamp's colour near a lamp. Without it a black coat sinks
+  into the wet stones. It fades when the camera comes close.
+* A close camera under the lamp gets up to one stop darker, as an eye would. The game's camera never does.
+* Water is clear and shows what lies under it, mirrors about a tenth of what stands above it, and its line follows the stones.
+
 ## 7. Horror
 
 1. **Specific beats much.** A wedding ring sunk into swollen flesh is worth more than a bucket of blood.
@@ -217,7 +231,7 @@ waistcoat (body), the glove (hands), the boots (feet), belt and cross strap (bel
 | Skirt | an army greatcoat has cloth to spare: pleats sewn down under the belt, a vent from mid-thigh | it lies smoothly over the seat, falls outwards in a straight line and stands in two deep folds on her left; at the hem it is as wide as her shoulders. The left half laps a hand's breadth over the right one, so from behind it can never be mistaken for trousers |
 | Lead in the left hem | type from the university press | the long side stays down in wind, and the folds stay deep |
 | Back seam | opened over a strip of the olive lining and held by five bands, cut from the book's own spine and sewn on with bookbinder's thread | the coat was cut for a man; she took it in the way a spine is built |
-| Collar | the folio's own covers: calf over oak board, combed paper inside (dark brown bath, oxblood, slate, a few lines of bone; it must never compete with the pale arm), brass on the corners. Sawn off at the foot, they stand behind her nape and lean outwards like an open book, up to the ear, so head and covers stay two shapes from the game camera. The torn spine with two raised bands hangs on the right board | whip-stitched to the old coat collar, which lies folded and sewn flat on the back and runs out on the shoulders, still olive where it was folded under in the dye bath; left board nearly whole, right one broken off on the side of the spine when she fell on it: one steep edge with short fibres, no spikes; the paper is torn back from the break. The running stitches leave a slot for the cross strap, tacked at both ends |
+| Collar | the folio's own covers: calf over oak board, combed paper inside, a middle grey of buff, slate and oxblood: from the front it has to stand off from her hair, or head and covers run together to a three-cornered hat, but it must never compete with the pale arm, brass on the corners. Sawn off at the foot, they stand behind her nape and lean outwards like an open book, up to the ear, so head and covers stay two shapes from the game camera. The torn spine with two raised bands hangs on the right board | whip-stitched to the old coat collar, which lies folded and sewn flat on the back and runs out on the shoulders, still olive where it was folded under in the dye bath; left board nearly whole, right one broken off on the side of the spine when she fell on it: one steep edge with short fibres, no spikes; the paper is torn back from the break. The running stitches leave a slot for the cross strap, tacked at both ends |
 | Stubs behind the neck, a pale bar between the covers | what stays in a binding when the pages are cut out | she did it herself, and in a hurry |
 | Belt and cross strap | an officer's, pawn shop, never asked whose | carries the book, holds up the shoulder that has no sleeve |
 | Waistcoat, tobacco wool | her own, from the good years | its edge stands a finger's width off the shirt: she has lost eleven kilos |
@@ -247,7 +261,7 @@ wash off. That arm has grown: it is three centimetres longer than the other.
 
 **Second read: the face.** Long, bony, no longer kind. The nose was broken on the ninth of August and she set it herself, to the
 left. The right eyelid hangs and the right pupil is small, because the same nerve runs up from that arm. The mouth is uneven: one
-half still says "please". Grown-out cropped hair, cut by herself without a mirror, grey at the temples. In her own set she wears no
+half still says "please". Grown-out cropped hair, cut by herself without a mirror, pepper and salt, palest at the temples. In her own set she wears no
 hat, because the covers already frame the head.
 
 ![Details](concepts/06_details.png)

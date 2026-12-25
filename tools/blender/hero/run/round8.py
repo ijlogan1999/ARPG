@@ -8,7 +8,7 @@ from PIL import Image
 import final
 R = "C:/Users/ijlog/Documents/ARPG/"; O = R + "hero/work/stage/review8/"
 TWEED = "base_tweed_jacket,base_worn_oxfords,base_satchel_strap"; MIX = "base_tweed_jacket,bound_glove,bound_boots,bound_belt,chained_folio"; MIX2 = "bound_greatcoat,base_worn_oxfords,base_satchel_strap"
-LAMP, SHADE, YARD = dict(x=-1.2, z=2.0, heroYaw=150), dict(x=.5, z=-3.0, heroYaw=60), dict(x=1.5, z=1.2, heroYaw=215)
+LAMP, SHADE, YARD, LIT = dict(x=-1.2, z=2.0, heroYaw=150), dict(x=.5, z=-3.0, heroYaw=60), dict(x=1.5, z=1.2, heroYaw=215), dict(x=-2.2, z=1.6, heroYaw=45)
 
 
 def shots():
@@ -16,7 +16,7 @@ def shots():
     add("game_far", camera="game", width=1920, height=1080, **YARD); add("game_lamp", camera="game", width=1920, height=1080, **LAMP)
     for n, c, t in (("cast", "cast", .95), ("strike", "strike", .48), ("run", "run", .2), ("roll", "roll", .42)): add("act_" + n, clip=c, time=t, camera="game", distance=16.5, width=1920, height=1080, **YARD)
     for i, g in enumerate(("full", TWEED, "none", MIX, MIX2)): add("set_%d" % i, gear=g, camera="orbit", yaw=-12, pitch=50, distance=9, fov=15, target="0.95", width=640, height=800, **YARD); add("near_%d" % i, gear=g, camera="orbit", yaw=25, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **YARD)
-    for n, w, y in (("yard", YARD, 25), ("yardback", YARD, 205), ("lamp", LAMP, -30), ("lampback", LAMP, 200), ("shade", SHADE, 25), ("shadeback", SHADE, 215)): add("light_" + n, camera="orbit", yaw=y, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **w)
+    for n, w, y in (("yard", YARD, 25), ("yardback", YARD, 205), ("lamp", LIT, -30), ("lampback", LIT, 200), ("shade", SHADE, 25), ("shadeback", SHADE, 215)): add("light_" + n, camera="orbit", yaw=y, pitch=8, distance=4.4, fov=30, target="0.95", width=640, height=800, **w)
     head = dict(camera="orbit", target="Head", pitch=2, distance=.75, fov=30, up=.04, look=1, lids=0, width=800, height=800)
     for n, y in (("front", 5), ("left", 60), ("right", -50)): add("face_" + n, yaw=y, **head, **YARD)
     near = lambda name, target, yaw, pitch, distance, **k: add(name, camera="orbit", target=target, yaw=yaw, pitch=pitch, distance=distance, fov=30, width=800, height=800, **dict(final.QUAY, **k))

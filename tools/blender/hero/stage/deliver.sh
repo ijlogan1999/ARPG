@@ -18,8 +18,9 @@ for s in Skin Arm Coat Kit Book Plain Tweed; do for k in C:BaseColor N:Normal; d
 python "$S/masks.py" "$W/tex" "$T"
 python - "$W/tex/Arm_E.png" "$T/T_Hero_Arm_Emissive.png" <<'PY'
 # where the arm shines, as a picture of its own: the importer keeps only the green of the extra map. Green: how strongly the floor of the holes shines (HeroHue.shader). The rest: the violet it throws on walls and tendons, in its own colour. Written the way a colour is, so that faint light keeps its steps
-import sys, numpy as np; from PIL import Image
-h, _, v = (np.asarray(q.resize((2048, 2048), Image.BOX), np.float32) / 255 for q in Image.open(sys.argv[1]).convert("RGB").split()); e = np.stack([.198 * v, np.maximum(h, .051 * v), v], -1)
+# The light lies deep in the middle of a hole and dies away towards its rim: evenly bright from edge to edge it looked like an enamel pin
+import sys, numpy as np; from PIL import Image; from scipy import ndimage
+h, _, v = (np.asarray(q.resize((2048, 2048), Image.BOX), np.float32) / 255 for q in Image.open(sys.argv[1]).convert("RGB").split()); on = h > .3; l, n = ndimage.label(on); d = ndimage.distance_transform_edt(on); t = np.clip((d / np.r_[1, ndimage.maximum(d, l, range(1, n + 1))][l] - .20) / .72, 0, 1); h = np.where(on, h * (.10 + .90 * t * t * (3 - 2 * t)), h); e = np.stack([.198 * v, np.maximum(h, .051 * v), v], -1)
 e = np.where(e < .0031308, e * 12.92, 1.055 * np.maximum(e, 1e-6) ** (1 / 2.4) - .055); Image.fromarray((np.clip(e, 0, 1) * 255 + .5).astype(np.uint8)).save(sys.argv[2])
 PY
 for f in "$W"/tex/D_*.png; do n=$(basename "$f"); cp "$f" "$T/T_Detail_${n#D_}"; done

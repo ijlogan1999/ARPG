@@ -53,6 +53,7 @@ namespace DrownedStar.Editor.HeroStage
             root.AddComponent<HeroSpell>().Wire(stage, arm, body.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(r => r.sharedMaterials.Any(m => m != null && m.name.EndsWith("_Glow"))).Append(Glint(body)).ToArray());
             Light gas = Object.FindObjectsByType<Light>(FindObjectsSortMode.None).First(l => l.name == "Gas lamp");
             Rim(root.transform, eye, gas);
+            Far(root.transform, body, eye, gas);
             Shade(stage, gas);
             Spark(stage, gas);
             Wet(root.transform);
@@ -101,6 +102,18 @@ namespace DrownedStar.Editor.HeroStage
             r.Follow();
         }
 
+        // Lighter arm, paper and hair where she is small in the picture.
+        private static void Far(Transform hero, GameObject body, HeroCamera eye, Light gas)
+        {
+            string[] kinds = { "Arm_Vellum", "Book_Paper", "Hair_Hair" };
+            HeroFar.Part[] parts = body.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+                .SelectMany(r => r.sharedMaterials.Select((m, i) => new HeroFar.Part { skin = r, slot = i, kind = m == null ? -1 : System.Array.FindIndex(kinds, k => m.name.EndsWith(k)) }))
+                .Where(p => p.kind >= 0 && (p.kind != 1 || p.skin.name.StartsWith("Bound_Covers"))).ToArray();
+            var g = new GameObject("Values from far away");
+            g.AddComponent<HeroFar>().Wire(hero, eye.GetComponent<Camera>(), parts);
+            g.AddComponent<HeroIris>().Wire(hero, eye.GetComponent<Camera>(), gas, Object.FindFirstObjectByType<Volume>());
+        }
+
         // What she takes away from the light on the ground.
         private static void Shade(Stage stage, Light gas)
         {
@@ -133,7 +146,7 @@ namespace DrownedStar.Editor.HeroStage
         private static void Wet(Transform hero)
         {
             Wet(hero, "Wet from below", 0, 0.62f, (h, n) => Mathf.Max(1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.035f, 0.055f, h + 0.012f * n)), 0.85f * (1 - Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.17f, 0.46f, h + 0.11f * n)))), 0.52f, 0.74f);
-            Wet(hero, "Wet from above", 1.26f, 0.72f, (h, n) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.02f, 0.26f, h + 0.05f * n)), 0.32f, 0.67f);
+            Wet(hero, "Wet from above", 1.26f, 0.72f, (h, n) => Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.02f, 0.26f, h + 0.05f * n)), 0.42f, 0.78f);
         }
 
         private static void Wet(Transform hero, string name, float from, float high, System.Func<float, float, float> wet, float darker, float smooth)
@@ -266,6 +279,8 @@ namespace DrownedStar.Editor.HeroStage
                 // baked clothes would show skin through them if a layer vanished one level earlier: all zones change together
                 foreach (Material m in r.sharedMaterials) if (m == null) Debug.LogWarning("[HeroStage] no material in " + r.name);
             }
+            // The importer hangs a group of its own on every model with _LOD names. Two groups for the same meshes, and only the first one counts.
+            foreach (LODGroup other in body.GetComponentsInChildren<LODGroup>(true)) Object.DestroyImmediate(other);
             LODGroup g = root.AddComponent<LODGroup>();
             g.fadeMode = LODFadeMode.None;
             g.SetLODs(levels.Select((l, i) => new LOD(file.lods[Mathf.Min(i, file.lods.Length - 1)] * (i < file.lods.Length ? 1 : 0.5f), l.Value.ToArray())).ToArray());
@@ -337,7 +352,7 @@ namespace DrownedStar.Editor.HeroStage
             // the film is balanced for the lamplit yard, not for daylight: lamps stay warm without turning wool and leather red
             WhiteBalance w = p.Add<WhiteBalance>(true);
             w.temperature.value = -10;
-            w.tint.value = -4; // cold light on skin and brick must not turn mauve
+            w.tint.value = -1; // more, and cold light on skin and brick turns mauve; less, and the bricks under the lamp turn olive
             ColorAdjustments k = p.Add<ColorAdjustments>(); // ACES drives lamplight on dark cloth towards red
             k.saturation.Override(-14);
             Tonemapping t = p.Add<Tonemapping>(true);

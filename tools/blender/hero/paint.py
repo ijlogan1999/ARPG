@@ -44,7 +44,7 @@ def cells(x, y, size, seed=0, jit=.9):
 class Sheet:
     def __init__(s, name, q=1):
         s.name, s.q, s.n = name, q, SIZE // q; f = os.path.join(G, "bake_" + name); L = lambda k: np.load(os.path.join(f, k + ".npy"), mmap_mode="r")[q // 2::q, q // 2::q]; s.id, s.core = np.array(L("id")), np.array(L("core")); s.m = {k: L(k) for k in ("pos", "wn", "ao", "cv", "nrm")}; Z = np.load(os.path.join(G, "sheet_%s.npz" % name)); s.isl = [str(k) for k in Z["isl"]]; s.edge = Z["edge"].astype(float); s.dens = Z["dens"]; s.px = float(Z["px"]); s.Z = Z; n = s.n
-        s.H = np.zeros((n, n), np.float32); s.C = np.full((n, n, 3), .3, np.float32); s.R = np.full((n, n), .8, np.float32); s.M = np.zeros((n, n), np.float32); s.D = np.zeros((n, n), np.float32); s.S = np.zeros((n, n), np.float32); s.E = np.zeros((n, n), np.float32); s.done = set()
+        s.H = np.zeros((n, n), np.float32); s.C = np.full((n, n, 3), .3, np.float32); s.R = np.full((n, n), .8, np.float32); s.M = np.zeros((n, n), np.float32); s.D = np.zeros((n, n), np.float32); s.S = np.zeros((n, n), np.float32); s.E = np.zeros((n, n), np.float32); s.done = set(); s.still = {}
         ys, xs = [np.full(len(s.isl) + 1, v) for v in (n, -1)], [np.full(len(s.isl) + 1, v) for v in (n, -1)]; r, c = np.nonzero(s.id); i = s.id[r, c]; np.minimum.at(ys[0], i, r); np.maximum.at(ys[1], i, r); np.minimum.at(xs[0], i, c); np.maximum.at(xs[1], i, c); s.box = {k: (slice(ys[0][k + 1], ys[1][k + 1] + 1), slice(xs[0][k + 1], xs[1][k + 1] + 1)) for k in range(len(s.isl)) if ys[1][k + 1] >= 0}
 
     def pieces(s, *names):
@@ -53,10 +53,15 @@ class Sheet:
             n = s.isl[k]; p = n.split(".")[0].split(":")[0]
             if any(n == q or p == q or (q.endswith("*") and n.startswith(q[:-1])) for q in names): s.done.add(k); yield Piece(s, k, b)
 
+    def calm(s, A, k, b):
+        """The baked shape of one piece, smoothed where its painter asked for it: s.still[k] = (how much, 0 to 1; over how many pixels)."""
+        if k not in s.still: return A
+        m = (s.id[b] == k + 1).astype(np.float32); w, r = s.still[k]; r = r / s.q; d = np.maximum(gauss(m, r), 1e-3); return A + w[..., None] * (np.stack([gauss(A[..., i] * m, r) / d for i in range(A.shape[-1])], -1) - A)
+
     def normal(s, relief=1.0):
         """Tangent space normals: the baked shape with the painted relief on top."""
         N = np.array(s.m["nrm"], np.float32)
-        for k, b in s.box.items(): m = s.id[b] == k + 1; mpp = 1 / (s.px * 1000 / s.q * s.dens[k]); h = s.H[b]; gy, gx = np.gradient(h); w = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1); g = np.stack([-gx, -gy], -1) * (relief / mpp) * w[..., None]; q = N[b]; z = np.maximum(q[..., 2:], .2); t = np.concatenate([q[..., :2] / z + g, np.ones_like(z)], -1); q[m] = un(t)[m]
+        for k, b in s.box.items(): m = s.id[b] == k + 1; mpp = 1 / (s.px * 1000 / s.q * s.dens[k]); h = s.H[b]; gy, gx = np.gradient(h); w = m & np.roll(m, 1, 0) & np.roll(m, -1, 0) & np.roll(m, 1, 1) & np.roll(m, -1, 1); g = np.stack([-gx, -gy], -1) * (relief / mpp) * w[..., None]; q = s.calm(N[b], k, b); z = np.maximum(q[..., 2:], .2); t = np.concatenate([q[..., :2] / z + g, np.ones_like(z)], -1); q[m] = un(t)[m]
         N[s.id == 0] = [0, 0, 1]; return N
 
 
