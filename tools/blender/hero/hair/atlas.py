@@ -12,19 +12,19 @@ HERE = os.path.dirname(os.path.abspath(__file__)); OUT = os.path.abspath(os.path
 N = 2048; PAD = 5
 hx = lambda h: np.array([int(h[i:i + 2], 16) for i in (1, 3, 5)], float) / 255
 ss = lambda x: (lambda t: t * t * (3 - 2 * t))(np.clip(x, 0, 1))
-DARK, WARM, GREY, WHITE = hx("#2b2826"), hx("#36322f"), hx("#7e7d7c"), hx("#b6b6b5")
+DARK, WARM, GREY, WHITE = hx("#302d2a"), hx("#3b3733"), hx("#747372"), hx("#a3a3a2")
 
 # name: width in pixels, width in metres, share of grey strands, how it is made
 CARDS = dict(
     under_a=(272, .026, .46, dict(old=.92, n=560, clumps=5, ropes=10, pinch=.90, short=.24, opaque=1)),
     under_b=(256, .025, .68, dict(old=.94, n=520, clumps=4, ropes=10, pinch=.90, short=.30, opaque=1)),
     under_c=(224, .021, .52, dict(old=.92, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
-    mid_a=(200, .0170, .46, dict(old=.94, n=330, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.9)),
-    mid_b=(184, .0155, .70, dict(old=.96, n=300, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.9)),
-    mid_g=(176, .0150, .92, dict(n=280, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=.97, wide=1.9, old=1.12)),
-    lock_a=(116, .0095, .44, dict(old=.94, n=130, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.9)),
-    lock_b=(108, .0090, .70, dict(old=.96, n=116, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.9)),
-    lock_g=(100, .0085, .92, dict(n=108, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=.94, wide=1.9, old=1.12)),
+    mid_a=(200, .0170, .60, dict(old=.94, n=330, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.9)),
+    mid_b=(184, .0155, .68, dict(old=.96, n=300, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.9)),
+    mid_g=(176, .0150, .80, dict(n=280, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=.97, wide=1.9, old=1.12)),
+    lock_a=(116, .0095, .60, dict(old=.94, n=130, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.9)),
+    lock_b=(108, .0090, .68, dict(old=.96, n=116, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.9)),
+    lock_g=(100, .0085, .80, dict(n=108, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=.94, wide=1.9, old=1.12)),
     thin_a=(80, .0065, .55, dict(old=.96, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
     thin_g=(68, .0058, .92, dict(old=1.12, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .70, dict(n=3)),
@@ -87,7 +87,7 @@ def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=
         way = g[k] * (1 - .10 * ss(t)) + .16 * go[k] * t ** 1.6 / clumps ** .5 + .04 * np.sin(t * 4.4 * gg[k] + gp[k]) * t; rope = (c[j] - g[k]) * gather + ca[j] * np.sin(6.28 * cf[j] * t + cp[j]) * t ** .6 * ss(t / .5) / clumps ** .3
         x = way + rope + o * (fold if not stray else 1 + .3 * t) + (bend * (1.0 if stray else .10)) * r.normal(0, .42) * t ** 1.9 + r.uniform(.002, .010) * np.sin(t * r.uniform(9, 24) + r.uniform(0, 6.28)) * (.02 + 1.2 * t * ss(t / .5)); x = mid + half * np.where(np.abs(x) < .86, x, np.sign(x) * (.86 + .14 * np.tanh((np.abs(x) - .86) / .14)))
         end = np.clip(gl[k] * ce[j] * (1 - .35 * short * r.uniform(0, 1) ** 1.5) + r.normal(0, .012), .12, .995); start = enter * (.70 * cs[j] + .30 * r.random()); z = np.clip(.20 * gz[k] + .12 * cz[j] + .38 * r.random() + .30 * (1 - min(abs(o) * M * .9, 1)) * r.uniform(.6, 1), 0, 1); w0 = wide * r.uniform(.78, 1.25); cut = r.random() < .30
-        u = np.clip((t - start) / (end - start), 0, 1); W = w0 * (.25 + .75 * ss(u / .07)) * (1 - (.60 if cut else .88) * ss((u - (.80 if cut else .42)) / (.20 if cut else .58))); gk = np.clip(grey + (.05 * cg[j] if .1 < grey < .97 else 0), 0, 1); H.append((z, x, W, start, end, color(r, gk, z, tone=1 + .4 * (gt[k] * ct[j] - 1), old=old), r.random(), .30 * np.clip(o * M * .8, -1, 1) + .10 * np.clip((c[j] - g[k]) * clumps, -1, 1)))
+        u = np.clip((t - start) / (end - start), 0, 1); W = w0 * (.25 + .75 * ss(u / .07)) * (1 - (.60 if cut else .88) * ss((u - (.80 if cut else .42)) / (.20 if cut else .58))); gk = np.clip(grey + (.02 * cg[j] if .1 < grey < .97 else 0), 0, 1); H.append((z, x, W, start, end, color(r, gk, z, tone=1 + .4 * (gt[k] * ct[j] - 1), old=old), r.random(), .30 * np.clip(o * M * .8, -1, 1) + .10 * np.clip((c[j] - g[k]) * clumps, -1, 1)))
     if opaque:  # what lies below in a dense card: no light comes through its upper two thirds
         m = int(w * .75)
         for i in range(m): x0 = (i + .5) / m * 2 - 1; e = r.uniform(.60, .82); H.append((-.1, mid + half * .985 * x0 * (1 - .05 * t) + .8 * np.sin(t * 9 + i), np.full(h, 2.9) * (1 - .8 * ss((t - e + .2) / .2)), enter * (.30 + .70 * r.random()), e, color(r, grey * .5, 0), r.random(), 0))

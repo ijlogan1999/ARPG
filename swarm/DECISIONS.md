@@ -571,3 +571,6 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D657. Hair with little shadow between its strands, hardly any relief and less shine. Reason: sixth scene review; seen from close by, dark gaps and ridges made molded strips of it.
 - D658. The left lapel of the greatcoat ends on the chest and no longer on the edge of the shoulder. Reason: three scene reviews in a row read coat and sleeve as a vest over a separate arm.
 - D659. Hair strands spread evenly over their cards instead of gathering in ropes, and the forelock leaves the parting flat. Reason: seventh scene review, ropes read as molded strips.
+- D660. The chain of the folio ends on the chain round the book, also when it flies. Reason: the last bone sat on links the chain had already passed, and in the blow two links hung in the air.
+- D661. All hair cards carry nearly the same share of gray and flatter shading, and their textures stay sharp for longer. Reason: from close by each card stood out as a flat blade.
+- D662. Spell and blow are shown in the lamp's light against sky and sheds, spell at the moment of release. Reason: eighth scene review, face dull and hand limp against the wall.

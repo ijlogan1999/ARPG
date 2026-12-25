@@ -45,7 +45,7 @@ def rope(V):
     a = V[V[:, 2].argmax()]; o = np.argsort(((V - a) ** 2).sum(1)); P = [V[o[:60]].mean(0)]; left = np.ones(len(V), bool)
     for _ in range(200):  # walk along it
         d = np.linalg.norm(V - P[-1], axis=1); left &= d > .012; m = left & (d < .034)
-        if not m.any(): break
+        if not m.any() or (len(P) > 2 and (V[m].mean(0) - P[-1]) @ (P[-1] - P[-2]) <= 0): break  # the end: what is left there are the sides of links it has passed
         P.append(V[m].mean(0))
     return np.array(P), .006
 
