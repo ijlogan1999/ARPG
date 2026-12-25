@@ -17,17 +17,17 @@ DARK, WARM, GREY, WHITE = hx("#302d2a"), hx("#3b3733"), hx("#7c7b79"), hx("#c2c1
 
 # name: width in pixels, width in metres, share of grey strands, how it is made
 CARDS = dict(
-    under_a=(272, .026, .60, dict(old=.92, n=560, clumps=5, ropes=10, pinch=.90, short=.24, opaque=1)),
-    under_b=(256, .025, .68, dict(old=.94, n=520, clumps=4, ropes=10, pinch=.90, short=.30, opaque=1)),
-    under_c=(224, .021, .62, dict(old=.92, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
-    mid_a=(200, .0170, .68, dict(old=.94, n=243, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
-    mid_b=(184, .0155, .70, dict(old=.96, n=221, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
-    mid_g=(176, .0150, .75, dict(n=206, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=.97, wide=2.9, opaque=2, old=1.04)),
-    lock_a=(116, .0095, .68, dict(old=.94, n=95, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
-    lock_b=(108, .0090, .70, dict(old=.96, n=85, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
-    lock_g=(100, .0085, .75, dict(n=79, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=.94, wide=2.9, opaque=2, old=1.04)),
-    thin_a=(80, .0065, .55, dict(old=.96, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
-    thin_g=(68, .0058, .92, dict(old=1.04, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
+    under_a=(272, .026, 0.70, dict(old=0.96, n=560, clumps=5, ropes=10, pinch=.90, short=.24, opaque=1)),
+    under_b=(256, .025, 0.72, dict(old=0.96, n=520, clumps=4, ropes=10, pinch=.90, short=.30, opaque=1)),
+    under_c=(224, .021, 0.70, dict(old=0.96, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
+    mid_a=(200, .0170, 0.71, dict(old=0.97, n=243, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
+    mid_b=(184, .0155, 0.72, dict(old=0.98, n=221, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
+    mid_g=(176, .0150, 0.75, dict(n=206, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=1.00, wide=2.9, opaque=2, old=1.04)),
+    lock_a=(116, .0095, 0.71, dict(old=0.97, n=95, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
+    lock_b=(108, .0090, 0.72, dict(old=0.98, n=85, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
+    lock_g=(100, .0085, 0.75, dict(n=79, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=1.00, wide=2.9, opaque=2, old=1.04)),
+    thin_a=(80, .0065, 0.72, dict(old=0.98, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
+    thin_g=(68, .0058, 0.88, dict(old=1.00, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .96, dict(n=3)),
     baby=(52, .0060, .90, dict(n=(8, 6, 4, 2), wide=1.7, lo=.25, white=0, light=1.0)))  # baby0 stands in the hair line, baby3 farthest out
 PARTS = dict(fly=2, baby=4)  # these columns hold several short cards one above the other: fly0, fly1, baby0 ...
@@ -91,7 +91,7 @@ def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=
         u = np.clip((t - start) / (end - start), 0, 1); W = w0 * (.25 + .75 * ss(u / .07)) * (1 - (.60 if cut else .88) * ss((u - (.80 if cut else .42)) / (.20 if cut else .58))); gk = np.clip(grey + (.02 * cg[j] if .1 < grey < .97 else 0), 0, 1); H.append((z, x, W, start, end, color(r, gk, z, tone=1 + .4 * (gt[k] * ct[j] - 1), old=old), r.random(), .30 * np.clip(o * M * .8, -1, 1) + .10 * np.clip((c[j] - g[k]) * clumps, -1, 1)))
     if opaque:  # what lies below in a dense card: no light comes through its upper two thirds. In the cards above it (2) gaps between the strands were seen as dark grooves
         m = int(w * .75)
-        for i in range(m): x0 = (i + .5) / m * 2 - 1; e = r.uniform(.60, .82) if opaque == 1 else r.uniform(.30, .74) * (1 - .35 * x0 * x0); H.append((-.1, mid + half * (.985 if opaque == 1 else .93) * x0 * (1 - .05 * t) + .8 * np.sin(t * 9 + i), np.full(h, 2.9) * (1 - .8 * ss((t - e + .2) / .2)), enter * (.30 + .70 * r.random()), e, color(r, grey * (.5 if opaque == 1 else .95), 0 if opaque == 1 else .6, old=0 if opaque == 1 else old), r.random(), 0))
+        for i in range(m): x0 = (i + .5) / m * 2 - 1; e = r.uniform(.60, .82) if opaque == 1 else r.uniform(.30, .74) * (1 - .35 * x0 * x0); H.append((-.1, mid + half * (.985 if opaque == 1 else .93) * x0 * (1 - .05 * t) + .8 * np.sin(t * 9 + i), np.full(h, 2.9) * (1 - .8 * ss((t - e + .2) / .2)), enter * (.30 + .70 * r.random()), e, color(r, grey * (.85 if opaque == 1 else .95), .3 if opaque == 1 else .6, old=old), r.random(), 0))
     for z, x, W, a, b, c_, rnd, tl in sorted(H, key=lambda q: q[0]): S.strand(x, W, a, b, c_, rnd, max(z, 0), tl)
     return even(S.done())
 

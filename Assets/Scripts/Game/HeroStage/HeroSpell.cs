@@ -9,7 +9,7 @@ namespace DrownedStar.Game.HeroStage
         [SerializeField] private HeroStage stage;
         [SerializeField, Tooltip("The violet light in front of the holes")] private Light glow;
         [SerializeField, Tooltip("What shines itself")] private Renderer[] shining;
-        [SerializeField, Tooltip("Times as bright at the height of a spell: her light, the floor of the holes, its far point")] private Vector3 most = new(6.5f, 6, 1.9f);
+        [SerializeField, Tooltip("Times as bright at the height of a spell: her light, the floor of the holes, its far point")] private Vector3 most = new(4.5f, 6, 1.9f);
         private static readonly int Glow = Shader.PropertyToID("_Glow"), Least = Shader.PropertyToID("_Least");
         private float _full = -1;
 
