@@ -262,7 +262,7 @@ wash off. That arm has grown: it is three centimetres longer than the other.
 
 **Second read: the face.** Long, bony, no longer kind. The nose was broken on the ninth of August and she set it herself, to the
 left. The right eyelid hangs and the right pupil is small, because the same nerve runs up from that arm. The mouth is uneven: one
-half still says "please". Grown-out cropped hair, cut by herself without a mirror, pepper and salt, palest at the temples. In her own set she wears no
+half still says "please". Grown-out cropped hair, cut by herself without a mirror, dark, with single grey strands and a little grey at the temples. In her own set she wears no
 hat, because the covers already frame the head.
 
 ![Details](concepts/06_details.png)

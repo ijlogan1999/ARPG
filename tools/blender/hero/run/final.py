@@ -26,7 +26,7 @@ STILLS = {
     "beauty_5_strike": dict(clip="strike", time=.46, distance=2.85, fov=45, target=".95", pitch=-5, side=-.12, lids=0, **at(-2.0, 2.0, 120, -58), **wide),
     "beauty_6_bust": dict(clip="idle", time=.5, distance=1.32, fov=30, target="1.64", pitch=-2, side=-.05, look=.7, lids=0, **at(-.8, 1.2, 150, 25), **tall),
     "beauty_7_hold": dict(clip="idle_restless", time=4.1, distance=2.15, fov=34, target="1.36", pitch=9, side=0, **at(-1.6, 1.4, 125, -15), **wide),
-    "beauty_8_masts": dict(clip="idle", time=.5, distance=4.9, fov=34, target="1.18", pitch=-9, side=.6, **at(-5, -4, 354, 25), **wide),
+    "beauty_8_masts": dict(clip="walk", time=.12, distance=4.9, fov=34, target="1.18", pitch=-9, side=.6, **at(-5, -4, 354, 25), **wide),
     "close_1_face": dict(yaw=14, pitch=1, distance=.95, fov=28, target="Head", up=.03, look=1, lids=0, **near, x=.2, z=1.6, heroYaw=74),
     "close_2_arm": dict(clip="cast", time=.95, pitch=10, distance=.92, fov=30, side=-.17, target="RightLowerArm", width=2000, height=2000, **at(.2, 1.6, 190, 50)),
     "close_3_collar": dict(yaw=195, pitch=12, distance=1.6, fov=30, target="1.5", **near, **BACK),

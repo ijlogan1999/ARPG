@@ -597,3 +597,5 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D683. Mostly gray cards lie only at the temples; crown and fringe have none. Reason: on dark hair they showed as light dashes.
 - D684. The layers under the hair are nearly without gray strands, and the locks above come in a dark and a lighter mix. Reason: twenty-first scene review, from the game's camera all strands blended into one even ash gray that read as a cap.
 - D685. The portrait of the spell is taken from slightly below. Reason: same review, the far shoulder strap touched her chin.
+- D686. Her hair is dark brown with single gray strands and a little gray at the temples, no longer pepper and salt; ART_BIBLE.md §10 says so now. Reason: reviews 16 to 22, every mix with much gray turned into clay near the camera and into a pale cap under the lamp. Age is told by the face.
+- D687. The portrait at the harbour shows her walking. Reason: several reviews, three portraits in one stance.
