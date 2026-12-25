@@ -22,12 +22,12 @@ CARDS = dict(
     under_c=(224, .021, 0.36, dict(old=0.95, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
     mid_a=(200, .0170, 0.36, dict(old=1.00, n=243, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
     mid_b=(184, .0155, 0.40, dict(old=1.00, n=221, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
-    mid_g=(176, .0150, 0.66, dict(n=206, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=1.00, wide=2.9, opaque=2, old=1.04)),
+    mid_g=(176, .0150, 0.93, dict(n=206, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=1.12, wide=2.9, opaque=2, old=1.04)),
     lock_a=(116, .0095, 0.36, dict(old=1.00, n=95, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
     lock_b=(108, .0090, 0.40, dict(old=1.00, n=85, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
-    lock_g=(100, .0085, 0.66, dict(n=79, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=1.00, wide=2.9, opaque=2, old=1.04)),
+    lock_g=(100, .0085, 0.93, dict(n=79, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=1.12, wide=2.9, opaque=2, old=1.04)),
     thin_a=(80, .0065, 0.40, dict(old=1.00, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
-    thin_g=(68, .0058, 0.88, dict(old=1.00, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
+    thin_g=(68, .0058, 0.96, dict(old=1.10, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .60, dict(n=3)),
     baby=(52, .0060, .90, dict(n=(8, 6, 4, 2), wide=1.7, lo=.25, white=0, light=1.0)))  # baby0 stands in the hair line, baby3 farthest out
 PARTS = dict(fly=2, baby=4)  # these columns hold several short cards one above the other: fly0, fly1, baby0 ...

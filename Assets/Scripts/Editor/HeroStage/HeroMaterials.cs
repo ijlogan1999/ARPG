@@ -291,7 +291,7 @@ namespace DrownedStar.Editor.HeroStage
             }
             var m = new Material(s);
             m.SetTexture("_BaseColorMap", cards);
-            m.SetColor("_BaseColor", new Color(0.86f, 0.82f, 0.77f));
+            m.SetColor("_BaseColor", new Color(0.70f, 0.68f, 0.65f));
             m.SetTexture("_NormalMap", Own(sheet, "Hair", "Normal"));
             m.SetFloat("_NormalScale", 0.32f); // without it the shine lies on the locks as on clay; at full strength every strand is a ridge and the locks are ribbons of plastic
             m.SetTexture("_MaskMap", Own(sheet, "Hair", "AO")); // the graph reads nothing but openness from it
@@ -312,9 +312,9 @@ namespace DrownedStar.Editor.HeroStage
             }
             // a soft band of shine; without any, gray hair is clay
             m.SetColor("_SpecularColor", new Color(0.135f, 0.13f, 0.12f)); // a breath warmer than grey: the light of the sky made blue-black hair of it
-            m.SetFloat("_Specular", 2.1f);
+            m.SetFloat("_Specular", 0.6f);
             m.SetFloat("_SpecularShift", 0.10f);
-            m.SetFloat("_SecondarySpecular", 1.2f);
+            m.SetFloat("_SecondarySpecular", 0.35f);
             m.SetFloat("_SecondarySpecularShift", -0.12f);
             m.SetColor("_TransmissionColor", new Color(0.0065f, 0.0053f, 0.0043f)); // tiny, and still seen: with the lamp behind her a tenth of this grey made black hair blond
             m.SetFloat("_TransmissionRim", 0.04f);
