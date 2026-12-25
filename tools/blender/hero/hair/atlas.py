@@ -66,11 +66,11 @@ class Sheet:
         f = lambda q: q.reshape(s.h, s.w // s.X, s.X, -1).mean(2); return f(s.a), f(s.c), f(s.n), f(s.d)
 
 
-def color(r, grey, z, root=1.35, tone=1.0, old=0):
+def color(r, grey, z, root=1.04, tone=1.0, old=0):
     """Colour along one strand: dark and a little uneven, dry and browner to the tip, darker where it lies deep and near the root."""
     if r.random() < grey:  # a hair that went grey: from the root on, unevenly, and only the few centimetres that have grown since. Further out it is as dark as the others
         b = DARK + (GREY + (WHITE - GREY) * r.uniform(0, 1) ** 1.4 - DARK) * (r.uniform(.88, 1.10) * old if old else r.uniform(.55, 1)); d = DARK + (WARM - DARK) * r.uniform(0, .7); t0, t1 = (r.uniform(.70, 1.0) if old else r.uniform(.22, .40)), r.uniform(.12, .30); f, p, k = r.uniform(5, 14), r.uniform(0, 6.28), r.uniform(.06, .20); b, d = b * r.uniform(.90, 1.05) * tone, d * tone; deep = (.90 + .10 * z) if old else (.66 + .34 * z)
-        return lambda t: np.maximum((d + (b - d) * ((1 - ss((t - t0) / t1)) * (1 - k + k * np.sin(f * t * 6.28 + p)))[:, None]) * (1.28 - .28 * ss(t / .24))[:, None] * deep, .110)
+        return lambda t: np.maximum((d + (b - d) * ((1 - ss((t - t0) / t1)) * (1 - k + k * np.sin(f * t * 6.28 + p)))[:, None]) * (1.04 - .04 * ss(t / .24))[:, None] * deep, .110)
     else: b = DARK + (WARM - DARK) * r.uniform(0, .7) ** 1.5; b = b * r.uniform(.92, 1.08) * tone; tip = b * 1.08 + (WARM - DARK) * r.uniform(.1, 1.1)
     deep = .80 + .20 * z
     return lambda t: np.maximum((b + (tip - b) * ss((t - .45) / .5)[:, None]) * (root + (1 - root) * ss(t / .22))[:, None] * deep, .110)  # nothing darker than #1C1C1C
@@ -96,7 +96,7 @@ def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=
     return even(S.done())
 
 
-def even(q, wide=3.5, share=.68):
+def even(q, wide=3.5, share=.48):
     """Single hairs differ, bundles a millimetre wide do not: what is lighter or darker over more than a few hairs is taken back toward the mean of its row. Otherwise every bundle reads as a carved rib."""
     a, c, n, d = q; k = np.exp(-.5 * (np.arange(-15, 16) / wide) ** 2); blur = lambda m: sum(g * np.roll(m, i - 15, 1) for i, g in enumerate(k)) / k.sum(); L, A = c.mean(2), a[..., 0]; near = blur(L) / np.maximum(blur(A), 1e-3); row = L.sum(1) / np.maximum(A.sum(1), 1e-3); K = np.exp(-.5 * (np.arange(-60, 61) / 25) ** 2); row = np.convolve(np.pad(row, 60, mode="edge"), K / K.sum(), "valid")
     return a, c * (np.clip(row[:, None] / np.maximum(near, 1e-3), .5, 2) ** share)[..., None], n, d

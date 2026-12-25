@@ -583,3 +583,5 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D669. Her hair has about twice as many locks, narrower, of uneven width and pointed; hairs cross the parting and the dark layer below is lighter. Costs about 3,000 triangles more at LOD0. Reason: twelfth scene review, carved slabs and a crack at the crown.
 - D670. The blow is shown from her side with the book flying on its chain and both boots on the ground. Replaces D668. Reason: twelfth scene review, the book hung like a bag.
 - D671. The arch is filled with bricks the size of the wall's, the rain rings are weaker. Reason: both were named in several reviews.
+- D672. Locks have the same tone at the root as further down, and single strands differ more. Replaces the light roots of D665. Reason: thirteenth scene review, locks that begin on top of the head showed as light blunt patches.
+- D673. The blow is shown at .46 s from her right front with the chain taut (replaces D670), the spell from below with the raised hand and the three holes toward the viewer. Reason: thirteenth scene review, the arm seemed to grow out of the book and the hand was a paw.
