@@ -1,8 +1,8 @@
 # Morning report
 
-**2026-12-25, 2:40 AM New York.** The art direction is locked. The Occult Scholar can be played: model, textures, skeleton, seven animations and a small Unity
-scene in which you can steer her. **She is not finished by your own rule yet:** steps 3 to 7 passed their reviews with nothing above "minor", the last step
-did not. After 25 reviews one major fault is left, her hair in close portraits.
+**2026-12-25, 4:20 AM New York.** The art direction is locked and the Occult Scholar is finished by your rule: model, textures, skeleton, seven animations and a
+small Unity scene in which you can steer her have each passed a fresh reviewer with nothing above "minor". Finished does not mean faultless: the last review
+still lists ten minor faults, and the weak points below are real.
 
 ## Look at this first
 
@@ -17,19 +17,19 @@ did not. After 25 reviews one major fault is left, her hair in close portraits.
 |---|---|---|
 | Art bible, twelve silhouettes, three designs, turnaround, three sanity stages, Gunfighter and Zealot sheets | seen by the art director only | |
 | 3 Blockout | 10 | nothing above minor |
-| 4 Fine model, game mesh, bakes (about 106,000 triangles with everything on, a little over your 100,000; the hair took the rest) | 7 | nothing above minor |
+| 4 Fine model, game mesh, bakes (about 110,000 triangles with everything on, a tenth over your 100,000; the hair took the rest) | 7 | nothing above minor |
 | 5 Textures, 7 sheets at 4K | 5 | nothing above minor |
 | 6 Skeleton, 130 bones, Unity Humanoid | 3 | nothing above minor |
 | 7 Animation, seven clips | 3 | nothing above minor |
-| 8 Unity scene and pictures | 25 | **not passed: one major fault (hair from close by), eight minor** |
+| 8 Unity scene and pictures | 33 | nothing above minor (ten minor) |
 
 **Your two changes:** everything worn is an item over a complete body (17 pieces, two full sets, any mix works), and the player chooses the body, not the class.
 
 ## Still weak, and why
 
-* **Her hair from close by.** Reviewers call it grooved, like vinyl, and it changes from near black in front to brown behind under the lamp. From the game camera
-  it reads as hair. I have tried colour, shine, strand width and lock shape; it now needs a new groom with finer locks, not more settings.
-* **Her cheek near the lamp:** a hard dark shadow when she walks past it.
+* **Her hair from close by** is the weakest part. It alone kept the last nine reviews before this one from passing. It has a parting with scalp now and follows the skull, but the reviewer
+  who passed it still finds the fringe slightly like a hairpiece, and it looks lighter from behind than from the front.
+* **Her boots hold the wet ground weakly** in some pictures, and the spell's glow is a flat green patch from the game camera.
 * **The coat hangs on 38 swinging bones, not on a cloth simulation.** It gives way to legs, floor and book and is cheap, but folds that are painted on stay where they are.
 * **She cannot talk yet.** Blinking, gaze and an opening mouth work; there are no mouth shapes for speech and no other expressions.
 * **Clothes fit this one body.** The skeleton is ready for other heights and builds, but no second body exists, so that is not proven.
@@ -39,10 +39,9 @@ did not. After 25 reviews one major fault is left, her hair in close portraits.
 
 ## What I would do next
 
-1. Groom the hair anew, until a fresh reviewer has nothing above minor.
-2. Put her into the real game in place of the stand-in figure, with the real controls.
-3. Build a second body with another height, build and gait, and dress it in the same items. That proves your idea.
-4. Then the two lost stages of sanity on this body.
+1. Put her into the real game in place of the stand-in figure, with the real controls.
+2. Build a second body with another height, build and gait, and dress it in the same items. That proves your idea.
+3. Then the two lost stages of sanity on this body.
 
 ## Questions for you
 

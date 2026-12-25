@@ -16,7 +16,7 @@ which). All pieces hang on the same skeleton, so any mix works.
 | `Body_Head` | head and neck, with mouth and lids | 10519 | 4082 | 1633 | 726 |
 | `Body_ArmR` | the changed right arm | 11570 | 4150 | 1584 | 778 |
 | `Body_HandL` | left hand | 5264 | 1578 | 472 | 134 |
-| `Body_Hair` | hair, brows, lashes (cards) | 14376 | 4816 | 2176 | 480 |
+| `Body_Hair` | hair, brows, lashes (cards) | 18474 | 4816 | 2176 | 480 |
 | `Body_Eyes` | eyeballs with a separate cornea and a tear line | 4468 | 0 | 0 | 0 |
 | `Plain_Shirt` | shirt, always underneath | 15706 | 5080 | 1552 | 773 |
 | `Plain_Waist` | waistband and braces | 1145 | 419 | 171 | 55 |
