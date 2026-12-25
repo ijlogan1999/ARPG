@@ -595,3 +595,5 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D681. The fringe is 23 thin wisps instead of 15 wide locks and none of them is mostly gray; locks run straighter but fan out more; strands differ in width by a factor of three. Reason: nineteenth scene review, solid blades, pale strips across the parting and evenly spaced grooves.
 - D682. The shine of the hair is about a quarter of what it was and its tint a little darker. Reason: twentieth scene review, near-white hair from behind; test pictures showed that the shine, not the colour, washed it out under the lamp.
 - D683. Mostly gray cards lie only at the temples; crown and fringe have none. Reason: on dark hair they showed as light dashes.
+- D684. The layers under the hair are nearly without gray strands, and the locks above come in a dark and a lighter mix. Reason: twenty-first scene review, from the game's camera all strands blended into one even ash gray that read as a cap.
+- D685. The portrait of the spell is taken from slightly below. Reason: same review, the far shoulder strap touched her chin.
