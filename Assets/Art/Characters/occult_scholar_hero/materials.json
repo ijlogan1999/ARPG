@@ -1,0 +1,119 @@
+{
+ "note": "small corrections of colour on top of the painted sheets; take a slot out once its sheet has the wanted colour",
+ "looks": [
+  {
+   "slot": "Coat_Wool",
+   "tint": [
+    0.955,
+    1.0,
+    1.06
+   ],
+   "sheen": 0.09
+  },
+  {
+   "slot": "Book_Paper",
+   "tint": [
+    0.9,
+    0.9,
+    0.9
+   ]
+  },
+  {
+   "slot": "Arm_Vellum",
+   "tint": [
+    0.86,
+    0.86,
+    0.87
+   ]
+  },
+  {
+   "slot": "Book_Calf",
+   "tint": [
+    0.86,
+    0.93,
+    0.98
+   ]
+  },
+  {
+   "slot": "Skin_Skin",
+   "tint": [
+    0.75,
+    0.75,
+    0.75
+   ]
+  },
+  {
+   "slot": "Eyes_Eye",
+   "tint": [
+    0.8,
+    0.8,
+    0.8
+   ]
+  },
+  {
+   "slot": "Kit_Suede",
+   "tint": [
+    0.84,
+    0.84,
+    0.84
+   ]
+  },
+  {
+   "slot": "Book_Wool",
+   "tint": [
+    0.95,
+    1.01,
+    1.1
+   ]
+  },
+  {
+   "slot": "Coat_Linen",
+   "tint": [
+    0.8,
+    0.81,
+    0.83
+   ]
+  },
+  {
+   "slot": "Arm_Linen",
+   "tint": [
+    0.8,
+    0.81,
+    0.83
+   ]
+  },
+  {
+   "slot": "Plain_Linen",
+   "tint": [
+    0.8,
+    0.81,
+    0.83
+   ]
+  },
+  {
+   "slot": "Kit_Linen",
+   "tint": [
+    0.8,
+    0.81,
+    0.83
+   ]
+  },
+  {
+   "slot": "Tweed_Linen",
+   "tint": [
+    0.8,
+    0.81,
+    0.83
+   ]
+  },
+  {
+   "slot": "Coat_Calf",
+   "tint": [
+    0.84,
+    0.8,
+    0.78
+   ],
+   "smoothMax": 0.3
+  }
+ ]
+}

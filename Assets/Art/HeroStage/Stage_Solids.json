@@ -1,0 +1,238 @@
+{
+ "solids": [
+  {
+   "name": "Downpipe",
+   "x": 3.55,
+   "z": 5.03,
+   "length": 0.16,
+   "width": 0.46,
+   "yaw": -0.0,
+   "round": false
+  },
+  {
+   "name": "Planks",
+   "x": 1.55,
+   "z": 4.86,
+   "length": 0.8,
+   "width": 0.68,
+   "yaw": -0.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": 4.95,
+   "z": 2.55,
+   "length": 0.78,
+   "width": 0.46,
+   "yaw": 88.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": 4.93,
+   "z": 2.58,
+   "length": 0.78,
+   "width": 0.46,
+   "yaw": 95.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": 4.98,
+   "z": 2.5,
+   "length": 0.7835462075738148,
+   "width": 0.46,
+   "yaw": 84.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": 4.93,
+   "z": 3.45,
+   "length": 0.78,
+   "width": 0.46,
+   "yaw": 91.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": 4.96,
+   "z": 3.42,
+   "length": 0.78,
+   "width": 0.46,
+   "yaw": 86.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": 4.25,
+   "z": 2.95,
+   "length": 0.78,
+   "width": 0.46,
+   "yaw": 62.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": 4.86,
+   "z": 2.62,
+   "length": 0.78,
+   "width": 0.46,
+   "yaw": 99.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": -5.55,
+   "z": 4.72,
+   "length": 0.78,
+   "width": 0.46,
+   "yaw": 4.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": -5.5,
+   "z": 4.7,
+   "length": 0.78,
+   "width": 0.46,
+   "yaw": -3.0000000000000004,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": 3.9,
+   "z": -1.9,
+   "length": 0.78,
+   "width": 0.46,
+   "yaw": 25.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": 4.35,
+   "z": 1.72,
+   "length": 0.7931172969390566,
+   "width": 0.46,
+   "yaw": 40.0,
+   "round": false
+  },
+  {
+   "name": "Crate",
+   "x": -6.35,
+   "z": 4.7,
+   "length": 0.5516068134733696,
+   "width": 0.46,
+   "yaw": 80.0,
+   "round": false
+  },
+  {
+   "name": "Barrel",
+   "x": 4.9,
+   "z": 4.52,
+   "length": 0.58,
+   "width": 0.58,
+   "yaw": -0.0,
+   "round": true
+  },
+  {
+   "name": "Barrel",
+   "x": 4.25,
+   "z": 4.66,
+   "length": 0.54,
+   "width": 0.54,
+   "yaw": -0.0,
+   "round": true
+  },
+  {
+   "name": "Barrel",
+   "x": 4.95,
+   "z": -8.0,
+   "length": 0.58,
+   "width": 0.58,
+   "yaw": -0.0,
+   "round": true
+  },
+  {
+   "name": "Barrel",
+   "x": -9.7,
+   "z": 4.62,
+   "length": 0.56,
+   "width": 0.56,
+   "yaw": -0.0,
+   "round": true
+  },
+  {
+   "name": "Bollard",
+   "x": -9.5,
+   "z": -6.5,
+   "length": 0.4,
+   "width": 0.4,
+   "yaw": -0.0,
+   "round": true
+  },
+  {
+   "name": "Bollard",
+   "x": -4.4,
+   "z": -9.8,
+   "length": 0.4,
+   "width": 0.4,
+   "yaw": -0.0,
+   "round": true
+  },
+  {
+   "name": "Bollard",
+   "x": 1.4,
+   "z": -12.2,
+   "length": 0.4,
+   "width": 0.4,
+   "yaw": -0.0,
+   "round": true
+  },
+  {
+   "name": "Lobster pots",
+   "x": 5.06,
+   "z": 0.35,
+   "length": 1.75,
+   "width": 0.56,
+   "yaw": 90.0,
+   "round": false
+  },
+  {
+   "name": "Net",
+   "x": 4.9,
+   "z": -1.22,
+   "length": 0.92,
+   "width": 0.92,
+   "yaw": -0.0,
+   "round": true
+  },
+  {
+   "name": "Fish box",
+   "x": 3.02,
+   "z": 4.54,
+   "length": 0.82,
+   "width": 0.52,
+   "yaw": 94.0,
+   "round": false
+  },
+  {
+   "name": "Fish boxes",
+   "x": -7.28,
+   "z": 4.65,
+   "length": 0.86,
+   "width": 0.56,
+   "yaw": 2.0,
+   "round": false
+  },
+  {
+   "name": "Switch box",
+   "x": 3.3,
+   "z": 5.08,
+   "length": 0.28,
+   "width": 0.24,
+   "yaw": -0.0,
+   "round": false
+  }
+ ]
+}
