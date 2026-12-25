@@ -335,27 +335,29 @@ namespace DrownedStar.Editor.HeroStage
             ld.SetShadowResolution(1024); // HeroRim takes a finer one while the camera is close to her
             ld.SetCookie(Shade());
             lamp.gameObject.AddComponent<LampFlicker>().Configure(0.04f);
-            Bounce(root, "Light off the wall", new Vector3(Flame.x, 2.1f, Flame.z + 0.3f), Quaternion.Euler(0, 180, 0), new Vector2(3, 2.4f), 620);
-            Bounce(root, "Light off the stones", new Vector3(Flame.x, 0.02f, Flame.z - 2.1f), Quaternion.Euler(-90, 0, 0), new Vector2(10, 4.6f), 3400); // as long as the lit part of the wall: it lights the cheek from below that is turned away from the lamp
+            Bounce(root, "Light off the wall", new Vector3(Flame.x, 2.1f, Flame.z + 1.4f), 1300);
+            Bounce(root, "Light off the stones", new Vector3(Flame.x - 2.6f, -1.1f, Flame.z - 2.1f), 1700);
+            Bounce(root, "Light off the stones, right", new Vector3(Flame.x + 2.6f, -1.1f, Flame.z - 2.1f), 1700);
+            Bounce(root, "Light off the stones, near", new Vector3(Flame.x, -0.5f, Flame.z), 6000, 3.2f); // the lit stones right under the lamp, only for who stands there: from so steep above, the hollow of the cheek was a black patch (D696)
             return l;
         }
 
         // What the lit wall and the lit wet ground give back into the yard. Without them a face beside the lamp has black holes for cheeks, and whoever stands before the lit wall looks cut out.
-        private static void Bounce(Transform root, string name, Vector3 at, Quaternion turn, Vector2 size, float lumen)
+        // They stand behind the bricks and below the stones, so these stay as they are.
+        private static void Bounce(Transform root, string name, Vector3 at, float lumen, float range = 9)
         {
             Transform wall = new GameObject(name).transform;
             wall.SetParent(root, false);
-            wall.SetPositionAndRotation(at, turn);
+            wall.position = at;
             Light l = wall.gameObject.AddComponent<Light>();
-            l.type = LightType.Rectangle;
+            l.type = LightType.Point;
             HDAdditionalLightData d = wall.gameObject.AddComponent<HDAdditionalLightData>();
-            l.areaSize = size;
             l.lightUnit = LightUnit.Lumen;
-            l.intensity = LightUnitUtils.ConvertIntensity(l, lumen, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Rectangle));
-            l.range = 9;
+            l.intensity = LightUnitUtils.ConvertIntensity(l, lumen, LightUnit.Lumen, LightUnitUtils.GetNativeLightUnit(LightType.Point));
+            l.range = range;
             l.useColorTemperature = true;
             l.colorTemperature = 3700;
-            l.color = new Color(1, 0.86f, 0.76f);
+            l.color = new Color(1, 0.93f, 0.87f);
             d.affectSpecular = false;
             d.volumetricDimmer = 0;
             d.EnableShadows(false);
