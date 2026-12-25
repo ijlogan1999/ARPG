@@ -146,7 +146,7 @@ def walls():
     for r0 in (.024, .148):
         n = int(round(np.pi * (aw + r0 + .056) / .0605))
         for k in range(n):
-            a = np.pi * (k + .5) / n; r = aw + r0 + .056; f = FACES[own.integers(len(FACES))]; soot = .30 + .55 * math.sin(a) ** 2 * (r0 < .1) + own.uniform(-.1, .35); p.box((ax + r * math.cos(a), spring + r * .94 * math.sin(a), Z - .012 + own.normal(0, .0035)), (.114, .050 + own.normal(0, .0012), .09), "Stage_Wall1", turn("z", math.degrees(a) + own.normal(0, 1.4)), own.uniform(.003, .007), C=(min(soot, 1), .55 * (own.random() < .22), 0), shift=(f[0] * .0012207 + own.normal(0, .010), 2.5 - f[1] * .0012207), rough=.0014, chips=int(own.choice([0, 0, 1, 1, 2])))
+            a = np.pi * (k + .5) / n; r = aw + r0 + .056; f = FACES[own.integers(len(FACES))]; soot = .30 + .55 * math.sin(a) ** 2 * (r0 < .1) + own.uniform(-.1, .35); p.box((ax + r * math.cos(a), spring + r * .94 * math.sin(a), Z - .012 + own.normal(0, .0018)), (.114, .050 + own.normal(0, .0008), .09), "Stage_Wall1", turn("z", math.degrees(a) + own.normal(0, .6)), own.uniform(.003, .007), C=(min(soot, 1), .55 * (own.random() < .22), 0), shift=(f[0] * .0012207 + own.normal(0, .010), 2.5 - f[1] * .0012207), rough=.0014, chips=int(own.choice([0, 0, 1, 1, 2])))
     rng.bit_generator.state = kept      # the draws of the ring that stood here first, so that foot stones and coping stay as they were
     for r0 in (.02, .145):
         for k in range(int(round(np.pi * (aw + r0 + .06) / .078))): rng.normal(size=2); rng.random(); rng.normal(size=24); rng.uniform(0, 3, 2)

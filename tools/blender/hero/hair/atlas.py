@@ -28,8 +28,8 @@ CARDS = dict(
     lock_g=(100, .0085, .75, dict(n=79, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=.94, wide=2.9, opaque=2, old=1.04)),
     thin_a=(80, .0065, .55, dict(old=.96, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
     thin_g=(68, .0058, .92, dict(old=1.04, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
-    fly=(48, .0085, .70, dict(n=3)),
-    baby=(52, .0060, .60, dict(n=(8, 6, 4, 2), wide=1.7, lo=.25, white=0, light=1.0)))  # baby0 stands in the hair line, baby3 farthest out
+    fly=(48, .0085, .96, dict(n=3)),
+    baby=(52, .0060, .90, dict(n=(8, 6, 4, 2), wide=1.7, lo=.25, white=0, light=1.0)))  # baby0 stands in the hair line, baby3 farthest out
 PARTS = dict(fly=2, baby=4)  # these columns hold several short cards one above the other: fly0, fly1, baby0 ...
 FULL = {k: 1 - o.get("enter", .30) for k, (_w, _m, _g, o) in CARDS.items()}  # v at which all strands of a column have left the skin
 SMALL = 164  # the last column: two rows of 12 cells for brows and lashes
@@ -96,7 +96,7 @@ def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=
     return even(S.done())
 
 
-def even(q, wide=8.0, share=.70):
+def even(q, wide=6.0, share=.90):
     """Single hairs differ, bundles a millimetre wide do not: what is lighter or darker over more than a few hairs is taken back toward the mean of its row. Otherwise every bundle reads as a carved rib."""
     a, c, n, d = q; k = np.exp(-.5 * (np.arange(-15, 16) / wide) ** 2); blur = lambda m: sum(g * np.roll(m, i - 15, 1) for i, g in enumerate(k)) / k.sum(); L, A = c.mean(2), a[..., 0]; near = blur(L) / np.maximum(blur(A), 1e-3); row = L.sum(1) / np.maximum(A.sum(1), 1e-3); K = np.exp(-.5 * (np.arange(-60, 61) / 25) ** 2); row = np.convolve(np.pad(row, 60, mode="edge"), K / K.sum(), "valid")
     return a, c * (np.clip(row[:, None] / np.maximum(near, 1e-3), .5, 2) ** share)[..., None], n, d
