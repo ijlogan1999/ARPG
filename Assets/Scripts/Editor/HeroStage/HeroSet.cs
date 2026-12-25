@@ -335,8 +335,8 @@ namespace DrownedStar.Editor.HeroStage
             ld.SetShadowResolution(1024); // HeroRim takes a finer one while the camera is close to her
             ld.SetCookie(Shade());
             lamp.gameObject.AddComponent<LampFlicker>().Configure(0.04f);
-            Bounce(root, "Light off the wall", new Vector3(Flame.x, 2.1f, Flame.z + 0.3f), Quaternion.Euler(0, 180, 0), new Vector2(3, 2.4f), 380);
-            Bounce(root, "Light off the stones", new Vector3(Flame.x, 0.02f, Flame.z - 2.1f), Quaternion.Euler(-90, 0, 0), new Vector2(4.4f, 3.4f), 260);
+            Bounce(root, "Light off the wall", new Vector3(Flame.x, 2.1f, Flame.z + 0.3f), Quaternion.Euler(0, 180, 0), new Vector2(3, 2.4f), 620);
+            Bounce(root, "Light off the stones", new Vector3(Flame.x, 0.02f, Flame.z - 2.1f), Quaternion.Euler(-90, 0, 0), new Vector2(10, 4.6f), 3400); // as long as the lit part of the wall: it lights the cheek from below that is turned away from the lamp
             return l;
         }
 
