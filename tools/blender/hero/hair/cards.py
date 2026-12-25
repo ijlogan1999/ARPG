@@ -62,10 +62,10 @@ def plan(h, seed=5):
     def gather(P, i, m):
         """The free locks do not begin at one point on the forehead: they leave the parting side by side, sweep over the hair line as a bent hair does and fall as approved."""
         i = np.array(i); n = len(P); k = np.where(i == 209, 1.0, -1.0); y = np.where(np.arange(n) < 5, r.uniform(-.0985, -.0850, n), r.uniform(-.0980, -.0730, n)); S = np.stack([G.part(y) + k * .0008, y], 1); S = crown[cKDTree(crown[:, :2]).query(S + J[:2])[1]]; j = np.where(i == 209, 4, 7)
-        L = G.even([np.concatenate([S[q:q + 1], P[q, j[q]:]]) for q in range(n)], 37); st = np.linalg.norm(np.diff(L, axis=1), axis=2).mean(1)[:, None]; own = (np.arange(37)[None] * st < np.linalg.norm(P[np.arange(n), j] - S, axis=1)[:, None])[..., None]; go = un(np.stack([.85 * k, np.full(n, -.45), np.full(n, .06)], 1))
+        L = G.even([np.concatenate([S[q:q + 1], P[q, j[q]:]]) for q in range(n)], 37); st = np.linalg.norm(np.diff(L, axis=1), axis=2).mean(1)[:, None]; own = (np.arange(37)[None] * st < np.linalg.norm(P[np.arange(n), j] - S, axis=1)[:, None])[..., None]; go = un(np.stack([.85 * k, np.full(n, -.45), np.full(n, -.12)], 1))
         for t in range(360):
             L[:, 1] = L[:, 0] + go * st; D = np.zeros_like(L); D[:, 1:-1] = L[:, :-2] - 2 * L[:, 1:-1] + L[:, 2:]; L[:, 1:-1] += (.04 * D[:, 1:-1] - .07 * (D[:, :-2] - 2 * D[:, 1:-1] + D[:, 2:])) * own[:, 1:-1]
-            if t % 18 == 17: low = np.where(h.border(L) > 0, h.mass(L) + .0022, .0034) * ss(np.arange(37) / 9)[None]; L[:, 1:] = np.where(own[:, 1:], h.clear(L[:, 1:], low[:, 1:]), L[:, 1:])
+            if t % 18 == 17: low = np.where(h.border(L) > 0, h.mass(L) + .0012, .0026) * ss(np.arange(37) / 9)[None]; L[:, 1:] = np.where(own[:, 1:], h.clear(L[:, 1:], low[:, 1:]), L[:, 1:])
         return G.even(list(L), m)
     go = r.normal(0, .0036, len(near)); go = np.where(q[near, 1] < -.070, np.abs(go), go); A[near, 1:7] += go[:, None, None] * np.sin(np.linspace(.35, 3.14, 6))[None, :, None] * [0, 1, 0]  # at the front only backward, or they fall over her face
     for _ in range(2): A[near, 1:-1] = .25 * A[near, :-2] + .5 * A[near, 1:-1] + .25 * A[near, 2:]

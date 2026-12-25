@@ -16,15 +16,15 @@ DARK, WARM, GREY, WHITE = hx("#2b2826"), hx("#36322f"), hx("#7e7d7c"), hx("#b6b6
 
 # name: width in pixels, width in metres, share of grey strands, how it is made
 CARDS = dict(
-    under_a=(272, .026, .46, dict(old=.92, n=560, clumps=5, ropes=10, pinch=.55, short=.24, opaque=1)),
-    under_b=(256, .025, .68, dict(old=.94, n=520, clumps=4, ropes=10, pinch=.50, short=.30, opaque=1)),
+    under_a=(272, .026, .46, dict(old=.92, n=560, clumps=5, ropes=10, pinch=.90, short=.24, opaque=1)),
+    under_b=(256, .025, .68, dict(old=.94, n=520, clumps=4, ropes=10, pinch=.90, short=.30, opaque=1)),
     under_c=(224, .021, .52, dict(old=.92, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
-    mid_a=(200, .0170, .46, dict(old=.94, n=330, clumps=3, ropes=17, pinch=.58, short=.50, enter=.46, fold=.84, wide=1.9)),
-    mid_b=(184, .0155, .70, dict(old=.96, n=300, clumps=3, ropes=17, pinch=.56, short=.50, enter=.46, fold=.84, wide=1.9)),
-    mid_g=(176, .0150, .92, dict(n=280, clumps=3, ropes=17, pinch=.56, short=.46, enter=.44, fold=.84, wide=1.9, old=1.12)),
-    lock_a=(116, .0095, .44, dict(old=.94, n=130, clumps=2, ropes=13, pinch=.44, short=.52, enter=.50, fold=.78, wide=1.9)),
-    lock_b=(108, .0090, .70, dict(old=.96, n=116, clumps=2, ropes=13, pinch=.44, short=.52, enter=.50, fold=.78, wide=1.9)),
-    lock_g=(100, .0085, .92, dict(n=108, clumps=1, ropes=15, pinch=.46, short=.46, enter=.46, fold=.78, wide=1.9, old=1.12)),
+    mid_a=(200, .0170, .46, dict(old=.94, n=330, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.9)),
+    mid_b=(184, .0155, .70, dict(old=.96, n=300, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=1.9)),
+    mid_g=(176, .0150, .92, dict(n=280, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=.97, wide=1.9, old=1.12)),
+    lock_a=(116, .0095, .44, dict(old=.94, n=130, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.9)),
+    lock_b=(108, .0090, .70, dict(old=.96, n=116, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=1.9)),
+    lock_g=(100, .0085, .92, dict(n=108, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=.94, wide=1.9, old=1.12)),
     thin_a=(80, .0065, .55, dict(old=.96, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
     thin_g=(68, .0058, .92, dict(old=1.12, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
     fly=(48, .0085, .70, dict(n=3)),

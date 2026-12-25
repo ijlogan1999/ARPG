@@ -569,3 +569,5 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D655. No puddles in the walled part of the yard, only out on the quay. Reason: from the game's camera water between dark walls mirrors nothing but walls and reads as a stain; wet stones carry the lamp better.
 - D656. Hair in thinner strands with less shadow between them, coat dye between blue and brown, portraits with the lamp in the picture or at her side. Reason: fifth scene review.
 - D657. Hair with little shadow between its strands, hardly any relief and less shine. Reason: sixth scene review; seen from close by, dark gaps and ridges made molded strips of it.
+- D658. The left lapel of the greatcoat ends on the chest and no longer on the edge of the shoulder. Reason: three scene reviews in a row read coat and sleeve as a vest over a separate arm.
+- D659. Hair strands spread evenly over their cards instead of gathering in ropes, and the forelock leaves the parting flat. Reason: seventh scene review, ropes read as molded strips.

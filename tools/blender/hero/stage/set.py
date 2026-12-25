@@ -235,7 +235,7 @@ def things():
     # fish boxes against the yard wall
     for c, yaw, tilt in (((4.95, 0, 2.55), 88, 0), ((4.93, .212, 2.58), 95, 0), ((4.98, .424, 2.50), 84, 1), ((4.93, 0, 3.45), 91, 0), ((4.96, .212, 3.42), 86, 0), ((4.25, 0, 2.95), 62, 0), ((4.86, .636, 2.62), 99, 0), ((-5.55, 0, 4.72), 4, 0), ((-5.50, .212, 4.70), -3, 0), ((3.9, 0, -1.9), 25, 0)): crate(p, c, yaw, tilt)
     crate(p, (4.35, .175, 1.72), 40, 26); crate(p, (-6.35, .19, 4.70), 80, 62)
-    barrel(p, (4.90, 0, 4.52)); barrel(p, (4.25, 0, 4.66), .27, .80); barrel(p, (4.95, 0, -8.0)); barrel(p, (-9.7, .27, 4.55), .28, .84, turn("z", 90) @ turn("y", 20))
+    barrel(p, (4.90, 0, 4.52)); barrel(p, (4.25, 0, 4.66), .27, .80); barrel(p, (4.95, 0, -8.0)); barrel(p, (-9.7, 0, 4.62), .28, .84)
     # planks leaning on the wall, rope over the barrel, bollards at the edge of the yard
     for x0, l, lean, deg, d in ((1.30, 2.35, 11.5, 4.5, 0), (1.44, 2.90, 9.0, -1.5, .035), (1.66, 2.55, 10.5, 1.0, 0), (1.79, 2.05, 13.0, -6.0, .03)): c = math.cos(math.radians(lean)); p.box((x0, l * c / 2 + .01, Z - .10 - l * math.sin(math.radians(lean)) / 2 - d), (.155, l, .028), "Stage_Wood", turn("z", deg) @ turn("x", lean), .003, along=1, C=(.6, 0, 0))
     t = np.linspace(0, 2 * np.pi * 9, 420); k = t / t[-1]; r = np.where(k < .55, .225 - .15 * k / .55, .085 + .125 * (k - .55) / .45); p.tube([(4.25 + (b + .006 * math.sin(3 * q)) * math.cos(q), .795 + (.012 if s < .55 else .042) + .003 * math.sin(5 * q), 4.66 + (b + .006 * math.cos(2 * q)) * math.sin(q)) for q, b, s in zip(t, r, k)], .0145, "Stage_Rope", 8)

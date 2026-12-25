@@ -149,6 +149,15 @@ def rolled(D, isl="turnback:in", d=.022):
 TOPS = dict(Bound_Coat=("coat", ("lapelLeft", "lapelRight", "turnback", "cuff", "flap", "epaulette")), Tweed_Jacket=("jacket", ("jlapelLeft", "jlapelRight", "jcollar", "jflap", "jpocket", "jturn", "jelbow", "jbreast")))
 
 
+def slimmer(D, isl="lapelLeft", share=.66):
+    """The left lapel ends on the chest. At its full width its corner stood on the edge of the shoulder, and coat and sleeve read as a vest over a separate arm. Every point moves within the lapel's own surface toward the fold, at the top along the seam of the collar."""
+    from scipy.interpolate import LinearNDInterpolator, NearestNDInterpolator
+    from scipy.spatial import cKDTree
+    names = np.array([str(q) for q in D["isls"]])[D["isl"]]; m, inn = np.nonzero(names == isl)[0], np.nonzero(names == isl + ":in")[0]; U, V = D["UV1"][m].astype(float), D["V"].astype(float); u, v = U.T; X = V[m]; u0 = np.interp(v, (1.08, 1.17, 1.26, 1.34, 1.42, 1.60), (1.42, 1.428, 1.45, 1.44, 1.415, 1.41)); st = lambda a, b, x: (lambda t: t * t * (3 - 2 * t))(np.clip((x - a) / (b - a), 0, 1))
+    n = u0 + (u - u0) * (1 - (1 - share) * st(1.25, 1.41, v)); n = np.where(u > u0, n, u); seam = 1.461 + .73 * (u - 1.41); w = np.clip((v - 1.38) / np.maximum(seam - 1.38, 1e-4), 0, 1); q = np.column_stack([n, v - .73 * (u - n) * w])
+    a = LinearNDInterpolator(U, X)(q); b = NearestNDInterpolator(U, X)(q); d = np.where(np.isfinite(a), a, b) - X; i = cKDTree(X).query(V[inn])[1]; V[m] += d; V[inn] += d[i]; D["V"] = V.astype(D["V"].dtype); U1 = D["UV1"].copy(); U1[m] = q; D["UV1"] = U1; print("left lapel: corner moved %.0f mm, %d points outside its pattern" % (1e3 * np.linalg.norm(d, axis=1).max(), (~np.isfinite(a[:, 0])).sum())); return D
+
+
 def bury(D, low, tops, edge=.014, reach=.025):
     """The cloth right under a lapel, a flap, a turned corner is left out: nobody sees it, and where a bent coat folds sharply it would come through what lies on it. The lighter versions still start from all faces (F0), their coarser flaps would show the gap."""
     from scipy.spatial import cKDTree
@@ -285,7 +294,7 @@ def zone(name):
     if name == "Bound_Under": D = covered(D)
     if name == "Bound_Coat": D = rolled(D)
     if name == "Bound_Covers": D = papered(D)
-    D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(afloat(D)) if name == "Bound_Folio" else D
+    D = slimmer(D) if name == "Bound_Coat" else D; D = bury(D, *TOPS[name]) if name in TOPS else D; return payout(afloat(D)) if name == "Bound_Folio" else D
 
 
 if __name__ == "__main__":
