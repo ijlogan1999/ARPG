@@ -17,18 +17,18 @@ DARK, WARM, GREY, WHITE = hx("#302d2a"), hx("#3b3733"), hx("#7c7b79"), hx("#c2c1
 
 # name: width in pixels, width in metres, share of grey strands, how it is made
 CARDS = dict(
-    under_a=(272, .026, 0.70, dict(old=0.96, n=560, clumps=5, ropes=10, pinch=.90, short=.24, opaque=1)),
-    under_b=(256, .025, 0.72, dict(old=0.96, n=520, clumps=4, ropes=10, pinch=.90, short=.30, opaque=1)),
-    under_c=(224, .021, 0.70, dict(old=0.96, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
-    mid_a=(200, .0170, 0.71, dict(old=0.97, n=243, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
-    mid_b=(184, .0155, 0.72, dict(old=0.98, n=221, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
-    mid_g=(176, .0150, 0.75, dict(n=206, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=1.00, wide=2.9, opaque=2, old=1.04)),
-    lock_a=(116, .0095, 0.71, dict(old=0.97, n=95, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
-    lock_b=(108, .0090, 0.72, dict(old=0.98, n=85, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
-    lock_g=(100, .0085, 0.75, dict(n=79, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=1.00, wide=2.9, opaque=2, old=1.04)),
-    thin_a=(80, .0065, 0.72, dict(old=0.98, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
+    under_a=(272, .026, 0.36, dict(old=0.95, n=560, clumps=5, ropes=10, pinch=.90, short=.24, opaque=1)),
+    under_b=(256, .025, 0.40, dict(old=0.95, n=520, clumps=4, ropes=10, pinch=.90, short=.30, opaque=1)),
+    under_c=(224, .021, 0.36, dict(old=0.95, n=330, clumps=5, ropes=9, pinch=.34, short=.42)),
+    mid_a=(200, .0170, 0.36, dict(old=1.00, n=243, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
+    mid_b=(184, .0155, 0.40, dict(old=1.00, n=221, clumps=3, ropes=17, pinch=.88, short=.50, enter=.46, fold=.97, wide=2.9, opaque=2)),
+    mid_g=(176, .0150, 0.66, dict(n=206, clumps=3, ropes=17, pinch=.88, short=.46, enter=.44, fold=1.00, wide=2.9, opaque=2, old=1.04)),
+    lock_a=(116, .0095, 0.36, dict(old=1.00, n=95, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
+    lock_b=(108, .0090, 0.40, dict(old=1.00, n=85, clumps=2, ropes=13, pinch=.74, short=.52, enter=.50, fold=.94, wide=2.9, opaque=2)),
+    lock_g=(100, .0085, 0.66, dict(n=79, clumps=1, ropes=15, pinch=.74, short=.46, enter=.46, fold=1.00, wide=2.9, opaque=2, old=1.04)),
+    thin_a=(80, .0065, 0.40, dict(old=1.00, n=26, clumps=1, pinch=.30, short=.35, wide=2.5, ropes=4, enter=.40)),
     thin_g=(68, .0058, 0.88, dict(old=1.00, n=17, clumps=1, pinch=.40, short=.35, wide=2.5, ropes=3, enter=.40)),
-    fly=(48, .0085, .96, dict(n=3)),
+    fly=(48, .0085, .60, dict(n=3)),
     baby=(52, .0060, .90, dict(n=(8, 6, 4, 2), wide=1.7, lo=.25, white=0, light=1.0)))  # baby0 stands in the hair line, baby3 farthest out
 PARTS = dict(fly=2, baby=4)  # these columns hold several short cards one above the other: fly0, fly1, baby0 ...
 FULL = {k: 1 - o.get("enter", .30) for k, (_w, _m, _g, o) in CARDS.items()}  # v at which all strands of a column have left the skin
@@ -96,7 +96,7 @@ def card(w, h, r, grey, n=200, clumps=3, pinch=.25, short=.3, wide=2.25, opaque=
     return even(S.done())
 
 
-def even(q, wide=6.0, share=.90):
+def even(q, wide=6.0, share=.75):
     """Single hairs differ, bundles a millimetre wide do not: what is lighter or darker over more than a few hairs is taken back toward the mean of its row. Otherwise every bundle reads as a carved rib."""
     a, c, n, d = q; k = np.exp(-.5 * (np.arange(-15, 16) / wide) ** 2); blur = lambda m: sum(g * np.roll(m, i - 15, 1) for i, g in enumerate(k)) / k.sum(); L, A = c.mean(2), a[..., 0]; near = blur(L) / np.maximum(blur(A), 1e-3); row = L.sum(1) / np.maximum(A.sum(1), 1e-3); K = np.exp(-.5 * (np.arange(-60, 61) / 25) ** 2); row = np.convolve(np.pad(row, 60, mode="edge"), K / K.sum(), "valid")
     return a, c * (np.clip(row[:, None] / np.maximum(near, 1e-3), .5, 2) ** share)[..., None], n, d

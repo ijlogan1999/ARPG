@@ -51,7 +51,7 @@ def plan(h, seed=5):
             q = P[:, 1] - J; ok = (np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1) > (.030 if name in ("mid", "lock") else .026)) & ((kink(P) < 40) | (name == "free")) & ~((np.abs(q[:, 0]) > .060) & (np.hypot((q[:, 1] + .011) / .019, (q[:, 2] - .037) / .034) < 1.0)); cut = lambda a: a if np.ndim(a) == 0 else np.asarray(a)[ok]; P, W, weight, up, root, tail, seam = P[ok], cut(W), weight[ok], cut(up), cut(root), cut(tail), cut(seam)
         n = len(P); o = G.spread_order(P[:, len(P[0]) // 3], first) if order is None else order; k = pick(P[:, len(P[0]) // 3] - J, kinds, weight, r); f = lambda a: np.broadcast_to(a, n)[o]
         L[name] = dict(P=P[o], W=f(W) * r.uniform(.86, 1.14, n), K=k[o], flip=r.random(n) < .5, roll=r.normal(0, roll, n), up=f(up), root=f(root), tail=f(tail), seam=f(seam))
-    tone = lambda P: (greyness(P - J), np.zeros(len(P))); W3 = lambda g, s: np.stack([np.maximum(1.0 - .85 * g, .10), .001 + 1.3 * g, np.maximum(g - .55, 0) * 1.6], 1)
+    tone = lambda P: (greyness(P - J), np.zeros(len(P))); W3 = lambda g, s: np.stack([np.maximum(1.0 - .85 * g, .10), .001 + 1.3 * g, np.maximum(g - .68, 0) * 2.4], 1)
     # ---- under layer: long strips close to the skull, from the parting to the hair line
     P, atpart, bare = G.strips(h, r); P = G.trim(h, G.even(P, 25), r); ok = np.linalg.norm(np.diff(P, axis=1), axis=2).sum(1) > .035; P, atpart = P[ok], atpart[ok]; P = h.mass.lift(P, r.uniform(.0018, .0036, len(P))); first = P[:, 0, 1] - J[1] < -.0885; g, st = tone(P); print("strips %d, scalp not covered by them %.1f%%" % (len(P), bare * 100), flush=True)
     layer("under", P, .0245 * np.where(atpart > 0, .92, 1) * np.where((atpart == 1) & (P[:, 0, 1] - J[1] < -.086), .62, 1), ["under_a", "under_b", "under_c"], np.stack([np.maximum(1.05 - .9 * g, .10), .001 + 1.2 * g * (atpart < 2), .35 + 0 * g], 1), roll=.04, root=np.where((atpart > 0) & ~first, r.uniform(.003, .008, len(P)), 0), tail=r.uniform(.026, .038, len(P)), order=np.arange(len(P)), seam=(atpart == 1) & ~first); L["under"]["slim"] = np.where(atpart == 2, .5, np.where((atpart == 0) & (h.border(P[:, 0]) < .016), .25, 1.0))
@@ -155,7 +155,7 @@ def layers(h, R, C):
     """Which hair lies on which: the grey locks on top, then the thin locks, then the clumps, the dense layer at the bottom."""
     al = lambda k: np.ones(R[k]["who"].max() + 1, bool); pale = {k: np.array([str(q).endswith("_g") for q in C[k]["K"][:len(al(k))]]) for k in ("mid", "lock")}
     def pts(k, on): X, a = spread(R[k], on); return X[:, a >= .03 * a[-1]].reshape(-1, 3)
-    top = np.concatenate([pts(k, pale[k]) for k in pale]); [tuck(h, R[k], ~pale[k], top, .0005, .0006, .0040, .0060) for k in pale]; tuck(h, R["mid"], al("mid"), pts("lock", al("lock")), .0003, .0009, .0030, .0012); tuck(h, R["under"], al("under"), np.concatenate([pts(k, al(k)) for k in pale]), .0005, .0006, .0030, .0030)
+    top = np.concatenate([pts(k, pale[k]) for k in pale]); [tuck(h, R[k], ~pale[k], top, .0005, .0006, .0040, .0060) for k in pale]; tuck(h, R["mid"], al("mid"), pts("lock", al("lock")), .0003, .0009, .0030, .0012); tuck(h, R["free"], np.ones(R["free"]["who"].max() + 1, bool), np.concatenate([pts(k, al(k)) for k in pale]), .0004, .0009, .0030, .0040); tuck(h, R["under"], al("under"), np.concatenate([pts(k, al(k)) for k in pale]), .0005, .0006, .0030, .0030)
 
 
 def swing(h, P):
