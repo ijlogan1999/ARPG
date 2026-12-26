@@ -28,6 +28,16 @@
 | 28 | Skeletons that come to life (Ian's idea) | Tech Lead | done | Crawlers of the ruin stand as exhibits until 3 m; The Unclassified, a 7.6 m skeleton, is the first boss, alone behind gates before the research room. Bot with weapon only: 18 of 18 boss fights won in 41 to 80 s; whole ruin 9 of 9 rounds, 0 deaths, 3.4 to 4.1 min (D292-D300) |
 | 29 | Art bible and the hero model (`ARPG_ART_PROMPT.md`) | Art thread | in progress | Branch `claude/project-thread-6jb06u`. See "Hero model: how to continue" below |
 
+## The other assets: how to continue (since 2026-12-25)
+
+Ian approved the hero on 2026-12-25 and asked for the rest of the game's assets to be brought up to date. Order and reasons: D703, D706.
+
+1. Done: the hero is the scholar's body in the game (`HeroPrefabBuilder.Build` puts her in, `HeroInGameTests` check her).
+2. Done: 19 tiling surfaces are CC0 scans (`python tools/blender/env/scans.py fetch|write`), all areas photographed, 9 to 15 ms per frame in the busiest fights.
+3. Next: people and human-shaped enemies (one way of making them from the hero's body, face and cloth tools), then trees, nets, waystone, buildings and props, then the other creatures, then weapons.
+
+Tools: `ArtCompare.Render` photographs every prefab beside the hero into `Logs/compare`; `DROWNED_STAR_CLASS=occult_scholar` lets the zone tests play as her; their pictures go to `Logs/previews`.
+
 ## Hero model: how to continue
 
 Type "continue" in the art thread, or give this section to a new one.
