@@ -97,7 +97,7 @@ class Plain:
             L.append(button(q[0] + n * .0004, n, .0051))
         if L: v, F = join(L); s.P.put("sbuttons", v, F, "#cfc6ae", 0, 0, .35)
 
-    def collar_on(s, stand=.030, leaf=.046, point=.026, gapw=.0, sink=0.0):
+    def collar_on(s, stand=.030, leaf=.046, point=.026, gapw=.0, sink=0.0, cross=.55):
         """A soft turn-down collar sewn to the neckline as the cloth hangs: stand, fold, leaf."""
         g, V = s.gs, s.Vs; R = []
         for S in ("Right", "Left"):
@@ -112,7 +112,7 @@ class Plain:
                 q = r + ax * (st[:, 0] * 1.05 - L * t)[:, None] + o * (.0050 + .0085 * t + .002 * np.sin(ph * 6 + 1) * t)[:, None] + e * (f1 ** 6 * t * point)[:, None]; g_ = r + dn * (L * t)[:, None] + e * (.010 * t * f1 ** 4)[:, None]; d_, N_, c_ = b.dist(g_, 10); N_ = N_ * np.sign((N_ * o).sum(1))[:, None]; rows.append(q * (1 - lay) + (c_ + N_ * (.0046 + .0014 * np.sin(np.pi * t))) * lay)
             X = np.array(rows); X[4:] = .5 * X[4:] + .25 * (np.roll(X[4:], 1, 1) + np.roll(X[4:], -1, 1)) * np.where((np.arange(n) > 0) & (np.arange(n) < n - 1), 1, 0)[None, :, None] + .5 * X[4:] * np.where((np.arange(n) > 0) & (np.arange(n) < n - 1), 0, 1)[None, :, None]; q = X[5:].reshape(-1, 3); d, N, _c = b.dist(q, 10); sg = np.sign((N * np.repeat(o[None], len(X) - 5, 0).reshape(-1, 3)).sum(1))[:, None]; d = d * sg[:, 0]; X[5:] = (q + N * sg * np.maximum(.0038 - d, 0)[:, None]).reshape(len(X) - 5, n, 3); s.P.put("scollar", X.reshape(-1, 3), T.grid_faces(len(X), n), SHIRT, .0014, 1, .85); return
         st = (stand + up_)[:, None]; L = leaf * (.72 + .28 * f1 ** 3) + .9 * up_; rows = [r - ax * .004 - o * .002, r + ax * st * .35 - o * .001, r + ax * st * .9 - o * .002, r + ax * (st + stand * .12) + o * .002]
-        for t in (.2, .45, .7, .9, 1.0): rows.append(r + ax * (st[:, 0] + stand * .05 - L * t)[:, None] + o * (.0055 + .010 * t + .003 * np.sin(ph * 6 + 1) * t)[:, None] + (e * .55 - ax * .45) * (f1 ** 9 * t * point)[:, None])
+        for t in (.2, .45, .7, .9, 1.0): rows.append(r + ax * (st[:, 0] + stand * .05 - L * t)[:, None] + o * (.0055 + .010 * t + .003 * np.sin(ph * 6 + 1) * t)[:, None] + (e * cross - ax * (1 - abs(cross))) * (f1 ** 9 * t * point)[:, None])
         X = np.array(rows); b = T.Body(*f.weld(s.Ds, V)); q = X[5:].reshape(-1, 3); d, N, _c = b.dist(q, 10); sg = np.sign((N * o.repeat(1, 0)[None].repeat(len(X) - 5, 0).reshape(-1, 3)).sum(1))[:, None]; d = d * sg[:, 0]; X[5:] = (q + N * sg * np.maximum(.0035 - d, 0)[:, None]).reshape(len(X) - 5, n, 3); s.P.put("scollar", X.reshape(-1, 3), T.grid_faces(len(X), n), SHIRT, .0014, 1, .85)
 
     def trousers(s, frames=40):

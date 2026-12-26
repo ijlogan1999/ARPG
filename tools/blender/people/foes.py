@@ -164,10 +164,10 @@ class Gutter(Drowned, Foe):
     LONG = ()
 
     def cloth_weights(s, k, V, F, W, B, names):
-        """A split apron, as people wear who stand with a tub between their knees: each half is on its own thigh and goes with it."""
+        """The apron hangs from the waist as one piece; where a thigh comes forward it takes the cloth with it."""
         out = super().cloth_weights(k, V, F, W, B, names)
         if k == "apron":
-            V = np.asarray(V, float); X, w = s.done["coat"]; d, i = T.cKDTree(X).query(V, k=6); q = 1 / (d + .004) ** 2; up = (w[i] * (q / q.sum(1, keepdims=True))[..., None]).sum(1); down = np.zeros_like(up); L = np.where(V[:, 2] < .93, (V[:, 0] > 0) * 1., smoothstep(V[:, 0] / .05 + .5)); down[:, names.index("LeftUpperLeg")] = L; down[:, names.index("RightUpperLeg")] = 1 - L; t = smoothstep((1.06 - V[:, 2]) / .16)[:, None]; out = up * (1 - t) + down * t; s.done[k] = (V, out)
+            V = np.asarray(V, float); X, w = s.done["coat"]; d, i = T.cKDTree(X).query(V, k=6); q = 1 / (d + .004) ** 2; up = (w[i] * (q / q.sum(1, keepdims=True))[..., None]).sum(1); out = s.bell(up, V, names, .98, .11); s.done[k] = (V, out)
         return out
 
     def mark(s, V, rgb, glow, rough):
@@ -184,21 +184,24 @@ def knives(s):
 
 def gutter(s):
     s.TR = (.95, .058); s.base("#2c3034", "#6a6f6c", collar=False); s.coat_over("#565b58", "#33363a", hem=.88, last=-.30, sleeve=(.44, .44), collar=False, ease_above=.014, ease_waist=.018); s.P.pop("pshirt")
-    X = np.concatenate([np.asarray(s.P[k][0], float) for k in ("coat", "ptrousers")]); hi, lo, n, m = 1.335, .46, 150, 61; G = []
+    X = np.concatenate([V[(V[:, 2] > 1.075) if k == "coat" else (V[:, 2] < 1.10)] for k in ("coat", "ptrousers") for V in [np.asarray(s.P[k][0], float)]]); hi, lo, n, m = 1.335, .46, 150, 61; G = []
     for z in np.linspace(hi, lo, n):
         w = np.interp(z, [lo, .95, 1.07, 1.16, hi], [.205, .190, .172, .120, .098]); x = np.linspace(-w, w, m); q = X[(np.abs(X[:, 2] - z) < .012) & (np.abs(X[:, 0]) < .24)]; y = np.array([q[np.abs(q[:, 0] - a) < .016][:, 1].min() if (np.abs(q[:, 0] - a) < .016).any() else np.nan for a in x]); ok = np.isfinite(y); y = np.interp(x, x[ok], y[ok])
         if z < .96: k = smoothstep((.96 - z) / .12); y = y * (1 - k) + np.minimum(y, y[m // 4:-(m // 4)].min() + .5 * x ** 2) * k
-        G.append(np.stack([x, y - .013 - .075 * max(0, .98 - z), np.full(m, z)], 1))
+        G.append(np.stack([x, y - .013 - .010 * smoothstep((1.06 - z) / .06) - .075 * max(0, .98 - z), np.full(m, z)], 1))
     G = np.array(G)
     for _ in range(40): G[1:-1] = .25 * G[:-2] + .5 * G[1:-1] + .25 * G[2:]; G[:, 1:-1] = .25 * G[:, :-2] + .5 * G[:, 1:-1] + .25 * G[:, 2:]
+    d = smoothstep((.98 - G[..., 2]) / .40); x = G[..., 0]  # oilcloth: few folds, deep ones, from the string down; the hem is worn uneven
+    G[..., 1] -= d * (.017 * np.sin(x * 34 + .7 + 1.1 * (1 - d)) + .008 * np.sin(x * 71 + 2.0) + .022); G[..., 0] *= 1 - .05 * d * np.cos(x * 34 + .7); G[..., 2] += d ** 3 * (.012 * np.sin(x * 23 + 1) + .006 * np.sin(x * 61))
     Fg = T.grid_faces(n, m); q = G.reshape(-1, 3)[Fg[:, :3]]; Fg = Fg if np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])[:, 1].mean() < 0 else Fg[:, ::-1]
-    V, F, *r = s.P["coat"]; V = np.asarray(V, float); mid = V[np.abs(V[:, 2] - 1.0) < .03][:, 1].mean(); s.P["coat"] = (V, [t for t in F if not (V[list(t), 2].max() < 1.055 and np.abs(V[list(t), 0]).max() < .165 and V[list(t), 1].mean() < mid)], *r)
-    Gv = G.reshape(-1, 3); zf = Gv[Fg].mean(1)[:, 2]; cross = (Gv[Fg][..., 0].min(1) < -1e-6) & (Gv[Fg][..., 0].max(1) > 1e-6) if m % 2 == 0 else (Gv[Fg][..., 0].min(1) < 1e-6) & (Gv[Fg][..., 0].max(1) > -1e-6)
-    Fg = Fg[~(cross & (zf < .93))]
+    Gv = G.reshape(-1, 3)
     s.P.put("apron", Gv, Fg, "#3a3b35", .0030, 1, .42); s.band("aband", 1.075, "#2c2a24", h=.016)
     v, F = s.over(.082, 1.315, .020, .008, 90, 4, ("coat",), meet=.010); s.P.put("bib", v, F, "#2c2a24", .0024, 1, .5)
     V = np.asarray(s.P["apron"][0], float); n1, n2, n3 = noise(V, .11, 13), noise(V, .016, 14), noise(V, .05, 15); lap = np.exp(-((V[:, 2] - .90) / .20) ** 2); rgb = np.tile(hexc("#3a3b35"), (len(V), 1)) * (1 + .10 * n1)[:, None]; rgb = mix(rgb, "#3f2823", .55 * smoothstep((n1 + .4 * n3 + .5 * lap - .35) / .5)); s.P.paint("apron", np.clip(mix(rgb, "#8b8d86", .40 * smoothstep((n2 + .30 * lap - .80) / .14)), 0, 1), None, np.full(len(V), .40))
-    s.short("#24231f", seed=15, n=420); knives(s); s.tuck("ptrousers", "coat"); s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05)
+    s.short("#24231f", seed=15, n=420); knives(s); s.tuck("ptrousers", "coat"); s.tuck("ptrousers", "apron", .060, .020)
+    for k, z1, gap in (("coat", 1.10, .008), ("ptrousers", 1.12, .016)):  # shirt and trousers lie flat behind the apron
+        V, *r = s.P[k]; V = np.asarray(V, float).copy(); m = np.nonzero((V[:, 2] < z1) & (V[:, 2] > lo + .02) & (V[:, 1] < s.J2["Hips"][1]))[0]; d, i = T.cKDTree(Gv[:, [0, 2]]).query(V[m][:, [0, 2]]); on = d < .012; m, i = m[on], i[on]; V[m, 1] = np.maximum(V[m, 1], Gv[i, 1] + gap * smoothstep((z1 - V[m, 2]) / .03)); s.P[k] = (V.astype(np.float32), *r)
+    s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05);
 
 
 def pearl(s, V, rgb, rough):

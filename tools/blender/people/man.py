@@ -51,8 +51,8 @@ class Fellow(Person):
         s.tuck("ptrousers", "coat"); sleeves and (s.tuck("pshirt", "coat", .024, .012), s.beneath("pshirt", "coat")); s.inside("body", low=1.0)
         if not sleeves:  # nobody sees the shirt but in the neck of the coat
             s.inside("pshirt", low=9); V, F, *r = s.P["pshirt"]; V = np.asarray(V); seen = (V[:, 2] > 1.36) | ((np.abs(V[:, 0]) < .11) & (V[:, 1] < s.J2["Neck"][1]) & (V[:, 2] > 1.05)); s.P["pshirt"] = (V, [t for t in F if seen[list(t)].all()], *r)
-        V, F, *r = s.P["pshirt"]; V = np.asarray(V); out = np.abs(V[:, 0]) > abs(s.J2["LeftUpperArm"][0]) - .015; arm = [t for t in F if sleeves and out[list(t)].all()]; s.P["pshirt"] = (V, [t for t in F if not (sleeves and out[list(t)].all())], *r); s.hide("pshirt", ["coat"], .035, .05)
-        if arm:  # what lies close to the armhole is seen as soon as the arm moves, so the sleeve stays whole
+        V, F, *r = s.P["pshirt"]; V = np.asarray(V); out = (np.abs(V[:, 0]) > abs(s.J2["LeftUpperArm"][0]) - .015) | ((np.abs(V[:, 0]) < .115) & (V[:, 1] < s.J2["Neck"][1]) & (V[:, 2] > 1.27)); arm = [t for t in F if sleeves and out[list(t)].all()]; s.P["pshirt"] = (V, [t for t in F if not (sleeves and out[list(t)].all())], *r); s.hide("pshirt", ["coat"], .035, .05)
+        if arm:  # what lies close to the armhole or in the neck of the waistcoat is seen as soon as the arm moves, so the sleeve stays whole
             u = np.unique(np.concatenate([np.asarray(t) for t in arm])); at = np.zeros(len(V), int); V1, F1, *r = s.P["pshirt"]; at[u] = np.arange(len(u)) + len(V1); s.P["pshirt"] = (np.concatenate([np.asarray(V1), V[u]]).astype(np.float32), [*F1, *[tuple(int(k) for k in at[list(t)]) for t in arm]], *r); s.P.vc.pop("pshirt", None)
         s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05)
 

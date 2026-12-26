@@ -694,3 +694,9 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D780. The fallen lie flat with straight legs. Reason: a raised knee held long coats up like tents.
 - D781. Townspeople differ more in the shape of the head and in hair colour, sleeves are cut closer and hands are a little larger. Reason: the fourth outside review saw one face on several people, puffed sleeves and small hands.
 - D782. The Brine Spitter's sac grows from under the chin and its weight hangs from the hips; the Orchard-Father's bucket holds dark water with windfalls in it. Reason: the sac moved like a club, and the bucket seemed to hold a glowing disc.
+- D783. Nobody dies on the knees any more: everyone falls on the back or the face, and the bishop, the Orchard-Father and the scarecrow always on the face. Reason: robed people on their knees seemed sunk in the ground, and roots and tree crown vanished under the boss.
+- D784. The picture test shows every enemy with the attacks it really uses (from the enemy data) and both falls. Reason: the old pictures showed one swing and one lunge for all, so reviewers judged movements that the game never plays.
+- D785. Shirt collars are laid with real spread points, waistcoat armholes are evened out across their seams, and sleeves of stout people follow their own arm. Reason: collars looked like roll-necks, armholes were nicked, and a spike of cloth stood under the Orchard-Father's arm.
+- D786. Hair in the game is matt with a weaker grain. Reason: thin locks with a gloss glittered like wire from the game's camera.
+- D787. The Gill-Gutter's apron is one piece over a whole shirt, stands a little off the legs and follows each thigh. Reason: the leg came through it at every step.
+- D788. The Brine Spitter's mouth turns down and the scarecrow's beam sits behind the shoulders. Reason: the one looked friendly, the other went through the neck.

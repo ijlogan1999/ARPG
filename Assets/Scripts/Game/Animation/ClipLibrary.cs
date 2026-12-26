@@ -54,12 +54,11 @@ namespace DrownedStar.Game.Animation
             return sets.ToArray();
         }
 
-        /// <summary>How somebody falls; a robe or a long skirt goes down on the knees and stays round them.</summary>
+        /// <summary>How somebody falls. What stands out from the back (staff, branches, beam) must not end up under the body.</summary>
         public static string Death(string id, float chance)
         {
-            bool robe = id == "enemy_named_nell_greeley" || id == "enemy_brine_spitter" || id == "enemy_hearer" || id == "enemy_boss_tide_bishop" || id == "enemy_elite_lantern_deacon";
-            if (robe) return "death_kneel";
-            return chance < 0.34f ? "death_back" : chance < 0.67f ? "death_front" : "death_kneel";
+            if (id == "enemy_boss_tide_bishop" || id == "enemy_mini_orchard_father" || id == "enemy_hue_scarecrow") return "death_front";
+            return chance < 0.5f ? "death_back" : "death_front";
         }
 
         [Serializable]

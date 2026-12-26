@@ -75,7 +75,7 @@ def surface(name, kind):
     if kind == "eye":
         if has("VR"): at = new("ShaderNodeAttribute", attribute_name="VR"); L(at.outputs["Fac"], b.inputs["Roughness"])
         L(col, b.inputs["Base Color"]); glow(); return m
-    fine = {"wool": 420, "knit": 300, "linen": 500, "leather": 260, "skin": 380, "hair": 300, "oilskin": 150, "rubber": 200, "wood": 220, "iron": 90, "shell": 330}[kind]; amt = {"wool": .30, "knit": .26, "linen": .14, "leather": .22, "skin": .10, "hair": .4, "oilskin": .14, "rubber": .16, "wood": .40, "iron": .45, "shell": .24}[kind]
+    fine = {"wool": 420, "knit": 300, "linen": 500, "leather": 260, "skin": 380, "hair": 300, "oilskin": 150, "rubber": 200, "wood": 220, "iron": 90, "shell": 330}[kind]; amt = {"wool": .30, "knit": .26, "linen": .14, "leather": .22, "skin": .10, "hair": .24, "oilskin": .14, "rubber": .16, "wood": .40, "iron": .45, "shell": .24}[kind]
     grain = ramp(noise(fine, 2, .7, (1, 1, .12) if kind == "hair" else None), (.30, 1 - amt), (.70, 1 + amt * .8)); col = mix(1.0, col, grain, "MULTIPLY")
     blot = ramp(noise(9, 5, .62), (.32, .975 if kind in ("wool", "knit") else .96), (.68, 1.02)); col = mix(1.0, col, blot, "MULTIPLY")
     if kind in ("wool", "knit"):  # twill: fine slanting ribs, uneven as woven by hand
@@ -83,14 +83,14 @@ def surface(name, kind):
             q = new("ShaderNodeTexWave", wave_type="BANDS", bands_direction="DIAGONAL"); mp = new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (sx, sx, 1); L(geo.outputs["Position"], mp.inputs[0]); L(mp.outputs[0], q.inputs["Vector"]); q.inputs["Scale"].default_value = scale; q.inputs["Distortion"].default_value = .9; q.inputs["Detail"].default_value = 2; q.inputs["Detail Scale"].default_value = .4; return q.outputs[0]
         col = mix(1.0, col, ramp(rib(88, .8) if kind == "wool" else rib(60, .05), (.15, .84), (.75, 1.06)), "MULTIPLY")
     ao = new("ShaderNodeAmbientOcclusion", samples=12); ao.inputs["Distance"].default_value = .035; crease = ramp(ao.outputs["AO"], (.25, .52), (.92, 1.0)); col = mix(1.0, col, crease, "MULTIPLY")
-    rough = float(D[name + "|P"][2])
+    rough = float(D[name + "|P"][2]) if kind != "hair" else max(float(D[name + "|P"][2]), .82)  # thin locks with a gloss glitter like wire from afar
     if kind in ("wool", "leather", "linen", "knit", "oilskin", "rubber", "wood", "iron"):
         z = new("ShaderNodeSeparateXYZ"); L(geo.outputs["Position"], z.inputs[0]); worn = ramp(geo.outputs["Pointiness"], (.505, 0), (.545, 1)); patch = ramp(noise(22, 4), (.42, 0), (.62, 1)); worn = math("MULTIPLY", worn, patch)
         col = mix(math("MULTIPLY", worn, {"rubber": .10, "wool": .10, "knit": .12, "linen": .16}.get(kind, .42)), col, tuple(np.minimum(np.array(base[:3]) * 2.6 + .02, 1)) + (1,))
         low = math("MULTIPLY", ramp(z.outputs["Z"], (.0, 1), (.42, 0)), ramp(noise(26, 6, .7), (.36, .15), (.66, 1))); col = mix(math("MULTIPLY", low, .75 if kind != "rubber" else .35), col, tuple(hl.srgb("#574b3a")) + (1,))
     L(col, b.inputs["Base Color"]); r = ramp(noise(30, 4), (.3, max(rough - .10, .05)), (.7, min(rough + .08, 1))); L(r, b.inputs["Roughness"]) if not has("VR") else None
     if has("VR"): at = new("ShaderNodeAttribute", attribute_name="VR"); L(at.outputs["Fac"], b.inputs["Roughness"])
-    bump = new("ShaderNodeBump"); bump.inputs["Distance"].default_value = {"wool": .0007, "knit": .0012, "linen": .0004, "leather": .0006, "skin": .0003, "hair": .0010, "oilskin": .0006, "rubber": .0004, "wood": .0012, "iron": .0011, "shell": .0008}[kind]; bump.inputs["Strength"].default_value = .8; L(noise(fine, 3, .7, (1, 1, .12) if kind == "hair" else None), bump.inputs["Height"]); L(bump.outputs[0], b.inputs["Normal"])
+    bump = new("ShaderNodeBump"); bump.inputs["Distance"].default_value = {"wool": .0007, "knit": .0012, "linen": .0004, "leather": .0006, "skin": .0003, "hair": .0005, "oilskin": .0006, "rubber": .0004, "wood": .0012, "iron": .0011, "shell": .0008}[kind]; bump.inputs["Strength"].default_value = .8; L(noise(fine, 3, .7, (1, 1, .12) if kind == "hair" else None), bump.inputs["Height"]); L(bump.outputs[0], b.inputs["Normal"])
     return m
 
 

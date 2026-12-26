@@ -55,7 +55,7 @@ def gunfighter(s):
     shade(s, "coat", ("#8a7450", lambda V: .34 * smoothstep((V[:, 2] - 1.36) / .10) * np.clip(.8 + noise(V, .05, 6), 0, 1)), ("#2c2118", lambda V: .5 * smoothstep((.62 + .14 * noise(V, .15, 9) - V[:, 2]) / .30)), ("#6b5638", lambda V: .3 * smoothstep(noise(V, .11, 14) / .7)))
     s.short("#2e2620", seed=5, n=620); K.Gun.hat(s); s.rigid.update(hat="Head", hatband="Head"); V, F, *q = s.P["hair"]; top = np.asarray(s.P["hat"][0], float); keepz = s.J2["Head"][2] + .085; X = np.asarray(V); s.P["hair"] = (V, [t for t in F if X[list(t), 2].min() < keepz], *q)
     V, F, *r = s.P["waistcoat"]; X = np.asarray(V, float); off = (X[:, 2] > 1.27) & (np.abs(X[:, 0]) > .125); s.P["waistcoat"] = (V, [t for t in F if not off[list(t)].any()], *r)  # nobody sees its armholes
-    s.tuck("waistcoat", "coat"); s.tuck("ptrousers", "coat", gap=.045, by=.024); s.inside("body", low=1.0); s.inside("pshirt", low=9); s.hide("pshirt", ["waistcoat"], .055, .02); s.P.pop("lace", None); s.hide("body", ["waistcoat", "coat"], .035); s.hide("ptrousers", ["waistcoat"], .05)
+    s.tuck("waistcoat", "coat"); s.tuck("pshirt", "waistcoat", .026, .014); s.tuck("ptrousers", "coat", gap=.045, by=.024); s.inside("body", low=1.0); s.inside("pshirt", low=9); s.hide("pshirt", ["waistcoat"], .055, .02); s.P.pop("lace", None); s.hide("body", ["waistcoat", "coat"], .035); s.hide("ptrousers", ["waistcoat"], .05)
 
 
 class Block(Body):

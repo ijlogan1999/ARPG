@@ -1,6 +1,8 @@
 #if UNITY_EDITOR
 using System.Collections;
+using System.Collections.Generic;
 using System.Linq;
+using DrownedStar.Core.Data;
 using DrownedStar.Game;
 using DrownedStar.Game.AI;
 using DrownedStar.Game.Animation;
@@ -17,6 +19,16 @@ namespace DrownedStar.Tests
     {
         protected override string SceneName => ZoneRuntime.ScenePath("z00_marrow_harbor");
         protected override GameLaunch Start => new GameLaunch { ClassId = "occult_scholar", Name = "Test", FixedSeed = true };
+
+        /// <summary>The attacks this enemy has in the data, drawn back and at the hit, then both ways it can fall.</summary>
+        private (string, float)[] Moves(string prefab)
+        {
+            if (!prefab.StartsWith("enemy_")) return new (string, float)[0];
+            string id = prefab.EndsWith("_p2") || prefab.EndsWith("_p3") ? prefab.Substring(0, prefab.Length - 3) : prefab;
+            EnemyDef enemy = _game.Session.Db.Enemies.Get(id);
+            var clips = (enemy.Attacks ?? new List<EnemyAttackDef>()).Select(a => a.Anim).Where(c => !string.IsNullOrEmpty(c)).DefaultIfEmpty("enemy_lunge").Distinct().Take(4);
+            return clips.SelectMany(c => new[] { (c, 0.38f), (c, 0.55f) }).Concat(new[] { (ClipLibrary.Death(id, 0), 1f), (ClipLibrary.Death(id, 1), 1f) }).ToArray();
+        }
 
         [UnityTest, Timeout(1200000)]
         public IEnumerator PeopleStandAndWalk()
@@ -62,7 +74,7 @@ namespace DrownedStar.Tests
                         brain.enabled = true;
                     }
                     int key = 0;
-                    foreach ((string clip, float until) in prefab.name.StartsWith("enemy_") ? new[] { ("enemy_swing", 0.35f), ("enemy_swing", 0.6f), ("enemy_lunge", 0.5f), ("death_back", 1f), ("death_front", 1f), ("death_kneel", 1f) } : new (string, float)[0])
+                    foreach ((string clip, float until) in Moves(prefab.name))
                     {
                         key++;
                         brain.enabled = false;

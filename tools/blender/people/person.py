@@ -111,14 +111,15 @@ class Person(Pl.Plain, K.Man):
         if kw.get("sleeves") is False: return
         q = [s.Vs[s.gs.panels[k]["id"][:int(len(s.gs.panels[k]["id"]) * .92)]].reshape(-1, 3) for k in s.gs.panels if "Sleeve" in k]; W, F, *r = s.P["pshirt"]; far = T.cKDTree(np.concatenate(q)).query(W)[0] > .0015; s.P["pshirt"] = (W, [t for t in F if far[list(t)].any()], *r)
 
-    def collar_on(s, stand=.021, leaf=.036, point=.034, **kw): super().collar_on(stand=stand, leaf=leaf, point=point, **kw)
+    def collar_on(s, stand=.022, leaf=.040, point=.034, cross=-.30, **kw): super().collar_on(stand=stand, leaf=leaf, point=point, cross=cross, **kw)  # the points spread, they do not cross
 
     def rims(s, k, it=30, low=1.10):
         """The cut edge round an armhole or a neck is a bound edge, one even line."""
-        V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); cnt = {}; [cnt.__setitem__(q, cnt.get(q, 0) + 1) for t in F for q in [tuple(sorted((int(t[i]), int(t[(i + 1) % len(t)])))) for i in range(len(t))]]; e = np.array([q for q, c in cnt.items() if c == 1 and q[0] != q[1]])
+        V, F, *r = s.P[k]; V0 = np.asarray(V, float); _u, first, same = np.unique(np.round(V0 / .0006).astype(int), axis=0, return_index=True, return_inverse=True); same = same.ravel(); V = V0[first].copy(); F0, F = F, [tuple(int(same[a]) for a in t) for t in F]; cnt = {}  # both sides of a seam are one edge
+        [cnt.__setitem__(q, cnt.get(q, 0) + 1) for t in F for q in [tuple(sorted((int(t[i]), int(t[(i + 1) % len(t)])))) for i in range(len(t))]]; e = np.array([q for q, c in cnt.items() if c == 1 and q[0] != q[1]])
         e = e[(V[e, 2] > low).all(1)]; n = np.bincount(e.ravel(), minlength=len(V)); m = (n == 2)[:, None] * .5
         for j in range(it): a = np.zeros_like(V); [np.add.at(a, e[:, x], V[e[:, 1 - x]]) for x in (0, 1)]; V += m * (1 if j % 2 == 0 else -.96) * (a / np.maximum(n, 1)[:, None] - V)
-        s.P[k] = (V.astype(np.float32), F, *r)
+        moved = np.linalg.norm(V - V0[first], axis=1) > 1e-7; s.P[k] = (np.where(moved[same][:, None], V[same], V0).astype(np.float32), F0, *r)
 
     def covered(s):
         """Loose strands only where no hat, cap or kerchief lies on the head."""
@@ -267,6 +268,9 @@ class Person(Pl.Plain, K.Man):
         out = np.zeros((len(V), W.shape[1]), np.float32)
         for m, pool in ((sl, a > .15), (~sl, (W[:, far].sum(1) < .3) if k == "shawl" else a < .5)):
             if m.any(): j = np.nonzero(pool)[0]; d, i = T.cKDTree(B[j]).query(V[m], k=12); q = 1 / (d + .004) ** 2; out[m] = (W[j[i]] * (q / q.sum(1, keepdims=True))[..., None]).sum(1)
+        if sl.any():  # a wide sleeve beside a stout body follows its arm, and the farther down the arm, the more
+            for S in ("Left", "Right"):
+                o, l = s.J2[S + "UpperArm"], s.J2[S + "LowerArm"] - s.J2[S + "UpperArm"]; m = np.nonzero(sl & (V[:, 0] * np.sign(o[0]) > 0))[0]; need = smoothstep(((V[m] - o) @ l / (l @ l) - .12) / .38); mine = [i for i in arm if names[i].startswith(S)]; have = out[np.ix_(m, mine)].sum(1); w = np.maximum(have, need); A = out[np.ix_(m, mine)]; bare = have < 1e-3; A[bare] = 0; A[bare, mine.index(names.index(S + "UpperArm"))] = 1; A = A / A.sum(1, keepdims=True); R_ = out[m].copy(); R_[:, mine] = 0; t_ = R_.sum(1, keepdims=True); R_ = np.where(t_ > 1e-6, R_ / np.maximum(t_, 1e-6), 0); w = np.where(t_[:, 0] > 1e-6, w, 1); R_ *= (1 - w)[:, None]; R_[:, mine] = A * w[:, None]; out[m] = R_
         if k == "ptrousers":  # the hem hangs from the shin, it does not turn with the shoe
             for S in ("Left", "Right"): c = [names.index(S + q) for q in ("Foot", "Toes")]; out[:, names.index(S + "LowerLeg")] += out[:, c].sum(1); out[:, c] = 0
         out[np.ix_(~sl, far)] = 0; e = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0); near = T.cKDTree(V[sl]).query(V)[0] < .07 if sl.any() else np.zeros(len(V), bool)
