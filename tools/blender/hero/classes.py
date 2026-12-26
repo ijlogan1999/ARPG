@@ -9,8 +9,8 @@ from hero import *
 Zx, Yx, Xx = rig.Z, rig.Y, rig.X
 
 
-def make_body(prop, shape=None):
-    D = np.load(os.path.join(T.WORK, "base.npz")); names = [str(n) for n in np.load(os.path.join(T.WORK, "w1.npz"))["names"]]; W = np.load(os.path.join(T.WORK, "w3.npy")).astype(np.float64); V = BD.base_mix(D, 1.0, 1.0, 1.0); p = BD.proportions()
+def make_body(prop, shape=None, mix=(1.0, 1.0, 1.0)):
+    D = np.load(os.path.join(T.WORK, "base.npz")); names = [str(n) for n in np.load(os.path.join(T.WORK, "w1.npz"))["names"]]; W = np.load(os.path.join(T.WORK, "w3.npy")).astype(np.float64); V = BD.base_mix(D, *mix); p = BD.proportions()
     for k, v in prop.items():
         for q in ([k] if k in p else ["Left" + k, "Right" + k]): p[q] = v
     M, J, Tn = rig.pose(G=BD.REST, L=BD.RESTL, scale=p); P = rig.skin(V, W, M, names); dz = .014 - P[:, 2].min(); P[:, 2] += dz

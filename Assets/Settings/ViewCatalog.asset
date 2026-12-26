@@ -97,29 +97,29 @@ MonoBehaviour:
     prefab: {fileID: 6427579513682848873, guid: b096664252e3973489c4c216f17c022a, type: 3}
   npcs:
   - id: npc_amos_tilley
-    prefab: {fileID: 8079980619163608375, guid: ca87cf73c74f60d499a2982d02b28135, type: 3}
+    prefab: {fileID: 7686753387591241898, guid: 722ae51469d5ff94c965c2f7e6d99488, type: 3}
   - id: npc_constance_wainwright
-    prefab: {fileID: 2427129308046715767, guid: 701ee7502022c8945b76e8fb15807743, type: 3}
+    prefab: {fileID: 8868045685305870844, guid: d15e973e9af71384b8d1c1cf1070e07f, type: 3}
   - id: npc_silas_penhallow
-    prefab: {fileID: 6024340741264252244, guid: bcfe29e32f9cd7f4ea917b6e502cb1d4, type: 3}
+    prefab: {fileID: 7722481122284011204, guid: a6e17b9005a4a9642b18856cc8e59219, type: 3}
   - id: npc_winifred_oakes
-    prefab: {fileID: 3151359036040218423, guid: cb42fd3b9008f5c40add81b26edae2ad, type: 3}
+    prefab: {fileID: 7299707150003024241, guid: bbd1fd6aa84364848a2631d2578f4d46, type: 3}
   - id: npc_hollis_marsh
     prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
   - id: npc_delphine_rook
-    prefab: {fileID: 8971261199419174831, guid: c7acab9f51f1ccf45993305cca1e9cba, type: 3}
+    prefab: {fileID: 6936935269940419895, guid: d2e83bba9c8b7ef439af285a42cab98e, type: 3}
   - id: npc_ozias_pell
-    prefab: {fileID: 1795261612409344479, guid: 8f6bb62e53728554c8798093d9405912, type: 3}
+    prefab: {fileID: 6346243163024808741, guid: 431ad116ff8b8a74e9dc75a0d06fdccd, type: 3}
   - id: npc_ruth_ingersoll
-    prefab: {fileID: 7553563560660399019, guid: 38b813841be46944885466ba1af7e884, type: 3}
+    prefab: {fileID: 847121459898725415, guid: b2464bda8dbdb444085fcfcf7d0f6c63, type: 3}
   - id: npc_adelaide_voss
-    prefab: {fileID: 7805847989750494479, guid: 7bc4c3c861f178f49a585978e52c2b65, type: 3}
+    prefab: {fileID: 4912171115946386987, guid: 6d340841051fdab4f8023d60891f6de0, type: 3}
   - id: npc_dutch_calloway
-    prefab: {fileID: 2179279777979199366, guid: aa4ac1d2608ac334e85aa8555ab08a7d, type: 3}
+    prefab: {fileID: 4260109171015779594, guid: fd43297a673fb4945a8acb05869e6c29, type: 3}
   - id: npc_miriam_coffin
-    prefab: {fileID: 2606457895721695599, guid: becf857fc1e60de4f9bcdf8ed3bdcef7, type: 3}
+    prefab: {fileID: 8192113719484289945, guid: 302c4ac89b145fb478a3195d87954c88, type: 3}
   - id: npc_ada_thessaly
-    prefab: {fileID: 2606457895721695599, guid: becf857fc1e60de4f9bcdf8ed3bdcef7, type: 3}
+    prefab: {fileID: 8192113719484289945, guid: 302c4ac89b145fb478a3195d87954c88, type: 3}
   - id: npc_tom_greeley
     prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
   - id: npc_abijah_lowe
@@ -129,7 +129,7 @@ MonoBehaviour:
   - id: npc_townsfolk_male
     prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
   - id: npc_townsfolk_female
-    prefab: {fileID: 2606457895721695599, guid: becf857fc1e60de4f9bcdf8ed3bdcef7, type: 3}
+    prefab: {fileID: 8192113719484289945, guid: 302c4ac89b145fb478a3195d87954c88, type: 3}
   clips: {fileID: 11400000, guid: 67bf22358e6ad6a4cb05a13a413c56ca, type: 2}
   sounds: {fileID: 11400000, guid: d917d93cb018acc4b96415b1f853dd15, type: 2}
   effects: {fileID: 11400000, guid: c3291dfe36286e54390e4125d88bd0c7, type: 2}
