@@ -22,7 +22,7 @@ class Fellow(Person):
         for k in ("pshirt", "scollar"): V, F, _c, *r = s.P[k]; s.P[k] = (V, F, shirt, *r); s.P.vc.pop(k, None)
         collar or s.P.pop("scollar")
 
-    def coat_over(s, col, inside, last=-.215, **kw): s.jacket(col, inside, last=last, **{**dict(cloth=dict(bend=.5, gsm=.6, bdamp=1.0, frames=50), d=.012, pad=.0015, ease_above=.020, ease_waist=.026, sleeve_ease=.013, sleeve=(1.03, 1.03)), **kw})
+    def coat_over(s, col, inside, last=-.215, **kw): s.jacket(col, inside, last=last, **{**dict(cloth=dict(bend=.5, gsm=.6, bdamp=1.0, frames=50), d=.012, pad=.0015, ease_above=.020, ease_waist=.026, sleeve_ease=.009, sleeve=(1.03, 1.03)), **kw})
 
     def vest(s, col, buttons=(1.28, 1.23, 1.18, 1.13), hem=.985, waist=.018):
         """A waistcoat: no sleeves, cut low at the neck, buttoned to the waist."""

@@ -206,7 +206,7 @@ class Woman(Person):
     def suit(s, col, inside, skirt, hem=.84, below=.26, closed=True, last=-.10, flare=.10, folds=(6, .002, .020), jflare=.10, buttons=None, blouse="#8d8468", collar=True, waist=.014, keepcollar=False, **kw):
         """A jacket, a cardigan or a coat over a skirt. The skirt is the lower half of the dress; what the jacket covers goes in under it."""
         s.dress_(skirt, "#2a241d", hem=below, flare=flare, folds=folds, collar=False, hip=.024); V, F, _c, *r = s.P["coat"]; V = np.asarray(V, float); vc = s.P.vc["coat"]; k = (V[:, 2] < 1.06) & ((np.abs(V[:, 0]) < .27) | (V[:, 2] < .80)); s.P["skirt"] = (V.astype(np.float32), [tuple(int(a) for a in t) for t in F if k[list(t)].all()], skirt, *r); u = np.unique(np.concatenate([np.asarray(t) for t in s.P["skirt"][1]])); m = np.full(len(V), -1); m[u] = np.arange(len(u)); s.P["skirt"] = (V[u].astype(np.float32), [tuple(int(a) for a in m[list(t)]) for t in s.P["skirt"][1]], skirt, *r); s.P.vc["skirt"] = tuple(None if a is None else np.asarray(a)[u] for a in vc)
-        s.shirt(); s.jacket(col, inside, hem=hem, closed=closed, last=last, collar=collar, flare=two(flat(jflare), flat(jflare)), belt=True, sleeve=(1.03, 1.03), sleeve_ease=.014, cuff_ease=.016, ease_waist=waist, ease_above=.016, ease_hip=.046, pad=.0015, d=.011, cloth=dict(bend=.5, gsm=.6, bdamp=1.0, frames=50), **kw)
+        s.shirt(); s.jacket(col, inside, hem=hem, closed=closed, last=last, collar=collar, flare=two(flat(jflare), flat(jflare)), belt=True, sleeve=(1.03, 1.03), sleeve_ease=.010, cuff_ease=.012, ease_waist=waist, ease_above=.016, ease_hip=.046, pad=.0015, d=.011, cloth=dict(bend=.5, gsm=.6, bdamp=1.0, frames=50), **kw)
         s.P["pshirt"] = (*s.P["pshirt"][:2], blouse, *s.P["pshirt"][3:]); keepcollar or s.P.pop("scollar", None)
         s.tuck("skirt", "coat", .040, .034); s.hide("skirt", ["coat"], .075, .09)
         if buttons: s.coatbuttons(buttons, r=.0095, loose=-1)
@@ -272,10 +272,10 @@ def satchel(s, col="#4a3322"):
 def ada(s): s.skin(); s.eyes(); s.boots(); s.dress_("#56616a", "#363d43", hem=.44, flare=.085, folds=(7, .002, .018), waist=.026, hip=.036); s.apron("#8f8570", drop=.10); s.under_apron(); V, F, _c, *r = s.P["ccollar"]; s.P["ccollar"] = (V, F, "#a39a84", *r); braids(s, s.spec["hair"]); satchel(s); s.finish()
 
 
-def delphine(s): s.skin(); s.eyes(); s.boots(); s.dress_("#2f2c2b", "#1f1c1a", buttons=(1.42, 1.37, 1.32, 1.27, 1.22, 1.17)); s.belt(1.105); s.keys(1.105); s.brooch(1.468); s.updo("#5d574f", .35, bun=.036); s.finish()
-def constance(s): s.skin(); s.eyes(); s.boots(); s.suit("#35463f", "#2a332f", "#292f2c", hem=.86, buttons=(1.38, 1.29, 1.20), blouse="#a79c86", keepcollar=True, collar=False); s.brooch(1.455); s.updo("#565049", .45, bun=.030, at=(.010, .035)); s.finish()
+def delphine(s): s.skin(); s.eyes(); s.boots(); s.dress_("#2f2c2b", "#1f1c1a", buttons=(1.42, 1.37, 1.32, 1.27, 1.22, 1.17)); s.belt(1.105); s.keys(1.105); s.brooch(1.468); s.updo("#8f8a82", .70, bun=.036); s.finish()
+def constance(s): s.skin(); s.eyes(); s.boots(); s.suit("#35463f", "#2a332f", "#292f2c", hem=.86, buttons=(1.38, 1.29, 1.20), blouse="#a79c86", keepcollar=True, collar=False); s.brooch(1.455); s.updo("#4c3a2c", .30, bun=.030, at=(.010, .035)); s.finish()
 def winifred(s): s.skin(); s.eyes(); s.boots(); s.suit("#5c4435", "#3d2f25", "#63584a", hem=.90, below=.24, buttons=(1.38, 1.31, 1.24, 1.17), waist=.020, collar=False, keepcollar=True, blouse="#a3957c"); s.bob("#472a1d"); s.finish()
-def adelaide(s): s.skin(); s.eyes(); s.boots(); s.suit("#4c4236", "#372f27", "#665a47", hem=.80, below=.30, buttons=(1.37, 1.28, 1.19), waist=.022); s.belt(1.105); s.pocket("pocketL", "Left", 1.02, .075, .150, .120, "#483e33"); s.pocket("pocketR", "Right", 1.02, .078, .150, .120, "#50463a", -.004); s.updo("#4a4038", .30, bun=.027, at=(.008, -.010)); s.finish()
+def adelaide(s): s.skin(); s.eyes(); s.boots(); s.suit("#4c4236", "#372f27", "#665a47", hem=.80, below=.30, buttons=(1.37, 1.28, 1.19), waist=.022); s.belt(1.105); s.pocket("pocketL", "Left", 1.02, .075, .150, .120, "#483e33"); s.pocket("pocketR", "Right", 1.02, .078, .150, .120, "#50463a", -.004); s.updo("#6b4a30", .06, bun=.027, at=(.008, -.010)); s.finish()
 def ruth(s): s.skin(); s.eyes(); s.boots(); s.suit("#3f474c", "#2c3236", "#2c2e30", hem=.46, below=.30, last=-.60, jflare=.12, buttons=(1.36, 1.25, 1.14, 1.03), waist=.018); V, F, _c, *r = s.P["ccollar"]; s.P["ccollar"] = (V, F, "#23211f", *r); s.bob("#2b2320"); s.cloche(); s.finish()
 
 
@@ -284,16 +284,16 @@ def townswoman(s):
 
 
 W_CUT = dict(ST=(.163, .012, 1.482), OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.157, .012, 1.478), neck=(.060, .012, 1.526), throat=1.490, ease_above=.016))
-NARROW = {"Shoulder": (.90, .88, .92), "UpperChest": (.90, 1, .95), "Hand": (.92, .95, .92)}  # her own shoulders, not a man's
+NARROW = {"Shoulder": (.90, .88, .92), "UpperChest": (.90, 1, .95), "Hand": (1.0, 1.0, 1.0)}  # her own shoulders, not a man's
 SPEC = dict(
     npc_townsfolk_female=dict(id="npc_townsfolk_female", height=1.63, skin="#b08d78", hair="#4a3826", mix=(.10, .10, .02), prop={"Head": (1.02, 1.0, 1.02), "Spine": (1.04, 1, 1.05), "Hips": (1.07, 1, 1.06), **NARROW}, len={"UpperLeg": .95, "LowerLeg": .95, "Spine": .97, "Chest": .97, "Neck": .86}, cut=W_CUT,
         face=[((.046, -.080, -.012), .028, .003, (1, 1, 1)), ((.0, -.100, -.066), .026, .002, (1.3, 1, .8)), ((.034, -.104, .066), .015, .002, (1.4, 1, .6))], dress=townswoman))
 _f = SPEC["npc_townsfolk_female"]
 for i, fn, h, sk, hr, mix, face, more in (
-        ("npc_delphine_rook", delphine, 1.64, "#a98a78", "#6d665e", (.05, .15, .05), [((.044, -.080, -.012), .026, -.004, (1, 1, 1)), ((.0, -.100, -.066), .026, .003, (1.2, 1, .8)), ((.036, -.100, -.034), .016, -.002, (1, 1, 1.4))], {"Hips": (1.17, 1, 1.15), "Spine": (1.10, 1, 1.12), "UpperChest": (.97, 1, 1.05), "bust": .034}),
-        ("npc_constance_wainwright", constance, 1.69, "#b0937f", "#6a645c", (.0, .0, .0), [((.044, -.082, -.010), .026, -.005, (1, 1, 1.2)), ((.050, -.080, .018), .016, .003, (1, 1, .8)), ((.0, -.130, .012), .012, .002, (.8, 1, 1.6))], {"Spine": (.86, 1, .88), "Hips": (.98, 1, .98), "Shoulder": (.86, .88, .90), "bust": .010}),
+        ("npc_delphine_rook", delphine, 1.64, "#a98a78", "#8f8a82", (.05, .15, .05), [((.044, -.080, -.012), .026, -.004, (1, 1, 1)), ((.0, -.100, -.066), .026, .003, (1.2, 1, .8)), ((.036, -.100, -.034), .016, -.002, (1, 1, 1.4))], {"Hips": (1.17, 1, 1.15), "Spine": (1.10, 1, 1.12), "UpperChest": (.97, 1, 1.05), "bust": .034}),
+        ("npc_constance_wainwright", constance, 1.69, "#b0937f", "#5a463a", (.0, .0, .0), [((.044, -.082, -.010), .026, -.005, (1, 1, 1.2)), ((.050, -.080, .018), .016, .003, (1, 1, .8)), ((.0, -.130, .012), .012, .002, (.8, 1, 1.6))], {"Spine": (.86, 1, .88), "Hips": (.98, 1, .98), "Shoulder": (.86, .88, .90), "bust": .010}),
         ("npc_winifred_oakes", winifred, 1.60, "#b8947e", "#54301f", (.0, .0, .0), [((.046, -.080, -.012), .028, .005, (1, 1, 1)), ((.0, -.100, -.066), .024, -.002, (1.3, 1, .8))], {"Hips": (1.13, 1, 1.10), "Spine": (.85, 1, .91), "Head": (1.03, 1.0, 1.0), "bust": .030}),
-        ("npc_adelaide_voss", adelaide, 1.68, "#a88873", "#554b43", (.15, .15, .05), [((.044, -.082, -.012), .026, -.004, (1, 1, 1.1)), ((.0, -.100, -.066), .026, .004, (1.4, 1, .8)), ((.034, -.104, .066), .015, .003, (1.4, 1, .6))], {"Hips": (1.08, 1, 1.06), "Spine": (.86, 1, .92), "Shoulder": (.98, .92, .96), "bust": .022}),
+        ("npc_adelaide_voss", adelaide, 1.68, "#a88873", "#6b4a30", (.15, .15, .05), [((.044, -.082, -.012), .026, -.004, (1, 1, 1.1)), ((.0, -.100, -.066), .026, .004, (1.4, 1, .8)), ((.034, -.104, .066), .015, .003, (1.4, 1, .6))], {"Hips": (1.08, 1, 1.06), "Spine": (.86, 1, .92), "Shoulder": (.98, .92, .96), "bust": .022}),
         ("npc_ruth_ingersoll", ruth, 1.70, "#b3917c", "#2b2320", (.05, .05, .0), [((.046, -.080, -.012), .026, -.002, (1, 1, 1)), ((.0, -.104, -.060), .020, .002, (1.0, 1, .8))], {"Spine": (.84, 1, .90), "Hips": (1.06, 1, 1.05), "bust": .022})):
     SPEC[i] = dict(_f, id=i, dress=fn, height=h, skin=sk, hair=hr, mix=mix, face=face, bust=more.pop("bust", .02), prop={"Head": (1.02, 1.0, 1.02), **NARROW, **more})
 SPEC["npc_ada_thessaly"] = dict(_f, id="npc_ada_thessaly", bust=0, dress=ada, height=1.40, skin="#b8967f", hair="#6b5136", mix=(.0, .0, .55), prop={"Head": (1.17, 1.13, 1.17), "Neck": (.90, 1, .90), "Spine": (.90, 1, .92), "Hips": (.86, 1, .90), "UpperArm": (.84, 1.0, .84), "LowerArm": (.88, 1.0, .88), "Hand": (.92, .92, .92), "UpperLeg": (.84, 1, .86), "LowerLeg": (.88, 1, .88)},

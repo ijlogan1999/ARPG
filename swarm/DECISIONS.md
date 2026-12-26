@@ -690,3 +690,7 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D776. `SecondHand` brings the left hand onto a long shaft after the clip has played; `PeopleBuilder.Shaft` measures the shaft from the model. Only the Wreck-Captain and the dockhand have it. Reason: clips are shared by different builds, so the hand always missed by a few centimetres.
 - D777. The Tide-Bishop's robe has few short tears instead of many long ones, and the light in his mouth sits deep inside. Reason: long cuts fell apart into loose slabs (the only blocker of the review).
 - D778. Townspeople walk with their feet under their hips and the knees a little inward (`kn` in `bodyik.py`). Reason: with a narrower track the legs bowed.
+- D779. The legs in every shared clip are solved with their X axis as at rest (`bodyik.py`, sign -1), and all 92 clips are baked again. Reason: the thighs were turned half round inside the clothes, which twisted trousers, pinched skirts and let legs through coats.
+- D780. The fallen lie flat with straight legs. Reason: a raised knee held long coats up like tents.
+- D781. Townspeople differ more in the shape of the head and in hair colour, sleeves are cut closer and hands are a little larger. Reason: the fourth outside review saw one face on several people, puffed sleeves and small hands.
+- D782. The Brine Spitter's sac grows from under the chin and its weight hangs from the hips; the Orchard-Father's bucket holds dark water with windfalls in it. Reason: the sac moved like a club, and the bucket seemed to hold a glowing disc.

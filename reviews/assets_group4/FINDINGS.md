@@ -46,3 +46,5 @@ Good enough: hound, skeleton, moths, rat, revolver, coach gun, book (once the ey
 | 13 to 20 | MINOR | Revolver grip, coach gun's second grip, soft knuckles, eye on the book, pins on the hound, rat's fur, rope posts, carpets without a middle |
 
 Keep: the skeleton with its wires and tags.
+
+Worked in on 26 December, second pass (D779 to D782): people 5, 6, 7, 12, 16, 17, 18, 19. Still open: 8 (collar points), 14 (the gutter's apron), 15 (the orchard father's waistband and sleeve), 20 (gunfighter's coat front), and the minor ones from 13 on.

@@ -178,7 +178,8 @@ class Body:
             foot_yaw = math.radians(p[s + "f_y"])
             pole = Matrix.Rotation(foot_yaw * 0.7, 3, "Z") @ bl_vec((-1 if side == "Right" else 1) * p["kn"], 0.12, 1)
             target = bl_vec(p[s + "f_r"], self.ankle + p[s + "f_u"], p[s + "f_f"])
-            self._limb(M, side + "UpperLeg", side + "LowerLeg", target, pole.normalized(), 1)
+            # -1: the X axis of the legs points to the right at rest; with +1 the thighs turn half round inside the clothes
+            self._limb(M, side + "UpperLeg", side + "LowerLeg", target, pole.normalized(), -1)
             at = M[side + "LowerLeg"] @ Vector((0, self.length[side + "LowerLeg"], 0))
             foot = self.rest[side + "Foot"].copy()
             foot = self._spin(foot, _turn(p[s + "f_y"], p[s + "f_p"], 0))

@@ -353,14 +353,14 @@ class Person(Pl.Plain, K.Man):
 
 
 def townsman(s):
-    s.skin(); s.eyes(); s.boots(); s.shirt(); s.trousers(); s.on_shin(); s.jacket("#42484a", "#4a4336", last=-.215, cloth=dict(bend=.5, gsm=.6, bdamp=1.0, frames=50), d=.012, pad=.0015, ease_above=.020, ease_waist=.026, sleeve_ease=.013, sleeve=(1.03, 1.03)); s.coatbuttons((1.40, 1.32, 1.24, 1.16)); s.pocket("pocketL", "Left", 1.085, .075, .205, .135, "#3f4547"); s.pocket("pocketR", "Right", 1.080, .080, .205, .135, "#474d4c", -.008); s.cap("#2d2b28", tilt=3, z0=.086); V, F, _c, *r = s.P["ptrousers"]; s.P["ptrousers"] = (V, F, "#51452f", *r)
+    s.skin(); s.eyes(); s.boots(); s.shirt(); s.trousers(); s.on_shin(); s.jacket("#42484a", "#4a4336", last=-.215, cloth=dict(bend=.5, gsm=.6, bdamp=1.0, frames=50), d=.012, pad=.0015, ease_above=.020, ease_waist=.026, sleeve_ease=.009, sleeve=(1.03, 1.03)); s.coatbuttons((1.40, 1.32, 1.24, 1.16)); s.pocket("pocketL", "Left", 1.085, .075, .205, .135, "#3f4547"); s.pocket("pocketR", "Right", 1.080, .080, .205, .135, "#474d4c", -.008); s.cap("#2d2b28", tilt=3, z0=.086); V, F, _c, *r = s.P["ptrousers"]; s.P["ptrousers"] = (V, F, "#51452f", *r)
     s.P["pshirt"] = (*s.P["pshirt"][:2], "#8d8468", *s.P["pshirt"][3:]); s.P.pop("scollar"); s.short("#2a2521", seed=8, cap=5)
     s.tuck("ptrousers", "coat"); s.inside("pshirt"); s.inside("body"); s.hide("pshirt", ["coat"], .035); s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05)
 
 
 SPEC = dict(
-    npc_townsfolk_male=dict(id="npc_townsfolk_male", height=1.76, skin="#a5836d", stubble=1.0, prop={"Spine": (1.05, 1, 1.12), "Hips": (1.03, 1, 1.05), "Head": (1.02, 1.0, 1.02), "UpperArm": (.96, 1.06, .96), "LowerArm": (1.0, 1.05, 1.0), "UpperLeg": (.93, 1.06, .95)},
-        len={"UpperLeg": .98, "LowerLeg": .97, "Spine": .98, "Chest": .98, "Neck": .78}, cut=dict(ST=(.180, .012, 1.484), HEM=.070, OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.174, .012, 1.480), neck=(.064, .012, 1.530), throat=1.497, ease_above=.018), TR=(.66, .054), FALL=.86),
+    npc_townsfolk_male=dict(id="npc_townsfolk_male", height=1.76, skin="#a5836d", stubble=1.0, prop={"Spine": (1.05, 1, 1.12), "Hips": (1.03, 1, 1.05), "Head": (1.02, 1.0, 1.02), "UpperArm": (.96, 1.06, .96), "LowerArm": (1.0, 1.05, 1.0), "Hand": (1.06, 1.05, 1.06), "UpperLeg": (.93, 1.06, .95)},
+        len={"UpperLeg": .98, "LowerLeg": .97, "Spine": .98, "Chest": .98, "Neck": .78}, cut=dict(ST=(.180, .012, 1.484), HEM=.070, OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.174, .012, 1.480), neck=(.064, .012, 1.530), throat=1.497, ease_above=.018, sleeve_ease=.011), TR=(.66, .054), FALL=.86),
         face=[((0, -.128, .028), .017, .004, (1.2, 1, .9)), ((.050, -.075, -.018), .030, .004, (1, 1, 1)), ((.0, -.105, -.060), .026, .003, (1.2, 1, .8)), ((.034, -.104, .068), .016, .003, (1.4, 1, .6))], dress=townsman))
 
 def spec(i):

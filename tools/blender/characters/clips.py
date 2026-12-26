@@ -198,15 +198,15 @@ ACTIONS["breakdown"] = [
 
 LYING = 0.14 - 0.93  # drop that puts the hips of the lying body on the ground
 FLAT = pose(hip_u=-0.03, pel_y=0, pel_p=0, spi_y=0, spi_p=-3, rg=0.2, lg=0.2, rw=0, lw=0)
-ON_BACK = pose(FLAT, body_p=-88, body_u=LYING, body_f=-0.45, head_p=-4, head_y=30, rh_r=0.62, rh_u=1.24, rh_f=-0.10, re_f=-0.2, lh_r=-0.52, lh_u=0.98, lh_f=-0.10, le_f=-0.2,
-               rf_r=0.24, rf_f=0.0, rf_y=-45, rf_p=20, lf_r=-0.20, lf_f=0.10, lf_u=0.06, lf_y=35, lf_p=20)
+ON_BACK = pose(FLAT, hip_u=0.0, body_p=-88, body_u=LYING, body_f=-0.45, head_p=-4, head_y=30, rh_r=0.62, rh_u=1.24, rh_f=-0.10, re_f=-0.2, lh_r=-0.52, lh_u=0.98, lh_f=-0.10, le_f=-0.2,
+               rf_r=0.18, rf_f=0.0, rf_y=-26, rf_p=20, lf_r=-0.13, lf_f=0.02, lf_u=0.01, lf_y=16, lf_p=20)
 ACTIONS["death_back"] = [
     (0.0, "s", S),
     (0.16, "o", pose(FLINCH, spi_p=-26, head_p=-26, hip_f=-0.12, rh_r=0.50, rh_u=1.30, lh_r=-0.50, lh_u=1.36)),
     (0.42, "i", pose(FLAT, body_p=-48, body_u=-0.42, body_f=-0.34, hip_u=-0.20, spi_p=12, head_p=18, rh_r=0.60, rh_u=1.20, rh_f=0.30, lh_r=-0.60, lh_u=1.26, lh_f=0.30, rf_f=0.20, lf_f=0.34, lf_u=0.12)),
     (0.56, "i", pose(ON_BACK, lf_u=0.16, lf_f=0.26, rh_f=0.10, head_p=10)),
     (0.68, "o", ON_BACK),
-    (1.0, "s", pose(ON_BACK, head_y=36, lf_f=0.06, lf_u=0.03))]
+    (1.0, "s", pose(ON_BACK, head_y=36, lf_f=0.015, lf_u=0.0))]
 # The drowned die with the tool in a fist that never opens: the arm is rolled so that the tool lies on the ground (set drowned).
 DROWNED_BACK = pose(ON_BACK, re_r=0.0, re_u=-0.97, re_f=0.26)
 ACTIONS["drowned_death_back"] = [
@@ -215,9 +215,9 @@ ACTIONS["drowned_death_back"] = [
     (0.42, "i", pose(FLAT, body_p=-48, body_u=-0.42, body_f=-0.34, hip_u=-0.20, spi_p=12, head_p=18, rh_r=0.60, rh_u=1.20, rh_f=0.30, re_r=0.0, re_u=-0.97, re_f=0.26, lh_r=-0.60, lh_u=1.26, lh_f=0.30, rf_f=0.20, lf_f=0.34, lf_u=0.12)),
     (0.56, "i", pose(DROWNED_BACK, lf_u=0.10, lf_f=0.18, rh_f=0.10, head_p=10)),
     (0.68, "o", DROWNED_BACK),
-    (1.0, "s", pose(DROWNED_BACK, head_y=36, lf_f=0.03, lf_u=0.01))]
-ON_FRONT = pose(FLAT, body_p=88, body_u=LYING, body_f=0.45, head_p=-8, head_y=50, rh_r=0.36, rh_u=1.74, rh_f=0.06, re_r=1, re_u=-0.4, re_f=0, lh_r=-0.40, lh_u=1.02, lh_f=0.08, le_r=-1, le_u=0, le_f=0,
-                rf_r=0.16, rf_f=-0.02, rf_p=60, rf_y=-20, lf_r=-0.20, lf_f=0.02, lf_u=0.08, lf_p=60, lf_y=25)
+    (1.0, "s", pose(DROWNED_BACK, head_y=36, lf_f=0.01, lf_u=0.0))]
+ON_FRONT = pose(FLAT, hip_u=0.0, body_p=88, body_u=LYING, body_f=0.45, head_p=-8, head_y=50, rh_r=0.36, rh_u=1.74, rh_f=0.06, re_r=1, re_u=-0.4, re_f=0, lh_r=-0.40, lh_u=1.02, lh_f=0.08, le_r=-1, le_u=0, le_f=0,
+                rf_r=0.13, rf_f=-0.01, rf_p=60, rf_y=-20, lf_r=-0.20, lf_f=0.0, lf_u=0.03, lf_p=60, lf_y=25)
 KNEES = pose(KNEEL, rf_f=-0.40, rf_p=60, lf_f=-0.36, lf_p=60, lf_u=0.02, hip_u=-0.50, spi_p=20, head_p=30, rh_r=0.30, rh_u=0.58, rh_f=0.10, lh_r=-0.30, lh_u=0.58, lh_f=0.10)
 ACTIONS["death_front"] = [
     (0.0, "s", S),
@@ -225,7 +225,7 @@ ACTIONS["death_front"] = [
     (0.42, "l", pose(KNEES, hip_u=-0.52, spi_p=12, head_p=34, spi_r=5)),
     (0.56, "i", pose(ON_FRONT, body_p=52, body_u=-0.50, body_f=0.20, hip_u=-0.24, rf_f=-0.30, lf_f=-0.26, rh_u=1.40, rh_f=0.40)),
     (0.66, "i", ON_FRONT),
-    (1.0, "o", pose(ON_FRONT, head_y=56, lf_u=0.05))]
+    (1.0, "o", pose(ON_FRONT, head_y=56, lf_u=0.02))]
 
 # down on the knees, back on the heels, and folded over; a robe falls round it as it should
 SLUMP = pose(FLAT, hip_u=-0.63, hip_f=-0.16, pel_p=16, spi_p=52, spi_r=6, head_p=34, head_y=14, head_r=10, rf_f=-0.50, rf_r=0.13, rf_p=78, rf_u=0.0, lf_f=-0.48, lf_r=-0.12, lf_p=78, lf_u=0.0,

@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Below
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: 8534499639905674584}
-  - {fileID: 6340205063348889051}
---- !u!114 &6340205063348889051
+  - {fileID: 7147356828357961622}
+  - {fileID: 5445791893933536989}
+--- !u!114 &5445791893933536989
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -106,7 +106,7 @@ MonoBehaviour:
   directionalLightsOnly:
     m_OverrideState: 0
     m_Value: 0
---- !u!114 &8534499639905674584
+--- !u!114 &7147356828357961622
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
