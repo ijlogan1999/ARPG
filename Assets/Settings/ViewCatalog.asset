@@ -23,7 +23,7 @@ MonoBehaviour:
   - id: enemy_tidebound_dockhand
     prefab: {fileID: 5084894175620466627, guid: 683264407c9281448811c5865d712a06, type: 3}
   - id: enemy_gill_gutter
-    prefab: {fileID: 1499257161062715649, guid: 50e0e1f20d34a9844aa5284f3b105642, type: 3}
+    prefab: {fileID: 8214028433291936790, guid: 70edfb93955581c479d0bebc5813251c, type: 3}
   - id: enemy_brine_spitter
     prefab: {fileID: 4819243056933969165, guid: a573d54fe29de7d4aa61581d73f94864, type: 3}
   - id: enemy_wall_rats
@@ -31,15 +31,15 @@ MonoBehaviour:
   - id: enemy_lath_crawler
     prefab: {fileID: 6811299910548094806, guid: 3e766728e6525854ab8c9aa879f78006, type: 3}
   - id: enemy_congregation_gunman
-    prefab: {fileID: 1653345290381994310, guid: 1e6892bb40754164b8177fe53020779c, type: 3}
+    prefab: {fileID: 7197389157198299862, guid: 1a0aa1242498d6e49b2a6a358d0850e9, type: 3}
   - id: enemy_hearer
-    prefab: {fileID: 1830518990988356858, guid: 49a7b928f64b306449fe46ea822ac32b, type: 3}
+    prefab: {fileID: 7294996721144543512, guid: b21fbb4a9a0f26f4a8fc7d456a40c144, type: 3}
   - id: enemy_hue_scarecrow
     prefab: {fileID: 8226318270904378394, guid: 9f83bf91aab84474db89271a0930f208, type: 3}
   - id: enemy_blighted_heifer
     prefab: {fileID: 3616247906328649582, guid: cb9b5a8cd872edf479fa31978badd6a3, type: 3}
   - id: enemy_grey_husk
-    prefab: {fileID: 7376048002250246086, guid: bca61da83455c084fa168039b16ab898, type: 3}
+    prefab: {fileID: 5827595790647993548, guid: d594cf78709539f4da19f9fdb9b66ec0, type: 3}
   - id: enemy_hue_moth_swarm
     prefab: {fileID: 4888875733930527768, guid: 52c244cb7b6a3cd498d9f6083c27bebf, type: 3}
   - id: enemy_drowned_diver

@@ -189,9 +189,9 @@ class Person(Pl.Plain, K.Man):
         light = s.__dict__.get("light", {})  # simple shapes for parts that fall apart when triangles are taken away
         for k, (V, F) in light.items(): D[k + "|LV"] = np.asarray(V, np.float32); D[k + "|LF"] = np.concatenate([np.asarray(t) for t in F]); D[k + "|LS"] = np.array([len(t) for t in F])
         for k, V, F in [(k, p[0], p[1]) for k, p in s.P.items()] + [(k + "|L", *p) for k, p in light.items()]:
-            if k in ("cap", "peak", "hair", "scarf", "knot", "hat", "ribbon", "moustache") or k.startswith("eye"): w = one(len(V), "Head")
-            elif k.startswith("gaff"): w = one(len(V), "RightHand")
-            elif k.split("|")[0] in ("pocketL", "pocketR", "coat", "pshirt", "ptrousers", "shells", "rope", "skirt", "tie", "strap", "satchel", "satchelstraps", "braids", "ribbonL", "ribbonR", "belt", "buckle", "keys", "apron", "aband", "shawl", "stockings", "ccollar", "lapelLeft", "lapelRight"): w = s.cloth_weights(k, V, F, W, B, names)
+            if k in ("cap", "peak", "hair", "scarf", "knot", "hat", "ribbon", "moustache", "mask", "stitches") or k.startswith("eye"): w = one(len(V), "Head")
+            elif k.startswith("gaff") or k.endswith(("_R", "_L")): w = one(len(V), "LeftHand" if k.endswith("_L") else "RightHand")
+            elif k.split("|")[0] in ("pocketL", "pocketR", "coat", "pshirt", "ptrousers", "shells", "rope", "skirt", "tie", "stole", "bib", "tag", "strap", "satchel", "satchelstraps", "braids", "ribbonL", "ribbonR", "belt", "buckle", "keys", "apron", "aband", "shawl", "stockings", "ccollar", "lapelLeft", "lapelRight"): w = s.cloth_weights(k, V, F, W, B, names)
             else: d, i = t.query(np.asarray(V, float), k=12); q = 1 / (d + .004) ** 2; w = (W[i] * (q / q.sum(1, keepdims=True))[..., None]).sum(1)
             if k.startswith(("LeftBoot", "LeftSole", "RightBoot", "RightSole")): S = k[:4] if k[0] == "L" else k[:5]; toe = names.index(S + "Toes"); z = w[:, toe].copy(); w = w * 0; w[:, toe] = np.clip(z, 0, 1); w[:, names.index(S + "Foot")] = 1 - w[:, toe]
             D[k + "|W"] = (w / w.sum(1, keepdims=True)).astype(np.float32)
@@ -215,6 +215,8 @@ def spec(i):
     if i in Wo.SPEC: return Wo.Woman, Wo.SPEC[i]
     import man as Mn
     if i in Mn.SPEC: return Mn.Fellow, Mn.SPEC[i]
+    import foes as Fo
+    if i in Fo.SPEC: return Fo.SPEC[i]
     import drowned as D
     base = SPEC["npc_townsfolk_male"]; return D.Drowned, {"enemy_tidebound_dockhand": dict(base, id=i, height=1.85, skin="#9a9c86", dress=D.dockhand, bare=-.055, hands={"Right": (100, 103, 106, 108, 44), "Left": (16, 24, 30, 38, 10)}, fixed=["Right" + a + b for a in ("Thumb", "Index", "Middle", "Ring", "Little") for b in ("Proximal", "Intermediate", "Distal")], prop={**base["prop"], "LowerArm": (1.10, 1.06, 1.10), "Hand": (1.12, 1.06, 1.12)},
         face=[((.030, -.112, .044), .015, -.005, (1.2, 1, .9)), ((.046, -.078, -.020), .026, -.005, (1, 1, 1.2)), ((.0, -.100, -.070), .030, .005, (1.4, 1, .8)), ((.036, -.102, .070), .016, .004, (1.4, 1, .6)), ((.050, -.090, .018), .016, .003, (1, 1, .8))])}[i]

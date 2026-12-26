@@ -28,8 +28,12 @@ class Woman(Person):
             for S, q in (("Left", X[:, 0] > 0), ("Right", X[:, 0] <= 0)): a[q, names.index(S + "UpperArm")] = 1
             arm = [i for i, q in enumerate(names) if "Arm" in q]; body_ = out.copy(); body_[:, arm] = 0; body_ /= np.maximum(body_.sum(1, keepdims=True), 1e-6); return body_ * (1 - g[:, None]) + a * g[:, None]
         if k.split("|")[0] not in ("coat", "skirt", "apron", "aband", "belt", "buckle", "keys"): return out
+        return s.bell(out, V, names)
+
+    def bell(s, out, V, names, share=.84, half=.16):
+        """share: how much of the leg's swing the cloth takes; half: how far from the middle it belongs to one leg alone."""
         V = np.asarray(V, float); J = s.J2; n = names.index; hip = J["LeftUpperLeg"][2]; knee = J["LeftLowerLeg"][2]; arm = out[:, [i for i, q in enumerate(names) if any(a in q for a in ("UpperArm", "LowerArm", "Hand"))]].sum(1); t = smoothstep((hip + .14 - V[:, 2]) / .10) * (arm < .25)
-        go = .84 * smoothstep((hip + .06 - V[:, 2]) / .30); l = smoothstep((V[:, 0] + .16) / .32); low = .42 * smoothstep((knee + .10 - V[:, 2]) / .40); w = np.zeros_like(out); w[:, n("Hips")] = 1 - go
+        go = share * smoothstep((hip + .06 - V[:, 2]) / .30); l = smoothstep((V[:, 0] + half) / (2 * half)); low = .42 * smoothstep((knee + .10 - V[:, 2]) / .40); w = np.zeros_like(out); w[:, n("Hips")] = 1 - go
         for S, q in (("Left", l), ("Right", 1 - l)): w[:, n(S + "UpperLeg")] = go * q * (1 - low); w[:, n(S + "LowerLeg")] = go * q * low
         return out * (1 - t[:, None]) + w * t[:, None]
 
