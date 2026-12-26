@@ -61,7 +61,11 @@ MonoBehaviour:
   - id: enemy_elite_lantern_deacon
     prefab: {fileID: 6958271660635064887, guid: 0bee73b0e325c0442aaefd560e02747a, type: 3}
   - id: enemy_boss_tide_bishop
-    prefab: {fileID: 246839709327362950, guid: fe78566b4f1fcbe43b65f3a0ff2fb77a, type: 3}
+    prefab: {fileID: 6146110188346937988, guid: 902e5a0ebc480214a8ae56aff6bdf4eb, type: 3}
+  - id: enemy_boss_tide_bishop_p2
+    prefab: {fileID: 6234411338343495094, guid: b1cd20cb5566d0d43bb3d9ed3ad3f979, type: 3}
+  - id: enemy_boss_tide_bishop_p3
+    prefab: {fileID: 2517807538498614184, guid: 2ae9d0e5f594c454e91dde8622a04e9a, type: 3}
   props:
   - id: revolver
     prefab: {fileID: 8292497930847900096, guid: 4cc08004361549045940cc08f9ad3b33, type: 3}

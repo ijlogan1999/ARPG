@@ -1,3 +1,4 @@
+using System.Linq;
 using DrownedStar.Core.AI;
 using DrownedStar.Core.Session;
 using DrownedStar.Game.Animation;
@@ -20,6 +21,10 @@ namespace DrownedStar.Game.AI
         private float _deadFor, _frozenFor;
         private bool _visible = true;
         private Material _rim;
+        private ViewCatalog _views;
+        private string[] _sets;
+        private Transform[] _body;
+        private int _phase = 1;
 
         /// <summary>The Core agent shown by this view.</summary>
         public AiAgent Agent { get; private set; }
@@ -40,7 +45,10 @@ namespace DrownedStar.Game.AI
             Layers.Set(go, Layers.Actors);
             var view = go.AddComponent<EnemyView>();
             view.Agent = agent;
-            view._animator = new ActorAnimator(go.GetComponent<Animator>(), views.Clips, set == "own" ? new[] { id } : set == "drowned" ? new[] { ClipLibrary.Drowned, ClipLibrary.Shared } : new[] { ClipLibrary.Shared });
+            view._views = views;
+            view._sets = set == "own" ? new[] { id } : set == "drowned" ? new[] { ClipLibrary.Drowned, ClipLibrary.Shared } : new[] { ClipLibrary.Shared };
+            view._body = go.transform.Cast<Transform>().ToArray();
+            view._animator = new ActorAnimator(go.GetComponent<Animator>(), views.Clips, view._sets);
             view._deathClip = set == "own" ? "death" : Random.value < 0.5f ? "death_back" : "death_front";
             view._rim = views.Effects.Rim;
             if (!agent.IsDisguised) view.Dress();
@@ -62,6 +70,27 @@ namespace DrownedStar.Game.AI
             _rim = null;
         }
 
+        // A boss with a body for this phase of the fight leaves the old one behind.
+        private void ChangeBody()
+        {
+            if (!(Agent.Behaviour is EncounterBehaviour boss) || boss.Encounter == null || boss.Encounter.PhaseIndex + 1 == _phase) return;
+            _phase = boss.Encounter.PhaseIndex + 1;
+            GameObject prefab = _views.PhasePrefab(Agent.Profile.Enemy.Id, _phase);
+            if (prefab == null) return;
+            _animator.Dispose();
+            if (TryGetComponent(out LODGroup lods)) Destroy(lods);
+            if (TryGetComponent(out Animator old)) old.enabled = false;
+            foreach (Transform t in _body) if (t != null) { t.gameObject.SetActive(false); Destroy(t.gameObject); }
+            GameObject body = Instantiate(prefab, transform.position, transform.rotation, transform);
+            body.name = prefab.name;
+            Layers.Set(body, Layers.Actors);
+            _body = new[] { body.transform };
+            _animator = new ActorAnimator(body.GetComponent<Animator>(), _views.Clips, _sets);
+            RarityLook.Apply(body, Agent.Monster.Rarity, _views.Effects.Rim);
+            _renderers = body.GetComponentsInChildren<Renderer>();
+            foreach (Renderer r in _renderers) r.enabled = _visible;
+        }
+
         /// <summary>Engine position to Core, before the AI ticks.</summary>
         public void SyncToCore()
         {
@@ -79,6 +108,7 @@ namespace DrownedStar.Game.AI
             if (push.sqrMagnitude > 0 && _nav.enabled && _nav.isOnNavMesh) _nav.Move(push);
             if (!Agent.Monster.IsAlive) { Die(dt); Animate(Vector3.zero, dt); return; }
             if (_rim != null && !Agent.IsDisguised) Dress();
+            ChangeBody();
             Show(intent.Visible);
             bool move = intent.HasMoveTarget && intent.MoveSpeed > 0 && _nav.isOnNavMesh;
             if (move)

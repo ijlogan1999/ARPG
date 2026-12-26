@@ -29,7 +29,7 @@ namespace DrownedStar.Tests
                 Vector3 at = hero.position + hero.right * 1.3f;
                 GameObject body = Object.Instantiate(prefab, at, hero.rotation);
                 Animator a = body.GetComponent<Animator>();
-                foreach (string set in prefab.name is "enemy_congregation_gunman" or "enemy_hearer" or "enemy_named_nell_greeley" or "enemy_unseen_usher" or "enemy_elite_lantern_deacon" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : new[] { "people_1", "people_2", "people_3" })
+                foreach (string set in prefab.name is "enemy_boss_tide_bishop" or "enemy_boss_tide_bishop_p2" or "enemy_boss_tide_bishop_p3" or "enemy_congregation_gunman" or "enemy_hearer" or "enemy_named_nell_greeley" or "enemy_unseen_usher" or "enemy_elite_lantern_deacon" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : new[] { "people_1", "people_2", "people_3" })
                 using (var clips = new ActorAnimator(a, views.Clips, set, ClipLibrary.Shared))
                 {
                     a.cullingMode = AnimatorCullingMode.AlwaysAnimate; // the camera only renders for the pictures here

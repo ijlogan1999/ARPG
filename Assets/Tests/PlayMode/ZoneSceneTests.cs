@@ -366,6 +366,25 @@ namespace DrownedStar.Tests
             Assert.Less(Vector3.Distance(use.transform.position, new Vector3(Bishop.Braziers[0].Position.X, 0, Bishop.Braziers[0].Position.Z)), 0.1f);
             yield return Capture("z05_brazier");
 
+            // His body changes with the phase.
+            foreach ((double left, int phase) in new[] { (0.6, 2), (0.25, 3) })
+            {
+                string body = "enemy_boss_tide_bishop_p" + phase;
+                for (int i = 0; i < 4000 && ((EncounterBehaviour)boss.Behaviour).Encounter.PhaseIndex + 1 < phase; i++)
+                {
+                    if (!boss.Monster.Invulnerable && boss.Monster.Life.Current > boss.Monster.Life.Max * left) boss.Monster.ApplyDamage(new DrownedStar.Core.Combat.DamageResult { LifeLost = boss.Monster.Life.Current - boss.Monster.Life.Max * left });
+                    yield return Alive(1);
+                }
+                yield return Alive(150);
+                Transform view = _game.Enemies.First(e => e.Key == boss).Value.transform;
+                Assert.IsNotNull(view.Find(body), "he does not take on " + body);
+                Assert.AreEqual(1, view.GetComponentsInChildren<LODGroup>().Length, "an old body is still there");
+                Vector3 near = view.position + new Vector3(-2.6f, 0, -2.6f);
+                _game.PlayerBody.Warp(near);
+                yield return Alive(25);
+                yield return Capture("z05_phase" + phase);
+            }
+
             // The kill, by a Rite's own way of killing.
             for (int i = 0; i < 6000 && _game.Session.Boss != null; i++)
             {

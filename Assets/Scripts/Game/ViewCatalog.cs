@@ -32,6 +32,14 @@ namespace DrownedStar.Game
         public GameObject ClassPrefab(string id) => Find(classes, id);
         public GameObject EnemyPrefab(string id) => Find(enemies, id);
 
+        /// <summary>The body a boss takes on in a later phase (2, 3, ...), or null when he keeps the one he has.</summary>
+        public GameObject PhasePrefab(string id, int phase)
+        {
+            string name = id + "_p" + phase;
+            foreach (Entry e in enemies) if (e.id == name) return e.prefab;
+            return null;
+        }
+
         /// <summary>Model held in a hand for an item class or a Rite's weapon prop, or null when there is none yet.</summary>
         public GameObject PropPrefab(string id)
         {
@@ -76,6 +84,16 @@ namespace DrownedStar.Game
                     n++;
                 }
             return n;
+        }
+
+        /// <summary>Adds the body of a later phase, named after the boss with _p2 or _p3 at the end (editor builder).</summary>
+        public int AddPhase(GameObject prefab)
+        {
+            string name = prefab.name;
+            if (name.Length < 4 || name[name.Length - 3] != '_' || name[name.Length - 2] != 'p' || !enemies.Exists(e => e.id == name.Substring(0, name.Length - 3))) return 0;
+            enemies.RemoveAll(e => e.id == name);
+            enemies.Add(new Entry { id = name, prefab = prefab });
+            return 1;
         }
 
         /// <summary>Puts a newer body in wherever the one of that name stands, and returns how many places that were (editor builder).</summary>
