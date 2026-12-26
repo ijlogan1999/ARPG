@@ -33,13 +33,15 @@ namespace DrownedStar.Editor.Art
         }
 
         // The ways people of the town stand, without a run of the whole art pipeline (which finds them too).
+        private static readonly float[] WalkSpeed = { 1.25f, 1.15f, 1.35f }; // as in clips.py
+
         private static void AddClips(ClipLibrary library)
         {
-            var all = library.Entries.Where(e => !e.set.StartsWith("people_", StringComparison.Ordinal) && !(e.set == ClipLibrary.Drowned && e.name.StartsWith("death", StringComparison.Ordinal))).ToList();
-            foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_people_*_idle.fbx").OrderBy(f => f, StringComparer.Ordinal))
+            var all = library.Entries.Where(e => !e.set.StartsWith("people_", StringComparison.Ordinal) && !(e.set == ClipLibrary.Drowned && File.Exists("Assets/Art/Animations/Shared/A_drowned_" + e.name + ".fbx"))).ToList();
+            foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_people_*.fbx").OrderBy(f => f, StringComparer.Ordinal))
             {
                 string id = Path.GetFileNameWithoutExtension(file).Substring(2);
-                all.Add(new ClipLibrary.Entry { set = id.Substring(0, "people_1".Length), name = "idle", clip = HeroImport.ClipOf(file.Replace('\\', '/')), speed = 0, loop = true });
+                all.Add(new ClipLibrary.Entry { set = id.Substring(0, "people_1".Length), name = id.Substring("people_1_".Length), clip = HeroImport.ClipOf(file.Replace('\\', '/')), speed = id.EndsWith("_walk", StringComparison.Ordinal) ? WalkSpeed[id[7] - '1'] : 0, loop = true });
             }
             foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_drowned_*.fbx").OrderBy(f => f, StringComparer.Ordinal))
                 all.Add(new ClipLibrary.Entry { set = ClipLibrary.Drowned, name = Path.GetFileNameWithoutExtension(file).Substring("A_drowned_".Length), clip = HeroImport.ClipOf(file.Replace('\\', '/')), speed = 0, loop = false });
@@ -100,6 +102,18 @@ namespace DrownedStar.Editor.Art
             return a;
         }
 
+        // The fine weave of the hero's cloth over the one sheet: the sheet alone has two pixels to a thread at best. Its blue channel says where cloth is.
+        private static void Weave(Material mat, string id)
+        {
+            string kind = id == "enemy_tidebound_dockhand" ? "Canvas" : "Tweed", note = Folder + "/" + id + "/" + id + "_uv.txt";
+            float perMetre = File.Exists(note) ? float.Parse(File.ReadAllText(note), System.Globalization.CultureInfo.InvariantCulture) : 0.4f;
+            mat.SetTexture("_DetailMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Characters/occult_scholar_hero/Textures/T_Detail_" + kind + ".png"));
+            mat.SetTextureScale("_DetailMap", Vector2.one / (perMetre * 0.17f));
+            mat.SetFloat("_DetailNormalScale", 1.1f);
+            mat.SetFloat("_DetailAlbedoScale", 1.7f);
+            mat.SetFloat("_DetailSmoothnessScale", 0.6f);
+        }
+
         private static Material Surface(string id)
         {
             string path = Folder + "/" + id + "/M_" + id + ".mat", stem = Folder + "/" + id + "/T_" + id + "_";
@@ -114,6 +128,7 @@ namespace DrownedStar.Editor.Art
             mat.SetTexture("_NormalMap", AssetDatabase.LoadAssetAtPath<Texture2D>(stem + "Normal.png"));
             mat.SetTexture("_MaskMap", AssetDatabase.LoadAssetAtPath<Texture2D>(stem + "MaskMap.png"));
             var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(stem + "Emissive.png");
+            Weave(mat, id);
             mat.SetTexture("_EmissiveColorMap", glow);
             mat.SetColor("_EmissiveColor", glow == null ? Color.black : Color.white * Glow);
             mat.SetFloat("_DoubleSidedEnable", 1); // cloth is one sheet; its inside shows at hems and cuffs

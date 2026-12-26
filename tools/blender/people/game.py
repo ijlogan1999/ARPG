@@ -53,17 +53,20 @@ def surface(name, kind):
     if kind == "eye": L(col, b.inputs["Base Color"]); glow(); return m
     fine = {"wool": 420, "knit": 300, "linen": 500, "leather": 260, "skin": 380, "hair": 300, "oilskin": 150, "rubber": 200, "wood": 220, "iron": 90, "shell": 330}[kind]; amt = {"wool": .30, "knit": .26, "linen": .14, "leather": .22, "skin": .10, "hair": .4, "oilskin": .14, "rubber": .16, "wood": .40, "iron": .45, "shell": .24}[kind]
     grain = ramp(noise(fine, 2, .7, (1, 1, .12) if kind == "hair" else None), (.30, 1 - amt), (.70, 1 + amt * .8)); col = mix(1.0, col, grain, "MULTIPLY")
-    blot = ramp(noise(9, 5, .62), (.32, .90 if kind != "skin" else .95), (.68, 1.07 if kind != "skin" else 1.04)); col = mix(1.0, col, blot, "MULTIPLY")
+    blot = ramp(noise(9, 5, .62), (.32, .96), (.68, 1.03)); col = mix(1.0, col, blot, "MULTIPLY")
     ao = new("ShaderNodeAmbientOcclusion", samples=12); ao.inputs["Distance"].default_value = .035; crease = ramp(ao.outputs["AO"], (.25, .52), (.92, 1.0)); col = mix(1.0, col, crease, "MULTIPLY")
     rough = float(D[name + "|P"][2])
     if kind in ("wool", "leather", "linen", "knit", "oilskin", "rubber", "wood", "iron"):
         z = new("ShaderNodeSeparateXYZ"); L(geo.outputs["Position"], z.inputs[0]); worn = ramp(geo.outputs["Pointiness"], (.505, 0), (.545, 1)); patch = ramp(noise(22, 4), (.42, 0), (.62, 1)); worn = math("MULTIPLY", worn, patch)
-        col = mix(math("MULTIPLY", worn, .42 if kind != "rubber" else .10), col, tuple(np.minimum(np.array(base[:3]) * 2.6 + .02, 1)) + (1,))
+        col = mix(math("MULTIPLY", worn, {"rubber": .10, "wool": .20, "knit": .20, "linen": .20}.get(kind, .42)), col, tuple(np.minimum(np.array(base[:3]) * 2.6 + .02, 1)) + (1,))
         low = math("MULTIPLY", ramp(z.outputs["Z"], (.0, 1), (.42, 0)), ramp(noise(26, 6, .7), (.36, .15), (.66, 1))); col = mix(math("MULTIPLY", low, .75 if kind != "rubber" else .35), col, tuple(hl.srgb("#574b3a")) + (1,))
     L(col, b.inputs["Base Color"]); r = ramp(noise(30, 4), (.3, max(rough - .10, .05)), (.7, min(rough + .08, 1))); L(r, b.inputs["Roughness"]) if not has("VR") else None
     if has("VR"): at = new("ShaderNodeAttribute", attribute_name="VR"); L(at.outputs["Fac"], b.inputs["Roughness"])
     bump = new("ShaderNodeBump"); bump.inputs["Distance"].default_value = {"wool": .0007, "knit": .0012, "linen": .0004, "leather": .0006, "skin": .0003, "hair": .0010, "oilskin": .0006, "rubber": .0004, "wood": .0012, "iron": .0011, "shell": .0008}[kind]; bump.inputs["Strength"].default_value = .8; L(noise(fine, 3, .7, (1, 1, .12) if kind == "hair" else None), bump.inputs["Height"]); L(bump.outputs[0], b.inputs["Normal"])
     return m
+
+
+WOVEN = {"wool": 1.0, "knit": 1.0, "linen": .6, "oilskin": .8, "leather": .15}  # how much of the fine weave the game lays over a part
 
 
 def attribute(o, n, q):
@@ -116,7 +119,12 @@ def store(i, n): i.filepath_raw = os.path.join(OUT, "T_%s_%s.png" % (ID, n)); i.
 only(low, *HIGH); bpy.context.view_layer.objects.active = low; R = {}
 for n, ty, data in (("Normal", "NORMAL", True), ("BaseColor", "DIFFUSE", False), ("rough", "ROUGHNESS", True), ("ao", "AO", True), *((("Emissive", "EMIT", False),) if any(k + "|VE" in D for k in names) else ())):
     R[n] = image(n, data); kw = dict(pass_filter={"COLOR"}) if ty == "DIFFUSE" else {}; s.cycles.samples = 32 if ty != "AO" else 96; bpy.ops.object.bake(type=ty, **kw); print("BAKED", n, "%.1f s" % (time.time() - T0), flush=True)
-store(R["Normal"], "Normal"); store(R["BaseColor"], "BaseColor"); "Emissive" in R and store(R["Emissive"], "Emissive"); r, a = grab(R["rough"]), grab(R["ao"]); k = np.ones_like(r); k[..., 0] = 0; k[..., 1] = a[..., 0]; k[..., 2] = 1; k[..., 3] = 1 - r[..., 0]
+hl_ = R["weave"] = image("weave", True)
+for h in HIGH:  # which parts are cloth
+    t2, N2, b2 = nodes(h.data.materials[0]); L2 = t2.links; [L2.remove(q) for n_ in ("Emission Color", "Emission Strength") for q in list(b2.inputs[n_].links)]; w_ = WOVEN.get(SHARE.get(h.name[2:], OTHER)[2], 0.0); b2.inputs["Emission Color"].default_value = (w_, w_, w_, 1); b2.inputs["Emission Strength"].default_value = 1
+s.cycles.samples = 8; bpy.ops.object.bake(type="EMIT")
+low.data.calc_loop_triangles(); T3 = [t_ for t_ in low.data.loop_triangles]; U3 = low.data.uv_layers[0].data; q_ = [(t_.area, abs((U3[t_.loops[1]].uv - U3[t_.loops[0]].uv).cross(U3[t_.loops[2]].uv - U3[t_.loops[0]].uv)) / 2, SHARE and 1) for t_ in T3]; r_ = np.array([(b_ / a_) ** .5 for a_, b_, _ in q_ if a_ > 1e-6]); open(os.path.join(OUT, ID + "_uv.txt"), "w").write("%.4f" % float(np.median(r_))); print("UV PER METRE %.3f" % np.median(r_), flush=True)
+store(R["Normal"], "Normal"); store(R["BaseColor"], "BaseColor"); "Emissive" in R and store(R["Emissive"], "Emissive"); r, a = grab(R["rough"]), grab(R["ao"]); k = np.ones_like(r); k[..., 0] = 0; k[..., 1] = a[..., 0]; k[..., 2] = grab(R["weave"])[..., 0]; k[..., 3] = 1 - r[..., 0]
 mk = bpy.data.images.new("mask", SIZE, SIZE, alpha=True); mk.colorspace_settings.name = "Non-Color"; mk.alpha_mode = "CHANNEL_PACKED"; mk.pixels.foreach_set(k.astype(np.float32).ravel()); store(mk, "MaskMap")
 
 # bones, lighter version, file

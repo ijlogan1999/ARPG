@@ -11,6 +11,7 @@ def sections(nv_foot=22, nv_fan=26, nv_shaft=44):
 
 
 class Boot:
+    BLUNT = 0.0  # 1: the wide round toe of a work boot
     """Surface point(u, v): u -1..1 around (0 = top of the foot / front of the shaft, +-1 = middle of the sole / back seam),
     v 0..1 from the toe to the top edge."""
 
@@ -62,6 +63,7 @@ class Boot:
         st = np.linspace(s.heel, s.toe, 24); fz = np.array([V[(np.abs((V - an) @ f - x) < .006)][:, 2].min() for x in st]); heelz = np.sort(fz[st < .01])[:3].mean(); ball = .0125
         s.floor = lambda d: interp(d, [s.heel, .012, .088, .13, s.tip], [heelz + .002, heelz - .001, .019, ball, ball + .006]) - s.sink(d)
         X_ = [0, .004, .010, .02, .04, .07, .085, .12, .16, .21]; HW = [.004, .017, .026, .034, .0415, .0465, .0475, .043, .0365, .034]; HT = [.010, .022, .031, .037, .0425, .0475, .053, .070, .090, .115]
+        HW, HT = np.array(HW) + s.BLUNT * np.array([.010, .012, .0095, .007, .0045, .002, .001, 0, 0, 0]), np.array(HT) + s.BLUNT * np.array([.012, .012, .010, .008, .006, .004, .002, 0, 0, 0])
         for i in np.nonzero(ft)[0]:
             x = s.tip - dd[i]; hw, ht = np.interp(x, X_, HW), np.interp(x, X_, HT); fl = float(s.floor(np.array(dd[i]))); zc = O[i, 2]; rr = np.arange(0, .16, .0006); yy = rr[:, None] * np.sin(TH)[None]; zz = zc - fl + rr[:, None] * np.cos(TH)[None]
             wide = 1 - .10 * np.clip(zz / ht, 0, 1); inside = (np.abs(yy) / (hw * wide)) ** 2.5 + np.where(zz > ht * .38, (zz - ht * .38) / (ht * .62), (ht * .38 - zz) / (ht * .38 + .001) * .92) ** np.where(zz > ht * .38, 2.1, 5.0) < 1
@@ -166,7 +168,7 @@ def lowline(b, ds, zs):
 
 def sole(b, n=96):
     """Welted sole with a stacked heel: list of (V, F) solids."""
-    o = b.outline(n); d = o[:, 0]; top = b.floor(d) + .001
+    o = b.outline(n, out=.004 - .0065 * b.BLUNT); d = o[:, 0]; top = b.floor(d) + .001
     out = []
     def slab(rings, cap=True):
         V = np.concatenate(rings); m = len(rings[0]); F = []

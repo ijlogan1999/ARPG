@@ -228,7 +228,7 @@ ACTIONS["death_front"] = [
     (1.0, "o", pose(ON_FRONT, head_y=56, lf_u=0.05))]
 
 # ---------------------------------------------------------------- enemies
-DROWNED = pose(spi_p=16, spi_r=5, head_p=-34, head_r=12, hip_u=-0.09, rh_r=0.34, rh_u=0.86, rh_f=0.20, lh_r=-0.36, lh_u=0.80, lh_f=0.10, rg=0.7, lg=0.4, jaw=12)
+DROWNED = pose(spi_p=16, spi_r=5, head_p=-14, head_r=12, hip_u=-0.09, rh_r=0.34, rh_u=0.86, rh_f=0.20, lh_r=-0.36, lh_u=0.80, lh_f=0.10, rg=0.7, lg=0.4, jaw=12)
 action("enemy_swing",
        (0.40, "s", pose(DROWNED, rh_r=0.60, rh_u=1.66, rh_f=-0.24, re_r=1, re_u=0, re_f=-0.4, pel_y=-34, spi_y=-34, head_y=56, spi_p=-4, hip_f=-0.08, lh_f=0.42, lh_u=1.12)),
        (0.50, "i", pose(DROWNED, rh_r=0.08, rh_u=1.02, rh_f=0.76, re_r=0.9, re_u=0, re_f=0, pel_y=14, spi_y=26, head_y=-32, spi_p=30, hip_f=0.16, hip_u=-0.16, lf_f=0.34)),
@@ -242,6 +242,11 @@ action("enemy_lunge",
        (0.38, "s", pose(DROWNED, hip_u=-0.30, hip_f=-0.16, spi_p=40, head_p=-46, rh_r=0.44, rh_u=0.92, rh_f=-0.30, lh_r=-0.44, lh_u=0.92, lh_f=-0.30, rf_f=-0.36)),
        (0.50, "i", pose(DROWNED, hip_u=-0.20, hip_f=0.30, spi_p=44, pel_p=16, head_p=-46, rh_r=0.16, rh_u=1.20, rh_f=0.98, re_r=0.9, re_u=-0.2, re_f=0, rg=0.1, lh_r=-0.16, lh_u=1.20, lh_f=0.98, le_r=-0.9, le_u=-0.2, le_f=0, lg=0.1, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
        (0.70, "o", pose(DROWNED, hip_u=-0.26, hip_f=0.26, spi_p=48, pel_p=16, head_p=-40, rh_r=0.04, rh_u=1.10, rh_f=0.80, re_r=0.9, re_u=-0.2, re_f=0, rg=0.8, lh_r=-0.04, lh_u=1.10, lh_f=0.80, le_r=-0.9, le_u=-0.2, le_f=0, lg=0.8, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
+# the dockhand drives the hook in with his right arm, the left one trails, and he looks at the one he means
+action("drowned_enemy_lunge",
+       (0.38, "s", pose(DROWNED, hip_u=-0.24, hip_f=-0.14, spi_p=22, head_p=-20, pel_y=-20, spi_y=-26, head_y=40, rh_r=0.46, rh_u=1.12, rh_f=-0.34, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.24, lh_u=1.16, lh_f=0.44, rf_f=-0.36)),
+       (0.50, "i", pose(DROWNED, hip_u=-0.18, hip_f=0.30, spi_p=30, pel_p=12, head_p=-32, pel_y=14, spi_y=20, head_y=-28, rh_r=0.20, rh_u=1.16, rh_f=1.02, re_r=0.8, re_u=-0.5, re_f=0, lh_r=-0.50, lh_u=0.96, lh_f=-0.06, le_r=-0.6, le_u=0, le_f=-0.8, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
+       (0.70, "o", pose(DROWNED, hip_u=-0.24, hip_f=0.26, spi_p=34, pel_p=12, head_p=-28, pel_y=18, spi_y=26, head_y=-34, rh_r=0.06, rh_u=1.00, rh_f=0.86, re_r=0.8, re_u=-0.5, re_f=0, lh_r=-0.50, lh_u=0.92, lh_f=-0.04, le_r=-0.6, le_u=0, le_f=-0.8, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
 action("enemy_spit",
        (0.40, "s", pose(DROWNED, spi_p=-22, head_p=-30, hip_f=-0.08, rh_r=0.40, rh_u=1.00, rh_f=-0.24, lh_r=-0.40, lh_u=1.00, lh_f=-0.24, le_f=-1, jaw=4, rs=10, ls=10)),
        (0.50, "i", pose(DROWNED, spi_p=36, pel_p=10, head_p=-10, hip_f=0.14, hip_u=-0.16, rh_r=0.42, rh_u=0.98, rh_f=-0.10, lh_r=-0.42, lh_u=0.98, lh_f=-0.10, le_f=-1, jaw=34, lf_f=0.30)),
@@ -353,7 +358,7 @@ def zealot_idle(t):
 # The leg that carries the weight is straight and its hip is the higher one. Low hips would make Unity fold a nearly straight knee sideways.
 EASY = pose(hip_r=0.040, hip_u=0.003, pel_r=-3.5, pel_y=-6, pel_p=0, spi_r=5, spi_y=4, spi_p=2, head_y=2, head_p=0, head_r=1, rh_r=0.300, rh_u=0.880, rh_f=0.03, rw=4, rg=0.4, lh_r=-0.262, lh_u=0.880, lh_f=0.05, lw=4, lg=0.4,
             rf_r=0.080, rf_f=-0.02, rf_y=-7, lf_r=-0.115, lf_f=0.06, lf_y=13)
-FOLDED = pose(hip_r=0.0, hip_u=0.006, hip_f=-0.01, pel_y=-3, pel_p=0, spi_y=2, spi_p=-2, head_y=0, head_p=3, rh_r=-0.060, rh_u=1.150, rh_f=0.250, re_r=0.9, re_u=-0.6, re_f=0.1, rw=0, rg=0.5, lh_r=0.050, lh_u=1.205, lh_f=0.215, le_r=-0.9, le_u=-0.6, le_f=0.1, lw=0, lg=0.5,
+BEHIND = pose(hip_r=0.0, hip_u=0.006, hip_f=-0.01, pel_y=-3, pel_p=0, spi_y=2, spi_p=-2, head_y=0, head_p=3, rh_r=0.035, rh_u=0.985, rh_f=-0.185, re_r=0.8, re_u=0, re_f=-0.6, rw=0, rg=0.5, lh_r=-0.035, lh_u=1.005, lh_f=-0.2, le_r=-0.8, le_u=0, le_f=-0.6, lw=0, lg=0.5,
               rf_r=0.105, rf_f=-0.02, rf_y=-9, lf_r=-0.105, lf_f=0.02, lf_y=9)
 AKIMBO = pose(hip_r=-0.042, hip_u=0.003, pel_r=3.5, pel_y=8, pel_p=0, spi_r=-5, spi_y=-5, spi_p=1, head_y=-3, head_p=0, lh_r=-0.240, lh_u=1.045, lh_f=0.050, le_r=-1, le_u=-0.1, le_f=-0.45, lw=20, lg=0.5, rh_r=0.268, rh_u=0.880, rh_f=0.05, rw=4, rg=0.4,
               rf_r=0.125, rf_f=0.07, rf_y=-15, lf_r=-0.080, lf_f=-0.02, lf_y=7)
@@ -372,8 +377,11 @@ def stand(base, breaths, look, shift, seed):
 
 
 LOOPS["people_1_idle"] = (8.0, stand(EASY, 2, 22, 0.010, 0.4))
-LOOPS["people_2_idle"] = (9.0, stand(FOLDED, 2, -18, 0.012, 1.7))
+LOOPS["people_2_idle"] = (9.0, stand(BEHIND, 2, -18, 0.012, 1.7))
 LOOPS["people_3_idle"] = (7.5, stand(AKIMBO, 2, -24, 0.008, 2.9))
+# townspeople walk upright and in no hurry, arms close to the body
+for _i, (_v, _p, _sw, _lean) in enumerate(((1.25, 1.06, .15, 2), (1.15, 1.12, .10, 3), (1.35, 1.02, .18, 1))):
+    GAITS["people_%d_walk" % (_i + 1)] = (_v, dict(speed=_v, period=_p, duty=.62, lean=_lean, crouch=-.022, bounce=.022, lift=.09, swing=_sw, width=.085, twist=6, base=pose(EASY, hip_r=0, pel_r=0, spi_r=0, pel_y=0, spi_y=0, head_y=0, rh_r=.235, lh_r=-.235, rf_f=0, lf_f=0)))
 LOOPS["occult_scholar_idle"] = (3.6, scholar_idle)
 LOOPS["gunfighter_idle"] = (2.8, breathe(GUNMAN, 0.9, 1.4))
 LOOPS["zealot_idle"] = (2.0, zealot_idle)

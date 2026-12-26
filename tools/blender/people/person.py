@@ -32,12 +32,14 @@ def pressed(g, V, k=.90, up=15, down=30, sig=4.5):
     a, b = g.panels["LeftFront"]["id"], g.panels["RightFront"]["id"]; o = np.nonzero(np.linalg.norm(V[a[:, 0]] - V[b[:, 0]], axis=1) < 1e-5)[0].max(); mid = np.array([0, V[:, 1].mean(), 0]); r = np.arange(len(b)); low = np.repeat(smoothstep((r - o) / 5)[:, None], b.shape[1], 1).ravel(); R = b.ravel(); L = a[max(o - 2, 0):].ravel(); T3 = T.cKDTree(V[L] * [1, .25, 1]); d, i = T3.query(V[R] * [1, .25, 1]); u = V[R] - mid; u[:, 2] = 0; u /= np.linalg.norm(u, axis=1)[:, None]; clear = ((V[L[i]] - V[R]) * u).sum(1); V[R] -= u * (np.clip(.024 - clear, 0, .07) * low * (d < .028))[:, None]
     for _ in range(3):  # and without a step where the overlap ends
         X = V[b]; Y = X.copy(); Y[1:-1, 1:-1] = .5 * X[1:-1, 1:-1] + .125 * (X[2:, 1:-1] + X[:-2, 1:-1] + X[1:-1, 2:] + X[1:-1, :-2]); V[b] = X + (Y - X) * smoothstep((r - o - 1) / 5)[:, None, None]
+    # a worn jacket has no padding: the shoulder slopes from the neck and the head of the sleeve sinks into it
+    x, z = np.abs(V[:, 0]), V[:, 2]; top = z[(x > .16) & (x < .20)].max(); w = smoothstep((x - .085) / .11) * smoothstep((z - top + .115) / .10); V[:, 2] -= .034 * w; V[:, 0] -= np.sign(V[:, 0]) * .014 * w * smoothstep((x - .15) / .05)
     return V
 
 
 class Person(Pl.Plain, K.Man):
     """Spec: prop (bones), len, sk (skin), face (list of (centre, radius, push, squash)), clothes."""
-    BELT, SHOE = .016, .150
+    BELT, SHOE = .016, .150; LOW = .024
 
     def __init__(s, spec):
         s.spec = spec; f.REST.clear(); f.FIT = None; K.make_body(spec["prop"], s.shape); f.fit(spec["len"]); f.POSES["person_a"] = dict(hands=spec["hands"]) if "hands" in spec else f.POSES["a"]; s.SK = spec["skin"]
@@ -87,6 +89,27 @@ class Person(Pl.Plain, K.Man):
         A, t = s.M["Head"]; V, F, *r = s.P["hair"]; q = (V - t) @ np.linalg.inv(A).T - s.J["Head"]; q = q @ rig.rot(rig.X, tilt); out = q[:, 2] < z0 - low; s.P["hair"] = (V, [t for t in F if (out[list(t)].any() if low < 0 else out[list(t)].all())], *r)
         V, F, *r = s.P["body"]; q = ((V - t) @ np.linalg.inv(A).T - s.J["Head"]) @ rig.rot(rig.X, tilt); s.P["body"] = (V, [t for t in F if (q[list(t), 2] < z0 + .010).any()], *r)  # nor does the skull
 
+    def boots(s):
+        """Work boots: round toe, low heel, dull greased leather."""
+        old = K.boots.Boot.BLUNT if hasattr(K, "boots") else 0; import boots as B; B.Boot.BLUNT = 1.0
+        try: super().boots()
+        finally: B.Boot.BLUNT = 0.0
+        for S in ("Left", "Right"): V, F, c, th, sub, ro, *r = s.P[S + "Boot"]; s.P[S + "Boot"] = (V, F, "#2a211a", th, sub, .66, *r)
+
+    def trousers(s, *a, **k):
+        """Heavy cloth, pressed: long calm lines from hip to shoe with a few broad folds instead of a wobble all the way down."""
+        hang = f.drape; f.drape = lambda n, g, *a, **q: hang(n, g, *a, **{**q, "bend": .5, "gsm": .5})
+        try: super().trousers(*a, **k)
+        finally: f.drape = hang
+        import scipy.sparse as sp
+        V, F, *r = s.P["ptrousers"]; V = np.asarray(V, float); E = np.concatenate([np.stack([t, np.roll(t, -1)], 1) for t in map(np.asarray, F)]); E = np.concatenate([E, E[:, ::-1]]); A = sp.csr_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), shape=(len(V),) * 2); A.data[:] = 1; A = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; X = V.copy()
+        for _ in range(90): X = X + .5 * (A @ X - X); X = X - .515 * (A @ X - X)
+        w = .8 * smoothstep((1.02 - V[:, 2]) / .12) * smoothstep((V[:, 2] - V[:, 2].min() - .012) / .03); s.P["ptrousers"] = ((V + (X - V) * w[:, None]).astype(np.float32), F, *r)
+
+    def scalp(s, r=.013, col="#1c1712"):
+        """Under short hair the skin is dark with it: no bare gaps between the strands."""
+        V = np.asarray(s.P["body"][0], float); H = np.asarray(s.P["hair"][0], float); d = T.cKDTree(H).query(V)[0]; w = smoothstep((r - d) / .007) * (V[:, 2] > s.J2["Head"][2] - .02); vc = s.P.vc["body"]; s.P.paint("body", vc[0] * (1 - .88 * w[:, None]) + hexc(col) * .88 * w[:, None], vc[1], np.maximum(vc[2], .8 * w) if vc[2] is not None else None)
+
     def on_shin(s, k=.85):
         """Cloth hangs plumb from a leg that stands astride. When the leg comes in, such a hem swings past the shoe, so below the knee the tube is set round the shin."""
         V, F, *r = s.P["ptrousers"]; V = np.asarray(V, float).copy()
@@ -102,14 +125,14 @@ class Person(Pl.Plain, K.Man):
     def coatbuttons(s, zs, arc=.016, r=.0115, col="#1a1714"):
         """Horn buttons down the left front, each sitting on the cloth as it hangs; one hangs by a thread."""
         X, N = s.panel("LeftFront"); z = s.g.panels["LeftFront"]["X"][:, 0, 2]; L = []
-        for i, zz in enumerate(zs): row = np.interp(-zz, -z, np.arange(len(z))); p, q = s.on(X, N, row, arc, .002), s.on(X, N, row, arc, .02); n = q - p; n = n / np.linalg.norm(n) + [0, 0, -.35 * (i == 2)]; L.append(button(p, n / np.linalg.norm(n), r))
+        for i, zz in enumerate(zs): row = np.interp(-zz, -z, np.arange(len(z))); p, q = s.on(X, N, row, arc, 0), s.on(X, N, row, arc, .02); n = q - p; n = n / np.linalg.norm(n); n = (n if n[1] < 0 else -n) + [0, -1.2, 0]; p = p + n / np.linalg.norm(n) * (.0045 if i < 3 else .0065); n = n + [0, 0, -.35 * (i == 2)]; L.append(button(p, n / np.linalg.norm(n), r))
         s.P.put("buttons", *f.join(L), col, 0, 0, .35)
 
     def pocket(s, name, side, z, a0, a1, h, col, drop=.006):
         """A patch sewn on the front: hem on top, a little sag in the middle, one corner lower than the other."""
         X, N = s.panel(side + "Front"); zs = s.g.panels[side + "Front"]["X"][:, 0, 2]; G = []
         for t in np.linspace(0, 1, 12):
-            G.append([s.on(X, N, np.interp(-(z - h * t - drop * u * (1 - t)), -zs, np.arange(len(zs))), a0 + (a1 - a0) * u, .0065 + .0040 * np.sin(np.pi * u) * (1 - t) ** 2 + .0018 * (t < .16)) for u in np.linspace(0, 1, 12)])
+            G.append([s.on(X, N, np.interp(-(z - h * t - drop * u * (1 - t)), -zs, np.arange(len(zs))), a0 + (a1 - a0) * u, .0045 + .0025 * np.sin(np.pi * u) * (1 - t) ** 2 + .0014 * (t < .16)) for u in np.linspace(0, 1, 12)])
         G = np.array(G, float).reshape(-1, 3); F = T.grid_faces(12, 12); F = F if side == "Left" else F[:, ::-1]; s.P.put(name, G, F, col, .0024, 1, .9)
 
     def cap(s, col="#3a3833", tilt=9, z0=.080):
@@ -132,7 +155,7 @@ class Person(Pl.Plain, K.Man):
         """What a closed jacket covers for good goes: the arms down to the cuff and the trunk above the height low, but for the neck."""
         V, F, *r = s.P[k]; V = np.asarray(V, float); J = s.J2; B = s.body.V if hasattr(s.body, "V") else np.asarray(s.body); n = list(s.b.names); W = np.asarray(s.b.W)[T.cKDTree(B).query(V)[1]]; gone = np.zeros(len(V), bool); hand = np.zeros(len(V), bool)
         for S in ("Left", "Right"):
-            a = W[:, [n.index(S + q) for q in ("UpperArm", "LowerArm")]].sum(1); d = J[S + "LowerArm"] - J[S + "Hand"]; t = (V - J[S + "Hand"]) @ (d / np.linalg.norm(d)); near = np.linalg.norm(V - J[S + "Hand"], axis=1) < .30; hand |= near & (t < cuff); gone |= (a > .5) & (t > cuff)
+            a = W[:, [n.index(S + q) for q in ("UpperArm", "LowerArm")]].sum(1); d = J[S + "LowerArm"] - J[S + "Hand"]; t = (V - J[S + "Hand"]) @ (d / np.linalg.norm(d)); near = np.linalg.norm(V - J[S + "Hand"], axis=1) < .30; hand |= near & (t < cuff); gone |= (a > .5) & (t > cuff) | (V[:, 0] * (1 if S == "Left" else -1) > .092) & (V[:, 2] > J[S + "UpperArm"][2] - .16)
         gone |= (V[:, 2] > low) & (V[:, 2] < J["Neck"][2] - .045) & ~hand; F = [t for t in F if not gone[list(t)].all()]; s.P[k] = (V.astype(np.float32), F, *r)
 
     def hide(s, under, over, margin=.030, reach=.050):
@@ -156,7 +179,7 @@ class Person(Pl.Plain, K.Man):
         if k == "ptrousers":  # the hem hangs from the shin, it does not turn with the shoe
             for S in ("Left", "Right"): c = [names.index(S + q) for q in ("Foot", "Toes")]; out[:, names.index(S + "LowerLeg")] += out[:, c].sum(1); out[:, c] = 0
         out[np.ix_(~sl, far)] = 0; e = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0); near = T.cKDTree(V[sl]).query(V)[0] < .07 if sl.any() else np.zeros(len(V), bool)
-        for _ in range({"shells": 0, "ptrousers": 45}.get(k, 14)): acc = np.zeros_like(out); n = np.zeros(len(V)); [(np.add.at(acc, e[:, x], out[e[:, 1 - x]]), np.add.at(n, e[:, x], 1)) for x in (0, 1)]; out = np.where((near | (~sl))[:, None] & (n > 0)[:, None], .5 * out + .5 * acc / np.maximum(n, 1)[:, None], out)
+        for _ in range({"shells": 0, "ptrousers": 45, "coat": 30}.get(k, 14)): acc = np.zeros_like(out); n = np.zeros(len(V)); [(np.add.at(acc, e[:, x], out[e[:, 1 - x]]), np.add.at(n, e[:, x], 1)) for x in (0, 1)]; out = np.where((near | (~sl))[:, None] & (n > 0)[:, None], .5 * out + .5 * acc / np.maximum(n, 1)[:, None], out)
         return out
 
     def save(s):
@@ -175,20 +198,20 @@ class Person(Pl.Plain, K.Man):
 
 
 def townsman(s):
-    s.skin(); s.eyes(); s.boots(); s.shirt(); s.trousers(); s.on_shin(); s.jacket("#42484a", "#4a4336", last=-.150, cloth=dict(bend=.5, gsm=.6, bdamp=1.0, frames=50), d=.012, pad=.0015, ease_above=.020, ease_waist=.026, sleeve_ease=.020); s.coatbuttons((1.40, 1.31, 1.22, 1.13, 1.04)); s.pocket("pocketL", "Left", 1.085, .075, .205, .135, "#3f4547"); s.pocket("pocketR", "Right", 1.080, .080, .205, .135, "#474d4c", -.008); s.cap("#2d2b28", tilt=5); V, F, _c, *r = s.P["ptrousers"]; s.P["ptrousers"] = (V, F, "#51452f", *r)
-    s.P["pshirt"] = (*s.P["pshirt"][:2], "#8d8468", *s.P["pshirt"][3:]); s.P.pop("scollar"); s.hair(n=420, seed=8); s.under_cap(tilt=5); V, F, *r = s.P["hair"]; keep = V[:, 2] > s.J2["Head"][2] + .012; s.P["hair"] = (V, [t for t in F if keep[list(t)].all()], *r)
+    s.skin(); s.eyes(); s.boots(); s.shirt(); s.trousers(); s.on_shin(); s.jacket("#42484a", "#4a4336", last=-.215, cloth=dict(bend=.5, gsm=.6, bdamp=1.0, frames=50), d=.012, pad=.0015, ease_above=.020, ease_waist=.026, sleeve_ease=.013, sleeve=(1.03, 1.03)); s.coatbuttons((1.40, 1.32, 1.24, 1.16)); s.pocket("pocketL", "Left", 1.085, .075, .205, .135, "#3f4547"); s.pocket("pocketR", "Right", 1.080, .080, .205, .135, "#474d4c", -.008); s.cap("#2d2b28", tilt=5); V, F, _c, *r = s.P["ptrousers"]; s.P["ptrousers"] = (V, F, "#51452f", *r)
+    s.P["pshirt"] = (*s.P["pshirt"][:2], "#8d8468", *s.P["pshirt"][3:]); s.P.pop("scollar"); s.hair(n=420, seed=8); s.under_cap(tilt=5); V, F, *r = s.P["hair"]; keep = V[:, 2] > s.J2["Head"][2] + .012; s.P["hair"] = (V, [t for t in F if keep[list(t)].all()], *r); s.scalp()
     s.tuck("ptrousers", "coat"); s.inside("pshirt"); s.inside("body"); s.hide("pshirt", ["coat"], .035); s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05)
 
 
 SPEC = dict(
     npc_townsfolk_male=dict(id="npc_townsfolk_male", height=1.76, skin="#a5836d", stubble=1.0, prop={"Spine": (1.05, 1, 1.12), "Hips": (1.03, 1, 1.05), "Head": (1.02, 1.0, 1.02), "UpperArm": (.96, 1.06, .96), "LowerArm": (1.0, 1.05, 1.0), "UpperLeg": (.93, 1.06, .95)},
-        len={"UpperLeg": .98, "LowerLeg": .97, "Spine": .98, "Chest": .98, "Neck": .78}, cut=dict(ST=(.186, .012, 1.494), HEM=.088, OPEN=0, SH=dict(Pl.Plain.SH, st=(.180, .012, 1.490), neck=(.064, .012, 1.530), throat=1.497, ease_above=.018), TR=(.86, .064)),
+        len={"UpperLeg": .98, "LowerLeg": .97, "Spine": .98, "Chest": .98, "Neck": .78}, cut=dict(ST=(.180, .012, 1.484), HEM=.070, OPEN=0, SH=dict(Pl.Plain.SH, st=(.174, .012, 1.480), neck=(.064, .012, 1.530), throat=1.497, ease_above=.018), TR=(1.25, .066)),
         face=[((0, -.128, .028), .017, .004, (1.2, 1, .9)), ((.050, -.075, -.018), .030, .004, (1, 1, 1)), ((.0, -.105, -.060), .026, .003, (1.2, 1, .8)), ((.034, -.104, .068), .016, .003, (1.4, 1, .6))], dress=townsman))
 
 def spec(i):
     if i in SPEC: return Person, SPEC[i]
     import drowned as D
-    base = SPEC["npc_townsfolk_male"]; return D.Drowned, {"enemy_tidebound_dockhand": dict(base, id=i, height=1.85, skin="#8a9a90", dress=D.dockhand, bare=-.055, hands={"Right": (100, 103, 106, 108, 44), "Left": (16, 24, 30, 38, 10)}, fixed=["Right" + a + b for a in ("Thumb", "Index", "Middle", "Ring", "Little") for b in ("Proximal", "Intermediate", "Distal")], prop={**base["prop"], "LowerArm": (1.10, 1.06, 1.10), "Hand": (1.12, 1.06, 1.12)},
+    base = SPEC["npc_townsfolk_male"]; return D.Drowned, {"enemy_tidebound_dockhand": dict(base, id=i, height=1.85, skin="#9a9c86", dress=D.dockhand, bare=-.055, hands={"Right": (100, 103, 106, 108, 44), "Left": (16, 24, 30, 38, 10)}, fixed=["Right" + a + b for a in ("Thumb", "Index", "Middle", "Ring", "Little") for b in ("Proximal", "Intermediate", "Distal")], prop={**base["prop"], "LowerArm": (1.10, 1.06, 1.10), "Hand": (1.12, 1.06, 1.12)},
         face=[((.030, -.112, .044), .015, -.005, (1.2, 1, .9)), ((.046, -.078, -.020), .026, -.005, (1, 1, 1.2)), ((.0, -.100, -.070), .030, .005, (1.4, 1, .8)), ((.036, -.102, .070), .016, .004, (1.4, 1, .6)), ((.050, -.090, .018), .016, .003, (1, 1, .8))])}[i]
 
 

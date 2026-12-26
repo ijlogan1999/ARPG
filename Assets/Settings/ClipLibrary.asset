@@ -289,6 +289,11 @@ MonoBehaviour:
     speed: 0
     loop: 0
   - set: drowned
+    name: enemy_lunge
+    clip: {fileID: -623603649343465320, guid: 3b9a53b4abb64af6aaaa46e4b3037336, type: 3}
+    speed: 0
+    loop: 0
+  - set: drowned
     name: idle
     clip: {fileID: -623603649343465320, guid: c06b11e1b0d5e274e8f091e201dc7d59, type: 3}
     speed: 0
@@ -688,15 +693,30 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: 060cc8ff031d4a47bb5e10731f486752, type: 3}
     speed: 0
     loop: 1
+  - set: people_1
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 6227db05a5314e749639e87563521539, type: 3}
+    speed: 1.25
+    loop: 1
   - set: people_2
     name: idle
     clip: {fileID: -623603649343465320, guid: d721b2d876654ce5b3e12b355345dd5b, type: 3}
     speed: 0
     loop: 1
+  - set: people_2
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 58efad65d0f4435d8d4622127efaaf14, type: 3}
+    speed: 1.15
+    loop: 1
   - set: people_3
     name: idle
     clip: {fileID: -623603649343465320, guid: 1a0469efc9854e3daa928b3b15ba97bc, type: 3}
     speed: 0
+    loop: 1
+  - set: people_3
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 9ce9d7ee1835461882693bb84df01978, type: 3}
+    speed: 1.35
     loop: 1
   - set: zealot
     name: dodge_roll
