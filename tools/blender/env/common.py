@@ -41,19 +41,19 @@ MATS = {
     "gravel_ballast": dict(col="#585450", rough=0.85, tex="gravel_ballast"),
     "clapboard_weathered": dict(col="#7E7A70", rough=0.8, tex="clapboard_weathered"),
     "clapboard_painted_green": dict(col="#3E5F57", rough=0.75, tex="clapboard_painted_green"),
-    "trim_paint": dict(col="#A8A294", rough=0.75),                 # window/door trim, faded white
+    "trim_paint": dict(col="#A8A294", rough=0.75, tex="trim_paint"),                 # window/door trim, faded white
     "plaster_stained": dict(col="#B49C7A", rough=0.9, tex="plaster_stained"),
     "brick_red": dict(col="#7A3E2C", rough=0.85, tex="brick_red"),
     "roof_shingle": dict(col="#5A534B", rough=0.8, tex="roof_shingle"),
     "wood_dock_wet": dict(col="#4A3E32", rough=0.75, tex="wood_dock_wet"),
     "wood_floor": dict(col="#5B4632", rough=0.7, tex="wood_floor"),
-    "wood_dark": dict(col="#3A2C20", rough=0.6),                     # pews, furniture, handles
+    "wood_dark": dict(col="#3A2C20", rough=0.6, tex="wood_dark"),                     # pews, furniture, handles
     "stone_granite": dict(col="#6B6862", rough=0.85, tex="stone_granite"),
     "rock_wet": dict(col="#45474A", rough=0.6, tex="rock_wet"),
     "iron_rusted": dict(col="#8A4A2B", rough=0.85, tex="iron_rusted"),
     "iron_painted_black": dict(col="#26272A", rough=0.55, tex="iron_painted_black"),
-    "brass_tarnished": dict(col="#9A7B45", rough=0.45, metal=1.0),
-    "copper_verdigris": dict(col="#5C8A7A", rough=0.75),
+    "brass_tarnished": dict(col="#9A7B45", rough=0.45, metal=1.0, tex="brass_tarnished"),
+    "copper_verdigris": dict(col="#5C8A7A", rough=0.75, tex="copper_verdigris"),
     "glass_grimy": dict(col="#C8D0C8", rough=0.25, alpha=0.35),
     "glass_stained": dict(col="#4C3557", rough=0.3, alpha=0.6),
     "lamp_glow": dict(col="#E8A14A", rough=0.3, emit=2.0),          # gas mantle / lantern glass (EV via Unity)
@@ -61,15 +61,22 @@ MATS = {
     "hue_emissive": dict(col="#C6FF3A", rough=0.4, emit=6.0),       # SG_Hue slot
     "water_harbour": dict(col="#1F3A3D", rough=0.05, alpha=0.8),
     "water_cistern": dict(col="#1A2A2C", rough=0.05, alpha=0.8),
-    "rope": dict(col="#6E5640", rough=0.9),
-    "net": dict(col="#3B4A2A", rough=0.9),
+    "rope": dict(col="#6E5640", rough=0.9, tex="rope"),
+    "net": dict(col="#3B4A2A", rough=0.9, tex="net"),
     "linen_cotton": dict(col="#C9BFA8", rough=0.85),
     "burlap": dict(col="#8C7652", rough=0.95),
     "wool_coat": dict(col="#3A3630", rough=0.92),
     "hay": dict(col="#8C7848", rough=0.92, tex="hay"),
-    "foliage_ash": dict(col="#5E604E", rough=0.85),
-    "bark": dict(col="#3E342C", rough=0.9),
-    "pumpkin": dict(col="#9A5A2A", rough=0.6),
+    "foliage_ash": dict(col="#5E604E", rough=0.9, tex="twigs", cutout=0.4),
+    "plaster_white": dict(col="#A8A294", rough=0.75),               # museum mouldings and casts
+    "stone_worn": dict(col="#6E6E69", rough=0.9, tex="stone_worn"),
+    "fish_scale": dict(col="#7C8488", rough=0.35),
+    "net_mesh": dict(col="#4A4438", rough=0.95, tex="net", cutout=0.35),
+    "cork": dict(col="#7A6448", rough=0.95),
+    "net_tarred": dict(col="#2A2621", rough=0.95),
+    "apple_withered": dict(col="#5A2E22", rough=0.6),
+    "bark": dict(col="#4A433B", rough=0.9, tex="bark"),
+    "pumpkin": dict(col="#8A5428", rough=0.6, tex="pumpkin"),
     "car_paint_black": dict(col="#1E1F21", rough=0.35),
     "rubber": dict(col="#1E1E1E", rough=0.8),
     "leather_worn": dict(col="#3A2C20", rough=0.55),
@@ -83,8 +90,8 @@ MATS = {
     "museum_marble_ruined": dict(col="#5A5448", rough=0.7, tex="museum_marble_ruined"),
     "museum_parquet": dict(col="#7A5330", rough=0.35, tex="museum_parquet"),
     "museum_parquet_ruined": dict(col="#4A4236", rough=0.6, tex="museum_parquet_ruined"),
-    "mahogany": dict(col="#5A2E1E", rough=0.35),                    # museum joinery, polished
-    "mahogany_rotten": dict(col="#3A2E26", rough=0.8),
+    "mahogany": dict(col="#5A2E1E", rough=0.35, tex="mahogany"),                    # museum joinery, polished
+    "mahogany_rotten": dict(col="#3A2E26", rough=0.8, tex="mahogany_rotten"),
     "ooze_black": dict(col="#1E1E20", rough=0.06),                  # what has come up through the museum floor
     "bone": dict(col="#B8AA8A", rough=0.7),
     "gilt": dict(col="#B08D4A", rough=0.35, metal=1.0),
@@ -99,7 +106,8 @@ MATS = {
 # culling - except walkable ground / water surfaces, which are only ever seen from above.
 SINGLE_SIDED_OK = {"cobble_wet", "mud", "sand_wet", "grass_grey", "flagstone", "gravel_ballast", "water_harbour",
                    "water_cistern", "rock_wet", "wood_floor", "museum_marble", "museum_marble_ruined",
-                   "museum_parquet", "museum_parquet_ruined"}
+                   "museum_parquet", "museum_parquet_ruined",
+                   "net_mesh"}  # the last one: its material is double-sided
 
 
 def srgb_to_lin(c):
@@ -139,6 +147,7 @@ def get_material(mid, textured=True):
             ti = nt.nodes.new("ShaderNodeTexImage")
             ti.image = bpy.data.images.load(bc, check_existing=True)
             nt.links.new(ti.outputs["Color"], bsdf.inputs["Base Color"])
+            if "cutout" in spec: nt.links.new(ti.outputs["Alpha"], bsdf.inputs["Alpha"])
         if os.path.exists(nm):
             tn = nt.nodes.new("ShaderNodeTexImage")
             tn.image = bpy.data.images.load(nm, check_existing=True)
@@ -155,7 +164,7 @@ def texture_set(mid):
     if not tex:
         return None
     rel = "Assets/Art/Textures/Environment/"
-    out = {k: f"{rel}T_{tex}_{k}.png" for k in ("BaseColor", "Normal", "MaskMap")}
+    out = {k: f"{rel}T_{tex}_{k}.png" for k in ("BaseColor", "Normal", "MaskMap") if os.path.exists(os.path.join(TEX_DIR, f"T_{tex}_{k}.png"))}
     if os.path.exists(os.path.join(TEX_DIR, f"T_{tex}_Height.png")):
         out["Height"] = f"{rel}T_{tex}_Height.png"
     return out
@@ -479,13 +488,20 @@ class MeshBuilder:
 
 def box_uv(me, tile=TILE_M):
     """Object-space box projection: 1 UV unit = `tile` metres; vertical faces keep V = up."""
-    if not me.uv_layers:
+    if not me.uv_layers or "UVMap" not in me.uv_layers:
         me.uv_layers.new(name="UVMap")
-    uv = me.uv_layers.active.data
+    me.uv_layers.active = me.uv_layers["UVMap"]
+    uv = me.uv_layers["UVMap"].data
+    own = me.uv_layers["Own"].data if "Own" in me.uv_layers else None       # joinery.own(): boards, staves, rope
+    mark = me.attributes["own"].data if own and "own" in me.attributes else None
     vs = me.vertices
     for p in me.polygons:
         n = p.normal
         ax, ay, az = abs(n.x), abs(n.y), abs(n.z)
+        if mark and mark[p.index].value:
+            for li in p.loop_indices:
+                uv[li].uv = own[li].uv
+            continue
         for li in p.loop_indices:
             co = vs[me.loops[li].vertex_index].co
             if az >= ax and az >= ay:
@@ -495,6 +511,10 @@ def box_uv(me, tile=TILE_M):
             else:
                 u, v = (-co.x if n.y >= 0 else co.x), co.z
             uv[li].uv = (u / tile, v / tile)
+    if own:
+        me.uv_layers.remove(me.uv_layers["Own"])
+    if mark:
+        me.attributes.remove(me.attributes["own"])
 
 
 def tri_count(ob):

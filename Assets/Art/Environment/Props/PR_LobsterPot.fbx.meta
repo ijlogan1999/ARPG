@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_net_mesh
+    second: {fileID: 2100000, guid: 81981bef551c8f1468e8fd557f2ea694, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_rope
     second: {fileID: 2100000, guid: 6d53f1f7aad5bc64a87ea777029523b6, type: 2}
   - first:

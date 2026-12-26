@@ -39,7 +39,7 @@ from common import MeshBuilder, OUT_ENV, REPO, export_fbx, make_hull_lod, make_l
 import kit  # noqa: E402
 
 FAMILY_MODULES = ["fam_terrain", "fam_town", "fam_dock", "fam_fence", "fam_church", "fam_cave",
-                  "fam_rail", "fam_props", "fam_museum"]
+                  "fam_rail", "fam_props", "fam_props2", "fam_museum"]
 
 
 def load_families():
@@ -64,9 +64,10 @@ def build_piece(p):
     pid = p["id"]
     mb = MeshBuilder(pid)
     p["fn"](mb)
-    lod0 = mb.to_object(pid + "_LOD0")
-    objs = [lod0]
-    policy = kit.LOD_POLICY[p["cls"]]
+    own = getattr(mb, "lods", None)  # a piece may bring its finished meshes (trees.py)
+    objs = own(pid, common.get_material) if own else [mb.to_object(pid + "_LOD0")]
+    lod0 = objs[0]
+    policy = [] if own else kit.LOD_POLICY[p["cls"]]
     for i, r in enumerate(policy[1:], start=1):
         name = f"{pid}_LOD{i}"
         objs.append(make_hull_lod(lod0, name) if r == "hull" else make_lod(lod0, name, r))
@@ -129,6 +130,8 @@ def write_manifest(entries, built_ids):
             info["emissive"] = True
         if "alpha" in spec:
             info["transparent_alpha"] = spec["alpha"]
+        if "cutout" in spec:
+            info["cutout"] = spec["cutout"]
         ts = common.texture_set(mid)
         if ts:
             info["textures"] = ts

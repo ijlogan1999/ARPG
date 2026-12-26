@@ -7,13 +7,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_coal
+    second: {fileID: 2100000, guid: abf191ef5956dcb48abb5f189b681c7a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_grass_grey
     second: {fileID: 2100000, guid: 2c15152219f13b84fbd52e78914571c5, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_mud
+    second: {fileID: 2100000, guid: f787a28cbd6a56f49bc312f0322c0d82, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_stone_granite
     second: {fileID: 2100000, guid: 912ae5708eefb884ba36ecd34ab5d567, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_stone_worn
+    second: {fileID: 2100000, guid: 703d92cef4f473b48a117337fe56c7fa, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

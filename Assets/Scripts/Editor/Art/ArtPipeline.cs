@@ -34,6 +34,52 @@ namespace DrownedStar.Editor.Art
             if (problems.Count > 0) throw new InvalidOperationException(problems.Count + " art problems, see the log");
         }
 
+        /// <summary>Batch entry point for a few pieces of the kit: ART_PIECES=PR_A,PR_B brings in their materials, remaps and prefabs only.</summary>
+        public static void BuildPieces()
+        {
+            AssetDatabase.Refresh();
+            ArtManifests man = ArtManifests.Load();
+            var problems = new List<string>();
+            var ids = new HashSet<string>((Environment.GetEnvironmentVariable("ART_PIECES") ?? "").Split(','));
+            var pieces = man.ModelsByFile.Values.Where(m => ids.Contains(m.Id)).ToList();
+            if (pieces.Count != ids.Count) throw new InvalidOperationException("ART_PIECES names pieces that are not in a manifest");
+            var used = new HashSet<string>(pieces.SelectMany(m => m.Materials));
+            foreach (string f in man.ModelsByFile.Where(m => !ids.Contains(m.Value.Id)).Select(m => m.Key).ToList()) man.ModelsByFile.Remove(f);
+            foreach (string n in man.Materials.Keys.Where(n => !used.Contains(n) && man.Materials[n].Set != "Environment").ToList()) man.Materials.Remove(n);
+            BuildMaterials(man, problems);
+            // The scenes' boxes and ground wear triplanar copies of these.
+            foreach (string guid in AssetDatabase.FindAssets("MT_ t:Material", new[] { "Assets/Settings/Zones/Materials" }))
+            {
+                var copy = AssetDatabase.LoadAssetAtPath<Material>(AssetDatabase.GUIDToAssetPath(guid));
+                var source = AssetDatabase.LoadAssetAtPath<Material>(MaterialFolder + "/Environment/" + copy.name.Replace("MT_", "M_") + ".mat");
+                if (source == null || copy.GetFloat("_UVBase") != 5 || copy.GetTexture("_BaseColorMap") == source.GetTexture("_BaseColorMap")) continue;
+                float scale = copy.GetFloat("_TexWorldScale");
+                copy.CopyPropertiesFromMaterial(source);
+                copy.SetFloat("_UVBase", 5);
+                copy.SetFloat("_TexWorldScale", scale);
+                HDMaterial.ValidateMaterial(copy);
+                EditorUtility.SetDirty(copy);
+                Debug.Log("[ArtPipeline] triplanar copy brought up to date: " + copy.name);
+            }
+            RemapMaterials(man, problems);
+            BuildPrefabs(man, problems);
+            AssetDatabase.SaveAssets();
+            foreach (string p in problems) Debug.LogError("[ArtPipeline] " + p);
+            Debug.Log("[ArtPipeline] pieces=" + pieces.Count + " materials=" + man.Materials.Count + " problems=" + problems.Count);
+            if (problems.Count > 0) throw new InvalidOperationException(problems.Count + " art problems, see the log");
+        }
+
+        // Thin things on a card must not vanish in the small mips.
+        private static void KeepCoverage(string texture, float cutout)
+        {
+            var t = AssetImporter.GetAtPath(texture) as TextureImporter;
+            if (t == null || (t.mipMapsPreserveCoverage && Mathf.Approximately(t.alphaTestReferenceValue, cutout))) return;
+            t.alphaIsTransparency = false; // the colour already runs out past the edges
+            t.mipMapsPreserveCoverage = true;
+            t.alphaTestReferenceValue = cutout;
+            t.SaveAndReimport();
+        }
+
         private static string MaterialPath(MaterialSpec s) => MaterialFolder + "/" + s.Set + "/" + s.Name + ".mat";
 
         /// <summary>Path of the prefab built for a model.</summary>
@@ -103,6 +149,16 @@ namespace DrownedStar.Editor.Art
                 HDMaterial.SetSurfaceType(mat, s.Transparent);
                 mat.SetFloat("_DoubleSidedEnable", s.DoubleSided ? 1 : 0);
                 mat.doubleSidedGI = s.DoubleSided;
+                if (!s.Unlit)
+                {
+                    HDMaterial.SetAlphaClipping(mat, s.Cutout > 0);
+                    if (s.Cutout > 0)
+                    {
+                        HDMaterial.SetAlphaCutoff(mat, s.Cutout);
+                        mat.SetFloat("_DoubleSidedNormalMode", 2); // none: the cards carry the normals of the whole crown
+                        KeepCoverage(s.BaseMap, s.Cutout);
+                    }
+                }
                 if (s.Emission.HasValue)
                 {
                     HDMaterial.SetUseEmissiveIntensity(mat, true);

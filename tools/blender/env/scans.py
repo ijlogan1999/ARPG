@@ -29,10 +29,22 @@ SET = {
     "mud": ("muddy_tracks", "#4A3E33", .45, 1.05, .85),
     "sand_wet": ("damp_beach_sand", "#6E6655", .50, 1.05, .85),
     "roof_shingle": ("roof_slates_02", "#4C4B49", .35, 1.05, 1.0),
+    "bark": ("bark_brown_02", "#4A433B", .35, 1.10, 1.0),
+    "stone_worn": ("rock_face_03", "#6E6E69", .12, 1.0, 1.0),
+    "hay": ("thatch_roof_angled", "#8A7A58", .10, 1.25, 1.0),
+    "wood_dark": ("wood_cabinet_worn_long", "#3A2C20", .30, .90, 1.0),
+    "trim_paint": ("wood_peeling_paint_weathered", "#98938A", .12, .50, 1.0),
+    "copper_verdigris": ("rusty_metal_sheet", "#567A6C", .25, 1.6, 1.0),
+    "brass_tarnished": ("rusty_metal_sheet", "#7E6638", .12, 1.3, .75),
+    "mahogany": ("european_walnut_veneer_04", "#5A2E1E", .10, 2.6, .65),
+    "mahogany_rotten": ("wood_cabinet_worn_long", "#3A2E26", .15, 1.1, 1.1),
+    "net": ("withered_grass", "#3B4230", .20, 1.1, .75),
     "museum_parquet": ("herringbone_parquet", "#7A5638", .60, 1.10, 1.0),
     "museum_marble": ("marble_tiles", "#A39C8D", .50, .9, 1.0),
 }
 DULL = {"museum_parquet": .55}  # share of the shine that stays: years of shoes
+INVERT = ("trim_paint",)  # the scan is dark paint on pale wood; here the paint is pale
+METAL = {"brass_tarnished": 1., "copper_verdigris": 0., "mahogany": 0.}  # what the scan says about metal does not fit the new use
 RUINED = ("museum_parquet", "museum_marble")  # the ruined version keeps the damage painted by textures.py
 MAPS = ("Diffuse", "nor_gl", "arm", "Displacement")
 
@@ -71,13 +83,13 @@ def save(name, a): Image.fromarray((np.clip(a, 0, 1) * 255).round().astype(np.ui
 def write(ids):
     for i in ids:
         scan, mean, own, con, rough = SET[i]; d = os.path.join(SRC, scan); C = lin(load(os.path.join(d, "Diffuse.png"))); T = hexc(mean)
-        L = C @ LUM; rel = (L / L.mean()) ** con; rel /= rel.mean()
+        L = C @ LUM; rel = (L / L.mean()) ** (-con if i in INVERT else con); rel /= rel.mean()
         tone = C / np.maximum(L, 1e-4)[..., None]; mid = (C.mean((0, 1)) / L.mean()); tt = T / (T @ LUM)
         c = rel[..., None] * (T @ LUM) * (tt * (1 - own) + own * tt * tone / mid)
         c = np.clip(c, hexc("#1C1C1C") * .8, hexc("#D8CDB4"))
         n, arm = load(os.path.join(d, "nor_gl.png")), load(os.path.join(d, "arm.png"))
         mask = np.stack([arm[..., 2], arm[..., 0], np.ones(L.shape), (1 - np.clip(arm[..., 1] * rough, 0, 1)) * DULL.get(i, 1)], -1)
-        old = {}
+        if i in METAL: mask[..., 0] = METAL[i]
         if i in RUINED:  # what the old pair differs by, taken before anything is written
             keep = os.path.join(SRC, "damage_" + i + ".npz")
             if not os.path.exists(keep):

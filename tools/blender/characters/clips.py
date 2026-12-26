@@ -239,9 +239,9 @@ action("enemy_flurry",
        (0.62, "i", pose(DROWNED, rh_r=0.44, rh_u=1.40, rh_f=0.10, re_r=1, re_u=0, re_f=-0.4, lh_r=0.10, lh_u=1.00, lh_f=0.70, le_r=-0.9, le_u=0, le_f=0, spi_y=-30, spi_p=24, head_y=24, hip_f=0.16, lf_f=0.32)),
        (0.74, "i", pose(DROWNED, rh_r=-0.12, rh_u=0.90, rh_f=0.68, re_r=0.9, re_u=0, re_f=0, lh_r=-0.40, lh_u=1.20, lh_f=0.10, spi_y=30, spi_p=30, head_y=-20, hip_f=0.16, lf_f=0.32)))
 action("enemy_lunge",
-       (0.38, "s", pose(DROWNED, hip_u=-0.30, hip_f=-0.16, spi_p=40, head_p=-46, rh_r=0.44, rh_u=0.92, rh_f=-0.30, lh_r=-0.44, lh_u=0.92, lh_f=-0.30, rf_f=-0.36)),
-       (0.50, "i", pose(DROWNED, hip_u=-0.20, hip_f=0.30, spi_p=44, pel_p=16, head_p=-46, rh_r=0.16, rh_u=1.20, rh_f=0.98, re_r=0.9, re_u=-0.2, re_f=0, rg=0.1, lh_r=-0.16, lh_u=1.20, lh_f=0.98, le_r=-0.9, le_u=-0.2, le_f=0, lg=0.1, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
-       (0.70, "o", pose(DROWNED, hip_u=-0.26, hip_f=0.26, spi_p=48, pel_p=16, head_p=-40, rh_r=0.04, rh_u=1.10, rh_f=0.80, re_r=0.9, re_u=-0.2, re_f=0, rg=0.8, lh_r=-0.04, lh_u=1.10, lh_f=0.80, le_r=-0.9, le_u=-0.2, le_f=0, lg=0.8, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
+       (0.38, "s", pose(DROWNED, hip_u=-0.26, hip_f=-0.15, spi_p=26, head_p=-26, pel_y=-16, spi_y=-22, head_y=32, rh_r=0.46, rh_u=1.02, rh_f=-0.34, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.32, lh_u=0.86, lh_f=0.34, rf_f=-0.36)),
+       (0.50, "i", pose(DROWNED, hip_u=-0.20, hip_f=0.30, spi_p=30, pel_p=12, head_p=-34, pel_y=12, spi_y=18, head_y=-24, rh_r=0.22, rh_u=0.98, rh_f=1.00, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.42, lh_u=0.80, lh_f=0.22, le_r=-0.8, le_u=0, le_f=-0.5, lg=0.2, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
+       (0.70, "o", pose(DROWNED, hip_u=-0.26, hip_f=0.26, spi_p=34, pel_p=12, head_p=-30, pel_y=16, spi_y=24, head_y=-30, rh_r=0.06, rh_u=0.88, rh_f=0.84, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.44, lh_u=0.78, lh_f=0.14, le_r=-0.8, le_u=0, le_f=-0.6, lg=0.4, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
 # the dockhand drives the hook in with his right arm, the left one trails, and he looks at the one he means
 action("drowned_enemy_lunge",
        (0.38, "s", pose(DROWNED, hip_u=-0.24, hip_f=-0.14, spi_p=22, head_p=-20, pel_y=-20, spi_y=-26, head_y=40, rh_r=0.46, rh_u=1.12, rh_f=-0.34, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.24, lh_u=1.16, lh_f=0.44, rf_f=-0.36)),
@@ -379,8 +379,18 @@ def stand(base, breaths, look, shift, seed):
 LOOPS["people_1_idle"] = (8.0, stand(EASY, 2, 22, 0.010, 0.4))
 LOOPS["people_2_idle"] = (9.0, stand(BEHIND, 2, -18, 0.012, 1.7))
 LOOPS["people_3_idle"] = (7.5, stand(AKIMBO, 2, -24, 0.008, 2.9))
+# hands folded before the apron; an old back that leans on nothing any more; both thumbs behind the belt
+FOLDED = pose(hip_r=0.018, hip_u=0.004, pel_r=-1.5, pel_y=4, pel_p=0, spi_r=2, spi_y=-2, spi_p=3, head_y=3, head_p=5, head_r=-2, rh_r=0.045, rh_u=0.965, rh_f=0.205, re_r=0.9, re_u=-0.3, re_f=-0.4, rw=20, rg=0.45, lh_r=-0.030, lh_u=0.985, lh_f=0.215, le_r=-0.9, le_u=-0.3, le_f=-0.4, lw=20, lg=0.45,
+              rf_r=0.075, rf_f=-0.03, rf_y=-6, lf_r=-0.080, lf_f=0.03, lf_y=8)
+STOOPED = pose(hip_r=-0.022, hip_u=-0.006, hip_f=-0.03, pel_r=2, pel_y=-5, pel_p=2, spi_r=-3, spi_y=5, spi_p=16, head_y=-3, head_p=-9, head_r=3, rs=4, ls=4, rh_r=0.255, rh_u=0.850, rh_f=0.12, rw=8, rg=0.6, lh_r=-0.250, lh_u=0.860, lh_f=0.10, lw=8, lg=0.55,
+               rf_r=0.090, rf_f=0.05, rf_y=-12, lf_r=-0.085, lf_f=-0.04, lf_y=10)
+BELTED = pose(hip_r=0.030, hip_u=0.003, hip_f=0.015, pel_r=-3, pel_y=9, pel_p=0, spi_r=3, spi_y=-7, spi_p=-3, head_y=-2, head_p=2, rh_r=0.175, rh_u=1.035, rh_f=0.130, re_r=1, re_u=-0.2, re_f=-0.35, rw=25, rg=0.6, lh_r=-0.262, lh_u=0.880, lh_f=0.05, lw=4, lg=0.45,
+              rf_r=0.100, rf_f=-0.05, rf_y=-22, lf_r=-0.120, lf_f=0.08, lf_y=8)
+LOOPS["people_4_idle"] = (8.5, stand(FOLDED, 2, 16, 0.007, 0.9))
+LOOPS["people_5_idle"] = (9.5, stand(STOOPED, 2, 20, 0.012, 2.3))
+LOOPS["people_6_idle"] = (8.0, stand(BELTED, 2, -20, 0.009, 3.6))
 # townspeople walk upright and in no hurry, arms close to the body
-for _i, (_v, _p, _sw, _lean) in enumerate(((1.25, 1.06, .15, 2), (1.15, 1.12, .10, 3), (1.35, 1.02, .18, 1))):
+for _i, (_v, _p, _sw, _lean) in enumerate(((1.25, 1.06, .15, 2), (1.15, 1.12, .10, 3), (1.35, 1.02, .18, 1), (1.20, 1.08, .09, 2), (0.95, 1.22, .08, 13), (1.40, 1.04, .20, -1))):
     GAITS["people_%d_walk" % (_i + 1)] = (_v, dict(speed=_v, period=_p, duty=.62, lean=_lean, crouch=-.022, bounce=.022, lift=.09, swing=_sw, width=.085, twist=6, base=pose(EASY, hip_r=0, pel_r=0, spi_r=0, pel_y=0, spi_y=0, head_y=0, rh_r=.235, lh_r=-.235, rf_f=0, lf_f=0)))
 LOOPS["occult_scholar_idle"] = (3.6, scholar_idle)
 LOOPS["gunfighter_idle"] = (2.8, breathe(GUNMAN, 0.9, 1.4))

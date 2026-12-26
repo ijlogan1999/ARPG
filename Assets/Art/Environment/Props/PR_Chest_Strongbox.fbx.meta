@@ -12,13 +12,33 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_coal
+    second: {fileID: 2100000, guid: abf191ef5956dcb48abb5f189b681c7a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_iron_painted_black
     second: {fileID: 2100000, guid: 7cf9f940e0f2fd34f8b6754f94c27b30, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_iron_rusted
+    second: {fileID: 2100000, guid: f1b77d1106b68b24d905da69a0943b8e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_rope
+    second: {fileID: 2100000, guid: 6d53f1f7aad5bc64a87ea777029523b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_wood_dark
     second: {fileID: 2100000, guid: 4ca06c4466ace52478b49fa371245568, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_wood_dock_wet
+    second: {fileID: 2100000, guid: 1262499a9af8c4a4997b818e7d64334f, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

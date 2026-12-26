@@ -718,6 +718,36 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: 9ce9d7ee1835461882693bb84df01978, type: 3}
     speed: 1.35
     loop: 1
+  - set: people_4
+    name: idle
+    clip: {fileID: -623603649343465320, guid: db58ac3effc1c8a4b9054953ef44dc5d, type: 3}
+    speed: 0
+    loop: 1
+  - set: people_4
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 5d93f9cc1919c414dadefd74b1c98312, type: 3}
+    speed: 1.2
+    loop: 1
+  - set: people_5
+    name: idle
+    clip: {fileID: -623603649343465320, guid: bce0ba695f0d6c5469ce61a8139e3270, type: 3}
+    speed: 0
+    loop: 1
+  - set: people_5
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 7d703f62b5d9f534ebd0a8c14e242758, type: 3}
+    speed: 0.95
+    loop: 1
+  - set: people_6
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 2f9ebb8ce84f7d447ada87ccaa2570a3, type: 3}
+    speed: 0
+    loop: 1
+  - set: people_6
+    name: walk
+    clip: {fileID: -623603649343465320, guid: b5fb208c0d561444bb0cfcd096b26fe4, type: 3}
+    speed: 1.4
+    loop: 1
   - set: zealot
     name: dodge_roll
     clip: {fileID: -623603649343465320, guid: 0b7cb7ce0612c364790b977361088b34, type: 3}

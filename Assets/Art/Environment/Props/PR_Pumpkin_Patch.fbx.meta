@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_burlap
+    second: {fileID: 2100000, guid: 11513739bef4cec499223ad008e3f7fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_foliage_ash
     second: {fileID: 2100000, guid: f941a28d115567945a916f4f03ab032b, type: 2}
   - first:

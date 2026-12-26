@@ -7,8 +7,23 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_bark
+    second: {fileID: 2100000, guid: f3b5cacfe4f8abf4d84110c6f3cf1f16, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_hay
     second: {fileID: 2100000, guid: 965c7dbffee51b241a7bba932d21e332, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_rock_wet
+    second: {fileID: 2100000, guid: 7893aefa22f630546b20706f83ae6aa0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_rope
+    second: {fileID: 2100000, guid: 6d53f1f7aad5bc64a87ea777029523b6, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

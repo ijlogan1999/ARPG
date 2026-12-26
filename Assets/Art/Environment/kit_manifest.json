@@ -7,10 +7,21 @@
  "storey_height_m": 4.0,
  "piece_count": 225,
  "materials": {
-  "M_bark": {
-   "albedo_srgb": "#3E342C",
-   "roughness": 0.9,
+  "M_apple_withered": {
+   "albedo_srgb": "#5A2E22",
+   "roughness": 0.6,
    "metallic": 0.0
+  },
+  "M_bark": {
+   "albedo_srgb": "#4A433B",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_bark_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_bark_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_bark_MaskMap.png"
+   },
+   "tiling_m": 2.0
   },
   "M_bone": {
    "albedo_srgb": "#B8AA8A",
@@ -20,7 +31,13 @@
   "M_brass_tarnished": {
    "albedo_srgb": "#9A7B45",
    "roughness": 0.45,
-   "metallic": 1.0
+   "metallic": 1.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_brass_tarnished_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_brass_tarnished_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_brass_tarnished_MaskMap.png"
+   },
+   "tiling_m": 2.0
   },
   "M_brick_red": {
    "albedo_srgb": "#7A3E2C",
@@ -95,6 +112,17 @@
   "M_copper_verdigris": {
    "albedo_srgb": "#5C8A7A",
    "roughness": 0.75,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_copper_verdigris_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_copper_verdigris_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_copper_verdigris_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_cork": {
+   "albedo_srgb": "#7A6448",
+   "roughness": 0.95,
    "metallic": 0.0
   },
   "M_ember": {
@@ -102,6 +130,11 @@
    "roughness": 0.9,
    "metallic": 0.0,
    "emissive": true
+  },
+  "M_fish_scale": {
+   "albedo_srgb": "#7C8488",
+   "roughness": 0.35,
+   "metallic": 0.0
   },
   "M_flagstone": {
    "albedo_srgb": "#585650",
@@ -116,8 +149,13 @@
   },
   "M_foliage_ash": {
    "albedo_srgb": "#5E604E",
-   "roughness": 0.85,
-   "metallic": 0.0
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "cutout": 0.4,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_twigs_BaseColor.png"
+   },
+   "tiling_m": 2.0
   },
   "M_gilt": {
    "albedo_srgb": "#B08D4A",
@@ -216,12 +254,24 @@
   "M_mahogany": {
    "albedo_srgb": "#5A2E1E",
    "roughness": 0.35,
-   "metallic": 0.0
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_mahogany_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_mahogany_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_mahogany_MaskMap.png"
+   },
+   "tiling_m": 2.0
   },
   "M_mahogany_rotten": {
    "albedo_srgb": "#3A2E26",
    "roughness": 0.8,
-   "metallic": 0.0
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_mahogany_rotten_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_mahogany_rotten_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_mahogany_rotten_MaskMap.png"
+   },
+   "tiling_m": 2.0
   },
   "M_mud": {
    "albedo_srgb": "#3A2C20",
@@ -303,6 +353,29 @@
   "M_net": {
    "albedo_srgb": "#3B4A2A",
    "roughness": 0.9,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_net_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_net_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_net_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_net_mesh": {
+   "albedo_srgb": "#4A4438",
+   "roughness": 0.95,
+   "metallic": 0.0,
+   "cutout": 0.35,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_net_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_net_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_net_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
+  "M_net_tarred": {
+   "albedo_srgb": "#2A2621",
+   "roughness": 0.95,
    "metallic": 0.0
   },
   "M_ooze_black": {
@@ -326,10 +399,19 @@
    },
    "tiling_m": 2.0
   },
-  "M_pumpkin": {
-   "albedo_srgb": "#9A5A2A",
-   "roughness": 0.6,
+  "M_plaster_white": {
+   "albedo_srgb": "#A8A294",
+   "roughness": 0.75,
    "metallic": 0.0
+  },
+  "M_pumpkin": {
+   "albedo_srgb": "#8A5428",
+   "roughness": 0.6,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_pumpkin_BaseColor.png"
+   },
+   "tiling_m": 2.0
   },
   "M_rock_wet": {
    "albedo_srgb": "#45474A",
@@ -356,7 +438,12 @@
   "M_rope": {
    "albedo_srgb": "#6E5640",
    "roughness": 0.9,
-   "metallic": 0.0
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_rope_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_rope_Normal.png"
+   },
+   "tiling_m": 2.0
   },
   "M_rubber": {
    "albedo_srgb": "#1E1E1E",
@@ -390,10 +477,27 @@
    },
    "tiling_m": 2.0
   },
+  "M_stone_worn": {
+   "albedo_srgb": "#6E6E69",
+   "roughness": 0.9,
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_stone_worn_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_stone_worn_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_stone_worn_MaskMap.png"
+   },
+   "tiling_m": 2.0
+  },
   "M_trim_paint": {
    "albedo_srgb": "#A8A294",
    "roughness": 0.75,
-   "metallic": 0.0
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_trim_paint_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_trim_paint_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_trim_paint_MaskMap.png"
+   },
+   "tiling_m": 2.0
   },
   "M_velvet_red": {
    "albedo_srgb": "#6A2420",
@@ -420,7 +524,13 @@
   "M_wood_dark": {
    "albedo_srgb": "#3A2C20",
    "roughness": 0.6,
-   "metallic": 0.0
+   "metallic": 0.0,
+   "textures": {
+    "BaseColor": "Assets/Art/Textures/Environment/T_wood_dark_BaseColor.png",
+    "Normal": "Assets/Art/Textures/Environment/T_wood_dark_Normal.png",
+    "MaskMap": "Assets/Art/Textures/Environment/T_wood_dark_MaskMap.png"
+   },
+   "tiling_m": 2.0
   },
   "M_wood_dock_wet": {
    "albedo_srgb": "#4A3E32",
@@ -4955,7 +5065,7 @@
     }
    ],
    "materials": [
-    "M_trim_paint",
+    "M_plaster_white",
     "M_velvet_red",
     "M_gilt",
     "M_museum_marble",
@@ -5002,7 +5112,7 @@
     "M_museum_marble_ruined",
     "M_plaster_stained",
     "M_museum_paint_ruined",
-    "M_trim_paint",
+    "M_plaster_white",
     "M_stone_granite",
     "M_mahogany_rotten",
     "M_ooze_black"
@@ -5134,7 +5244,7 @@
     "M_museum_paint",
     "M_mahogany",
     "M_brass_tarnished",
-    "M_trim_paint",
+    "M_plaster_white",
     "M_gilt",
     "M_canvas_dark",
     "M_canvas_sky",
@@ -5233,7 +5343,7 @@
     "M_museum_paint",
     "M_mahogany",
     "M_brass_tarnished",
-    "M_trim_paint"
+    "M_plaster_white"
    ],
    "sockets": [],
    "tags": []
@@ -5326,7 +5436,7 @@
     "M_museum_paint",
     "M_mahogany",
     "M_brass_tarnished",
-    "M_trim_paint",
+    "M_plaster_white",
     "M_lamp_glow",
     "M_paper_aged"
    ],
@@ -5422,7 +5532,7 @@
    "materials": [
     "M_museum_paint",
     "M_mahogany",
-    "M_trim_paint",
+    "M_plaster_white",
     "M_canvas_sky",
     "M_velvet_red",
     "M_brass_tarnished"
@@ -6772,39 +6882,39 @@
    "grid_snap_m": 4,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.7,
-    3.98
+    4.13,
+    4.41
    ],
-   "height_m": 4.37,
+   "height_m": 5.18,
    "bounds_min": [
-    -2.337,
-    -0.24,
-    -1.653
+    -1.839,
+    -0.326,
+    -2.455
    ],
    "bounds_max": [
-    1.36,
-    4.129,
-    2.323
+    2.294,
+    4.856,
+    1.954
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_AppleTree_A_LOD0",
-     "tris": 2204
+     "tris": 3845
     },
     {
      "name": "PR_AppleTree_A_LOD1",
-     "tris": 881
+     "tris": 892
     }
    ],
    "materials": [
     "M_bark",
     "M_foliage_ash",
-    "M_pumpkin"
+    "M_apple_withered"
    ],
    "sockets": [],
    "tags": [],
-   "note": "gnarled orchard apple tree, ash-grey foliage, ~5 m; 4 m footprint"
+   "note": "old orchard apple tree, twig cards with the last ash-grey leaves, ~4.5 m; 4 m footprint"
   },
   {
    "id": "PR_AppleTree_B",
@@ -6814,39 +6924,39 @@
    "grid_snap_m": 4,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    4.06,
-    3.67
+    4.83,
+    4.75
    ],
-   "height_m": 4.25,
+   "height_m": 4.56,
    "bounds_min": [
-    -2.804,
-    -0.281,
-    -2.173
+    -2.448,
+    -0.347,
+    -2.637
    ],
    "bounds_max": [
-    1.26,
-    3.97,
-    1.5
+    2.382,
+    4.216,
+    2.112
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_AppleTree_B_LOD0",
-     "tris": 2204
+     "tris": 5105
     },
     {
      "name": "PR_AppleTree_B_LOD1",
-     "tris": 881
+     "tris": 1146
     }
    ],
    "materials": [
     "M_bark",
     "M_foliage_ash",
-    "M_pumpkin"
+    "M_apple_withered"
    ],
    "sockets": [],
    "tags": [],
-   "note": "gnarled orchard apple tree, ash-grey foliage, ~5 m; 4 m footprint"
+   "note": "old orchard apple tree, twig cards with the last ash-grey leaves, ~4.5 m; 4 m footprint"
   },
   {
    "id": "PR_AppleTree_C",
@@ -6856,39 +6966,39 @@
    "grid_snap_m": 4,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    4.06,
-    3.63
+    5.63,
+    5.34
    ],
-   "height_m": 4.25,
+   "height_m": 4.05,
    "bounds_min": [
-    -2.758,
-    -0.229,
-    -1.726
+    -2.97,
+    -0.275,
+    -2.608
    ],
    "bounds_max": [
-    1.305,
-    4.02,
-    1.907
+    2.664,
+    3.771,
+    2.729
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_AppleTree_C_LOD0",
-     "tris": 2204
+     "tris": 4126
     },
     {
      "name": "PR_AppleTree_C_LOD1",
-     "tris": 881
+     "tris": 947
     }
    ],
    "materials": [
     "M_bark",
     "M_foliage_ash",
-    "M_pumpkin"
+    "M_apple_withered"
    ],
    "sockets": [],
    "tags": [],
-   "note": "gnarled orchard apple tree, ash-grey foliage, ~5 m; 4 m footprint"
+   "note": "old orchard apple tree, twig cards with the last ash-grey leaves, ~4.5 m; 4 m footprint"
   },
   {
    "id": "PR_AppleTree_HueOvergrown",
@@ -6898,34 +7008,36 @@
    "grid_snap_m": 4,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    2.37,
-    3.49
+    4.37,
+    4.16
    ],
-   "height_m": 3.77,
+   "height_m": 5.25,
    "bounds_min": [
-    -0.982,
-    -0.266,
-    -2.293
+    -1.533,
+    -0.372,
+    -1.812
    ],
    "bounds_max": [
-    1.388,
-    3.502,
-    1.192
+    2.84,
+    4.881,
+    2.344
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_AppleTree_HueOvergrown_LOD0",
-     "tris": 2052
+     "tris": 6526
     },
     {
      "name": "PR_AppleTree_HueOvergrown_LOD1",
-     "tris": 820
+     "tris": 1593
     }
    ],
    "materials": [
     "M_bark",
-    "M_hue_emissive"
+    "M_foliage_ash",
+    "M_hue_emissive",
+    "M_apple_withered"
    ],
    "sockets": [],
    "tags": [
@@ -6944,26 +7056,26 @@
     0.64,
     0.64
    ],
-   "height_m": 0.9,
+   "height_m": 0.91,
    "bounds_min": [
-    -0.322,
+    -0.321,
     0.0,
     -0.322
    ],
    "bounds_max": [
-    0.322,
-    0.9,
-    0.322
+    0.321,
+    0.905,
+    0.321
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Barrel_LOD0",
-     "tris": 856
+     "tris": 3176
     },
     {
      "name": "PR_Barrel_LOD1",
-     "tris": 342
+     "tris": 1270
     }
    ],
    "materials": [
@@ -6974,7 +7086,7 @@
    "tags": [
     "breakable"
    ],
-   "note": "oak barrel 0.65 dia x 0.9 m"
+   "note": "oak barrel 0.65 dia x 0.9 m, sixteen staves, four hoops"
   },
   {
    "id": "PR_Barrel_Salt",
@@ -6985,28 +7097,28 @@
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
     0.64,
-    0.64
+    0.65
    ],
-   "height_m": 0.94,
+   "height_m": 0.93,
    "bounds_min": [
     -0.322,
     0.0,
-    -0.322
+    -0.324
    ],
    "bounds_max": [
     0.322,
-    0.937,
-    0.322
+    0.934,
+    0.325
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Barrel_Salt_LOD0",
-     "tris": 1060
+     "tris": 3576
     },
     {
      "name": "PR_Barrel_Salt_LOD1",
-     "tris": 424
+     "tris": 1430
     }
    ],
    "materials": [
@@ -7029,37 +7141,38 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.6,
-    0.6
+    0.79,
+    0.81
    ],
    "height_m": 0.6,
    "bounds_min": [
-    -0.3,
+    -0.31,
     0.0,
-    -0.3
+    -0.507
    ],
    "bounds_max": [
-    0.3,
-    0.6,
-    0.3
+    0.478,
+    0.597,
+    0.307
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Bollard_LOD0",
-     "tris": 162
+     "tris": 1426
     },
     {
      "name": "PR_Bollard_LOD1",
-     "tris": 64
+     "tris": 570
     }
    ],
    "materials": [
-    "M_iron_rusted"
+    "M_iron_rusted",
+    "M_rope"
    ],
    "sockets": [],
    "tags": [],
-   "note": "cast-iron mooring bollard 0.6 m"
+   "note": "cast-iron mooring bollard 0.6 m, three turns of hawser"
   },
   {
    "id": "PR_Brazier",
@@ -7069,29 +7182,29 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.91,
-    0.86
+    0.97,
+    0.92
    ],
-   "height_m": 1.06,
+   "height_m": 1.07,
    "bounds_min": [
-    -0.473,
+    -0.522,
     -0.007,
-    -0.429
+    -0.461
    ],
    "bounds_max": [
-    0.44,
-    1.056,
-    0.429
+    0.452,
+    1.066,
+    0.461
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Brazier_LOD0",
-     "tris": 468
+     "tris": 1764
     },
     {
      "name": "PR_Brazier_LOD1",
-     "tris": 186
+     "tris": 704
     }
    ],
    "materials": [
@@ -7122,35 +7235,39 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.92,
-    0.57
+    1.02,
+    0.58
    ],
-   "height_m": 0.68,
+   "height_m": 0.62,
    "bounds_min": [
-    -0.46,
+    -0.508,
     0.0,
-    -0.28
+    -0.285
    ],
    "bounds_max": [
-    0.46,
-    0.675,
-    0.29
+    0.508,
+    0.625,
+    0.297
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Chest_Strongbox_LOD0",
-     "tris": 228
+     "tris": 2682
     },
     {
      "name": "PR_Chest_Strongbox_LOD1",
-     "tris": 91
+     "tris": 1072
     }
    ],
    "materials": [
     "M_wood_dark",
+    "M_wood_dock_wet",
     "M_iron_painted_black",
-    "M_brass_tarnished"
+    "M_iron_rusted",
+    "M_brass_tarnished",
+    "M_coal",
+    "M_rope"
    ],
    "sockets": [
     {
@@ -7227,33 +7344,33 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    1.0,
-    1.03
+    1.01,
+    1.01
    ],
-   "height_m": 1.0,
+   "height_m": 1.02,
    "bounds_min": [
-    -0.5,
-    0.0,
-    -0.515
+    -0.504,
+    -0.003,
+    -0.504
    ],
    "bounds_max": [
-    0.5,
-    1.0,
-    0.515
+    0.504,
+    1.017,
+    0.504
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Crate_1m_LOD0",
-     "tris": 180
+     "tris": 1028
     },
     {
      "name": "PR_Crate_1m_LOD1",
-     "tris": 72
+     "tris": 410
     }
    ],
    "materials": [
-    "M_wood_floor",
+    "M_wood_dark",
     "M_wood_dock_wet"
    ],
    "sockets": [],
@@ -7270,33 +7387,33 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.6,
-    0.63
+    0.61,
+    0.61
    ],
-   "height_m": 0.6,
+   "height_m": 0.62,
    "bounds_min": [
-    -0.3,
-    0.0,
-    -0.315
+    -0.304,
+    -0.004,
+    -0.304
    ],
    "bounds_max": [
-    0.3,
-    0.6,
-    0.315
+    0.304,
+    0.617,
+    0.304
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Crate_Small_LOD0",
-     "tris": 180
+     "tris": 876
     },
     {
      "name": "PR_Crate_Small_LOD1",
-     "tris": 72
+     "tris": 350
     }
    ],
    "materials": [
-    "M_wood_floor",
+    "M_wood_dark",
     "M_wood_dock_wet"
    ],
    "sockets": [],
@@ -7313,33 +7430,33 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    2.1,
+    2.11,
     1.91
    ],
-   "height_m": 2.0,
+   "height_m": 2.03,
    "bounds_min": [
-    -1.054,
+    -1.058,
     0.0,
-    -0.599
+    -0.597
    ],
    "bounds_max": [
-    1.045,
-    2.0,
-    1.311
+    1.049,
+    2.029,
+    1.313
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Crate_Stack_LOD0",
-     "tris": 720
+     "tris": 2148
     },
     {
      "name": "PR_Crate_Stack_LOD1",
-     "tris": 288
+     "tris": 858
     }
    ],
    "materials": [
-    "M_wood_floor",
+    "M_wood_dark",
     "M_wood_dock_wet"
    ],
    "sockets": [],
@@ -7359,7 +7476,7 @@
     0.6,
     0.6
    ],
-   "height_m": 0.9,
+   "height_m": 0.88,
    "bounds_min": [
     -0.3,
     0.0,
@@ -7367,18 +7484,18 @@
    ],
    "bounds_max": [
     0.3,
-    0.895,
-    0.3
+    0.882,
+    0.297
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Drum_Kerosene_LOD0",
-     "tris": 216
+     "tris": 900
     },
     {
      "name": "PR_Drum_Kerosene_LOD1",
-     "tris": 86
+     "tris": 360
     }
    ],
    "materials": [
@@ -7389,7 +7506,7 @@
    "tags": [
     "explodable"
    ],
-   "note": "55-gal steel drum 0.58 x 0.88 m"
+   "note": "55-gal steel drum 0.58 x 0.88 m, dented"
   },
   {
    "id": "PR_FireHydrant",
@@ -7400,33 +7517,34 @@
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
     0.4,
-    0.32
+    0.38
    ],
-   "height_m": 0.8,
+   "height_m": 0.78,
    "bounds_min": [
-    -0.2,
+    -0.201,
     0.0,
-    -0.16
+    -0.165
    ],
    "bounds_max": [
-    0.2,
-    0.8,
-    0.16
+    0.201,
+    0.778,
+    0.211
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_FireHydrant_LOD0",
-     "tris": 246
+     "tris": 1516
     },
     {
      "name": "PR_FireHydrant_LOD1",
-     "tris": 98
+     "tris": 606
     }
    ],
    "materials": [
     "M_iron_painted_black",
-    "M_brass_tarnished"
+    "M_brass_tarnished",
+    "M_iron_rusted"
    ],
    "sockets": [],
    "tags": [],
@@ -7440,38 +7558,39 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.8,
+    0.81,
     0.5
    ],
-   "height_m": 0.25,
+   "height_m": 0.26,
    "bounds_min": [
-    -0.4,
-    0.0,
-    -0.25
+    -0.404,
+    -0.014,
+    -0.249
    ],
    "bounds_max": [
-    0.4,
-    0.25,
-    0.25
+    0.401,
+    0.246,
+    0.249
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_FishBox_LOD0",
-     "tris": 140
+     "tris": 1904
     },
     {
      "name": "PR_FishBox_LOD1",
-     "tris": 56
+     "tris": 760
     }
    ],
    "materials": [
     "M_wood_dock_wet",
-    "M_salt_crust"
+    "M_salt_crust",
+    "M_fish_scale"
    ],
    "sockets": [],
    "tags": [],
-   "note": "open fish box 0.8 x 0.5 x 0.25 m"
+   "note": "open fish box 0.8 x 0.5 x 0.25 m, salted herring"
   },
   {
    "id": "PR_GasLampPost",
@@ -7534,37 +7653,37 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.7,
-    0.4
+    0.65,
+    0.42
    ],
-   "height_m": 1.4,
+   "height_m": 1.47,
    "bounds_min": [
-    -0.35,
-    0.0,
-    -0.2
+    -0.339,
+    -0.068,
+    -0.212
    ],
    "bounds_max": [
-    0.35,
-    1.4,
-    0.2
+    0.311,
+    1.403,
+    0.212
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Gravestone_Cross_LOD0",
-     "tris": 132
+     "tris": 1324
     },
     {
      "name": "PR_Gravestone_Cross_LOD1",
-     "tris": 52
+     "tris": 529
     }
    ],
    "materials": [
-    "M_stone_granite"
+    "M_stone_worn"
    ],
    "sockets": [],
    "tags": [],
-   "note": "granite Celtic-ish cross 1.4 m on a plinth"
+   "note": "granite ringed cross 1.4 m on a plinth"
   },
   {
    "id": "PR_Gravestone_Leaning",
@@ -7574,33 +7693,34 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.87,
-    0.71
+    1.06,
+    0.91
    ],
-   "height_m": 0.7,
+   "height_m": 0.87,
    "bounds_min": [
-    -0.528,
-    -0.012,
-    -0.082
+    -0.581,
+    -0.145,
+    -0.103
    ],
    "bounds_max": [
-    0.341,
-    0.691,
-    0.633
+    0.482,
+    0.726,
+    0.804
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Gravestone_Leaning_LOD0",
-     "tris": 32
+     "tris": 1032
     },
     {
      "name": "PR_Gravestone_Leaning_LOD1",
-     "tris": 12
+     "tris": 412
     }
    ],
    "materials": [
-    "M_stone_granite"
+    "M_stone_worn",
+    "M_mud"
    ],
    "sockets": [],
    "tags": [],
@@ -7614,33 +7734,34 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    2.1,
-    1.1
+    2.09,
+    1.11
    ],
-   "height_m": 0.8,
+   "height_m": 0.86,
    "bounds_min": [
-    -1.05,
-    0.0,
-    -0.55
+    -1.047,
+    -0.056,
+    -0.556
    ],
    "bounds_max": [
-    1.05,
-    0.8,
-    0.55
+    1.045,
+    0.803,
+    0.552
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Gravestone_Ledger_LOD0",
-     "tris": 136
+     "tris": 2240
     },
     {
      "name": "PR_Gravestone_Ledger_LOD1",
-     "tris": 54
+     "tris": 896
     }
    ],
    "materials": [
-    "M_stone_granite"
+    "M_stone_worn",
+    "M_rock_wet"
    ],
    "sockets": [],
    "tags": [],
@@ -7654,33 +7775,34 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.9,
-    0.9
+    0.91,
+    0.91
    ],
-   "height_m": 2.4,
+   "height_m": 2.44,
    "bounds_min": [
-    -0.45,
-    0.0,
-    -0.45
+    -0.455,
+    -0.064,
+    -0.453
    ],
    "bounds_max": [
-    0.45,
-    2.4,
-    0.45
+    0.456,
+    2.38,
+    0.458
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Gravestone_Obelisk_LOD0",
-     "tris": 42
+     "tris": 1392
     },
     {
      "name": "PR_Gravestone_Obelisk_LOD1",
-     "tris": 16
+     "tris": 556
     }
    ],
    "materials": [
-    "M_stone_granite"
+    "M_stone_worn",
+    "M_rock_wet"
    ],
    "sockets": [],
    "tags": [],
@@ -7694,38 +7816,39 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.93,
-    0.78
+    1.09,
+    0.94
    ],
-   "height_m": 1.09,
+   "height_m": 1.14,
    "bounds_min": [
-    -0.468,
-    -0.04,
-    -0.118
+    -0.547,
+    -0.122,
+    -0.115
    ],
    "bounds_max": [
-    0.463,
-    1.05,
-    0.665
+    0.544,
+    1.02,
+    0.823
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Gravestone_Rounded_LOD0",
-     "tris": 120
+     "tris": 916
     },
     {
      "name": "PR_Gravestone_Rounded_LOD1",
-     "tris": 48
+     "tris": 366
     }
    ],
    "materials": [
-    "M_stone_granite",
-    "M_grass_grey"
+    "M_stone_worn",
+    "M_coal",
+    "M_mud"
    ],
    "sockets": [],
    "tags": [],
-   "note": "slate headstone 0.6 x 1.0 m, round top"
+   "note": "slate headstone 0.6 x 1.0 m, round top, a sunk field for the name"
   },
   {
    "id": "PR_HavenLamp_BarnLantern",
@@ -7790,33 +7913,33 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.8,
-    0.8
+    0.82,
+    0.83
    ],
-   "height_m": 3.52,
+   "height_m": 3.57,
    "bounds_min": [
-    -0.4,
-    0.0,
-    -0.4
+    -0.414,
+    -0.053,
+    -0.411
    ],
    "bounds_max": [
-    0.4,
+    0.411,
     3.518,
-    0.4
+    0.42
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_HavenLamp_Post_LOD0",
-     "tris": 590
+     "tris": 1270
     },
     {
      "name": "PR_HavenLamp_Post_LOD1",
-     "tris": 236
+     "tris": 508
     }
    ],
    "materials": [
-    "M_stone_granite",
+    "M_stone_worn",
     "M_iron_painted_black",
     "M_brass_tarnished",
     "M_glass_grimy",
@@ -7846,29 +7969,29 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    1.0,
-    0.51
+    1.15,
+    0.67
    ],
-   "height_m": 0.41,
+   "height_m": 0.48,
    "bounds_min": [
-    -0.5,
-    -0.005,
-    -0.255
+    -0.58,
+    -0.009,
+    -0.336
    ],
    "bounds_max": [
-    0.5,
-    0.405,
-    0.255
+    0.572,
+    0.471,
+    0.329
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_HayBale_LOD0",
-     "tris": 36
+     "tris": 2152
     },
     {
      "name": "PR_HayBale_LOD1",
-     "tris": 14
+     "tris": 860
     }
    ],
    "materials": [
@@ -7889,38 +8012,40 @@
    "grid_snap_m": 4,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.66,
-    3.78
+    4.23,
+    4.22
    ],
-   "height_m": 3.4,
+   "height_m": 3.44,
    "bounds_min": [
-    -1.816,
-    0.0,
-    -1.875
+    -2.152,
+    -0.091,
+    -2.03
    ],
    "bounds_max": [
-    1.841,
-    3.4,
-    1.903
+    2.079,
+    3.352,
+    2.191
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Haystack_LOD0",
-     "tris": 376
+     "tris": 2586
     },
     {
      "name": "PR_Haystack_LOD1",
-     "tris": 150
+     "tris": 1034
     }
    ],
    "materials": [
     "M_hay",
-    "M_wood_dock_wet"
+    "M_bark",
+    "M_rope",
+    "M_rock_wet"
    ],
    "sockets": [],
    "tags": [],
-   "note": "domed rick 3.6 m dia x 2.8 m with stack pole"
+   "note": "weathered rick 3.6 m dia x 2.8 m with stack pole, straw rope and stones to hold it"
   },
   {
    "id": "PR_HitchingPost",
@@ -7930,29 +8055,29 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.29,
-    0.16
+    0.2,
+    0.19
    ],
-   "height_m": 1.19,
+   "height_m": 1.12,
    "bounds_min": [
-    -0.208,
+    -0.102,
     0.0,
-    -0.08
+    -0.097
    ],
    "bounds_max": [
-    0.08,
-    1.185,
-    0.08
+    0.1,
+    1.118,
+    0.097
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_HitchingPost_LOD0",
-     "tris": 168
+     "tris": 676
     },
     {
      "name": "PR_HitchingPost_LOD1",
-     "tris": 66
+     "tris": 270
     }
    ],
    "materials": [
@@ -7961,7 +8086,7 @@
    ],
    "sockets": [],
    "tags": [],
-   "note": "cast-iron horse-head hitching post 1.1 m"
+   "note": "cast-iron hitching post 1.1 m, ring through an acorn head"
   },
   {
    "id": "PR_Lantern_Kerosene",
@@ -8042,16 +8167,16 @@
    "lods": [
     {
      "name": "PR_LobsterPot_LOD0",
-     "tris": 460
+     "tris": 446
     },
     {
      "name": "PR_LobsterPot_LOD1",
-     "tris": 184
+     "tris": 178
     }
    ],
    "materials": [
     "M_wood_dock_wet",
-    "M_net",
+    "M_net_mesh",
     "M_rope",
     "M_clapboard_painted_green"
    ],
@@ -8337,7 +8462,7 @@
     "M_burlap",
     "M_bone",
     "M_canvas_dark",
-    "M_trim_paint",
+    "M_plaster_white",
     "M_iron_painted_black"
    ],
    "sockets": [],
@@ -8380,7 +8505,7 @@
     "M_museum_marble_ruined",
     "M_bone",
     "M_canvas_dark",
-    "M_trim_paint",
+    "M_plaster_white",
     "M_ooze_black"
    ],
    "sockets": [],
@@ -8673,7 +8798,7 @@
    "materials": [
     "M_stone_granite",
     "M_gilt",
-    "M_trim_paint"
+    "M_plaster_white"
    ],
    "sockets": [],
    "tags": []
@@ -10170,38 +10295,40 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    1.66,
-    1.33
+    1.96,
+    1.4
    ],
-   "height_m": 0.33,
+   "height_m": 0.42,
    "bounds_min": [
-    -0.83,
-    0.085,
-    -0.667
+    -0.98,
+    -0.021,
+    -0.699
    ],
    "bounds_max": [
-    0.832,
-    0.412,
-    0.663
+    0.98,
+    0.402,
+    0.699
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_NetPile_LOD0",
-     "tris": 644
+     "tris": 2758
     },
     {
      "name": "PR_NetPile_LOD1",
-     "tris": 256
+     "tris": 1103
     }
    ],
    "materials": [
-    "M_net",
-    "M_wood_floor"
+    "M_net_tarred",
+    "M_net_mesh",
+    "M_rope",
+    "M_cork"
    ],
    "sockets": [],
    "tags": [],
-   "note": "heap of fishing net with cork floats"
+   "note": "heap of tarred fishing net, head rope with cork floats"
   },
   {
    "id": "PR_Pumpkin",
@@ -10211,29 +10338,29 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.6,
-    0.54
+    0.53,
+    0.52
    ],
-   "height_m": 0.46,
+   "height_m": 0.4,
    "bounds_min": [
-    -0.3,
-    0.0,
-    -0.271
+    -0.286,
+    -0.01,
+    -0.258
    ],
    "bounds_max": [
-    0.3,
-    0.458,
-    0.271
+    0.242,
+    0.388,
+    0.266
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Pumpkin_LOD0",
-     "tris": 300
+     "tris": 904
     },
     {
      "name": "PR_Pumpkin_LOD1",
-     "tris": 120
+     "tris": 360
     }
    ],
    "materials": [
@@ -10252,39 +10379,39 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    1.65,
-    1.7
+    1.8,
+    1.68
    ],
-   "height_m": 0.53,
+   "height_m": 0.51,
    "bounds_min": [
-    -0.658,
-    0.0,
-    -0.716
+    -0.915,
+    -0.01,
+    -0.817
    ],
    "bounds_max": [
-    0.995,
-    0.534,
-    0.987
+    0.887,
+    0.501,
+    0.863
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Pumpkin_Patch_LOD0",
-     "tris": 1844
+     "tris": 3924
     },
     {
      "name": "PR_Pumpkin_Patch_LOD1",
-     "tris": 736
+     "tris": 1568
     }
    ],
    "materials": [
     "M_pumpkin",
     "M_bark",
-    "M_foliage_ash"
+    "M_burlap"
    ],
    "sockets": [],
    "tags": [],
-   "note": "cluster of 6 pumpkins with vines on a 2 m patch"
+   "note": "six pumpkins on a dead vine, 2 m patch"
   },
   {
    "id": "PR_RopeCoil",
@@ -10294,29 +10421,29 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.77,
-    0.76
+    1.03,
+    0.75
    ],
-   "height_m": 0.23,
+   "height_m": 0.24,
    "bounds_min": [
-    -0.38,
-    0.006,
-    -0.363
+    -0.39,
+    -0.005,
+    -0.38
    ],
    "bounds_max": [
-    0.39,
-    0.24,
-    0.395
+    0.638,
+    0.235,
+    0.37
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_RopeCoil_LOD0",
-     "tris": 796
+     "tris": 1364
     },
     {
      "name": "PR_RopeCoil_LOD1",
-     "tris": 318
+     "tris": 544
     }
    ],
    "materials": [
@@ -10324,7 +10451,7 @@
    ],
    "sockets": [],
    "tags": [],
-   "note": "coiled hawser 0.8 m"
+   "note": "coiled hawser 0.8 m, its end thrown over"
   },
   {
    "id": "PR_Rowboat",
@@ -10376,36 +10503,38 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    1.76,
-    0.6
+    2.12,
+    0.63
    ],
-   "height_m": 2.47,
+   "height_m": 2.57,
    "bounds_min": [
-    -0.879,
-    0.0,
-    -0.3
+    -1.067,
+    -0.101,
+    -0.302
    ],
    "bounds_max": [
-    0.879,
-    2.474,
-    0.298
+    1.055,
+    2.472,
+    0.329
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Scarecrow_Frame_LOD0",
-     "tris": 344
+     "tris": 2856
     },
     {
      "name": "PR_Scarecrow_Frame_LOD1",
-     "tris": 136
+     "tris": 1142
     }
    ],
    "materials": [
-    "M_wood_dock_wet",
-    "M_burlap",
+    "M_bark",
+    "M_rope",
     "M_wool_coat",
-    "M_hay"
+    "M_hay",
+    "M_burlap",
+    "M_coal"
    ],
    "sockets": [
     {
@@ -10540,34 +10669,36 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    2.0,
-    2.0
+    1.97,
+    1.97
    ],
-   "height_m": 4.0,
+   "height_m": 4.11,
    "bounds_min": [
-    -1.0,
-    0.0,
-    -1.0
+    -0.987,
+    -0.123,
+    -0.984
    ],
    "bounds_max": [
-    1.0,
-    4.0,
-    1.0
+    0.987,
+    3.982,
+    0.986
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_WaypointObelisk_LOD0",
-     "tris": 730
+     "tris": 5846
     },
     {
      "name": "PR_WaypointObelisk_LOD1",
-     "tris": 292
+     "tris": 2338
     }
    ],
    "materials": [
-    "M_stone_granite",
+    "M_rock_wet",
+    "M_iron_rusted",
     "M_brass_tarnished",
+    "M_copper_verdigris",
     "M_lamp_glow"
    ],
    "sockets": [
@@ -10575,7 +10706,7 @@
      "name": "socket_glow",
      "pos": [
       -0.0,
-      2.1,
+      2.05,
       0.6
      ]
     }
@@ -10584,7 +10715,7 @@
     "waypoint",
     "interactable"
    ],
-   "note": "2 x 2 x 4 m granite obelisk with a brass star chart; star studs use lamp_glow for the active state"
+   "note": "2 x 2 x 4 m standing seamark: one hewn granite shaft in a stepped foot, a brass star chart let into its face; star studs use lamp_glow for the active state"
   }
  ]
 }

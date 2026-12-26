@@ -14,9 +14,17 @@ namespace DrownedStar.Game.Animation
 
         private const int Stances = 3;
 
+        // People with a name stand as they are: the old one stooped, the landlady with folded hands.
+        private static readonly Dictionary<string, int> Own = new Dictionary<string, int>
+        {
+            ["npc_ozias_pell"] = 6, ["npc_ruth_ingersoll"] = 1, ["npc_silas_penhallow"] = 2, ["npc_adelaide_voss"] = 3, ["npc_townsfolk_female"] = 1, ["npc_constance_wainwright"] = 4,
+            ["npc_delphine_rook"] = 5, ["npc_amos_tilley"] = 5, ["npc_dutch_calloway"] = 2, ["npc_winifred_oakes"] = 3, ["npc_townsfolk_male"] = 2, ["npc_ada_thessaly"] = 1
+        };
+
         /// <summary>The way somebody of the town stands; always the same for the same person.</summary>
         public static string PeopleSet(string id)
         {
+            if (id != null && Own.TryGetValue(id, out int own)) return "people_" + own;
             int sum = 0;
             foreach (char c in id ?? "") sum = (sum * 31 + c) & 0xffff;
             return "people_" + (1 + sum % Stances);

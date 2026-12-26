@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_fish_scale
+    second: {fileID: 2100000, guid: 4e8cd0162363981499b2b59fdaf55e4b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_salt_crust
     second: {fileID: 2100000, guid: 69bc50d81db7fd241bbff3e384e668dc, type: 2}
   - first:

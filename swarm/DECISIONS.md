@@ -653,3 +653,12 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D739. Below the crotch each trouser leg follows its own leg only; what the other leg held goes to the hips. Reason: with shared weights the cloth between the thighs was dragged into the gap and tore on every man.
 - D740. For the bake the legs are moved apart by up to 3 cm and put back afterwards (`part_legs` in `tools/blender/people/game.py`). Reason: the thighs touch in the rest pose, the rays started inside the other leg and painted a dark patch without weave.
 - D741. Pinned-up hair, loose hair and the combed hair of hatless men come from one hair shell (`bob` in `woman.py`) with a rounded crown and a hairline per person; no loose locks on men. Reason: the old shells were flat on top, and loose locks came through hats.
+- D742. Dead enemies have a second shape for the clothes (shape key "Fallen") that `EnemyView` fades in. Reason: skirts, roots and the spitter's sac stood up stiffly from a lying body.
+- D743. The townspeople and enemies have faces of their own from CC0 MakeHuman shape targets, listed in `who.py`. Reason: the outside review saw one face on everyone.
+- D744. There are six ways of standing and walking, chosen per person in `ClipLibrary`. Reason: a crowd in one pose looks like copies.
+- D745. The enemy lunge keeps the arms below the face. Reason: the attack hid the one thing that makes each enemy readable.
+- D746. Trees are own meshes with bark and twig cards and their own far version (`trees.py`), not the decimated kit shapes. Reason: decimation tore the twigs apart.
+- D747. Props are joined from separate worn boards, staves and hewn stones (`joinery.py`, `fam_props2.py`) under the old names. Reason: the scenes keep every placement.
+- D748. Kit materials can be cut out (`cutout` in the manifest) for twigs and nets. Reason: modelled strands cost too many triangles.
+- D749. `ArtPipeline.BuildPieces` (`ART_PIECES=ID,ID`) imports only the named pieces and brings the scenes' triplanar material copies up to date. Reason: a full import takes long, and the copies kept the old flat surfaces.
+- D750. Dark wood, trim paint, brass, copper and mahogany got scanned surfaces; museum mouldings stay plain plaster white. Reason: flat colours beside scans looked like plastic, and peeling paint does not fit a kept museum.

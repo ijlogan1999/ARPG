@@ -17,6 +17,8 @@ namespace DrownedStar.Editor.Art
         public Color? Emission;
         public float EmissionEv100;
         public float Alpha = 1;
+        /// <summary>Alpha below which a card (twigs, net) has a hole; 0 = solid.</summary>
+        public float Cutout;
         public bool Transparent, DoubleSided, Unlit;
     }
 
@@ -167,6 +169,7 @@ namespace DrownedStar.Editor.Art
                     Name = p.Name, Set = "Environment", BaseColor = baseMap != null ? Color.white : albedo, BaseMap = baseMap,
                     NormalMap = (string)m["textures"]?["Normal"], MaskMap = (string)m["textures"]?["MaskMap"],
                     Transparent = alpha.HasValue, Alpha = alpha ?? 1,
+                    Cutout = (float?)m["cutout"] ?? 0, DoubleSided = m["cutout"] != null,
                 };
                 if (s.MaskMap == null) { s.Smoothness = 1 - (float)m["roughness"]; s.Metallic = (float)m["metallic"]; }
                 if ((bool?)m["emissive"] == true) { s.Emission = albedo; s.EmissionEv100 = p.Name == "M_hue_emissive" ? 8 : 7; }

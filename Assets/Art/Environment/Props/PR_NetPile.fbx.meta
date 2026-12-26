@@ -7,8 +7,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_cork
+    second: {fileID: 2100000, guid: 936556af1ea4a074f810b6fe7e6931bf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_net
     second: {fileID: 2100000, guid: b80cea639451fb14aa39af48feb16dae, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_net_mesh
+    second: {fileID: 2100000, guid: 81981bef551c8f1468e8fd557f2ea694, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_net_tarred
+    second: {fileID: 2100000, guid: 97ef038f3cd4fae4ca3e909951877517, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_rope
+    second: {fileID: 2100000, guid: 6d53f1f7aad5bc64a87ea777029523b6, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

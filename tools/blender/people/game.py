@@ -106,6 +106,30 @@ def part_legs(o, k, w):
     d = (g * .03 * np.clip(1 - u / .13, 0, 1) * t * t * (3 - 2 * t)).astype(np.float32); X[:, 0] += d; o.data.vertices.foreach_set("co", X.ravel()); o.data.attributes.new("parted", "FLOAT", "POINT").data.foreach_set("value", d); o.data.update()
 
 
+HANGS = dict(coat=0, skirt=0, pillar=1, chasuble=1, apron=1, aband=1, stole=1, orphrey=1, rope=1, shells=1, roots=0, sac=0)  # part: how many layers lie under it
+
+
+def fallen(o, k):
+    """The shape "Fallen": on a dead body a skirt or an open coat does not stand up like a tent, it sinks onto the legs. Depth is pressed together, some of the width gained goes to the sides."""
+    if k not in HANGS or not str(ID).startswith("enemy_"): return
+    X = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", X); X = X.reshape(-1, 3); z = X[:, 2]
+    if k == "roots":  # the middle line of every root lies down, its thickness stays
+        e = np.array([q.vertices[:] for q in o.data.edges]); n = np.maximum(np.bincount(e.ravel(), minlength=len(X)), 1); m = X[:, 1].astype(float)
+        for _ in range(60): m = .4 * m + .6 * (np.bincount(e[:, 0], m[e[:, 1]], len(X)) + np.bincount(e[:, 1], m[e[:, 0]], len(X))) / n
+        u = (m - .03) / .11; d = np.zeros_like(X); d[:, 1] = .03 + .11 * u / (1 + np.abs(u) ** 3) ** (1 / 3) - m; o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel()); return
+    t = np.clip((1.16 - z) / .22, 0, 1); t = t * t * (3 - 2 * t); h = np.interp(z, [.1, .5, .95, 1.15], [.070, .095, .135, .160]); c = np.interp(z, [.1, .5, 1.0], [.030, .010, .0])
+    if k == "sac":  # a skin of water: it runs to the lowest place and lies flat on the chest
+        m = X[:, 1].max(); q = (X[:, 1] - m) * .42; a = np.clip((1.40 - z) / .25, 0, 1); d = np.zeros_like(X); d[:, 1] = (m + q - X[:, 1]) * a; d[:, 0] = X[:, 0] * .38 * a; o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel()); return
+    u = (X[:, 1] - c) / h; y = c + (h + .005 * HANGS[k]) * u / (1 + np.abs(u) ** 3) ** (1 / 3) + .010 * np.sin(X[:, 0] * 31 + z * 9) * np.sign(u) * (k != "roots"); d = np.zeros_like(X); d[:, 1] = (y - X[:, 1]) * t; d[:, 0] = X[:, 0] * .12 * t
+    o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel())
+
+
+def fallen_key(o):
+    if "fallen" not in o.data.attributes: return
+    n = len(o.data.vertices); d = np.empty(n * 3, np.float32); o.data.attributes["fallen"].data.foreach_get("vector", d); X = np.empty(n * 3, np.float32); o.data.vertices.foreach_get("co", X); o.data.attributes.remove(o.data.attributes["fallen"])
+    o.shape_key_add(name="Basis", from_mix=False); q = o.shape_key_add(name="Fallen", from_mix=False); q.data.foreach_set("co", X + d); q.value = 0
+
+
 def leg_side(W): return sum(W[:, bones.index("Left" + q)] - W[:, bones.index("Right" + q)] for q in ("UpperLeg", "LowerLeg"))
 
 
@@ -134,7 +158,7 @@ for k in names:
     if c > n: m = l.modifiers.new("d", "DECIMATE"); m.ratio = n / c; m.use_collapse_triangulate = True; apply(l, m)
     part_legs(h, k, leg_side(D[k + "|W"]))
     sg = {l.vertex_groups[b_].index: g_ for b_, g_ in ((bone(a_ + q), g_) for a_, g_ in (("Left", 1), ("Right", -1)) for q in ("UpperLeg", "LowerLeg")) if b_ in l.vertex_groups}; part_legs(l, k, np.array([sum(sg.get(q.group, 0) * q.weight for q in v.groups) for v in l.data.vertices]))
-    l["share"] = share; LOW.append(l); print("PART", k, c, "->", tris(l), "%.1f s" % (time.time() - T0), flush=True)
+    fallen(l, k); l["share"] = share; LOW.append(l); print("PART", k, c, "->", tris(l), "%.1f s" % (time.time() - T0), flush=True)
 
 # one sheet
 for l in LOW:
@@ -159,7 +183,7 @@ s.cycles.samples = 8; bpy.ops.object.bake(type="EMIT")
 if "parted" in low.data.attributes:  # the legs back to where they belong
     X = np.empty(len(low.data.vertices) * 3, np.float32); low.data.vertices.foreach_get("co", X); d = np.empty(len(low.data.vertices), np.float32); low.data.attributes["parted"].data.foreach_get("value", d); X[0::3] -= d; low.data.vertices.foreach_set("co", X); low.data.attributes.remove(low.data.attributes["parted"]); low.data.update()
 low.data.calc_loop_triangles(); T3 = [t_ for t_ in low.data.loop_triangles]; U3 = low.data.uv_layers[0].data; q_ = [(t_.area, abs((U3[t_.loops[1]].uv - U3[t_.loops[0]].uv).cross(U3[t_.loops[2]].uv - U3[t_.loops[0]].uv)) / 2, SHARE and 1) for t_ in T3]; r_ = np.array([(b_ / a_) ** .5 for a_, b_, _ in q_ if a_ > 1e-6]); open(os.path.join(OUT, ID + "_uv.txt"), "w").write("%.4f" % float(np.median(r_))); print("UV PER METRE %.3f" % np.median(r_), flush=True)
-store(R["Normal"], "Normal"); store(R["BaseColor"], "BaseColor"); "Emissive" in R and store(R["Emissive"], "Emissive"); r, a = grab(R["rough"]), grab(R["ao"]); k = np.ones_like(r); k[..., 0] = 0; k[..., 1] = .28 + .72 * a[..., 0]; k[..., 2] = grab(R["weave"])[..., 0]; k[..., 3] = 1 - r[..., 0]
+store(R["Normal"], "Normal"); store(R["BaseColor"], "BaseColor"); "Emissive" in R and store(R["Emissive"], "Emissive"); r, a = grab(R["rough"]), grab(R["ao"]); k = np.ones_like(r); k[..., 0] = 0; k[..., 1] = .28 + .72 * a[..., 0]; k[..., 2] = grab(R["weave"])[..., 0]; k[..., 3] = np.where(k[..., 2] > .9, np.minimum(1 - r[..., 0], .22), 1 - r[..., 0])  # wool is matt, wet or not
 mk = bpy.data.images.new("mask", SIZE, SIZE, alpha=True); mk.colorspace_settings.name = "Non-Color"; mk.alpha_mode = "CHANNEL_PACKED"; mk.pixels.foreach_set(k.astype(np.float32).ravel()); store(mk, "MaskMap")
 
 # bones, lighter version, file
@@ -167,7 +191,7 @@ for h in HIGH: bpy.data.objects.remove(h)
 J = {b: Vector(map(float, p)) for b, p in zip(bones, D["J"])}; TT = {str(b): Vector(map(float, p)) for b, p in zip(D["Tn"], D["T"])}; import rig
 ar = bpy.data.armatures.new("Armature"); ao = hl.link(bpy.data.objects.new("Armature", ar)); only(ao); bpy.ops.object.mode_set(mode="EDIT"); Fr = rig.frames({q: np.array(v) for q, v in J.items()}, {q: np.array(v) for q, v in TT.items()})
 for q in rig.BONES: e = ar.edit_bones.new(bone(q)); e.head = J[q]; e.tail = J[rig.MAIN[q]] if q in rig.MAIN else TT[q]; e.align_roll(Vector(Fr[q][:, 2])); e.parent = ar.edit_bones[bone(rig.PARENT[q])] if rig.PARENT[q] else None
-bpy.ops.object.mode_set(mode="OBJECT"); l1 = low.copy(); l1.data = low.data.copy(); l1.name = l1.data.name = ID + "_LOD1"; hl.link(l1); md = l1.modifiers.new("d", "DECIMATE"); md.ratio = .5; apply(l1, md)
+bpy.ops.object.mode_set(mode="OBJECT"); l1 = low.copy(); l1.data = low.data.copy(); l1.name = l1.data.name = ID + "_LOD1"; hl.link(l1); md = l1.modifiers.new("d", "DECIMATE"); md.ratio = .5; apply(l1, md); fallen_key(low); fallen_key(l1)
 for o in (low, l1):
     only(o); bpy.ops.object.vertex_group_limit_total(limit=4); bpy.ops.object.vertex_group_normalize_all(lock_active=False); o.parent = ao; o.modifiers.new("Armature", "ARMATURE").object = ao
 z = max(v.co.z for v in low.data.vertices); k = float(D["height"]) / z; ao.scale = (k, k, k); only(ao, low, l1); bpy.context.view_layer.objects.active = ao; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)

@@ -4,11 +4,13 @@ Scale is real-world (1928 references, ART_DIRECTION §5). Pivot: bottom-centre o
 unless noted; front looks Unity +Z. Sockets (empties named socket_*) mark light, fire, spawn
 and attach points for the Level Builder / VFX.
 """
+import trees
 import math
 
 from mathutils import Vector
 
 from common import fbm3, rot, T
+from joinery import hewn
 from kit import piece
 
 FAM = "Props"
@@ -47,151 +49,56 @@ def _(mb):
     mb.socket("socket_light", (0, 0, 3.22))
 
 
-@piece("PR_FireHydrant", FAM, snap=2, note="1920s cast-iron hydrant 0.8 m")
-def _(mb):
-    mb.lathe([(0.16, 0), (0.16, 0.05), (0.11, 0.08), (0.11, 0.55), (0.14, 0.58), (0.14, 0.62), (0.1, 0.7),
-              (0.05, 0.78), (0.0, 0.8)], "iron_painted_black", seg=12)
-    for a in (0, 180):
-        mb.cyl((0, 0, 0.42), 0.045, 0.2, "brass_tarnished", seg=8, m=rot(0, 90, a))
-
-
-@piece("PR_HitchingPost", FAM, snap=2, note="cast-iron horse-head hitching post 1.1 m")
-def _(mb):
-    mb.lathe([(0.08, 0), (0.08, 0.05), (0.05, 0.1), (0.045, 0.95), (0.06, 1.0), (0.06, 1.05)], "iron_painted_black", seg=8)
-    mb.box((0.05, 0, 1.1), (0.22, 0.07, 0.1), "iron_painted_black", m=rot(0, -20, 0))
-    ring(mb, (0.15, 0, 1.0), 0.05, 0.008, "iron_rusted", seg=8, pseg=4, m=rot(90, 0, 0))
-
-
 # --------------------------------------------------------------------------- containers
-def barrel_geo(mb, h=0.9, r_end=0.27, r_mid=0.32, base=(0, 0, 0), open_top=False):
-    prof = []
-    for i in range(9):
-        t = i / 8
-        r = r_end + (r_mid - r_end) * math.sin(math.pi * t)
-        prof.append((r, t * h))
-    if open_top:                       # stave thickness, then the inside down to the fill level
-        prof += [(r_end - 0.025, h), (r_end - 0.03, h - 0.1)]
-    mb.lathe(prof, "wood_dock_wet", seg=16, base=base)
-    for t in (0.06, 0.3, 0.7, 0.94):
-        r = r_end + (r_mid - r_end) * math.sin(math.pi * t)
-        ring(mb, (base[0], base[1], base[2] + t * h), r, 0.012, "iron_rusted", seg=16, pseg=4)
-    if not open_top:
-        mb.cyl((base[0], base[1], base[2] + h - 0.03), r_end - 0.02, 0.02, "wood_dock_wet", seg=16)
-
-
-@piece("PR_Barrel", FAM, snap=2, tags=["breakable"], note="oak barrel 0.65 dia x 0.9 m")
-def _(mb):
-    barrel_geo(mb)
-
-
-@piece("PR_Barrel_Salt", FAM, snap=2, tags=["breakable", "quest_prop"], note="open salt barrel, heaped crust")
-def _(mb):
-    barrel_geo(mb, open_top=True)
-    mb.cyl((0, 0, 0.0), 0.26, 0.82, "salt_crust", seg=16)
-    mb.ico((0, 0, 0.82), 0.27, "salt_crust", subdiv=2, scale=(1, 1, 0.45), displace=0.25, seed=4, flatten_below=0.0)
-    for i in range(5):
-        a = i * 1.3
-        mb.box((math.cos(a) * 0.3, math.sin(a) * 0.3, 0.75), (0.05, 0.02, 0.22), "salt_crust", m=rot(0, 0, math.degrees(a) + 90))
-
-
-@piece("PR_Drum_Kerosene", FAM, snap=2, tags=["explodable"], note="55-gal steel drum 0.58 x 0.88 m")
-def _(mb):
-    mb.cyl((0, 0, 0), 0.29, 0.88, "iron_rusted", seg=16)
-    for z in (0.29, 0.59):
-        mb.lathe([(0.3, z - 0.015), (0.3, z + 0.015)], "iron_rusted", seg=16, close_top=False, close_bottom=False)
-    mb.cyl((0.15, 0.05, 0.88), 0.03, 0.015, "brass_tarnished", seg=8)
-
-
-def crate_geo(mb, s=1.0, base=(0, 0, 0), m=None):
-    with mb.at(T(*base) @ (m or rot())):
-        b = 0.06 * s
-        h = s
-        mb.boxmm((-s / 2 + 0.01, -s / 2 + 0.01, 0.01), (s / 2 - 0.01, s / 2 - 0.01, h - 0.01), "wood_floor")
-        for sx in (-1, 1):
-            for sy in (-1, 1):
-                mb.boxmm((sx * s / 2 - (b if sx > 0 else 0), sy * s / 2 - (b if sy > 0 else 0), 0),
-                         (sx * s / 2 + (0 if sx > 0 else b), sy * s / 2 + (0 if sy > 0 else b), h), "wood_dock_wet")
-        for z in (0.0, h - b):
-            for sy in (-1, 1):
-                mb.boxmm((-s / 2, sy * s / 2 - (b if sy > 0 else 0) - 0.005 * sy, z), (s / 2, sy * s / 2 + (0 if sy > 0 else b), z + b), "wood_dock_wet")
-            for sx in (-1, 1):
-                mb.boxmm((sx * s / 2 - (b if sx > 0 else 0), -s / 2, z), (sx * s / 2 + (0 if sx > 0 else b), s / 2, z + b), "wood_dock_wet")
-        # diagonal braces on two faces
-        for sy in (-1, 1):
-            L = math.hypot(s - 2 * b, h - 2 * b)
-            ang = math.degrees(math.atan2(h - 2 * b, s - 2 * b))
-            mb.box((0, sy * (s / 2 + 0.005), h / 2), (L, 0.02, b * 0.9), "wood_dock_wet", m=rot(0, -ang * sy, 0))
-
-
-@piece("PR_Crate_1m", FAM, snap=2, tags=["breakable", "cover"])
-def _(mb):
-    crate_geo(mb, 1.0)
-
-
-@piece("PR_Crate_Small", FAM, snap=2, tags=["breakable"], note="0.6 m crate")
-def _(mb):
-    crate_geo(mb, 0.6)
-
-
-@piece("PR_Crate_Stack", FAM, snap=2, tags=["cover"], note="three 1 m crates + one small, stacked")
-def _(mb):
-    crate_geo(mb, 1.0, (-0.52, 0, 0), rot(0, 0, 3))
-    crate_geo(mb, 1.0, (0.52, 0.05, 0), rot(0, 0, -4))
-    crate_geo(mb, 1.0, (0.0, 0.0, 1.0), rot(0, 0, 12))
-    crate_geo(mb, 0.6, (0.4, -0.9, 0), rot(0, 0, 30))
-
-
-@piece("PR_FishBox", FAM, snap=2, note="open fish box 0.8 x 0.5 x 0.25 m")
-def _(mb):
-    mb.boxmm((-0.4, -0.25, 0), (0.4, 0.25, 0.02), "wood_dock_wet")
-    for sy in (-1, 1):
-        mb.boxmm((-0.4, sy * 0.25 - (0.02 if sy > 0 else 0), 0), (0.4, sy * 0.25 + (0 if sy > 0 else 0.02), 0.25), "wood_dock_wet")
-    for sx in (-1, 1):
-        mb.boxmm((sx * 0.4 - (0.03 if sx > 0 else 0), -0.23, 0), (sx * 0.4 + (0 if sx > 0 else 0.03), 0.23, 0.25), "wood_dock_wet")
-    mb.ico((0, 0, 0.12), 0.2, "salt_crust", subdiv=2, scale=(1.6, 1.0, 0.35), displace=0.2, seed=8)
-
-
-@piece("PR_Chest_Strongbox", FAM, snap=2, tags=["chest", "interactable"], note="iron-bound strongbox 0.9 x 0.55 x 0.6 m; lid hinge socket")
-def _(mb):
-    mb.boxmm((-0.45, -0.27, 0), (0.45, 0.27, 0.4), "wood_dark")
-    mb.cyl((-0.45, 0.0, 0.4), 0.27, 0.9, "wood_dark", seg=10, m=rot(0, 90, 0))
-    mb.boxmm((-0.46, -0.28, 0.38), (0.46, 0.28, 0.4), "iron_painted_black")
-    for x in (-0.35, 0.0, 0.35):
-        mb.lathe([(0.275, -0.025), (0.275, 0.025)], "iron_painted_black", seg=10, base=(x, 0, 0.4),
-                 m=rot(0, 90, 0), close_top=False, close_bottom=False)
-        mb.boxmm((x - 0.025, -0.28, 0.0), (x + 0.025, -0.27, 0.4), "iron_painted_black")
-    mb.boxmm((-0.07, -0.29, 0.28), (0.07, -0.27, 0.42), "brass_tarnished")
-    mb.socket("socket_lid_hinge", (0, 0.27, 0.4))
 
 
 # --------------------------------------------------------------------------- dock
-@piece("PR_Bollard", FAM, snap=2, note="cast-iron mooring bollard 0.6 m")
-def _(mb):
-    mb.cyl((0, 0, 0), 0.3, 0.06, "iron_rusted", seg=12)
-    mb.lathe([(0.17, 0.06), (0.15, 0.4), (0.17, 0.45), (0.24, 0.5), (0.24, 0.56), (0.0, 0.6)], "iron_rusted", seg=12)
 
 
-@piece("PR_RopeCoil", FAM, snap=2, note="coiled hawser 0.8 m")
+@piece("PR_NetPile", FAM, snap=2, note="heap of tarred fishing net, head rope with cork floats")
 def _(mb):
+    def heap(x, y, k=1.0, lift=0.0):
+        a = math.atan2(y, x)
+        e = math.hypot(x / 0.92, y / 0.62) / (1 + 0.16 * math.sin(3 * a + 1.1) + 0.09 * math.sin(5 * a + 0.4))
+        if e >= 1.0:
+            return None
+        folds = abs(fbm3((x * 1.0, y * 2.2, 0.3), 2.1, 3, (4.2, 1.7, 0))) * 0.42
+        return (0.30 * (1 - e ** 2.4) ** 0.8 * (0.72 + 0.35 * fbm3((x, y, 0), 1.3, 2, (9, 3, 0))) + folds * (1 - e) ** 0.5 * 0.55) * k + lift
+
+    def sheet(mid, n, k, lift, turn, size, hang):
+        """One layer of net lying over the heap; its rim falls to the ground in soft points."""
+        vs = {}
+        c, s_ = math.cos(turn), math.sin(turn)
+        for i in range(n + 1):
+            for j in range(n + 1):
+                u, v = (i / n * 2 - 1), (j / n * 2 - 1)
+                w = math.sqrt(max(1 - u * u / 2, 0)), math.sqrt(max(1 - v * v / 2, 0))
+                x, y = u * w[1] * size * 0.98, v * w[0] * size * 0.68
+                x, y = x * c - y * s_, x * s_ + y * c
+                h = heap(x, y, k, lift)
+                vs[i, j] = mb.bm.verts.new((x, y, max(h if h is not None else 0.0, 0.0) + hang * (1 + math.sin(i * 2.1 + j * 1.3)) * 0.5 + 0.006))
+        fs = set()
+        for i in range(n):
+            for j in range(n):
+                fs.add(mb.bm.faces.new((vs[i, j], vs[i + 1, j], vs[i + 1, j + 1], vs[i, j + 1])))
+        mb._finish(None, mid, fs)
+
+    sheet("net_tarred", 16, 0.90, -0.02, 0.0, 0.90, 0.0)
+    sheet("net_mesh", 16, 1.0, 0.012, 0.0, 1.0, 0.012)
+    sheet("net_mesh", 14, 1.12, 0.020, 0.5, 0.92, 0.02)
+    sheet("net_mesh", 9, 1.22, 0.030, -0.6, 0.62, 0.03)
     pts = []
-    for i in range(80):
-        a = i * 0.32
-        r = 0.18 + 0.2 * (i / 80) if i < 50 else 0.38 - 0.003 * (i - 50)
-        z = 0.03 + 0.06 * (i // 20)
-        pts.append((math.cos(a) * r, math.sin(a) * r, z))
-    mb.tube(pts, 0.03, "rope", seg=5)
-
-
-@piece("PR_NetPile", FAM, snap=2, note="heap of fishing net with cork floats")
-def _(mb):
-    mb.ico((0, 0, 0.15), 0.6, "net", subdiv=3, scale=(1.4, 1.0, 0.45), displace=0.35, dscale=2.5, seed=3,
-           flatten_below=-0.1)
-    r = mb.rng
-    for i in range(9):
-        a = r.uniform(0, 6.28)
-        d = r.uniform(0.3, 0.8)
-        mb.sphere((math.cos(a) * d * 1.3, math.sin(a) * d * 0.9, 0.1 + 0.3 * (1 - d)), 0.06, "wood_floor", seg=6,
-                  rings=4, scale=(1, 1, 0.7))
+    for i in range(44):                       # the head rope wanders over the heap and trails off
+        t = i / 43
+        a = 0.6 + t * 8.2
+        rr = 0.30 + 0.62 * t + 0.07 * math.sin(i * 1.3)
+        x, y = math.cos(a) * rr * 0.92, math.sin(a) * rr * 0.64
+        h = heap(x, y, 1.2, 0.03)
+        pts.append(Vector((x, y, (h or 0.0) + 0.018)))
+    mb.tube(pts, 0.013, "rope", seg=4)
+    for i in range(3, 43, 4):
+        d = (pts[i + (1 if i < 43 else 0)] - pts[i - 1]).normalized() * 0.032
+        mb.cyl_between(pts[i] - d + Vector((0, 0, 0.012)), pts[i] + d + Vector((0, 0, 0.012)), 0.043, "cork", seg=9)
 
 
 @piece("PR_LobsterPot", FAM, snap=2, note="wooden lath lobster trap 0.9 x 0.55 x 0.45 m with buoy")
@@ -208,7 +115,7 @@ def _(mb):
         mb.box((x, 0, z), (0.035, L, 0.012), "wood_dock_wet", m=rot(0, -math.degrees(a) + 90, 0))
     for y in (-L / 2 + 0.01, L / 2 - 0.01):
         pts = [(W / 2 * math.cos(math.pi * k / 8), y, 0.03 + 0.4 * math.sin(math.pi * k / 8)) for k in range(9)]
-        mb.quad(pts, "net")
+        mb.quad(pts, "net_mesh")
     mb.tube([(0.2, L / 2, 0.3), (0.35, L / 2 + 0.2, 0.05), (0.5, L / 2 + 0.4, 0.02), (0.55, L / 2 + 0.6, 0.1)], 0.01,
             "rope", seg=4)
     mb.lathe([(0.0, 0.0), (0.07, 0.03), (0.09, 0.15), (0.07, 0.3), (0.02, 0.32), (0.02, 0.5), (0.0, 0.5)],
@@ -337,210 +244,34 @@ def _(mb):
 
 
 # --------------------------------------------------------------------------- churchyard
-@piece("PR_Gravestone_Rounded", FAM, snap=2, note="slate headstone 0.6 x 1.0 m, round top")
-def _(mb):
-    pts = [(-0.3, 0.0), (0.3, 0.0), (0.3, 0.75)] + [(0.3 * math.cos(math.pi * k / 8), 0.75 + 0.3 * math.sin(math.pi * k / 8)) for k in range(1, 8)] + [(-0.3, 0.75)]
-    with mb.at(rot(-4, 0, 3)):
-        mb.poly_prism(pts, -0.04, 0.04, "stone_granite")
-    mb.ico((0, -0.3, 0.0), 0.35, "grass_grey", subdiv=2, scale=(1.4, 1.0, 0.12), displace=0.2, seed=2)
-
-
-@piece("PR_Gravestone_Cross", FAM, snap=2, note="granite Celtic-ish cross 1.4 m on a plinth")
-def _(mb):
-    mb.boxmm((-0.3, -0.2, 0), (0.3, 0.2, 0.25), "stone_granite")
-    mb.boxmm((-0.08, -0.07, 0.25), (0.08, 0.07, 1.4), "stone_granite")
-    mb.boxmm((-0.35, -0.07, 0.95), (0.35, 0.07, 1.1), "stone_granite")
-    ring(mb, (0, 0, 1.03), 0.18, 0.03, "stone_granite", seg=12, pseg=4, m=rot(90, 0, 0))
-
-
-@piece("PR_Gravestone_Obelisk", FAM, snap=2, note="family obelisk 2.4 m")
-def _(mb):
-    mb.boxmm((-0.45, -0.45, 0), (0.45, 0.45, 0.3), "stone_granite")
-    mb.boxmm((-0.33, -0.33, 0.3), (0.33, 0.33, 0.8), "stone_granite")
-    mb.cyl((0, 0, 0.8), 0.32, 1.4, "stone_granite", seg=4, r2=0.2, m=rot(0, 0, 45))
-    mb.cyl((0, 0, 2.2), 0.2, 0.2, "stone_granite", seg=4, r2=0.0, m=rot(0, 0, 45))
-
-
-@piece("PR_Gravestone_Leaning", FAM, snap=2, note="broken, leaning slab with a fallen top piece")
-def _(mb):
-    with mb.at(rot(14, 0, -6)):
-        mb.poly_prism([(-0.32, 0.0), (0.32, 0.0), (0.32, 0.55), (0.1, 0.7), (-0.05, 0.6), (-0.32, 0.68)], -0.05, 0.05,
-                      "stone_granite")
-    with mb.at(T(0.35, -0.5, 0.05) @ rot(-80, 0, 30)):
-        mb.poly_prism([(-0.25, 0.0), (0.2, 0.0), (0.25, 0.3), (-0.2, 0.25)], -0.05, 0.05, "stone_granite")
-
-
-@piece("PR_Gravestone_Ledger", FAM, snap=2, note="table tomb 2.0 x 1.0 x 0.8 m")
-def _(mb):
-    mb.boxmm((-0.95, -0.45, 0), (0.95, 0.45, 0.65), "stone_granite")
-    mb.boxmm((-1.05, -0.55, 0.65), (1.05, 0.55, 0.8), "stone_granite")
-    for sx in (-1, 1):
-        for sy in (-1, 1):
-            mb.cyl((sx * 0.85, sy * 0.38, 0), 0.07, 0.65, "stone_granite", seg=8)
 
 
 # --------------------------------------------------------------------------- farm
-@piece("PR_Haystack", FAM, cls="prop", snap=4, note="domed rick 3.6 m dia x 2.8 m with stack pole")
-def _(mb):
-    secs = []
-    n = 20
-    for k in range(9):
-        t = k / 8
-        z = 2.7 * t
-        rr = 1.8 * (1 - t ** 2.2) + 0.03
-        row = []
-        for i in range(n):
-            a = 2 * math.pi * i / n
-            d = rr * (1 + 0.08 * fbm3((math.cos(a), math.sin(a), z), 1.5, 3, (2, 2, 2)))
-            row.append((math.cos(a) * d, math.sin(a) * d, z))
-        secs.append(row)
-    mb.loft(secs, "hay", close_sections=True, cap=True)
-    mb.cyl((0, 0, 2.4), 0.05, 1.0, "wood_dock_wet", seg=6)
-
-
-@piece("PR_HayBale", FAM, snap=2, tags=["cover"], note="tied square bale 1.0 x 0.5 x 0.4 m")
-def _(mb):
-    mb.boxmm((-0.5, -0.25, 0), (0.5, 0.25, 0.4), "hay")
-    for x in (-0.25, 0.25):
-        mb.boxmm((x - 0.01, -0.255, -0.005), (x + 0.01, 0.255, 0.405), "rope")
-
-
-@piece("PR_Scarecrow_Frame", FAM, snap=2, tags=["spawner_scarecrow"],
-       note="post and crossbar with sack head, coat and hat; socket_spawn at the base")
-def _(mb):
-    mb.boxmm((-0.06, -0.06, 0), (0.06, 0.06, 2.4), "wood_dock_wet")
-    mb.boxmm((-0.85, -0.05, 1.75), (0.85, 0.05, 1.85), "wood_dock_wet")
-    mb.sphere((0, 0, 2.15), 0.17, "burlap", seg=10, rings=8, scale=(1, 0.9, 1.15))
-    mb.lathe([(0.0, 0.0), (0.3, 0.0), (0.3, 0.02), (0.13, 0.03), (0.12, 0.18), (0.0, 0.19)], "wool_coat", seg=12,
-             base=(0, 0, 2.28), m=rot(-6, 4, 0))
-    mb.boxmm((-0.28, -0.12, 1.05), (0.28, 0.12, 1.85), "wool_coat")
-    for s in (-1, 1):
-        mb.box((s * 0.55, 0, 1.78), (0.55, 0.16, 0.14), "wool_coat", m=rot(0, s * 5, 0))
-        mb.cyl((s * 0.85, 0, 1.6), 0.03, 0.2, "hay", seg=5)
-    mb.cyl((0, 0, 0.85), 0.05, 0.25, "hay", seg=5)
-    mb.socket("socket_spawn", (0, -0.6, 0))
-
-
-def pumpkin(mb, c, r, seed=0.0):
-    secs = []
-    for k in range(9):
-        t = k / 8
-        a = math.pi * (t - 0.5)
-        rr = r * math.cos(a) * 1.15 + 0.004
-        z = r * 0.8 * (math.sin(a) + 1)
-        row = []
-        for i in range(16):
-            b = 2 * math.pi * i / 16
-            d = rr * (1 + 0.07 * math.cos(10 * b + seed))
-            row.append((c[0] + math.cos(b) * d, c[1] + math.sin(b) * d, c[2] + z))
-        secs.append(row)
-    mb.loft(secs, "pumpkin", close_sections=True, cap=True)
-    mb.cyl((c[0], c[1], c[2] + r * 1.55), r * 0.08, r * 0.35, "bark", seg=5, m=rot(10, 5, 0))
-
-
-@piece("PR_Pumpkin", FAM, snap=2, note="single field pumpkin 0.45 m")
-def _(mb):
-    pumpkin(mb, (0, 0, 0), 0.24)
-
-
-@piece("PR_Pumpkin_Patch", FAM, snap=2, note="cluster of 6 pumpkins with vines on a 2 m patch")
-def _(mb):
-    r = mb.rng
-    pts = []
-    for i in range(6):
-        x, y = r.uniform(-0.8, 0.8), r.uniform(-0.8, 0.8)
-        rr = r.uniform(0.14, 0.28)
-        pumpkin(mb, (x, y, 0), rr, seed=i)
-        pts.append((x, y, 0.03))
-    mb.tube(pts, 0.015, "foliage_ash", seg=4)
-
-
-def branch(mb, p, d, length, radius, depth, rng, out_leaves, out_tips, gnarl=0.35):
-    pts = [p]
-    radii = [radius]
-    cur = Vector(p)
-    dirv = Vector(d).normalized()
-    segs = 4
-    for i in range(segs):
-        jitter = Vector((rng.uniform(-1, 1), rng.uniform(-1, 1), rng.uniform(-0.6, 0.8))) * gnarl
-        dirv = (dirv + jitter).normalized()
-        cur = cur + dirv * (length / segs)
-        pts.append(cur.copy())
-        radii.append(radius * (1 - 0.65 * (i + 1) / segs))
-    mb.tube(pts, radii, "bark", seg=6 if depth < 2 else 4, caps=False)
-    if depth >= 3:
-        out_tips.append((cur.copy(), dirv.copy()))
-        return
-    if depth >= 2:
-        out_leaves.append(cur.copy())
-    nkids = 3 if depth == 0 else 2
-    for k in range(nkids):
-        a = 2 * math.pi * (k / nkids) + rng.uniform(-0.5, 0.5)
-        nd = (dirv + Vector((math.cos(a), math.sin(a), 0.2)) * 0.9).normalized()
-        branch(mb, pts[-1 if depth else -2], nd, length * 0.62, radii[-1] * 1.25, depth + 1, rng, out_leaves, out_tips,
-               gnarl)
-
-
-def apple_tree(mb, seed, hue=False, leaves=True):
-    import random
-    rng = random.Random(seed)
-    lv, tips = [], []
-    lean = Vector((rng.uniform(-0.25, 0.25), rng.uniform(-0.25, 0.25), 1.0))
-    # trunk
-    branch(mb, (0, 0, -0.2), lean, 2.2, 0.22, 0, rng, lv, tips, gnarl=0.25)
-    if leaves:
-        for i, c in enumerate(lv):
-            mb.ico((c.x, c.y, c.z + 0.1), 0.75, "foliage_ash", subdiv=2, scale=(1.2, 1.2, 0.8), displace=0.5, dscale=2.0,
-                   seed=seed + i)
-    for i, (c, d) in enumerate(tips[:: (2 if hue else 4)]):
-        mat = "hue_emissive" if hue else "pumpkin"
-        mb.sphere((c.x, c.y, c.z - 0.08), 0.045 if not hue else 0.06, mat, seg=6, rings=4)
-    for r_ in range(5):
-        a = rng.uniform(0, 6.28)
-        mb.cyl_between((0, 0, 0.1), (math.cos(a) * 0.9, math.sin(a) * 0.9, -0.15), 0.1, "bark", seg=5, r2=0.03)
-    if hue:
-        for k in range(5):
-            a = k * 1.25
-            pts = [(math.cos(a) * 0.2, math.sin(a) * 0.2, 0.3 + j * 0.35) for j in range(6)]
-            pts = [(p[0] + 0.12 * math.sin(j * 1.7 + k), p[1] + 0.12 * math.cos(j * 1.3 + k), p[2]) for j, p in enumerate(pts)]
-            mb.tube(pts, [0.045 - 0.006 * j for j in range(6)], "hue_emissive", seg=4)
 
 
 for _i, _s in enumerate((11, 23, 37)):
     def _mk(i=_i, s=_s):
         @piece(f"PR_AppleTree_{'ABC'[i]}", FAM, cls="large_prop", snap=4,
-               note="gnarled orchard apple tree, ash-grey foliage, ~5 m; 4 m footprint")
+               note="old orchard apple tree, twig cards with the last ash-grey leaves, ~4.5 m; 4 m footprint")
         def _(mb):
-            apple_tree(mb, s)
+            trees.tree(mb, s)
     _mk()
 
 
 @piece("PR_AppleTree_HueOvergrown", FAM, cls="large_prop", snap=4, tags=["hue"],
        note="Colour-touched apple tree: bare, Hue veins up the trunk, glowing apples (SG_Hue slot)")
 def _(mb):
-    apple_tree(mb, 51, hue=True, leaves=False)
+    trees.tree(mb, 51, hue=True)
 
 
 # --------------------------------------------------------------------------- fire & light
-@piece("PR_Brazier", FAM, snap=2, tags=["light_fire_1700K"], note="iron tripod brazier 1.1 m; socket_fire at the coals")
-def _(mb):
-    for k in range(3):
-        a = 2 * math.pi * k / 3
-        mb.cyl_between((math.cos(a) * 0.45, math.sin(a) * 0.45, 0), (math.cos(a) * 0.2, math.sin(a) * 0.2, 0.8), 0.025,
-                       "iron_rusted", seg=5)
-    mb.lathe([(0.12, 0.78), (0.3, 0.84), (0.42, 0.98), (0.44, 1.05), (0.4, 1.05), (0.38, 1.0), (0.28, 0.9), (0.12, 0.85)],
-             "iron_rusted", seg=14)
-    mb.ico((0, 0, 0.92), 0.33, "coal", subdiv=2, scale=(1, 1, 0.3), displace=0.4, seed=6)
-    r = mb.rng
-    for i in range(6):
-        mb.ico((r.uniform(-0.2, 0.2), r.uniform(-0.2, 0.2), 1.0), 0.05, "ember", subdiv=1, displace=0.3, seed=i)
-    mb.socket("socket_fire", (0, 0, 1.05))
 
 
 @piece("PR_HavenLamp_Post", FAM, snap=2, tags=["haven", "light_haven_2200K"],
        note="hero safe-haven lamp standard 3.2 m, big brass lantern; unlit/lit via material state; socket_light")
 def _(mb):
-    mb.boxmm((-0.4, -0.4, 0), (0.4, 0.4, 0.3), "stone_granite")
+    hewn(mb, 0.42, 0.40, -0.05, 0.17, "stone_worn", 41, cell=0.1, bevel=0.03, chips=0.07)
+    hewn(mb, 0.30, 0.27, 0.15, 0.31, "stone_worn", 42, cell=0.09, bevel=0.03, chips=0.05)
     mb.lathe([(0.2, 0.3), (0.2, 0.4), (0.12, 0.5), (0.09, 2.3), (0.13, 2.4), (0.13, 2.45)], "iron_painted_black", seg=12)
     zb = 2.45
     mb.lathe([(0.18, zb), (0.22, zb + 0.08)], "brass_tarnished", seg=12, close_top=False)
@@ -605,22 +336,34 @@ def _(mb):
 
 
 @piece("PR_WaypointObelisk", FAM, snap=2, tags=["waypoint", "interactable"],
-       note="2 x 2 x 4 m granite obelisk with a brass star chart; star studs use lamp_glow for the active state")
+       note="2 x 2 x 4 m standing seamark: one hewn granite shaft in a stepped foot, a brass star chart let into its face; "
+            "star studs use lamp_glow for the active state")
 def _(mb):
-    mb.boxmm((-1.0, -1.0, 0), (1.0, 1.0, 0.25), "stone_granite")
-    mb.boxmm((-0.75, -0.75, 0.25), (0.75, 0.75, 0.55), "stone_granite")
-    mb.cyl((0, 0, 0.55), 0.55 * math.sqrt(2) * 0.95, 3.0, "stone_granite", seg=4, r2=0.3 * math.sqrt(2), m=rot(0, 0, 45))
-    mb.cyl((0, 0, 3.55), 0.3 * math.sqrt(2), 0.45, "stone_granite", seg=4, r2=0.0, m=rot(0, 0, 45))
-    with mb.at(T(0, -0.5, 2.1) @ rot(90 - 3.5, 0, 0)):
-        mb.cyl((0, 0, 0), 0.36, 0.03, "brass_tarnished", seg=20)
-        ring(mb, (0, 0, 0.03), 0.3, 0.012, "brass_tarnished", seg=20, pseg=4)
-        ring(mb, (0, 0, 0.03), 0.18, 0.01, "brass_tarnished", seg=16, pseg=4)
-        r = mb.rng
-        for i in range(9):
-            a = r.uniform(0, 6.28)
-            d = r.uniform(0.05, 0.32)
-            mb.sphere((math.cos(a) * d, math.sin(a) * d, 0.035), 0.018, "lamp_glow", seg=6, rings=4)
-    mb.socket("socket_glow", (0, -0.6, 2.1))
+    hewn(mb, 0.98, 0.94, -0.12, 0.20, "rock_wet", 3, turn=0.03, bevel=0.07, chips=0.16)
+    hewn(mb, 0.70, 0.62, 0.16, 0.50, "rock_wet", 8, shift=(0.03, 0.02), turn=-0.05, bevel=0.06, chips=0.12)
+    hewn(mb, 0.47, 0.30, 0.42, 3.62, "rock_wet", 5, shift=(0.02, 0.0), turn=0.02, rough=0.030, bevel=0.07, chips=0.13)
+    hewn(mb, 0.31, 0.07, 3.58, 3.98, "rock_wet", 6, shift=(0.02, 0.0), turn=0.02, rough=0.020, bevel=0.05, chips=0.05)
+    for z, h in ((0.95, 0.434), (2.92, 0.330)):        # two iron straps that hold a crack shut
+        for k in range(4):
+            with mb.at(T(0.02, 0, z) @ rot(0, 0, 90 * k + 1)):
+                mb.box((0, -h + 0.004, 0), (h * 2 + 0.03, 0.032, 0.07), "iron_rusted")
+                for x in (-0.6, 0.55):
+                    mb.sphere((x * h, -h - 0.012, 0), 0.019, "iron_rusted", seg=6, rings=4)
+    with mb.at(T(0.02, -0.405, 2.05) @ rot(90 - 3.0, 0, 0)):
+        mb.lathe([(0.0, 0.004), (0.255, 0.004), (0.262, 0.022), (0.285, 0.030), (0.315, 0.026), (0.322, -0.03)], "brass_tarnished", seg=28)
+        ring(mb, (0, 0, 0.006), 0.185, 0.006, "brass_tarnished", seg=24, pseg=4)
+        ring(mb, (0.045, 0.02, 0.008), 0.105, 0.005, "copper_verdigris", seg=20, pseg=4)
+        for k in range(16):                               # the points of the compass
+            a = math.pi * k / 8
+            L = 0.052 if k % 4 == 0 else 0.026
+            mb.cyl_between((math.cos(a) * 0.245, math.sin(a) * 0.245, 0.007), (math.cos(a) * (0.245 - L), math.sin(a) * (0.245 - L), 0.007), 0.006, "copper_verdigris", seg=4, r2=0.001)
+        stars = [(-0.13, 0.10, 0.017), (-0.07, 0.035, 0.012), (0.0, 0.065, 0.013), (0.05, -0.02, 0.021), (0.12, 0.02, 0.011),
+                 (0.10, -0.11, 0.013), (-0.02, -0.12, 0.011), (-0.10, -0.07, 0.010), (0.03, 0.15, 0.010)]
+        for i, j in ((0, 1), (1, 2), (2, 3), (3, 4), (3, 5), (5, 6)):
+            mb.cyl_between((*stars[i][:2], 0.007), (*stars[j][:2], 0.007), 0.0028, "copper_verdigris", seg=4)
+        for x, y, q in stars:
+            mb.sphere((x, y, 0.008), q, "lamp_glow", seg=8, rings=5, scale=(1, 1, 0.6))
+    mb.socket("socket_glow", (0, -0.6, 2.05))
 
 
 @piece("PR_StarFragment", FAM, cls="large_prop", snap=4, tags=["hue", "boss_arena", "light_hue"],

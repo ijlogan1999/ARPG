@@ -123,10 +123,11 @@ class Plain:
             sel = (b.bone((S + "UpperLeg", S + "LowerLeg", S + "Foot")) + .5 * b.bone(("Hips",)) > .45) & (V[:, 0] * q > -.004); VV = V[sel]; X = []; zz = np.arange(.16, zc + .001, .012); C0, R0 = [], []
             for z in zz: m = np.abs(VV[:, 2] - z) < .006; P = VV[m][:, :2]; c = (P.min(0) + P.max(0)) / 2; C0.append(c); R0.append(T.hull_radius(P, c))
             C0, R0 = np.array(C0), np.array(R0); R0 = np.concatenate([R0, R0[:, :1]], 1)
+            r80 = R0[np.argmin(np.abs(zz - .80))].mean() + .016
             for z in zs:
                 zq = np.clip(z, .17, zc - .004); i = np.clip((zq - zz[0]) / .012, 0, len(zz) - 1.001); k = int(i); w = i - k; c = C0[k] * (1 - w) + C0[k + 1] * w; R = R0[k] * (1 - w) + R0[k + 1] * w
                 off = lin(z, [.06, .40, .56, .70, .93, 1.10, 1.24], np.array([.004, .012, .020, .024, .021, .014, .009]) * np.array([1, loose, loose, loose, loose, 1, 1])); ph = q * (-np.pi / 2 + 2 * np.pi * u); th = (ph + np.pi) % (2 * np.pi) - np.pi
-                rad = np.interp(th, np.append(T.TH, np.pi), R) + off; k_ = smoothstep((.52 - z) / .30); rad = rad * (1 - k_) + np.maximum(hw * (1 + .12 * np.cos(ph)), rad) * k_; c = c + np.array([0, -.004]) * k_
+                rad = np.interp(th, np.append(T.TH, np.pi), R) + off; k_ = smoothstep((.52 - z) / .30); fall = getattr(s, "FALL", 0); rad = np.maximum(rad, fall * np.interp(z, [.10, .80], [hw, r80])) if fall and z < .80 else rad; rad = rad * (1 - k_) + np.maximum(hw * (1 + .12 * np.cos(ph)), rad) * k_; c = c + np.array([0, -.004]) * k_
                 leg = np.stack([c[0] + rad * np.sin(ph), c[1] - rad * np.cos(ph), np.full(nc + 1, z)], 1); leg[:, 2] += s.TILT * np.cos(ph) * smoothstep((.24 - z) / .12)
                 if z > zc: tr = s.tr.p(q * np.pi * u, z, off); w = smoothstep((z - zc) / .125); p = leg * (1 - w) + tr * w; p[[0, -1], 0] = 0
                 else: p = leg

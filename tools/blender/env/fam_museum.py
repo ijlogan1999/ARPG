@@ -54,7 +54,7 @@ def ooze_runs(mb, n, top=3.6):
 def museum_wall(mb, kind, ruined):
     r = mb.rng
     paint, wood = ("museum_paint_ruined", "mahogany_rotten") if ruined else ("museum_paint", "mahogany")
-    trim = "plaster_stained" if ruined else "trim_paint"
+    trim = "plaster_stained" if ruined else "plaster_white"
     ops = [(-0.75, 0.75, 1.35, 3.45)] if kind == "window" else []
     solid_with_openings(mb, -2, 2, 0.0, H, 0.0, TH, ops, paint)
     # wainscot: rails and raised panels
@@ -100,7 +100,7 @@ def museum_wall(mb, kind, ruined):
         for x in (-1.0, 1.0):
             sconce(mb, x, 2.25, not ruined)
         if not ruined:
-            mb.boxmm((-0.5, -0.03, 1.75), (0.5, 0.0, 2.75), "trim_paint")
+            mb.boxmm((-0.5, -0.03, 1.75), (0.5, 0.0, 2.75), "plaster_white")
             mb.boxmm((-0.42, -0.04, 1.83), (0.42, -0.03, 2.67), "paper_aged")
     elif kind == "window":
         mb.quad([(-0.75, 0.16, 1.35), (0.75, 0.16, 1.35), (0.75, 0.16, 3.45), (-0.75, 0.16, 3.45)], "ooze_black" if ruined else "canvas_sky")
@@ -256,7 +256,7 @@ for _kind in ("urns", "bones", "mummy"):
 
 
 # --------------------------------------------------------------------------- the great stair (2 x 2 cells)
-def baluster(mb, x, y, z, h=0.75, mat="trim_paint"):
+def baluster(mb, x, y, z, h=0.75, mat="plaster_white"):
     mb.lathe([(0.05, 0), (0.05, 0.08), (0.025, 0.14), (0.055, h * 0.5), (0.025, h * 0.85), (0.05, h)], mat, seg=8, base=(x, y, z))
 
 
@@ -265,17 +265,17 @@ def grand_stair(mb):
     n = 14
     for i in range(n):  # rises towards Blender +Y
         y0, z1 = -3.6 + i * 0.42, (i + 1) * 0.2
-        mb.boxmm((-2.6, y0, 0), (2.6, y0 + 0.44, z1), "trim_paint")
+        mb.boxmm((-2.6, y0, 0), (2.6, y0 + 0.44, z1), "plaster_white")
         mb.boxmm((-1.3, y0 - 0.012, z1 - 0.2), (1.3, y0 + 0.43, z1 + 0.015), "velvet_red")
         mb.cyl_between((-1.3, y0 + 0.02, z1 + 0.02), (1.3, y0 + 0.02, z1 + 0.02), 0.012, "gilt", seg=5)
         for s in (-1, 1):
             baluster(mb, s * 2.45, y0 + 0.2, z1)
     top, back = n * 0.2, -3.6 + n * 0.42
-    mb.boxmm((-3.6, back, 0), (3.6, 3.7, top), "trim_paint")
+    mb.boxmm((-3.6, back, 0), (3.6, 3.7, top), "plaster_white")
     mb.boxmm((-3.6, back, top), (3.6, 3.7, top + 0.03), "museum_marble")
     for s in (-1, 1):
         mb.cyl_between((s * 2.45, -3.5, 1.0), (s * 2.45, back, top + 0.82), 0.06, "mahogany")
-        mb.boxmm((s * 2.45 - 0.22, -3.95, 0), (s * 2.45 + 0.22, -3.5, 1.15), "trim_paint")
+        mb.boxmm((s * 2.45 - 0.22, -3.95, 0), (s * 2.45 + 0.22, -3.5, 1.15), "plaster_white")
         mb.sphere((s * 2.45, -3.72, 1.42), 0.24, "lamp_glow", seg=14, rings=10)
         mb.boxmm((s * 2.45 - 0.27, -4.0, 1.12), (s * 2.45 + 0.27, -3.45, 1.2), "mahogany")
 
@@ -293,7 +293,7 @@ def grand_stair_ruin(mb):
         a, d = r.uniform(0, 6.28), r.uniform(0, 2.6)
         x, y = math.cos(a) * d * 1.1, 0.6 + math.sin(a) * d
         z = max(0.1, (1.5 - d * 0.5) * r.uniform(0.3, 1))
-        mat = r.choice(("museum_marble_ruined", "plaster_stained", "stone_granite", "trim_paint"))
+        mat = r.choice(("museum_marble_ruined", "plaster_stained", "stone_granite", "plaster_white"))
         mb.box((x, y, z), (r.uniform(0.4, 1.5), r.uniform(0.3, 0.6), r.uniform(0.16, 0.3)), mat, m=rot(r.uniform(-35, 35), r.uniform(-35, 35), r.uniform(0, 180)))
     for i in range(7):  # beams
         mb.box((r.uniform(-2, 2), r.uniform(-0.5, 2), r.uniform(1.0, 1.9)), (0.18, r.uniform(2.2, 3.6), 0.2), "mahogany_rotten",
@@ -683,7 +683,7 @@ pair("PR_Museum_Plant", plant)
 
 def bust(mb, ruined):
     """A benefactor in marble on a column, 2 m."""
-    stone, col = ("plaster_stained", "museum_marble_ruined") if ruined else ("trim_paint", "stone_granite")
+    stone, col = ("plaster_stained", "museum_marble_ruined") if ruined else ("plaster_white", "stone_granite")
     mb.boxmm((-0.3, -0.3, 0), (0.3, 0.3, 0.12), col)
     mb.lathe([(0.25, 0.12), (0.2, 0.2), (0.18, 0.95), (0.24, 1.05)], col, seg=16)
     mb.boxmm((-0.27, -0.27, 1.05), (0.27, 0.27, 1.13), col)
@@ -791,7 +791,7 @@ def beast(mb, ruined):
         for s in (-1, 1):
             mb.sphere((-0.1, s * 0.1, 0.12), 0.055, "canvas_dark", seg=8, rings=6)
             for i in range(7):
-                mb.lathe([(0.012, 0.0), (0.0015, -0.06)], "trim_paint", seg=5, base=(-0.66 + i * 0.09, s * 0.075, -0.02))
+                mb.lathe([(0.012, 0.0), (0.0015, -0.06)], "plaster_white", seg=5, base=(-0.66 + i * 0.09, s * 0.075, -0.02))
     if not ruined:
         for k in (5, 13):
             mb.cyl_between((spine(k).x, 0, 0.28), spine(k), 0.022, "iron_painted_black", seg=6)

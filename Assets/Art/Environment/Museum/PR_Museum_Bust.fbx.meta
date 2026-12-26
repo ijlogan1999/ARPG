@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_plaster_white
+    second: {fileID: 2100000, guid: eaee66cf8df5dbf47b9a102a34e29849, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_stone_granite
     second: {fileID: 2100000, guid: 912ae5708eefb884ba36ecd34ab5d567, type: 2}
   - first:

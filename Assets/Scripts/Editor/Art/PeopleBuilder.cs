@@ -33,7 +33,7 @@ namespace DrownedStar.Editor.Art
         }
 
         // The ways people of the town stand, without a run of the whole art pipeline (which finds them too).
-        private static readonly float[] WalkSpeed = { 1.25f, 1.15f, 1.35f }; // as in clips.py
+        private static readonly float[] WalkSpeed = { 1.25f, 1.15f, 1.35f, 1.20f, 0.95f, 1.40f }; // as in clips.py
 
         private static void AddClips(ClipLibrary library)
         {
@@ -90,6 +90,7 @@ namespace DrownedStar.Editor.Art
             m.animationType = ModelImporterAnimationType.Generic;
             m.avatarSetup = ModelImporterAvatarSetup.NoAvatar;
             m.importAnimation = false;
+            m.importBlendShapes = true; // "Fallen", see EnemyView.Settle
             m.materialImportMode = ModelImporterMaterialImportMode.ImportStandard;
             m.materialLocation = ModelImporterMaterialLocation.InPrefab;
             m.AddRemap(new AssetImporter.SourceAssetIdentifier(typeof(Material), "M_" + id), Surface(id));
@@ -109,10 +110,10 @@ namespace DrownedStar.Editor.Art
             string kind = id == "enemy_tidebound_dockhand" ? "Canvas" : "Tweed", note = Folder + "/" + id + "/" + id + "_uv.txt";
             float perMetre = File.Exists(note) ? float.Parse(File.ReadAllText(note), System.Globalization.CultureInfo.InvariantCulture) : 0.4f;
             mat.SetTexture("_DetailMap", AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Art/Characters/occult_scholar_hero/Textures/T_Detail_" + kind + ".png"));
-            mat.SetTextureScale("_DetailMap", Vector2.one / (perMetre * 0.17f));
-            mat.SetFloat("_DetailNormalScale", 1.1f);
-            mat.SetFloat("_DetailAlbedoScale", 1.7f);
-            mat.SetFloat("_DetailSmoothnessScale", 0.6f);
+            mat.SetTextureScale("_DetailMap", Vector2.one / (perMetre * 0.065f));
+            mat.SetFloat("_DetailNormalScale", 0.8f);
+            mat.SetFloat("_DetailAlbedoScale", 1.2f);
+            mat.SetFloat("_DetailSmoothnessScale", 0.3f);
         }
 
         private static Material Surface(string id)

@@ -2,6 +2,7 @@
 using System.Collections;
 using System.Linq;
 using DrownedStar.Game;
+using DrownedStar.Game.AI;
 using DrownedStar.Game.Animation;
 using DrownedStar.Game.World;
 using NUnit.Framework;
@@ -30,11 +31,11 @@ namespace DrownedStar.Tests
                 GameObject body = Object.Instantiate(prefab, at, hero.rotation);
                 Animator a = body.GetComponent<Animator>();
                 float rest = a.GetBoneTransform(HumanBodyBones.LeftFoot).position.y - at.y; // how high this shoe holds the ankle when it is flat on the ground
-                foreach (string set in prefab.name is "enemy_boss_tide_bishop" or "enemy_boss_tide_bishop_p2" or "enemy_boss_tide_bishop_p3" or "enemy_congregation_gunman" or "enemy_hearer" or "enemy_named_nell_greeley" or "enemy_unseen_usher" or "enemy_elite_lantern_deacon" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : new[] { "people_1", "people_2", "people_3" })
+                foreach (string set in prefab.name is "enemy_boss_tide_bishop" or "enemy_boss_tide_bishop_p2" or "enemy_boss_tide_bishop_p3" or "enemy_congregation_gunman" or "enemy_hearer" or "enemy_named_nell_greeley" or "enemy_unseen_usher" or "enemy_elite_lantern_deacon" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : prefab.name.StartsWith("npc_") ? new[] { ClipLibrary.PeopleSet(prefab.name) } : new[] { "people_1", "people_2", "people_3" })
                 using (var clips = new ActorAnimator(a, views.Clips, set, ClipLibrary.Shared))
                 {
                     a.cullingMode = AnimatorCullingMode.AlwaysAnimate; // the camera only renders for the pictures here
-                    foreach ((string gait, float speed) in set == "people_2" || set == "people_3" ? new[] { ("stand", 0f) } : new[] { ("stand", 0f), ("walk", 1.4f) })
+                    foreach ((string gait, float speed) in !prefab.name.StartsWith("npc_") && (set is "people_2" or "people_3") ? new[] { ("stand", 0f) } : new[] { ("stand", 0f), ("walk", 1.4f) })
                     {
                         for (int i = 0; i < 80; i++) { clips.Tick(Vector3.forward * speed, default, Time.deltaTime, false); yield return null; }
                         float foot = Mathf.Min(a.GetBoneTransform(HumanBodyBones.LeftFoot).position.y, a.GetBoneTransform(HumanBodyBones.RightFoot).position.y) - at.y;
@@ -48,7 +49,7 @@ namespace DrownedStar.Tests
                         if (speed == 0)
                         {
                             Assert.That(foot, Is.InRange(0.6f * rest, 1.08f * rest), prefab.name + " stands on the ground");
-                            if (set != "people_2") Assert.Less(Mathf.Max(arms.x, arms.y), 60, prefab.name + " lets the arms hang");
+                            if (set is not ("people_2" or "people_4" or "people_6")) Assert.Less(Mathf.Max(arms.x, arms.y), 60, prefab.name + " lets the arms hang");
                             yield return Capture("people_" + prefab.name + "_game");
                         }
                         brain.enabled = false;
@@ -57,17 +58,18 @@ namespace DrownedStar.Tests
                         _camera.transform.position = middle + hero.forward * 4.6f * tall + hero.right * 1.6f + Vector3.up * 0.5f;
                         _camera.transform.LookAt(middle);
                         for (int i = 0; i < 4; i++) { clips.Tick(Vector3.forward * speed, default, Time.deltaTime, false); yield return null; }
-                        yield return Capture("people_" + prefab.name + "_" + gait + (set.StartsWith("people_") ? set.Substring(6) : ""));
+                        yield return Capture("people_" + prefab.name + "_" + gait + (prefab.name.StartsWith("npc_") ? "_1" : set.StartsWith("people_") ? set.Substring(6) : ""));
                         brain.enabled = true;
                     }
                     int key = 0;
-                    foreach ((string clip, float until) in prefab.name.StartsWith("enemy_") ? new[] { ("enemy_swing", 0.35f), ("enemy_swing", 0.6f), ("enemy_lunge", 0.5f), ("death_back", 1f) } : new (string, float)[0])
+                    foreach ((string clip, float until) in prefab.name.StartsWith("enemy_") ? new[] { ("enemy_swing", 0.35f), ("enemy_swing", 0.6f), ("enemy_lunge", 0.5f), ("death_back", 1f), ("death_front", 1f) } : new (string, float)[0])
                     {
                         key++;
                         brain.enabled = false;
                         for (int i = 0; i <= 50; i++)
                         {
                             clips.Tick(Vector3.zero, new ActionPose { Clip = clip, Key = key, Progress = until * i / 50 }, Time.deltaTime, false);
+                            EnemyView.Settle(body, clip.StartsWith("death") ? until * i / 50 : 0);
                             yield return null;
                         }
                         Assert.AreEqual(clip, clips.ActionClip);

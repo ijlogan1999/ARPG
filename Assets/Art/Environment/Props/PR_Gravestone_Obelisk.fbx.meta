@@ -7,8 +7,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_rock_wet
+    second: {fileID: 2100000, guid: 7893aefa22f630546b20706f83ae6aa0, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_stone_granite
     second: {fileID: 2100000, guid: 912ae5708eefb884ba36ecd34ab5d567, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_stone_worn
+    second: {fileID: 2100000, guid: 703d92cef4f473b48a117337fe56c7fa, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

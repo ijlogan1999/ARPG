@@ -20,10 +20,19 @@ Everything in `hero/`, `concepts/`, `renders/`, `Assets/Art/Characters/occult_sc
 
 > The data used in this project was obtained from mocap.cs.cmu.edu. The database was created with funding from NSF EIA-0196217.
 
+## Added for the other people, trees and props (2026-12-26)
+
+| Material | Source | Licence | Where it is |
+|---|---|---|---|
+| MakeHuman face shape targets, from the MPFB data files (data only, no program code) | MakeHuman community | CC0 | the shape of the faces of the townspeople and enemies (`tools/blender/people/faces.py`, `who.py`) |
+| Scans bark_brown_02, rock_face_03, thatch_roof_angled, wood_cabinet_worn_long, wood_peeling_paint_weathered, european_walnut_veneer_04 | Poly Haven | CC0 | `T_bark`, `T_stone_worn`, `T_hay`, `T_wood_dark`, `T_mahogany_rotten`, `T_trim_paint`, `T_mahogany` in `Assets/Art/Textures/Environment` |
+
+`T_copper_verdigris`, `T_brass_tarnished` and `T_net` are made from Poly Haven scans that were already in use (rusty_metal_sheet, withered_grass). Twigs, net mesh, rope and pumpkin skin are drawn by our own script (`tools/blender/env/trees.py`).
+
 ## Looked at, not used
 
 | Material | Why not |
 |---|---|
-| MPFB / MakeHuman base mesh and skins | the Blender Studio bodies have better hands and feet. The files were only read as data, nothing from them is in the model |
+| MPFB / MakeHuman base mesh and skins | the Blender Studio bodies have better hands and feet. Not in the hero. The face shape data (CC0 targets) is used for the other people, see below |
 | Mixamo | needs an account; see `swarm/HUMAN_TODO.md` |
 | Image generators | Codex is not installed on this PC, so the prompt's fallback applies: free scans and own procedural textures |

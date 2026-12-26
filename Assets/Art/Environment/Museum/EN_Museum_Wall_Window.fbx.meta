@@ -27,6 +27,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_plaster_white
+    second: {fileID: 2100000, guid: eaee66cf8df5dbf47b9a102a34e29849, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_trim_paint
     second: {fileID: 2100000, guid: 151cdb6fe6b27d44e8bb6b03a393fdda, type: 2}
   - first:

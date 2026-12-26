@@ -176,6 +176,17 @@ namespace DrownedStar.Game.AI
                 foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
             }
             _deadFor += dt;
+            Settle(gameObject, _deadFor / DeathSeconds);
+        }
+
+        /// <summary>Lets long clothes sink onto a body that goes down (shape "Fallen" of the model). <paramref name="progress"/> 0 to 1 through the death.</summary>
+        public static void Settle(GameObject body, float progress)
+        {
+            foreach (SkinnedMeshRenderer r in body.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                int shape = r.sharedMesh != null ? r.sharedMesh.GetBlendShapeIndex("Fallen") : -1;
+                if (shape >= 0) r.SetBlendShapeWeight(shape, 100 * Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.3f, 0.75f, progress)));
+            }
         }
 
         private void Show(bool visible)
