@@ -12,6 +12,16 @@ namespace DrownedStar.Game.Animation
         /// <summary>Shambling movement of the drowned.</summary>
         public const string Drowned = "drowned";
 
+        private const int Stances = 3;
+
+        /// <summary>The way somebody of the town stands; always the same for the same person.</summary>
+        public static string PeopleSet(string id)
+        {
+            int sum = 0;
+            foreach (char c in id ?? "") sum = (sum * 31 + c) & 0xffff;
+            return "people_" + (1 + sum % Stances);
+        }
+
         [Serializable]
         public struct Entry
         {

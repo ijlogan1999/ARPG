@@ -4712,6 +4712,19 @@
    "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
   },
   {
+   "id": "A_drowned_death_back",
+   "file": "Assets/Art/Animations/Shared/A_drowned_death_back.fbx",
+   "length_s": 1.0,
+   "clip_s": 1.0,
+   "fps": 30,
+   "loop": false,
+   "root_motion": false,
+   "events": [],
+   "hit_at": 0.5,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
    "id": "A_enemy_cast",
    "file": "Assets/Art/Animations/Shared/A_enemy_cast.fbx",
    "length_s": 1.0,
@@ -5125,6 +5138,45 @@
    "events": [],
    "hit_at": null,
    "speed_mps": 4.08,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
+   "id": "A_people_1_idle",
+   "file": "Assets/Art/Animations/Shared/A_people_1_idle.fbx",
+   "length_s": 8.0,
+   "clip_s": 8.0,
+   "fps": 30,
+   "loop": true,
+   "root_motion": false,
+   "events": [],
+   "hit_at": null,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
+   "id": "A_people_2_idle",
+   "file": "Assets/Art/Animations/Shared/A_people_2_idle.fbx",
+   "length_s": 9.0,
+   "clip_s": 9.0,
+   "fps": 30,
+   "loop": true,
+   "root_motion": false,
+   "events": [],
+   "hit_at": null,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
+   "id": "A_people_3_idle",
+   "file": "Assets/Art/Animations/Shared/A_people_3_idle.fbx",
+   "length_s": 7.5,
+   "clip_s": 7.5,
+   "fps": 30,
+   "loop": true,
+   "root_motion": false,
+   "events": [],
+   "hit_at": null,
+   "speed_mps": null,
    "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
   },
   {

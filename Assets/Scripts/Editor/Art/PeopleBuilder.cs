@@ -3,6 +3,7 @@ using System.IO;
 using System.Linq;
 using DrownedStar.Editor.HeroStage;
 using DrownedStar.Game;
+using DrownedStar.Game.Animation;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering.HighDefinition;
@@ -24,10 +25,26 @@ namespace DrownedStar.Editor.Art
                 Avatar avatar = Import(id);
                 Prefab(id, avatar);
             }
+            AddClips(AssetDatabase.LoadAssetAtPath<ClipLibrary>("Assets/Settings/ClipLibrary.asset"));
             AssetDatabase.SaveAssets();
             var catalog = AssetDatabase.LoadAssetAtPath<ViewCatalog>(Catalog);
             if (catalog == null) throw new FileNotFoundException("no catalog; run Drowned Star/Levels/Build Greybox first", Catalog);
             Fill(catalog);
+        }
+
+        // The ways people of the town stand, without a run of the whole art pipeline (which finds them too).
+        private static void AddClips(ClipLibrary library)
+        {
+            var all = library.Entries.Where(e => !e.set.StartsWith("people_", StringComparison.Ordinal) && !(e.set == ClipLibrary.Drowned && e.name.StartsWith("death", StringComparison.Ordinal))).ToList();
+            foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_people_*_idle.fbx").OrderBy(f => f, StringComparer.Ordinal))
+            {
+                string id = Path.GetFileNameWithoutExtension(file).Substring(2);
+                all.Add(new ClipLibrary.Entry { set = id.Substring(0, "people_1".Length), name = "idle", clip = HeroImport.ClipOf(file.Replace('\\', '/')), speed = 0, loop = true });
+            }
+            foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_drowned_*.fbx").OrderBy(f => f, StringComparer.Ordinal))
+                all.Add(new ClipLibrary.Entry { set = ClipLibrary.Drowned, name = Path.GetFileNameWithoutExtension(file).Substring("A_drowned_".Length), clip = HeroImport.ClipOf(file.Replace('\\', '/')), speed = 0, loop = false });
+            library.Set(all.OrderBy(e => e.set, StringComparer.Ordinal).ThenBy(e => e.name, StringComparer.Ordinal).ToList(), library.BaseHumanScale);
+            EditorUtility.SetDirty(library);
         }
 
         /// <summary>Points the catalog at the new bodies.</summary>

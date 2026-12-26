@@ -207,6 +207,15 @@ ACTIONS["death_back"] = [
     (0.56, "i", pose(ON_BACK, lf_u=0.16, lf_f=0.26, rh_f=0.10, head_p=10)),
     (0.68, "o", ON_BACK),
     (1.0, "s", pose(ON_BACK, head_y=36, lf_f=0.06, lf_u=0.03))]
+# The drowned die with the tool in a fist that never opens: the arm is rolled so that the tool lies on the ground (set drowned).
+DROWNED_BACK = pose(ON_BACK, re_r=0.0, re_u=-0.97, re_f=0.26)
+ACTIONS["drowned_death_back"] = [
+    (0.0, "s", S),
+    (0.16, "o", pose(FLINCH, spi_p=-26, head_p=-26, hip_f=-0.12, rh_r=0.50, rh_u=1.30, lh_r=-0.50, lh_u=1.36)),
+    (0.42, "i", pose(FLAT, body_p=-48, body_u=-0.42, body_f=-0.34, hip_u=-0.20, spi_p=12, head_p=18, rh_r=0.60, rh_u=1.20, rh_f=0.30, re_r=0.0, re_u=-0.97, re_f=0.26, lh_r=-0.60, lh_u=1.26, lh_f=0.30, rf_f=0.20, lf_f=0.34, lf_u=0.12)),
+    (0.56, "i", pose(DROWNED_BACK, lf_u=0.10, lf_f=0.18, rh_f=0.10, head_p=10)),
+    (0.68, "o", DROWNED_BACK),
+    (1.0, "s", pose(DROWNED_BACK, head_y=36, lf_f=0.03, lf_u=0.01))]
 ON_FRONT = pose(FLAT, body_p=88, body_u=LYING, body_f=0.45, head_p=-8, head_y=50, rh_r=0.36, rh_u=1.74, rh_f=0.06, re_r=1, re_u=-0.4, re_f=0, lh_r=-0.40, lh_u=1.02, lh_f=0.08, le_r=-1, le_u=0, le_f=0,
                 rf_r=0.16, rf_f=-0.02, rf_p=60, rf_y=-20, lf_r=-0.20, lf_f=0.02, lf_u=0.08, lf_p=60, lf_y=25)
 KNEES = pose(KNEEL, rf_f=-0.40, rf_p=60, lf_f=-0.36, lf_p=60, lf_u=0.02, hip_u=-0.50, spi_p=20, head_p=30, rh_r=0.30, rh_u=0.58, rh_f=0.10, lh_r=-0.30, lh_u=0.58, lh_f=0.10)
@@ -340,6 +349,31 @@ def zealot_idle(t):
     return pose(p, head_r=7 * w, head_y=16 + 5 * c, rh_u=1.16 + 0.03 * w, lh_u=1.20 - 0.03 * w)
 
 
+# ---------------------------------------------------------------- people who only stand there (sets people_1 .. people_3)
+# The leg that carries the weight is straight and its hip is the higher one. Low hips would make Unity fold a nearly straight knee sideways.
+EASY = pose(hip_r=0.040, hip_u=0.003, pel_r=-3.5, pel_y=-6, pel_p=0, spi_r=5, spi_y=4, spi_p=2, head_y=2, head_p=0, head_r=1, rh_r=0.300, rh_u=0.880, rh_f=0.03, rw=4, rg=0.4, lh_r=-0.262, lh_u=0.880, lh_f=0.05, lw=4, lg=0.4,
+            rf_r=0.080, rf_f=-0.02, rf_y=-7, lf_r=-0.115, lf_f=0.06, lf_y=13)
+FOLDED = pose(hip_r=0.0, hip_u=0.006, hip_f=-0.01, pel_y=-3, pel_p=0, spi_y=2, spi_p=-2, head_y=0, head_p=3, rh_r=-0.060, rh_u=1.150, rh_f=0.250, re_r=0.9, re_u=-0.6, re_f=0.1, rw=0, rg=0.5, lh_r=0.050, lh_u=1.205, lh_f=0.215, le_r=-0.9, le_u=-0.6, le_f=0.1, lw=0, lg=0.5,
+              rf_r=0.105, rf_f=-0.02, rf_y=-9, lf_r=-0.105, lf_f=0.02, lf_y=9)
+AKIMBO = pose(hip_r=-0.042, hip_u=0.003, pel_r=3.5, pel_y=8, pel_p=0, spi_r=-5, spi_y=-5, spi_p=1, head_y=-3, head_p=0, lh_r=-0.240, lh_u=1.045, lh_f=0.050, le_r=-1, le_u=-0.1, le_f=-0.45, lw=20, lg=0.5, rh_r=0.268, rh_u=0.880, rh_f=0.05, rw=4, rg=0.4,
+              rf_r=0.125, rf_f=0.07, rf_y=-15, lf_r=-0.080, lf_f=-0.02, lf_y=7)
+
+
+def stand(base, breaths, look, shift, seed):
+    """Breath, a slow shift of the weight and a look to one side and back; all of it closes after one turn."""
+    def f(t):
+        a = 2 * math.pi * t
+        b = 0.5 - 0.5 * math.cos(a * breaths)
+        w = math.sin(a + seed)
+        g = max(0.0, math.sin(a * 1.0 + 2.2 * seed)) ** 3  # most of the time straight ahead
+        return pose(base, hip_r=base["hip_r"] + shift * w, hip_u=base["hip_u"] - 0.004 * b, spi_p=base["spi_p"] - 1.6 * b, spi_r=base["spi_r"] - 40 * shift * w, rs=1.5 * b, ls=1.5 * b, head_y=base["head_y"] + look * g, spi_y=base["spi_y"] + 0.2 * look * g,
+                    head_p=base["head_p"] + 1.2 * math.sin(2 * a + seed), rh_u=base["rh_u"] + 0.006 * b, lh_u=base["lh_u"] + 0.006 * b)
+    return f
+
+
+LOOPS["people_1_idle"] = (8.0, stand(EASY, 2, 22, 0.010, 0.4))
+LOOPS["people_2_idle"] = (9.0, stand(FOLDED, 2, -18, 0.012, 1.7))
+LOOPS["people_3_idle"] = (7.5, stand(AKIMBO, 2, -24, 0.008, 2.9))
 LOOPS["occult_scholar_idle"] = (3.6, scholar_idle)
 LOOPS["gunfighter_idle"] = (2.8, breathe(GUNMAN, 0.9, 1.4))
 LOOPS["zealot_idle"] = (2.0, zealot_idle)

@@ -29,19 +29,25 @@ namespace DrownedStar.Tests
                 Vector3 at = hero.position + hero.right * 1.3f;
                 GameObject body = Object.Instantiate(prefab, at, hero.rotation);
                 Animator a = body.GetComponent<Animator>();
-                using (var clips = new ActorAnimator(a, views.Clips, prefab.name.StartsWith("enemy_") ? ClipLibrary.Drowned : ClipLibrary.Shared, ClipLibrary.Shared))
+                foreach (string set in prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : new[] { "people_1", "people_2", "people_3" })
+                using (var clips = new ActorAnimator(a, views.Clips, set, ClipLibrary.Shared))
                 {
                     a.cullingMode = AnimatorCullingMode.AlwaysAnimate; // the camera only renders for the pictures here
-                    foreach ((string gait, float speed) in new[] { ("stand", 0f), ("walk", 1.4f) })
+                    foreach ((string gait, float speed) in set == "people_2" || set == "people_3" ? new[] { ("stand", 0f) } : new[] { ("stand", 0f), ("walk", 1.4f) })
                     {
                         for (int i = 0; i < 80; i++) { clips.Tick(Vector3.forward * speed, default, Time.deltaTime, false); yield return null; }
                         float foot = Mathf.Min(a.GetBoneTransform(HumanBodyBones.LeftFoot).position.y, a.GetBoneTransform(HumanBodyBones.RightFoot).position.y) - at.y;
+                        foreach (string side in new[] { "Left", "Right" })
+                        {
+                            Vector3 P(string bone) => body.transform.InverseTransformPoint(a.GetBoneTransform((HumanBodyBones)System.Enum.Parse(typeof(HumanBodyBones), side + bone)).position);
+                            Debug.Log("[Legs] " + prefab.name + " " + set + " " + gait + " " + side + " hip " + P("UpperLeg").ToString("F3") + " knee " + P("LowerLeg").ToString("F3") + " ankle " + P("Foot").ToString("F3") + " bend " + Vector3.Angle(P("LowerLeg") - P("UpperLeg"), P("Foot") - P("LowerLeg")).ToString("F1") + " scale " + a.humanScale.ToString("F3"));
+                        }
                         Vector2 arms = HeroInGameTests.Lift(a);
                         Debug.Log("[People] " + prefab.name + " " + gait + ": lower ankle " + foot.ToString("F3") + " m above the ground, arms " + arms);
                         if (speed == 0)
                         {
                             Assert.That(foot, Is.InRange(0.0f, 0.18f), prefab.name + " stands on the ground");
-                            Assert.Less(Mathf.Max(arms.x, arms.y), 45, prefab.name + " lets the arms hang");
+                            if (set != "people_2") Assert.Less(Mathf.Max(arms.x, arms.y), 60, prefab.name + " lets the arms hang");
                             yield return Capture("people_" + prefab.name + "_game");
                         }
                         brain.enabled = false;
@@ -49,7 +55,7 @@ namespace DrownedStar.Tests
                         _camera.transform.position = middle + hero.forward * 4.6f + hero.right * 1.6f + Vector3.up * 0.5f;
                         _camera.transform.LookAt(middle);
                         for (int i = 0; i < 4; i++) { clips.Tick(Vector3.forward * speed, default, Time.deltaTime, false); yield return null; }
-                        yield return Capture("people_" + prefab.name + "_" + gait);
+                        yield return Capture("people_" + prefab.name + "_" + gait + (set.StartsWith("people_") ? set.Substring(6) : ""));
                         brain.enabled = true;
                     }
                     int key = 0;

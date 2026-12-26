@@ -13,7 +13,7 @@ D = np.load(os.path.join(hl.WORK, "people", ID + ".npz")); OUT = os.path.join(hl
 # part: triangles at LOD0, share of the sheet per area, kind of surface
 SHARE = dict(body=(3600, 1.5, "skin"), eyeLeft=(60, 1.5, "eye"), eyeRight=(60, 1.5, "eye"), LeftBoot=(420, 1, "leather"), RightBoot=(420, 1, "leather"), LeftSole0=(60, .6, "leather"), LeftSole1=(60, .6, "leather"), RightSole0=(60, .6, "leather"), RightSole1=(60, .6, "leather"),
              pshirt=(260, 1, "knit"), scollar=(200, 1, "linen"), ptrousers=(1500, 1, "wool"), coat=(3000, 1, "wool"), ccollar=(260, 1, "wool"), lapelLeft=(160, 1, "wool"), lapelRight=(160, 1, "wool"), cap=(420, 1, "wool"), peak=(110, 1, "wool"), hair=(1500, .8, "hair"),
-             LeftTop=(150, 1, "rubber"), RightTop=(150, 1, "rubber"), LeftShaft=(420, 1, "rubber"), RightShaft=(420, 1, "rubber"), rope=(1400, .7, "linen"), gaffpole=(110, .8, "wood"), gaffhook=(300, .8, "iron"), shells=(2300, .7, "shell"))
+             buttons=(300, .7, "leather"), pocketL=(160, 1, "wool"), pocketR=(160, 1, "wool"), LeftTop=(150, 1, "rubber"), RightTop=(150, 1, "rubber"), LeftShaft=(420, 1, "rubber"), RightShaft=(420, 1, "rubber"), rope=(1400, .7, "linen"), gaffpole=(110, .8, "wood"), gaffhook=(300, .8, "iron"), shells=(2300, .7, "shell"))
 OWN = {"enemy_tidebound_dockhand": dict(coat=(3000, 1, "oilskin"), cap=(520, 1, "oilskin"), hair=(700, .6, "hair"), LeftBoot=(420, 1, "rubber"), RightBoot=(420, 1, "rubber"), pshirt=(200, .7, "knit"), ptrousers=(700, .8, "wool"))}
 SHARE.update(OWN.get(ID, {})); FIXED = {str(b) for b in D["fixed"]} if "fixed" in D else set(); bone = lambda b: b + "_fixed" if b in FIXED else b  # no animation finds these
 OTHER = (400, 1, "wool")
@@ -53,7 +53,7 @@ def surface(name, kind):
     if kind == "eye": L(col, b.inputs["Base Color"]); glow(); return m
     fine = {"wool": 420, "knit": 300, "linen": 500, "leather": 260, "skin": 380, "hair": 300, "oilskin": 150, "rubber": 200, "wood": 220, "iron": 90, "shell": 330}[kind]; amt = {"wool": .30, "knit": .26, "linen": .14, "leather": .22, "skin": .10, "hair": .4, "oilskin": .14, "rubber": .16, "wood": .40, "iron": .45, "shell": .24}[kind]
     grain = ramp(noise(fine, 2, .7, (1, 1, .12) if kind == "hair" else None), (.30, 1 - amt), (.70, 1 + amt * .8)); col = mix(1.0, col, grain, "MULTIPLY")
-    blot = ramp(noise(9, 5, .62), (.32, .80 if kind != "skin" else .95), (.68, 1.16 if kind != "skin" else 1.04)); col = mix(1.0, col, blot, "MULTIPLY")
+    blot = ramp(noise(9, 5, .62), (.32, .90 if kind != "skin" else .95), (.68, 1.07 if kind != "skin" else 1.04)); col = mix(1.0, col, blot, "MULTIPLY")
     ao = new("ShaderNodeAmbientOcclusion", samples=12); ao.inputs["Distance"].default_value = .035; crease = ramp(ao.outputs["AO"], (.25, .52), (.92, 1.0)); col = mix(1.0, col, crease, "MULTIPLY")
     rough = float(D[name + "|P"][2])
     if kind in ("wool", "leather", "linen", "knit", "oilskin", "rubber", "wood", "iron"):
@@ -87,8 +87,8 @@ def apply(o, m): only(o); bpy.ops.object.modifier_apply(modifier=m.name)
 hl.reset(); names = [str(k) for k in D["names"]]; bones = [str(b) for b in D["bones"]]; HIGH, LOW = [], []
 for k in names:
     V, F, S, P = D[k + "|V"], D[k + "|F"], D[k + "|S"], D[k + "|P"]; n, share, kind = SHARE.get(k, OTHER); fc = np.split(F, np.cumsum(S)[:-1]); W = D[k + "|W"]
-    h = hl.mesh("H_" + k, V, fc, None, True, surface(k, kind)); [attribute(h, k, q) for q in ("VC", "VR", "VE") if k + "|" + q in D]; [HIGH.append(h)]
     if k in ("ccollar", "scollar"): fc = [t[::-1] for t in fc]  # their outer side is the back of the draft
+    h = hl.mesh("H_" + k, V, fc, None, True, surface(k, kind)); [attribute(h, k, q) for q in ("VC", "VR", "VE") if k + "|" + q in D]; [HIGH.append(h)]
     if k + "|LV" in D: V, fc, W = D[k + "|LV"], np.split(D[k + "|LF"], np.cumsum(D[k + "|LS"])[:-1]), D[k + "|L|W"]
     l = hl.mesh("L_" + k, V, fc, None, True)
     for j, b in enumerate(bones):

@@ -284,6 +284,11 @@ MonoBehaviour:
     speed: 1.6
     loop: 1
   - set: drowned
+    name: death_back
+    clip: {fileID: -623603649343465320, guid: 13bc13ee03af4759b230866026b480b3, type: 3}
+    speed: 0
+    loop: 0
+  - set: drowned
     name: idle
     clip: {fileID: -623603649343465320, guid: c06b11e1b0d5e274e8f091e201dc7d59, type: 3}
     speed: 0
@@ -663,6 +668,36 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: 9d4c9b4a632ba204fa45003d0182aada, type: 3}
     speed: 4.08
     loop: 1
+  - set: occult_scholar_hero
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 13917e9cddfd8764dbf6290b8e8b1aef, type: 3}
+    speed: 0
+    loop: 1
+  - set: occult_scholar_hero
+    name: run
+    clip: {fileID: -623603649343465320, guid: 244662bec5acd9641b1219fd59dc887f, type: 3}
+    speed: 4.2
+    loop: 1
+  - set: occult_scholar_hero
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 1b8c1191f7e79f8418e992682bed98b8, type: 3}
+    speed: 1.32
+    loop: 1
+  - set: people_1
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 060cc8ff031d4a47bb5e10731f486752, type: 3}
+    speed: 0
+    loop: 1
+  - set: people_2
+    name: idle
+    clip: {fileID: -623603649343465320, guid: d721b2d876654ce5b3e12b355345dd5b, type: 3}
+    speed: 0
+    loop: 1
+  - set: people_3
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 1a0469efc9854e3daa928b3b15ba97bc, type: 3}
+    speed: 0
+    loop: 1
   - set: zealot
     name: dodge_roll
     clip: {fileID: -623603649343465320, guid: 0b7cb7ce0612c364790b977361088b34, type: 3}
@@ -697,20 +732,5 @@ MonoBehaviour:
     name: strafe_r
     clip: {fileID: -623603649343465320, guid: 2663e647077680042ae422356822a2b6, type: 3}
     speed: 3.91
-    loop: 1
-  - set: occult_scholar_hero
-    name: idle
-    clip: {fileID: -623603649343465320, guid: 13917e9cddfd8764dbf6290b8e8b1aef, type: 3}
-    speed: 0
-    loop: 1
-  - set: occult_scholar_hero
-    name: walk
-    clip: {fileID: -623603649343465320, guid: 1b8c1191f7e79f8418e992682bed98b8, type: 3}
-    speed: 1.32
-    loop: 1
-  - set: occult_scholar_hero
-    name: run
-    clip: {fileID: -623603649343465320, guid: 244662bec5acd9641b1219fd59dc887f, type: 3}
-    speed: 4.2
     loop: 1
   baseHumanScale: 1.0177704

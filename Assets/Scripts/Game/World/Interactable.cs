@@ -41,7 +41,7 @@ namespace DrownedStar.Game.World
             GameObject prefab = views.NpcPrefab(id) ?? (kind == InteractKind.Meeting ? views.EnemyPrefab(id) : null);
             if (prefab == null) return;
             GameObject body = Instantiate(prefab, transform.position, transform.rotation, transform);
-            _animator = new ActorAnimator(body.GetComponent<Animator>(), views.Clips, ClipLibrary.Shared);
+            _animator = new ActorAnimator(body.GetComponent<Animator>(), views.Clips, ClipLibrary.PeopleSet(id), ClipLibrary.Shared);
         }
 
         /// <summary>The line shown when it is in reach.</summary>
