@@ -700,3 +700,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D786. Hair in the game is matt with a weaker grain. Reason: thin locks with a gloss glittered like wire from the game's camera.
 - D787. The Gill-Gutter's apron is one piece over a whole shirt, stands a little off the legs and follows each thigh. Reason: the leg came through it at every step.
 - D788. The Brine Spitter's mouth turns down and the scarecrow's beam sits behind the shoulders. Reason: the one looked friendly, the other went through the neck.
+- D789. The women's pinned hair is fuller, grows from the whole hairline, has waves and locks of different tone and height (`FULL` in `woman.py`). Reason: with one smooth shell and a front edge it looked like a cap.
+- D790. The Zealot's bandages are strips wound up and down the arm over each other, stained at the hand. Reason: they were a row of even rings.
+- D791. The upright roots of the bishop's last shape are shorter, bent, gnarled and matt. Reason: smooth glossy spikes looked like plastic.
+- D792. The townspeople's own features are laid on a third more strongly, Ada has a smaller head and thinner limbs. Reason: faces looked alike when seen side by side, and Ada looked like a small adult.
+- D793. The Gill-Gutter's apron takes its movement from the leg right behind it instead of from a share of both legs. Reason: no clearance was enough while cloth and thigh moved differently.

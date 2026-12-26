@@ -24,3 +24,5 @@ WHO = dict(
     enemy_tidebound_dockhand={"age": .45, "old-man": .35, "head-square": .5, "nose-hump-incr": .9, "nose-scale-horiz-incr": .7, "cheek-volume-decr": .6},
     gunfighter={"age": .55, "old-man": .45, "head-rectangular": .5, "head-fat-decr": .8, "cheek-volume-decr": .7, "nose-hump-incr": .8, "nose-point-down": .3, "cheek-bones-incr": .5},
     zealot={"age": .45, "old-man": .35, "head-square": .7, "chin-width-incr": .7, "nose-scale-horiz-incr": 1.0, "nose-scale-depth-decr": .5, "eyebrows-trans-forward": .3, "eyebrows-trans-down": .4})
+for _k, _w in WHO.items():  # townspeople are seen side by side: what is their own is laid on more strongly
+    if _k.startswith("npc_") and "ada" not in _k: WHO[_k] = {n: (v if n == "age" or n.startswith("old-") else round(min(v * 1.35, 1.35), 3)) for n, v in _w.items()}

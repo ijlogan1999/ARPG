@@ -13,9 +13,9 @@ MonoBehaviour:
   m_Name: Below
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: 1978047043205679067}
-  - {fileID: 9194194489477955691}
---- !u!114 &1978047043205679067
+  - {fileID: 6362704442781896287}
+  - {fileID: 6602279450642405331}
+--- !u!114 &6362704442781896287
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -70,7 +70,7 @@ MonoBehaviour:
   gradientDiffusion:
     m_OverrideState: 0
     m_Value: 1
---- !u!114 &9194194489477955691
+--- !u!114 &6602279450642405331
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

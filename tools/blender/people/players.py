@@ -93,10 +93,16 @@ class Block(Body):
         finally: f.posed = keep
         V, F, *r = s.P["fistchain"]; X = np.asarray(V, float); low = s.J2["LeftHand"][2] - .20; s.P["fistchain"] = (V, [t for t in F if X[list(t), 2].min() > low], *r)  # a short end, clear of the leg
         [s.P.pop(k, None) for k in ("cuffLeft", "cuffRight", "buttons")]; s.rigid.update(fistchain="LeftHand"); s.P.pop("lacehem", None)
-        for k in ("wrapLeft", "wrapRight"):  # turns of linen that lie flat on the arm, not rings
-            V, F, *r = s.P[k]; V = np.asarray(V, float); e = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0); n = np.maximum(np.bincount(e.ravel(), minlength=len(V)), 1)[:, None]; X = V.copy()
-            for _ in range(24): a = np.zeros_like(X); [np.add.at(a, e[:, x], X[e[:, 1 - x]]) for x in (0, 1)]; X += .5 * (a / n - X)
-            s.P[k] = ((X + .35 * (V - X)).astype(np.float32), F, *r)
+        for S in ("Left", "Right"):  # strips of linen wound up the arm and down again, each turn over the edge of the last
+            V, F, *r = s.P["wrap" + S]; V = np.asarray(V, float); a, h = s.J2[S + "LowerArm"], s.J2[S + "Hand"]; l = np.linalg.norm(h - a); u = (h - a) / l; e = np.cross(u, [0, 1.0, 0]); e /= np.linalg.norm(e); g = np.cross(u, e); tw = (V - a) @ u / l; t0, t1 = np.quantile(tw, .01), np.quantile(tw, .99)
+            B = np.asarray(s.P["body"][0], float) - a; bt = B @ u / l; q2 = np.stack([B @ e, B @ g], 1); rad = np.linalg.norm(q2, axis=1); m = (rad < .11) & (bt > t0 - .1) & (bt < t1 + .1); bt, rad, an = bt[m], rad[m], np.arctan2(q2[m, 1], q2[m, 0]); tr = T.cKDTree(np.stack([bt * l, np.cos(an) * .05, np.sin(an) * .05], 1))
+            T_ = np.linspace(t0, t1, 230); A = np.linspace(-np.pi, np.pi, 97)[:-1]; tt, aa = np.meshgrid(T_, A, indexing="ij"); d, i = tr.query(np.stack([tt.ravel() * l, np.cos(aa.ravel()) * .05, np.sin(aa.ravel()) * .05], 1), k=6); w = 1 / (d + .003) ** 2; R = ((rad[i] * w).sum(1) / w.sum(1)).reshape(tt.shape)
+            for _ in range(10): R = (R + np.roll(R, 1, 1) + np.roll(R, -1, 1)) / 3; R[1:-1] = (R[:-2] + R[1:-1] + R[2:]) / 3
+            sg = 1 if S == "Left" else -1; wob = lambda k: .16 * noise(np.stack([tt.ravel() * .3, np.cos(aa.ravel()) * .05, np.sin(aa.ravel()) * .05 + k], 1), .05, 31 + k).reshape(tt.shape); saw = lambda p: (lambda x: np.minimum(x, 1) * smoothstep((1 - x) / .06))(p - np.floor(p))
+            p1 = sg * aa / (2 * np.pi) + (tt - t0) * 5.0 + 1.1 * wob(1) + .22 * np.sin(aa + 1); p2 = -sg * aa / (2 * np.pi) + (tt - t0) * 3.0 + 1.1 * wob(2) + .25 * np.sin(aa + 2.4); on = (p2 - np.floor(p2)) < .46; lay = .0030 + .0030 * saw(p1) + np.where(on, .0024 + .0010 * saw((p2 - np.floor(p2)) / .46), 0); lay += .0006 * np.sin(p1 * 2 * np.pi * 4)  # creases along the strip
+            end = smoothstep((tt - t0) / .02) * smoothstep((t1 - tt) / .02); R = R + lay * end - .004 * (1 - end); P = a + u * (tt * l)[..., None] + e * (np.cos(aa) * R)[..., None] + g * (np.sin(aa) * R)[..., None]; n, k_ = tt.shape
+            Fq = [(x * k_ + y, x * k_ + (y + 1) % k_, (x + 1) * k_ + (y + 1) % k_, (x + 1) * k_ + y) for x in range(n - 1) for y in range(k_)]; X = P.reshape(-1, 3); q = X[np.array(Fq)[:, :3]]; o = q.mean(1) - a; o -= (o @ u)[:, None] * u; Fq = Fq if (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * o).sum() > 0 else [t[::-1] for t in Fq]
+            col = r[0]; s.P["wrap" + S] = (X.astype(np.float32), Fq, *r); s.P.vc.pop("wrap" + S, None); n3 = noise(X, .05, 12); s.P.paint("wrap" + S, np.clip(hexc("#a2967c") * (.80 + .22 * saw(p1).ravel() * np.where(on.ravel(), .6, 1) + .10 * n3)[:, None] * (1 - .55 * smoothstep((((tt - t0) / (t1 - t0)).ravel() + .25 * n3 - .78) / .15))[:, None] + hexc("#4a2a20") * (.22 * smoothstep((((tt - t0) / (t1 - t0)).ravel() + .25 * n3 - .78) / .15))[:, None], 0, 1))
 
 
 def zealot(s):
