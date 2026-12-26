@@ -18,7 +18,7 @@ OWN = {"enemy_tidebound_dockhand": dict(coat=(3000, 1, "oilskin"), cap=(520, 1, 
 SHARE.update(OWN.get(ID, {})); FIXED = {str(b) for b in D["fixed"]} if "fixed" in D else set(); bone = lambda b: b + "_fixed" if b in FIXED else b  # no animation finds these
 SHARE.update(skirt=(1500, 1, "wool"), belt=(300, .7, "leather"), buckle=(60, .6, "iron"), keys=(420, .6, "iron"), brooch=(60, .6, "iron"), hat=(620, 1, "wool"), ribbon=(120, .6, "linen"), stockings=(300, .5, "wool"), apron=(700, 1, "linen"), aband=(420, .8, "linen"), shawl=(1500, 1, "knit"), scarf=(700, 1.1, "linen"), knot=(200, .9, "linen"))
 if "shawl" in D["names"]: SHARE.update(coat=(4200, 1, "wool"))
-SHARE.update(tie=(120, .8, "linen"), moustache=(420, .8, "hair"))
+SHARE.update(braids=(900, .8, "hair"), ribbonL=(40, .5, "linen"), ribbonR=(40, .5, "linen"), strap=(240, .7, "leather"), satchel=(420, .9, "leather"), satchelstraps=(60, .6, "leather"), tie=(120, .8, "linen"), moustache=(420, .8, "hair"))
 if ID in ("npc_silas_penhallow", "npc_ozias_pell"): SHARE.update(pshirt=(1900, 1, "linen"), coat=(1500, 1, "wool"))
 if ID == "npc_winifred_oakes": SHARE.update(coat=(3000, 1, "knit"))
 OTHER = (400, 1, "wool")

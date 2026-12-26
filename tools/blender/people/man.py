@@ -4,11 +4,13 @@ python person.py npc_amos_tilley   (recipes at the end)"""
 import numpy as np
 import person as Pe
 from person import *
-from woman import Woman
+from woman import Woman, brows
 
 
 class Fellow(Person):
     band, belt, crown, head, topz, hat_, keys, brooch, under_apron, apron = (Woman.__dict__[k] for k in ("band", "belt", "crown", "head", "topz", "hat_", "keys", "brooch", "under_apron", "apron"))
+
+    def mark(s, V, rgb, glow, rough): V, rgb, glow, rough = super().mark(V, rgb, glow, rough); return V, np.clip(brows(s, rgb, .75, 1.35), 0, 1), glow, rough
 
     def base(s, trousers, shirt, collar=True):
         s.skin(); s.eyes(); s.boots(); s.shirt(); s.trousers(); s.on_shin(); V, F, _c, *r = s.P["ptrousers"]; s.P["ptrousers"] = (V, F, trousers, *r)
@@ -40,7 +42,7 @@ class Fellow(Person):
 
     def finish(s, sleeves=False):
         """sleeves: the shirt is what one sees on the arms."""
-        s.tuck("ptrousers", "coat"); s.inside("body", low=1.0)
+        s.tuck("ptrousers", "coat"); sleeves and s.tuck("pshirt", "coat", .024, .012); s.inside("body", low=1.0)
         if not sleeves: s.inside("pshirt", low=9)
         s.hide("pshirt", ["coat"], .035, .05); s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05)
 
@@ -57,4 +59,4 @@ for i, fn, h, sk, stub, prop, face, cut in (
         ("npc_silas_penhallow", silas, 1.80, "#ab8d78", .5, {"Spine": (.97, 1, 1.0), "Hips": (.98, 1, .98)}, [((0, -.130, .020), .014, .004, (.8, 1, 1.5)), ((.046, -.080, -.014), .026, -.005, (1, 1, 1.2)), ((.0, -.105, -.064), .020, .004, (.9, 1, .9))], {}),
         ("npc_ozias_pell", ozias, 1.72, "#b08c77", .7, {"Spine": (1.16, 1, 1.36), "Hips": (1.10, 1, 1.24), "Head": (1.05, 1.0, 1.03), "UpperArm": (1.04, 1.06, 1.04)}, [((.048, -.080, -.020), .032, .008, (1, 1, 1)), ((.0, -.098, -.066), .030, .005, (1.4, 1, .8)), ((0, -.130, .024), .014, .003, (1.2, 1, .8))], {"TR": (1.32, .068)}),
         ("npc_dutch_calloway", dutch, 1.83, "#a07e69", 1.0, {"Spine": (1.05, 1, 1.08), "Hips": (1.02, 1, 1.02)}, [((0, -.128, .030), .015, -.003, (1.0, 1, .9)), ((.050, -.075, -.026), .026, .003, (1, 1, 1)), ((.0, -.105, -.064), .026, .005, (1.4, 1, .8)), ((.034, -.104, .068), .016, .004, (1.4, 1, .6))], {})):
-    SPEC[i] = dict(_b, id=i, dress=fn, height=h, skin=sk, stubble=stub, prop={**_b["prop"], **prop}, face=face, cut={**_b["cut"], **cut})
+    SPEC[i] = dict(_b, id=i, hair={'npc_amos_tilley': '#6a655d', 'npc_silas_penhallow': '#33261c', 'npc_ozias_pell': '#43362a', 'npc_dutch_calloway': '#2a221c'}[i], dress=fn, height=h, skin=sk, stubble=stub, prop={**_b["prop"], **prop}, face=face, cut={**_b["cut"], **cut})

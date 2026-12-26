@@ -64,6 +64,20 @@ namespace DrownedStar.Game
             if (i < 0) classes.Add(entry); else classes[i] = entry;
         }
 
+        /// <summary>A body made for one person goes to the entry with its name, whatever that entry borrowed before.</summary>
+        public int Own(GameObject prefab)
+        {
+            int n = 0;
+            foreach (List<Entry> list in new[] { npcs, enemies })
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (list[i].id != prefab.name || list[i].prefab == prefab) continue;
+                    list[i] = new Entry { id = list[i].id, prefab = prefab };
+                    n++;
+                }
+            return n;
+        }
+
         /// <summary>Puts a newer body in wherever the one of that name stands, and returns how many places that were (editor builder).</summary>
         public int Replace(string prefabName, GameObject prefab)
         {

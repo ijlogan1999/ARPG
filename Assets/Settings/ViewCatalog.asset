@@ -119,7 +119,7 @@ MonoBehaviour:
   - id: npc_miriam_coffin
     prefab: {fileID: 8192113719484289945, guid: 302c4ac89b145fb478a3195d87954c88, type: 3}
   - id: npc_ada_thessaly
-    prefab: {fileID: 8192113719484289945, guid: 302c4ac89b145fb478a3195d87954c88, type: 3}
+    prefab: {fileID: 4800677538327055919, guid: 3871358ff1ee8d747acabed26f377717, type: 3}
   - id: npc_tom_greeley
     prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
   - id: npc_abijah_lowe
