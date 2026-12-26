@@ -10,6 +10,7 @@ from mathutils import Vector
 
 from common import T, fbm3, rot
 from fam_town import solid_with_openings
+from fam_statues import curtain, picture, square, turned
 from kit import piece
 
 FAM = "Museum"
@@ -17,21 +18,6 @@ H, TH = 4.0, 0.3
 
 
 # --------------------------------------------------------------------------- walls
-def frame(mb, x, z, w, h, art, tilt=0.0, broken=False):
-    """A gilt picture frame on the wall; a broken one hangs from a corner with its canvas torn."""
-    with mb.at(T(x, -0.05, z) @ rot(0, tilt, 0)):
-        f = 0.09
-        for a, b in (((-w / 2 - f, -0.05, h / 2), (w / 2 + f, 0.03, h / 2 + f)), ((-w / 2 - f, -0.05, -h / 2 - f), (w / 2 + f, 0.03, -h / 2)),
-                     ((-w / 2 - f, -0.05, -h / 2), (-w / 2, 0.03, h / 2)), ((w / 2, -0.05, -h / 2), (w / 2 + f, 0.03, h / 2))):
-            mb.boxmm(a, b, "gilt")
-        if not broken:
-            mb.boxmm((-w / 2, -0.01, -h / 2), (w / 2, 0.02, h / 2), "canvas_dark")
-            mb.boxmm((-w / 2, -0.016, h * 0.05), (w / 2, -0.01, h / 2), art)
-        else:
-            mb.quad([(-w / 2, 0.0, -h / 2), (w * 0.15, 0.0, -h / 2), (-w * 0.1, -0.02, h * 0.2), (-w / 2, 0.0, h / 2)], "canvas_dark")
-            mb.quad([(w / 2, 0.0, h / 2), (w * 0.1, 0.0, h / 2), (w * 0.28, -0.12, -h * 0.15), (w / 2, 0.0, -h * 0.2)], art)
-
-
 def sconce(mb, x, z, lit):
     mb.boxmm((x - 0.07, -0.05, z - 0.16), (x + 0.07, 0.0, z + 0.16), "brass_tarnished")
     mb.tube([(x, -0.04, z - 0.05), (x, -0.2, z - 0.1), (x, -0.26, z + 0.02)], 0.018, "brass_tarnished")
@@ -84,18 +70,19 @@ def museum_wall(mb, kind, ruined):
         for _ in range(7):  # strips of paint hanging off
             x, z, w, l = r.uniform(-1.8, 1.8), r.uniform(1.6, 3.6), r.uniform(0.08, 0.26), r.uniform(0.3, 0.9)
             secs = []
-            for k in range(6):
-                q = k / 5
-                secs.append([(x - w / 2, -0.01 - 0.28 * q * q, z - l * q), (x + w / 2, -0.01 - 0.34 * q * q, z - l * q * 0.92)])
+            for k in range(9):  # torn narrower and crooked, the end rolled up
+                q = k / 8
+                a, b = w * (0.5 - 0.30 * q + 0.14 * math.sin(k * 2.3 + x * 9)), w * (0.5 - 0.42 * q + 0.14 * math.sin(k * 1.7 + z * 7))
+                out, up = 0.01 + 0.20 * q * q + 0.05 * max(0, q - 0.7) / 0.3, l * (q if q < 0.8 else 0.8 + 0.6 * (q - 0.8) - 2.6 * (q - 0.8) ** 2)
+                secs.append([(x - a, -out, z - up), (x + (b - a) / 2, -out - 0.012 * math.sin(q * 3), z - up * 0.97), (x + b, -out * 1.15, z - up * 0.94)])
             mb.loft(secs, "museum_paint")
         ooze_runs(mb, 3 if kind == "plain" else 2)
     if kind == "painting":
-        art = "canvas_dark" if ruined else "canvas_sky"
-        frame(mb, -0.85, 2.3, 1.1, 0.8, art, tilt=17 if ruined else 0, broken=ruined)
+        picture(mb, -0.85, 2.3, 1.1, 0.8, 0, tilt=17 if ruined else 0, broken=ruined)
         if ruined:
-            frame(mb, 0.95, 0.62, 0.7, 0.95, art, tilt=-8, broken=True)
+            picture(mb, 0.95, 0.62, 0.7, 0.95, 1, tilt=-8, broken=True)
         else:
-            frame(mb, 0.95, 2.3, 0.7, 0.95, "velvet_red")
+            picture(mb, 0.95, 2.3, 0.7, 0.95, 1)
     elif kind == "sconce":
         for x in (-1.0, 1.0):
             sconce(mb, x, 2.25, not ruined)
@@ -117,8 +104,7 @@ def museum_wall(mb, kind, ruined):
                 mb.box((0, -0.09, z), (2.1, 0.04, 0.2), "wood_dock_wet", m=rot(0, a, 0))
         else:       # curtains
             for s in (-1, 1):
-                for k in range(4):
-                    mb.cyl((s * (0.82 + k * 0.09), -0.11, 0.25), 0.055, 3.3, "velvet_red", seg=7)
+                curtain(mb, s)
             mb.cyl_between((-1.25, -0.12, 3.58), (1.25, -0.12, 3.58), 0.03, "brass_tarnished")
 
 
@@ -332,6 +318,17 @@ for _ruined in (False, True):
 
 
 # --------------------------------------------------------------------------- big exhibits
+def vertebra(mb, p, d, r, l, up, side):
+    """A waisted body, a blade that leans back over it, a wing to each side. d: the way the spine runs."""
+    q = Vector((0, 0, 1)); s = d.cross(q).normalized(); q = s.cross(d).normalized()
+    ring = lambda t, k: [p + d * (l * t) + (s * math.cos(a) + q * math.sin(a)) * (r * k) for a in [math.tau * i / 10 for i in range(10)]]
+    mb.loft([ring(t, k) for t, k in ((-0.44, 0.90), (-0.38, 1.0), (-0.20, 0.80), (0.0, 0.74), (0.20, 0.80), (0.38, 1.0), (0.44, 0.90))], "bone", close_sections=True, cap=True)
+    flat = lambda c, u, v, a, b: [c + u * a, c + v * b, c - u * a, c - v * b]
+    mb.loft([flat(p + q * (r * 0.6 + up * t) + d * (up * 0.45 * t * t), d, s, l * w, r * 0.16 * (1 - 0.4 * t)) for t, w in ((0, 0.42), (0.35, 0.30), (0.8, 0.26), (1.0, 0.16))], "bone", close_sections=True, cap=True)
+    for k in (-1, 1):
+        mb.loft([flat(p + s * k * (r * 0.6 + side * t) + d * (side * 0.3 * t * t), d, q, l * w, r * 0.14) for t, w in ((0, 0.34), (0.5, 0.20), (1.0, 0.08))], "bone", close_sections=True, cap=True)
+
+
 def whale(mb, ruined):
     """A right whale's skeleton, 13 m, on iron stands. The fallen one lies broken-backed on the floor."""
     r = mb.rng
@@ -345,9 +342,7 @@ def whale(mb, ruined):
     for k in range(n):
         p = spine(k)
         s = 0.26 * (1 - k / n * 0.75)
-        mb.cyl_between(p - Vector((0.13, 0, 0)), p + Vector((0.13, 0, 0)), s, "bone", seg=9)
-        mb.box(p + Vector((0, 0, s + 0.12)), (0.08, 0.06, 0.34 * (1 - k / n * 0.6)), "bone")
-        mb.box(p, (0.09, s * 4.2, 0.06), "bone")
+        vertebra(mb, p, (spine(min(k + 1, n - 1)) - spine(max(k - 1, 0))).normalized(), s, 0.17, 0.50 * (1 - k / n * 0.7), s * 2.1)
         if not 1 <= k <= 13:
             continue
         size = math.sin((k + 1) / 15 * math.pi) * 1.25 + 0.25
@@ -381,43 +376,6 @@ for _ruined in (False, True):
         @piece("PR_Museum_Whale" + ("_Ruin" if ruined else ""), FAM, cls="large_prop")
         def _(mb):
             whale(mb, ruined)
-    _mk()
-
-
-def statue(mb, ruined):
-    """A seated granite king on a plinth."""
-    st = "stone_granite"
-    mb.boxmm((-0.75, -0.95, 0), (0.75, 0.95, 0.55), "museum_marble_ruined" if ruined else "museum_marble")
-    mb.boxmm((-0.5, -0.1, 0.55), (0.5, 0.8, 1.35), st)
-    mb.boxmm((-0.45, 0.55, 1.35), (0.45, 0.8, 2.35), st)
-    for s in (-1, 1):
-        mb.box((s * 0.21, -0.35, 1.28), (0.28, 0.95, 0.26), st)
-        mb.box((s * 0.21, -0.72, 0.9), (0.25, 0.26, 0.72), st)
-        mb.box((s * 0.21, -0.85, 0.6), (0.25, 0.5, 0.12), st)
-        if not (ruined and s > 0):
-            mb.box((s * 0.5, 0.15, 1.95), (0.19, 0.24, 0.72), st)
-            mb.box((s * 0.42, -0.2, 1.48), (0.17, 0.66, 0.16), st)
-    mb.poly_prism([(-0.33, 1.35), (0.33, 1.35), (0.55, 2.3), (-0.55, 2.3)], 0.0, 0.42, st, plane="XZ")
-
-    def head():
-        mb.ico((0, 0, 0.24), 0.2, st, subdiv=3, scale=(0.95, 1, 1.2))
-        mb.poly_prism([(-0.36, -0.12), (0.36, -0.12), (0.24, 0.45), (-0.24, 0.45)], 0.02, 0.24, st, plane="XZ")
-        mb.box((0, -0.21, -0.02), (0.08, 0.08, 0.26), st)
-    if not ruined:
-        with mb.at(T(0, 0.18, 2.35)):
-            head()
-    else:
-        with mb.at(T(1.1, -0.8, 0.2) @ rot(70, 20, 40)):
-            head()
-        mb.ico((0, 0.2, 2.25), 0.4, "ooze_black", subdiv=3, scale=(1.2, 0.8, 0.5), displace=0.4, seed=4)
-        mb.tube([(0.1, -0.05, 2.3), (0.12, -0.1, 1.7), (0.15, -0.5, 1.45), (0.2, -0.9, 1.3), (0.2, -0.95, 0.5)], [0.15, 0.09, 0.08, 0.07, 0.12], "ooze_black", seg=7)
-
-
-for _ruined in (False, True):
-    def _mk(ruined=_ruined):
-        @piece("PR_Museum_Statue" + ("_Ruin" if ruined else ""), FAM, cls="large_prop")
-        def _(mb):
-            statue(mb, ruined)
     _mk()
 
 
@@ -460,19 +418,6 @@ for _ruined in (False, True):
     _mk()
 
 
-@piece("PR_Museum_Clock", FAM)
-def clock(mb):
-    mb.boxmm((-0.36, -0.24, 0), (0.36, 0.24, 0.6), "mahogany")
-    mb.boxmm((-0.27, -0.19, 0.6), (0.27, 0.19, 1.9), "mahogany")
-    mb.boxmm((-0.36, -0.24, 1.9), (0.36, 0.24, 2.55), "mahogany")
-    mb.poly_prism([(-0.36, 2.55), (0.36, 2.55), (0, 2.85)], -0.2, 0.2, "mahogany", plane="XZ")
-    mb.cyl((0, -0.24, 2.22), 0.25, 0.03, "paper_aged", seg=24, m=rot(90, 0, 0))
-    mb.box((0, -0.28, 2.3), (0.02, 0.01, 0.16), "iron_painted_black")
-    mb.box((0.05, -0.28, 2.22), (0.12, 0.01, 0.02), "iron_painted_black")
-    mb.cyl((0, -0.2, 1.0), 0.1, 0.02, "gilt", seg=16, m=rot(90, 0, 0))
-    mb.box((0, -0.2, 1.4), (0.015, 0.01, 0.8), "gilt")
-
-
 @piece("PR_Museum_Rope", FAM)
 def rope_barrier(mb):
     for x in (-1, 1):
@@ -482,19 +427,25 @@ def rope_barrier(mb):
 
 @piece("PR_Museum_Bench", FAM)
 def bench(mb):
-    mb.boxmm((-1, -0.28, 0.4), (1, 0.28, 0.52), "velvet_red")
-    mb.boxmm((-1, -0.28, 0.32), (1, 0.28, 0.4), "mahogany")
-    for x in (-0.85, 0.85):
+    """A buttoned seat on turned legs."""
+    n, m, P = 40, 12, {}
+    rows = []
+    for a in range(n + 1):
+        x, row = -1 + 2 * a / n, []
+        for b in range(m + 1):
+            y = -0.28 + 0.56 * b / m
+            e = min(1.0, min(1 - abs(x), 0.28 - abs(y)) / 0.07)
+            d = min(math.hypot(x - u, y - v) for u in (-0.8, -0.4, 0.0, 0.4, 0.8) for v in (-0.13, 0.13))
+            row.append((x * (0.985 + 0.015 * e), y * (0.95 + 0.05 * e), 0.44 + 0.095 * math.sqrt(max(0, 1 - (1 - e) ** 2)) - 0.030 * math.exp(-(d / 0.05) ** 2)))
+        rows.append(row)
+    mb.loft(rows, "velvet_red")
+    for x in (-0.8, -0.4, 0.0, 0.4, 0.8):
+        for y in (-0.13, 0.13):
+            mb.ico((x, y, 0.508), 0.014, "velvet_red", subdiv=1, scale=(1, 1, 0.5))
+    square(mb, [(0.985, 0.265, 0.30), (1.0, 0.28, 0.315), (1.0, 0.28, 0.40), (1.01, 0.29, 0.415), (1.01, 0.29, 0.435), (0.99, 0.27, 0.45)], "mahogany")
+    for x in (-0.9, 0.9):
         for y in (-0.2, 0.2):
-            mb.lathe([(0.03, 0), (0.05, 0.12), (0.03, 0.32)], "mahogany", seg=8, base=(x, y, 0))
-
-
-@piece("PR_Museum_Globe", FAM)
-def globe(mb):
-    mb.lathe([(0.3, 0), (0.28, 0.05), (0.05, 0.12), (0.04, 0.6)], "mahogany", seg=14)
-    mb.sphere((0, 0, 1.05), 0.42, "copper_verdigris", seg=20, rings=14)
-    pts = [(math.cos(a * 0.35 - 1.6) * 0.47, 0, 1.05 + math.sin(a * 0.35 - 1.6) * 0.47) for a in range(10)]
-    mb.tube(pts, 0.02, "gilt", seg=6)
+            turned(mb, [(0.018, 0), (0.026, 0.02), (0.018, 0.05), (0.034, 0.10), (0.040, 0.15), (0.022, 0.21), (0.036, 0.235), (0.036, 0.31)], "mahogany", 12, (x, y, 0))
 
 
 @piece("PR_Museum_Rubble", FAM, cls="large_prop")
@@ -527,15 +478,25 @@ def debris(mb):
 @piece("PR_Museum_Chandelier_Ruin", FAM, cls="large_prop")
 def chandelier_down(mb):
     with mb.at(T(0, 0, 0.45) @ rot(24, 10, 0)):
-        for rad, z in ((1.15, 0.0), (0.6, 0.45)):
-            pts = [(math.cos(a / 16 * 6.2832) * rad, math.sin(a / 16 * 6.2832) * rad, z) for a in range(17)]
-            mb.tube(pts, 0.045, "gilt", seg=6)
-            for a in range(0, 16, 2):
-                p = pts[a]
-                mb.tube([(0, 0, z + 0.3), (p[0] * 0.5, p[1] * 0.5, z + 0.05), p], 0.025, "gilt", seg=5)
-                mb.lathe([(0.03, 0), (0.08, 0.06), (0.07, 0.16)], "glass_grimy", seg=7, base=p)
-        mb.cyl((0, 0, -0.1), 0.09, 1.3, "gilt", seg=10)
-    mb.tube([(0.2, 0.1, 1.2), (0.7, 0.5, 0.5), (1.3, 0.4, 0.05), (1.9, 0.9, 0.05)], 0.03, "iron_rusted", seg=5)
+        turned(mb, [(0.03, -0.22), (0.07, -0.18), (0.10, -0.10), (0.06, -0.02), (0.05, 0.10), (0.11, 0.18), (0.13, 0.26), (0.07, 0.34), (0.045, 0.50), (0.09, 0.60), (0.10, 0.68), (0.05, 0.76), (0.035, 1.0), (0.06, 1.08), (0.02, 1.16)], "gilt", 14)
+        for count, rad, z, w in ((9, 1.15, 0.0, 0.026), (6, 0.62, 0.45, 0.020)):
+            for i in range(count):  # arms like bent stems, each with its pan and its glass
+                a = math.tau * i / count + 0.2 * z
+                bent = 0.75 if (i * 5 + count) % 7 == 0 else 1.0
+                at = lambda q, h: (math.cos(a) * rad * q, math.sin(a) * rad * q, z + h * bent)
+                mb.tube([at(0.06, 0.20), at(0.20, 0.27), at(0.42, 0.10), at(0.62, -0.08), at(0.82, -0.11), at(0.97, -0.03), at(1.0, 0.06)], [w, w, w * 0.9, w * 0.85, w * 0.8, w * 0.75, w * 0.8], "gilt", seg=8)
+                mb.tube([at(0.55, -0.05), at(0.50, 0.08), at(0.60, 0.15), at(0.68, 0.08), at(0.63, 0.04)], [w * 0.6, w * 0.55, w * 0.5, w * 0.4, w * 0.35], "gilt", seg=6)
+                p = at(1.0, 0.06)
+                mb.lathe([(0.015, 0), (0.062, 0.012), (0.066, 0.022), (0.024, 0.030), (0.022, 0.060)], "gilt", seg=12, base=p)
+                if (i * 3 + count) % 4:
+                    mb.lathe([(0.030, 0.05), (0.070, 0.09), (0.074, 0.14), (0.050, 0.20), (0.062, 0.24)], "glass_grimy", seg=12, base=p, close_top=False)
+    links = [(0.2, 0.1, 1.45), (0.55, 0.35, 0.9), (0.9, 0.5, 0.3), (1.2, 0.42, 0.04), (1.6, 0.6, 0.035), (1.9, 0.95, 0.035)]
+    pts = [Vector(links[i]).lerp(Vector(links[i + 1]), k / 5) for i in range(5) for k in range(5)]
+    for i in range(len(pts) - 1):  # its chain
+        d = pts[i + 1] - pts[i]
+        o, d = (pts[i] + pts[i + 1]) / 2, d.normalized()
+        s = d.cross(Vector((0.1, 0.2, 1)) if i % 2 else Vector((1, 0.3, 0.1))).normalized()
+        mb.tube([o + d * 0.075 * math.cos(t) + s * 0.030 * math.sin(t) for t in [math.tau * k / 8 for k in range(9)]], 0.009, "iron_rusted", seg=5)
     shards(mb, 30, 1.8, 1.8)
 
 
@@ -576,13 +537,13 @@ def ooze(mb):
 @piece("PR_Museum_Growth", FAM, cls="large_prop", note="Ooze that has climbed up and set.")
 def growth(mb):
     r = mb.rng
-    mb.ico((0, 0, 0.1), 0.6, "ooze_black", subdiv=3, scale=(1.2, 1.2, 0.45), displace=0.4, seed=11, flatten_below=-0.05)
-    for i in range(7):
-        a, l = i / 7 * 6.28 + r.uniform(-0.3, 0.3), r.uniform(0.7, 1.9)
-        x, y = math.cos(a) * 0.35, math.sin(a) * 0.35
-        pts = [(x * (1 + k * 0.35) + math.sin(k * 1.4 + i) * 0.08, y * (1 + k * 0.35) + math.cos(k * 1.7 + i) * 0.08, l * k / 5) for k in range(6)]
-        mb.tube(pts, [0.15, 0.11, 0.08, 0.06, 0.045, 0.07], "ooze_black", seg=7)
-        mb.sphere(pts[-1], 0.09, "ooze_black", seg=9, rings=6)
+    mb.ico((0, 0, 0.1), 0.6, "ooze_black", subdiv=4, scale=(1.2, 1.2, 0.45), displace=0.4, seed=11, flatten_below=-0.05)
+    for i in range(13):  # it reached for something, and set while it was reaching
+        a, l = i * 2.4 + r.uniform(-0.3, 0.3), r.uniform(1.0, 1.9) if i < 6 else r.uniform(0.35, 0.9)
+        x, y, w = math.cos(a) * r.uniform(0.15, 0.45), math.sin(a) * r.uniform(0.15, 0.45), 0.15 if i < 6 else 0.10
+        lean, hook = r.uniform(0.05, 0.40), r.uniform(-0.25, 0.35)
+        pts = [(x + (math.cos(a) * (lean * q * q + hook * max(0, q - 0.7)) + math.sin(q * 7 + i) * 0.07) * l, y + (math.sin(a) * (lean * q * q + hook * max(0, q - 0.7)) + math.cos(q * 6 + i) * 0.07) * l, l * (q - 0.35 * max(0, q - 0.75))) for q in [k / 7 for k in range(8)]]
+        mb.tube(pts, [w * 1.5] + [w * (1 - 0.93 * (k / 7) ** 0.8) for k in range(1, 8)], "ooze_black", seg=10)
 
 
 @piece("PR_Museum_Artifact", FAM, cls="large_prop", note="The stone from the sea, on its table under broken glass.")
@@ -658,98 +619,10 @@ def vitrine(mb, ruined):
 pair("PR_Museum_Vitrine", vitrine, cls="large_prop")
 
 
-def plant(mb, ruined):
-    """A palm in a brass tub."""
-    r = mb.rng
-    mb.lathe([(0.26, 0), (0.34, 0.12), (0.36, 0.42), (0.4, 0.46), (0.4, 0.5), (0.3, 0.5), (0.28, 0.44)], "iron_rusted" if ruined else "brass_tarnished", seg=16)
-    mb.cyl((0, 0, 0.38), 0.3, 0.05, "wood_dark", seg=14)
-    leaf = "burlap" if ruined else "clapboard_painted_green"
-    for i in range(6 if ruined else 13):
-        a, l = i * 2.4 + r.uniform(-0.2, 0.2), r.uniform(0.8, 1.15)
-        up, out = (0.35, 0.75) if ruined else (r.uniform(0.75, 1.15), r.uniform(0.35, 0.8))
-        spine = []
-        for k in range(7):
-            q = k / 6
-            z = 0.45 + up * l * (math.sin(q * 2.2) if not ruined else math.sin(q * 2.9))
-            spine.append(Vector((math.cos(a) * out * q * l, math.sin(a) * out * q * l, max(0.06, z))))
-        side = Vector((-math.sin(a), math.cos(a), 0))
-        secs = [[p - side * w, p + Vector((0, 0, 0.02 + w * 0.25)), p + side * w] for p, w in zip(spine, (0.012, 0.03, 0.075, 0.1, 0.09, 0.05, 0.005))]
-        mb.loft(secs, leaf)
-        mb.loft([list(reversed(x)) for x in secs], leaf)
-
-
-pair("PR_Museum_Plant", plant)
-
-
-def bust(mb, ruined):
-    """A benefactor in marble on a column, 2 m."""
-    stone, col = ("plaster_stained", "museum_marble_ruined") if ruined else ("plaster_white", "stone_granite")
-    mb.boxmm((-0.3, -0.3, 0), (0.3, 0.3, 0.12), col)
-    mb.lathe([(0.25, 0.12), (0.2, 0.2), (0.18, 0.95), (0.24, 1.05)], col, seg=16)
-    mb.boxmm((-0.27, -0.27, 1.05), (0.27, 0.27, 1.13), col)
-    mb.boxmm((-0.16, -0.022 - 0.27, 1.06), (0.16, -0.27, 1.12), "gilt")
-
-    def head():
-        mb.lathe([(0.1, 0), (0.12, 0.06), (0.07, 0.12)], stone, seg=12)
-        mb.poly_prism([(-0.24, 0.12), (0.24, 0.12), (0.27, 0.3), (0.1, 0.42), (-0.1, 0.42), (-0.27, 0.3)], -0.11, 0.11, stone, plane="XZ")
-        mb.cyl((0, 0, 0.38), 0.075, 0.14, stone, seg=10)
-        mb.sphere((0, -0.015, 0.62), 0.135, stone, seg=14, rings=10, scale=(0.86, 1.05, 1.2))
-        mb.box((0, -0.16, 0.6), (0.035, 0.06, 0.07), stone)
-        mb.sphere((0, -0.09, 0.51), 0.075, stone, seg=10, rings=7, scale=(1, 0.8, 1.1))  # beard
-    if not ruined:
-        with mb.at(T(0, 0, 1.13)):
-            head()
-    else:
-        with mb.at(T(0.55, -0.45, 0.14) @ rot(80, 15, 30)):
-            head()
-        mb.ico((0, 0, 1.15), 0.24, "ooze_black", subdiv=3, scale=(1.2, 1.2, 0.5), displace=0.4, seed=14)
-        for x, y in ((0.2, -0.1), (-0.12, -0.22), (0.05, 0.24)):
-            mb.tube([(x, y, 1.16), (x * 1.5, y * 1.5, 1.0), (x * 1.3, y * 1.3, 0.5), (x * 1.6, y * 1.6, 0.03)], [0.07, 0.05, 0.035, 0.09], "ooze_black", seg=6)
-
-
-pair("PR_Museum_Bust", bust)
-
-
-def armour(mb, ruined):
-    """A suit of plate on a stand, 2 m, leaning on its halberd."""
-    st = "iron_rusted" if ruined else "brass_tarnished"
-    dark = "iron_painted_black"
-    mb.boxmm((-0.42, -0.36, 0), (0.42, 0.36, 0.14), "mahogany_rotten" if ruined else "mahogany")
-    m = T(0.1, 0.1, 0) @ rot(0, 9, 0) if ruined else T(0, 0, 0)
-    with mb.at(m):
-        for s in (-1, 1):
-            mb.box((s * 0.13, -0.05, 0.18), (0.12, 0.3, 0.09), st)
-            mb.lathe([(0.055, 0.2), (0.075, 0.45), (0.055, 0.6), (0.09, 0.66), (0.06, 0.72), (0.095, 0.95), (0.1, 1.05)], st, seg=10, base=(s * 0.13, 0, 0))
-            if ruined and s > 0:
-                continue
-            mb.sphere((s * 0.29, 0, 1.55), 0.12, st, seg=12, rings=8, scale=(1, 1, 0.85))
-            mb.tube([(s * 0.32, 0, 1.5), (s * 0.38, -0.04, 1.25), (s * 0.36, -0.2, 1.05)], [0.07, 0.065, 0.055], st, seg=8)
-            mb.sphere((s * 0.36, -0.23, 1.02), 0.065, dark, seg=8, rings=6)
-        mb.lathe([(0.2, 0.92), (0.22, 1.02), (0.17, 1.15), (0.24, 1.38), (0.2, 1.58), (0.08, 1.64)], st, seg=16)
-        mb.cyl((0, 0, 1.1), 0.18, 0.05, "leather_worn", seg=14)
-        if not ruined:
-            mb.sphere((0, 0, 1.79), 0.145, st, seg=14, rings=10, scale=(0.9, 1.05, 1.15))
-            mb.box((0, -0.14, 1.8), (0.2, 0.05, 0.022), dark)
-            mb.tube([(0, 0.02, 1.95), (0, 0.12, 2.05), (0, 0.26, 1.95)], [0.03, 0.05, 0.02], "velvet_red", seg=7)
-        else:
-            mb.ico((0, 0, 1.66), 0.2, "ooze_black", subdiv=3, scale=(1.2, 1, 0.7), displace=0.4, seed=15)
-            mb.tube([(0.1, -0.1, 1.6), (0.16, -0.24, 1.3), (0.14, -0.22, 0.9), (0.2, -0.3, 0.2)], [0.09, 0.06, 0.05, 0.08], "ooze_black", seg=7)
-    if ruined:
-        mb.sphere((-0.6, -0.6, 0.14), 0.145, st, seg=12, rings=8, scale=(1.1, 0.9, 1))
-        mb.cyl_between((0.5, -0.9, 0.05), (1.2, 0.9, 0.05), 0.022, "mahogany_rotten", seg=6)
-    else:
-        mb.cyl_between((-0.38, -0.24, 0.14), (-0.38, -0.24, 2.3), 0.022, "mahogany", seg=7)
-        mb.poly_prism([(-0.4, 1.95), (-0.68, 1.85), (-0.72, 2.12), (-0.4, 2.06)], -0.25, -0.23, "iron_painted_black", plane="XZ")
-        mb.lathe([(0.03, 2.28), (0.035, 2.34), (0.002, 2.62)], "iron_painted_black", seg=6, base=(-0.38, -0.24, 0))
-
-
-pair("PR_Museum_Armour", armour)
-
-
 def beast(mb, ruined):
     """The skeleton of something that walked on two legs, 4.4 m from snout to tail, on a plinth."""
     r = mb.rng
-    mb.boxmm((-1.9, -0.75, 0), (1.9, 0.75, 0.28), "museum_marble_ruined" if ruined else "mahogany")
+    mb.boxmm((-1.9, -0.75, 0), (1.9, 0.75, 0.28), "stone_carved" if ruined else "mahogany")
     if not ruined:
         mb.boxmm((-1.8, -0.65, 0.28), (1.8, 0.65, 0.3), "burlap")
     n = 24
@@ -763,8 +636,7 @@ def beast(mb, ruined):
         return Vector((x, 0, z))
     for k in range(n):
         p, s = spine(k), 0.075 * (1 - abs(k - 9) / 24)
-        mb.sphere(p, s, "bone", seg=8, rings=6, scale=(1.3, 1, 1))
-        mb.box(p + Vector((0, 0, s + 0.05)), (0.05, 0.025, 0.13 * (1 - k / n * 0.7)), "bone")
+        vertebra(mb, p, (spine(min(k + 1, n - 1)) - spine(max(k - 1, 0))).normalized(), s * 0.85, 0.075, 0.17 * (1 - k / n * 0.75), 0.13 * (1 - k / n * 0.8))
         if 4 <= k <= 11:
             size = 0.2 + 0.3 * math.sin((k - 3) / 9 * math.pi)
             for side in (-1, 1):
@@ -785,9 +657,14 @@ def beast(mb, ruined):
         mb.tube([c + Vector((0, side * 0.2, -0.1)), c + Vector((-0.1, side * 0.26, -0.4)), c + Vector((-0.32, side * 0.2, -0.45))], [0.035, 0.028, 0.01], "bone", seg=6)
     h = spine(0)
     with mb.at(T(-1.6, -1.05, 0.14) @ rot(0, 0, 40) if ruined else T(h.x - 0.08, 0, h.z + 0.04) @ rot(0, -8, 0)):
-        mb.sphere((0, 0, 0.05), 0.17, "bone", seg=12, rings=8, scale=(1.2, 0.8, 0.9))
-        mb.poly_prism([(-0.72, -0.02), (-0.7, 0.09), (-0.3, 0.2), (0.05, 0.2), (0.05, -0.02)], -0.09, 0.09, "bone", plane="XZ")
-        mb.poly_prism([(-0.68, -0.17), (-0.68, -0.11), (0.05, -0.04), (0.05, -0.14)], -0.07, 0.07, "bone", plane="XZ")
+        skull = [(-0.72, 0.030, -0.01, 0.050), (-0.66, 0.055, -0.03, 0.085), (-0.50, 0.062, -0.03, 0.125), (-0.34, 0.070, -0.03, 0.165), (-0.22, 0.105, -0.03, 0.225), (-0.12, 0.125, -0.02, 0.250), (-0.02, 0.120, 0.00, 0.235), (0.08, 0.085, 0.02, 0.190), (0.14, 0.040, 0.05, 0.130)]
+        mb.loft([[(x, w * math.sin(t) * (1 - 0.25 * max(0, math.cos(t))), (lo + hi) / 2 + (hi - lo) / 2 * math.cos(t)) for t in [math.tau * i / 14 for i in range(14)]] for x, w, lo, hi in skull], "bone", close_sections=True, cap=True)
+        for side in (-1, 1):  # the lower jaw is two bones that meet in front
+            mb.tube([(0.10, side * 0.095, 0.04), (0.04, side * 0.100, -0.07), (-0.20, side * 0.085, -0.10), (-0.45, side * 0.058, -0.13), (-0.67, side * 0.018, -0.13)], [0.026, 0.036, 0.034, 0.026, 0.020], "bone", seg=8)
+            for i in range(9):
+                x = -0.68 + i * 0.050
+                mb.lathe([(0.0125, 0), (0.009, 0.026), (0.001, 0.055)], "bone", seg=6, base=(x, side * (0.030 + 0.045 * (i / 9) ** 0.5), -0.022), m=rot(180, 0, 0))
+                mb.lathe([(0.010, 0), (0.007, 0.022), (0.001, 0.044)], "bone", seg=6, base=(x + 0.022, side * (0.022 + 0.052 * (i / 9) ** 0.7), -0.115))
         for s in (-1, 1):
             mb.sphere((-0.1, s * 0.1, 0.12), 0.055, "canvas_dark", seg=8, rings=6)
             for i in range(7):
@@ -846,23 +723,6 @@ def desk(mb, ruined):
 
 
 pair("PR_Museum_Desk", desk, cls="large_prop")
-
-
-def telescope(mb, ruined):
-    """A brass telescope on a tripod."""
-    brass, wood = ("iron_rusted", "mahogany_rotten") if ruined else ("brass_tarnished", "mahogany")
-    with mb.at(T(0, 0, 0.12) @ rot(78, 0, 20) if ruined else T(0, 0, 0)):
-        for i in range(3):
-            a = i * 2.094 + 0.5
-            mb.cyl_between((math.cos(a) * 0.48, math.sin(a) * 0.48, 0), (math.cos(a) * 0.05, math.sin(a) * 0.05, 1.15), 0.024, wood, seg=6)
-        mb.sphere((0, 0, 1.18), 0.07, brass, seg=10, rings=7)
-        d = Vector((0.0, -0.8, 0.45))
-        c = Vector((0, 0, 1.26))
-        for a, b, rad in ((-0.62, -0.1, 0.045), (-0.1, 0.5, 0.06), (0.5, 0.95, 0.078)):
-            mb.cyl_between(c + d * a, c + d * b, rad, brass, seg=14)
-
-
-pair("PR_Museum_Telescope", telescope)
 
 
 def blackboard(mb, ruined):
@@ -993,7 +853,7 @@ def label_stand(mb, x, y, ruined, turn=0.0):
 def dais(mb, ruined):
     """A low round stand that can be walked up onto (0.16 m), with its label. The skeleton on it is the creature itself."""
     r = mb.rng
-    mb.lathe([(1.62, 0), (1.62, 0.1), (1.56, 0.16), (0.0, 0.16)], "museum_marble_ruined" if ruined else "mahogany", seg=28)
+    mb.lathe([(1.62, 0), (1.62, 0.1), (1.56, 0.16), (0.0, 0.16)], "stone_carved" if ruined else "mahogany", seg=28)
     if not ruined:
         mb.lathe([(1.4, 0.16), (1.4, 0.168), (0.0, 0.168)], "burlap", seg=28)
         mb.lathe([(1.635, 0.03), (1.645, 0.05), (1.635, 0.07)], "gilt", seg=28)

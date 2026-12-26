@@ -391,7 +391,7 @@ FOLDED = pose(hip_r=0.018, hip_u=0.004, pel_r=-1.5, pel_y=4, pel_p=0, spi_r=2, s
 STOOPED = pose(hip_r=-0.022, hip_u=-0.006, hip_f=-0.03, pel_r=2, pel_y=-5, pel_p=2, spi_r=-3, spi_y=5, spi_p=16, head_y=-3, head_p=-9, head_r=3, rs=4, ls=4, rh_r=0.255, rh_u=0.850, rh_f=0.12, rw=8, rg=0.6, lh_r=-0.250, lh_u=0.860, lh_f=0.10, lw=8, lg=0.55,
                rf_r=0.090, rf_f=0.05, rf_y=-12, lf_r=-0.085, lf_f=-0.04, lf_y=10)
 BELTED = pose(hip_r=0.030, hip_u=0.003, hip_f=0.015, pel_r=-3, pel_y=9, pel_p=0, spi_r=3, spi_y=-7, spi_p=-3, head_y=-2, head_p=2, rh_r=0.175, rh_u=1.035, rh_f=0.130, re_r=1, re_u=-0.2, re_f=-0.35, rw=25, rg=0.6, lh_r=-0.262, lh_u=0.880, lh_f=0.05, lw=4, lg=0.45,
-              rf_r=0.100, rf_f=-0.05, rf_y=-22, lf_r=-0.120, lf_f=0.08, lf_y=8)
+              rf_r=0.100, rf_f=-0.03, rf_y=-9, lf_r=-0.115, lf_f=0.06, lf_y=12)
 LOOPS["people_4_idle"] = (8.5, stand(FOLDED, 2, 16, 0.007, 0.9))
 LOOPS["people_5_idle"] = (9.5, stand(STOOPED, 2, 20, 0.012, 2.3))
 LOOPS["people_6_idle"] = (8.0, stand(BELTED, 2, -20, 0.009, 3.6))

@@ -9,6 +9,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_WP_Brass
     second: {fileID: 2100000, guid: ef28e142635d1424bb961c840d56f307, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_WP_BrassKnuckles
+    second: {fileID: 2100000, guid: d17a25074e1f13847b00db88dfcf5017, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

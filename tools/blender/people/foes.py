@@ -30,7 +30,8 @@ class Foe(Fellow):
         out = super().cloth_weights(k, V, F, W, B, names); V = np.asarray(V, float); done = s.__dict__.setdefault("done", {})
         def under(q, n=6): X, w = done[q]; d, i = T.cKDTree(X).query(V, k=n); a = 1 / (d + .004) ** 2; return (w[i] * (a / a.sum(1, keepdims=True))[..., None]).sum(1)
         if k in ("stole", "bib", "tag", "flower", "chain", "orphrey", "cork", "lid", "anchorchain", "lead", "chasuble", "pillar", "amice") and "coat" in done: return under("coat")
-        if k == "apron" and "coat" in done: t = smoothstep((1.03 - V[:, 2]) / .10)[:, None]; return under("coat") * (1 - t) + under("ptrousers") * t
+        if k == "apron" and "coat" in done and "apron" in s.LONG: out = under("coat")
+        elif k == "apron" and "coat" in done: t = smoothstep((1.03 - V[:, 2]) / .10)[:, None]; return under("coat") * (1 - t) + under("ptrousers") * t
         if k == "coat":  # a cuff goes with the forearm, never with the fingers
             for S in ("Left", "Right"): c = [i for i, q in enumerate(names) if q.startswith(S) and any(a in q for a in ("Hand", "Thumb", "Index", "Middle", "Ring", "Little"))]; out[:, names.index(S + "LowerArm")] += out[:, c].sum(1); out[:, c] = 0
         if k in s.LONG: out = s.bell(out, V, names, *getattr(s, "BELL", (.90, .14)))
@@ -160,6 +161,8 @@ def hearer(s):
 
 class Gutter(Drowned, Foe):
     """A cannery hand with the sea already in the throat."""
+    LONG = ("apron",); BELL = (.92, .13)
+
     def mark(s, V, rgb, glow, rough):
         V, rgb, glow, rough = Drowned.mark(s, V, rgb, glow, rough); b = s.b
         for S in ("Left", "Right"):  # long rubber gloves
@@ -181,11 +184,10 @@ def gutter(s):
         G.append(np.stack([x, y - .010 - .055 * max(0, .95 - z), np.full(m, z)], 1))
     G = np.array(G)
     for _ in range(40): G[1:-1] = .25 * G[:-2] + .5 * G[1:-1] + .25 * G[2:]; G[:, 1:-1] = .25 * G[:, :-2] + .5 * G[:, 1:-1] + .25 * G[:, 2:]
-    Fg = T.grid_faces(n, m); q = G.reshape(-1, 3)[Fg[:, :3]]; Fg = Fg if np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])[:, 1].mean() < 0 else Fg[:, ::-1]; q = G.reshape(-1, 3)[Fg]; Fg = Fg[~((q[..., 2].max(1) < .80) & (np.abs(q[..., 0].mean(1)) < .0035 + .012 * np.clip(.80 - q[..., 2].mean(1), 0, 1)))]  # split between the legs, as the gutting crews wear it
+    Fg = T.grid_faces(n, m); q = G.reshape(-1, 3)[Fg[:, :3]]; Fg = Fg if np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])[:, 1].mean() < 0 else Fg[:, ::-1]
     V, F, *r = s.P["coat"]; V = np.asarray(V, float); mid = V[np.abs(V[:, 2] - 1.0) < .03][:, 1].mean(); s.P["coat"] = (V, [t for t in F if not (V[list(t), 2].max() < 1.055 and np.abs(V[list(t), 0]).max() < .165 and V[list(t), 1].mean() < mid)], *r)
     s.P.put("apron", G.reshape(-1, 3), Fg, "#3a3b35", .0030, 1, .42); s.band("aband", 1.075, "#2c2a24", h=.016)
     v, F = s.over(.082, 1.315, .020, .008, 90, 4, ("coat",), meet=.010); s.P.put("bib", v, F, "#2c2a24", .0024, 1, .5)
-    k = np.array([[G[i, j] + [0, -.0045, 0] for j in np.linspace(40, 50, 5).astype(int)] for i in np.linspace(14, 21, 4).astype(int)]); Ft = T.grid_faces(4, 5); q = k.reshape(-1, 3)[Ft[:, :3]]; Ft = Ft if np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])[:, 1].mean() < 0 else Ft[:, ::-1]; s.P.put("tag", k.reshape(-1, 3), Ft, "#a39a80", .0014, 1, .7)
     V = np.asarray(s.P["apron"][0], float); n1, n2, n3 = noise(V, .11, 13), noise(V, .016, 14), noise(V, .05, 15); lap = np.exp(-((V[:, 2] - .90) / .20) ** 2); rgb = np.tile(hexc("#3a3b35"), (len(V), 1)) * (1 + .10 * n1)[:, None]; rgb = mix(rgb, "#3f2823", .55 * smoothstep((n1 + .4 * n3 + .5 * lap - .35) / .5)); s.P.paint("apron", np.clip(mix(rgb, "#8b8d86", .40 * smoothstep((n2 + .30 * lap - .80) / .14)), 0, 1), None, np.full(len(V), .40))
     s.short("#24231f", seed=15, n=420); knives(s); s.tuck("ptrousers", "coat"); s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05)
 
@@ -214,18 +216,18 @@ class Usher(Foe):
     def mark(s, V, rgb, glow, rough):
         b = s.b; n = noise(V, .06, 4); rgb = np.tile(hexc("#a8a29a"), (len(V), 1)) * (1 + .04 * n)[:, None]
         for S in ("Left", "Right"): u = b.bone(tuple([S + "Hand"] + [S + k for k in ("Thumb", "Index", "Middle", "Ring", "Little")])); H, E = s.J[S + "Hand"], s.J[S + "LowerArm"]; t = (V - H) @ (E - H) / ((E - H) @ (E - H)); w = smoothstep((.16 - t) / .02) * (b.bone((S + "LowerArm",)) + u > .5); V = V + b.N * (.0012 * w)[:, None]; rgb = mix(rgb, "#1b1b1d", w); rough = rough * (1 - w) + .5 * w
-        s.grid = x, z, y, r = s.smooth_face(); q = V - s.J["Head"]; far = np.hypot(q[:, 0] / .059, (q[:, 2] - .012) / .100); on = (b.bone(("Head", "Jaw")) > .4) & (q[:, 1] < -.02) & (far < .95); i = T.cKDTree(np.stack([x.ravel(), z.ravel()], 1)).query(q[on][:, [0, 2]], k=4)[1]; V = V.copy(); V[on, 1] = s.J["Head"][1] + y.ravel()[i].mean(1) + .0004; s.gone = V[on & (far < .84)]
-        return V, np.clip(rgb, 0, 1), glow * 0, np.where(b.bone(("Head", "Jaw", "Neck")) > .5, .30, rough)
+        s.grid = x, z, y, r = s.smooth_face(); q = V - s.J["Head"]; far = np.hypot(q[:, 0] / .053, (q[:, 2] - .012) / .100); on = (b.bone(("Head", "Jaw")) > .4) & (q[:, 1] < -.02) & (far < .95); i = T.cKDTree(np.stack([x.ravel(), z.ravel()], 1)).query(q[on][:, [0, 2]], k=4)[1]; V = V.copy(); V[on, 1] = s.J["Head"][1] + y.ravel()[i].mean(1) + .0004; s.gone = V[on & (far < .84)]
+        return V, np.clip(rgb, 0, 1), glow * 0, np.where(b.bone(("Head", "Jaw", "Neck")) > .5, .58, rough)
 
     def smooth_face(s):
         """The front of the head as a height map, relaxed until nothing of a face is left; its edge is the head itself."""
-        b, J = s.b, s.J; V = b.V[b.bone(("Head", "Jaw")) > .4] - J["Head"]; V = V[V[:, 1] < .02]; n = 71; x, z = np.meshgrid(np.linspace(-.080, .080, n), np.linspace(-.100, .120, n)); D = T.cKDTree(V[:, [0, 2]]); y = np.array([V[q][:, 1].min() if (q := D.query_ball_point(p, .006)) else V[D.query(p)[1], 1] for p in np.stack([x.ravel(), z.ravel()], 1)]).reshape(n, n); r = np.hypot(x / .059, (z - .012) / .100); y0 = y.copy()
-        for _ in range(1500): q = np.pad(y, 1, "edge"); y = np.where(r < .97, (q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / 4, y0)
+        b, J = s.b, s.J; V = b.V[b.bone(("Head", "Jaw")) > .4] - J["Head"]; V = V[V[:, 1] < .02]; n = 71; x, z = np.meshgrid(np.linspace(-.080, .080, n), np.linspace(-.100, .120, n)); D = T.cKDTree(V[:, [0, 2]]); y = np.array([V[q][:, 1].min() if (q := D.query_ball_point(p, .006)) else V[D.query(p)[1], 1] for p in np.stack([x.ravel(), z.ravel()], 1)]).reshape(n, n); r = np.hypot(x / .053, (z - .012) / .100); y0 = y.copy()
+        for _ in range(40): q = np.pad(y, 1, "edge"); y = np.where(r < .97, (q[:-2, 1:-1] + q[2:, 1:-1] + q[1:-1, :-2] + q[1:-1, 2:]) / 4, y0)
         core = (np.abs(x) < .03) & (np.abs(z) < .06); lack = max(0, (y[core] - y0[core]).max() * .45); y = y - lack * np.clip(1 - r ** 2, 0, 1); return x, z, y, r
 
     def blank(s):
         """One surface from brow to chin, where a face should be; the head under it is pressed to the same shape."""
-        x, z, y, r = s.grid; G = np.stack([x, y - .0008 + .0030 * smoothstep((r - .84) / .14), z], -1); n = len(x); Fg = T.grid_faces(n, n); P = G.reshape(-1, 3); Fg = Fg[r.reshape(-1)[Fg].max(1) < 1.0]; q = P[Fg[:, :3]]; Fg = Fg if np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])[:, 1].mean() < 0 else Fg[:, ::-1]; s.P.put("mask", s.head(s.J["Head"] + P), Fg, "#a8a29a", 0, 0, .30)
+        x, z, y, r = s.grid; G = np.stack([x, y - .0008 + .0014 * smoothstep((r - .74) / .24), z], -1); n = len(x); Fg = T.grid_faces(n, n); P = G.reshape(-1, 3); Fg = Fg[r.reshape(-1)[Fg].max(1) < 1.0]; q = P[Fg[:, :3]]; Fg = Fg if np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])[:, 1].mean() < 0 else Fg[:, ::-1]; s.P.put("mask", s.head(s.J["Head"] + P), Fg, "#a8a29a", 0, 0, .58)
         B, F, *k = s.P["body"]; d = T.cKDTree(s.head(s.gone)).query(np.asarray(B, float))[0] < .002; s.P["body"] = (B, [t for t in F if not d[list(t)].all()], *k)
 
     def cutaway(s, top=1.05, front=.955, back=.40):
@@ -253,12 +255,12 @@ def usher(s):
 
 class Deacon(Foe):
     def mark(s, V, rgb, glow, rough):
-        """Light does not reach his face."""
-        V, rgb, glow, rough = super().mark(V, rgb, glow, rough); q = V - s.J["Head"]; hd = s.b.bone(("Head", "Jaw")) > .4; w = hd * smoothstep((-q[:, 1] + .01) / .05) * smoothstep((q[:, 2] + .115) / .03); return V, np.clip(mix(rgb, "#050506", w), 0, 1), glow * (1 - w), rough * (1 - w) + w
+        """Ashen; under the brim the eyes lie in a shadow that no lamp clears."""
+        V, rgb, glow, rough = super().mark(V, rgb, glow, rough); q = V - s.J["Head"]; hd = s.b.bone(("Head", "Jaw")) > .4; ash = (s.b.bone(("Head", "Jaw", "Neck")) > .4) * .72; rgb = mix(rgb, "#86847c", ash); w = hd * smoothstep((-q[:, 1] + .01) / .05) * smoothstep((q[:, 2] - .008) / .040) * .80; return V, np.clip(rgb * (1 - w[:, None]) + rgb * np.array([.20, .20, .21]) * w[:, None], 0, 1), glow * (1 - w), rough * (1 - w) + .85 * w
 
     def eyes(s):
         super().eyes()
-        for S in ("Left", "Right"): s.P.paint("eye" + S, np.tile(hexc("#060607"), (len(s.P["eye" + S][0]), 1)))
+        for S in ("Left", "Right"): s.P.paint("eye" + S, np.tile(hexc("#1b1a19"), (len(s.P["eye" + S][0]), 1)))
 
 
 def lantern(s, S="Left"):
@@ -284,7 +286,7 @@ def deacon(s):
     s.stole(.056, .012, .80); X = np.asarray(s.P["coat"][0], float); P = []
     for u in np.linspace(-1, 1, 40): xx = u * .125; zz = 1.055 - .040 * (1 - u * u); q = X[(np.abs(X[:, 0] - xx) < .016) & (np.abs(X[:, 2] - zz) < .016)]; P.append([xx, q[:, 1].min() - .012, zz])
     P = np.array(P); P[2:-2, 1] = np.convolve(P[:, 1], np.ones(5) / 5, "valid"); s.P.put("chain", *f.tube(T.resample(P, 90), .0032 * (1 + .45 * np.cos(np.arange(90) * np.pi)), 6), "#9a7c3a", 0, 0, .35, .9)
-    s.short("#5f5b55", seed=9, n=560); s.hat_("#1f1f20", [(.050, -.006), (.036, -.010), (.016, -.008), (.004, -.003), (.0015, .006), (.0015, .034), (-.001, .070), (-.004, .100), (-.012, .114), (-.030, .119), (-.070, .118)], lift=.085, back=.006, up=.006); lantern(s); canhook(s); s.LONG = ("coat",); s.tuck("ptrousers", "coat"); s.inside("body", low=1.0); s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05); s.cut_legs(.64); V, F, *r = s.P["pshirt"]; J = s.J2; V = np.asarray(V, float); far = np.minimum(*[np.linalg.norm(V - J[S + "Hand"], axis=1) for S in ("Left", "Right")]) < .36; s.P["pshirt"] = (V, [t for t in F if far[list(t)].all()], *r)
+    s.short("#5f5b55", seed=9, n=560); s.hat_("#1f1f20", [(.050, -.006), (.036, -.010), (.016, -.008), (.004, -.003), (.0015, .006), (.0015, .034), (-.001, .070), (-.004, .100), (-.012, .114), (-.030, .119), (-.070, .118)], lift=.085, back=.006, up=.006); lantern(s); canhook(s); s.LONG = ("coat",); s.tuck("ptrousers", "coat"); s.inside("body", low=1.0); s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05); s.cut_legs(.64); V, F, *r = s.P["pshirt"]; J = s.J2; V = np.asarray(V, float); far = (np.minimum(*[np.linalg.norm(V - J[S + "Hand"], axis=1) for S in ("Left", "Right")]) < .36) | ((V[:, 2] > 1.27) & (np.abs(V[:, 0]) < .11)); s.P["pshirt"] = (V, [t for t in F if far[list(t)].all()], *r)
 
 
 def front_of(X, x, z, r=.016, back=False): q = X[(np.abs(X[:, 0] - x) < r) & (np.abs(X[:, 2] - z) < r)]; return (q[:, 1].max() if back else q[:, 1].min()) if len(q) else np.nan
@@ -489,8 +491,10 @@ class Mouth(Bishop):
         """Four, where the hand was. They hang on the bones of the fingers and so they reach, close and open."""
         J = s.J2; a, b = J["RightLowerArm"], J["RightHand"]; u = (b - a) / np.linalg.norm(b - a); e = np.cross(u, [0, 1.0, 0]); e /= np.linalg.norm(e); g = np.cross(u, e); o = a + (b - a) * .12; V, Fc, *q = s.P["body"]; X = np.asarray(V, float); k = X - a; al = k @ u; near = (np.linalg.norm(k - al[:, None] * u, axis=1) < .16) & (X[:, 0] < -.18); cut = near & (al > np.linalg.norm(b - a) * .22); s.P["body"] = (V, [t for t in Fc if not cut[list(t)].any()], *q)
         V, Fc, *q = s.P["coat"]; X = np.asarray(V, float); k = X - a; al = k @ u; near = (np.linalg.norm(k - al[:, None] * u, axis=1) < .20) & (X[:, 0] < -.20); ang = np.arctan2(k @ e, k @ g); cut = near & (al > .055 + .045 * np.sin(ang * 3 + 1) + .02 * np.sin(ang * 7)); s.P["coat"] = (V, [t for t in Fc if not cut[list(t)].any()], *q); s.tied = {}
+        t = np.linspace(0, 1, 60); P = a + u * (-.030 + .185 * t)[:, None]; v, Fq = f.tube(P, np.interp(t, [0, .25, .55, .8, 1], [.040, .050, .055, .046, .016]) * (1 + .05 * np.sin(t * 40)), 18); j = T.cKDTree(P).query(v)[1]; tt = t[j]; th_ = np.arctan2((v - P[j]) @ g, (v - P[j]) @ e); v = P[j] + (v - P[j]) * (1 + .16 * np.cos(4 * (th_ - .35)) * smoothstep((tt - .2) / .5))[:, None]; split = smoothstep((-np.cos(4 * (th_ - .35)) - .55) / .4) * smoothstep((tt - .3) / .3)
+        s.P.put("stump", v, Fq, "#8d8580", 0, 0, .5); s.P.paint("stump", np.clip(mix(mix(np.tile(hexc("#a39d90"), (len(v), 1)) * (1 + .15 * noise(v, .02, 9))[:, None], "#6a4a55", .75 * smoothstep((tt - .1) / .6)), "#38202a", .8 * split), 0, 1), .22 * split); s.tied["stump"] = {"RightLowerArm": np.ones(len(v))}  # the forearm has split along its length; the four grow out of it
         for i, (fn, th) in enumerate(zip(("Index", "Middle", "Ring", "Little"), np.radians([20, 115, 200, 290]))):
-            dr = e * np.cos(th) + g * np.sin(th); ln = length * (1.0, .86, 1.12, .78)[i]; t = np.linspace(0, 1, 150); w = np.cross(u, dr); P = o + u * (ln * t)[:, None] + dr * (.022 + .10 * np.sin(np.pi * t * .9) * (1 - .4 * t) + .05 * t ** 2)[:, None] + w * (.055 * np.sin(t * 7 + i * 1.7) * t)[:, None] + np.array([0, -.10, 0]) * (t ** 2)[:, None]; rad = (.0360, .0215, .0300, .0165)[i] * (1 - t) ** (.75, .55, .95, .65)[i] + .0030; rad = rad * (1 + .045 * np.sin(t * 95) + .10 * np.sin(t * 17 + 2 * i) * t); v, Fq = f.tube(P, rad, 14); d, j = T.cKDTree(P).query(v); tt = t[j]; side = ((v - P[j]) @ -dr) / np.maximum(d, 1e-6); suck = np.clip(smoothstep((side - .72) / .2) * smoothstep((np.sin(tt * 95 + 1.6) - .1) / .5), 0, 1) * (tt < .93); n = "tendril" + fn; s.P.put(n, v, Fq, "#6d5f68", 0, 0, .3); s.P.paint(n, np.clip(mix(mix(np.tile(hexc("#8d8580"), (len(v), 1)) * (1 + .15 * noise(v, .03, i))[:, None], "#4a3a4c", smoothstep(tt / .75)), "#c4b9a6", .5 * suck), 0, 1), .75 * suck * (.3 + .7 * tt), np.full(len(v), .28))
+            dr = e * np.cos(th) + g * np.sin(th); ln = length * (1.0, .86, 1.12, .78)[i]; t = np.linspace(0, 1, 150); w = np.cross(u, dr); P = o + u * (ln * t)[:, None] + dr * (.022 + .10 * np.sin(np.pi * t * .9) * (1 - .4 * t) + .05 * t ** 2)[:, None] + w * (.055 * np.sin(t * 7 + i * 1.7) * t)[:, None] + np.array([0, -.10, 0]) * (t ** 2)[:, None]; rad = (.0360, .0215, .0300, .0165)[i] * (1 - t) ** (.75, .55, .95, .65)[i] + .0030; rad = rad * (1 + .045 * np.sin(t * 95) + .10 * np.sin(t * 17 + 2 * i) * t); v, Fq = f.tube(P, rad, 14); d, j = T.cKDTree(P).query(v); tt = t[j]; side = ((v - P[j]) @ -dr) / np.maximum(d, 1e-6); suck = np.clip(smoothstep((side - .72) / .2) * smoothstep((np.sin(tt * 95 + 1.6) - .1) / .5), 0, 1) * (tt < .93); n = "tendril" + fn; s.P.put(n, v, Fq, "#6d5f68", 0, 0, .3); s.P.paint(n, np.clip(mix(mix(np.tile(hexc("#8d8580"), (len(v), 1)) * (1 + .15 * noise(v, .03, i))[:, None], "#4a3a4c", smoothstep(tt / .75)), "#c4b9a6", .5 * suck), 0, 1), .32 * suck * (.3 + .7 * tt), np.full(len(v), .46))
             K = [("RightLowerArm", -.05), ("RightHand", .10), ("Right" + fn + "Proximal", .32), ("Right" + fn + "Intermediate", .56), ("Right" + fn + "Distal", .80)]; W = np.array([np.clip(1 - np.abs(tt - c_) / .24, 0, 1) if m_ else np.clip((.12 - tt) / .14 + .3, 0, 1) for m_, (_, c_) in enumerate(K)]); W[-1] = np.where(tt > .80, 1, W[-1]); W /= W.sum(0); s.tied[n] = {k_: w_ for (k_, _), w_ in zip(K, W)}
 
 
@@ -500,19 +504,19 @@ class Roots(Mouth):
         X = np.asarray(s.P["coat"][0], float); g = np.random.default_rng(seed); c = s.J2["Hips"]; L, C, G = [], [], []; zt = 1.02
         def add(v, Fq, tone, gl): L.append((v, Fq)); C.append(np.clip(mix(np.tile(hexc("#1d1a24"), (len(v), 1)) * (1 + .3 * noise(v, .05, 3))[:, None], "#4c4366", tone), 0, 1)); G.append(gl)
         for i in range(26):
-            a = i * 2.399 + g.uniform(-.2, .2); R = g.uniform(.42, .86); h = g.uniform(.90, zt + .12); tw = g.uniform(-.9, .9); t = np.linspace(0, 1, 60); rr = .085 + (R - .085) * smoothstep((t - .12) / .88) ** 1.5 + .025 * np.sin(t * 13 + i); aa = a + tw * t; z = h * (1 - t) ** 1.25 + .05 * np.sin(np.pi * t) * g.uniform(0, 1) - .02 * t; P = np.stack([c[0] + rr * np.sin(aa), c[1] - rr * np.cos(aa) * .92, z], 1); w = g.uniform(.022, .050) * (.65 + .6 * np.sin(np.pi * np.clip(t * .9 + .05, 0, 1))) * (1 - .72 * t ** 3); v, Fq = f.tube(P, w, 6); j = T.cKDTree(P).query(v)[1]; k = np.arange(len(v)) % 6; crack = np.exp(-((noise(v, .035, 9 + i)) / .06) ** 2); add(v, Fq, .22 * (k % 2) + .25 * crack, np.clip(.55 * crack * smoothstep((.75 - t[j]) / .5), 0, 1))
+            a = i * 2.399 + g.uniform(-.2, .2); R = g.uniform(.42, .86); h = g.uniform(.90, zt + .12); tw = g.uniform(-.9, .9); t = np.linspace(0, 1, 60); rr = .085 + (R - .085) * smoothstep((t - .12) / .88) ** 1.5 + .025 * np.sin(t * 13 + i); aa = a + tw * t; z = h * (1 - t) ** 1.25 + .05 * np.sin(np.pi * t) * g.uniform(0, 1) - .02 * t; P = np.stack([c[0] + rr * np.sin(aa), c[1] - rr * np.cos(aa) * .92, z], 1); w = g.uniform(.012, .060) * (.65 + .6 * np.sin(np.pi * np.clip(t * .9 + .05, 0, 1))) * (1 - .72 * t ** 3); v, Fq = f.tube(P, w, 6); j = T.cKDTree(P).query(v)[1]; k = np.arange(len(v)) % 6; crack = np.exp(-((noise(v, .035, 9 + i)) / .06) ** 2); add(v, Fq, .22 * (k % 2) + .25 * crack, np.clip(.26 * crack * smoothstep((.55 - t[j]) / .4), 0, 1))
         for i in range(17):  # shards
-            a = g.uniform(-np.pi, np.pi); up = i < 6; rr = g.uniform(.20, .34) if up else g.uniform(.30, .75); a = np.pi + g.uniform(-.95, .95) if up else a; o = np.array([c[0] + rr * np.sin(a), c[1] - rr * np.cos(a), .0]); d = np.array([.42 * np.sin(a), -.42 * np.cos(a), 1.0]) if not up else np.array([.10 * np.sin(a), -.14 * np.cos(a), 1.0]); d /= np.linalg.norm(d); l = g.uniform(1.35, 2.15) if up else g.uniform(.30, .72); w = l * g.uniform(.036, .052) if up else l * .085; ts = np.linspace(-.06, 1, 26); off = np.cross(d, [0, 1.0, .2]); Q = o + d * (l * ts)[:, None] + off * (w * .22 * np.sin(ts * 4 + i))[:, None]; rad = w * np.interp(ts, [-.06, .10, .45, .62, .64, .84, .86, 1], [1.35, 1.1, 1.0, .92, .74, .56, .42, .02]) * (1 + .05 * np.sin(ts * 31 + i)); v, Fq = f.tube(Q, rad, 5); v = v + off * (w * .10 * noise(v, .06, 20 + i))[:, None]; h = (v - o) @ d / l; ck = np.exp(-(noise(v, .055, 40 + i) / .040) ** 2); add(v, Fq, .10 + .30 * h + .25 * ck, np.clip(.60 * ck * smoothstep((.80 - h) / .6), 0, 1))
-        v, Fq = f.join(L); v = np.asarray(v, float); s.P.put("roots", v, Fq, "#1d1a24", 0, 0, .12); s.P.paint("roots", np.clip(np.concatenate(C), 0, 1), np.concatenate(G), np.full(len(v), .12))
+            a = g.uniform(-np.pi, np.pi); up = i < 6; rr = g.uniform(.20, .34) if up else g.uniform(.30, .75); a = np.pi + g.uniform(-.95, .95) if up else a; o = np.array([c[0] + rr * np.sin(a), c[1] - rr * np.cos(a), .0]); d = np.array([.42 * np.sin(a), -.42 * np.cos(a), 1.0]) if not up else np.array([.10 * np.sin(a), -.14 * np.cos(a), 1.0]); d /= np.linalg.norm(d); l = g.uniform(1.35, 2.15) if up else g.uniform(.30, .72); w = l * g.uniform(.036, .052) if up else l * .085; ts = np.linspace(-.06, 1, 26); off = np.cross(d, [0, 1.0, .2]); Q = o + d * (l * ts)[:, None] + off * (w * .22 * np.sin(ts * 4 + i))[:, None]; rad = w * np.interp(ts, [-.06, .10, .45, .62, .64, .84, .86, 1], [1.35, 1.1, 1.0, .92, .74, .56, .42, .02]) * (1 + .05 * np.sin(ts * 31 + i)); v, Fq = f.tube(Q, rad, 5); v = v + off * (w * .10 * noise(v, .06, 20 + i))[:, None]; h = (v - o) @ d / l; ck = np.exp(-(noise(v, .055, 40 + i) / .040) ** 2); add(v, Fq, .10 + .30 * h + .25 * ck, np.clip(.34 * ck * smoothstep((.80 - h) / .6), 0, 1))
+        v, Fq = f.join(L); v = np.asarray(v, float); s.P.put("roots", v, Fq, "#1d1a24", 0, 0, .12); s.P.paint("roots", np.clip(np.concatenate(C), 0, 1), np.concatenate(G), np.clip(.42 + .25 * noise(v, .05, 61), .2, .7))
 
 
 def bishop2(s, rooted=False):
-    keep = Bishop.crozier; s.__dict__["crozier"] = lambda: None; bishop(s); s.slit("chasuble", 9, 1.16, 3, .022); s.slit("pillar", 5, .95, 4, .012); s.slit("coat", 12, .98, 5, .030); s.tear("coat", .6, .16, 8); s.tendrils(.74 if rooted else .80); s.maw()
+    keep = Bishop.crozier; s.__dict__["crozier"] = lambda: None; bishop(s); s.slit("chasuble", 9, 1.16, 3, .022); s.slit("pillar", 5, .95, 4, .012); s.slit("coat", 12, .98, 5, .030); s.tear("coat", .6, .16, 8); s.tendrils(.74 if rooted else .80); s.maw(); [s.rims(k, 14, -9) for k in ("coat", "chasuble", "pillar")]
     if rooted:
         for k in ("LeftBoot", "RightBoot", *[S + "Sole%d" % i for S in ("Left", "Right") for i in range(4)]): s.P.pop(k, None)
         V, Fc, *q = s.P["body"]; X = np.asarray(V, float); s.P["body"] = (V, [t for t in Fc if X[list(t), 2].min() > .90 or abs(X[t[0], 0]) > .24], *q)
         for k, z in (("coat", .66), ("chasuble", .78), ("pillar", .80)): V, Fc, *q = s.P[k]; X = np.asarray(V, float); a = np.arctan2(X[:, 0], -X[:, 1]); lim = z + .07 * np.sin(a * 5) + .04 * np.sin(a * 11 + 1); inn = (X[:, 2] < lim) & (np.abs(X[:, 0]) < .60); s.P[k] = (V, [t for t in Fc if not inn[list(t)].any()], *q)
-        s.roots(); s.rigid["roots"] = "Hips"
+        [s.rims(k, 30, -9) for k in ("coat", "chasuble", "pillar")]; s.roots(); s.rigid["roots"] = "Hips"
 
 
 def bishop3(s): bishop2(s, True)

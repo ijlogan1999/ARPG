@@ -135,6 +135,8 @@ namespace DrownedStar.Editor.Art
                     mat.SetTexture("_BaseColorMap", LoadTexture(s.BaseMap, s, problems));
                     mat.SetTexture("_NormalMap", LoadTexture(s.NormalMap, s, problems));
                     mat.SetTexture("_MaskMap", LoadTexture(s.MaskMap, s, problems));
+                    mat.SetTexture("_EmissiveColorMap", LoadTexture(s.EmissiveMap, s, problems));
+                    if (s.EmissiveMap != null) mat.SetColor("_EmissiveColor", Color.white * PeopleBuilder.Glow);
                     if (s.MaskMap != null)
                     {
                         // An override shifts the mask map's range but keeps its variation.

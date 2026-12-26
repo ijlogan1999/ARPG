@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Cr_Rat
+    second: {fileID: 2100000, guid: c80fbe3ca7eaac64687d6d84ebb6e3c1, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Cr_SkinPallid
     second: {fileID: 2100000, guid: 3440d696c0cb4db41b96f72e1d296b60, type: 2}
   materials:

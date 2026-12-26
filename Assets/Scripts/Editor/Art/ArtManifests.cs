@@ -11,7 +11,7 @@ namespace DrownedStar.Editor.Art
     {
         public string Name, Set;
         public Color BaseColor = Color.white;
-        public string BaseMap, NormalMap, MaskMap;
+        public string BaseMap, NormalMap, MaskMap, EmissiveMap;
         /// <summary>Values for untextured materials, or overrides of the mask map; null = use the mask map.</summary>
         public float? Smoothness, Metallic;
         public Color? Emission;
@@ -102,7 +102,7 @@ namespace DrownedStar.Editor.Art
             {
                 Name = (string)m["name"], Set = "Characters",
                 BaseColor = new Color((float)tint[0], (float)tint[1], (float)tint[2]).gamma,
-                BaseMap = (string)m["base_color"], NormalMap = (string)m["normal"], MaskMap = (string)m["mask_map"],
+                BaseMap = (string)m["base_color"], NormalMap = (string)m["normal"], MaskMap = (string)m["mask_map"], EmissiveMap = (string)m["emissive_map"],
                 Smoothness = (float?)m["smoothness_override"], Metallic = (float?)m["metallic_override"],
             };
             string emission = (string)m["emission_hex"];
@@ -141,7 +141,7 @@ namespace DrownedStar.Editor.Art
                 {
                     Name = (string)m["name"], Set = "Creatures", BaseColor = Hex((string)m["tint"]),
                     BaseMap = (string)m["textures"]?["BaseColor"], NormalMap = (string)m["textures"]?["Normal"],
-                    MaskMap = (string)m["textures"]?["MaskMap"],
+                    MaskMap = (string)m["textures"]?["MaskMap"], EmissiveMap = (string)m["textures"]?["Emissive"],
                     Smoothness = (float?)m["smoothness"], Alpha = (float?)m["alpha"] ?? 1,
                     Transparent = (string)m["surface"] == "transparent",
                     DoubleSided = notes.Contains("double-sided"), Unlit = notes.StartsWith("Unlit", StringComparison.Ordinal),

@@ -32,6 +32,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_stone_carved
+    second: {fileID: 2100000, guid: c08c2f5608031b44b91cf3226366b6c3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_trim_paint
     second: {fileID: 2100000, guid: 151cdb6fe6b27d44e8bb6b03a393fdda, type: 2}
   materials:

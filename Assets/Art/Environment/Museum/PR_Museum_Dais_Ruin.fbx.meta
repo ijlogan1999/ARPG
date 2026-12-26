@@ -24,6 +24,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_paper_aged
     second: {fileID: 2100000, guid: 41f46c098a7d218478610946d9c86b44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_stone_carved
+    second: {fileID: 2100000, guid: c08c2f5608031b44b91cf3226366b6c3, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

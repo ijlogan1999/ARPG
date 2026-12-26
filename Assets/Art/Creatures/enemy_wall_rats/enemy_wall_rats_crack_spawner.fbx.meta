@@ -22,6 +22,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Cr_RatCrack
+    second: {fileID: 2100000, guid: ca98dffce52035347a7e461da18109f6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Cr_Wood
     second: {fileID: 2100000, guid: 0467fbae8786db54fac76bdc7a4b8aca, type: 2}
   materials:

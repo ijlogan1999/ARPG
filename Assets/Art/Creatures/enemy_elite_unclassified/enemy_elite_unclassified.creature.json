@@ -9,18 +9,13 @@
       "spec_size_m": 7.6,
       "spec_size_note": "",
       "measured_rest": {
-        "height_m": 1.784,
-        "length_m": 7.64,
-        "width_m": 3.809
-      },
-      "measured_preview_pose": {
-        "height_m": 1.784,
-        "length_m": 7.64,
-        "width_m": 3.809
+        "height_m": 1.747,
+        "length_m": 7.6,
+        "width_m": 3.84
       },
       "tris": {
-        "LOD0": 33648,
-        "LOD1": 16824
+        "LOD0": 39998,
+        "LOD1": 19998
       },
       "lod_meshes": [
         "enemy_elite_unclassified_LOD0",
@@ -33,20 +28,10 @@
         "root"
       ],
       "materials": [
-        "M_Cr_BonePlaster",
-        "M_Cr_EyeDark",
-        "M_Cr_PaperMatte",
-        "M_Cr_Teeth",
-        "M_Cr_IronDark"
+        "M_Cr_Unclassified"
       ],
       "shape_keys": [],
-      "previews": [
-        "docs/art_previews/creatures/enemy_elite_unclassified_iso.png",
-        "docs/art_previews/creatures/enemy_elite_unclassified_side.png",
-        "docs/art_previews/creatures/enemy_elite_unclassified_front.png"
-      ],
-      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-      "notes": "Custom rig: root, spine_01..07 (rear->front), neck_01..02, skull + jaw, tail_01..04, eight limbs limb{A..D}_{l,r}_01..04. Rest pose = standing. The museum mount is frame 0 of the clip 'awaken'."
+      "notes": "Every bone sculpted on its own (crlib/flesh.py) and rigid; one sheet. Rig: root, spine_01..07 (rear->front), neck_01..02, skull + jaw, tail_01..04, eight limbs limb{A..D}_{l,r}_01..04. Rest pose = standing. The museum mount is frame 0 of the clip 'awaken'."
     }
   ]
 }

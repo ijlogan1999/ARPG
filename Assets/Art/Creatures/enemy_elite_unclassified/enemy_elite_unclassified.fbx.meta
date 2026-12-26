@@ -29,6 +29,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_Cr_Teeth
     second: {fileID: 2100000, guid: 82b752a94a64e0e4ba15414495b88ef4, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_Cr_Unclassified
+    second: {fileID: 2100000, guid: 4f3791b8d609fbb4eb1b8e5fc28ad8da, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

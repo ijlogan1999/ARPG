@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_stone_carved
+    second: {fileID: 2100000, guid: c08c2f5608031b44b91cf3226366b6c3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_stone_granite
     second: {fileID: 2100000, guid: 912ae5708eefb884ba36ecd34ab5d567, type: 2}
   materials:

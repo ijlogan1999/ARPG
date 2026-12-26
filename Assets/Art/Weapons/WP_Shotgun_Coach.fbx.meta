@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_WP_Shotgun_Coach
+    second: {fileID: 2100000, guid: b43247a34cd636b42ac7e95484117dc9, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_WP_Walnut
     second: {fileID: 2100000, guid: 60183d29a7f88614bb36d5c8786a5765, type: 2}
   materials:

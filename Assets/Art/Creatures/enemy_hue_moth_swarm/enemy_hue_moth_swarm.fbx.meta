@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Cr_Moth
+    second: {fileID: 2100000, guid: ceaed0cafa91a9f41a43b5b234de226a, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Cr_MothWing
     second: {fileID: 2100000, guid: 54dd420ea8ca39e4d99170ab0b2e19e3, type: 2}
   - first:

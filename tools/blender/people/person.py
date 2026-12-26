@@ -95,7 +95,11 @@ class Person(Pl.Plain, K.Man):
             g = draft(*a, **k); x, y = (g.ids[S + "F"][:, 0] for S in ("Left", "Right")); z = g.panels["LeftFront"]["X"][:, 0, 2]; n = int((z > s.J["Hips"][2] + last).sum()); g.sew(x[g.nt + openat:n], y[g.nt + openat:n])
             for S in ("Left", "Right"): S + "S" in g.ids and g.pin.__setitem__(S + "cuff", (g.ids[S + "S"][-3:].ravel(), .9))  # a buttoned cuff does not creep up the arm
             return g
-        K.C.coat = buttoned if closed else draft; hang = f.drape  # cloth: how heavy and stiff it is
+        def held(*a, **k):  # an open coat lies on the chest where it was put on, it does not slide off the shoulders
+            g = draft(*a, **k); z = g.panels["LeftFront"]["X"][:, 0, 2]; q = z > 1.14
+            for S in ("Left", "Right"): g.pin[S + "front"] = (g.ids[S + "F"][q][:, :5].ravel(), .85)
+            return g
+        K.C.coat = buttoned if closed else held; hang = f.drape  # cloth: how heavy and stiff it is
         def ironed(n, g, *a, **k): D, V = hang(n, g, *a, **{**k, **(cloth or {})}); return D, pressed(g, V) if closed else V
         f.drape = ironed
         try: K.Man.coat_(s, col, inside, frames=70)
@@ -103,8 +107,25 @@ class Person(Pl.Plain, K.Man):
         s.P.pop("rsleeve", None); closed or s.lapels()
         for k in () if closed else ("lapelLeft", "lapelRight"): V, F, _c, *r = s.P[k]; F = np.asarray(F); q = np.asarray(V)[F[:, :3]]; F = F if np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])[:, 1].mean() < 0 else F[:, ::-1]; s.P[k] = (V, F, col, *r); s.P.paint(k, None)
         if closed and collar: s.collar_of("ccollar", s.g, s.V, col, stand=.034, leaf=.062, point=.020)
+        s.relax_shoulder("coat")
         if kw.get("sleeves") is False: return
         q = [s.Vs[s.gs.panels[k]["id"][:int(len(s.gs.panels[k]["id"]) * .92)]].reshape(-1, 3) for k in s.gs.panels if "Sleeve" in k]; W, F, *r = s.P["pshirt"]; far = T.cKDTree(np.concatenate(q)).query(W)[0] > .0015; s.P["pshirt"] = (W, [t for t in F if far[list(t)].any()], *r)
+
+    def collar_on(s, stand=.021, leaf=.036, point=.034, **kw): super().collar_on(stand=stand, leaf=leaf, point=point, **kw)
+
+    def rims(s, k, it=30, low=1.10):
+        """The cut edge round an armhole or a neck is a bound edge, one even line."""
+        V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); cnt = {}; [cnt.__setitem__(q, cnt.get(q, 0) + 1) for t in F for q in [tuple(sorted((int(t[i]), int(t[(i + 1) % len(t)])))) for i in range(len(t))]]; e = np.array([q for q, c in cnt.items() if c == 1 and q[0] != q[1]])
+        e = e[(V[e, 2] > low).all(1)]; n = np.bincount(e.ravel(), minlength=len(V)); m = (n == 2)[:, None] * .5
+        for j in range(it): a = np.zeros_like(V); [np.add.at(a, e[:, x], V[e[:, 1 - x]]) for x in (0, 1)]; V += m * (1 if j % 2 == 0 else -.96) * (a / np.maximum(n, 1)[:, None] - V)
+        s.P[k] = (V.astype(np.float32), F, *r)
+
+    def covered(s):
+        """Loose strands only where no hat, cap or kerchief lies on the head."""
+        if "wisps" not in s.P or not any(k in s.P for k in ("hat", "cap", "scarf")): return
+        V, F, *r = s.P["wisps"]; q = np.asarray(V, float) - s.J2["Head"]; ok = q[:, 2] < (.030 if "scarf" not in s.P else -9); F = [t for t in F if ok[list(t)].all()]
+        if F: s.P["wisps"] = (V, F, *r)
+        else: s.P.pop("wisps"); s.P.vc.pop("wisps", None)
 
     def collar_of(s, name, g, V, col, **kw):
         """The soft turn-down collar of the shirt, sewn to the neckline of another garment."""
@@ -131,7 +152,12 @@ class Person(Pl.Plain, K.Man):
         import scipy.sparse as sp
         V, F, *r = s.P["ptrousers"]; V = np.asarray(V, float); E = np.concatenate([np.stack([t, np.roll(t, -1)], 1) for t in map(np.asarray, F)]); E = np.concatenate([E, E[:, ::-1]]); A = sp.csr_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), shape=(len(V),) * 2); A.data[:] = 1; A = sp.diags(1 / np.maximum(np.asarray(A.sum(1)).ravel(), 1)) @ A; X = V.copy()
         for _ in range(90): X = X + .5 * (A @ X - X); X = X - .515 * (A @ X - X)
-        w = .8 * smoothstep((1.02 - V[:, 2]) / .12) * smoothstep((V[:, 2] - V[:, 2].min() - .012) / .03); s.P["ptrousers"] = ((V + (X - V) * w[:, None]).astype(np.float32), F, *r)
+        w = .8 * smoothstep((1.02 - V[:, 2]) / .12) * smoothstep((V[:, 2] - V[:, 2].min() - .012) / .03); V = V + (X - V) * w[:, None]
+        for S, sg in (("Left", 1), ("Right", -1)):  # the pressed crease in front and behind, and one break where the leg meets the shoe
+            m = np.nonzero((V[:, 0] * sg > 0) & (V[:, 2] < .92))[0]; z = V[m, 2]; h = np.linspace(z.min(), z.max(), 34); c = np.array([(lambda q: (q.min(0) + q.max(0)) / 2)(V[m][np.abs(z - t) < .02][:, :2]) for t in h]); d = V[m, :2] - np.stack([np.interp(z, h, c[:, k]) for k in (0, 1)], 1); th = np.arctan2(d[:, 0], -d[:, 1]); rr = np.linalg.norm(d, axis=1)[:, None]; low = z - z.min()
+            up = smoothstep((.92 - z) / .14); fr = np.exp(-(th / .30) ** 2); bk = np.exp(-((np.pi - np.abs(th)) / .32) ** 2); side = np.exp(-((np.abs(th) - .85) / .45) ** 2); br = np.exp(-((low - .075 - .02 * np.cos(th)) / .016) ** 2) * (.5 + .5 * np.cos(th)); kn = np.exp(-((z - .53 - .03 * np.sin(th * 2 + sg)) / .022) ** 2) * (.5 - .5 * np.cos(th))
+            V[m, :2] += d / rr * ((.0075 * fr + .0050 * bk - .0035 * side) * up - .010 * br - .006 * kn)[:, None]
+        s.P["ptrousers"] = (V.astype(np.float32), F, *r)
 
     def scalp(s, r=.013, col="#1c1712"):
         """Under short hair the skin is dark with it: no bare gaps between the strands."""
@@ -152,7 +178,7 @@ class Person(Pl.Plain, K.Man):
     def rumple(s, k, by=.0045):
         """A turned-up collar of worn cloth: it buckles, one point hangs lower, its edge is not a clean curve."""
         V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); n = 60; X = V.reshape(-1, n, 3); m = len(X); u = np.linspace(-1, 1, n)[None]; t = np.linspace(0, 1, m)[:, None]; c = X[0].mean(0); o = X - c; o[..., 2] = 0; o /= np.maximum(np.linalg.norm(o, axis=2), 1e-6)[..., None]
-        w = by * t * (np.sin(u * 7.3 + 1) + .7 * np.sin(u * 15 + 2.2 * t + .4) + .5 * np.sin(u * 27 + 3)); X = X + o * w[..., None]; X[..., 2] += t * (.004 * np.sin(u * 11 + 2) - .012 * smoothstep((u - .72) / .25) - .004 * np.sin(np.pi * u) ** 2); s.P[k] = (X.reshape(-1, 3).astype(np.float32), F, *r)
+        w = by * t * (np.sin(u * 7.3 + 1) + .7 * np.sin(u * 15 + 2.2 * t + .4) + .5 * np.sin(u * 27 + 3)); X = X + o * w[..., None]; X[0] += o[0] * .003 - [0, 0, .016]; X[..., 2] += t * (.004 * np.sin(u * 11 + 2) - .012 * smoothstep((u - .72) / .25) - .004 * np.sin(np.pi * u) ** 2); s.P[k] = (X.reshape(-1, 3).astype(np.float32), F, *r)
 
     def beneath(s, under, over, gap=.0035, reach=.030, edge=.010):
         """Whatever of the lower cloth has come out through the upper one goes back in under it, right up to the edge."""
@@ -253,7 +279,7 @@ class Person(Pl.Plain, K.Man):
         if k not in s.P: return
         V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); e = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0); e = e[e[:, 0] != e[:, 1]]; n = np.maximum(np.bincount(e.ravel(), minlength=len(V)), 1)[:, None]; m = np.zeros(len(V))
         cnt = {}; [cnt.__setitem__(q, cnt.get(q, 0) + 1) for t in F for q in [tuple(sorted((int(t[i]), int(t[(i + 1) % len(t)])))) for i in range(len(t))]]; rim = np.unique([q for q, c in cnt.items() if c == 1 and q[0] != q[1]]); free = (np.bincount(e.ravel(), minlength=len(V)) > 0) * 1.0; free[rim.astype(int)] = 0
-        for S in ("Left", "Right"): m = np.maximum(m, smoothstep((.135 - np.linalg.norm(V - s.J2[S + "UpperArm"], axis=1)) / .05))
+        for S in ("Left", "Right"): m = np.maximum(m, smoothstep((.185 - np.linalg.norm(V - s.J2[S + "UpperArm"], axis=1)) / .07))
         m = (m * free)[:, None]
         for _ in range(it): a = np.zeros_like(V); [np.add.at(a, e[:, x], V[e[:, 1 - x]]) for x in (0, 1)]; V += .5 * m * (a / n - V)
         B = s.body if hasattr(s.body, "dist") else None
@@ -261,7 +287,7 @@ class Person(Pl.Plain, K.Man):
         s.P[k] = (V.astype(np.float32), F, *r)
 
     def save(s):
-        s.relax_shoulder("coat"); s.relax_shoulder("pshirt", 12)
+        s.relax_shoulder("pshirt", 12); s.covered(); [s.rims(k) for k in ("coat", "waistcoat") if k in s.P]
         if "coat" in s.P and "pshirt" in s.P: s.beneath("pshirt", "coat", edge=.004)
         for k in [q for q in s.P if q.startswith("lapel")]:  # a lapel lies on its coat; a point that has flown off comes back
             V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); X = np.asarray(s.P["coat"][0], float); d, i = T.cKDTree(X).query(V); far = d > .06; V[far] = X[i[far]] + [0, -.004, 0]; s.P[k] = (V.astype(np.float32), F, *r); far.any() and print(k, far.sum(), "points brought back")
@@ -292,7 +318,7 @@ def townsman(s):
 
 SPEC = dict(
     npc_townsfolk_male=dict(id="npc_townsfolk_male", height=1.76, skin="#a5836d", stubble=1.0, prop={"Spine": (1.05, 1, 1.12), "Hips": (1.03, 1, 1.05), "Head": (1.02, 1.0, 1.02), "UpperArm": (.96, 1.06, .96), "LowerArm": (1.0, 1.05, 1.0), "UpperLeg": (.93, 1.06, .95)},
-        len={"UpperLeg": .98, "LowerLeg": .97, "Spine": .98, "Chest": .98, "Neck": .78}, cut=dict(ST=(.180, .012, 1.484), HEM=.070, OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.174, .012, 1.480), neck=(.064, .012, 1.530), throat=1.497, ease_above=.018), TR=(1.10, .076), FALL=.94),
+        len={"UpperLeg": .98, "LowerLeg": .97, "Spine": .98, "Chest": .98, "Neck": .78}, cut=dict(ST=(.180, .012, 1.484), HEM=.070, OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.174, .012, 1.480), neck=(.064, .012, 1.530), throat=1.497, ease_above=.018), TR=(.80, .061), FALL=1.0),
         face=[((0, -.128, .028), .017, .004, (1.2, 1, .9)), ((.050, -.075, -.018), .030, .004, (1, 1, 1)), ((.0, -.105, -.060), .026, .003, (1.2, 1, .8)), ((.034, -.104, .068), .016, .003, (1.4, 1, .6))], dress=townsman))
 
 def spec(i):

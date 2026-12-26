@@ -9,18 +9,18 @@
       "spec_size_m": 2.5,
       "spec_size_note": "cloud 2-3 m diameter",
       "measured_rest": {
-        "height_m": 1.797,
-        "length_m": 2.374,
-        "width_m": 2.274
+        "height_m": 1.804,
+        "length_m": 2.38,
+        "width_m": 2.3
       },
       "measured_face_form": {
-        "height_m": 1.29,
-        "length_m": 0.308,
-        "width_m": 0.962
+        "height_m": 1.304,
+        "length_m": 0.307,
+        "width_m": 0.974
       },
       "tris": {
-        "LOD0": 6160,
-        "LOD1": 3080
+        "LOD0": 15840,
+        "LOD1": 7920
       },
       "lod_meshes": [
         "enemy_hue_moth_swarm_LOD0",
@@ -31,8 +31,7 @@
       "deform_bones": 9,
       "sockets": [],
       "materials": [
-        "M_Cr_MothWing",
-        "M_Hue"
+        "M_Cr_Moth"
       ],
       "shape_keys": [
         "face_form"
@@ -48,11 +47,10 @@
       "props": [
         {
           "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/enemy_hue_moth_swarm_unit.fbx",
-          "tris": 28,
+          "tris": 72,
           "rig": "custom (body, wing_l, wing_r)",
           "materials": [
-            "M_Cr_MothWing",
-            "M_Hue"
+            "M_Cr_Moth"
           ],
           "notes": "single moth, 6.5 cm wingspan"
         }

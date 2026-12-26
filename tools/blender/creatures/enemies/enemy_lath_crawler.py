@@ -1,120 +1,111 @@
 """Lath-Crawler (enemy_lath_crawler) - 2.4 m long, 0.6 m high crawling, 1.9 m reared. Custom multi-limb rig.
 
-Silhouette: long, flat, ladder-like body; limbs with extra elbows; scuttles on walls and ceilings.
-Wrong: its face is on its UNDERSIDE - when it rears to attack, the face looks up at you from its belly.
-Plaster and horsehair stuck in its joints; grey-white bone with lath strips fused into its ribs.
-Undercroft variant (pinker, gnawed) = material swap M_Cr_BonePlaster -> M_Cr_BoneGnawed.
+Somebody who lived between the walls for too long and went on growing there: one long starved back with three pairs of
+shoulders, arms that bend once more than arms do, and human hands. The skin is the white of old plaster and has healed
+round the laths it squeezed past. There is no head; the face is on the belly, and looks up when the thing rears.
 """
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
 import math
 import numpy as np
-from crlib import core, rig, pipeline
+from crlib import core, rig, flesh
 from crlib.rig import BoneSpec
 from crlib.quad import P
 
 EID = "enemy_lath_crawler"
 LIMB_Y = (-0.75, -0.05, 0.62)
+FC, FS = P(0, -.90, .190), 1.62  # the face: where, how large
 
 
 def limb_pts(sx, y):
-    return [P(0.17 * sx, y, 0.3), P(0.42 * sx, y - 0.02, 0.56), P(0.66 * sx, y - 0.06, 0.42), P(0.8 * sx, y - 0.1, 0.16),
-            P(0.86 * sx, y - 0.16, 0.0)]
+    return [P(0.17 * sx, y, 0.3), P(0.42 * sx, y - 0.02, 0.56), P(0.66 * sx, y - 0.06, 0.42), P(0.8 * sx, y - 0.1, 0.16), P(0.86 * sx, y - 0.16, 0.0)]
 
 
-def build():
-    core.reset_scene()
+def armature():
     spine_pts = [P(0, 1.1 - k * 0.38, 0.3 + (0.02 if k == 5 else 0)) for k in range(7)]  # rear -> front (y 1.1 .. -1.18)
     B = [BoneSpec("root", (0, 0, 0), (0, -0.3, 0), None, False, (0, 0, 1))]
     B += rig.chain("spine", spine_pts, "root", zaxis=(0, 0, 1))
     front = spine_pts[-2]
     B.append(BoneSpec("face", front + P(0, -0.05, -0.08), front + P(0, -0.05, -0.2), "spine_06", True, (0, -1, 0)))
     B.append(BoneSpec("jaw", front + P(0, 0.05, -0.08), front + P(0, 0.12, -0.16), "face", True, (0, -1, 0)))
-    limb_names = []
     for li, y in enumerate(LIMB_Y):
         sp_i = min(range(len(spine_pts) - 1), key=lambda k: abs((spine_pts[k][1] + spine_pts[k + 1][1]) / 2 - y))
-        for side, sx in (("l", 1), ("r", -1)):
-            pts = limb_pts(sx, y)
-            nm = f"limb{'ABC'[li]}_{side}"
-            B += rig.chain(nm, pts, f"spine_{sp_i + 1:02d}", zaxis=(0, 0, 1))
-            limb_names.append(nm)
-    arm = rig.make_armature(B)
-    b = core.Builder()
-    bone = b.group("bone", "BonePlaster", voxel=0.012, disp=0.006, disp_scale=0.08, budget=7000)
-    # flat body: two rails + rib arcs + blunt head end
-    for sx in (1, -1):
-        core.tube(bone, [P(0.13 * sx, 1.2, 0.27), P(0.15 * sx, 0.6, 0.3), P(0.15 * sx, 0.0, 0.31), P(0.15 * sx, -0.6, 0.31),
-                         P(0.13 * sx, -1.05, 0.3)], [0.045, 0.055, 0.055, 0.055, 0.045], sides=10, smooth=2)
-    core.tube(bone, [P(0, 1.25, 0.27), P(0, 0.0, 0.33), P(0, -1.15, 0.32)], [(0.12, 0.05), (0.14, 0.06), (0.12, 0.06)],
-              sides=12, smooth=3)
-    core.ellipsoid(bone, P(0, -1.12, 0.3), (0.17, 0.14, 0.1), segs=14, rings=8)
-    for k in range(15):  # ribs arching over the top
-        y = 1.05 - k * 0.15
-        core.tube(bone, [P(0.15, y, 0.3), P(0.08, y, 0.4), P(-0.08, y, 0.4), P(-0.15, y, 0.3)], [0.018] * 4, sides=6, smooth=2)
-    for li, y in enumerate(LIMB_Y):
-        for sx in (1, -1):
-            pts = limb_pts(sx, y)
-            core.tube(bone, [pts[0] + P(-0.05 * sx, 0, 0)] + pts, [0.05, 0.045, 0.035, 0.03, 0.022, 0.006], sides=8, smooth=2)
-            for j in (1, 2, 3):  # knobby joints (the extra elbows)
-                core.ellipsoid(bone, pts[j], (0.045, 0.045, 0.04), segs=8, rings=6)
-            for f in range(3):  # long fingers
-                a = math.radians(-35 + 35 * f)
-                d = P(math.sin(a) * sx * 0.6 + 0.2 * sx, -math.cos(a), -0.15)
-                core.tube(bone, [pts[3], pts[3] + d * 0.12, pts[3] + d * 0.2 + P(0, 0, -0.04)], [0.012, 0.009, 0.003],
-                          sides=5, smooth=2)
-    lath = b.group("lath", "Wood", remesh=False, budget=0, flat=True)
-    rng = np.random.default_rng(9)
-    for k in range(11):  # lath strips fused across the back (ladder read)
-        y = 0.98 - k * 0.2 + rng.uniform(-0.03, 0.03)
-        core.box(lath, P(rng.uniform(-0.02, 0.02), y, 0.405), (0.36 + rng.uniform(0, 0.12), 0.04, 0.012),
-                 rot=(0, rng.uniform(-6, 6), rng.uniform(-8, 8)))
-    plaster = b.group("plaster", "BonePlaster", voxel=0.008, disp=0.01, disp_scale=0.04, budget=1200)
-    hair = b.group("horsehair", "Hair", remesh=False, budget=0)
-    for li, y in enumerate(LIMB_Y):
-        for sx in (1, -1):
-            pts = limb_pts(sx, y)
+        for side, sx in (("l", 1), ("r", -1)): B += rig.chain(f"limb{'ABC'[li]}_{side}", limb_pts(sx, y), f"spine_{sp_i + 1:02d}", zaxis=(0, 0, 1))
+    return rig.make_armature(B)
+
+
+def back(y): return .388 + .022 * math.exp(-((y + .70) / .16) ** 2) + .020 * math.exp(-((y) / .16) ** 2) + .014 * math.exp(-((y - .66) / .16) ** 2) - .05 * max(0, y - .95) / .3 - .05 * max(0, -1.0 - y) / .2
+
+
+LATHS = [(.93, .05, 7), (.80, -.03, -5), (.44, .02, 9), (.33, -.06, -3), (.21, .05, 4), (-.24, -.02, -8), (-.35, .06, 3), (-.47, .0, -4), (-1.0, .03, 6)]
+
+
+def skin():
+    b = flesh.Vol((-1.02, -1.32, -.02), (1.02, 1.36, .66), .0085)
+    b.tube([P(0, 1.27, .27), P(0, 1.12, .285), P(0, .90, .30), P(0, .62, .305), P(0, .34, .300), P(0, .10, .31), P(0, -.05, .312), P(0, -.32, .302), P(0, -.58, .312), P(0, -.78, .315), P(0, -1.0, .305), P(0, -1.14, .292), P(0, -1.20, .285)],
+           [(.045, .045), (.095, .062), (.112, .068), (.150, .082), (.104, .064), (.142, .080), (.150, .084), (.106, .066), (.146, .084), (.158, .092), (.135, .088), (.085, .070), (.045, .050)], k=.03)
+    for k in range(27):  # spine
+        y = 1.18 - k * .088 + .006 * math.sin(k * 2.3); b.ball(P(.004 * math.sin(k * 1.7), y, back(y) - .012), (.012, .021, .018 + .004 * math.sin(k * 3.1)), .02)
+    r = np.random.default_rng(4)
+    for s in (1, -1):
+        b.ridge([P(.035 * s, y, back(y) - .01) for y in np.linspace(1.1, -1.05, 12)], .018, -.010)
+        for y0 in LIMB_Y:  # a rib cage behind each pair of shoulders
+            for k in range(7): y = y0 - .05 + k * .052; w = .150 * math.exp(-((y - y0) / .36) ** 2); b.ridge([P(.03 * s, y - .02, .385), P((w * .72) * s, y, .372), P((w + .008) * s, y + .02, .305), P(w * .72 * s, y + .035, .235), P(.03 * s, y + .015, .225)], .013, .011)
+            b.tube([P(.045 * s, y0 + .07, .392), P(.115 * s, y0 + .02, .392), P(.165 * s, y0 - .01, .352)], [(.030, .016), (.045, .020), (.035, .030)], k=.03); b.ridge([P(.045 * s, y0 + .015, .408), P(.12 * s, y0 - .01, .402), P(.175 * s, y0 - .02, .365)], .012, .011); b.ridge([P(.03 * s, y0 - .06, .235), P(.10 * s, y0 - .06, .240), P(.17 * s, y0 - .035, .275)], .013, .013)
+        for y0 in LIMB_Y:
+            a, e1, e2, w, tip = limb_pts(s, y0)
+            b.tube([a - P(.03 * s, 0, 0), a + P(.03 * s, 0, .035), a + (e1 - a) * .5 + P(0, 0, .010), e1], [.052, .048, .033, .026], k=.035); b.ball(e1, (.032, .032, .030), .018); b.lump(e1 + P(.01 * s, .012, .032), .015, .009)
+            b.tube([e1, e1 + (e2 - e1) * .35 + P(0, 0, .012), e2], [.027, .029, .020], k=.015); b.ball(e2, (.027, .029, .028), .015); b.lump(e2 + P(.022 * s, .01, .016), .013, .009)
+            b.tube([e2, e2 + (w - e2) * .35 + P(.008 * s, 0, .004), w], [(.026, .022), (.026, .022), (.019, .015)], k=.012); b.ball(w, (.019, .022, .018), .012)
+            for q, h, v in ((.014, .006, a), (-.012, .006, a)): b.ridge([a + P(.05 * s, q, .03), a + (e1 - a) * .55 + P(-.012 * s, q, .025), e1 + P(-.02 * s, q, -.004)], .009, .006)
+            b.ridge([e2 + P(.012 * s, -.018, -.01), (e2 + w) / 2 + P(.014 * s, -.016, 0), w + P(.012 * s, -.010, .01)], .007, .006)
+            p = w + P(.020 * s, -.040, -.062); b.tube([w, (w + p) / 2 + P(.006 * s, 0, .006), p], [(.018, .021), (.016, .032), (.013, .038)], k=.014, x=(s, 0, .3))
+            for f in range(4):  # hand flat on the ground, too long in the finger
+                g = (f - 1.5) / 1.5; k0 = p + P((.012 + .010 * (1 - abs(g))) * s, .028 * g, -.004); d = P((.090 - .012 * abs(g)) * s, -.030 + .075 * g, 0); j1 = k0 + d * .55 + P(0, 0, -.020); j2 = k0 + d * 1.15 + P(0, 0, -.052); j3 = k0 + d * 1.65; j3[2] = .008
+                b.tube([k0 - d * .25, k0, j1, j2, j3], [.012, .0125, .0100, .0088, .0060], k=.006); [b.ball(j, .0112, .005) for j in (j1, j2)]
+            k0 = p + P(-.008 * s, -.030, .020); j3 = k0 + P(.012 * s, -.095, 0); j3[2] = .008; b.tube([k0 + P(0, .02, .015), k0 + P(0, -.018, -.005), k0 + P(.004 * s, -.058, -.034), j3], [.015, .013, .010, .007], k=.008)
+    for y, x, a in LATHS: d = P(math.cos(math.radians(a)), math.sin(math.radians(a)), 0); z = back(y) - .003; b.ridge([P(x, y, z) - d * .13 + P(0, 0, -.03), P(x, y, z), P(x, y, z) + d * .13 + P(0, 0, -.03)], .026, .012)
+    b.ridge([FC + P(.128 * math.cos(a), .152 * math.sin(a), .045) for a in np.linspace(0, 2 * math.pi, 25)], .026, .016, n=60, fade=False); b.ball(FC + P(0, .004, .010), (.116, .144, .100), .018, cut=True)  # the skin folds in round the face
+    V, F = b.mesh(.003, 14., 2)
+    def wrinkle(V, N):
+        q = np.clip(N[:, 2], 0, 1); return .0022 * (flesh.noise(V, 60, 5) - .5) - .0016 * np.exp(-(flesh.cells(V, 26., 3) / .08) ** 2) * flesh.noise(V, 5, 6) + .0035 * np.clip((flesh.noise(V, 17, 8) - .55) * 5, 0, 1) * q
+    return flesh.part("skin", V, F, tone, 9500, wrinkle)
+
+
+def tone(V, N, cav):
+    n = len(V); c = np.repeat(flesh.hexc("#8E8374")[None], n, 0) * (.76 + .44 * flesh.noise(V, 9, 21))[:, None]; c = flesh.mix(c, flesh.hexc("#7A5A52"), .55 * np.clip((flesh.noise(V, 6, 22) - .50) * 6, 0, 1)); c = flesh.mix(c, flesh.hexc("#5C5A5E"), .45 * np.clip((flesh.noise(V, 4, 23) - .52) * 6, 0, 1))
+    vein = np.exp(-(np.abs(flesh.noise(V, 11, 24, 3) - .5) / .010) ** 2); c = flesh.mix(c, flesh.hexc("#4D4450"), .30 * vein); dust = np.clip((flesh.noise(V, 17, 8) - .47) * 5, 0, 1) * np.clip(N[:, 2] + .25, 0, 1); c = flesh.mix(c, flesh.hexc("#B9B1A0"), .8 * dust)
+    grime = np.clip((.15 - V[:, 2]) / .13, 0, 1) * (np.abs(V[:, 0]) > .5) * .7 + np.clip(-cav * .14, 0, .4); c = flesh.mix(c, flesh.hexc("#3A2F28"), np.clip(grime, 0, .85)); return np.clip(c * np.clip(1 + .08 * cav, .7, 1.2)[:, None], .11, .85), .62 + .28 * dust, np.zeros(n), np.zeros((n, 3))
+
+
+def build():
+    core.reset_scene(); arm = armature(); parts = [skin()]; r = np.random.default_rng(9)
+    Vf, Ff, e, E = flesh.face("enemy_grey_husk"); T = lambda X: np.stack([X[:, 0], -X[:, 2], X[:, 1]], 1) * FS + FC - P(0, 0, .055)
+    V = T(Vf); k = np.clip((e - .62) / .38, 0, 1); V[:, 2] += .085 * k ** 2; V[:, :2] = FC[:2] + (V[:, :2] - FC[:2]) * (1 + .10 * k)[:, None]
+    ex = T(E); near = np.min([np.linalg.norm((V - x) * (1, 1.25, 1), axis=1) for x in ex], 0) / FS
+    def fcol(V, N, cav): c, ro, m, g = tone(V, N, cav); c = flesh.mix(c, flesh.hexc("#3E2C30"), .80 * np.exp(-(near / .017) ** 2)); u = (V[:, 1] - FC[1]) / FS; lip = np.exp(-((u - .030) / .009) ** 2 - (V[:, 0] / FS / .024) ** 2); c = flesh.mix(c, flesh.hexc("#5A3835"), .75 * lip); return c, ro - .1, m, g
+    parts.append(flesh.part("face", V, Ff, fcol, 2600, share=1.5))
+    b = flesh.Vol(ex.min(0) - .05, ex.max(0) + .05, .0028); [b.ball(x, .0135 * FS, .002) for x in ex]; parts.append(flesh.part("eyes", *b.mesh(), flesh.plain("#4A4844", .10, dirt=.15), 300))
+    b = flesh.Vol((-.42, -1.12, .30), (.42, 1.08, .48), .0042); pl = flesh.Vol((-.95, -1.12, .28), (.95, 1.08, .66), .0055); nails = []; hair = []
+    for i, (y, x, a) in enumerate(LATHS):  # laths, broken off short
+        d = P(math.cos(math.radians(a)), math.sin(math.radians(a)), r.uniform(-.05, .05)); c = P(x, y, back(y) + .003); l, q = r.uniform(.13, .24), r.uniform(.13, .24); b.tube([c - d * l, c - d * (l - .02), c, c + d * (q - .025), c + d * q], [(.004, .0040), (.0150, .0046), (.0170, .0048), (.0160, .0046), (.006, .0035)], k=.002, x=(0, 1, 0))
+        for t in (-.05, .06): nails.append((np.linspace(c + d * t + P(0, 0, -.01), c + d * t + P(.004, 0, .020), 3), .0028, .0028)); nails.append((np.linspace(c + d * t + P(.004, 0, .018), c + d * t + P(.004, 0, .021), 2), .0062, .0062))
+        for t in r.uniform(-.8, .8, 2): m = c + d * t * min(l, q); pl.ball(m + P(0, r.uniform(-.02, .02), .002), (r.uniform(.014, .034), r.uniform(.014, .030), r.uniform(.005, .009)), .012)
+        for _ in range(4): t = r.uniform(-1, 1); m = c + d * t * min(l, q); g = P(r.uniform(-.05, .05), r.uniform(-.06, .06), 0); hair.append((flesh.curve([m, m + g * .6 + P(0, 0, .018), m + g * 1.6 + P(0, 0, -.004)], 5), .0016, .0005))
+    for y in LIMB_Y:
+        for s in (1, -1):
             for j in (1, 2):
-                core.ellipsoid(plaster, pts[j] + P(0, 0.02, 0.03), (0.06, 0.05, 0.035), rot=(0, 30 * sx, 0), segs=8, rings=5)
-                for h in range(4):
-                    c = pts[j] + P(rng.uniform(-0.03, 0.03), rng.uniform(-0.03, 0.03), 0.02)
-                    core.tube(hair, [c, c + P(rng.uniform(-0.06, 0.06), rng.uniform(-0.06, 0.06), -0.08)], [0.003, 0.001],
-                              sides=3, smooth=1)
-    # the face, on the underside at the front, looking DOWN
-    face = b.group("face", "SkinPallid", voxel=0.007, disp=0.002, budget=2200)
-    fc = P(0, -0.92, 0.2)
-    F = 1.45  # face scale: must read from the isometric camera when it rears
-    core.ellipsoid(face, fc, (0.1 * F, 0.13 * F, 0.06 * F), segs=16, rings=10)                     # face mask, flat to belly
-    core.ellipsoid(face, fc + P(0, -0.02, -0.05) * F, (0.016 * F, 0.03 * F, 0.022 * F), segs=8, rings=6)  # nose (points down)
-    core.ellipsoid(face, fc + P(0, 0.065, -0.035) * F, (0.05 * F, 0.03 * F, 0.02 * F), segs=10, rings=6)  # lips/chin
-    for sx in (1, -1):
-        core.ellipsoid(face, fc + P(0.042 * sx, -0.045, -0.035) * F, (0.03 * F, 0.012 * F, 0.012 * F), segs=8, rings=4)  # brows
-    eyes = b.group("eyes", "EyeDark", remesh=False, budget=0)
-    for sx in (1, -1):
-        core.ellipsoid(eyes, fc + P(0.04 * sx, -0.025, -0.04) * F, (0.017 * F, 0.013 * F, 0.01 * F), segs=8, rings=4)
-    teeth = b.group("teeth", "Teeth", remesh=False, budget=0)
-    for k in range(7):
-        core.box(teeth, fc + P(-0.03 + 0.01 * k, 0.05, -0.05) * F, (0.008, 0.006, 0.01))
-    spine_b = [f"spine_{k:02d}" for k in range(1, 7)]
-    limb_b = [bn.name for bn in arm.data.bones if bn.name.startswith("limb")]
-    gb = {"bone": spine_b + limb_b, "lath": spine_b, "plaster": limb_b, "horsehair": limb_b,
-          "face": ["face", "jaw", "spine_05", "spine_06"], "eyes": ["face"], "teeth": ["jaw"]}
-    crawl = [("limbA_l_01", (0, 1, 0), 0), ("limbB_l_02", (1, 0, 0), 15), ("limbB_r_02", (1, 0, 0), -15),
-             ("spine_04", (0, 0, 1), 8), ("spine_05", (0, 0, 1), -8)]
-    rear = [("spine_04", (-1, 0, 0), 38), ("spine_05", (-1, 0, 0), 32), ("spine_06", (-1, 0, 0), 12),
-            ("limbA_l_01", (0, 1, 0), -40), ("limbA_r_01", (0, 1, 0), 40),
-            ("limbA_l_02", (1, 0, 0), -40), ("limbA_r_02", (1, 0, 0), -40),
-            ("limbB_l_01", (0, 1, 0), 20), ("limbB_r_01", (0, 1, 0), -20)]
-    frag, lod0, lod1 = pipeline.finish(
-        EID, b, arm, group_bones=gb, rigid_groups=("lath", "eyes", "teeth", "horsehair"), pose=crawl,
-        view_poses={"iso": crawl, "side": rear, "front": rear}, preview_views=("iso", "side", "front"),
-        rig_type="custom_multilimb", weight_power=5.0,
-        notes="Custom rig: root, spine_01..06 (rear->front), face + jaw on the underside, six limbs "
-              "limb{A,B,C}_{l,r}_01..04 (each with an extra elbow). Rest pose = crawl (0.6 m). Side/front previews "
-              "show the rear-up (~1.9 m) where the belly face looks at the player. Wall/ceiling crawl = rotate root. "
-              "Undercroft variant: swap M_Cr_BonePlaster -> M_Cr_BoneGnawed (pinker).")
-    pipeline.save_fragments(EID, [frag])
-    return frag
+                q = limb_pts(s, y)[j] + P(0, .004, .030); pl.ball(q - P(0, 0, .004), (.026, .024, .008), .012); pl.ball(q + P(-.024 * s, .012, .002), (.018, .016, .008), .006)
+                for _ in range(5): g = P(r.uniform(-.05, .05), r.uniform(-.05, .05), 0); hair.append((flesh.curve([q, q + g + P(0, 0, .014), q + g * 1.7 + P(0, 0, -.045)], 5), .0016, .0005))
+    grain = lambda V, N: .0014 * (flesh.noise(V * (.08, 1, 1), 260, 3, 2) - .5)
+    parts.append(flesh.part("lath", *b.mesh(.0012, 40), flesh.plain("#5E4A35", .85, f=np.array([4., 90., 90.]), dirt=.8), 1300, grain)); parts.append(flesh.part("plaster", *pl.mesh(.011, 45), flesh.plain("#A39B89", .95, dirt=.4), 1500, lambda V, N: .002 * (flesh.noise(V, 120, 6) - .5), .7))
+    V, F = flesh.wires(nails, 5); parts.append(flesh.part("nails", V, F, flesh.plain("#6A4632", .7, .5, .6), 9999, share=.5)); V, F = flesh.wires(hair, 3); parts.append(flesh.part("horsehair", V, F, flesh.plain("#3A3028", .8), 9999, share=.35))
+    sp = [f"spine_{k:02d}" for k in range(1, 7)]; li = [n.name for n in arm.data.bones if n.name.startswith("limb")]
+    gb = {"skin": sp + li, "face": ["face", "spine_06"], "eyes": ["face"], "lath": sp, "nails": sp, "plaster": sp + li, "horsehair": sp + li}
+    crawl = [("limbA_l_01", (0, 1, 0), 0), ("limbB_l_02", (1, 0, 0), 15), ("limbB_r_02", (1, 0, 0), -15), ("spine_04", (0, 0, 1), 8), ("spine_05", (0, 0, 1), -8)]
+    f = flesh.finish(EID, parts, arm, "Crawler", group_bones=gb, rigid=("lath", "nails", "eyes", "horsehair", "plaster"), rig_type="custom_multilimb", power=5., pose=crawl, views=((45, 50), (90, 20), (20, 25, (0, -.7, .3), 3.0), (0, -70, tuple(FC), 2.2), (150, 40), (60, 25, (.8, -.85, .1), 1.6)),
+        notes="One sculpted body (crlib/flesh.py), one sheet. Rig: root, spine_01..06 (rear->front), face + jaw on the underside, six limbs limb{A,B,C}_{l,r}_01..04 (each with an extra elbow). Rest pose = crawl. It rears to show the face.")
+    flesh.save(EID, [f])
 
 
-if __name__ == "__main__":
-    print(build())
+if __name__ == "__main__": build()

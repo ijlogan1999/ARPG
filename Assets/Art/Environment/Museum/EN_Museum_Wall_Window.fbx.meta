@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_gilt
+    second: {fileID: 2100000, guid: ef3732fa90103334a9396827e00093b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_mahogany
     second: {fileID: 2100000, guid: 3e7c648522cfc2f46a4f94afafda56bc, type: 2}
   - first:

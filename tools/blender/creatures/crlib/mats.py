@@ -82,8 +82,17 @@ MATS = {
     "AshCloth":      dict(set="ClothRotten", tint="#A8A6A0", hdrp="Fabric; Hue-drained grey clothing"),
     "Rubber":        dict(set="Oilskin", tint="#3A3634", hdrp="Lit; diving hose / boots rubber"),
     "MothWing":      dict(set=None, tint="#9A968A", rough=0.9, hdrp="Lit, double-sided; dusty moth wings"),
-    "HueVeil":       dict(set=None, tint="#2EF7D0", rough=0.5, emit=("#7B3CFF", 1.5), alpha=0.25,
-                          hdrp="SG_Hue variant: transparent additive veil, alpha ~0.25, ignores fog; lights the wrong things (VFX)"),
+    "HueVeil":       dict(set=None, tint="#2EF7D0", rough=0.5, emit=("#7B3CFF", 1.5), alpha=0.13,
+                          hdrp="SG_Hue variant, double-sided: transparent additive veil, alpha ~0.13, ignores fog; lights the wrong things (VFX)"),
+    # --- one baked sheet for one creature (crlib/flesh.py)
+    "Heifer":        dict(set="Heifer", tint="#FFFFFF", sheet=True, hdrp="Lit; own sheet"),
+    "Crawler":       dict(set="Crawler", tint="#FFFFFF", sheet=True, hdrp="Lit; own sheet"),
+    "Whelp":         dict(set="Whelp", tint="#FFFFFF", sheet=True, hdrp="Lit; own sheet"),
+    "Rat":           dict(set="Rat", tint="#FFFFFF", sheet=True, hdrp="Lit; own sheet"),
+    "Colour":        dict(set="Colour", tint="#FFFFFF", sheet=True, hdrp="Lit; own sheet, most of it is glow"),
+    "RatCrack":      dict(set="RatCrack", tint="#FFFFFF", sheet=True, hdrp="Lit; own sheet"),
+    "Moth":          dict(set="Moth", tint="#FFFFFF", sheet=True, hdrp="Lit, double-sided; own sheet"),
+    "Unclassified":  dict(set="Unclassified", tint="#FFFFFF", sheet=True, hdrp="Lit; own sheet"),
     # --- the Star
     "Hue":           dict(set=None, tint="#C6FF3A", rough=0.4, emit=("#C6FF3A", 6.0), name="M_Hue",
                           hdrp="SG_Hue sub-graph (ART 1.2): OKLab cycle, ignores fog, local CA, 7-9 EV"),
@@ -168,7 +177,10 @@ def describe(key):
     if d.get("set"):
         p = textures.tex_paths(d["set"])
         out["textures"] = {k: os.path.relpath(v, textures.REPO).replace(os.sep, "/") for k, v in p.items()}
-        out["detail_mask"] = textures.TEXTURE_SETS[d["set"]][3]
+        if not d.get("sheet"):
+            out["detail_mask"] = textures.TEXTURE_SETS[d["set"]][3]
+        elif os.path.exists(p["BaseColor"].replace("BaseColor", "Emissive")):
+            out["textures"]["Emissive"] = out["textures"]["BaseColor"].replace("BaseColor", "Emissive")
     else:
         out["smoothness"] = round(1 - d.get("rough", 0.5), 2)
     if d.get("alpha") is not None:

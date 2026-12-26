@@ -662,3 +662,17 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D748. Kit materials can be cut out (`cutout` in the manifest) for twigs and nets. Reason: modelled strands cost too many triangles.
 - D749. `ArtPipeline.BuildPieces` (`ART_PIECES=ID,ID`) imports only the named pieces and brings the scenes' triplanar material copies up to date. Reason: a full import takes long, and the copies kept the old flat surfaces.
 - D750. Dark wood, trim paint, brass, copper and mahogany got scanned surfaces; museum mouldings stay plain plaster white. Reason: flat colours beside scans looked like plastic, and peeling paint does not fit a kept museum.
+- D751. Enemies in long skirts lunge with a short step (clip set "skirt"). Reason: the wide lunge split the cloth open at the side.
+- D752. All 31 people rebuilt after the second outside review: hair in strands with a true hairline, women's own figures, trousers with a crease, open coats pinned at the chest, aprons in one piece. Reason: 23 of 31 were not yet at the hero's level.
+- D753. Carved and cast figures in the museum and church start from the people's sculpted bodies and heads (`sculpt.py`, `figures.npz`). Reason: a statue is a person in stone; built from simple shapes it looked like a toy.
+- D754. Oil paintings, the globe and carved stone have their own painted sheets (`paintings.py`, `globe.py`, `carved.py`). Reason: flat colours beside them looked unfinished.
+- D755. The seven creatures that are not people are sculpted as distance fields and baked to one sheet each (`crlib/flesh.py`); bones, clips and names stay as they were. Reason: the fights are tuned to them, only the look was poor.
+- D756. The wall crawler has a sculpted human face. Reason: it is a person who lived in the walls, and a made-up face was the weakest part.
+- D757. The whelp is folded from flat paper triangles. Reason: something that lives in angles must not have round forms.
+- D758. The Unclassified is assembled bone by bone with 40,000 triangles, above the budget for elites. Reason: it is the first boss, alone in its room, and the camera sees through it.
+- D759. The Colour glows from inside with dark veins and has lost its curtains. Reason: they looked like plastic feathers.
+- D760. Creatures and weapons may have a glow map; its strength is the one the people use (`PeopleBuilder.Glow`). Reason: light that sits only in a wound or an eye needs a map, a glowing material lights the whole part.
+- D761. The six weapons are remade with worn steel, oiled wood and one sheet each (`tools/blender/weapons/build.py`), at the old grips and sizes. Reason: the hands and clips were fitted to them.
+- D762. The museum has damask wallpaper, slabs of black and bone marble one metre wide and knotted carpets as kit pieces in twelve sizes, each whole and ruined (`museum_surfaces.py`, `fam_carpets.py`). Reason: carpets were plain brown boxes, and the peeling paint looked like camouflage.
+- D763. The player's own light in dark places hangs 4.2 m up on the camera's side instead of 2.2 m. Reason: it burned out hats and shoulders.
+- D764. `ZONES=id,id` makes `ZoneBuilder.BuildAll` build only those zones. Reason: a change to one area should not rewrite nine scenes.

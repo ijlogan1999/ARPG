@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_brass_tarnished
+    second: {fileID: 2100000, guid: 264902a0c5478d64f92d8e2cb649ec23, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_gilt
     second: {fileID: 2100000, guid: ef3732fa90103334a9396827e00093b8, type: 2}
   - first:
@@ -24,6 +29,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_plaster_stained
     second: {fileID: 2100000, guid: 55fc9297e9231c74fb1e58f2d209691b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_stone_carved
+    second: {fileID: 2100000, guid: c08c2f5608031b44b91cf3226366b6c3, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

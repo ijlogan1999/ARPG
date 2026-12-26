@@ -3,7 +3,7 @@
 Silhouette: a churning cloud of thumb-sized moths, lit from within (VFX-driven).
 Wrong: when it hovers still the moths arrange into a FACE that the player has never met
 (shape key `face_form` moves every moth onto a face relief; eye/mouth holes stay empty).
-Wings dusted with the Hue (M_Hue spot on every wing).
+On every wing an eye, and the eyes are lit.
 Deliverables: <id>.fbx = cloud proxy (220 moths LOD0 / 110 LOD1, cloud_01..08 cluster bones + face_form)
 for the hero read; <id>_unit.fbx = single moth (body, wing_l, wing_r) for GPU particle meshes.
 """
@@ -14,7 +14,7 @@ import bpy
 import bmesh
 import numpy as np
 from mathutils import Matrix, Euler, Vector
-from crlib import core, rig, pipeline, mats, shapes
+from crlib import core, rig, pipeline, mats, shapes, flesh, textures
 from crlib.rig import BoneSpec
 from crlib.quad import P
 
@@ -23,23 +23,39 @@ N_MOTH = 220
 CENTER = P(0, 0, 1.35)
 
 
-def moth(bm_wing, bm_body, bm_hue, mat, span=0.065):
-    """One moth in local space (+X right wing, -Y head), transformed by mat."""
-    h = span / 2
-    def tv(bm, co):
-        return bm.verts.new(mat @ Vector(co))
+BOX = (-.036, -.024, .072, .050)  # what the sheet shows of a moth seen from above
+FORE = [(.0015, -.003), (.0020, -.008), (.0130, -.0165), (.0290, -.0205), (.0345, -.0150), (.0315, -.0050), (.0180, .0020), (.0030, .0020)]
+HIND = [(.0015, .0000), (.0150, .0000), (.0240, .0050), (.0245, .0130), (.0170, .0205), (.0080, .0190), (.0020, .0100)]
+
+
+def sheet():
+    """Dusty wings with dark bands, veins, a worn edge, and on each wing an eye that is lit."""
+    n = 1024; u, v = np.meshgrid((np.arange(n) + .5) / n, (np.arange(n) + .5) / n); X = (BOX[0] + u * BOX[2]).ravel(); Y = (BOX[1] + v * BOX[3]).ravel(); A = np.abs(X); Q = np.stack([X, Y, X * 0], 1) * 1000
+    hind = Y > np.interp(A, [0, .018, .036], [.001, .001, -.006]); r = np.hypot(A, np.where(hind, Y, Y + .004)) * 1000; w = r + 3.0 * (flesh.noise(Q, .30, 2) - .5) + 1.1 * np.sin(np.arctan2(Y, A) * 14); an = np.arctan2(np.where(hind, Y, Y + .004), A)
+    c = np.repeat(flesh.hexc("#8C8069")[None], n * n, 0) * (.70 + .50 * flesh.noise(Q, 1.4, 3))[:, None]; c = flesh.mix(c, flesh.hexc("#4A3C2D"), .75 * np.clip(1.4 - r / 9, 0, 1))
+    for at, th, k in ((13, 1.0, .75), (20.5, 1.5, .85), (24, .5, .6), (29.5, 1.8, .7)): c = flesh.mix(c, flesh.hexc("#2A2420"), k * np.exp(-((w - at) / th) ** 2))
+    c = flesh.mix(c, flesh.hexc("#C4B896"), .5 * np.exp(-((w - 16.8) / 1.1) ** 2)); c = flesh.mix(c, flesh.hexc("#3A2F25"), .45 * np.exp(-((np.mod(an * 6.5, 1) - .5) / .06) ** 2) * np.clip(r / 8 - .5, 0, 1)); g = np.zeros((n * n, 3))
+    for ex, ey, er in ((.0225, -.0110, .0036), (.0155, .0105, .0028)):
+        d = np.hypot(A - ex, (Y - ey) * 1.15) / er; c = flesh.mix(c, flesh.hexc("#1E1B1A"), np.clip((1.25 - d) * 6, 0, 1)); c = flesh.mix(c, flesh.hexc("#C9BC98"), np.clip((.92 - d) * 8, 0, 1)); c = flesh.mix(c, flesh.hexc("#23201E"), np.clip((.70 - d) * 9, 0, 1)); k = np.exp(-(d / .40) ** 2); c = flesh.mix(c, flesh.hexc("#B8FF2E"), k); g += k[:, None] * flesh.hexc("#B8FF2E") * .60
+    b = np.clip((.0052 - A) / .0012, 0, 1) * (Y < .018) * (Y > -.018); fur = flesh.hexc("#5E4C38") * (.55 + .9 * flesh.noise(Q * (3, .6, 1), 1.2, 7))[:, None]; fur = flesh.mix(fur, flesh.hexc("#2A221B"), .6 * (np.sin(Y * 2600) > .3) * (Y > .002)); c = c * (1 - b)[:, None] + fur * b[:, None]; g *= (1 - b)[:, None]; tp = textures.tex_paths("Moth")
+    for name, a in (("BaseColor", np.clip(c, .11, .82)), ("Emissive", g), ("Normal", np.repeat(np.array([[.5, .5, 1.]]), n * n, 0)), ("MaskMap", np.repeat(np.array([[0., 1., 0.]]), n * n, 0))):
+        im = bpy.data.images.new("moth" + name, n, n, alpha=name == "MaskMap"); im.colorspace_settings.name = "Non-Color" if name in ("Normal", "MaskMap") else "sRGB"; im.alpha_mode = "CHANNEL_PACKED"; im.pixels.foreach_set(np.c_[a, np.full(n * n, .12 if name == "MaskMap" else 1.)].astype(np.float32).ravel()); im.filepath_raw = tp["BaseColor"].replace("BaseColor", name); im.file_format = "PNG"; im.save()
+
+
+def moth(bm, mat):
+    """One moth in local space (+X one wing, -Y head), transformed by mat."""
+    uv = bm.loops.layers.uv.verify(); at = lambda x, y: ((x - BOX[0]) / BOX[2], (y - BOX[1]) / BOX[3])
     for sx in (1, -1):
-        a = tv(bm_wing, (0.002 * sx, -0.008, 0)); b = tv(bm_wing, (h * sx, -0.014, 0.004))
-        c = tv(bm_wing, (h * 0.9 * sx, 0.006, 0.002)); d = tv(bm_wing, (0.003 * sx, 0.01, 0))
-        e = tv(bm_wing, (h * 0.55 * sx, 0.02, 0.0))
-        bm_wing.faces.new((a, b, c, d) if sx > 0 else (d, c, b, a))
-        bm_wing.faces.new((d, c, e) if sx > 0 else (e, c, d))
-        p = (h * 0.6 * sx, -0.004, 0.0035)
-        q = [tv(bm_hue, (p[0] + 0.006 * math.cos(t), p[1] + 0.006 * math.sin(t), p[2])) for t in (0, 2.1, 4.2)]
-        bm_hue.faces.new(q if sx > 0 else list(reversed(q)))
-    m4 = Matrix(mat)
-    core.ellipsoid(bm_body, m4 @ Vector((0, 0, 0)), (0.004, 0.014, 0.004),
-                   rot=tuple(math.degrees(a) for a in m4.to_euler()), segs=5, rings=3)
+        for W, z in ((FORE, .0006), (HIND, 0.)):
+            v = [bm.verts.new(mat @ Vector((x * sx, y, z + .16 * x + 5. * x * x))) for x, y in W]
+            for k in range(1, len(W) - 1):
+                i = (0, k, k + 1) if sx > 0 else (0, k + 1, k); f = bm.faces.new([v[q] for q in i])
+                for l, q in zip(f.loops, i): l[uv].uv = at(W[q][0] * sx, W[q][1])
+    rings = [(-.0165, .0014), (-.0125, .0034), (-.0060, .0039), (.0030, .0032), (.0120, .0024), (.0172, .0006)]; R = [[(r * math.cos(a), y, .0012 + r * .9 * math.sin(a)) for a in np.arange(5) * 2 * math.pi / 5 + .3] for y, r in rings]; V = [[bm.verts.new(mat @ Vector(q)) for q in r] for r in R]
+    for i in range(5):
+        for j in range(5):
+            q = ((i, j), (i, (j + 1) % 5), (i + 1, (j + 1) % 5), (i + 1, j)); f = bm.faces.new([V[a][b] for a, b in q]); f.smooth = True
+            for l, (a, b) in zip(f.loops, q): l[uv].uv = at(R[a][b][0], R[a][b][1])
 
 
 def cloud_positions(rng, n):
@@ -88,27 +104,10 @@ def face_targets(n):
 
 
 def build_cloud(rng, n, name):
-    bw, bb, bh = bmesh.new(), bmesh.new(), bmesh.new()
-    pos = cloud_positions(rng, n)
-    for p in pos:
-        e = Euler(tuple(rng.uniform(-0.6, 0.6, 2)) + (rng.uniform(0, 2 * math.pi),))
-        moth(bw, bb, bh, Matrix.Translation(Vector(p)) @ e.to_matrix().to_4x4())
-    objs = []
-    for bm, key in ((bw, "MothWing"), (bb, "MothWing"), (bh, "Hue")):
-        me = bpy.data.meshes.new(name + key)
-        bm.to_mesh(me); bm.free()
-        ob = bpy.data.objects.new(name + key, me)
-        core.link(ob)
-        me.materials.append(mats.get(key))
-        objs.append(ob)
-    with bpy.context.temp_override(active_object=objs[0], selected_editable_objects=objs, object=objs[0]):
-        bpy.ops.object.join()
-    ob = objs[0]
-    ob.name = ob.data.name = name
-    for p in ob.data.polygons:
-        p.use_smooth = False
-    core.box_uv(ob)
-    return ob
+    bm = bmesh.new()
+    for p in cloud_positions(rng, n):
+        e = Euler(tuple(rng.uniform(-0.6, 0.6, 2)) + (rng.uniform(0, 2 * math.pi),)); moth(bm, Matrix.Translation(Vector(p)) @ e.to_matrix().to_4x4() @ Matrix.Scale(rng.uniform(.8, 1.35), 4))
+    me = bpy.data.meshes.new(name); bm.to_mesh(me); bm.free(); ob = bpy.data.objects.new(name, me); core.link(ob); me.materials.append(mats.get("Moth")); return ob
 
 
 def moth_islands(ob):
@@ -158,7 +157,7 @@ def face_key(ob):
 
 
 def build():
-    core.reset_scene()
+    core.reset_scene(); sheet()
     rng = np.random.default_rng(41)
     heads = []
     B = [BoneSpec("root", (0, 0, 0), (0, -0.3, 0), None, False, (0, 0, 1)),
@@ -178,19 +177,11 @@ def build():
     fbx = os.path.join(pipeline.ART_DIR, EID, f"{EID}.fbx")
     pipeline.export_fbx(fbx, [arm, lod0, lod1])
     # unit moth
-    bw, bb, bh = bmesh.new(), bmesh.new(), bmesh.new()
-    moth(bw, bb, bh, Matrix.Identity(4))
     uB = [BoneSpec("body", (0, 0.012, 0), (0, -0.014, 0), None, True, (0, 0, 1)),
           BoneSpec("wing_l", (0.002, 0, 0), (0.03, 0, 0), "body", True, (0, 0, 1)),
           BoneSpec("wing_r", (-0.002, 0, 0), (-0.03, 0, 0), "body", True, (0, 0, 1))]
     uarm = rig.make_armature(uB, name="MothArmature")
-    uobjs = []
-    for bm, key in ((bw, "MothWing"), (bb, "MothWing"), (bh, "Hue")):
-        me = bpy.data.meshes.new("u" + key); bm.to_mesh(me); bm.free()
-        o = bpy.data.objects.new("u" + key, me); core.link(o); me.materials.append(mats.get(key)); uobjs.append(o)
-    with bpy.context.temp_override(active_object=uobjs[0], selected_editable_objects=uobjs, object=uobjs[0]):
-        bpy.ops.object.join()
-    unit = uobjs[0]; unit.name = unit.data.name = f"{EID}_unit"
+    bm = bmesh.new(); moth(bm, Matrix.Identity(4)); me = bpy.data.meshes.new(EID + "_unit"); bm.to_mesh(me); bm.free(); unit = bpy.data.objects.new(EID + "_unit", me); core.link(unit); me.materials.append(mats.get("Moth"))
     Pu = core.verts_np(unit)
     for n, m in (("wing_l", Pu[:, 0] > 0.004), ("wing_r", Pu[:, 0] < -0.004), ("body", np.abs(Pu[:, 0]) <= 0.004)):
         unit.vertex_groups.new(name=n).add([int(i) for i in np.where(m)[0]], 1.0, "REPLACE")
@@ -212,15 +203,15 @@ def build():
         "tris": {"LOD0": core.tri_count(lod0), "LOD1": core.tri_count(lod1)},
         "lod_meshes": [lod0.name, lod1.name], "rig": "custom_swarm", "bones": len(arm.data.bones),
         "deform_bones": sum(1 for b in arm.data.bones if b.use_deform), "sockets": [],
-        "materials": ["M_Cr_MothWing", "M_Hue"], "shape_keys": ["face_form"], "previews": prev,
+        "materials": ["M_Cr_Moth"], "shape_keys": ["face_form"], "previews": prev,
         "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
         "notes": "Mostly VFX-driven: GPU particles use the unit moth; this cloud proxy (cluster bones cloud_01..08, "
                  "rigid per moth) gives the hero read and the face_form blendshape (moths arrange into a stranger's face; "
                  "eyes and mouth are empty holes). Split at 50% = two instances at half scale.",
         "props": [{"file": pipeline.rel(ufbx), "tris": core.tri_count(unit), "rig": "custom (body, wing_l, wing_r)",
-                   "materials": ["M_Cr_MothWing", "M_Hue"], "notes": "single moth, 6.5 cm wingspan"}],
+                   "materials": ["M_Cr_Moth"], "notes": "single moth, 6.5 cm wingspan"}],
     }
-    pipeline.save_fragments(EID, [frag])
+    flesh.save(EID, [frag])
     return frag
 
 

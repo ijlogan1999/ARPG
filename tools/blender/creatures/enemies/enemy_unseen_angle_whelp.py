@@ -1,25 +1,20 @@
 """Angle-Whelp (enemy_unseen_angle_whelp) - 1.2 m at shoulder, 2.2 m long, custom quadruped rig (Unseen).
 
-Silhouette: lean hound made of folded planes, like a paper dog with knife edges.
-Wrong: never a curve - every part is a flat-shaded prism with 3-4 sided sections (rule 8);
-blue-grey fluid drips UPWARD from it (thin shards above the back); matte surfaces with no thickness
-edge-on (PaperMatte, double-sided). Snap-90 movement is animation.
+A starved sighthound that something has folded out of flat sheets, by eye, from the memory of a dog: the anatomy is right,
+the curves are missing. Old survey paper, worn white along the folds, with the lines of a drawing still on it. What it
+bleeds is slate blue, and drips upwards.
 """
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
+import math
 import numpy as np
-from crlib import core, rig, pipeline, quad
+from crlib import core, rig, quad, flesh
 from crlib.quad import P
 
 EID = "enemy_unseen_angle_whelp"
 
 
-def blade(bm, pts, widths, sides=3, xref=(1, 0, 0), twist=0.0):
-    core.tube(bm, pts, widths, sides=sides, smooth=1, xref=xref, twist=twist, cap_depth=0.0)
-
-
-def build():
-    core.reset_scene()
+def skeleton():
     spine = [P(0, 0.62, 1.02), P(0, 0.2, 1.06), P(0, -0.2, 1.14), P(0, -0.48, 1.2)]
     neck = [P(0, -0.72, 1.36), P(0, -0.86, 1.42)]
     head = [P(0, -0.86, 1.42), P(0, -1.2, 1.32)]
@@ -29,61 +24,49 @@ def build():
         x = 0.12 * sx
         legs["f" + side] = [P(x, -0.45, 1.08), P(x, -0.38, 0.7), P(x, -0.46, 0.3), P(x, -0.46, 0.08), P(x, -0.58, 0.0)]
         legs["b" + side] = [P(x, 0.62, 0.98), P(x, 0.42, 0.62), P(x, 0.72, 0.3), P(x, 0.7, 0.08), P(x, 0.6, 0.0)]
-    L = dict(spine=spine, neck=neck, head=head, tail=tail, legs=legs)
-    specs = quad.quad_specs(L)
-    b = core.Builder()
-    pp = b.group("planes", "PaperMatte", remesh=False, budget=0, flat=True)
-    # torso: deep keel-shaped ribcage (diamond section), narrow waist
-    blade(pp, [P(0, 0.75, 1.04), P(0, 0.45, 1.02), P(0, 0.05, 1.05), P(0, -0.3, 1.1), P(0, -0.58, 1.2), P(0, -0.72, 1.3)],
-          [(0.1, 0.1), (0.11, 0.13), (0.09, 0.12), (0.15, 0.3), (0.16, 0.32), (0.1, 0.16)], sides=4)
-    # chest keel folded down
-    blade(pp, [P(0, -0.15, 0.95), P(0, -0.45, 0.82), P(0, -0.62, 1.0)], [(0.02, 0.1), (0.03, 0.14), (0.02, 0.06)], sides=3,
-          xref=(0, 0, 1))
-    blade(pp, [P(0, -0.66, 1.26), neck[0], neck[1]], [(0.08, 0.12), (0.07, 0.1), (0.06, 0.08)], sides=4)
-    # head: long wedge with a folded snout; ears as flat triangles
-    blade(pp, [head[0] + P(0, 0.05, 0.02), head[0] + P(0, -0.12, 0.0), head[1] + P(0, 0.06, -0.02), head[1]],
-          [(0.08, 0.09), (0.09, 0.08), (0.04, 0.05), (0.005, 0.01)], sides=4, twist=0.785)
-    for sx in (1, -1):
-        blade(pp, [head[0] + P(0.05 * sx, 0.04, 0.05), head[0] + P(0.09 * sx, 0.1, 0.22)], [(0.04, 0.003), (0.002, 0.002)],
-              sides=3, xref=(0, 1, 0))
-    for leg, pts in legs.items():
-        w = [(0.07, 0.03), (0.05, 0.025), (0.035, 0.02), (0.03, 0.02), (0.02, 0.01)]
-        blade(pp, pts, w, sides=3, xref=(0, 1, 0))
-        core.tube(pp, [pts[-2], pts[-1] + P(0, -0.08, 0)], [(0.04, 0.012), (0.002, 0.002)], sides=3, smooth=1,
-                  xref=(1, 0, 0), cap_depth=0.0)  # knife paw
-    blade(pp, [P(0, 0.72, 1.05)] + tail, [(0.03, 0.02), (0.025, 0.015), (0.015, 0.01), (0.002, 0.002)], sides=3)
-    # spine fins (folded ridge)
-    for k in range(6):
-        y = 0.5 - k * 0.2
-        blade(pp, [P(0, y, 1.1 + 0.04 * k), P(0, y + 0.06, 1.26 + 0.05 * k)], [(0.003, 0.06), (0.002, 0.002)], sides=3,
-              xref=(1, 0, 0))
-    drip = b.group("drips_up", "PaperMatte", remesh=False, budget=0, flat=True)
-    rng = np.random.default_rng(3)
-    for k in range(9):  # fluid that drips upward: thin rising shards above the back / jaw
-        c = P(rng.uniform(-0.1, 0.1), rng.uniform(-0.8, 0.6), 1.25 + rng.uniform(0, 0.1))
-        if k < 2:
-            c = head[1] + P(0, 0.1 * k, 0.03)
-        h = rng.uniform(0.12, 0.3)
-        blade(drip, [c, c + P(0, 0, h * 0.6), c + P(0, 0, h)], [(0.012, 0.012), (0.007, 0.007), (0.001, 0.001)], sides=3)
-    eyes = b.group("eyes", "EyeDark", remesh=False, budget=0, flat=True)
-    for sx in (1, -1):
-        blade(eyes, [head[0] + P(0.075 * sx, -0.12, 0.03), head[0] + P(0.062 * sx, -0.2, 0.025)], [(0.003, 0.012), (0.002, 0.002)],
-              sides=3, xref=(0, 0, 1))
-    core.scale_all(specs, b, 0.9)  # 1.2 m at the shoulder (ENEMIES.md), ears above
-    arm = rig.make_armature(specs)
-    allb = quad.bones(arm, "pelvis", "spine", "neck", "head", "jaw", "tail", "leg_")
-    gb = {"planes": allb, "drips_up": quad.bones(arm, "spine", "head", "neck"), "eyes": ["head"]}
-    pose = [("neck_01", (1, 0, 0), -8), ("head", (1, 0, 0), 18), ("leg_fl_01", (1, 0, 0), 30), ("leg_fl_02", (1, 0, 0), -40),
-            ("leg_br_01", (1, 0, 0), -25), ("spine_03", (0, 0, 1), 15)]
-    frag, lod0, lod1 = pipeline.finish(
-        EID, b, arm, group_bones=gb, rigid_groups=("drips_up", "eyes"), pose=pose, rig_type="custom_quadruped",
-        lod_ratio=0.6, weight_power=6.0, smooth_iters=2,
-        notes="Hard-edged flat-shaded prisms only (no curves anywhere). Material M_Cr_PaperMatte: smoothness 0, "
-              "double-sided. Upward 'drips' are geometry shards rigid to spine/head (VFX may add rising particles). "
-              "Low tri count is deliberate (folded planes); weights are sharp (power 6) so parts move like hinged paper.")
-    pipeline.save_fragments(EID, [frag])
-    return frag
+    return dict(spine=spine, neck=neck, head=head, tail=tail, legs=legs)
 
 
-if __name__ == "__main__":
-    print(build())
+def hound(L):
+    b = flesh.Vol((-.34, -1.34, -.02), (.34, 1.22, 1.74), .0075)
+    b.tube([P(0, .74, 1.02), P(0, .56, 1.02), P(0, .34, 1.04), P(0, .12, 1.04), P(0, -.14, 1.02), P(0, -.38, 1.02), P(0, -.56, 1.10), P(0, -.68, 1.22)], [(.055, .06), (.095, .10), (.072, .078), (.080, .095), (.120, .205), (.125, .245), (.105, .195), (.060, .10)], k=.03)
+    b.tube([P(0, -.56, 1.20), P(0, -.70, 1.31), P(0, -.80, 1.40), P(0, -.86, 1.43)], [(.070, .115), (.050, .085), (.046, .066), (.048, .060)], k=.05)
+    b.tube([P(0, -.82, 1.435), P(0, -.93, 1.425), P(0, -1.03, 1.390), P(0, -1.16, 1.345), P(0, -1.25, 1.315)], [(.050, .050), (.062, .056), (.042, .042), (.026, .030), (.018, .020)], k=.02)
+    b.tube([P(0, -.90, 1.375), P(0, -1.03, 1.325), P(0, -1.20, 1.262)], [(.040, .020), (.026, .016), (.012, .009)], k=.012); b.tube([P(0, -1.00, 1.352), P(0, -1.12, 1.312), P(0, -1.32, 1.250)], [(.08, .005), (.08, .010), (.08, .018)], k=.006, cut=True)
+    for k in range(9): y = .60 - k * .135; z = np.interp(-y, [-.6, -.2, .2, .48, .6], [1.115, 1.125, 1.205, 1.262, 1.31]); b.tube([P(0, y - .02, z - .05), P(0, y + .015, z + .045 + .03 * math.sin(k * 1.3) ** 2)], [(.010, .035), (.003, .008)], k=.012)
+    b.tube([P(0, .70, 1.06), *L["tail"], P(0, 1.10, .70)], [.034, .020, .014, .009, .004], k=.03)
+    for s in (1, -1):
+        b.tube([P(.040 * s, -.845, 1.470), P(.068 * s, -.800, 1.560), P(.074 * s, -.735, 1.650)], [(.030, .010), (.026, .007), (.004, .003)], k=.010, x=(0, 1, .4)); b.ball(P(.050 * s, -.955, 1.445), (.018, .026, .014), .008, cut=True)
+        for k in range(7): y = -.46 + k * .085; b.ridge([P(.05 * s, y, 1.20), P(.125 * s, y + .015, 1.10), P(.125 * s, y + .05, .96), P(.05 * s, y + .04, .84)], .018, .014)
+        f = L["legs"]["fl" if s > 0 else "fr"]; x = f[0][0]
+        b.tube([P(.055 * s, -.50, 1.26), P(.105 * s, -.56, 1.08), P(.115 * s, -.47, .90), P(x, -.385, .72)], [(.024, .070), (.040, .095), (.042, .080), (.028, .040)], k=.03); b.tube([P(x, -.375, .73), P(x, -.42, .52), P(x, -.46, .31)], [(.024, .036), (.020, .026), (.018, .021)], k=.015); b.ball(P(x, -.462, .30), (.022, .026, .030), .012); b.tube([P(x, -.46, .30), P(x, -.462, .18), P(x, -.47, .07)], [(.016, .018), (.015, .016), (.021, .022)], k=.01)
+        h = L["legs"]["bl" if s > 0 else "br"]
+        b.tube([P(.070 * s, .62, 1.04), P(.110 * s, .56, .86), P(.115 * s, .46, .70), P(x, .43, .62)], [(.050, .110), (.052, .105), (.040, .062), (.028, .040)], k=.03); b.tube([P(x, .42, .63), P(x, .58, .46), P(x, .71, .31)], [(.030, .046), (.022, .028), (.014, .020)], k=.02); b.ball(P(x, .735, .305), (.016, .026, .028), .012); b.tube([P(x, .72, .30), P(x, .71, .18), P(x, .70, .07)], [(.015, .018), (.014, .016), (.020, .021)], k=.01)
+        for y in (-.47, .70):
+            for i in (-1, 0, 1): b.tube([P(x + .012 * i, y, .055), P(x + .030 * i, y - .055, .040), P(x + .040 * i, y - .11, .004)], [.016, .013, .003], k=.008)
+    V, F = b.mesh(); return V * .9, F
+
+
+def paper(V, N, e, f):
+    r = np.random.default_rng(6); n = len(V); tone = r.uniform(.80, 1.12, f.max() + 1)[f]; c = np.repeat(flesh.hexc("#878C8C")[None], n, 0) * (tone * (.84 + .30 * flesh.noise(V, 14, 3)))[:, None]
+    c = flesh.mix(c, flesh.hexc("#6E6650"), .55 * np.clip((flesh.noise(V, 5, 8) - .50) * 5, 0, 1)); q = r.normal(size=(f.max() + 1, 3))[f]; d = np.cross(N, q); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; w = np.einsum("ij,ij->i", V, d); u = np.einsum("ij,ij->i", V, np.cross(N, d)); on = (r.random(f.max() + 1) < .45)[f]
+    line = np.exp(-((w * 38 % 1 - .5) / .055) ** 2) * on * (flesh.noise(V, 9, 5) > .42) + np.exp(-((u * 7 % 1 - .5) / .012) ** 2) * on; c = flesh.mix(c, flesh.hexc("#2F3E52"), np.clip(.60 * line, 0, .7))  # what was drawn on the sheet
+    fold = np.exp(-(e / .0016) ** 2); dark = np.exp(-(e / .011) ** 2); c = flesh.mix(c, flesh.hexc("#4B4C4A"), .30 * dark); c = flesh.mix(c, flesh.hexc("#C6C2B4"), fold * .75 * np.clip((flesh.noise(V, 11, 9) - .42) * 6, 0, 1))
+    wet = np.clip((flesh.noise(V, 6, 15) - .60) * 10, 0, 1) * np.clip((V[:, 2] - .5) * 3, 0, 1); c = flesh.mix(c, flesh.hexc("#2A3947"), .8 * wet); low = np.clip((.22 - V[:, 2]) / .2, 0, 1); c = flesh.mix(c, flesh.hexc("#2C2A27"), .6 * low)
+    return np.clip(c, .11, .82), .95 - .55 * wet, np.zeros(n), np.zeros((n, 3))
+
+
+def build():
+    core.reset_scene(); L = skeleton(); specs = quad.quad_specs(L); core.scale_all(specs, core.Builder(), .9); arm = rig.make_armature(specs); V, F = hound(L); parts = [flesh.folded("planes", V, F, 820, paper)]
+    r = np.random.default_rng(3); b = flesh.Vol((-.14, -1.20, .94), (.14, .66, 1.76), .004)  # what drips, upwards: a hanging bead, a thread, a drop on its way
+    for y, x in ((-1.08, .008), (-.72, -.012), (-.40, .03), (-.18, -.03), (.10, .015), (.34, -.01), (.52, .02)):
+        z = np.interp(-y, [-.55, -.2, .2, .5, .62, .72, .9, 1.08], [1.02, 1.05, 1.11, 1.16, 1.25, 1.37, 1.47, 1.40]); h = r.uniform(.07, .20); b.tube([P(x, y, z - .03), P(x, y, z + .03), P(x + .004, y, z + h * .6), P(x + .003, y, z + h)], [.013, .0075, .0045, .0055], k=.004); b.ball(P(x + .003, y, z + h), (.0095, .0095, .017), .006)
+    sm = lambda q: (q[0] * .9, q[1]); parts.append(flesh.part("drips", *sm(b.mesh()), flesh.plain("#2C3C4C", .12, dirt=.25), 900, share=.7))
+    b = flesh.Vol((-.07, -.92, 1.26), (.07, -.80, 1.34), .0025); [b.ball(P(.047 * s, -.862, 1.297), (.010, .016, .009), .002) for s in (1, -1)]; parts.append(flesh.part("eyes", *b.mesh(), flesh.plain("#25272A", .15, dirt=.1), 120, share=.6))
+    allb = quad.bones(arm, "pelvis", "spine", "neck", "head", "jaw", "tail", "leg_"); pose = [("neck_01", (1, 0, 0), -8), ("head", (1, 0, 0), 18), ("leg_fl_01", (1, 0, 0), 30), ("leg_fl_02", (1, 0, 0), -40), ("leg_br_01", (1, 0, 0), -25), ("spine_03", (0, 0, 1), 15)]
+    f = flesh.finish(EID, parts, arm, "Whelp", group_bones=dict(planes=allb, drips=quad.bones(arm, "spine", "head", "neck"), eyes=["head"]), rigid=("drips", "eyes"), power=6., smooth=2, lod=.6, pose=pose, cage=.004, views=((45, 50), (90, 8), (35, 12, (0, -.85, 1.2), 2.4), (215, 25)),
+        notes="A sculpted hound folded into flat triangles (crlib/flesh.py, folded); flat shading, matte, one sheet. The drips rise and are stiff on spine and head.")
+    flesh.save(EID, [f])
+
+
+if __name__ == "__main__": build()

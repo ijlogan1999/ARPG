@@ -56,7 +56,7 @@ namespace DrownedStar.Game.World
             _own.gameObject.AddComponent<HDAdditionalLightData>();
             _own.useColorTemperature = true;
             _own.colorTemperature = 2300;
-            _own.intensity = 9000 / (4 * Mathf.PI);
+            _own.intensity = 15000 / (4 * Mathf.PI);
             _own.enabled = false;
             _sun = Object.FindFirstObjectByType<SubmapLight>();
         }
@@ -76,8 +76,8 @@ namespace DrownedStar.Game.World
             if (_sun != null) _sun.Dim = Mathf.Lerp(1, DarkSun, _dark.weight);
             _own.enabled = dark || (_sun != null && _sun.Gloomy);
             if (!_own.enabled) return;
-            _own.range = dark ? (float)deacon.PlayerLightRadius * 1.6f : OwnRange; // the edge of a lamp's range is dark
-            _own.transform.position = _session.Player.Position.ToUnity() + Vector3.up * 2.2f;
+            _own.range = dark ? (float)deacon.PlayerLightRadius * 1.6f + 1 : OwnRange + 1; // the edge of a lamp's range is dark
+            _own.transform.position = _session.Player.Position.ToUnity() + new Vector3(-0.8f, 4.2f, -0.8f); // on the camera's side, high enough not to burn out a hat
         }
 
         private static void Light(ArenaPoint at, bool on)

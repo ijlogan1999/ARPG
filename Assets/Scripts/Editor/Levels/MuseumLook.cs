@@ -93,12 +93,12 @@ namespace DrownedStar.Editor.Levels
             s.Box(ruined ? "M_mahogany_rotten" : "M_mahogany", 110, Up + 27.1f, 2.7f, 0.9f, 0.12f);
             // Front desk, and the long red runner to the great stair.
             s.Counter(74.4f, 9, 4, 90);
-            Rug(s, 66, 12, 2.6f, 14, ruined);
-            Rug(s, 68, 31.5f, 2.6f, 21, ruined);
+            Rug(s, 66, 12, 2.5f, 14, ruined);
+            Rug(s, 68, 31.5f, 2.5f, 21, ruined);
             foreach ((float x, float z, float w, float d) in new[]
             {
-                (22f, 34f, 7f, 16f), (24f, 56f, 9f, 6f), (70f, 70f, 34f, 2.4f), (112f, 45f, 16f, 4f), (112f, 26f, 8f, 10f),
-                (102f, Up + 28f, 7f, 14f), (78f, Up + 48f, 52f, 2.8f), (66f, Up + 32f, 18f, 4f), (22f, Up + 50f, 14f, 8f), (22f, Up + 14f, 9f, 9f),
+                (22f, 34f, 7f, 16f), (24f, 56f, 9f, 6f), (70f, 70f, 34f, 2.5f), (112f, 45f, 16f, 4f), (112f, 26f, 8f, 10f),
+                (102f, Up + 28f, 7f, 14f), (78f, Up + 48f, 52f, 2.75f), (66f, Up + 32f, 18f, 4f), (22f, Up + 50f, 14f, 8f), (22f, Up + 14f, 9f, 9f),
             }) Rug(s, x, z, w, d, ruined);
             if (ruined)
             {
@@ -286,25 +286,11 @@ namespace DrownedStar.Editor.Levels
             }) s.Arena("visitor:npc_townsfolk_" + who, x, z).transform.rotation = Quaternion.Euler(0, yaw, 0);
         }
 
-        // A carpet with a border. In the ruin it lies in dirty strips that have shifted.
+        // A knotted carpet (fam_carpets.py). The ruin has the same one, gnawed and in folds. Sizes are multiples of 25 cm.
         private static void Rug(SetDresser s, float x, float z, float w, float d, bool ruined)
         {
-            if (!ruined)
-            {
-                s.Box("M_gilt", x, z, w, 0.012f, d, 0, 0.045f, false);
-                s.Box("M_velvet_red", x, z, w - 0.3f, 0.02f, d - 0.3f, 0, 0.05f, false);
-                return;
-            }
-            bool along = d >= w;
-            float length = along ? d : w, width = along ? w : d;
-            int n = Mathf.Max(2, Mathf.RoundToInt(length / 3.4f));
-            for (int i = 0; i < n; i++)
-            {
-                if ((i * 7 + (int)(x + z)) % 5 == 0) continue; // rotted away
-                float at = (i + 0.5f) * length / n - length / 2, piece = length / n * (0.72f + (i * 13 % 7) * 0.035f), shift = ((i * 5 + 2) % 7 - 3) * 0.07f, turn = ((i * 11) % 7 - 3) * 2.2f;
-                s.Box("M_wool_coat", along ? x + shift : x + at, along ? z + at : z + shift, along ? width : piece, 0.014f, along ? piece : width, turn, 0.045f, false);
-                s.Box("M_leather_worn", along ? x + shift : x + at, along ? z + at : z + shift, (along ? width : piece) - 0.35f, 0.02f, (along ? piece : width) - 0.35f, turn, 0.048f, false);
-            }
+            string Size(float v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture).Replace('.', 'p');
+            s.Put("Museum/EN_Museum_Carpet_" + Size(w) + "x" + Size(d) + (ruined ? "_Ruin" : ""), x, 0.045f, z, 0, 1, false);
         }
 
         private static void HouseLights(SetDresser s)

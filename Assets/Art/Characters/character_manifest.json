@@ -4328,20 +4328,19 @@
    "file": "Assets/Art/Weapons/WP_Revolver_Service.fbx",
    "socket": "prop_r",
    "description": "Smith & Wesson M10-style .38 service revolver",
-   "tris": 772,
+   "tris": 5698,
    "bounds_min": [
-    -0.021,
-    -0.047,
-    -0.045
+    -0.02,
+    -0.049,
+    -0.053
    ],
    "bounds_max": [
-    0.021,
+    0.02,
     0.16,
-    0.077
+    0.086
    ],
    "materials": [
-    "M_WP_Walnut",
-    "M_WP_GunSteel"
+    "M_WP_Revolver_Service"
    ],
    "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
   },
@@ -4350,21 +4349,19 @@
    "file": "Assets/Art/Weapons/WP_Shotgun_Coach.fbx",
    "socket": "prop_r",
    "description": "double-barrel coach gun (left hand on forend in anims)",
-   "tris": 776,
+   "tris": 8136,
    "bounds_min": [
-    -0.026,
-    -0.326,
-    -0.055
+    -0.027,
+    -0.329,
+    -0.058
    ],
    "bounds_max": [
-    0.026,
+    0.027,
     0.52,
-    0.086
+    0.088
    ],
    "materials": [
-    "M_WP_GunSteel",
-    "M_WP_Walnut",
-    "M_WP_Leather"
+    "M_WP_Shotgun_Coach"
    ],
    "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
   },
@@ -4373,20 +4370,19 @@
    "file": "Assets/Art/Weapons/WP_TommyGun_M1928.fbx",
    "socket": "prop_r",
    "description": "Thompson M1928-style SMG with 50-round drum",
-   "tris": 1608,
+   "tris": 9100,
    "bounds_min": [
     -0.038,
-    -0.346,
-    -0.068
+    -0.342,
+    -0.074
    ],
    "bounds_max": [
-    0.038,
+    0.044,
     0.528,
-    0.09
+    0.093
    ],
    "materials": [
-    "M_WP_GunSteel",
-    "M_WP_Walnut"
+    "M_WP_TommyGun_M1928"
    ],
    "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
   },
@@ -4395,22 +4391,19 @@
    "file": "Assets/Art/Weapons/WP_Tome_Grimoire.fbx",
    "socket": "prop_l",
    "description": "Scholar's grimoire held by the spine",
-   "tris": 1476,
+   "tris": 6400,
    "bounds_min": [
-    -0.042,
-    -0.11,
-    -0.182
+    -0.044,
+    -0.098,
+    -0.185
    ],
    "bounds_max": [
-    0.043,
-    0.258,
-    0.168
+    0.046,
+    0.266,
+    0.181
    ],
    "materials": [
-    "M_WP_Leather",
-    "M_WP_Paper",
-    "M_WP_Brass",
-    "M_WP_HueGlass"
+    "M_WP_Tome_Grimoire"
    ],
    "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
   },
@@ -4419,19 +4412,19 @@
    "file": "Assets/Art/Weapons/WP_BrassKnuckles.fbx",
    "socket": "prop_r",
    "description": "Zealot brass knuckles (mirror for prop_l)",
-   "tris": 1476,
+   "tris": 3200,
    "bounds_min": [
-    -0.03,
-    -0.012,
-    -0.044
+    -0.029,
+    -0.013,
+    -0.042
    ],
    "bounds_max": [
-    0.013,
-    0.048,
-    0.048
+    0.017,
+    0.056,
+    0.044
    ],
    "materials": [
-    "M_WP_Brass"
+    "M_WP_BrassKnuckles"
    ],
    "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
   },
@@ -4440,22 +4433,19 @@
    "file": "Assets/Art/Weapons/WP_Relic_Sceptre.fbx",
    "socket": "prop_r",
    "description": "reliquary sceptre with Hue vial",
-   "tris": 2180,
+   "tris": 7700,
    "bounds_min": [
     -0.048,
     -0.048,
-    -0.152
+    -0.159
    ],
    "bounds_max": [
     0.048,
     0.048,
-    0.53
+    0.539
    ],
    "materials": [
-    "M_WP_Walnut",
-    "M_WP_Brass",
-    "M_WP_HueGlass",
-    "M_WP_RustIron"
+    "M_WP_Relic_Sceptre"
    ],
    "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
   }
@@ -6429,6 +6419,120 @@
    "mask_map": "Assets/Art/Textures/Characters/T_Char_Metal_MaskMap.png",
    "smoothness_override": 0.3,
    "metallic_override": 0.0,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_Revolver_Service",
+   "family": "Weapon",
+   "palette_hex": "#FFFFFF",
+   "tint_linear": [
+    1,
+    1,
+    1
+   ],
+   "base_color": "Assets/Art/Textures/Weapons/T_WP_Revolver_Service_BaseColor.png",
+   "normal": "Assets/Art/Textures/Weapons/T_WP_Revolver_Service_Normal.png",
+   "mask_map": "Assets/Art/Textures/Weapons/T_WP_Revolver_Service_MaskMap.png",
+   "emissive_map": null,
+   "smoothness_override": null,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_Shotgun_Coach",
+   "family": "Weapon",
+   "palette_hex": "#FFFFFF",
+   "tint_linear": [
+    1,
+    1,
+    1
+   ],
+   "base_color": "Assets/Art/Textures/Weapons/T_WP_Shotgun_Coach_BaseColor.png",
+   "normal": "Assets/Art/Textures/Weapons/T_WP_Shotgun_Coach_Normal.png",
+   "mask_map": "Assets/Art/Textures/Weapons/T_WP_Shotgun_Coach_MaskMap.png",
+   "emissive_map": null,
+   "smoothness_override": null,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_TommyGun_M1928",
+   "family": "Weapon",
+   "palette_hex": "#FFFFFF",
+   "tint_linear": [
+    1,
+    1,
+    1
+   ],
+   "base_color": "Assets/Art/Textures/Weapons/T_WP_TommyGun_M1928_BaseColor.png",
+   "normal": "Assets/Art/Textures/Weapons/T_WP_TommyGun_M1928_Normal.png",
+   "mask_map": "Assets/Art/Textures/Weapons/T_WP_TommyGun_M1928_MaskMap.png",
+   "emissive_map": null,
+   "smoothness_override": null,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_Tome_Grimoire",
+   "family": "Weapon",
+   "palette_hex": "#FFFFFF",
+   "tint_linear": [
+    1,
+    1,
+    1
+   ],
+   "base_color": "Assets/Art/Textures/Weapons/T_WP_Tome_Grimoire_BaseColor.png",
+   "normal": "Assets/Art/Textures/Weapons/T_WP_Tome_Grimoire_Normal.png",
+   "mask_map": "Assets/Art/Textures/Weapons/T_WP_Tome_Grimoire_MaskMap.png",
+   "emissive_map": "Assets/Art/Textures/Weapons/T_WP_Tome_Grimoire_Emissive.png",
+   "smoothness_override": null,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_BrassKnuckles",
+   "family": "Weapon",
+   "palette_hex": "#FFFFFF",
+   "tint_linear": [
+    1,
+    1,
+    1
+   ],
+   "base_color": "Assets/Art/Textures/Weapons/T_WP_BrassKnuckles_BaseColor.png",
+   "normal": "Assets/Art/Textures/Weapons/T_WP_BrassKnuckles_Normal.png",
+   "mask_map": "Assets/Art/Textures/Weapons/T_WP_BrassKnuckles_MaskMap.png",
+   "emissive_map": null,
+   "smoothness_override": null,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_Relic_Sceptre",
+   "family": "Weapon",
+   "palette_hex": "#FFFFFF",
+   "tint_linear": [
+    1,
+    1,
+    1
+   ],
+   "base_color": "Assets/Art/Textures/Weapons/T_WP_Relic_Sceptre_BaseColor.png",
+   "normal": "Assets/Art/Textures/Weapons/T_WP_Relic_Sceptre_Normal.png",
+   "mask_map": "Assets/Art/Textures/Weapons/T_WP_Relic_Sceptre_MaskMap.png",
+   "emissive_map": "Assets/Art/Textures/Weapons/T_WP_Relic_Sceptre_Emissive.png",
+   "smoothness_override": null,
+   "metallic_override": null,
    "emission_hex": null,
    "emission_ev100": null,
    "hdrp_shader": "HDRP/Lit"

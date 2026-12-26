@@ -69,6 +69,7 @@ MATS = {
     "hay": dict(col="#8C7848", rough=0.92, tex="hay"),
     "foliage_ash": dict(col="#5E604E", rough=0.9, tex="twigs", cutout=0.4),
     "plaster_white": dict(col="#A8A294", rough=0.75),               # museum mouldings and casts
+    "stone_carved": dict(col="#6E6A62", rough=0.8, tex="stone_carved"),   # carved.py: figures and mouldings
     "stone_worn": dict(col="#6E6E69", rough=0.9, tex="stone_worn"),
     "fish_scale": dict(col="#7C8488", rough=0.35),
     "net_mesh": dict(col="#4A4438", rough=0.95, tex="net", cutout=0.35),
@@ -94,17 +95,27 @@ MATS = {
     "mahogany_rotten": dict(col="#3A2E26", rough=0.8, tex="mahogany_rotten"),
     "ooze_black": dict(col="#1E1E20", rough=0.06),                  # what has come up through the museum floor
     "bone": dict(col="#B8AA8A", rough=0.7),
+    "iron_steel": dict(col="#7C7D7C", rough=0.42, metal=1.0),        # old plate, oiled now and then
+    "pewter": dict(col="#8A8880", rough=0.48, metal=1.0),            # organ pipes: tin and lead
     "gilt": dict(col="#B08D4A", rough=0.35, metal=1.0),
-    "velvet_red": dict(col="#6A2420", rough=0.95),
+    "velvet_red": dict(col="#54211E", rough=0.92, tex="velvet_red"),
+    "carpet_field": dict(col="#563E35", rough=0.93, tex="carpet_field"),        # museum_surfaces.py, repeats every 0.25 m
+    "carpet_border": dict(col="#533E36", rough=0.93, tex="carpet_border"),
+    "carpet_field_ruined": dict(col="#3E342B", rough=0.95, tex="carpet_field_ruined"),
+    "carpet_border_ruined": dict(col="#372F27", rough=0.95, tex="carpet_border_ruined"),
     "canvas_dark": dict(col="#3E3A30", rough=0.6),                  # old oil paintings
     "canvas_sky": dict(col="#6E7C82", rough=0.6),
+    "paintings": dict(col="#4A4234", rough=0.42, tex="paintings"),   # paintings.py: the coast, the benefactor
+    "globe": dict(col="#7A7258", rough=0.45, tex="globe"),            # globe.py
+    "leaf_dark": dict(col="#2F3E2C", rough=0.55),
+    "leaf_dead": dict(col="#5E4E34", rough=0.9),
     "greybox": dict(col="#808080", rough=0.5),
 }
 
 
 # Open (non-solid) sheets are emitted double-faced so nothing disappears under Unity's backface
 # culling - except walkable ground / water surfaces, which are only ever seen from above.
-SINGLE_SIDED_OK = {"cobble_wet", "mud", "sand_wet", "grass_grey", "flagstone", "gravel_ballast", "water_harbour",
+SINGLE_SIDED_OK = {"carpet_field", "carpet_border", "carpet_field_ruined", "carpet_border_ruined", "cobble_wet", "mud", "sand_wet", "grass_grey", "flagstone", "gravel_ballast", "water_harbour",
                    "water_cistern", "rock_wet", "wood_floor", "museum_marble", "museum_marble_ruined",
                    "museum_parquet", "museum_parquet_ruined",
                    "net_mesh"}  # the last one: its material is double-sided
@@ -380,6 +391,15 @@ class MeshBuilder:
         pts = [Vector(p) for p in pts]
         if not isinstance(radii, (list, tuple)):
             radii = [radii] * len(pts)
+        if mid in ("ooze_black", "bone") and 3 <= len(pts) <= 12:  # grown things have no corners: a curve through the points
+            q, w, n = [], [], len(pts)
+            for i in range(n - 1):
+                a, b, c, d = pts[max(i - 1, 0)], pts[i], pts[i + 1], pts[min(i + 2, n - 1)]
+                for k in range(3):
+                    t = k / 3
+                    q.append(((b * 2) + (c - a) * t + (a * 2 - b * 5 + c * 4 - d) * t ** 2 + (b * 3 - a - c * 3 + d) * t ** 3) * 0.5)
+                    w.append((radii[i] + (radii[i + 1] - radii[i]) * (3 * t * t - 2 * t ** 3)) * (1 + (0.10 * math.sin((i + t) * 5.1) if mid == "ooze_black" else 0)))
+            pts, radii, seg = q + [pts[-1]], w + [radii[-1]], max(seg, 9 if mid == "ooze_black" else 7)
         secs = []
         prev_n = None
         for i, p in enumerate(pts):

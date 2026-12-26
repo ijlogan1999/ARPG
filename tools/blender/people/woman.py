@@ -63,7 +63,7 @@ class Woman(Person):
 
     def band(s, name, z, col, h=.013, bow=True):
         """The string of the apron, tied behind."""
-        X = s.V; q = X[np.abs(X[:, 2] - z) < .02]; q = q[np.abs(q[:, 0]) < .19]; c = np.array([0, (q[:, 1].min() + q[:, 1].max()) / 2]); r = T.hull_radius(q[:, :2] - c, np.zeros(2)) + .0165; th = np.asarray(T.TH)[::3]; r = r[::3]; ring = lambda d, zz: np.stack([c[0] + (r + d) * np.sin(th), c[1] - (r + d) * np.cos(th), np.full(len(th), zz)], 1)
+        X = s.V; own = s.g.panels if hasattr(s, "g") and sum(p["id"].size for p in s.g.panels.values()) == len(X) else {}; X = np.concatenate([X[p["id"].ravel()] for k, p in own.items() if "Sleeve" not in k]) if own else X; q = X[np.abs(X[:, 2] - z) < .02]; q = q[np.abs(q[:, 0]) < .19]; c = np.array([0, (q[:, 1].min() + q[:, 1].max()) / 2]); r = T.hull_radius(q[:, :2] - c, np.zeros(2)) + .0115; th = np.asarray(T.TH)[::3]; r = r[::3]; ring = lambda d, zz: np.stack([c[0] + (r + d) * np.sin(th), c[1] - (r + d) * np.cos(th), np.full(len(th), zz)], 1)
         R = np.array([ring(-.004, z - h), ring(0, z - h), ring(.0012, z), ring(0, z + h), ring(-.004, z + h)]); L = [(R.reshape(-1, 3), np.asarray(closed_rings(*R.shape[:2])))]
         if bow:
             p = ring(0, z)[np.argmin(np.cos(th))]; tail = lambda sx, dx, l: f.tube(T.resample(spline([p + [0, .004, 0], p + [sx * .02, .016, -.01], p + [sx * (.02 + dx), .026, -l * .5], p + [sx * (.02 + 1.4 * dx), .030, -l]], 24), 24), .0065, 6); loop = lambda sx: f.tube(T.resample(spline([p + [0, .006, 0], p + [sx * .035, .020, .022], p + [sx * .062, .022, -.002], p + [sx * .035, .018, -.016], p + [0, .008, -.002]], 24), 24), .0060, 6); L += [loop(1), loop(-1), tail(1, .012, .20), tail(-1, .022, .15)]
@@ -95,13 +95,21 @@ class Woman(Person):
 
     def crown(s, name, R, top, col, thick, rough):
         """Closes the sheet over the crown and puts it on the head."""
-        b = s.b; n = R.shape[1]; X = np.concatenate([R.reshape(-1, 3), [R[-1].mean(0) + [0, 0, top]]]); i = np.arange(len(R) * n).reshape(len(R), n); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); tp = [(i[-1, k], i[-1, k + 1], len(X) - 1) for k in range(n - 1)]; a_ = X[F[:, :3]]; nn = np.cross(a_[:, 1] - a_[:, 0], a_[:, 2] - a_[:, 0]); o = a_.mean(1) - X.mean(0)
+        b = s.b; n = R.shape[1]; X = np.concatenate([R.reshape(-1, 3), [R[-1].mean(0) + [0, 0, top]]]); i = np.arange(len(R) * n).reshape(len(R), n); i[:, -1] = np.where(np.linalg.norm(R[:, 0] - R[:, -1], axis=1) < .0015, i[:, 0], i[:, -1]); F = np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4); tp = [(i[-1, k], i[-1, k + 1], len(X) - 1) for k in range(n - 1)]; a_ = X[F[:, :3]]; nn = np.cross(a_[:, 1] - a_[:, 0], a_[:, 2] - a_[:, 0]); o = a_.mean(1) - X.mean(0)
         if (nn * o).sum() < 0: F = F[:, ::-1]; tp = [t[::-1] for t in tp]
         s.P.put(name, s.head(X), [*map(tuple, F), *tp], col, thick, 1 if thick else 0, rough); return X
 
     def head(s, x): b = s.b; return rig.skin(np.asarray(x, float), np.tile(np.eye(len(b.names))[b.names.index("Head")], (len(x), 1)), s.M, b.names)
 
     def topz(s): b = s.b; return b.V[b.bone(("Head", "Jaw", "Neck")) > .5][:, 2].max() - s.J["Head"][2]
+
+    def shape(s, m, J):
+        """A woman's chest under the cloth; how much of it is hers."""
+        V = super().shape(m, J); full = s.spec.get("bust", .020)
+        if full:
+            z = J["UpperChest"][2] - .045
+            for sx in (1, -1): x = J["UpperChest"][0] + sx * .078; q = m.V[(np.abs(m.V[:, 2] - z) < .015) & (np.abs(m.V[:, 0] - x) < .015)]; m.inflate(np.array([x, q[:, 1].min() + .012, z]), .085, full, (1, 1, 1))
+        return m.V
 
     def headscarf(s, col="#7d7460", off=.017):
         """A kerchief from the hairline down the cheeks, tied under the chin; it stands off a little at the nape."""
@@ -123,32 +131,34 @@ class Woman(Person):
         """Shadow where the hair leaves the skin."""
         d = np.minimum(np.abs(R - R[:, :1]).sum(-1), np.abs(R - R[:, -1:]).sum(-1)); return (.80 + .20 * smoothstep(d / .022)).ravel()
 
-    def wisps(s, R, c, col, seed, n=30, down=False):
+    def wisps(s, R, c, col, seed, tied, n=150):
         """Locks that lie proud of the rest, and short ones that have come loose at the temples and the nape: they break the outline."""
         rng = np.random.default_rng(seed + 40); X = R.reshape(-1, 3); t = T.cKDTree(X); cen = R.mean((0, 1)); L = []; m, w = R.shape[:2]
-        for i in range(n):
-            side = rng.choice([0, w - 1]); r = rng.integers(int(m * .30), m - 2); p = R[r, side + (rng.integers(0, 30) * (1 if side == 0 else -1))]; k = np.linspace(0, rng.uniform(.45, .95), 9)[:, None]; q = p * (1 - k) + c * k; q = q + rng.normal(0, .004, 3) * k
-            for _ in range(2): q = X[t.query(q)[1]]; q[1:-1] = .25 * q[:-2] + .5 * q[1:-1] + .25 * q[2:]
+        for i in range(n):  # most of them start at the hairline, a little before it, on the skin: no edge of a cap
+            side = 0 if i % 2 else w - 1; sg = 1 if side == 0 else -1; r = rng.integers(int(m * (.10 if tied else .30)), m - 8); at = 0 if i < .75 * n else rng.integers(4, 34); p = R[r, side + sg * at]; p = p + (p - R[r, side + sg * (at + 3)]) * (rng.uniform(.1, 1.1) if at == 0 else 0); k = np.linspace(0, rng.uniform(.30, .80), 9)[:, None]
+            if tied: q = p * (1 - k) + c * k + rng.normal(0, .004, 3) * k
+            else: j = np.linspace(0, 1, 9); a = np.clip(r - j * rng.uniform(14, 34), 0, m - 1).astype(int); b_ = side + sg * (at + j ** .6 * rng.uniform(5, 16)).astype(int); q = R[a, b_]; q = np.concatenate([p[None], q[1:]])
+            for _ in range(2): q[1:] = X[t.query(q[1:])[1]]; q[1:-1] = .25 * q[:-2] + .5 * q[1:-1] + .25 * q[2:]
             o = q - cen; o /= np.linalg.norm(o, axis=1)[:, None]; k = k / k.max(); L.append(f.tube(q + o * (.0012 + rng.uniform(.0010, .0050) * np.sin(np.pi * k) + rng.uniform(0, .004) * k ** 3), rng.uniform(.0010, .0022) * (np.sin(np.pi * np.clip(k[:, 0], .06, .97)) ** .6 + .05), 4))
         for i in range(10):
             sg = 1 if i % 2 else -1; r = int(m * rng.uniform(.10, .42)); p = R[r, 0 if sg < 0 else w - 1]; p = p if np.sign(p[0] - cen[0]) == sg else R[r, w - 1 if sg < 0 else 0]; l = rng.uniform(.022, .055); k = np.linspace(0, 1, 7)[:, None]; bend = rng.uniform(-.010, .006)
             L.append(f.tube(p + k * [sg * .004, bend, -l] + np.sin(np.pi * k) * [sg * rng.uniform(.003, .008), 0, 0], rng.uniform(.0008, .0015) * (1.05 - k[:, 0]), 4))
         V, F = f.join(L); s.P.put("wisps", s.head(V), F, col, 0, 1, .55); s.P.paint("wisps", np.clip(np.tile(hexc(col), (len(V), 1)) * (.85 + .25 * noise(V, .006, seed))[:, None], 0, 1))
 
-    def updo(s, col="#4a3a2c", grey=.15, bun=.034, at=(.012, .010), off=.006, part=.020, seed=3, ear=0, low=-.046, ang=(150, 142, 128, 108, 82, 62, 50, 32, 0)):
+    def updo(s, col="#4a3a2c", grey=.15, bun=.034, at=(.012, .010), off=.006, part=.020, seed=3, ear=0, low=-.046, ang=(150, 142, 128, 110, 92, 76, 64, 50, 38)):
         """Hair parted at one side and drawn back into a knot low on the back of the head. at: (how far behind the skull, height over the head joint). No bun: a man's hair, combed with water."""
-        hk = s.spec["prop"].get("Head", (1, 1, 1))[1]; X = s.bob(col, grey, off, low * hk, part, seed, tied=True, border=lambda z: np.interp(z / hk, [low, -.030, .0, .030, .046, .062, .085, .104, .116], ang), wisps=False)
+        hk = s.spec["prop"].get("Head", (1, 1, 1))[1]; X = s.bob(col, grey, off, low * hk, part, seed, tied=True, border=lambda z: np.interp(z / hk, [low, -.030, .0, .030, .046, .062, .085, .104, .116], ang) * smoothstep((.1285 - z / hk) / .010))
         if not bun: return
         c = np.array([s.J["Head"][0] + part * .2, X[:, 1].max() + at[0], s.J["Head"][2] + at[1]]); k, Fk = uvsphere(1.0); th = np.arctan2(k[:, 0], k[:, 2]); rad = np.hypot(k[:, 0], k[:, 2]); sw = th * 3 + rad * 9; B = k * [bun, bun * .72, bun * .92] * (1 + .06 * np.sin(sw * 2) + .025 * np.sin(sw * 7))[:, None] + c
         V0, F0, *r = s.P["hair"]; tri = lambda F: [tuple(int(a) for a in t) for t in F]; F0 = tri(F0); n0 = len(V0); rgb = np.concatenate([np.asarray(s.P.vc["hair"][0]), np.clip(hexc(col) * (.74 + .34 * np.sin(sw * 7) * .5)[:, None] * (1 - grey * .4) + hexc("#8b867d") * grey * .4, 0, 1)]); s.P["hair"] = (np.concatenate([V0, s.head(B)]).astype(np.float32), F0 + [tuple(a + n0 for a in t) for t in tri(Fk)], *r); s.P.paint("hair", rgb)
 
     def bob(s, col="#2e2520", grey=0, off=.012, low=-.070, part=.022, seed=4, tied=False, border=None, wisps=True):
         """Cut to the jaw, parted at one side."""
-        flow = 0 if tied else 1; zt = s.topz(); zs = np.concatenate([np.linspace(low, .102, 60), np.linspace(.102, zt - .0005, 26)[1:]]); edge = (lambda z: border(z) + (2.6 * np.sin(z * 210 + seed) + 1.6 * np.sin(z * 97 + 2 * seed)) * (z < .10)) if border else (lambda z: np.interp(z, [-.075, -.040, .0, .040, .070, .092, .106, .116], [62, 66, 72, 70, 60, 44, 26, 0]))
+        flow = 0 if tied else 1; zt = s.topz(); zs = np.concatenate([np.linspace(low, .102, 60), np.linspace(.102, zt - .0005, 26)[1:]]); edge = (lambda z: border(z) + (2.6 * np.sin(z * 210 + seed) + 1.6 * np.sin(z * 97 + 2 * seed)) * (z < .118)) if border else (lambda z: np.interp(z, [-.075, -.040, .0, .040, .070, .092, .106, .116], [112, 110, 102, 88, 72, 56, 44, 30]) * smoothstep((.1285 - z) / .010))
         R, A = s.cowl(edge, off, zs, n=201, bulge=lambda d, z, e, th: -(max(off - .0012, .004) if tied else .007) * np.exp(-((d - e) / (11 if tied else 6)) ** 2) * (z < .118) + flow * (.010 * np.exp(-((d - 92) / 26) ** 2 - ((z - .012) / .05) ** 2) + .010 * smoothstep((.0 - z) / .07) * smoothstep((d - 100) / 50) - .012 * smoothstep((-.050 - z) / .02)))
-        R = s.dome(R); root = np.append(s.root(R, A), 1); X = R.reshape(-1, 3); cen = R.mean((0, 1)); top = s.J["Head"] + [part, -.01, zt]; q = X - top; ph = np.arctan2(q[:, 0], -q[:, 1]) if not tied else 1.35 * np.arctan2(X[:, 0] - s.J["Head"][0] - part * .2, X[:, 2] - s.J["Head"][2] - .012); wob = noise(X, .05, seed) * .12; out = (X - cen) * [1, 1, .4]; out /= np.linalg.norm(out, axis=1)[:, None]; far = smoothstep((np.linalg.norm(q[:, :2], axis=1) - .008) / .03); g = strands(ph + wob * .5, 80, seed) * .0015 + strands(ph + wob * .3, 17, seed + 1) * .0026; X = X + out * (g * far)[:, None]; s.crown("hair", X.reshape(R.shape), .0003, col, 0, .5); ph = np.append(ph, 0)
-        g_ = grey * smoothstep((strands(ph, 70, seed + 4) + .5) / 1.2)[:, None]; s.P.paint("hair", np.clip(np.tile(hexc(col), (len(ph), 1)) * (.76 + .34 * strands(ph, 130, seed + 2) + .16 * strands(ph, 36, seed + 3))[:, None] * (1 - g_) + hexc("#8b867d") * g_, 0, 1) * root[:, None])
-        if wisps and tied: s.wisps(X.reshape(R.shape), np.array([s.J["Head"][0], X[:, 1].max(), s.J["Head"][2] + low]), col, seed, down=True)
+        R = s.dome(R); root = np.append(s.root(R, A), 1); X = R.reshape(-1, 3); cen = R.mean((0, 1)); top = s.J["Head"] + [part, -.01, zt]; q = X - top; ph = np.arctan2(q[:, 0], -q[:, 1]) if not tied else 1.35 * np.arctan2(X[:, 0] - s.J["Head"][0] - part * .2, X[:, 2] - s.J["Head"][2] - .012); wob = noise(X, .05, seed) * .12; out = (X - cen) * [1, 1, .4]; out /= np.linalg.norm(out, axis=1)[:, None]; far = smoothstep((np.linalg.norm(q[:, :2], axis=1) - .008) / .03); g = strands(ph + wob * .5, 80, seed) * .0013 + strands(ph + wob * .3, 23, seed + 1) * .0012; X = X + out * (g * far)[:, None]; s.crown("hair", X.reshape(R.shape), .0003, col, 0, .5); ph = np.append(ph, 0)
+        g_ = grey * smoothstep((strands(ph, 70, seed + 4) + .5) / 1.2)[:, None]; s.P.paint("hair", np.clip(np.tile(hexc(col), (len(ph), 1)) * (.80 + .22 * strands(ph, 170, seed + 2) + .10 * strands(ph, 47, seed + 3))[:, None] * (1 - g_) + hexc("#8b867d") * g_, 0, 1) * root[:, None])
+        if wisps: s.wisps(X.reshape(R.shape), np.array([s.J["Head"][0], X[:, 1].max(), s.J["Head"][2] + low]), col, seed, tied)
         return X
 
     def suit(s, col, inside, skirt, hem=.84, below=.26, closed=True, last=-.10, flare=.10, folds=(6, .002, .020), jflare=.10, buttons=None, blouse="#8d8468", collar=True, waist=.014, keepcollar=False, **kw):
@@ -230,17 +240,17 @@ def townswoman(s):
 
 
 W_CUT = dict(ST=(.163, .012, 1.482), OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.157, .012, 1.478), neck=(.060, .012, 1.526), throat=1.490, ease_above=.016))
-NARROW = {"Shoulder": (.94, .90, .94), "UpperChest": (.94, 1, .96), "Hand": (.92, .95, .92)}  # her own shoulders, not a man's
+NARROW = {"Shoulder": (.90, .88, .92), "UpperChest": (.90, 1, .95), "Hand": (.92, .95, .92)}  # her own shoulders, not a man's
 SPEC = dict(
     npc_townsfolk_female=dict(id="npc_townsfolk_female", height=1.63, skin="#b08d78", hair="#4a3826", mix=(.10, .10, .02), prop={"Head": (1.02, 1.0, 1.02), "Spine": (1.04, 1, 1.05), "Hips": (1.07, 1, 1.06), **NARROW}, len={"UpperLeg": .95, "LowerLeg": .95, "Spine": .97, "Chest": .97, "Neck": .86}, cut=W_CUT,
         face=[((.046, -.080, -.012), .028, .003, (1, 1, 1)), ((.0, -.100, -.066), .026, .002, (1.3, 1, .8)), ((.034, -.104, .066), .015, .002, (1.4, 1, .6))], dress=townswoman))
 _f = SPEC["npc_townsfolk_female"]
 for i, fn, h, sk, hr, mix, face, more in (
-        ("npc_delphine_rook", delphine, 1.64, "#a98a78", "#6d665e", (.05, .15, .05), [((.044, -.080, -.012), .026, -.004, (1, 1, 1)), ((.0, -.100, -.066), .026, .003, (1.2, 1, .8)), ((.036, -.100, -.034), .016, -.002, (1, 1, 1.4))], {"Hips": (1.08, 1, 1.08), "Spine": (1.07, 1, 1.08)}),
-        ("npc_constance_wainwright", constance, 1.69, "#b0937f", "#6a645c", (.0, .0, .0), [((.044, -.082, -.010), .026, -.005, (1, 1, 1.2)), ((.050, -.080, .018), .016, .003, (1, 1, .8)), ((.0, -.130, .012), .012, .002, (.8, 1, 1.6))], {"Spine": (.98, 1, .98)}),
-        ("npc_winifred_oakes", winifred, 1.60, "#b8947e", "#54301f", (.0, .0, .0), [((.046, -.080, -.012), .028, .005, (1, 1, 1)), ((.0, -.100, -.066), .024, -.002, (1.3, 1, .8))], {"Hips": (1.06, 1, 1.06), "Spine": (1.05, 1, 1.06), "Head": (1.03, 1.0, 1.0)}),
-        ("npc_adelaide_voss", adelaide, 1.68, "#a88873", "#554b43", (.15, .15, .05), [((.044, -.082, -.012), .026, -.004, (1, 1, 1.1)), ((.0, -.100, -.066), .026, .004, (1.4, 1, .8)), ((.034, -.104, .066), .015, .003, (1.4, 1, .6))], {}),
-        ("npc_ruth_ingersoll", ruth, 1.70, "#b3917c", "#2b2320", (.05, .05, .0), [((.046, -.080, -.012), .026, -.002, (1, 1, 1)), ((.0, -.104, -.060), .020, .002, (1.0, 1, .8))], {"Spine": (.98, 1, .98)})):
-    SPEC[i] = dict(_f, id=i, dress=fn, height=h, skin=sk, hair=hr, mix=mix, face=face, prop={"Head": (1.02, 1.0, 1.02), **NARROW, **more})
-SPEC["npc_ada_thessaly"] = dict(_f, id="npc_ada_thessaly", dress=ada, height=1.40, skin="#b8967f", hair="#6b5136", mix=(.0, .0, .55), prop={"Head": (1.17, 1.13, 1.17), "Neck": (.90, 1, .90), "Spine": (.90, 1, .92), "Hips": (.86, 1, .90), "UpperArm": (.84, 1.0, .84), "LowerArm": (.88, 1.0, .88), "Hand": (.92, .92, .92), "UpperLeg": (.84, 1, .86), "LowerLeg": (.88, 1, .88)},
+        ("npc_delphine_rook", delphine, 1.64, "#a98a78", "#6d665e", (.05, .15, .05), [((.044, -.080, -.012), .026, -.004, (1, 1, 1)), ((.0, -.100, -.066), .026, .003, (1.2, 1, .8)), ((.036, -.100, -.034), .016, -.002, (1, 1, 1.4))], {"Hips": (1.17, 1, 1.15), "Spine": (1.10, 1, 1.12), "UpperChest": (.97, 1, 1.05), "bust": .034}),
+        ("npc_constance_wainwright", constance, 1.69, "#b0937f", "#6a645c", (.0, .0, .0), [((.044, -.082, -.010), .026, -.005, (1, 1, 1.2)), ((.050, -.080, .018), .016, .003, (1, 1, .8)), ((.0, -.130, .012), .012, .002, (.8, 1, 1.6))], {"Spine": (.86, 1, .88), "Hips": (.98, 1, .98), "Shoulder": (.86, .88, .90), "bust": .010}),
+        ("npc_winifred_oakes", winifred, 1.60, "#b8947e", "#54301f", (.0, .0, .0), [((.046, -.080, -.012), .028, .005, (1, 1, 1)), ((.0, -.100, -.066), .024, -.002, (1.3, 1, .8))], {"Hips": (1.13, 1, 1.10), "Spine": (.90, 1, .93), "Head": (1.03, 1.0, 1.0), "bust": .030}),
+        ("npc_adelaide_voss", adelaide, 1.68, "#a88873", "#554b43", (.15, .15, .05), [((.044, -.082, -.012), .026, -.004, (1, 1, 1.1)), ((.0, -.100, -.066), .026, .004, (1.4, 1, .8)), ((.034, -.104, .066), .015, .003, (1.4, 1, .6))], {"Hips": (1.06, 1, 1.06), "Spine": (.93, 1, .96), "Shoulder": (.98, .92, .96), "bust": .022}),
+        ("npc_ruth_ingersoll", ruth, 1.70, "#b3917c", "#2b2320", (.05, .05, .0), [((.046, -.080, -.012), .026, -.002, (1, 1, 1)), ((.0, -.104, -.060), .020, .002, (1.0, 1, .8))], {"Spine": (.90, 1, .92), "Hips": (1.04, 1, 1.04), "bust": .018})):
+    SPEC[i] = dict(_f, id=i, dress=fn, height=h, skin=sk, hair=hr, mix=mix, face=face, bust=more.pop("bust", .02), prop={"Head": (1.02, 1.0, 1.02), **NARROW, **more})
+SPEC["npc_ada_thessaly"] = dict(_f, id="npc_ada_thessaly", bust=0, dress=ada, height=1.40, skin="#b8967f", hair="#6b5136", mix=(.0, .0, .55), prop={"Head": (1.17, 1.13, 1.17), "Neck": (.90, 1, .90), "Spine": (.90, 1, .92), "Hips": (.86, 1, .90), "UpperArm": (.84, 1.0, .84), "LowerArm": (.88, 1.0, .88), "Hand": (.92, .92, .92), "UpperLeg": (.84, 1, .86), "LowerLeg": (.88, 1, .88)},
     face=[((.044, -.082, -.020), .030, .006, (1, 1, 1)), ((.0, -.100, -.066), .026, -.003, (1.2, 1, .8)), ((0, -.130, .024), .014, -.004, (1.0, 1, 1.0))])

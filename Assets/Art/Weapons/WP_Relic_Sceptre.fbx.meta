@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_WP_Relic_Sceptre
+    second: {fileID: 2100000, guid: b3f3a38186da2fb4789fb6e82a38122d, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_WP_RustIron
     second: {fileID: 2100000, guid: 9e323d2536b29834caeef10d91acec0c, type: 2}
   - first:

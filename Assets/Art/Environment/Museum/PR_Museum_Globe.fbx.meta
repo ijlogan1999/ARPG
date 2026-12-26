@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_brass_tarnished
+    second: {fileID: 2100000, guid: 264902a0c5478d64f92d8e2cb649ec23, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_copper_verdigris
     second: {fileID: 2100000, guid: 972ddd6b081a6354791b78211f9e2fe8, type: 2}
   - first:
@@ -14,6 +19,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_gilt
     second: {fileID: 2100000, guid: ef3732fa90103334a9396827e00093b8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_globe
+    second: {fileID: 2100000, guid: 67d2c9a14d2a37140bd37f71c6b9eb5b, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

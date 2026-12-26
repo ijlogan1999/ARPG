@@ -9,18 +9,13 @@
       "spec_size_m": 1.2,
       "spec_size_note": "1.2 m at the shoulder, 2.2 m long",
       "measured_rest": {
-        "height_m": 1.477,
-        "length_m": 2.063,
-        "width_m": 0.288
-      },
-      "measured_preview_pose": {
-        "height_m": 1.52,
-        "length_m": 2.013,
-        "width_m": 0.38
+        "height_m": 1.473,
+        "length_m": 2.127,
+        "width_m": 0.296
       },
       "tris": {
-        "LOD0": 596,
-        "LOD1": 356
+        "LOD0": 1838,
+        "LOD1": 1102
       },
       "lod_meshes": [
         "enemy_unseen_angle_whelp_LOD0",
@@ -33,16 +28,10 @@
         "root"
       ],
       "materials": [
-        "M_Cr_PaperMatte",
-        "M_Cr_EyeDark"
+        "M_Cr_Whelp"
       ],
       "shape_keys": [],
-      "previews": [
-        "docs/art_previews/creatures/enemy_unseen_angle_whelp_iso.png",
-        "docs/art_previews/creatures/enemy_unseen_angle_whelp_side.png"
-      ],
-      "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-      "notes": "Hard-edged flat-shaded prisms only (no curves anywhere). Material M_Cr_PaperMatte: smoothness 0, double-sided. Upward 'drips' are geometry shards rigid to spine/head (VFX may add rising particles). Low tri count is deliberate (folded planes); weights are sharp (power 6) so parts move like hinged paper."
+      "notes": "A sculpted hound folded into flat triangles (crlib/flesh.py, folded); flat shading, matte, one sheet. The drips rise and are stiff on spine and head."
     }
   ]
 }

@@ -220,18 +220,13 @@
           "spec_size_m": 0.3,
           "spec_size_note": "",
           "measured_rest": {
-            "height_m": 0.114,
-            "length_m": 0.679,
-            "width_m": 0.097
-          },
-          "measured_preview_pose": {
-            "height_m": 0.114,
-            "length_m": 0.669,
-            "width_m": 0.101
+            "height_m": 0.112,
+            "length_m": 0.683,
+            "width_m": 0.112
           },
           "tris": {
-            "LOD0": 560,
-            "LOD1": 280
+            "LOD0": 1220,
+            "LOD1": 610
           },
           "lod_meshes": [
             "enemy_wall_rats_LOD0",
@@ -244,32 +239,20 @@
             "root"
           ],
           "materials": [
-            "M_Cr_FurRat",
-            "M_Cr_EyeDark",
-            "M_Cr_SkinPallid"
+            "M_Cr_Rat"
           ],
           "shape_keys": [],
-          "previews": [
-            "docs/art_previews/creatures/enemy_wall_rats_iso.png",
-            "docs/art_previews/creatures/enemy_wall_rats_side.png",
-            "docs/art_previews/creatures/enemy_wall_rats_iso_close.png",
-            "docs/art_previews/creatures/enemy_wall_rats_crack_spawner_iso.png"
-          ],
-          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-          "notes": "Single swarm unit; GPU-instanced with a vertex animation texture (VAT) baked from this rig (root, pelvis, spine_01..02, neck_01, head, jaw, tail_01..12, leg_{fl,fr,bl,br}_01..02). Front paws are tiny human hands (pallid skin). Eyes M_Cr_EyeDark (no reflections). Rat-king knots / synchronized waves are VAT + instancing, not separate meshes.",
+          "notes": "One rat of the swarm (crlib/flesh.py). Rig: root, pelvis, spine_01..02, neck_01, head, jaw, tail_01..12, leg_{fl,fr,bl,br}_01..02. The front paws are small human hands.",
           "props": [
             {
               "file": "Assets/Art/Creatures/enemy_wall_rats/enemy_wall_rats_crack_spawner.fbx",
-              "tris": 892,
+              "tris": 2155,
               "rig": "none (static prop)",
               "sockets": [
                 "spawn_point (empty, rats emerge along -Y)"
               ],
               "materials": [
-                "M_Cr_EyeDark",
-                "M_Cr_BonePlaster",
-                "M_Cr_Wood",
-                "M_Cr_Hair"
+                "M_Cr_RatCrack"
               ],
               "notes": "Mount flush on a wall: local -Y = out of the wall, origin at floor level."
             }
@@ -338,18 +321,13 @@
           "spec_size_m": 2.4,
           "spec_size_note": "2.4 m long, 0.6 m high when crawling; 1.9 m when it rears",
           "measured_rest": {
-            "height_m": 0.619,
-            "length_m": 2.531,
-            "width_m": 1.8
-          },
-          "measured_preview_pose": {
-            "height_m": 0.632,
-            "length_m": 2.527,
-            "width_m": 1.853
+            "height_m": 0.601,
+            "length_m": 2.561,
+            "width_m": 1.973
           },
           "tris": {
-            "LOD0": 11288,
-            "LOD1": 5644
+            "LOD0": 18044,
+            "LOD1": 9022
           },
           "lod_meshes": [
             "enemy_lath_crawler_LOD0",
@@ -362,21 +340,10 @@
             "root"
           ],
           "materials": [
-            "M_Cr_BonePlaster",
-            "M_Cr_EyeDark",
-            "M_Cr_SkinPallid",
-            "M_Cr_Hair",
-            "M_Cr_Wood",
-            "M_Cr_Teeth"
+            "M_Cr_Crawler"
           ],
           "shape_keys": [],
-          "previews": [
-            "docs/art_previews/creatures/enemy_lath_crawler_iso.png",
-            "docs/art_previews/creatures/enemy_lath_crawler_side.png",
-            "docs/art_previews/creatures/enemy_lath_crawler_front.png"
-          ],
-          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-          "notes": "Custom rig: root, spine_01..06 (rear->front), face + jaw on the underside, six limbs limb{A,B,C}_{l,r}_01..04 (each with an extra elbow). Rest pose = crawl (0.6 m). Side/front previews show the rear-up (~1.9 m) where the belly face looks at the player. Wall/ceiling crawl = rotate root. Undercroft variant: swap M_Cr_BonePlaster -> M_Cr_BoneGnawed (pinker).",
+          "notes": "One sculpted body (crlib/flesh.py), one sheet. Rig: root, spine_01..06 (rear->front), face + jaw on the underside, six limbs limb{A,B,C}_{l,r}_01..04 (each with an extra elbow). Rest pose = crawl. It rears to show the face.",
           "clips": [
             {
               "id": "A_enemy_lath_crawler_idle",
@@ -649,18 +616,13 @@
           "spec_size_m": 1.5,
           "spec_size_note": "1.5 m at shoulder, 2.6 m long",
           "measured_rest": {
-            "height_m": 1.485,
-            "length_m": 2.823,
-            "width_m": 0.629
-          },
-          "measured_preview_pose": {
-            "height_m": 1.489,
-            "length_m": 2.998,
-            "width_m": 0.629
+            "height_m": 1.481,
+            "length_m": 2.798,
+            "width_m": 0.505
           },
           "tris": {
-            "LOD0": 11988,
-            "LOD1": 5994
+            "LOD0": 17060,
+            "LOD1": 8530
           },
           "lod_meshes": [
             "enemy_blighted_heifer_LOD0",
@@ -673,20 +635,10 @@
             "root"
           ],
           "materials": [
-            "M_Cr_Brass",
-            "M_Cr_Leather",
-            "M_Cr_EyeDark",
-            "M_Cr_HideAsh",
-            "M_Cr_Teeth",
-            "M_Hue"
+            "M_Cr_Heifer"
           ],
           "shape_keys": [],
-          "previews": [
-            "docs/art_previews/creatures/enemy_blighted_heifer_iso.png",
-            "docs/art_previews/creatures/enemy_blighted_heifer_side.png"
-          ],
-          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-          "notes": "Custom quadruped rig: root, pelvis, spine_01..04, neck_01..02, head, jaw, tail_01..04, leg_{fl,fr,bl,br}_01..04. Hind hocks bend forward (wrong way) in the bind pose itself. Left-flank wound and throat glow = M_Hue; 2x14 human molars per jaw. Bell has no clapper (never rings). Charge/stun clips need no extra geometry.",
+          "notes": "One sculpted body (crlib/flesh.py), one sheet with its own glow map. Quadruped rig: root, pelvis, spine_01..04, neck_01..02, head, jaw, tail_01..04, leg_{fl,fr,bl,br}_01..04. The hind hocks bend forward (the wrong way) in the bind pose itself. The bell has no clapper.",
           "clips": [
             {
               "id": "A_enemy_blighted_heifer_idle",
@@ -869,18 +821,18 @@
           "spec_size_m": 2.5,
           "spec_size_note": "cloud 2-3 m diameter",
           "measured_rest": {
-            "height_m": 1.797,
-            "length_m": 2.374,
-            "width_m": 2.274
+            "height_m": 1.804,
+            "length_m": 2.38,
+            "width_m": 2.3
           },
           "measured_face_form": {
-            "height_m": 1.29,
-            "length_m": 0.308,
-            "width_m": 0.962
+            "height_m": 1.304,
+            "length_m": 0.307,
+            "width_m": 0.974
           },
           "tris": {
-            "LOD0": 6160,
-            "LOD1": 3080
+            "LOD0": 15840,
+            "LOD1": 7920
           },
           "lod_meshes": [
             "enemy_hue_moth_swarm_LOD0",
@@ -891,8 +843,7 @@
           "deform_bones": 9,
           "sockets": [],
           "materials": [
-            "M_Cr_MothWing",
-            "M_Hue"
+            "M_Cr_Moth"
           ],
           "shape_keys": [
             "face_form"
@@ -908,11 +859,10 @@
           "props": [
             {
               "file": "Assets/Art/Creatures/enemy_hue_moth_swarm/enemy_hue_moth_swarm_unit.fbx",
-              "tris": 28,
+              "tris": 72,
               "rig": "custom (body, wing_l, wing_r)",
               "materials": [
-                "M_Cr_MothWing",
-                "M_Hue"
+                "M_Cr_Moth"
               ],
               "notes": "single moth, 6.5 cm wingspan"
             }
@@ -1183,18 +1133,13 @@
           "spec_size_m": 1.2,
           "spec_size_note": "1.2 m at the shoulder, 2.2 m long",
           "measured_rest": {
-            "height_m": 1.477,
-            "length_m": 2.063,
-            "width_m": 0.288
-          },
-          "measured_preview_pose": {
-            "height_m": 1.52,
-            "length_m": 2.013,
-            "width_m": 0.38
+            "height_m": 1.473,
+            "length_m": 2.127,
+            "width_m": 0.296
           },
           "tris": {
-            "LOD0": 596,
-            "LOD1": 356
+            "LOD0": 1838,
+            "LOD1": 1102
           },
           "lod_meshes": [
             "enemy_unseen_angle_whelp_LOD0",
@@ -1207,16 +1152,10 @@
             "root"
           ],
           "materials": [
-            "M_Cr_PaperMatte",
-            "M_Cr_EyeDark"
+            "M_Cr_Whelp"
           ],
           "shape_keys": [],
-          "previews": [
-            "docs/art_previews/creatures/enemy_unseen_angle_whelp_iso.png",
-            "docs/art_previews/creatures/enemy_unseen_angle_whelp_side.png"
-          ],
-          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-          "notes": "Hard-edged flat-shaded prisms only (no curves anywhere). Material M_Cr_PaperMatte: smoothness 0, double-sided. Upward 'drips' are geometry shards rigid to spine/head (VFX may add rising particles). Low tri count is deliberate (folded planes); weights are sharp (power 6) so parts move like hinged paper.",
+          "notes": "A sculpted hound folded into flat triangles (crlib/flesh.py, folded); flat shading, matte, one sheet. The drips rise and are stiff on spine and head.",
           "clips": [
             {
               "id": "A_enemy_unseen_angle_whelp_idle",
@@ -1281,18 +1220,13 @@
           "spec_size_m": 3.0,
           "spec_size_note": "",
           "measured_rest": {
-            "height_m": 3.123,
-            "length_m": 1.313,
-            "width_m": 2.232
-          },
-          "measured_preview_pose": {
-            "height_m": 3.123,
-            "length_m": 1.313,
-            "width_m": 2.113
+            "height_m": 2.74,
+            "length_m": 0.563,
+            "width_m": 1.855
           },
           "tris": {
-            "LOD0": 8500,
-            "LOD1": 4250
+            "LOD0": 13000,
+            "LOD1": 6500
           },
           "lod_meshes": [
             "enemy_unseen_colour_that_walks_LOD0",
@@ -1305,16 +1239,10 @@
             "root"
           ],
           "materials": [
-            "M_Hue",
-            "M_Cr_HueVeil"
+            "M_Cr_Colour"
           ],
           "shape_keys": [],
-          "previews": [
-            "docs/art_previews/creatures/enemy_unseen_colour_that_walks_iso.png",
-            "docs/art_previews/creatures/enemy_unseen_colour_that_walks_side.png"
-          ],
-          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-          "notes": "Custom rig: root, column (veil), spine_01..04, head, arms arm{A,B,C}_{l,r}_01..03 (six arms). Veil M_Cr_HueVeil must render transparent/additive after fog; figure is M_Hue. The 'light falls on the wrong things' effect, greyed-grass decal and Reduce-flashing behaviour are VFX/lighting.",
+          "notes": "Custom rig: root, column (no longer used), spine_01..04, head, six arms arm{A,B,C}_{l,r}_01..03. The figure carries its light in its own sheet.",
           "clips": [
             {
               "id": "A_enemy_unseen_colour_that_walks_idle",
@@ -1379,18 +1307,13 @@
           "spec_size_m": 7.6,
           "spec_size_note": "",
           "measured_rest": {
-            "height_m": 1.784,
-            "length_m": 7.64,
-            "width_m": 3.809
-          },
-          "measured_preview_pose": {
-            "height_m": 1.784,
-            "length_m": 7.64,
-            "width_m": 3.809
+            "height_m": 1.747,
+            "length_m": 7.6,
+            "width_m": 3.84
           },
           "tris": {
-            "LOD0": 33648,
-            "LOD1": 16824
+            "LOD0": 39998,
+            "LOD1": 19998
           },
           "lod_meshes": [
             "enemy_elite_unclassified_LOD0",
@@ -1403,20 +1326,10 @@
             "root"
           ],
           "materials": [
-            "M_Cr_BonePlaster",
-            "M_Cr_EyeDark",
-            "M_Cr_PaperMatte",
-            "M_Cr_Teeth",
-            "M_Cr_IronDark"
+            "M_Cr_Unclassified"
           ],
           "shape_keys": [],
-          "previews": [
-            "docs/art_previews/creatures/enemy_elite_unclassified_iso.png",
-            "docs/art_previews/creatures/enemy_elite_unclassified_side.png",
-            "docs/art_previews/creatures/enemy_elite_unclassified_front.png"
-          ],
-          "hallucination_variant": "material swap: all slots -> phantom material (VFX), no separate model",
-          "notes": "Custom rig: root, spine_01..07 (rear->front), neck_01..02, skull + jaw, tail_01..04, eight limbs limb{A..D}_{l,r}_01..04. Rest pose = standing. The museum mount is frame 0 of the clip 'awaken'.",
+          "notes": "Every bone sculpted on its own (crlib/flesh.py) and rigid; one sheet. Rig: root, spine_01..07 (rear->front), neck_01..02, skull + jaw, tail_01..04, eight limbs limb{A..D}_{l,r}_01..04. Rest pose = standing. The museum mount is frame 0 of the clip 'awaken'.",
           "clips": [
             {
               "id": "A_enemy_elite_unclassified_idle",
@@ -1988,17 +1901,6 @@
       },
       "detail_mask": "barnacle cone mask"
     },
-    "BonePlaster": {
-      "name": "M_Cr_BonePlaster",
-      "tint": "#C8C4BC",
-      "hdrp": "Lit",
-      "textures": {
-        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_BonePlaster_BaseColor.png",
-        "Normal": "Assets/Art/Textures/Creatures/T_Cr_BonePlaster_Normal.png",
-        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_BonePlaster_MaskMap.png"
-      },
-      "detail_mask": "gnawed-flesh mask"
-    },
     "Brass": {
       "name": "M_Cr_Brass",
       "tint": "#FFFFFF",
@@ -2165,6 +2067,17 @@
       },
       "detail_mask": "hole mask (alpha-clip candidate)"
     },
+    "Colour": {
+      "name": "M_Cr_Colour",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; own sheet, most of it is glow",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Colour_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Colour_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Colour_MaskMap.png",
+        "Emissive": "Assets/Art/Textures/Creatures/T_Cr_Colour_Emissive.png"
+      }
+    },
     "Cork": {
       "name": "M_Cr_Cork",
       "tint": "#B89A70",
@@ -2175,6 +2088,16 @@
         "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Canvas_MaskMap.png"
       },
       "detail_mask": "patch mask"
+    },
+    "Crawler": {
+      "name": "M_Cr_Crawler",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; own sheet",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Crawler_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Crawler_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Crawler_MaskMap.png"
+      }
     },
     "EyeDark": {
       "name": "M_Cr_EyeDark",
@@ -2209,17 +2132,6 @@
       },
       "detail_mask": "vein mask"
     },
-    "FurRat": {
-      "name": "M_Cr_FurRat",
-      "tint": "#FFFFFF",
-      "hdrp": "Lit (VAT-animated in Unity)",
-      "textures": {
-        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_FurRat_BaseColor.png",
-        "Normal": "Assets/Art/Textures/Creatures/T_Cr_FurRat_Normal.png",
-        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_FurRat_MaskMap.png"
-      },
-      "detail_mask": "mange mask"
-    },
     "Glass": {
       "name": "M_Cr_Glass",
       "tint": "#1A2426",
@@ -2248,16 +2160,16 @@
       },
       "detail_mask": "mange mask"
     },
-    "HideAsh": {
-      "name": "M_Cr_HideAsh",
-      "tint": "#E4E0D8",
-      "hdrp": "Lit; heifer hide like dried paint",
+    "Heifer": {
+      "name": "M_Cr_Heifer",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; own sheet",
       "textures": {
-        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_SkinAsh_BaseColor.png",
-        "Normal": "Assets/Art/Textures/Creatures/T_Cr_SkinAsh_Normal.png",
-        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_SkinAsh_MaskMap.png"
-      },
-      "detail_mask": "crack mask (Hue light leaks)"
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Heifer_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Heifer_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Heifer_MaskMap.png",
+        "Emissive": "Assets/Art/Textures/Creatures/T_Cr_Heifer_Emissive.png"
+      }
     },
     "Hue": {
       "name": "M_Hue",
@@ -2267,18 +2179,6 @@
       "emissive": {
         "color": "#C6FF3A",
         "note": "Hue EV100 7-9 per ART 1.2"
-      }
-    },
-    "HueVeil": {
-      "name": "M_Cr_HueVeil",
-      "tint": "#2EF7D0",
-      "hdrp": "SG_Hue variant: transparent additive veil, alpha ~0.25, ignores fog; lights the wrong things (VFX)",
-      "smoothness": 0.5,
-      "alpha": 0.25,
-      "surface": "transparent",
-      "emissive": {
-        "color": "#7B3CFF",
-        "note": "low"
       }
     },
     "Iron": {
@@ -2333,11 +2233,16 @@
       },
       "detail_mask": "scuff mask"
     },
-    "MothWing": {
-      "name": "M_Cr_MothWing",
-      "tint": "#9A968A",
-      "hdrp": "Lit, double-sided; dusty moth wings",
-      "smoothness": 0.1
+    "Moth": {
+      "name": "M_Cr_Moth",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit, double-sided; own sheet",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Moth_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Moth_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Moth_MaskMap.png",
+        "Emissive": "Assets/Art/Textures/Creatures/T_Cr_Moth_Emissive.png"
+      }
     },
     "OilskinBlack": {
       "name": "M_Cr_OilskinBlack",
@@ -2372,16 +2277,25 @@
       },
       "detail_mask": "worn-ridge mask"
     },
-    "PaperMatte": {
-      "name": "M_Cr_PaperMatte",
+    "Rat": {
+      "name": "M_Cr_Rat",
       "tint": "#FFFFFF",
-      "hdrp": "Lit, smoothness 0, double-sided; no thickness",
+      "hdrp": "Lit; own sheet",
       "textures": {
-        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_PaperMatte_BaseColor.png",
-        "Normal": "Assets/Art/Textures/Creatures/T_Cr_PaperMatte_Normal.png",
-        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_PaperMatte_MaskMap.png"
-      },
-      "detail_mask": "unused"
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Rat_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Rat_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Rat_MaskMap.png"
+      }
+    },
+    "RatCrack": {
+      "name": "M_Cr_RatCrack",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; own sheet",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_RatCrack_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_RatCrack_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_RatCrack_MaskMap.png"
+      }
     },
     "Ribbon": {
       "name": "M_Cr_Ribbon",
@@ -2541,6 +2455,26 @@
       "tint": "#C8BCA0",
       "hdrp": "Lit; human molars",
       "smoothness": 0.6
+    },
+    "Unclassified": {
+      "name": "M_Cr_Unclassified",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; own sheet",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Unclassified_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Unclassified_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Unclassified_MaskMap.png"
+      }
+    },
+    "Whelp": {
+      "name": "M_Cr_Whelp",
+      "tint": "#FFFFFF",
+      "hdrp": "Lit; own sheet",
+      "textures": {
+        "BaseColor": "Assets/Art/Textures/Creatures/T_Cr_Whelp_BaseColor.png",
+        "Normal": "Assets/Art/Textures/Creatures/T_Cr_Whelp_Normal.png",
+        "MaskMap": "Assets/Art/Textures/Creatures/T_Cr_Whelp_MaskMap.png"
+      }
     },
     "Wood": {
       "name": "M_Cr_Wood",

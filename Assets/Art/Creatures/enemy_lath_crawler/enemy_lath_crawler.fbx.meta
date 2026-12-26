@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Cr_Crawler
+    second: {fileID: 2100000, guid: 858c9bbfc5e93724788884e4130aff75, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Cr_EyeDark
     second: {fileID: 2100000, guid: 7432b666ec234c34990a78de3101ad40, type: 2}
   - first:

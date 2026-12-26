@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Cr_Heifer
+    second: {fileID: 2100000, guid: 84f6f787434495446b583e3630357fe3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Cr_HideAsh
     second: {fileID: 2100000, guid: 147ce0db08e34614288342ecfc0dd386, type: 2}
   - first:

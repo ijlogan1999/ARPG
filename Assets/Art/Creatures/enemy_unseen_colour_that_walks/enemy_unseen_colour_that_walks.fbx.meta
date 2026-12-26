@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_Cr_Colour
+    second: {fileID: 2100000, guid: 00c8df8a4ed6e954084aba48860b2ac2, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_Cr_HueVeil
     second: {fileID: 2100000, guid: 6a6d3070e08bd4f4899ceecfd9188b60, type: 2}
   - first:

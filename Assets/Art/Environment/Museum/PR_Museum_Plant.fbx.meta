@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_bark
+    second: {fileID: 2100000, guid: f3b5cacfe4f8abf4d84110c6f3cf1f16, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_brass_tarnished
     second: {fileID: 2100000, guid: 264902a0c5478d64f92d8e2cb649ec23, type: 2}
   - first:
@@ -14,6 +19,16 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_clapboard_painted_green
     second: {fileID: 2100000, guid: 5ef34ae1035e8344b89f1ff501dc951e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_leaf_dark
+    second: {fileID: 2100000, guid: a9dfc9784e3ab904185c20c44be66977, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_mud
+    second: {fileID: 2100000, guid: f787a28cbd6a56f49bc312f0322c0d82, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

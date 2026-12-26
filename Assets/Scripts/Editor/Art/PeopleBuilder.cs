@@ -66,7 +66,7 @@ namespace DrownedStar.Editor.Art
         }
 
         // The Hue under the skin: seen in the dark, never a lamp. The game is exposed for a night of a few lux.
-        private const float Glow = 30;
+        internal const float Glow = 30;
 
         private static string Model(string id) => Folder + "/" + id + "/" + id + ".fbx";
 

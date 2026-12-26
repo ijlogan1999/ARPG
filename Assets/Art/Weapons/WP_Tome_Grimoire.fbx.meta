@@ -24,6 +24,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_WP_Paper
     second: {fileID: 2100000, guid: 982ec73d69a9cf942b9e81658a1d51fc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_WP_Tome_Grimoire
+    second: {fileID: 2100000, guid: 2010e65c605661640ae9429c9b91df96, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

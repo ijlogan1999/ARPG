@@ -36,8 +36,9 @@ namespace DrownedStar.Editor.Levels
         public static void BuildAll()
         {
             GameDatabase db = GameDatabase.LoadFromDirectory(Application.dataPath + "/Data");
+            string only = System.Environment.GetEnvironmentVariable("ZONES"); // a comma list builds just those
             foreach (ZoneDef z in db.Zones)
-                if (ZoneLook.For(z.Id) != null) Build(db, z);
+                if (ZoneLook.For(z.Id) != null && (string.IsNullOrEmpty(only) || only.Split(',').Contains(z.Id))) Build(db, z);
             var scenes = new List<EditorBuildSettingsScene>(EditorBuildSettings.scenes);
             foreach (ZoneDef z in db.Zones)
                 if (File.Exists(ZoneRuntime.ScenePath(z.Id)) && scenes.All(s => s.path != ZoneRuntime.ScenePath(z.Id)))

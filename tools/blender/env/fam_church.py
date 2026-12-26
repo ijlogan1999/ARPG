@@ -218,43 +218,6 @@ def _(mb):
         pew_geo(mb)
 
 
-@piece("EN_Church_Altar", FAM, cls="prop", snap=2, pivot="bottom_centre",
-       note="4 x 2 m footprint incl. step; candle sockets on the mensa")
-def _(mb):
-    mb.boxmm((-2.0, -1.0, 0), (2.0, 1.0, 0.2), "stone_granite")
-    mb.boxmm((-1.6, -0.5, 0.2), (1.6, 0.5, 1.15), "stone_granite")
-    mb.boxmm((-1.75, -0.62, 1.15), (1.75, 0.62, 1.27), "stone_granite")
-    mb.boxmm((-1.3, -0.53, 0.3), (1.3, -0.5, 1.12), "linen_cotton")
-    for x in (-1.2, -0.6, 0.6, 1.2):
-        mb.lathe([(0.08, 0), (0.08, 0.03), (0.025, 0.06), (0.02, 0.35), (0.05, 0.38), (0.05, 0.4)], "brass_tarnished",
-                 seg=8, base=(x, 0.2, 1.27))
-        mb.cyl((x, 0.2, 1.67), 0.02, 0.15, "wax_candle", seg=6)
-        mb.socket(f"socket_candle_{x:+.1f}".replace(".", "_"), (x, 0.2, 1.85))
-    mb.boxmm((-0.03, 0.3, 1.27), (0.03, 0.36, 2.0), "brass_tarnished")
-    mb.boxmm((-0.2, 0.3, 1.75), (0.2, 0.36, 1.81), "brass_tarnished")
-
-
-@piece("EN_Church_Pulpit", FAM, cls="prop", snap=2, pivot="bottom_centre", note="2 x 2 m, octagonal tub on a stem, stair")
-def _(mb):
-    mb.lathe([(0.35, 0), (0.3, 0.2), (0.2, 0.3), (0.2, 1.1), (0.6, 1.3), (0.7, 1.4), (0.7, 2.4), (0.78, 2.5)],
-             "wood_dark", seg=8, base=(0, 0.2, 0))
-    for i in range(5):
-        mb.boxmm((0.55, -0.9 + i * 0.22, 0), (0.95, -0.68 + i * 0.22, (i + 1) * 0.26), "wood_dark")
-    mb.box((0, -0.35, 2.55), (0.6, 0.45, 0.04), "wood_dark", m=rot(20, 0, 0))
-    mb.socket("socket_sermon_book", (0, -0.35, 2.6))
-
-
-@piece("EN_Church_OrganPipes", FAM, cls="prop", snap=2, pivot="edge", note="4 m wide organ pipe front, 6 m tall")
-def _(mb):
-    mb.boxmm((-2.0, 0.0, 0), (2.0, 1.0, 2.0), "wood_dark")
-    n = 15
-    for i in range(n):
-        x = -1.85 + i * 3.7 / (n - 1)
-        h = 2.0 + 3.6 * (1 - abs(i - 7) / 7.5) ** 1.5
-        mb.cyl((x, 0.2, 2.0), 0.1, h, "brass_tarnished", seg=8)
-        mb.boxmm((x - 0.05, 0.08, 2.3), (x + 0.05, 0.1, 2.38), "coal")
-
-
 # --------------------------------------------------------------------------- tower & bell
 def bell_geo(mb, base=(0, 0, 0), scale=1.0):
     prof = [(0.0, 1.1), (0.18, 1.1), (0.28, 1.05), (0.3, 0.95), (0.33, 0.7), (0.42, 0.35), (0.55, 0.1), (0.6, 0.0),
