@@ -33,7 +33,8 @@ if "scarecrow" in ID: SHARE.update(sack=(1500, 1.4, "linen"), cord=(420, .8, "li
 SHARE.update(orphrey=(500, 1, "linen"), book_L=(60, 1, "leather"), pages_L=(28, 1, "linen"), flower=(180, .8, "linen"), chain=(260, .6, "iron"), lantern_L=(1100, .9, "iron"), flame_L=(160, .8, "linen"), lantern=(1100, .9, "iron"))
 if "usher" in ID: SHARE.update(mask=(500, 1.3, "skin"), coat=(3000, 1, "linen"))
 if "deacon" in ID: SHARE.update(coat=(3200, 1, "linen"))
-SHARE.update(braids=(900, .8, "hair"), ribbonL=(40, .5, "linen"), ribbonR=(40, .5, "linen"), strap=(240, .7, "leather"), satchel=(420, .9, "leather"), satchelstraps=(60, .6, "leather"), tie=(120, .8, "linen"), moustache=(420, .8, "hair"))
+SHARE.update(braids=(900, .8, "hair"), ribbonL=(40, .5, "linen"), ribbonR=(40, .5, "linen"), strap=(240, .7, "leather"), satchel=(420, .9, "leather"), satchelstraps=(60, .6, "leather"), tie=(120, .8, "linen"), moustache=(420, .8, "hair"), wisps=(1300, .8, "hair"))
+if ID in ("gunfighter", "zealot"): SHARE.update(body=(6500, 1.7, "skin"), pshirt=(900, 1, "linen"), waistcoat=(2200, 1, "wool"), vbuttons=(160, .7, "iron"), lace=(120, .8, "linen"), rounds=(540, .8, "iron"), collar=(1100, 1, "wool"), hatband=(120, .8, "linen"), hat=(1500, 1.1, "wool"), hair=(2600, .9, "hair"), coat=(9000, 1, "wool"), ptrousers=(2600, 1, "wool"), lapelLeft=(300, 1, "wool"), lapelRight=(300, 1, "wool"), LeftBoot=(800, 1, "leather"), RightBoot=(800, 1, "leather"), wrapLeft=(1500, 1.2, "linen"), wrapRight=(1500, 1.2, "linen"), handLeft=(700, 1.2, "linen"), handRight=(700, 1.2, "linen"), lacehem=(700, 1, "linen"), fistchain=(2600, .8, "iron"))
 if ID in ("npc_silas_penhallow", "npc_ozias_pell"): SHARE.update(pshirt=(1900, 1, "linen"), coat=(1500, 1, "wool"))
 if ID == "npc_winifred_oakes": SHARE.update(coat=(3000, 1, "knit"))
 OTHER = (400, 1, "wool")
@@ -144,7 +145,7 @@ for h in HIGH:  # which parts are cloth
     t2, N2, b2 = nodes(h.data.materials[0]); L2 = t2.links; [L2.remove(q) for n_ in ("Emission Color", "Emission Strength") for q in list(b2.inputs[n_].links)]; w_ = WOVEN.get(SHARE.get(h.name[2:], OTHER)[2], 0.0); b2.inputs["Emission Color"].default_value = (w_, w_, w_, 1); b2.inputs["Emission Strength"].default_value = 1
 s.cycles.samples = 8; bpy.ops.object.bake(type="EMIT")
 low.data.calc_loop_triangles(); T3 = [t_ for t_ in low.data.loop_triangles]; U3 = low.data.uv_layers[0].data; q_ = [(t_.area, abs((U3[t_.loops[1]].uv - U3[t_.loops[0]].uv).cross(U3[t_.loops[2]].uv - U3[t_.loops[0]].uv)) / 2, SHARE and 1) for t_ in T3]; r_ = np.array([(b_ / a_) ** .5 for a_, b_, _ in q_ if a_ > 1e-6]); open(os.path.join(OUT, ID + "_uv.txt"), "w").write("%.4f" % float(np.median(r_))); print("UV PER METRE %.3f" % np.median(r_), flush=True)
-store(R["Normal"], "Normal"); store(R["BaseColor"], "BaseColor"); "Emissive" in R and store(R["Emissive"], "Emissive"); r, a = grab(R["rough"]), grab(R["ao"]); k = np.ones_like(r); k[..., 0] = 0; k[..., 1] = a[..., 0]; k[..., 2] = grab(R["weave"])[..., 0]; k[..., 3] = 1 - r[..., 0]
+store(R["Normal"], "Normal"); store(R["BaseColor"], "BaseColor"); "Emissive" in R and store(R["Emissive"], "Emissive"); r, a = grab(R["rough"]), grab(R["ao"]); k = np.ones_like(r); k[..., 0] = 0; k[..., 1] = .28 + .72 * a[..., 0]; k[..., 2] = grab(R["weave"])[..., 0]; k[..., 3] = 1 - r[..., 0]
 mk = bpy.data.images.new("mask", SIZE, SIZE, alpha=True); mk.colorspace_settings.name = "Non-Color"; mk.alpha_mode = "CHANNEL_PACKED"; mk.pixels.foreach_set(k.astype(np.float32).ravel()); store(mk, "MaskMap")
 
 # bones, lighter version, file

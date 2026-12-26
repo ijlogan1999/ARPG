@@ -1,0 +1,107 @@
+"""The two other bodies a player can have so far, each in the outfit of its concept sheet: the wedge (gunfighter) and the block (zealot).
+
+python person.py gunfighter"""
+import numpy as np
+import foes as Fo
+from foes import *
+from farm import shade, out_, ring, lathe, frame
+from classes import blades, flat, two
+
+K = Pe.K
+
+
+class Body(Foe):
+    """A player's body. What is sewn to a coat or a waistcoat moves as it does."""
+    ON = dict(collar="coat", lapelLeft="coat", lapelRight="coat", buttons="coat", vbuttons="waistcoat", lace="waistcoat", rounds="belt", buckle="belt")
+
+    def cloth_weights(s, k, V, F, W, B, names):
+        done = s.__dict__.setdefault("done", {}); q = s.ON.get(k)
+        if q not in done: return super().cloth_weights(k, V, F, W, B, names)
+        X, w = done[q]; d, i = T.cKDTree(X).query(np.asarray(V, float), k=6); a = 1 / (d + .004) ** 2; return (w[i] * (a / a.sum(1, keepdims=True))[..., None]).sum(1)
+
+
+class Wedge(Body):
+    """Tall, flat shoulders, no hips. The blast took the brim, the ear and the cheek on one side; the iron went into his flank."""
+    LONG = ("coat",); BELL = (.86, .10)
+
+    def shape(s, m, J): super().shape(m, J); return K.Gun.shape(m, J)
+
+    def mark(s, V, rgb, glow, rough): V, rgb, glow, rough = super().mark(V, rgb, glow, rough); return K.Gun.mark(s, V, rgb, glow, rough)
+
+    def flank(s, at=(.118, 1.235)):
+        """The waistcoat is cut open over the wound and laced across it."""
+        V = np.asarray(s.P["waistcoat"][0], float); front = V[:, 1] < s.J2["Spine"][1] + .02; dx, dz = V[:, 0] - at[0] - .35 * (V[:, 2] - at[1]), V[:, 2] - at[1]; gash = np.exp(-(dx / .0085) ** 2) * np.clip(1 - (dz / .062) ** 2, 0, 1) ** .5 * front; stain = np.exp(-((dx / .045) ** 2 + (dz / .090) ** 2)) * front
+        base = np.tile(hexc(s.P["waistcoat"][2]), (len(V), 1)) * (1 + .10 * noise(V, .05, 3))[:, None]; s.P.paint("waistcoat", np.clip(mix(mix(base, "#17100e", .8 * np.clip(stain * 1.2, 0, 1)), "#3a1a1c", gash), 0, 1), .17 * gash * np.clip(.7 + .6 * noise(V, .012, 4), 0, 1)); L = []; q = V[front]
+        on = lambda x, z, h: np.array([x, q[np.hypot(q[:, 0] - x, q[:, 2] - z) < .012][:, 1].min() - h, z])
+        for i, z in enumerate(np.linspace(at[1] - .048, at[1] + .048, 6)): x = at[0] + .35 * (z - at[1]); L.append(f.tube(np.array([on(x - .017, z - .004, .001), on(x - .006, z - .001, .004), on(x + .006, z + .002, .004), on(x + .017, z + .005, .001)]), .0016, 5))
+        s.P.put("lace", *f.join(L), "#8d8064", 0, 0, .8)
+
+    def front(s, k, back=.03, low=0):
+        """The long coat never opens behind: what it covers there goes."""
+        V, F, *r = s.P[k]; V = np.asarray(V, float); gone = (V[:, 1] > s.J2["Spine"][1] + back) & (V[:, 2] > low); vc = s.P.vc.get(k); s.P[k] = (V, [t for t in F if not gone[list(t)].all()], *r)
+
+    def gunbelt(s, z=1.03):
+        """Nine rounds and no holster: it would rub on the wound."""
+        s.V = np.concatenate([np.asarray(s.P[k][0], float) for k in ("ptrousers", "waistcoat")]); s.band("belt", z, "#33231a", h=.022, bow=False); B = np.asarray(s.P["belt"][0], float); c = np.array([B[:, 0].mean(), (B[:, 1].min() + B[:, 1].max()) / 2]); at = lambda a, h=.0, zz=z: (lambda d: np.array([*(c + d * (((B[:, :2] - c) @ d).max() + h)), zz]))(np.array([np.sin(a), -np.cos(a)])); L = []
+        for i in range(9): o = at(np.radians(24 + i * 9.5), .004); L.append(f.tube(np.array([o - [0, 0, .026], o + [0, 0, .010], o + [0, 0, .012], o + [0, 0, .022]]), np.array([.0058, .0058, .0048, .0024]), 9))
+        s.P.put("rounds", *f.join(L), "#8a7440", 0, 0, .38, .95); o = at(0, .003); s.P.put("buckle", *f.tube(np.array([o + [x, 0, y] for x, y in ((-.021, -.022), (.021, -.022), (.021, .022), (-.021, .022), (-.021, -.022))]), .0036, 7), "#6f5c34", 0, 0, .45, .95)
+
+
+def gunfighter(s):
+    s.rigid = {}; s.base("#2f3032", "#a59a82"); s.vest("#33353a", waist=.012, buttons=(1.27, 1.21, 1.15, 1.09), hem=.985); btn = s.P.pop("buttons"); V, F, *r = s.P.pop("coat"); s.P["waistcoat"] = (V, F, *r); s.P["vbuttons"] = btn; s.flank(); s.gunbelt()
+    keep = {k: s.P[k] for k in ("pshirt",)}
+    s.jacket("#54402b", "#2b2620", hem=K.Gun.COAT["hem"], closed=False, d=.0095, cloth=dict(bend=.45, gsm=.6, bdamp=1.0, frames=60), **{k: v for k, v in dict(K.Gun.COAT, sleeve=(1.0, 1.0), overlap=(-.070, -.080), st=(.190, .012, 1.492), ease_above=.028, ease_waist=.036, ease_hip=.048, ease_free=.036, sleeve_ease=.021, folds=(6.5, .004, .022)).items() if k not in ("d", "hem")})
+    s.P["pshirt"] = keep["pshirt"]; K.DS.ring_collar(s.P, s.D, s.V, s.g, .085, .055, "#4d3a28"); s.front("waistcoat"); s.front("belt", .05); s.front("ptrousers", .02, 1.03)
+    shade(s, "coat", ("#8a7450", lambda V: .34 * smoothstep((V[:, 2] - 1.36) / .10) * np.clip(.8 + noise(V, .05, 6), 0, 1)), ("#2c2118", lambda V: .5 * smoothstep((.62 + .14 * noise(V, .15, 9) - V[:, 2]) / .30)), ("#6b5638", lambda V: .3 * smoothstep(noise(V, .11, 14) / .7)))
+    s.short("#2e2620", seed=5, n=620); K.Gun.hat(s); s.rigid.update(hat="Head", hatband="Head"); V, F, *q = s.P["hair"]; top = np.asarray(s.P["hat"][0], float); keepz = s.J2["Head"][2] + .085; X = np.asarray(V); s.P["hair"] = (V, [t for t in F if X[list(t), 2].min() < keepz], *q)
+    s.tuck("waistcoat", "coat"); s.inside("body", low=1.0); s.inside("pshirt", low=9); s.hide("pshirt", ["waistcoat"], .035, .05); s.hide("body", ["waistcoat", "coat"], .035); s.hide("ptrousers", ["waistcoat"], .05)
+
+
+class Block(Body):
+    """As wide as a door. He gave the collar back; the sea gave him another way to breathe."""
+    def shape(s, m, J): super().shape(m, J); return K.Zealot.shape(m, J)
+
+    def mark(s, V, rgb, glow, rough):
+        V, rgb, glow, rough = super().mark(V, rgb, glow, rough)
+        crop = K.H.scalp; K.H.scalp = lambda *a, **k: crop(*a, **k) * (.30 + .10 * noise(a[0].V, .02, 3))  # shaved a few days ago: a shadow without an edge
+        try: return K.Zealot.mark(s, V, rgb, glow, rough)
+        finally: K.H.scalp = crop
+
+    def skin(s): super().skin(fore=("UpperArm", "LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little"))
+
+    def bare(s):
+        """Skin only where it shows: head, neck and the arms from under the sleeve down."""
+        V, F, *r = s.P["body"]; V = np.asarray(V, float); J = s.J2; arm = np.full(len(V), -1.0)
+        for S, sg in (("Left", 1), ("Right", -1)): A, E = J[S + "UpperArm"], J[S + "LowerArm"]; L = np.linalg.norm(E - A); t = (V - A) @ (E - A) / L ** 2; arm = np.where((V[:, 0] * sg > .17), t, arm)
+        keep = (V[:, 2] > J["Neck"][2] - .075) & (np.abs(V[:, 0]) < .13) | (arm > .22); s.P["body"] = (V.astype(np.float32), [t for t in F if keep[list(t)].all()], *r)
+
+    front = Wedge.front
+
+    def cloth_weights(s, k, V, F, W, B, names):
+        """Below the short sleeves nothing of the coat follows the arms."""
+        out = super().cloth_weights(k, V, F, W, B, names)
+        if k == "coat":
+            arm = [i for i, n in enumerate(names) if "UpperArm" in n or "LowerArm" in n]; t = smoothstep((np.asarray(V, float)[:, 2] - 1.15) / .09); z = np.asarray(V, float)[:, 2]; lost = out[:, arm].sum(1) * (1 - t); out[:, arm] *= t[:, None]
+            up = smoothstep((z - 1.06) / .12); out[:, names.index("Chest")] += lost * up; out[:, names.index("Spine")] += lost * (1 - up); s.done[k] = (np.asarray(V, float), out)
+        return out
+
+    def linen(s):
+        """The altar linen, the lace hem and the chain of the sanctuary lamp, as on the concept sheet."""
+        keep = f.posed; f.posed = lambda *a, **k: (s.body, s.J2)
+        try: K.Zealot.gear(s)
+        finally: f.posed = keep
+        V, F, *r = s.P["fistchain"]; X = np.asarray(V, float); low = s.J2["LeftHand"][2] - .20; s.P["fistchain"] = (V, [t for t in F if X[list(t), 2].min() > low], *r)  # a short end, clear of the leg
+        [s.P.pop(k, None) for k in ("cuffLeft", "cuffRight", "buttons")]; s.rigid.update(fistchain="LeftHand", lacehem="RightLowerArm")
+
+
+def zealot(s):
+    s.rigid = {}; s.base("#3a3732", "#7d745f", collar=False); 
+    s.jacket("#2f3841", "#1f2327", hem=.88, closed=True, last=-.03, collar=False, throat=1.27, sleeve=(.44, .44), cloth=dict(bend=.5, gsm=.6, bdamp=1.0, frames=55), d=.012, pad=.0015, ease_above=.018, ease_waist=.028, ease_hip=.034, sleeve_ease=.014, cuff_ease=.024, flare=two(flat(.02), flat(.02))); K.DS.ring_collar(s.P, s.D, s.V, s.g, .058, .055, "#2a323a"); s.linen(); s.coatbuttons((1.22, 1.13, 1.04), r=.013, loose=-1); V, F, *r = s.P["pshirt"]; J = s.J2; X = np.asarray(V, float); arm = np.maximum(*[(X - J[S + "UpperArm"]) @ ((J[S + "LowerArm"] - J[S + "UpperArm"]) / np.linalg.norm(J[S + "LowerArm"] - J[S + "UpperArm"])) * (X[:, 0] * sg > .15) for S, sg in (("Left", 1), ("Right", -1))]); s.P["pshirt"] = (V, [t for t in F if not (arm[list(t)] > .06).any()], *r)
+    shade(s, "coat", ("#59646c", lambda V: .25 * smoothstep(noise(V, .11, 14) / .7)), ("#8f8d80", lambda V: .14 * np.exp(-((V[:, 2] - .99 - .03 * noise(V, .16, 5)) / .016) ** 2)), ("#1d2226", lambda V: .5 * smoothstep((1.02 + .04 * noise(V, .1, 5) - V[:, 2]) / .08))); shade(s, "ptrousers", ("#24221f", lambda V: .5 * smoothstep((.62 + .10 * noise(V, .1, 7) - V[:, 2]) / .10)), ("#8f8d80", lambda V: .12 * np.exp(-((V[:, 2] - .64 - .06 * noise(V, .2, 7)) / .016) ** 2)))
+    s.front("ptrousers", 0, .96); s.tuck("ptrousers", "coat"); s.tuck("pshirt", "coat"); s.front("pshirt", -.02, 0); s.bare(); s.hide("ptrousers", ["coat"], .05)
+
+
+_b = Pe.SPEC["npc_townsfolk_male"]; SPEC = dict(
+    gunfighter=(Wedge, dict(_b, dress=gunfighter, height=2.00, skin="#9c7f6b", stubble=.9, hair="#2e2620", hands={"Right": (62, 70, 76, 80, 30), "Left": (24, 28, 34, 40, 10)}, prop={**_b["prop"], "Hips": (.92, 1, .93), "Spine": (.92, 1, .90), "Chest": (1.02, 1, .98), "UpperChest": (1.12, 1, 1.02), "UpperArm": (.90, 1.10, .90), "LowerArm": (.90, 1.12, .90), "UpperLeg": (.86, 1.06, .88), "LowerLeg": (.88, 1, .88)}, face=[((.050, -.075, -.018), .030, -.004, (1, 1, 1)), ((.034, -.104, .068), .016, .005, (1.4, 1, .6))])),
+    zealot=(Block, dict(_b, cut=dict(_b["cut"], TR=(1.15, .080)), dress=zealot, height=1.72, skin="#a08370", stubble=.5, hands={"Right": (78, 84, 88, 90, 32), "Left": (80, 86, 90, 92, 34)}, prop={**_b["prop"], "Hips": (1.18, 1, 1.20), "Spine": (1.22, 1, 1.28), "Chest": (1.22, 1, 1.24), "UpperChest": (1.22, 1, 1.20), "Neck": (1.24, 1, 1.24), "Head": (1.06, 1.0, 1.05), "Shoulder": (1.1, 1.08, 1.1), "UpperArm": (1.26, 1.04, 1.26), "LowerArm": (1.34, 1.04, 1.34), "Hand": (1.24, 1.08, 1.24), "UpperLeg": (1.12, 1.04, 1.12), "LowerLeg": (1.10, 1, 1.10)}, face=[((.050, -.075, -.018), .030, .004, (1, 1, 1))])))
+for i, (c, sp) in SPEC.items(): sp["id"] = i

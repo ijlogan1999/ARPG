@@ -73,7 +73,7 @@ Material:
         m_Offset: {x: 0, y: 0}
     - _DetailMap:
         m_Texture: {fileID: 2800000, guid: 48a447f1f0d1775428ee401e787fef0b, type: 3}
-        m_Scale: {x: 12.97387, y: 12.97387}
+        m_Scale: {x: 13.002548, y: 13.002548}
         m_Offset: {x: 0, y: 0}
     - _EmissiveColorMap:
         m_Texture: {fileID: 2800000, guid: 991ea00c8ff60ab4fb5b9522794636f0, type: 3}

@@ -56,6 +56,7 @@ namespace DrownedStar.Editor.Art
             foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { Prefabs }))
             {
                 var body = AssetDatabase.LoadAssetAtPath<GameObject>(AssetDatabase.GUIDToAssetPath(guid));
+                if (body.name == "gunfighter" || body.name == "zealot") { catalog.SetClass(body.name, body); Debug.Log("[People] " + body.name + " is a body for players"); continue; }
                 Debug.Log("[People] " + body.name + " is the body of " + (catalog.Own(body) + catalog.Replace(body.name, body) + catalog.AddPhase(body)) + " entries");
             }
             EditorUtility.SetDirty(catalog);

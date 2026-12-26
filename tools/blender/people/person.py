@@ -69,7 +69,7 @@ class Person(Pl.Plain, K.Man):
 
     def jacket(s, col, inside, hem=.80, closed=True, last=-.02, collar=True, openat=0, cloth=None, **kw):
         """closed: buttoned to the neck, with a turn-down collar. Otherwise open over the chest, with lapels."""
-        s.COAT = dict(dict(d=.0085, hem=two(flat(hem), flat(hem)), flare=two(flat(.05), flat(.05)), sleeve=(1.05, 1.05), **(dict(overlap=(.0, .0), throat=1.462) if closed else dict(overlap=(.055, .045), neck_open=.35, vopen=(.045, .040), zbreak=1.225)), folds=(5.5, .002, .006), wide=.0, pad=.004, st=s.ST,
+        s.COAT = dict(dict(d=.0085, hem=hem if isinstance(hem, tuple) or callable(hem) else two(flat(hem), flat(hem)), flare=two(flat(.05), flat(.05)), sleeve=(1.05, 1.05), **(dict(overlap=(.0, .0), throat=1.462) if closed else dict(overlap=(.055, .045), neck_open=.35, vopen=(.045, .040), zbreak=1.225)), folds=(5.5, .002, .006), wide=.0, pad=.004, st=s.ST,
                       cuff_ease=.026, ease_waist=.030, ease_above=.026, ease_hip=.034, ease_free=.032, sleeve_ease=.024, belt=False, vent=.93, nl=40), **kw)
         draft = K.C.coat
         def buttoned(*a, **k):  # the fronts meet in the middle and are held from the throat to the last button
@@ -188,7 +188,22 @@ class Person(Pl.Plain, K.Man):
             for S in ("Left", "Right"): c = [names.index(S + q) for q in ("Foot", "Toes")]; out[:, names.index(S + "LowerLeg")] += out[:, c].sum(1); out[:, c] = 0
         out[np.ix_(~sl, far)] = 0; e = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0); near = T.cKDTree(V[sl]).query(V)[0] < .07 if sl.any() else np.zeros(len(V), bool)
         for _ in range({"shells": 0, "ptrousers": 45, "coat": getattr(s, "SKIRT", 30), "apron": 60, "shawl": 7}.get(k, 14)): acc = np.zeros_like(out); n = np.zeros(len(V)); [(np.add.at(acc, e[:, x], out[e[:, 1 - x]]), np.add.at(n, e[:, x], 1)) for x in (0, 1)]; out = np.where((near | (~sl))[:, None] & (n > 0)[:, None], .5 * out + .5 * acc / np.maximum(n, 1)[:, None], out)
-        return out
+        return s.own_leg(V, e, out, names) if k == "ptrousers" else out
+
+    def own_leg(s, V, e, W, names):
+        """Where the thighs touch, the cloth of one leg would half follow the other and be dragged into the gap. Below the crotch it follows its own leg only."""
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+        mid = s.J2["Hips"][0]; foot = [np.nonzero((V[:, 0] - mid) * g > 0)[0] for g in (1, -1)]; foot = [i[np.argmin(V[i, 2])] for i in foot]; lo, hi = V[:, 2].min(), V[:, 2].max(); side = None
+        for _ in range(12):  # the highest cut at which the two legs are apart
+            z = (lo + hi) / 2; q = V[:, 2] < z; k = e[q[e].all(1)]; _n, c = connected_components(coo_matrix((np.ones(len(k)), (k[:, 0], k[:, 1])), shape=(len(V), len(V))), directed=False)
+            if c[foot[0]] != c[foot[1]] and q[foot].all(): lo = z; side = np.where(c == c[foot[0]], 1, np.where(c == c[foot[1]], -1, 0))
+            else: hi = z
+        if side is None: return W
+        side = np.where(side == 0, np.sign(V[:, 0] - mid), side); t = smoothstep((lo + .045 - V[:, 2]) / .060); s.crotch = lo; W = W.copy()
+        for g, own, other in ((1, "Left", "Right"), (-1, "Right", "Left")):
+            m = side == g
+            for q in ("UpperLeg", "LowerLeg"): i, j = names.index(own + q), names.index(other + q); d = W[m, j] * t[m]; W[m, i] += d; W[m, j] -= d
+        print("crotch", round(float(lo), 3)); return W
 
     def save(s):
         """The parts, the bones and for every part the weights of the body under it."""
@@ -200,9 +215,9 @@ class Person(Pl.Plain, K.Man):
         for k, V, F in [(k, p[0], p[1]) for k, p in s.P.items()] + [(k + "|L", *p) for k, p in light.items()]:
             if k in s.__dict__.get("tied", {}): w = np.zeros((len(V), len(names)), np.float32); [w.__setitem__((slice(None), names.index(q)), a) for q, a in s.tied[k].items()]
             elif k in s.__dict__.get("rigid", {}): w = one(len(V), s.rigid[k])
-            elif k in ("cap", "peak", "hair", "scarf", "knot", "hat", "ribbon", "moustache", "mask", "stitches", "beard") or k.startswith("eye"): w = one(len(V), "Head")
+            elif k in ("cap", "peak", "wisps", "hair", "scarf", "knot", "hat", "ribbon", "moustache", "mask", "stitches", "beard") or k.startswith("eye"): w = one(len(V), "Head")
             elif k.startswith("gaff") or k.endswith(("_R", "_L")): w = one(len(V), "LeftHand" if k.endswith("_L") else "RightHand")
-            elif k.split("|")[0] in ("pocketL", "pocketR", "coat", "pshirt", "ptrousers", "shells", "rope", "skirt", "tie", "stole", "bib", "tag", "flower", "chain", "orphrey", "cork", "lid", "anchorchain", "lead", "chasuble", "pillar", "amice", "strap", "satchel", "satchelstraps", "braids", "ribbonL", "ribbonR", "belt", "buckle", "keys", "apron", "aband", "shawl", "stockings", "ccollar", "lapelLeft", "lapelRight"): w = s.cloth_weights(k, V, F, W, B, names)
+            elif k.split("|")[0] in ("pocketL", "pocketR", "coat", "pshirt", "ptrousers", "shells", "rope", "skirt", "tie", "stole", "bib", "tag", "flower", "chain", "orphrey", "cork", "lid", "anchorchain", "lead", "chasuble", "pillar", "amice", "strap", "satchel", "satchelstraps", "braids", "ribbonL", "ribbonR", "belt", "buckle", "keys", "apron", "aband", "shawl", "stockings", "ccollar", "lapelLeft", "lapelRight", "waistcoat", "vbuttons", "lace", "rounds", "collar", "buttons"): w = s.cloth_weights(k, V, F, W, B, names)
             else: d, i = t.query(np.asarray(V, float), k=12); q = 1 / (d + .004) ** 2; w = (W[i] * (q / q.sum(1, keepdims=True))[..., None]).sum(1)
             if k.startswith(("LeftBoot", "LeftSole", "RightBoot", "RightSole")): S = k[:4] if k[0] == "L" else k[:5]; toe = names.index(S + "Toes"); z = w[:, toe].copy(); w = w * 0; w[:, toe] = np.clip(z, 0, 1); w[:, names.index(S + "Foot")] = 1 - w[:, toe]
             D[k + "|W"] = (w / w.sum(1, keepdims=True)).astype(np.float32)
@@ -230,6 +245,8 @@ def spec(i):
     if i in Fo.SPEC: return Fo.SPEC[i]
     import farm as Fm
     if i in Fm.SPEC: return Fm.SPEC[i]
+    import players as Py
+    if i in Py.SPEC: return Py.SPEC[i]
     import drowned as D
     base = SPEC["npc_townsfolk_male"]; return D.Drowned, {"enemy_tidebound_dockhand": dict(base, id=i, height=1.85, skin="#9a9c86", dress=D.dockhand, bare=-.055, hands={"Right": (100, 103, 106, 108, 44), "Left": (16, 24, 30, 38, 10)}, fixed=["Right" + a + b for a in ("Thumb", "Index", "Middle", "Ring", "Little") for b in ("Proximal", "Intermediate", "Distal")], prop={**base["prop"], "LowerArm": (1.10, 1.06, 1.10), "Hand": (1.12, 1.06, 1.12)},
         face=[((.030, -.112, .044), .015, -.005, (1.2, 1, .9)), ((.046, -.078, -.020), .026, -.005, (1, 1, 1.2)), ((.0, -.100, -.070), .030, .005, (1.4, 1, .8)), ((.036, -.102, .070), .016, .004, (1.4, 1, .6)), ((.050, -.090, .018), .016, .003, (1, 1, .8))])}[i]

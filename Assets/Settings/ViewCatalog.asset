@@ -16,9 +16,9 @@ MonoBehaviour:
   - id: occult_scholar
     prefab: {fileID: 5066901605244343468, guid: 4ccb711d084aba4429fb9f50207fe8a7, type: 3}
   - id: gunfighter
-    prefab: {fileID: 8236736071531411348, guid: 89500177869d0c34683f00a467b10707, type: 3}
+    prefab: {fileID: 1395508085207031758, guid: 147618874194ec34bbd19538f4030e58, type: 3}
   - id: zealot
-    prefab: {fileID: 5599379307283375058, guid: a598a4ac662c9bc4c85c583e2b27a002, type: 3}
+    prefab: {fileID: 1193600171830040414, guid: e1fb24b8ca58e474f85b8776c7cc4aed, type: 3}
   enemies:
   - id: enemy_tidebound_dockhand
     prefab: {fileID: 5084894175620466627, guid: 683264407c9281448811c5865d712a06, type: 3}
