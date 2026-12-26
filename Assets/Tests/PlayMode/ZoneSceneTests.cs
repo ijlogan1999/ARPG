@@ -458,6 +458,9 @@ namespace DrownedStar.Tests
                 yield return null;
             }
             Assert.IsTrue(_game.Session.Hazards.Any(h => h.Id == "grey_patch"), "no grey patch");
+            Transform tree = _game.Enemies.First(e => e.Key == boss).Value.transform;
+            Assert.IsNotNull(tree.Find("enemy_mini_orchard_father_p2"), "he does not become the tree");
+            Assert.AreEqual(1, tree.GetComponentsInChildren<LODGroup>().Length, "the farmer is still there");
             yield return Capture("z03_grey_patch");
             ArenaPoint drum = _game.Zone.Drums[0];
             var at = new DrownedStar.Core.Entities.Position3(drum.transform.position.x, 0, drum.transform.position.z);

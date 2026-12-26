@@ -29,6 +29,7 @@ namespace DrownedStar.Tests
                 Vector3 at = hero.position + hero.right * 1.3f;
                 GameObject body = Object.Instantiate(prefab, at, hero.rotation);
                 Animator a = body.GetComponent<Animator>();
+                float rest = a.GetBoneTransform(HumanBodyBones.LeftFoot).position.y - at.y; // how high this shoe holds the ankle when it is flat on the ground
                 foreach (string set in prefab.name is "enemy_boss_tide_bishop" or "enemy_boss_tide_bishop_p2" or "enemy_boss_tide_bishop_p3" or "enemy_congregation_gunman" or "enemy_hearer" or "enemy_named_nell_greeley" or "enemy_unseen_usher" or "enemy_elite_lantern_deacon" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : new[] { "people_1", "people_2", "people_3" })
                 using (var clips = new ActorAnimator(a, views.Clips, set, ClipLibrary.Shared))
                 {
@@ -46,7 +47,7 @@ namespace DrownedStar.Tests
                         Debug.Log("[People] " + prefab.name + " " + gait + ": lower ankle " + foot.ToString("F3") + " m above the ground, arms " + arms);
                         if (speed == 0)
                         {
-                            Assert.That(foot, Is.InRange(0.0f, 0.12f * (a.GetBoneTransform(HumanBodyBones.Head).position.y - at.y)), prefab.name + " stands on the ground");
+                            Assert.That(foot, Is.InRange(0.6f * rest, 1.08f * rest), prefab.name + " stands on the ground");
                             if (set != "people_2") Assert.Less(Mathf.Max(arms.x, arms.y), 60, prefab.name + " lets the arms hang");
                             yield return Capture("people_" + prefab.name + "_game");
                         }

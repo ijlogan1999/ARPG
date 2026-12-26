@@ -25,7 +25,7 @@ MonoBehaviour:
   - id: enemy_gill_gutter
     prefab: {fileID: 8214028433291936790, guid: 70edfb93955581c479d0bebc5813251c, type: 3}
   - id: enemy_brine_spitter
-    prefab: {fileID: 4819243056933969165, guid: a573d54fe29de7d4aa61581d73f94864, type: 3}
+    prefab: {fileID: 7246320474397832065, guid: 882b06c654eb6e443ba20091223601e7, type: 3}
   - id: enemy_wall_rats
     prefab: {fileID: 8526932398514649187, guid: dbd9367f633336a4f96a7b1072c64c69, type: 3}
   - id: enemy_lath_crawler
@@ -35,7 +35,7 @@ MonoBehaviour:
   - id: enemy_hearer
     prefab: {fileID: 7294996721144543512, guid: b21fbb4a9a0f26f4a8fc7d456a40c144, type: 3}
   - id: enemy_hue_scarecrow
-    prefab: {fileID: 8226318270904378394, guid: 9f83bf91aab84474db89271a0930f208, type: 3}
+    prefab: {fileID: 2233003283292585129, guid: 9144f0e2ddf1b6a459b38c244b694618, type: 3}
   - id: enemy_blighted_heifer
     prefab: {fileID: 3616247906328649582, guid: cb9b5a8cd872edf479fa31978badd6a3, type: 3}
   - id: enemy_grey_husk
@@ -57,7 +57,7 @@ MonoBehaviour:
   - id: enemy_elite_wreck_captain
     prefab: {fileID: 1824940788438060919, guid: 60921dc9638c65f4bb814836d7eb5c91, type: 3}
   - id: enemy_mini_orchard_father
-    prefab: {fileID: 3621869152646865104, guid: 025dd1333bd866045bc05c0ec587caa4, type: 3}
+    prefab: {fileID: 80176352797587069, guid: 558fa89cef44ebc429363a59122565e6, type: 3}
   - id: enemy_elite_lantern_deacon
     prefab: {fileID: 6958271660635064887, guid: 0bee73b0e325c0442aaefd560e02747a, type: 3}
   - id: enemy_boss_tide_bishop
@@ -66,6 +66,8 @@ MonoBehaviour:
     prefab: {fileID: 6234411338343495094, guid: b1cd20cb5566d0d43bb3d9ed3ad3f979, type: 3}
   - id: enemy_boss_tide_bishop_p3
     prefab: {fileID: 2517807538498614184, guid: 2ae9d0e5f594c454e91dde8622a04e9a, type: 3}
+  - id: enemy_mini_orchard_father_p2
+    prefab: {fileID: 6730919913954209767, guid: 3398163b07170954299fc52a8caf8695, type: 3}
   props:
   - id: revolver
     prefab: {fileID: 8292497930847900096, guid: 4cc08004361549045940cc08f9ad3b33, type: 3}

@@ -37,6 +37,13 @@ def pressed(g, V, k=.90, up=15, down=30, sig=4.5):
     return V
 
 
+def outward(V, F):
+    """Closed pieces (eyes, soles, caps, combed hair) with their outer side out; inside out they get no daylight in the game."""
+    from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+    V = np.asarray(V, float); F = [tuple(int(q) for q in t) for t in F]; T_ = np.array([(t[0], t[i], t[i + 1]) for t in F for i in range(1, len(t) - 1)]); E = np.concatenate([T_[:, [0, 1]], T_[:, [1, 2]], T_[:, [2, 0]]]); n, c = connected_components(coo_matrix((np.ones(len(E)), (E[:, 0], E[:, 1])), shape=(len(V),) * 2)); num = np.maximum(np.bincount(c, minlength=n), 1); m = np.stack([np.bincount(c, V[:, i], n) / num for i in range(3)], 1); k = c[T_[:, 0]]; X = V[T_] - m[k][:, None]
+    vol = np.bincount(k, np.einsum("ij,ij->i", X[:, 0], np.cross(X[:, 1], X[:, 2])) / 6, n); A = np.bincount(k, np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1) / 2, n); u, ct = np.unique(np.sort(E, 1) @ [len(V), 1], return_counts=True); ce = c[u // len(V)]; free = np.bincount(ce[ct == 1], minlength=n) < .12 * np.maximum(np.bincount(ce, minlength=n), 1); turn = free & (vol < -.004 * A ** 1.5); return [t[::-1] if turn[c[t[0]]] else t for t in F]
+
+
 class Person(Pl.Plain, K.Man):
     """Spec: prop (bones), len, sk (skin), face (list of (centre, radius, push, squash)), clothes."""
     BELT, SHOE = .016, .150; LOW = .024
@@ -185,6 +192,8 @@ class Person(Pl.Plain, K.Man):
 
     def save(s):
         """The parts, the bones and for every part the weights of the body under it."""
+        for k in s.P:
+            if k not in ("ccollar", "scollar", "mask"): V, F, *r = s.P[k]; s.P[k] = (V, outward(V, F), *r)  # the collars are turned in game.py
         p = os.path.join(OUT, s.spec["id"] + ".npz"); s.P.save(p); D = dict(np.load(p)); W = np.asarray(s.b.W, np.float32); B = s.body.V if hasattr(s.body, "V") else np.asarray(s.body); t = T.cKDTree(B); names = list(s.b.names); one = lambda n, k: np.tile(np.eye(len(names), dtype=np.float32)[names.index(k)], (n, 1))
         light = s.__dict__.get("light", {})  # simple shapes for parts that fall apart when triangles are taken away
         for k, (V, F) in light.items(): D[k + "|LV"] = np.asarray(V, np.float32); D[k + "|LF"] = np.concatenate([np.asarray(t) for t in F]); D[k + "|LS"] = np.array([len(t) for t in F])
@@ -219,6 +228,8 @@ def spec(i):
     if i in Mn.SPEC: return Mn.Fellow, Mn.SPEC[i]
     import foes as Fo
     if i in Fo.SPEC: return Fo.SPEC[i]
+    import farm as Fm
+    if i in Fm.SPEC: return Fm.SPEC[i]
     import drowned as D
     base = SPEC["npc_townsfolk_male"]; return D.Drowned, {"enemy_tidebound_dockhand": dict(base, id=i, height=1.85, skin="#9a9c86", dress=D.dockhand, bare=-.055, hands={"Right": (100, 103, 106, 108, 44), "Left": (16, 24, 30, 38, 10)}, fixed=["Right" + a + b for a in ("Thumb", "Index", "Middle", "Ring", "Little") for b in ("Proximal", "Intermediate", "Distal")], prop={**base["prop"], "LowerArm": (1.10, 1.06, 1.10), "Hand": (1.12, 1.06, 1.12)},
         face=[((.030, -.112, .044), .015, -.005, (1.2, 1, .9)), ((.046, -.078, -.020), .026, -.005, (1, 1, 1.2)), ((.0, -.100, -.070), .030, .005, (1.4, 1, .8)), ((.036, -.102, .070), .016, .004, (1.4, 1, .6)), ((.050, -.090, .018), .016, .003, (1, 1, .8))])}[i]
