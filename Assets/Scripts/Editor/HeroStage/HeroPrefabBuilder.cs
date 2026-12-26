@@ -108,7 +108,7 @@ namespace DrownedStar.Editor.HeroStage
             return (wrist, Quaternion.LookRotation(middle, across), middle.magnitude);
         }
 
-        private static Transform Find(GameObject body, string name) => body.GetComponentsInChildren<Transform>(true).First(t => t.name == name);
+        private static Transform Find(GameObject body, string name) => body.GetComponentsInChildren<Transform>(true).First(t => t.name == name || t.name == name + "_fixed");
 
         // Her own standing and walking; everything else she does with the clips all bodies share.
         private static void AddClips(ClipLibrary library)

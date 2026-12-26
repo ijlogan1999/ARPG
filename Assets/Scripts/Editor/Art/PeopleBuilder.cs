@@ -43,18 +43,22 @@ namespace DrownedStar.Editor.Art
             AssetDatabase.SaveAssets();
         }
 
+        // The Hue under the skin: seen in the dark, never a lamp. The game is exposed for a night of a few lux.
+        private const float Glow = 30;
+
         private static string Model(string id) => Folder + "/" + id + "/" + id + ".fbx";
 
         private static Avatar Import(string id)
         {
             string file = Model(id);
-            foreach (string kind in new[] { "BaseColor", "Normal", "MaskMap" })
+            foreach (string kind in new[] { "BaseColor", "Normal", "MaskMap", "Emissive" })
             {
                 string path = Folder + "/" + id + "/T_" + id + "_" + kind + ".png";
+                if (kind == "Emissive" && !File.Exists(path)) continue;
                 AssetDatabase.ImportAsset(path);
                 if (AssetImporter.GetAtPath(path) is not TextureImporter t) throw new FileNotFoundException(path);
                 t.textureType = kind == "Normal" ? TextureImporterType.NormalMap : TextureImporterType.Default;
-                t.sRGBTexture = kind == "BaseColor";
+                t.sRGBTexture = kind is "BaseColor" or "Emissive";
                 t.wrapMode = TextureWrapMode.Clamp;
                 t.anisoLevel = 4;
                 t.streamingMipmaps = true;
@@ -92,6 +96,9 @@ namespace DrownedStar.Editor.Art
             mat.SetTexture("_BaseColorMap", AssetDatabase.LoadAssetAtPath<Texture2D>(stem + "BaseColor.png"));
             mat.SetTexture("_NormalMap", AssetDatabase.LoadAssetAtPath<Texture2D>(stem + "Normal.png"));
             mat.SetTexture("_MaskMap", AssetDatabase.LoadAssetAtPath<Texture2D>(stem + "MaskMap.png"));
+            var glow = AssetDatabase.LoadAssetAtPath<Texture2D>(stem + "Emissive.png");
+            mat.SetTexture("_EmissiveColorMap", glow);
+            mat.SetColor("_EmissiveColor", glow == null ? Color.black : Color.white * Glow);
             mat.SetFloat("_DoubleSidedEnable", 1); // cloth is one sheet; its inside shows at hems and cuffs
             mat.doubleSidedGI = true;
             HDMaterial.ValidateMaterial(mat);

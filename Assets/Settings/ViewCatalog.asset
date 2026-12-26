@@ -21,7 +21,7 @@ MonoBehaviour:
     prefab: {fileID: 5599379307283375058, guid: a598a4ac662c9bc4c85c583e2b27a002, type: 3}
   enemies:
   - id: enemy_tidebound_dockhand
-    prefab: {fileID: 7379041813472263946, guid: 8da2927997b8dfc4085d224ac6a3ac10, type: 3}
+    prefab: {fileID: 5084894175620466627, guid: 683264407c9281448811c5865d712a06, type: 3}
   - id: enemy_gill_gutter
     prefab: {fileID: 1499257161062715649, guid: 50e0e1f20d34a9844aa5284f3b105642, type: 3}
   - id: enemy_brine_spitter

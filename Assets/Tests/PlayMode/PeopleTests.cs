@@ -52,6 +52,20 @@ namespace DrownedStar.Tests
                         yield return Capture("people_" + prefab.name + "_" + gait);
                         brain.enabled = true;
                     }
+                    int key = 0;
+                    foreach ((string clip, float until) in prefab.name.StartsWith("enemy_") ? new[] { ("enemy_swing", 0.35f), ("enemy_swing", 0.6f), ("enemy_lunge", 0.5f), ("death_back", 1f) } : new (string, float)[0])
+                    {
+                        key++;
+                        brain.enabled = false;
+                        for (int i = 0; i <= 50; i++)
+                        {
+                            clips.Tick(Vector3.zero, new ActionPose { Clip = clip, Key = key, Progress = until * i / 50 }, Time.deltaTime, false);
+                            yield return null;
+                        }
+                        Assert.AreEqual(clip, clips.ActionClip);
+                        yield return Capture("people_" + prefab.name + "_act" + key + "_" + clip);
+                        brain.enabled = true;
+                    }
                 }
                 Object.Destroy(body);
                 yield return Frames(3);
