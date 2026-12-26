@@ -189,9 +189,10 @@ class Person(Pl.Plain, K.Man):
         light = s.__dict__.get("light", {})  # simple shapes for parts that fall apart when triangles are taken away
         for k, (V, F) in light.items(): D[k + "|LV"] = np.asarray(V, np.float32); D[k + "|LF"] = np.concatenate([np.asarray(t) for t in F]); D[k + "|LS"] = np.array([len(t) for t in F])
         for k, V, F in [(k, p[0], p[1]) for k, p in s.P.items()] + [(k + "|L", *p) for k, p in light.items()]:
-            if k in ("cap", "peak", "hair", "scarf", "knot", "hat", "ribbon", "moustache", "mask", "stitches") or k.startswith("eye"): w = one(len(V), "Head")
+            if k in s.__dict__.get("rigid", {}): w = one(len(V), s.rigid[k])
+            elif k in ("cap", "peak", "hair", "scarf", "knot", "hat", "ribbon", "moustache", "mask", "stitches", "beard") or k.startswith("eye"): w = one(len(V), "Head")
             elif k.startswith("gaff") or k.endswith(("_R", "_L")): w = one(len(V), "LeftHand" if k.endswith("_L") else "RightHand")
-            elif k.split("|")[0] in ("pocketL", "pocketR", "coat", "pshirt", "ptrousers", "shells", "rope", "skirt", "tie", "stole", "bib", "tag", "strap", "satchel", "satchelstraps", "braids", "ribbonL", "ribbonR", "belt", "buckle", "keys", "apron", "aband", "shawl", "stockings", "ccollar", "lapelLeft", "lapelRight"): w = s.cloth_weights(k, V, F, W, B, names)
+            elif k.split("|")[0] in ("pocketL", "pocketR", "coat", "pshirt", "ptrousers", "shells", "rope", "skirt", "tie", "stole", "bib", "tag", "flower", "chain", "orphrey", "cork", "lid", "anchorchain", "lead", "strap", "satchel", "satchelstraps", "braids", "ribbonL", "ribbonR", "belt", "buckle", "keys", "apron", "aband", "shawl", "stockings", "ccollar", "lapelLeft", "lapelRight"): w = s.cloth_weights(k, V, F, W, B, names)
             else: d, i = t.query(np.asarray(V, float), k=12); q = 1 / (d + .004) ** 2; w = (W[i] * (q / q.sum(1, keepdims=True))[..., None]).sum(1)
             if k.startswith(("LeftBoot", "LeftSole", "RightBoot", "RightSole")): S = k[:4] if k[0] == "L" else k[:5]; toe = names.index(S + "Toes"); z = w[:, toe].copy(); w = w * 0; w[:, toe] = np.clip(z, 0, 1); w[:, names.index(S + "Foot")] = 1 - w[:, toe]
             D[k + "|W"] = (w / w.sum(1, keepdims=True)).astype(np.float32)

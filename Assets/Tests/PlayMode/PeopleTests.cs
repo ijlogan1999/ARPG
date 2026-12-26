@@ -29,7 +29,7 @@ namespace DrownedStar.Tests
                 Vector3 at = hero.position + hero.right * 1.3f;
                 GameObject body = Object.Instantiate(prefab, at, hero.rotation);
                 Animator a = body.GetComponent<Animator>();
-                foreach (string set in prefab.name is "enemy_congregation_gunman" or "enemy_hearer" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : new[] { "people_1", "people_2", "people_3" })
+                foreach (string set in prefab.name is "enemy_congregation_gunman" or "enemy_hearer" or "enemy_named_nell_greeley" or "enemy_unseen_usher" or "enemy_elite_lantern_deacon" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : new[] { "people_1", "people_2", "people_3" })
                 using (var clips = new ActorAnimator(a, views.Clips, set, ClipLibrary.Shared))
                 {
                     a.cullingMode = AnimatorCullingMode.AlwaysAnimate; // the camera only renders for the pictures here
@@ -46,13 +46,14 @@ namespace DrownedStar.Tests
                         Debug.Log("[People] " + prefab.name + " " + gait + ": lower ankle " + foot.ToString("F3") + " m above the ground, arms " + arms);
                         if (speed == 0)
                         {
-                            Assert.That(foot, Is.InRange(0.0f, 0.18f), prefab.name + " stands on the ground");
+                            Assert.That(foot, Is.InRange(0.0f, 0.12f * (a.GetBoneTransform(HumanBodyBones.Head).position.y - at.y)), prefab.name + " stands on the ground");
                             if (set != "people_2") Assert.Less(Mathf.Max(arms.x, arms.y), 60, prefab.name + " lets the arms hang");
                             yield return Capture("people_" + prefab.name + "_game");
                         }
                         brain.enabled = false;
-                        Vector3 middle = (hero.position + at) / 2 + Vector3.up * 0.95f;
-                        _camera.transform.position = middle + hero.forward * 4.6f + hero.right * 1.6f + Vector3.up * 0.5f;
+                        float tall = Mathf.Max(1, (a.GetBoneTransform(HumanBodyBones.Head).position.y - at.y) / 1.75f); // step back for giants
+                        Vector3 middle = (hero.position + at) / 2 + Vector3.up * 0.95f * tall;
+                        _camera.transform.position = middle + hero.forward * 4.6f * tall + hero.right * 1.6f + Vector3.up * 0.5f;
                         _camera.transform.LookAt(middle);
                         for (int i = 0; i < 4; i++) { clips.Tick(Vector3.forward * speed, default, Time.deltaTime, false); yield return null; }
                         yield return Capture("people_" + prefab.name + "_" + gait + (set.StartsWith("people_") ? set.Substring(6) : ""));
