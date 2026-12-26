@@ -64,6 +64,20 @@ namespace DrownedStar.Game
             if (i < 0) classes.Add(entry); else classes[i] = entry;
         }
 
+        /// <summary>Puts a newer body in wherever the one of that name stands, and returns how many places that were (editor builder).</summary>
+        public int Replace(string prefabName, GameObject prefab)
+        {
+            int n = 0;
+            foreach (List<Entry> list in new[] { npcs, enemies })
+                for (int i = 0; i < list.Count; i++)
+                {
+                    if (list[i].prefab == null || list[i].prefab.name != prefabName) continue;
+                    list[i] = new Entry { id = list[i].id, prefab = prefab };
+                    n++;
+                }
+            return n;
+        }
+
         private static GameObject Find(List<Entry> list, string id)
         {
             foreach (Entry e in list) if (e.id == id && e.prefab != null) return e.prefab;

@@ -105,7 +105,7 @@ MonoBehaviour:
   - id: npc_winifred_oakes
     prefab: {fileID: 3151359036040218423, guid: cb42fd3b9008f5c40add81b26edae2ad, type: 3}
   - id: npc_hollis_marsh
-    prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
+    prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
   - id: npc_delphine_rook
     prefab: {fileID: 8971261199419174831, guid: c7acab9f51f1ccf45993305cca1e9cba, type: 3}
   - id: npc_ozias_pell
@@ -121,13 +121,13 @@ MonoBehaviour:
   - id: npc_ada_thessaly
     prefab: {fileID: 2606457895721695599, guid: becf857fc1e60de4f9bcdf8ed3bdcef7, type: 3}
   - id: npc_tom_greeley
-    prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
+    prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
   - id: npc_abijah_lowe
-    prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
+    prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
   - id: npc_eben_coffin
-    prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
+    prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
   - id: npc_townsfolk_male
-    prefab: {fileID: 2168620915964193402, guid: 57ca0edab01b0b9479cd9fe3098e72a8, type: 3}
+    prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
   - id: npc_townsfolk_female
     prefab: {fileID: 2606457895721695599, guid: becf857fc1e60de4f9bcdf8ed3bdcef7, type: 3}
   clips: {fileID: 11400000, guid: 67bf22358e6ad6a4cb05a13a413c56ca, type: 2}

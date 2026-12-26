@@ -132,6 +132,7 @@ namespace DrownedStar.Editor.Levels
             catalog.Sounds = Save(SoundBankBuilder.Create(db), "Assets/Settings/SoundBank.asset");
             ViewCatalog saved = Save(catalog, CatalogPath);
             if (File.Exists(HeroStage.HeroPrefabBuilder.PrefabPath)) HeroStage.HeroPrefabBuilder.Build();
+            PeopleBuilder.Fill(saved);
             return saved;
         }
 

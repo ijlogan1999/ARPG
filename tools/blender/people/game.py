@@ -1,0 +1,125 @@
+"""The light game model of a person.  blender -b -P game.py -- <id> [size]
+
+Reads hero/work/people/<id>.npz. Every part loses triangles down to its share, all lie on one sheet, the folds, colours and wear of the high model are baked onto it.
+-> Assets/Art/People/<id>/<id>.fbx (LOD0, LOD1, bones), T_<id>_{BaseColor,Normal,MaskMap}.png
+"""
+import sys, os, time
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hero"))
+import hl, bpy, numpy as np
+from mathutils import Vector, kdtree
+import fig_render as fr
+A = hl.args(); ID = A[0]; SIZE = int(A[1]) if len(A) > 1 else 2048; T0 = time.time()
+D = np.load(os.path.join(hl.WORK, "people", ID + ".npz")); OUT = os.path.join(hl.REPO, "Assets", "Art", "People", ID); os.makedirs(OUT, exist_ok=True)
+# part: triangles at LOD0, share of the sheet per area, kind of surface
+SHARE = dict(body=(3600, 1.5, "skin"), eyeLeft=(60, 1.5, "eye"), eyeRight=(60, 1.5, "eye"), LeftBoot=(420, 1, "leather"), RightBoot=(420, 1, "leather"), LeftSole0=(60, .6, "leather"), LeftSole1=(60, .6, "leather"), RightSole0=(60, .6, "leather"), RightSole1=(60, .6, "leather"),
+             pshirt=(260, 1, "knit"), scollar=(200, 1, "linen"), ptrousers=(1500, 1, "wool"), coat=(3000, 1, "wool"), ccollar=(260, 1, "wool"), lapelLeft=(160, 1, "wool"), lapelRight=(160, 1, "wool"), cap=(420, 1, "wool"), peak=(110, 1, "wool"), hair=(1500, .8, "hair"))
+OTHER = (400, 1, "wool")
+
+
+def nodes(m): t = m.node_tree; return t, t.nodes, t.nodes["Principled BSDF"]
+
+
+def surface(name, kind):
+    """Colour of the part times what years have done to it: lighter on worn folds, darker in the creases, dirt from below, a grain of its own."""
+    has = lambda q: name + "|" + q in D; m = hl.principled("H_" + name, hl.srgb(str(D[name + "|C"])), float(D[name + "|P"][2]), float(D[name + "|P"][3])); t, N, b = nodes(m); L = t.links.new
+    def new(k, **kw):
+        q = N.new(k)
+        for a, v in kw.items(): setattr(q, a, v)
+        return q
+    def math(op, a, c): q = new("ShaderNodeMath", operation=op, use_clamp=True); [L(v, q.inputs[i]) if not isinstance(v, (int, float)) else setattr(q.inputs[i], "default_value", v) for i, v in enumerate((a, c))]; return q.outputs[0]
+    def noise(scale, detail=4, rough=.6, stretch=None):
+        q = new("ShaderNodeTexNoise"); q.inputs["Scale"].default_value = scale; q.inputs["Detail"].default_value = detail; q.inputs["Roughness"].default_value = rough; v = geo.outputs["Position"]
+        if stretch: mp = new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = stretch; L(v, mp.inputs[0]); v = mp.outputs[0]
+        L(v, q.inputs["Vector"]); return q.outputs[0]
+    def mix(f, a, c, blend="MIX"):
+        q = new("ShaderNodeMix", data_type="RGBA", blend_type=blend); (L(f, q.inputs[0]) if not isinstance(f, float) else setattr(q.inputs[0], "default_value", f))
+        for i, v in ((6, a), (7, c)): L(v, q.inputs[i]) if not isinstance(v, tuple) else setattr(q.inputs[i], "default_value", v)
+        return q.outputs[2]
+    def ramp(v, *stops):
+        q = new("ShaderNodeValToRGB"); e = q.color_ramp.elements
+        while len(e) < len(stops): e.new(.5)
+        for i, (p, g) in enumerate(stops): e[i].position = p; e[i].color = (g, g, g, 1)
+        L(v, q.inputs[0]); return q.outputs[0]
+    geo = new("ShaderNodeNewGeometry"); base = tuple(hl.srgb(str(D[name + "|C"]))) + (1,)
+    if has("VC"): at = new("ShaderNodeAttribute", attribute_name="VC"); col = at.outputs["Color"]
+    else: col = mix(1.0, base, (1, 1, 1, 1), "MULTIPLY")
+    if kind == "eye": L(col, b.inputs["Base Color"]); return m
+    fine = {"wool": 420, "knit": 300, "linen": 500, "leather": 260, "skin": 380, "hair": 300}[kind]; amt = {"wool": .30, "knit": .26, "linen": .14, "leather": .22, "skin": .10, "hair": .4}[kind]
+    grain = ramp(noise(fine, 2, .7, (1, 1, .12) if kind == "hair" else None), (.30, 1 - amt), (.70, 1 + amt * .8)); col = mix(1.0, col, grain, "MULTIPLY")
+    blot = ramp(noise(9, 5, .62), (.32, .80 if kind != "skin" else .95), (.68, 1.16 if kind != "skin" else 1.04)); col = mix(1.0, col, blot, "MULTIPLY")
+    ao = new("ShaderNodeAmbientOcclusion", samples=12); ao.inputs["Distance"].default_value = .035; crease = ramp(ao.outputs["AO"], (.25, .52), (.92, 1.0)); col = mix(1.0, col, crease, "MULTIPLY")
+    rough = float(D[name + "|P"][2])
+    if kind in ("wool", "leather", "linen", "knit"):
+        z = new("ShaderNodeSeparateXYZ"); L(geo.outputs["Position"], z.inputs[0]); worn = ramp(geo.outputs["Pointiness"], (.505, 0), (.545, 1)); patch = ramp(noise(22, 4), (.42, 0), (.62, 1)); worn = math("MULTIPLY", worn, patch)
+        col = mix(math("MULTIPLY", worn, .42), col, tuple(np.minimum(np.array(base[:3]) * 2.6 + .02, 1)) + (1,))
+        low = math("MULTIPLY", ramp(z.outputs["Z"], (.0, 1), (.42, 0)), ramp(noise(26, 6, .7), (.36, .15), (.66, 1))); col = mix(math("MULTIPLY", low, .75), col, tuple(hl.srgb("#574b3a")) + (1,))
+    L(col, b.inputs["Base Color"]); r = ramp(noise(30, 4), (.3, max(rough - .10, .05)), (.7, min(rough + .08, 1))); L(r, b.inputs["Roughness"]) if not has("VR") else None
+    if has("VR"): at = new("ShaderNodeAttribute", attribute_name="VR"); L(at.outputs["Fac"], b.inputs["Roughness"])
+    bump = new("ShaderNodeBump"); bump.inputs["Distance"].default_value = {"wool": .0007, "knit": .0012, "linen": .0004, "leather": .0006, "skin": .0003, "hair": .0010}[kind]; bump.inputs["Strength"].default_value = .8; L(noise(fine, 3, .7, (1, 1, .12) if kind == "hair" else None), bump.inputs["Height"]); L(bump.outputs[0], b.inputs["Normal"])
+    return m
+
+
+def attribute(o, n, q):
+    a = D[n + "|" + q]
+    if q == "VC": a = np.where(a <= .04045, a / 12.92, ((np.maximum(a, 0) + .055) / 1.055) ** 2.4); at = o.data.attributes.new(q, "FLOAT_COLOR", "POINT"); at.data.foreach_set("color", np.concatenate([a, np.ones((len(a), 1))], 1).astype(np.float32).ravel())
+    else: at = o.data.attributes.new(q, "FLOAT", "POINT"); at.data.foreach_set("value", a.astype(np.float32).ravel())
+
+
+def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
+
+
+def only(*os_):
+    bpy.ops.object.select_all(action="DESELECT")
+    for o in os_: o.select_set(True)
+    bpy.context.view_layer.objects.active = os_[0]
+
+
+def apply(o, m): only(o); bpy.ops.object.modifier_apply(modifier=m.name)
+
+
+hl.reset(); names = [str(k) for k in D["names"]]; bones = [str(b) for b in D["bones"]]; HIGH, LOW = [], []
+for k in names:
+    V, F, S, P = D[k + "|V"], D[k + "|F"], D[k + "|S"], D[k + "|P"]; n, share, kind = SHARE.get(k, OTHER); fc = np.split(F, np.cumsum(S)[:-1]); W = D[k + "|W"]
+    h = hl.mesh("H_" + k, V, fc, None, True, surface(k, kind)); [attribute(h, k, q) for q in ("VC", "VR") if k + "|" + q in D]; [HIGH.append(h)]
+    if k in ("ccollar", "scollar"): fc = [t[::-1] for t in fc]  # their outer side is the back of the draft
+    l = hl.mesh("L_" + k, V, fc, None, True)
+    for j, b in enumerate(bones):
+        i = np.nonzero(W[:, j] > .01)[0]
+        if len(i):
+            g = l.vertex_groups.new(name=b)
+            for v in np.unique(np.round(W[i, j], 2)): g.add(i[np.round(W[i, j], 2) == v].tolist(), float(v), "REPLACE")
+    only(l); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=.0004); bpy.ops.mesh.delete_loose(); bpy.ops.object.mode_set(mode="OBJECT"); c = tris(l)
+    if c > n: m = l.modifiers.new("d", "DECIMATE"); m.ratio = n / c; m.use_collapse_triangulate = True; apply(l, m)
+    l["share"] = share; LOW.append(l); print("PART", k, c, "->", tris(l), "%.1f s" % (time.time() - T0), flush=True)
+
+# one sheet
+for l in LOW:
+    only(l); l.data.uv_layers.new(name="UVMap"); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.smart_project(angle_limit=np.radians(72), island_margin=.0, area_weight=.3, correct_aspect=False, scale_to_bounds=False); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode="OBJECT")
+    P = np.array([[*l.data.vertices[i].co] for i in range(len(l.data.vertices))]); U = np.empty(len(l.data.loops) * 2, np.float32); l.data.uv_layers[0].data.foreach_get("uv", U); U = U.reshape(-1, 2); l.data.calc_loop_triangles(); T = np.array([t.loops[:] for t in l.data.loop_triangles]); vi = np.array([q.vertex_index for q in l.data.loops]); X = P[vi[T]]; a3 = np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1).sum(); u = U[T]; e, g = u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]; a2 = np.abs(e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]).sum(); U *= np.sqrt(a3 / a2) * l["share"]; l.data.uv_layers[0].data.foreach_set("uv", U.ravel())
+only(*LOW); bpy.ops.object.join(); low = bpy.context.view_layer.objects.active; low.name = ID + "_LOD0"; low.data.name = low.name
+bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method="ADD", margin=3 / SIZE, shape_method="CONCAVE"); bpy.ops.object.mode_set(mode="OBJECT"); print("SHEET %.1f s" % (time.time() - T0), tris(low), "triangles", flush=True)
+
+# bake
+s = hl.gpu(32, (64, 64), False); s.cycles.bake_type = "NORMAL"; bk = s.render.bake; bk.use_selected_to_active = True; bk.cage_extrusion = .012; bk.max_ray_distance = .030; bk.margin = 8
+m = hl.principled("M_" + ID); low.data.materials.clear(); low.data.materials.append(m); t, N, b = nodes(m); im = N.new("ShaderNodeTexImage"); N.active = im
+def image(n, data): i = bpy.data.images.new(n, SIZE, SIZE, alpha=False, float_buffer=False); i.colorspace_settings.name = "Non-Color" if data else "sRGB"; im.image = i; return i
+def grab(i): a = np.empty(SIZE * SIZE * 4, np.float32); i.pixels.foreach_get(a); return a.reshape(SIZE, SIZE, 4)
+def store(i, n): i.filepath_raw = os.path.join(OUT, "T_%s_%s.png" % (ID, n)); i.file_format = "PNG"; i.save()
+only(low, *HIGH); bpy.context.view_layer.objects.active = low; R = {}
+for n, ty, data in (("Normal", "NORMAL", True), ("BaseColor", "DIFFUSE", False), ("rough", "ROUGHNESS", True), ("ao", "AO", True)):
+    R[n] = image(n, data); kw = dict(pass_filter={"COLOR"}) if ty == "DIFFUSE" else {}; s.cycles.samples = 32 if ty != "AO" else 96; bpy.ops.object.bake(type=ty, **kw); print("BAKED", n, "%.1f s" % (time.time() - T0), flush=True)
+store(R["Normal"], "Normal"); store(R["BaseColor"], "BaseColor"); r, a = grab(R["rough"]), grab(R["ao"]); k = np.ones_like(r); k[..., 0] = 0; k[..., 1] = a[..., 0]; k[..., 2] = 1; k[..., 3] = 1 - r[..., 0]
+mk = bpy.data.images.new("mask", SIZE, SIZE, alpha=True); mk.colorspace_settings.name = "Non-Color"; mk.alpha_mode = "CHANNEL_PACKED"; mk.pixels.foreach_set(k.astype(np.float32).ravel()); store(mk, "MaskMap")
+
+# bones, lighter version, file
+for h in HIGH: bpy.data.objects.remove(h)
+J = {b: Vector(map(float, p)) for b, p in zip(bones, D["J"])}; TT = {str(b): Vector(map(float, p)) for b, p in zip(D["Tn"], D["T"])}; import rig
+ar = bpy.data.armatures.new("Armature"); ao = hl.link(bpy.data.objects.new("Armature", ar)); only(ao); bpy.ops.object.mode_set(mode="EDIT"); Fr = rig.frames({q: np.array(v) for q, v in J.items()}, {q: np.array(v) for q, v in TT.items()})
+for q in rig.BONES: e = ar.edit_bones.new(q); e.head = J[q]; e.tail = J[rig.MAIN[q]] if q in rig.MAIN else TT[q]; e.align_roll(Vector(Fr[q][:, 2])); e.parent = ar.edit_bones[rig.PARENT[q]] if rig.PARENT[q] else None
+bpy.ops.object.mode_set(mode="OBJECT"); l1 = low.copy(); l1.data = low.data.copy(); l1.name = l1.data.name = ID + "_LOD1"; hl.link(l1); md = l1.modifiers.new("d", "DECIMATE"); md.ratio = .5; apply(l1, md)
+for o in (low, l1):
+    only(o); bpy.ops.object.vertex_group_limit_total(limit=4); bpy.ops.object.vertex_group_normalize_all(lock_active=False); o.parent = ao; o.modifiers.new("Armature", "ARMATURE").object = ao
+z = max(v.co.z for v in low.data.vertices); k = float(D["height"]) / z; ao.scale = (k, k, k); only(ao, low, l1); bpy.context.view_layer.objects.active = ao; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(hl.WORK, "people", ID + ".blend"), compress=True); only(ao, low, l1)
+bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, ID + ".fbx"), use_selection=True, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False, use_tspace=False, mesh_smooth_type="FACE", axis_forward="-Z", axis_up="Y", apply_scale_options="FBX_SCALE_ALL", use_armature_deform_only=False)
+print("GAME", ID, "LOD0", tris(low), "LOD1", tris(l1), "scale %.3f" % k, "%.1f s" % (time.time() - T0), flush=True)

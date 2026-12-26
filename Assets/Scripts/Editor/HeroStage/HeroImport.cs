@@ -115,7 +115,7 @@ namespace DrownedStar.Editor.HeroStage
         /// <summary>The avatar inside a file, or null.</summary>
         public static Avatar AvatarOf(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<Avatar>().FirstOrDefault();
 
-        private static ModelImporter Importer(string path)
+        internal static ModelImporter Importer(string path)
         {
             AssetDatabase.ImportAsset(path);
             if (AssetImporter.GetAtPath(path) is not ModelImporter m) throw new FileNotFoundException(path);
@@ -136,7 +136,7 @@ namespace DrownedStar.Editor.HeroStage
         }
 
         // Bones by name, and a T-pose made from the rest pose: arms level with the elbow hinge upright, palms down, legs as they stand.
-        private static HumanDescription Describe(GameObject model)
+        internal static HumanDescription Describe(GameObject model)
         {
             GameObject g = UnityEngine.Object.Instantiate(model);
             try

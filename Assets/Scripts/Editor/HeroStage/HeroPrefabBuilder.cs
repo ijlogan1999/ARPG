@@ -83,7 +83,7 @@ namespace DrownedStar.Editor.HeroStage
         }
 
         // Weapons are modelled in the frame of the old bodies' hands. The new hands have other axes, so the place is carried over by what a hand is made of: the way to the middle finger and the way across the knuckles.
-        private static void Sockets(GameObject body)
+        internal static void Sockets(GameObject body)
         {
             var old = (GameObject)Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(OldBody));
             try

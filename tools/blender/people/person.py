@@ -1,0 +1,121 @@
+"""People of the game: a body with its own proportions and face, dressed with the hero's patterns.  python person.py townsman [...]
+
+Everything is drafted and draped in the neutral pose of the game model.  -> hero/work/people/<id>.npz (high model, for look and bake)
+"""
+import os, sys
+import numpy as np
+HERE = os.path.dirname(os.path.abspath(__file__)); sys.path.insert(0, os.path.join(HERE, "..", "hero"))
+import plain as Pl, classes as K, figure as f, tailor as T, rig
+from hero import *
+from designs import two, flat, blades
+from sculpt import smoothstep
+OUT = os.path.join(T.WORK, "people"); os.makedirs(OUT, exist_ok=True)
+
+
+def head_ring(b, J, z, th, off):
+    """Points round the skull at height z above the head joint, th 0 = front."""
+    c = J["Head"]; V = b.V[(np.abs(b.V[:, 2] - c[2] - z) < .006) & (b.bone(("Head",)) > .5)]; m = V[:, :2].mean(0)
+    # ears are no part of the ring
+    V = V[np.abs(V[:, 0]) < .082]; r = T.hull_radius(V[:, :2] - m, np.zeros(2)); r = np.interp(np.angle(np.exp(1j * th)), np.append(T.TH, np.pi), np.append(r, r[0])) + off
+    return np.stack([m[0] + r * np.sin(th), m[1] - r * np.cos(th), np.full(len(th), c[2] + z)], 1)
+
+
+class Person(Pl.Plain, K.Man):
+    """Spec: prop (bones), len, sk (skin), face (list of (centre, radius, push, squash)), clothes."""
+    BELT, SHOE = .016, .150
+
+    def __init__(s, spec):
+        s.spec = spec; f.REST.clear(); f.FIT = None; K.make_body(spec["prop"], s.shape); f.fit(spec["len"]); f.POSES["person_a"] = f.POSES["a"]; s.SK = spec["skin"]
+        for k, v in spec.get("cut", {}).items(): setattr(s, k, v)
+        Hero.__init__(s, "person_a"); s.tag = spec["id"]
+
+    def shape(s, m, J):
+        h = J["Head"]
+        for c, r, d, q in s.spec["face"]:
+            for sx in ((1, -1) if c[0] else (1,)): m.inflate(h + np.array(c) * [sx, 1, 1], r, d, q)
+        return m.V
+
+    def mark(s, V, rgb, glow, rough):  # weather: red nose, cheeks and ears, grey round the eyes
+        q = V - s.J["Head"]; hd = s.b.bone(("Head", "Jaw")) > .4
+        bl = lambda c, r: np.exp(-(((q - c) / r) ** 2).sum(1))
+        red = (.8 * bl([0, -.125, .030], .020) + .5 * (bl([.045, -.085, .015], .026) + bl([-.045, -.085, .015], .026)) + .5 * (bl([.080, .0, .035], .025) + bl([-.080, .0, .035], .025))) * hd
+        dark = (bl([.033, -.10, .045], .013) + bl([-.033, -.10, .045], .013)) * hd
+        rgb = rgb * (1 - .30 * red[:, None] * np.array([.2, 1, 1.05])) * (1 - .22 * dark[:, None]); return V, np.clip(rgb, 0, 1), glow, rough
+
+    def jacket(s, col, inside, hem=.80, closed=True, last=-.02, **kw):
+        """closed: buttoned to the neck, with a turn-down collar. Otherwise open over the chest, with lapels."""
+        s.COAT = dict(d=.0085, hem=two(flat(hem), flat(hem)), flare=two(flat(.05), flat(.05)), sleeve=(1.05, 1.05), **(dict(overlap=(.0, .0), throat=1.462) if closed else dict(overlap=(.055, .045), neck_open=.35, vopen=(.045, .040), zbreak=1.225)), folds=(5.5, .002, .006), wide=.0, pad=.004, st=s.ST,
+                      cuff_ease=.026, ease_waist=.030, ease_above=.026, ease_hip=.034, ease_free=.032, sleeve_ease=.024, belt=False, vent=.93, nl=40, **kw)
+        draft = K.C.coat
+        def buttoned(*a, **k):  # the fronts meet in the middle and are held from the throat to the last button
+            g = draft(*a, **k); x, y = (g.ids[S + "F"][:, 0] for S in ("Left", "Right")); z = g.panels["LeftFront"]["X"][:, 0, 2]; n = int((z > s.J["Hips"][2] + last).sum()); g.sew(x[g.nt:n], y[g.nt:n]); return g
+        K.C.coat = buttoned if closed else draft
+        try: K.Man.coat_(s, col, inside, frames=70)
+        finally: K.C.coat = draft
+        s.P.pop("rsleeve", None); closed or s.lapels()
+        for k in () if closed else ("lapelLeft", "lapelRight"): V, F, _c, *r = s.P[k]; s.P[k] = (V, F, col, *r); s.P.paint(k, None)
+        if closed: s.collar_of("ccollar", s.g, s.V, col, stand=.034, leaf=.062, point=.020)
+        q = [s.Vs[s.gs.panels[k]["id"][:int(len(s.gs.panels[k]["id"]) * .92)]].reshape(-1, 3) for k in s.gs.panels if "Sleeve" in k]; W, F, *r = s.P["pshirt"]; far = T.cKDTree(np.concatenate(q)).query(W)[0] > .0015; s.P["pshirt"] = (W, [t for t in F if far[list(t)].any()], *r)
+
+    def collar_of(s, name, g, V, col, **kw):
+        """The soft turn-down collar of the shirt, sewn to the neckline of another garment."""
+        keep, old = (s.gs, s.Vs), s.P.pop("scollar", None); s.gs, s.Vs = g, V; s.collar_on(**kw); V, F, _c, *r = s.P.pop("scollar"); s.P.put(name, V, F, col, *r); s.gs, s.Vs = keep
+        if old: s.P["scollar"] = old
+
+    def under_cap(s, z0=.078, tilt=9):
+        """Hair shows only below the band."""
+        A, t = s.M["Head"]; V, F, *r = s.P["hair"]; q = (V - t) @ np.linalg.inv(A).T - s.J["Head"]; q = q @ rig.rot(rig.X, tilt); out = q[:, 2] < z0 + .004; s.P["hair"] = (V, [t for t in F if out[list(t)].any()], *r)
+        V, F, *r = s.P["body"]; q = ((V - t) @ np.linalg.inv(A).T - s.J["Head"]) @ rig.rot(rig.X, tilt); s.P["body"] = (V, [t for t in F if (q[list(t), 2] < z0 + .010).any()], *r)  # nor does the skull
+
+    def cap(s, col="#3a3833", tilt=9, z0=.080):
+        """A flat cap: band, soft crown pulled forward over a stiff peak."""
+        J, b = s.J, s.b; n = 72; th = np.linspace(-np.pi, np.pi, n, endpoint=False); base = head_ring(b, J, z0, th, .004); c = base.mean(0); o = base - c; o[:, 2] = 0; r = np.linalg.norm(o, axis=1)[:, None]; o /= r; R = []
+        fr = .5 + .5 * np.cos(th)  # 1 in front
+        for up, out in ((-.004, .0), (.012, .003), (.028, .010), (.042, .016), (.053, .015), (.063, .006), (.071, -.010), (.077, -.032), (.080, -.058), (.082, -.085)):
+            w = .004 * np.sin(5 * th + 1.1) * smoothstep(up / .03) + .003 * np.sin(9 * th + 2.0) * smoothstep(up / .04); rr = np.maximum(r[:, 0] + out + w + .010 * fr * smoothstep((up - .02) / .03) * (out > 0), .004)
+            R.append(c + o * rr[:, None] + np.stack([0 * th, 0 * th, up + .010 * (1 - fr) * smoothstep(up / .03) - .010 * fr * smoothstep((up - .03) / .02)], 1))
+        R = np.array(R); X = R.reshape(-1, 3); F = T.grid_faces(len(R), n); i = np.arange(len(R) * n).reshape(len(R), n); F = np.concatenate([F, np.stack([i[:-1, -1], i[1:, -1], i[1:, 0], i[:-1, 0]], 1)]); X = np.concatenate([X, [R[-1].mean(0)]]); top = [(i[-1, k], len(X) - 1, i[-1, (k + 1) % n]) for k in range(n)]
+        a = np.radians(np.linspace(-52, 52, 25)); P = []
+        for t in np.linspace(0, 1, 7):
+            q = np.stack([np.interp(a, th, base[:, k]) for k in range(3)], 1); d = q - c; d[:, 2] = 0; d /= np.linalg.norm(d, axis=1)[:, None]; reach = .046 * np.cos(a / np.radians(52) * np.pi / 2) ** .6; P.append(q + d * (reach * t + .002)[:, None] + np.stack([0 * a, 0 * a, .004 - .016 * t ** 1.4 - .010 * (a / .9) ** 2 * t], 1))
+        P = np.array(P); Rt = rig.rot(rig.X, tilt); go = lambda x: rig.skin((x - c) @ Rt.T + c, np.tile(np.eye(len(b.names))[b.names.index("Head")], (len(x), 1)), s.M, b.names)
+        s.P.put("cap", go(X), [*map(tuple, F), *top], col, .0022, 1, .92); s.P.put("peak", go(P.reshape(-1, 3)), T.grid_faces(7, 25), col, .0034, 1, .85)
+
+    def dress(s): s.spec["dress"](s); return s
+
+    def hide(s, under, over, margin=.030, reach=.050):
+        """What lies under other cloth goes, but for a margin along the edges of that cloth."""
+        V, F, *r = s.P[under]; V = np.asarray(V, float); N = T.Body(V, np.array([t if len(t) == 4 else (*t, t[-1]) for t in F])).N; gone = np.zeros(len(V), bool)
+        for o in over:
+            X, G = np.asarray(s.P[o][0], float), s.P[o][1]; d, i = T.cKDTree(X).query(V); e = np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in G]), 1); u, c = np.unique(e, axis=0, return_counts=True); rim = X[np.unique(u[c == 1])]
+            gone |= (d < reach) & (((X[i] - V) * N).sum(1) > .6 * d) & ((T.cKDTree(rim).query(V)[0] > margin) if len(rim) else True)
+        if under == "body": gone &= V[:, 2] < s.J2["Neck"][2] + .02  # the neck stays whole inside the collar
+        F = [t for t in F if not gone[list(t)].all()]; u = np.unique(np.concatenate([np.asarray(t) for t in F])); m = np.full(len(V), -1); m[u] = np.arange(len(u)); s.P[under] = (V[u].astype(np.float32), [tuple(m[list(t)]) for t in F], *r); vc = s.P.__dict__.get("vc", {})
+        if under in vc: vc[under] = tuple(None if a is None else np.asarray(a)[u] for a in vc[under])
+
+    def save(s):
+        """The parts, the bones and for every part the weights of the body under it."""
+        p = os.path.join(OUT, s.spec["id"] + ".npz"); s.P.save(p); D = dict(np.load(p)); W = np.asarray(s.b.W, np.float32); B = s.body.V if hasattr(s.body, "V") else np.asarray(s.body); t = T.cKDTree(B); names = list(s.b.names); one = lambda n, k: np.tile(np.eye(len(names), dtype=np.float32)[names.index(k)], (n, 1))
+        for k, (V, *_r) in s.P.items():
+            if k in ("cap", "peak", "hair") or k.startswith("eye"): w = one(len(V), "Head")
+            else: d, i = t.query(np.asarray(V, float), k=12); q = 1 / (d + .004) ** 2; w = (W[i] * (q / q.sum(1, keepdims=True))[..., None]).sum(1)
+            if k.startswith(("LeftBoot", "LeftSole", "RightBoot", "RightSole")): S = k[:4] if k[0] == "L" else k[:5]; toe = names.index(S + "Toes"); z = w[:, toe].copy(); w = w * 0; w[:, toe] = np.clip(z, 0, 1); w[:, names.index(S + "Foot")] = 1 - w[:, toe]
+            D[k + "|W"] = (w / w.sum(1, keepdims=True)).astype(np.float32)
+        D.update(bones=np.array(names), J=np.array([s.J2[n] for n in names]), Tn=np.array(list(s.T2)), T=np.array([s.T2[n] for n in s.T2]), height=np.float32(s.spec["height"])); np.savez_compressed(p, **D); return p
+
+
+def townsman(s):
+    s.skin(); s.eyes(); s.boots(); s.shirt(); s.trousers(); s.jacket("#3d3a30", "#4a4336"); s.cap()
+    s.P["pshirt"] = (*s.P["pshirt"][:2], "#55564f", *s.P["pshirt"][3:]); s.P.pop("scollar"); s.hair(n=420, seed=8); s.under_cap()
+    s.hide("pshirt", ["coat"], .035); s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05)
+
+
+SPEC = dict(
+    npc_townsfolk_male=dict(id="npc_townsfolk_male", height=1.76, skin="#a5836d", prop={"Spine": (1.05, 1, 1.12), "Hips": (1.03, 1, 1.05), "Head": (1.02, 1.0, 1.02), "UpperArm": (.96, 1.06, .96), "LowerArm": (1.0, 1.05, 1.0), "UpperLeg": (.93, 1.06, .95)},
+        len={"UpperLeg": .98, "LowerLeg": .97, "Spine": .98, "Chest": .98, "Neck": .78}, cut=dict(ST=(.214, .012, 1.494), OPEN=0, SH=dict(Pl.Plain.SH, st=(.206, .012, 1.490), neck=(.064, .012, 1.530), throat=1.497, ease_above=.018), TR=(1.12, .078)),
+        face=[((0, -.128, .028), .017, .004, (1.2, 1, .9)), ((.050, -.075, -.018), .030, .004, (1, 1, 1)), ((.0, -.105, -.060), .026, .003, (1.2, 1, .8)), ((.034, -.104, .068), .016, .003, (1.4, 1, .6))], dress=townsman))
+
+if __name__ == "__main__":
+    for i in sys.argv[1:]:
+        old = os.path.join(OUT, i + ".npz"); os.path.exists(old) and os.remove(old)  # a failed build must not leave the last one to be looked at
+        h = Person(SPEC[i]).dress(); print(h.save(), {k: len(v[0]) for k, v in h.P.items()}, flush=True)
