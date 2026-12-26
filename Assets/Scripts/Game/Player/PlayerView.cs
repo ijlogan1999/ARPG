@@ -1,6 +1,9 @@
 using DrownedStar.Core.Actors;
+using DrownedStar.Core.Entities;
+using DrownedStar.Core.Items;
 using DrownedStar.Core.Session;
 using DrownedStar.Game.Animation;
+using DrownedStar.Game.HeroStage;
 using DrownedStar.Game.Util;
 using UnityEngine;
 
@@ -13,6 +16,8 @@ namespace DrownedStar.Game.Player
         private CharacterController _body;
         private ActorAnimator _animator;
         private Character _player;
+        private HeroWorn _worn;
+        private Equipment _equipment;
         private PlayerActions _actions;
         private float _frozenFor, _stateTime;
         private string _state;
@@ -33,7 +38,9 @@ namespace DrownedStar.Game.Player
             var view = go.AddComponent<PlayerView>();
             view._player = player;
             view._actions = actions;
-            view._animator = new ActorAnimator(go.GetComponent<Animator>(), views.Clips, player.ClassId, ClipLibrary.Shared);
+            view._worn = go.GetComponent<HeroWorn>();
+            view._equipment = session.Items.Equipment;
+            view._animator = new ActorAnimator(go.GetComponent<Animator>(), views.Clips, SetsOf(go, player.ClassId));
             go.GetComponent<Animator>().cullingMode = AnimatorCullingMode.AlwaysAnimate; // the gun's muzzle follows the hand
             view.Props = new HeldProps(go, views, session);
             session.PlayerHit += (_, r) => { if (r.LifeLost > 0) view._animator.Flinch(); };
@@ -44,6 +51,17 @@ namespace DrownedStar.Game.Player
             return view;
         }
 
+        /// <summary>Where a body looks for its clips.</summary>
+        internal static string[] SetsOf(GameObject body, string classId) =>
+            body.GetComponent<HeroWorn>() != null ? new[] { HeroWorn.ClipSet, classId, ClipLibrary.Shared } : new[] { classId, ClipLibrary.Shared };
+
+        // Items found in the game change how she looks.
+        private void Dress()
+        {
+            if (_worn == null) return;
+            _worn.Wear(slot => _equipment.Get(slot == "body" ? EquipmentSlot.Body : slot == "hands" ? EquipmentSlot.Hands : slot == "feet" ? EquipmentSlot.Feet : EquipmentSlot.Belt)?.DefinitionId, Props.HasBook);
+        }
+
         /// <summary>Moves the body and tells Core where it ended up.</summary>
         public void Move(Vector3 velocity, float dt)
         {
@@ -52,6 +70,7 @@ namespace DrownedStar.Game.Player
             _player.SetPosition(transform.position.ToCore());
             _frozenFor -= dt;
             Props.Tick(_actions.RiteProp);
+            Dress();
             _animator.Tick(transform.InverseTransformDirection(velocity), Pose(dt), dt, _frozenFor > 0 || _player.IsFrozen);
         }
 
@@ -78,6 +97,7 @@ namespace DrownedStar.Game.Player
             _body.enabled = false;
             transform.position = position;
             _body.enabled = true;
+            if (_worn != null) _worn.Settle();
             _player.SetPosition(position.ToCore());
         }
     }

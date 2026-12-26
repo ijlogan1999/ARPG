@@ -14,7 +14,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: DrownedStar.Game::DrownedStar.Game.ViewCatalog
   classes:
   - id: occult_scholar
-    prefab: {fileID: 2637743743998010337, guid: 212f8354571c135409470c3a38e6546e, type: 3}
+    prefab: {fileID: 5066901605244343468, guid: 4ccb711d084aba4429fb9f50207fe8a7, type: 3}
   - id: gunfighter
     prefab: {fileID: 8236736071531411348, guid: 89500177869d0c34683f00a467b10707, type: 3}
   - id: zealot

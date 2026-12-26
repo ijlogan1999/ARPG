@@ -698,4 +698,19 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: 2663e647077680042ae422356822a2b6, type: 3}
     speed: 3.91
     loop: 1
+  - set: occult_scholar_hero
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 13917e9cddfd8764dbf6290b8e8b1aef, type: 3}
+    speed: 0
+    loop: 1
+  - set: occult_scholar_hero
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 1b8c1191f7e79f8418e992682bed98b8, type: 3}
+    speed: 1.32
+    loop: 1
+  - set: occult_scholar_hero
+    name: run
+    clip: {fileID: -623603649343465320, guid: 244662bec5acd9641b1219fd59dc887f, type: 3}
+    speed: 4.2
+    loop: 1
   baseHumanScale: 1.0177704

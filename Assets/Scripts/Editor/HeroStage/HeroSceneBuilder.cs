@@ -232,7 +232,7 @@ namespace DrownedStar.Editor.HeroStage
             return r;
         }
 
-        private static Light Glow(GameObject body, HeroLamp k)
+        internal static Light Glow(GameObject body, HeroLamp k)
         {
             Transform bone = body.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name == k.bone);
             if (bone == null || !ColorUtility.TryParseHtmlString(k.color, out Color c)) { Debug.LogWarning("[HeroStage] no place or colour for the light of " + k.zone); return null; }
@@ -255,7 +255,7 @@ namespace DrownedStar.Editor.HeroStage
         }
 
         // Renderers by level, bounds wide enough for every pose, shadows from all.
-        private static void Meshes(GameObject root, GameObject body, HeroFile file)
+        internal static void Meshes(GameObject root, GameObject body, HeroFile file)
         {
             var levels = new SortedDictionary<int, List<Renderer>>();
             Transform hips = body.GetComponentsInChildren<Transform>().First(t => t.name == "Hips");

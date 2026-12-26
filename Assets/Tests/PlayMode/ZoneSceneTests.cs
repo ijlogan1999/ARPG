@@ -20,7 +20,7 @@ namespace DrownedStar.Tests
         /// <summary>Places to photograph.</summary>
         protected abstract (string name, float x, float z)[] Spots { get; }
         protected override string SceneName => ZoneRuntime.ScenePath(Zone);
-        protected override GameLaunch Start => new GameLaunch { ClassId = "gunfighter", Name = "Test", Level = 8, FixedSeed = true };
+        protected override GameLaunch Start => new GameLaunch { ClassId = System.Environment.GetEnvironmentVariable("DROWNED_STAR_CLASS") ?? "gunfighter", Name = "Test", Level = 8, FixedSeed = true }; // the variable lets one run look at another body
 
         [UnityTest, Timeout(600000)]
         public IEnumerator EveryPlaceCanBeReached()

@@ -130,7 +130,9 @@ namespace DrownedStar.Editor.Levels
             catalog.Set(classes, enemies, props, npcs, library);
             catalog.Effects = EffectSetBuilder.Create();
             catalog.Sounds = Save(SoundBankBuilder.Create(db), "Assets/Settings/SoundBank.asset");
-            return Save(catalog, CatalogPath);
+            ViewCatalog saved = Save(catalog, CatalogPath);
+            if (File.Exists(HeroStage.HeroPrefabBuilder.PrefabPath)) HeroStage.HeroPrefabBuilder.Build();
+            return saved;
         }
 
         internal static ViewCatalog.Entry Entry(string id, string group)

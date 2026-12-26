@@ -56,6 +56,14 @@ namespace DrownedStar.Game
             enemies = enemyEntries;
         }
 
+        /// <summary>Puts another body in for one class (editor builder).</summary>
+        public void SetClass(string id, GameObject prefab)
+        {
+            int i = classes.FindIndex(e => e.id == id);
+            var entry = new Entry { id = id, prefab = prefab };
+            if (i < 0) classes.Add(entry); else classes[i] = entry;
+        }
+
         private static GameObject Find(List<Entry> list, string id)
         {
             foreach (Entry e in list) if (e.id == id && e.prefab != null) return e.prefab;

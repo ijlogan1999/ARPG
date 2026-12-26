@@ -49,7 +49,7 @@ namespace DrownedStar.Game
             {
                 string id = Db.ClassesData.Classes[i].Id;
                 GameObject go = Instantiate(views.ClassPrefab(id), stands[i].position, stands[i].rotation, stands[i]);
-                _figures.Add(new ActorAnimator(go.GetComponent<Animator>(), views.Clips, id, ClipLibrary.Shared));
+                _figures.Add(new ActorAnimator(go.GetComponent<Animator>(), views.Clips, Player.PlayerView.SetsOf(go, id)));
             }
             _sounds = new SoundPlayer(Db.SoundsData, views.Sounds, settings.Audio, transform);
             _music = new MusicDirector(_sounds, Db.SoundsData.Music);

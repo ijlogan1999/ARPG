@@ -16,7 +16,11 @@ namespace DrownedStar.Game.Animation
         private readonly GameDatabase _db;
         private readonly Transform _right, _left;
         private readonly Dictionary<string, GameObject> _made = new Dictionary<string, GameObject>();
+        private readonly bool _bookOnBelt;
         private string _rightId, _leftId;
+
+        /// <summary>A book is equipped in the off hand.</summary>
+        public bool HasBook { get; private set; }
 
         /// <summary>Finds the hand sockets of a body.</summary>
         public HeldProps(GameObject body, ViewCatalog views, GameSession session)
@@ -24,6 +28,7 @@ namespace DrownedStar.Game.Animation
             _views = views;
             _equipment = session.Items.Equipment;
             _db = session.Db;
+            _bookOnBelt = body.GetComponent<HeroStage.HeroWorn>() != null; // she carries it chained to her belt, not in her hand
             foreach (Transform t in body.GetComponentsInChildren<Transform>(true))
             {
                 if (t.name == "prop_r") _right = t;
@@ -38,6 +43,8 @@ namespace DrownedStar.Game.Animation
         public void Tick(string riteProp)
         {
             string main = ClassOf(EquipmentSlot.MainHand), off = ClassOf(EquipmentSlot.OffHand);
+            HasBook = off == "tome";
+            if (HasBook && _bookOnBelt) off = null;
             string right = riteProp ?? main;
             Swap(ref _rightId, right, _right, "r");
             Swap(ref _leftId, off ?? (right == "brass_knuckles" ? right : null), _left, "l");
