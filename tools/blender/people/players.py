@@ -22,7 +22,7 @@ class Body(Foe):
 
 class Wedge(Body):
     """Tall, flat shoulders, no hips. The blast took the brim, the ear and the cheek on one side; the iron went into his flank."""
-    LONG = ("coat",); BELL = (.86, .10)
+    LONG = ("coat",); BELL = (.88, .10)
 
     def shape(s, m, J): super().shape(m, J); return K.Gun.shape(m, J)
 
@@ -54,7 +54,7 @@ def gunfighter(s):
     s.P["pshirt"] = keep["pshirt"]; K.DS.ring_collar(s.P, s.D, s.V, s.g, .085, .055, "#4d3a28"); s.front("waistcoat"); s.front("belt", .05); s.front("ptrousers", .02, 1.03)
     shade(s, "coat", ("#8a7450", lambda V: .34 * smoothstep((V[:, 2] - 1.36) / .10) * np.clip(.8 + noise(V, .05, 6), 0, 1)), ("#2c2118", lambda V: .5 * smoothstep((.62 + .14 * noise(V, .15, 9) - V[:, 2]) / .30)), ("#6b5638", lambda V: .3 * smoothstep(noise(V, .11, 14) / .7)))
     s.short("#2e2620", seed=5, n=620); K.Gun.hat(s); s.rigid.update(hat="Head", hatband="Head"); V, F, *q = s.P["hair"]; top = np.asarray(s.P["hat"][0], float); keepz = s.J2["Head"][2] + .085; X = np.asarray(V); s.P["hair"] = (V, [t for t in F if X[list(t), 2].min() < keepz], *q)
-    s.tuck("waistcoat", "coat"); s.inside("body", low=1.0); s.inside("pshirt", low=9); s.hide("pshirt", ["waistcoat"], .035, .05); s.hide("body", ["waistcoat", "coat"], .035); s.hide("ptrousers", ["waistcoat"], .05)
+    s.tuck("waistcoat", "coat"); s.tuck("ptrousers", "coat", gap=.045, by=.024); s.inside("body", low=1.0); s.inside("pshirt", low=9); s.hide("pshirt", ["waistcoat"], .035, .05); s.hide("body", ["waistcoat", "coat"], .035); s.hide("ptrousers", ["waistcoat"], .05)
 
 
 class Block(Body):

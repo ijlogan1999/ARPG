@@ -9,6 +9,11 @@ from woman import Woman, brows
 
 class Fellow(Person):
     band, belt, crown, head, topz, hat_, keys, brooch, under_apron, apron = (Woman.__dict__[k] for k in ("band", "belt", "crown", "head", "topz", "hat_", "keys", "brooch", "under_apron", "apron"))
+    cowl, dome, root, wisps, bob = (Woman.__dict__[k] for k in ("cowl", "dome", "root", "wisps", "bob"))
+
+    def slick(s, col, grey=0, seed=5):
+        """Combed back with water, as a man of 1928 wears it: ears free, short at the nape."""
+        Woman.updo(s, col, grey, bun=0, off=.0060, part=.030, seed=seed, low=-.036, ang=(152, 146, 130, 114, 104, 92, 73, 50, 0)); s.scalp(col="#%02x%02x%02x" % tuple(int(.5 * int(col[k:k + 2], 16)) for k in (1, 3, 5)))
 
     def mark(s, V, rgb, glow, rough): V, rgb, glow, rough = super().mark(V, rgb, glow, rough); return V, np.clip(brows(s, rgb, .75, 1.35), 0, 1), glow, rough
 
@@ -48,9 +53,9 @@ class Fellow(Person):
 
 
 def amos(s): s.base("#23282f", "#9d927a"); s.tie("#1c1d20"); s.coat_over("#2a323d", "#23262b", ease_waist=.022); s.P.pop("scollar"); s.P.pop("tie"); s.coatbuttons((1.40, 1.31, 1.22, 1.15), r=.010, col="#8a7440", loose=2); s.belt(1.105, "#1e1a17"); s.keys(1.105, th=-42); s.pocket("pocketL", "Left", 1.37, .070, .150, .095, "#2d3541"); s.cap("#232a33", tilt=5); s.short("#77726a", cap=5); s.moustache("#7d776e"); s.finish()
-def silas(s): s.base("#37332d", "#a3977f"); s.tie("#6d5a33"); s.vest("#4d2723"); s.short("#33261c", seed=5, n=700); s.moustache("#33261c", droop=.006); s.finish(True)
+def silas(s): s.base("#37332d", "#a3977f"); s.tie("#6d5a33"); s.vest("#4d2723"); s.slick("#3a2c21", .10); s.moustache("#33261c", droop=.006); s.finish(True)
 def ozias(s): s.base("#37332d", "#a89c84"); s.vest("#4f4234", waist=.022, hem=1.0); s.short("#43362a", seed=11, cap=6); s.cap("#574536", tilt=6); s.moustache("#43362a", n=40, droop=.013); s.finish(True)
-def dutch(s): s.base("#26272a", "#a79c86"); s.tie("#4a2419"); s.coat_over("#2a2b2e", "#1f1f21", throat=1.31, hem=.78); s.coatbuttons((1.24, 1.15), r=.010, loose=-1); s.short("#2a221c", seed=6, n=600); s.hat_("#312f2d", [(.058, -.006), (.040, -.010), (.018, -.008), (.004, -.003), (.0015, .006), (.0015, .030), (-.002, .058), (-.008, .082), (-.020, .096), (-.040, .098), (-.070, .090)], lift=.085, back=.006, up=.004); s.finish()
+def dutch(s): s.base("#26272a", "#a79c86"); s.tie("#4a2419"); s.coat_over("#2a2b2e", "#1f1f21", throat=1.31, hem=.78); s.coatbuttons((1.24, 1.15), r=.010, loose=-1); s.slick("#2e2620", .15, seed=6); s.hat_("#312f2d", [(.058, -.006), (.040, -.010), (.018, -.008), (.004, -.003), (.0015, .006), (.0015, .030), (-.002, .058), (-.008, .082), (-.020, .096), (-.040, .098), (-.070, .090)], lift=.085, back=.006, up=.004); s.finish()
 
 
 _b = Pe.SPEC["npc_townsfolk_male"]; SPEC = {}

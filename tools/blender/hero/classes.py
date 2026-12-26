@@ -43,7 +43,7 @@ class Man(Hero):
     def skin(s, keep_z=1.36, fore=("LowerArm", "Hand", "Thumb", "Index", "Middle", "Ring", "Little")):
         b, J = s.b, s.J; V = b.V.copy(); n = len(V); rgb = np.tile(hexc(s.SK), (n, 1)) * (1 + .07 * noise(V, .05, 1) + .03 * noise(V, .012, 2))[:, None]; glow = np.zeros(n); rough = np.full(n, .5); q = V - J["Head"]
         beard = smoothstep((.020 - q[:, 2]) / .02) * smoothstep((q[:, 2] + .085) / .02) * smoothstep((.02 - q[:, 1]) / .03) * (b.bone(("Head", "Jaw", "Neck")) > .4); rgb = rgb * (1 - .30 * beard[:, None]) + hexc("#4d463f") * .30 * beard[:, None]
-        V, rgb, glow, rough = s.mark(V, rgb, glow, rough); arm = b.bone(fore); keep = (b.bone(("Head", "Neck", "Jaw", "Eye", "UpperChest", "Shoulder")) > .3) & (V[:, 2] > keep_z) | (arm > .3); F = b.F[keep[b.F].all(1)]; u = np.unique(F); m = np.full(n, -1); m[u] = np.arange(len(u)); X = rig.skin(V, b.W, s.M, b.names)[u]; s.P.put("body", X, m[F], SKIN, 0, 0, .5); s.P.paint("body", np.clip(rgb[u], 0, 1), glow[u] * 9, rough[u])
+        V, rgb, glow, rough = s.mark(V, rgb, glow, rough); arm = b.bone(fore); keep = (b.bone(("Head", "Neck", "Jaw", "Eye", "UpperChest", "Chest", "Shoulder")) > .3) & (V[:, 2] > keep_z) | (arm > .3); F = b.F[keep[b.F].all(1)]; u = np.unique(F); m = np.full(n, -1); m[u] = np.arange(len(u)); X = rig.skin(V, b.W, s.M, b.names)[u]; s.P.put("body", X, m[F], SKIN, 0, 0, .5); s.P.paint("body", np.clip(rgb[u], 0, 1), glow[u] * 9, rough[u])
 
     def eyes(s):
         for S in ("Left", "Right"):

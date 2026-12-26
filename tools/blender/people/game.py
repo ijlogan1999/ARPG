@@ -99,6 +99,16 @@ def attribute(o, n, q):
 def tris(o): return sum(len(p.vertices) - 2 for p in o.data.polygons)
 
 
+def part_legs(o, k, w):
+    """Where the thighs touch, the baking rays would start inside the other leg. The legs are moved apart by up to three centimetres for the bake."""
+    if k not in ("ptrousers", "body") or "crotch" not in D: return
+    X = np.empty(len(o.data.vertices) * 3, np.float32); o.data.vertices.foreach_get("co", X); X = X.reshape(-1, 3); g = np.sign(w); t = np.clip((float(D["crotch"]) - X[:, 2]) / .05, 0, 1); u = g * X[:, 0]
+    d = (g * .03 * np.clip(1 - u / .13, 0, 1) * t * t * (3 - 2 * t)).astype(np.float32); X[:, 0] += d; o.data.vertices.foreach_set("co", X.ravel()); o.data.attributes.new("parted", "FLOAT", "POINT").data.foreach_set("value", d); o.data.update()
+
+
+def leg_side(W): return sum(W[:, bones.index("Left" + q)] - W[:, bones.index("Right" + q)] for q in ("UpperLeg", "LowerLeg"))
+
+
 def only(*os_):
     bpy.ops.object.select_all(action="DESELECT")
     for o in os_: o.select_set(True)
@@ -122,6 +132,8 @@ for k in names:
             for v in np.unique(np.round(W[i, j], 2)): g.add(i[np.round(W[i, j], 2) == v].tolist(), float(v), "REPLACE")
     only(l); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=.0004); bpy.ops.mesh.delete_loose(); bpy.ops.object.mode_set(mode="OBJECT"); c = tris(l)
     if c > n: m = l.modifiers.new("d", "DECIMATE"); m.ratio = n / c; m.use_collapse_triangulate = True; apply(l, m)
+    part_legs(h, k, leg_side(D[k + "|W"]))
+    sg = {l.vertex_groups[b_].index: g_ for b_, g_ in ((bone(a_ + q), g_) for a_, g_ in (("Left", 1), ("Right", -1)) for q in ("UpperLeg", "LowerLeg")) if b_ in l.vertex_groups}; part_legs(l, k, np.array([sum(sg.get(q.group, 0) * q.weight for q in v.groups) for v in l.data.vertices]))
     l["share"] = share; LOW.append(l); print("PART", k, c, "->", tris(l), "%.1f s" % (time.time() - T0), flush=True)
 
 # one sheet
@@ -144,6 +156,8 @@ hl_ = R["weave"] = image("weave", True)
 for h in HIGH:  # which parts are cloth
     t2, N2, b2 = nodes(h.data.materials[0]); L2 = t2.links; [L2.remove(q) for n_ in ("Emission Color", "Emission Strength") for q in list(b2.inputs[n_].links)]; w_ = WOVEN.get(SHARE.get(h.name[2:], OTHER)[2], 0.0); b2.inputs["Emission Color"].default_value = (w_, w_, w_, 1); b2.inputs["Emission Strength"].default_value = 1
 s.cycles.samples = 8; bpy.ops.object.bake(type="EMIT")
+if "parted" in low.data.attributes:  # the legs back to where they belong
+    X = np.empty(len(low.data.vertices) * 3, np.float32); low.data.vertices.foreach_get("co", X); d = np.empty(len(low.data.vertices), np.float32); low.data.attributes["parted"].data.foreach_get("value", d); X[0::3] -= d; low.data.vertices.foreach_set("co", X); low.data.attributes.remove(low.data.attributes["parted"]); low.data.update()
 low.data.calc_loop_triangles(); T3 = [t_ for t_ in low.data.loop_triangles]; U3 = low.data.uv_layers[0].data; q_ = [(t_.area, abs((U3[t_.loops[1]].uv - U3[t_.loops[0]].uv).cross(U3[t_.loops[2]].uv - U3[t_.loops[0]].uv)) / 2, SHARE and 1) for t_ in T3]; r_ = np.array([(b_ / a_) ** .5 for a_, b_, _ in q_ if a_ > 1e-6]); open(os.path.join(OUT, ID + "_uv.txt"), "w").write("%.4f" % float(np.median(r_))); print("UV PER METRE %.3f" % np.median(r_), flush=True)
 store(R["Normal"], "Normal"); store(R["BaseColor"], "BaseColor"); "Emissive" in R and store(R["Emissive"], "Emissive"); r, a = grab(R["rough"]), grab(R["ao"]); k = np.ones_like(r); k[..., 0] = 0; k[..., 1] = .28 + .72 * a[..., 0]; k[..., 2] = grab(R["weave"])[..., 0]; k[..., 3] = 1 - r[..., 0]
 mk = bpy.data.images.new("mask", SIZE, SIZE, alpha=True); mk.colorspace_settings.name = "Non-Color"; mk.alpha_mode = "CHANNEL_PACKED"; mk.pixels.foreach_set(k.astype(np.float32).ravel()); store(mk, "MaskMap")

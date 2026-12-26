@@ -159,15 +159,16 @@ class Person(Pl.Plain, K.Man):
 
     def dress(s): s.spec["dress"](s); return s
 
-    def inside(s, k, cuff=.085, low=1.0):
+    def inside(s, k, cuff=.085, low=1.0, neck=.075):
         """What a closed jacket covers for good goes: the arms down to the cuff and the trunk above the height low, but for the neck."""
         V, F, *r = s.P[k]; V = np.asarray(V, float); J = s.J2; B = s.body.V if hasattr(s.body, "V") else np.asarray(s.body); n = list(s.b.names); W = np.asarray(s.b.W)[T.cKDTree(B).query(V)[1]]; gone = np.zeros(len(V), bool); hand = np.zeros(len(V), bool)
         for S in ("Left", "Right"):
             a = W[:, [n.index(S + q) for q in ("UpperArm", "LowerArm")]].sum(1); d = J[S + "LowerArm"] - J[S + "Hand"]; t = (V - J[S + "Hand"]) @ (d / np.linalg.norm(d)); near = np.linalg.norm(V - J[S + "Hand"], axis=1) < .30; hand |= near & (t < cuff); gone |= (a > .5) & (t > cuff) | (V[:, 0] * (1 if S == "Left" else -1) > .092) & (V[:, 2] > J[S + "UpperArm"][2] - .16)
-        gone |= (V[:, 2] > low) & (V[:, 2] < J["Neck"][2] - .045) & ~hand; F = [t for t in F if not gone[list(t)].all()]; s.P[k] = (V.astype(np.float32), F, *r)
+        gone |= (V[:, 2] > low) & (V[:, 2] < J["Neck"][2] - neck) & ~hand; F = [t for t in F if not gone[list(t)].all()]; s.P[k] = (V.astype(np.float32), F, *r)
 
     def hide(s, under, over, margin=.030, reach=.050):
         """What lies under other cloth goes, but for a margin along the edges of that cloth."""
+        margin = max(margin, .062) if under == "body" else margin  # skin goes well in under a neckline
         V, F, *r = s.P[under]; V = np.asarray(V, float); N = T.Body(V, np.array([t if len(t) == 4 else (*t, t[-1]) for t in F])).N; gone = np.zeros(len(V), bool)
         for o in over:
             X, G = np.asarray(s.P[o][0], float), s.P[o][1]; d, i = T.cKDTree(X).query(V); e = np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in G]), 1); u, c = np.unique(e, axis=0, return_counts=True); rim = X[np.unique(u[c == 1])]
@@ -199,10 +200,12 @@ class Person(Pl.Plain, K.Man):
             if c[foot[0]] != c[foot[1]] and q[foot].all(): lo = z; side = np.where(c == c[foot[0]], 1, np.where(c == c[foot[1]], -1, 0))
             else: hi = z
         if side is None: return W
-        side = np.where(side == 0, np.sign(V[:, 0] - mid), side); t = smoothstep((lo + .045 - V[:, 2]) / .060); s.crotch = lo; W = W.copy()
+        side = np.where(side == 0, np.sign(V[:, 0] - mid), side); z = V[:, 2]; s.crotch = lo; W = W.copy(); hip = names.index("Hips"); legs = [names.index(a + q) for a in ("Left", "Right") for q in ("UpperLeg", "LowerLeg")]
+        gone = smoothstep((lo + .10 - z) / .10); mine = smoothstep((lo - z) / .14)  # what the other leg held goes to the hips at the crotch and to the own leg further down
         for g, own, other in ((1, "Left", "Right"), (-1, "Right", "Left")):
             m = side == g
-            for q in ("UpperLeg", "LowerLeg"): i, j = names.index(own + q), names.index(other + q); d = W[m, j] * t[m]; W[m, i] += d; W[m, j] -= d
+            for q in ("UpperLeg", "LowerLeg"): i, j = names.index(own + q), names.index(other + q); d = W[m, j] * gone[m]; W[m, i] += d * mine[m]; W[m, hip] += d * (1 - mine[m]); W[m, j] -= d
+        c = .85 * np.exp(-((V[:, 0] - mid) / .040) ** 2) * smoothstep((z - lo + .07) / .07) * smoothstep((lo + .16 - z) / .06); d = W[:, legs].sum(1) * c; W[:, legs] *= (1 - c)[:, None]; W[:, hip] += d  # the crotch itself stays with the hips
         print("crotch", round(float(lo), 3)); return W
 
     def save(s):
@@ -221,7 +224,7 @@ class Person(Pl.Plain, K.Man):
             else: d, i = t.query(np.asarray(V, float), k=12); q = 1 / (d + .004) ** 2; w = (W[i] * (q / q.sum(1, keepdims=True))[..., None]).sum(1)
             if k.startswith(("LeftBoot", "LeftSole", "RightBoot", "RightSole")): S = k[:4] if k[0] == "L" else k[:5]; toe = names.index(S + "Toes"); z = w[:, toe].copy(); w = w * 0; w[:, toe] = np.clip(z, 0, 1); w[:, names.index(S + "Foot")] = 1 - w[:, toe]
             D[k + "|W"] = (w / w.sum(1, keepdims=True)).astype(np.float32)
-        D.update(bones=np.array(names), J=np.array([s.J2[n] for n in names]), Tn=np.array(list(s.T2)), T=np.array([s.T2[n] for n in s.T2]), height=np.float32(s.spec["height"]), fixed=np.array(s.spec.get("fixed", []), dtype=str)); np.savez_compressed(p, **D); return p
+        D.update(bones=np.array(names), J=np.array([s.J2[n] for n in names]), Tn=np.array(list(s.T2)), T=np.array([s.T2[n] for n in s.T2]), height=np.float32(s.spec["height"]), fixed=np.array(s.spec.get("fixed", []), dtype=str)); hasattr(s, "crotch") and D.update(crotch=np.float32(s.crotch)); np.savez_compressed(p, **D); return p
 
 
 def townsman(s):
