@@ -206,11 +206,23 @@
    "roughness": 0.35,
    "metallic": 1.0
   },
+  "M_glass_broken": {
+   "albedo_srgb": "#8FA09A",
+   "roughness": 0.12,
+   "metallic": 0.0,
+   "transparent_alpha": 0.24
+  },
   "M_glass_grimy": {
    "albedo_srgb": "#C8D0C8",
    "roughness": 0.25,
    "metallic": 0.0,
    "transparent_alpha": 0.35
+  },
+  "M_glass_museum": {
+   "albedo_srgb": "#7E8A86",
+   "roughness": 0.06,
+   "metallic": 0.0,
+   "transparent_alpha": 0.08
   },
   "M_glass_stained": {
    "albedo_srgb": "#4C3557",
@@ -948,11 +960,11 @@
    "lods": [
     {
      "name": "EN_Church_Crypt_NicheWall_4m_LOD0",
-     "tris": 324
+     "tris": 2556
     },
     {
      "name": "EN_Church_Crypt_NicheWall_4m_LOD1",
-     "tris": 162
+     "tris": 1278
     },
     {
      "name": "EN_Church_Crypt_NicheWall_4m_LOD2",
@@ -961,8 +973,8 @@
    ],
    "materials": [
     "M_stone_granite",
-    "M_plaster_stained",
-    "M_linen_cotton"
+    "M_stone_worn",
+    "M_canvas_dark"
    ],
    "sockets": [
     {
@@ -9425,19 +9437,19 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    2.06,
-    1.73
+    1.84,
+    1.49
    ],
    "height_m": 2.0,
    "bounds_min": [
-    -0.951,
+    -1.045,
     0.0,
-    -0.871
+    -0.709
    ],
    "bounds_max": [
-    1.112,
+    0.8,
     2.0,
-    0.86
+    0.777
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
@@ -9455,7 +9467,8 @@
     "M_brass_tarnished",
     "M_rock_wet",
     "M_hue_emissive",
-    "M_glass_grimy"
+    "M_glass_grimy",
+    "M_glass_broken"
    ],
    "sockets": [],
    "tags": [],
@@ -9499,7 +9512,7 @@
     "M_gilt",
     "M_rock_wet",
     "M_hue_emissive",
-    "M_glass_grimy"
+    "M_glass_museum"
    ],
    "sockets": [],
    "tags": [],
@@ -9513,12 +9526,12 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    4.95,
+    4.97,
     1.5
    ],
    "height_m": 2.57,
    "bounds_min": [
-    -2.395,
+    -2.419,
     0.0,
     -0.75
    ],
@@ -9531,11 +9544,11 @@
    "lods": [
     {
      "name": "PR_Museum_Beast_LOD0",
-     "tris": 11736
+     "tris": 12020
     },
     {
      "name": "PR_Museum_Beast_LOD1",
-     "tris": 4694
+     "tris": 4808
     }
    ],
    "materials": [
@@ -9557,29 +9570,29 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    4.55,
-    3.08
+    4.57,
+    3.36
    ],
-   "height_m": 2.46,
+   "height_m": 2.47,
    "bounds_min": [
-    -2.384,
+    -2.396,
     -0.017,
-    -1.515
+    -1.604
    ],
    "bounds_max": [
     2.17,
-    2.447,
-    1.561
+    2.453,
+    1.754
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Beast_Ruin_LOD0",
-     "tris": 11536
+     "tris": 19636
     },
     {
      "name": "PR_Museum_Beast_Ruin_LOD1",
-     "tris": 4614
+     "tris": 7854
     }
    ],
    "materials": [
@@ -9587,7 +9600,7 @@
     "M_bone",
     "M_canvas_dark",
     "M_plaster_white",
-    "M_ooze_black"
+    "M_iron_rusted"
    ],
    "sockets": [],
    "tags": []
@@ -9952,20 +9965,21 @@
    "lods": [
     {
      "name": "PR_Museum_Case_Bones_LOD0",
-     "tris": 1440
+     "tris": 7040
     },
     {
      "name": "PR_Museum_Case_Bones_LOD1",
-     "tris": 576
+     "tris": 2816
     }
    ],
    "materials": [
     "M_mahogany",
     "M_velvet_red",
     "M_brass_tarnished",
-    "M_glass_grimy",
+    "M_glass_museum",
     "M_bone",
-    "M_canvas_dark"
+    "M_canvas_dark",
+    "M_plaster_white"
    ],
    "sockets": [],
    "tags": []
@@ -9978,39 +9992,39 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    4.05,
-    2.8
+    3.62,
+    2.53
    ],
    "height_m": 2.22,
    "bounds_min": [
-    -1.992,
-    0.0,
-    -1.322
+    -1.8,
+    -0.0,
+    -1.115
    ],
    "bounds_max": [
-    2.062,
+    1.815,
     2.223,
-    1.474
+    1.411
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Bones_Ruin_LOD0",
-     "tris": 1994
+     "tris": 8508
     },
     {
      "name": "PR_Museum_Case_Bones_Ruin_LOD1",
-     "tris": 796
+     "tris": 3402
     }
    ],
    "materials": [
     "M_mahogany_rotten",
     "M_velvet_red",
     "M_iron_rusted",
-    "M_glass_grimy",
-    "M_ooze_black",
+    "M_glass_broken",
     "M_bone",
-    "M_canvas_dark"
+    "M_canvas_dark",
+    "M_plaster_white"
    ],
    "sockets": [],
    "tags": []
@@ -10052,7 +10066,7 @@
     "M_mahogany",
     "M_velvet_red",
     "M_brass_tarnished",
-    "M_glass_grimy",
+    "M_glass_museum",
     "M_gilt",
     "M_copper_verdigris"
    ],
@@ -10067,36 +10081,36 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.85,
-    2.64
+    3.18,
+    2.49
    ],
    "height_m": 2.22,
    "bounds_min": [
-    -1.82,
+    -1.677,
     0.0,
-    -1.176
+    -1.042
    ],
    "bounds_max": [
-    2.03,
+    1.5,
     2.223,
-    1.468
+    1.45
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Mummy_Ruin_LOD0",
-     "tris": 1074
+     "tris": 754
     },
     {
      "name": "PR_Museum_Case_Mummy_Ruin_LOD1",
-     "tris": 428
+     "tris": 300
     }
    ],
    "materials": [
     "M_mahogany_rotten",
     "M_velvet_red",
     "M_iron_rusted",
-    "M_glass_grimy",
+    "M_glass_broken",
     "M_ooze_black",
     "M_wood_dark"
    ],
@@ -10129,21 +10143,23 @@
    "lods": [
     {
      "name": "PR_Museum_Case_Urns_LOD0",
-     "tris": 904
+     "tris": 5044
     },
     {
      "name": "PR_Museum_Case_Urns_LOD1",
-     "tris": 360
+     "tris": 2016
     }
    ],
    "materials": [
     "M_mahogany",
     "M_velvet_red",
     "M_brass_tarnished",
-    "M_glass_grimy",
-    "M_brick_red",
+    "M_glass_museum",
+    "M_leather_worn",
+    "M_iron_painted_black",
     "M_burlap",
     "M_copper_verdigris",
+    "M_stone_granite",
     "M_gilt"
    ],
    "sockets": [],
@@ -10157,80 +10173,39 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.77,
-    2.69
+    3.81,
+    2.71
    ],
-   "height_m": 2.23,
+   "height_m": 2.22,
    "bounds_min": [
-    -1.876,
-    -0.009,
-    -1.38
+    -1.932,
+    0.0,
+    -1.358
    ],
    "bounds_max": [
-    1.895,
+    1.876,
     2.223,
-    1.313
+    1.348
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Urns_Ruin_LOD0",
-     "tris": 1362
+     "tris": 2332
     },
     {
      "name": "PR_Museum_Case_Urns_Ruin_LOD1",
-     "tris": 544
+     "tris": 932
     }
    ],
    "materials": [
     "M_mahogany_rotten",
     "M_velvet_red",
     "M_iron_rusted",
-    "M_glass_grimy",
-    "M_ooze_black",
-    "M_brick_red",
+    "M_glass_broken",
+    "M_leather_worn",
+    "M_iron_painted_black",
     "M_burlap"
-   ],
-   "sockets": [],
-   "tags": []
-  },
-  {
-   "id": "PR_Museum_Chandelier_Ruin",
-   "family": "Museum",
-   "file": "Assets/Art/Environment/Museum/PR_Museum_Chandelier_Ruin.fbx",
-   "class": "large_prop",
-   "grid_snap_m": 2,
-   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
-   "footprint_m": [
-    3.55,
-    3.61
-   ],
-   "height_m": 1.57,
-   "bounds_min": [
-    -1.869,
-    -0.069,
-    -1.772
-   ],
-   "bounds_max": [
-    1.679,
-    1.503,
-    1.842
-   ],
-   "collider": "box or capsule (bounds)",
-   "lods": [
-    {
-     "name": "PR_Museum_Chandelier_Ruin_LOD0",
-     "tris": 9344
-    },
-    {
-     "name": "PR_Museum_Chandelier_Ruin_LOD1",
-     "tris": 3737
-    }
-   ],
-   "materials": [
-    "M_gilt",
-    "M_glass_grimy",
-    "M_iron_rusted"
    ],
    "sockets": [],
    "tags": []
@@ -10372,36 +10347,35 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.84,
-    3.18
+    2.43,
+    2.95
    ],
-   "height_m": 0.17,
+   "height_m": 0.25,
    "bounds_min": [
-    -1.806,
-    -0.032,
-    -1.718
+    -1.165,
+    -0.026,
+    -0.81
    ],
    "bounds_max": [
-    2.033,
-    0.137,
-    1.459
+    1.261,
+    0.22,
+    2.141
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Debris_LOD0",
-     "tris": 312
+     "tris": 792
     },
     {
      "name": "PR_Museum_Debris_LOD1",
-     "tris": 123
+     "tris": 316
     }
    ],
    "materials": [
     "M_museum_paint_ruined",
     "M_plaster_stained",
-    "M_mahogany_rotten",
-    "M_museum_paint"
+    "M_mahogany_rotten"
    ],
    "sockets": [],
    "tags": []
@@ -10464,13 +10438,13 @@
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
     2.72,
-    2.41
+    2.52
    ],
    "height_m": 1.22,
    "bounds_min": [
     -1.425,
     0.0,
-    -0.96
+    -1.065
    ],
    "bounds_max": [
     1.292,
@@ -10499,6 +10473,7 @@
     "M_burlap",
     "M_glass_grimy",
     "M_iron_painted_black",
+    "M_glass_broken",
     "M_ooze_black"
    ],
    "sockets": [],
@@ -11240,7 +11215,7 @@
     "M_stone_granite",
     "M_bone",
     "M_brass_tarnished",
-    "M_glass_grimy"
+    "M_glass_museum"
    ],
    "sockets": [],
    "tags": []
@@ -11253,29 +11228,29 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    2.65,
-    1.79
+    2.49,
+    1.89
    ],
-   "height_m": 1.06,
+   "height_m": 1.21,
    "bounds_min": [
-    -1.43,
-    -0.032,
-    -0.9
+    -1.334,
+    0.0,
+    -0.767
    ],
    "bounds_max": [
-    1.223,
-    1.025,
-    0.893
+    1.155,
+    1.206,
+    1.118
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Vitrine_Ruin_LOD0",
-     "tris": 1018
+     "tris": 808
     },
     {
      "name": "PR_Museum_Vitrine_Ruin_LOD1",
-     "tris": 406
+     "tris": 322
     }
    ],
    "materials": [
@@ -11285,8 +11260,9 @@
     "M_copper_verdigris",
     "M_stone_granite",
     "M_brick_red",
-    "M_ooze_black",
-    "M_glass_grimy"
+    "M_iron_rusted",
+    "M_glass_broken",
+    "M_paper_aged"
    ],
    "sockets": [],
    "tags": []
@@ -11299,12 +11275,12 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    13.91,
+    13.94,
     3.09
    ],
    "height_m": 3.68,
    "bounds_min": [
-    -6.161,
+    -6.186,
     -0.008,
     -1.66
    ],
@@ -11317,11 +11293,11 @@
    "lods": [
     {
      "name": "PR_Museum_Whale_LOD0",
-     "tris": 13044
+     "tris": 13352
     },
     {
      "name": "PR_Museum_Whale_LOD1",
-     "tris": 5216
+     "tris": 5340
     }
    ],
    "materials": [
@@ -11339,12 +11315,12 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    13.61,
+    13.62,
     4.18
    ],
    "height_m": 3.27,
    "bounds_min": [
-    -6.108,
+    -6.124,
     -0.843,
     -2.371
    ],
@@ -11634,6 +11610,55 @@
     "spawner_scarecrow"
    ],
    "note": "post and crossbar with sack head, coat and hat; socket_spawn at the base"
+  },
+  {
+   "id": "PR_Shelf_Goods",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Shelf_Goods.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.17,
+    0.26
+   ],
+   "height_m": 0.27,
+   "bounds_min": [
+    -0.612,
+    -0.003,
+    -0.13
+   ],
+   "bounds_max": [
+    0.56,
+    0.265,
+    0.13
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Shelf_Goods_LOD0",
+     "tris": 1362
+    },
+    {
+     "name": "PR_Shelf_Goods_LOD1",
+     "tris": 544
+    }
+   ],
+   "materials": [
+    "M_glass_grimy",
+    "M_burlap",
+    "M_mahogany",
+    "M_brass_tarnished",
+    "M_paper_aged",
+    "M_copper_verdigris",
+    "M_iron_painted_black",
+    "M_leather_worn",
+    "M_clapboard_painted_green",
+    "M_velvet_red"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "1.2 m of a shop shelf: tins, jars, a parcel, books lying down. Stands on any shelf; turn it for another look."
   },
   {
    "id": "PR_StarFragment",

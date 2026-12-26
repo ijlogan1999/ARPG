@@ -15,6 +15,14 @@ namespace DrownedStar.Game.Animation
         /// <summary>Attacks with a short step, for long skirts.</summary>
         public const string Skirt = "skirt";
 
+        /// <summary>Attacks with a long shaft in both hands.</summary>
+        public const string Pole = "pole";
+        /// <summary>Attacks with a fork in the right hand and a load in the left.</summary>
+        public const string Fork = "fork";
+
+        /// <summary>Sets whose clips are files of their own, A_set_name.</summary>
+        public static readonly string[] Holds = { Skirt, Pole, Fork };
+
         private const int Stances = 3;
 
         // People with a name stand as they are: the old one stooped, the landlady with folded hands.
@@ -39,9 +47,19 @@ namespace DrownedStar.Game.Animation
             if (animSet == "own") return new[] { id };
             var sets = new List<string>();
             if (id == "enemy_named_nell_greeley" || id == "enemy_brine_spitter") sets.Add(Skirt);
+            if (id == "enemy_elite_wreck_captain" || id == "enemy_tidebound_dockhand") sets.Add(Pole);
+            if (id == "enemy_mini_orchard_father" || id == "enemy_boss_tide_bishop") sets.Add(Fork);
             if (animSet == "drowned") sets.Add(Drowned);
             sets.Add(Shared);
             return sets.ToArray();
+        }
+
+        /// <summary>How somebody falls; a robe or a long skirt goes down on the knees and stays round them.</summary>
+        public static string Death(string id, float chance)
+        {
+            bool robe = id == "enemy_named_nell_greeley" || id == "enemy_brine_spitter" || id == "enemy_hearer" || id == "enemy_boss_tide_bishop" || id == "enemy_elite_lantern_deacon";
+            if (robe) return "death_kneel";
+            return chance < 0.34f ? "death_back" : chance < 0.67f ? "death_front" : "death_kneel";
         }
 
         [Serializable]

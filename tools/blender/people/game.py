@@ -37,6 +37,7 @@ SHARE.update(braids=(900, .8, "hair"), ribbonL=(40, .5, "linen"), ribbonR=(40, .
 if ID in ("gunfighter", "zealot"): SHARE.update(body=(6500, 1.7, "skin"), pshirt=(900, 1, "linen"), waistcoat=(2200, 1, "wool"), vbuttons=(160, .7, "iron"), lace=(120, .8, "linen"), rounds=(540, .8, "iron"), collar=(1100, 1, "wool"), hatband=(120, .8, "linen"), hat=(1500, 1.1, "wool"), hair=(2600, .9, "hair"), coat=(9000, 1, "wool"), ptrousers=(2600, 1, "wool"), lapelLeft=(300, 1, "wool"), lapelRight=(300, 1, "wool"), LeftBoot=(800, 1, "leather"), RightBoot=(800, 1, "leather"), wrapLeft=(1500, 1.2, "linen"), wrapRight=(1500, 1.2, "linen"), handLeft=(700, 1.2, "linen"), handRight=(700, 1.2, "linen"), lacehem=(700, 1, "linen"), fistchain=(2600, .8, "iron"))
 if ID in ("npc_silas_penhallow", "npc_ozias_pell"): SHARE.update(pshirt=(1900, 1, "linen"), coat=(1500, 1, "wool"))
 if ID == "npc_winifred_oakes": SHARE.update(coat=(3000, 1, "knit"))
+if ID.startswith("npc_") and {"skirt", "apron", "belt", "brooch", "braids", "scarf"} & set(map(str, D["names"])) or "nell" in ID: SHARE.update(hair=(1500 if "scarf" in D["names"] else 4600, 1.0, "hair"), wisps=(700, .7, "hair"), bun=(260, .8, "hair"))
 OTHER = (400, 1, "wool")
 
 
@@ -71,15 +72,21 @@ def surface(name, kind):
     geo = new("ShaderNodeNewGeometry"); base = tuple(hl.srgb(str(D[name + "|C"]))) + (1,)
     if has("VC"): at = new("ShaderNodeAttribute", attribute_name="VC"); col = at.outputs["Color"]
     else: col = mix(1.0, base, (1, 1, 1, 1), "MULTIPLY")
-    if kind == "eye": L(col, b.inputs["Base Color"]); glow(); return m
+    if kind == "eye":
+        if has("VR"): at = new("ShaderNodeAttribute", attribute_name="VR"); L(at.outputs["Fac"], b.inputs["Roughness"])
+        L(col, b.inputs["Base Color"]); glow(); return m
     fine = {"wool": 420, "knit": 300, "linen": 500, "leather": 260, "skin": 380, "hair": 300, "oilskin": 150, "rubber": 200, "wood": 220, "iron": 90, "shell": 330}[kind]; amt = {"wool": .30, "knit": .26, "linen": .14, "leather": .22, "skin": .10, "hair": .4, "oilskin": .14, "rubber": .16, "wood": .40, "iron": .45, "shell": .24}[kind]
     grain = ramp(noise(fine, 2, .7, (1, 1, .12) if kind == "hair" else None), (.30, 1 - amt), (.70, 1 + amt * .8)); col = mix(1.0, col, grain, "MULTIPLY")
-    blot = ramp(noise(9, 5, .62), (.32, .96), (.68, 1.03)); col = mix(1.0, col, blot, "MULTIPLY")
+    blot = ramp(noise(9, 5, .62), (.32, .975 if kind in ("wool", "knit") else .96), (.68, 1.02)); col = mix(1.0, col, blot, "MULTIPLY")
+    if kind in ("wool", "knit"):  # twill: fine slanting ribs, uneven as woven by hand
+        def rib(scale, sx):
+            q = new("ShaderNodeTexWave", wave_type="BANDS", bands_direction="DIAGONAL"); mp = new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (sx, sx, 1); L(geo.outputs["Position"], mp.inputs[0]); L(mp.outputs[0], q.inputs["Vector"]); q.inputs["Scale"].default_value = scale; q.inputs["Distortion"].default_value = .9; q.inputs["Detail"].default_value = 2; q.inputs["Detail Scale"].default_value = .4; return q.outputs[0]
+        col = mix(1.0, col, ramp(rib(88, .8) if kind == "wool" else rib(60, .05), (.15, .84), (.75, 1.06)), "MULTIPLY")
     ao = new("ShaderNodeAmbientOcclusion", samples=12); ao.inputs["Distance"].default_value = .035; crease = ramp(ao.outputs["AO"], (.25, .52), (.92, 1.0)); col = mix(1.0, col, crease, "MULTIPLY")
     rough = float(D[name + "|P"][2])
     if kind in ("wool", "leather", "linen", "knit", "oilskin", "rubber", "wood", "iron"):
         z = new("ShaderNodeSeparateXYZ"); L(geo.outputs["Position"], z.inputs[0]); worn = ramp(geo.outputs["Pointiness"], (.505, 0), (.545, 1)); patch = ramp(noise(22, 4), (.42, 0), (.62, 1)); worn = math("MULTIPLY", worn, patch)
-        col = mix(math("MULTIPLY", worn, {"rubber": .10, "wool": .20, "knit": .20, "linen": .20}.get(kind, .42)), col, tuple(np.minimum(np.array(base[:3]) * 2.6 + .02, 1)) + (1,))
+        col = mix(math("MULTIPLY", worn, {"rubber": .10, "wool": .10, "knit": .12, "linen": .16}.get(kind, .42)), col, tuple(np.minimum(np.array(base[:3]) * 2.6 + .02, 1)) + (1,))
         low = math("MULTIPLY", ramp(z.outputs["Z"], (.0, 1), (.42, 0)), ramp(noise(26, 6, .7), (.36, .15), (.66, 1))); col = mix(math("MULTIPLY", low, .75 if kind != "rubber" else .35), col, tuple(hl.srgb("#574b3a")) + (1,))
     L(col, b.inputs["Base Color"]); r = ramp(noise(30, 4), (.3, max(rough - .10, .05)), (.7, min(rough + .08, 1))); L(r, b.inputs["Roughness"]) if not has("VR") else None
     if has("VR"): at = new("ShaderNodeAttribute", attribute_name="VR"); L(at.outputs["Fac"], b.inputs["Roughness"])

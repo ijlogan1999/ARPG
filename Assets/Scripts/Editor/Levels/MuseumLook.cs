@@ -26,8 +26,8 @@ namespace DrownedStar.Editor.Levels
             {
                 Ground = ground, Below = roof, BelowDarker = 0, BelowSun = ruined ? 0.5f : 1, Cave = ruined,
                 PuddlesBelow = 0, Puddles = 0,
-                Exposure = ruined ? 3.0f : 3.5f, SunLux = ruined ? 19 : 42, SunKelvin = ruined ? 7500 : 3600, SunFilter = Hex(ruined ? "9FB6B4" : "F2E2C4"), SunElevation = 55, SunAzimuth = 210,
-                SkyTop = new Color(0.10f, 0.14f, 0.18f), SkyMiddle = new Color(0.15f, 0.19f, 0.21f), SkyBottom = new Color(0.05f, 0.06f, 0.06f), SkyExposure = ruined ? 5.6f : 6.8f,
+                Exposure = ruined ? 3.0f : 3.5f, SunLux = ruined ? 19 : 20, SunKelvin = ruined ? 7500 : 3600, SunFilter = Hex(ruined ? "9FB6B4" : "F2E2C4"), SunElevation = 55, SunAzimuth = 210,
+                SkyTop = new Color(0.10f, 0.14f, 0.18f), SkyMiddle = new Color(0.15f, 0.19f, 0.21f), SkyBottom = new Color(0.05f, 0.06f, 0.06f), SkyExposure = ruined ? 5.6f : 6.1f,
                 FogDistance = ruined ? 55 : 160, FogHeight = 8, FogColor = Hex(ruined ? "5E6F66" : "8A8272"),
                 Buildings = new[]
                 {
@@ -75,9 +75,11 @@ namespace DrownedStar.Editor.Levels
         {
             var p = map.Center(c, r);
             float x = (float)p.X + (float)rng.NextDouble() * 2 - 1, z = (float)p.Z + (float)rng.NextDouble() * 2 - 1;
-            if (rng.NextDouble() < 0.42) s.Put("Museum/PR_Museum_Debris", x, 0.03f, z, rng.Next(360), 0.8f + (float)rng.NextDouble() * 0.5f, false);
+            // The ceiling came down in places, not everywhere.
+            float fell = Mathf.PerlinNoise(c * 0.43f + 3.7f, r * 0.43f + 9.1f);
+            if (rng.NextDouble() < (fell > 0.56f ? 0.85 : 0.06)) s.Put("Museum/PR_Museum_Debris", x, 0.03f, z, rng.Next(360), 0.8f + (float)rng.NextDouble() * 0.5f, false);
             bool wallX = !map.IsWalkable(c - 1, r) || !map.IsWalkable(c + 1, r), wallZ = !map.IsWalkable(c, r - 1) || !map.IsWalkable(c, r + 1);
-            if (rng.NextDouble() < 0.16) s.Put("Museum/PR_Museum_OozeFlow", x, 0.035f, z, rng.Next(360), 0.7f + (float)rng.NextDouble() * 0.5f, false);
+            if (rng.NextDouble() < 0.07) s.Put("Museum/PR_Museum_OozeFlow", x, 0.035f, z, rng.Next(360), 0.7f + (float)rng.NextDouble() * 0.5f, false);
             if (!wallX || !wallZ || rng.NextDouble() > 0.6) return;
             float dx = map.IsWalkable(c + 1, r) ? -1.3f : 1.3f, dz = map.IsWalkable(c, r - 1) ? -1.3f : 1.3f;
             s.Put("Museum/PR_Museum_Growth", (float)p.X + dx, 0, (float)p.Z + dz, rng.Next(360), 0.8f + (float)rng.NextDouble() * 0.6f, false);
@@ -303,7 +305,7 @@ namespace DrownedStar.Editor.Levels
                 (112f, 38f, false), (104f, 26f, false), (122f, 24f, false),
                 (102f, Up + 24f, false), (112f, Up + 34f, false), (54f, Up + 52f, false), (72f, Up + 52f, false), (90f, Up + 52f, false), (108f, Up + 52f, false), (70f, Up + 40f, false),
                 (60f, Up + 26f, false), (78f, Up + 26f, false), (14f, Up + 54f, false), (32f, Up + 50f, false), (24f, Up + 32f, false), (14f, Up + 20f, false), (28f, Up + 10f, true),
-            }) s.Lamp(x, 3.5f, z, 2500, 5600, 14.5f, 0, shadow);
+            }) s.Lamp(x, 3.2f, z, 2500, 7800, 12.5f, 0, shadow); // pools of light, and dusk between them
         }
 
         // Hardly a lamp still burns; upstairs something else gives light.

@@ -9,13 +9,13 @@
       "spec_size_m": 1.2,
       "spec_size_note": "1.2 m at the shoulder, 2.2 m long",
       "measured_rest": {
-        "height_m": 1.473,
-        "length_m": 2.127,
-        "width_m": 0.296
+        "height_m": 1.458,
+        "length_m": 2.133,
+        "width_m": 0.328
       },
       "tris": {
-        "LOD0": 1838,
-        "LOD1": 1102
+        "LOD0": 1732,
+        "LOD1": 1038
       },
       "lod_meshes": [
         "enemy_unseen_angle_whelp_LOD0",

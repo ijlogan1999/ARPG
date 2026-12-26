@@ -9,9 +9,9 @@
       "spec_size_m": 3.0,
       "spec_size_note": "",
       "measured_rest": {
-        "height_m": 2.74,
-        "length_m": 0.563,
-        "width_m": 1.855
+        "height_m": 2.735,
+        "length_m": 0.581,
+        "width_m": 1.921
       },
       "tris": {
         "LOD0": 13000,

@@ -227,6 +227,17 @@ ACTIONS["death_front"] = [
     (0.66, "i", ON_FRONT),
     (1.0, "o", pose(ON_FRONT, head_y=56, lf_u=0.05))]
 
+# down on the knees, back on the heels, and folded over; a robe falls round it as it should
+SLUMP = pose(FLAT, hip_u=-0.63, hip_f=-0.16, pel_p=16, spi_p=52, spi_r=6, head_p=34, head_y=14, head_r=10, rf_f=-0.50, rf_r=0.13, rf_p=78, rf_u=0.0, lf_f=-0.48, lf_r=-0.12, lf_p=78, lf_u=0.0,
+             rh_r=0.24, rh_u=0.13, rh_f=0.36, re_r=1, re_u=0.2, re_f=-0.2, lh_r=-0.30, lh_u=0.12, lh_f=0.26, le_r=-1, le_u=0.2, le_f=-0.2)
+ACTIONS["death_kneel"] = [
+    (0.0, "s", S),
+    (0.14, "o", pose(FLINCH, spi_p=-14, head_p=-20, hip_f=-0.06)),
+    (0.38, "i", pose(KNEES, spi_p=-6, head_p=-16, rh_r=0.40, rh_u=0.70, lh_r=-0.42, lh_u=0.74)),
+    (0.52, "s", pose(KNEES, hip_u=-0.56, hip_f=-0.08, spi_p=8, head_p=6, rh_r=0.36, rh_u=0.50, lh_r=-0.38, lh_u=0.52)),
+    (0.78, "i", SLUMP),
+    (1.0, "o", pose(SLUMP, head_p=38, head_r=14))]
+
 # ---------------------------------------------------------------- enemies
 DROWNED = pose(spi_p=16, spi_r=5, head_p=-14, head_r=12, hip_u=-0.09, rh_r=0.34, rh_u=0.86, rh_f=0.20, lh_r=-0.36, lh_u=0.80, lh_f=0.10, rg=0.7, lg=0.4, jaw=12)
 action("enemy_swing",
@@ -253,6 +264,23 @@ action("skirt_enemy_lunge",
        (0.38, "s", pose(DROWNED, hip_u=-0.10, hip_f=-0.10, spi_p=20, head_p=-22, pel_y=-14, spi_y=-24, head_y=32, rh_r=0.46, rh_u=1.12, rh_f=-0.30, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.32, lh_u=0.96, lh_f=0.34, rf_f=-0.14)),
        (0.50, "i", pose(DROWNED, hip_u=-0.08, hip_f=0.13, spi_p=36, pel_p=10, head_p=-36, pel_y=10, spi_y=20, head_y=-26, rh_r=0.22, rh_u=1.06, rh_f=0.92, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.46, lh_u=0.94, lh_f=0.18, le_r=-0.8, le_u=0, le_f=-0.5, lg=0.2, **_SK)),
        (0.70, "o", pose(DROWNED, hip_u=-0.10, hip_f=0.12, spi_p=40, pel_p=10, head_p=-34, pel_y=12, spi_y=26, head_y=-32, rh_r=0.10, rh_u=0.98, rh_f=0.80, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.48, lh_u=0.92, lh_f=0.12, le_r=-0.8, le_u=0, le_f=-0.6, lg=0.4, **_SK)))
+# a long shaft in both hands: the hook comes down over the shoulder and rakes across; the lunge is a thrust from the hip
+POLE = pose(DROWNED, ra=1, la=1, rg=.85, lg=.85, le_r=-0.8, le_u=-0.6, le_f=0, re_r=0.8, re_u=0.3, re_f=-0.6)
+action("pole_enemy_swing",
+       (0.18, "s", pose(POLE, rh_r=0.30, rh_u=1.08, rh_f=0.12, ra_r=-0.35, ra_u=0.75, ra_f=0.55, lp=0.38, pel_y=-20, spi_y=-14, head_y=28, spi_p=6)),
+       (0.40, "s", pose(POLE, rh_r=0.36, rh_u=1.44, rh_f=0.06, ra_r=0.35, ra_u=0.90, ra_f=-0.20, lp=0.30, pel_y=-32, spi_y=-26, head_y=50, spi_p=-6, hip_f=-0.08, lh_r=0.10, lh_u=1.6, lh_f=0.2)),
+       (0.50, "i", pose(POLE, rh_r=0.28, rh_u=0.98, rh_f=0.36, ra_r=-0.42, ra_u=-0.28, ra_f=0.90, lp=0.36, pel_y=6, spi_y=10, head_y=-14, spi_p=28, hip_f=0.16, hip_u=-0.16, lf_f=0.34)),
+       (0.66, "o", pose(POLE, rh_r=0.24, rh_u=0.86, rh_f=0.32, ra_r=-0.75, ra_u=-0.35, ra_f=0.62, lp=0.34, pel_y=18, spi_y=22, head_y=-32, spi_p=32, hip_f=0.16, hip_u=-0.18, lf_f=0.34)))
+action("pole_enemy_lunge",
+       (0.38, "s", pose(POLE, hip_u=-0.24, hip_f=-0.14, spi_p=16, head_p=-14, pel_y=-34, spi_y=-26, head_y=56, rh_r=0.34, rh_u=0.98, rh_f=-0.20, re_r=0.6, re_u=0.6, re_f=-0.5, ra_r=-0.12, ra_u=0.02, ra_f=1, lp=0.42, rf_f=-0.36)),
+       (0.50, "i", pose(POLE, hip_u=-0.18, hip_f=0.28, spi_p=24, pel_p=10, head_p=-26, pel_y=-10, spi_y=-8, head_y=16, rh_r=0.26, rh_u=0.94, rh_f=0.42, re_r=0.7, re_u=0.6, re_f=-0.4, ra_r=-0.10, ra_u=0.12, ra_f=1, lp=0.34, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
+       (0.70, "o", pose(POLE, hip_u=-0.24, hip_f=0.24, spi_p=26, pel_p=10, head_p=-26, pel_y=-14, spi_y=-10, head_y=22, rh_r=0.28, rh_u=0.90, rh_f=0.30, re_r=0.7, re_u=0.6, re_f=-0.4, ra_r=-0.10, ra_u=0.04, ra_f=1, lp=0.36, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
+# the farmer keeps the bucket in his left hand and drives the fork in with one arm, the shaft under his elbow
+_FK = dict(ra=1, rg=.85, lh_r=-0.44, lh_u=0.86, lh_f=0.02, le_r=-0.7, le_u=0, le_f=-0.7, lg=.85)
+action("fork_enemy_lunge",
+       (0.38, "s", pose(DROWNED, hip_u=-0.24, hip_f=-0.14, spi_p=16, head_p=-14, pel_y=-26, spi_y=-24, head_y=46, rh_r=0.36, rh_u=0.98, rh_f=-0.18, re_r=0.6, re_u=0.6, re_f=-0.5, ra_r=-0.10, ra_u=0.02, ra_f=1, rf_f=-0.36, **_FK)),
+       (0.50, "i", pose(DROWNED, hip_u=-0.18, hip_f=0.30, spi_p=26, pel_p=10, head_p=-28, pel_y=8, spi_y=10, head_y=-14, rh_r=0.26, rh_u=0.96, rh_f=0.52, re_r=0.7, re_u=0.6, re_f=-0.4, ra_r=-0.06, ra_u=0.12, ra_f=1, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05, **_FK)),
+       (0.70, "o", pose(DROWNED, hip_u=-0.24, hip_f=0.26, spi_p=28, pel_p=10, head_p=-28, pel_y=10, spi_y=12, head_y=-18, rh_r=0.28, rh_u=0.92, rh_f=0.40, re_r=0.7, re_u=0.6, re_f=-0.4, ra_r=-0.06, ra_u=0.04, ra_f=1, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05, **_FK)))
 action("enemy_spit",
        (0.40, "s", pose(DROWNED, spi_p=-22, head_p=-30, hip_f=-0.08, rh_r=0.40, rh_u=1.00, rh_f=-0.24, lh_r=-0.40, lh_u=1.00, lh_f=-0.24, le_f=-1, jaw=4, rs=10, ls=10)),
        (0.50, "i", pose(DROWNED, spi_p=36, pel_p=10, head_p=-10, hip_f=0.14, hip_u=-0.16, rh_r=0.42, rh_u=0.98, rh_f=-0.10, lh_r=-0.42, lh_u=0.98, lh_f=-0.10, le_f=-1, jaw=34, lf_f=0.30)),
@@ -386,7 +414,7 @@ LOOPS["people_1_idle"] = (8.0, stand(EASY, 2, 22, 0.010, 0.4))
 LOOPS["people_2_idle"] = (9.0, stand(BEHIND, 2, -18, 0.012, 1.7))
 LOOPS["people_3_idle"] = (7.5, stand(AKIMBO, 2, -24, 0.008, 2.9))
 # hands folded before the apron; an old back that leans on nothing any more; both thumbs behind the belt
-FOLDED = pose(hip_r=0.018, hip_u=0.004, pel_r=-1.5, pel_y=4, pel_p=0, spi_r=2, spi_y=-2, spi_p=3, head_y=3, head_p=5, head_r=-2, rh_r=0.045, rh_u=0.965, rh_f=0.205, re_r=0.9, re_u=-0.3, re_f=-0.4, rw=20, rg=0.45, lh_r=-0.030, lh_u=0.985, lh_f=0.215, le_r=-0.9, le_u=-0.3, le_f=-0.4, lw=20, lg=0.45,
+FOLDED = pose(hip_r=0.018, hip_u=0.004, pel_r=-1.5, pel_y=4, pel_p=0, spi_r=2, spi_y=-2, spi_p=3, head_y=3, head_p=5, head_r=-2, rh_r=0.070, rh_u=0.975, rh_f=0.250, re_r=0.9, re_u=-0.3, re_f=-0.4, rw=20, rg=0.45, lh_r=-0.062, lh_u=0.962, lh_f=0.186, le_r=-0.9, le_u=-0.3, le_f=-0.4, lw=20, lg=0.45,
               rf_r=0.075, rf_f=-0.03, rf_y=-6, lf_r=-0.080, lf_f=0.03, lf_y=8)
 STOOPED = pose(hip_r=-0.022, hip_u=-0.006, hip_f=-0.03, pel_r=2, pel_y=-5, pel_p=2, spi_r=-3, spi_y=5, spi_p=16, head_y=-3, head_p=-9, head_r=3, rs=4, ls=4, rh_r=0.255, rh_u=0.850, rh_f=0.12, rw=8, rg=0.6, lh_r=-0.250, lh_u=0.860, lh_f=0.10, lw=8, lg=0.55,
                rf_r=0.090, rf_f=0.05, rf_y=-12, lf_r=-0.085, lf_f=-0.04, lf_y=10)

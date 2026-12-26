@@ -487,12 +487,11 @@ namespace DrownedStar.Editor.Levels
         {
             Box("M_wood_dark", x, z, length, 1.7f, 0.45f, yaw);
             Vector3 along = Quaternion.Euler(0, yaw, 0) * Vector3.right;
-            string[] goods = { "M_burlap", "M_brass_tarnished", "M_leather_worn", "M_linen_cotton" };
-            int n = Mathf.FloorToInt(length / 0.6f);
+            int n = Mathf.Max(1, Mathf.RoundToInt(length / 1.3f));
             for (int i = 0; i < n; i++)
             {
                 Vector3 p = along * ((i + 0.5f) * length / n - length / 2);
-                Box(goods[(i * 3 + n) % goods.Length], x + p.x, z + p.z, 0.36f, 0.22f + i % 3 * 0.09f, 0.3f, yaw + i * 9, 1.73f, false);
+                Put("Museum/PR_Shelf_Goods", x + p.x, 1.7f, z + p.z, yaw + i % 2 * 180, 0.95f + i % 3 * 0.08f, false);
             }
         }
 

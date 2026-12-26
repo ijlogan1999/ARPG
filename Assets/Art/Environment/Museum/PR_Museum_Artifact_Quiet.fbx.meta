@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_glass_museum
+    second: {fileID: 2100000, guid: 55577a19df225ee438337dbb2c1be06f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_hue_emissive
     second: {fileID: 2100000, guid: d7825b41bd6c2da4798b6f31cf428d3d, type: 2}
   - first:

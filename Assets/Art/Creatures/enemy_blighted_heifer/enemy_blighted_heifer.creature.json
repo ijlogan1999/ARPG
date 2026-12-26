@@ -10,12 +10,12 @@
       "spec_size_note": "1.5 m at shoulder, 2.6 m long",
       "measured_rest": {
         "height_m": 1.481,
-        "length_m": 2.798,
+        "length_m": 2.771,
         "width_m": 0.505
       },
       "tris": {
-        "LOD0": 17060,
-        "LOD1": 8530
+        "LOD0": 17758,
+        "LOD1": 8878
       },
       "lod_meshes": [
         "enemy_blighted_heifer_LOD0",

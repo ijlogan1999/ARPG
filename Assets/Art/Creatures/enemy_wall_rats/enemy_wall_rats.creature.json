@@ -14,8 +14,8 @@
         "width_m": 0.112
       },
       "tris": {
-        "LOD0": 1220,
-        "LOD1": 610
+        "LOD0": 1820,
+        "LOD1": 910
       },
       "lod_meshes": [
         "enemy_wall_rats_LOD0",
@@ -35,7 +35,7 @@
       "props": [
         {
           "file": "Assets/Art/Creatures/enemy_wall_rats/enemy_wall_rats_crack_spawner.fbx",
-          "tris": 2155,
+          "tris": 2154,
           "rig": "none (static prop)",
           "sockets": [
             "spawn_point (empty, rats emerge along -Y)"

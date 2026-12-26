@@ -30,7 +30,7 @@ def skeleton():
     return dict(spine=spine, neck=neck, head=head, tail=tail, legs=legs)
 
 
-def h(u, v, x=0.): return P(x, -1.2, .98) + D * u * .469 + U * v
+def h(u, v, x=0.): return P(x, -1.2, .98) + D * u * .415 + U * v
 
 
 WOUND = P(.25, .16, 1.04)
@@ -42,9 +42,9 @@ def hide(L):
     b.tube([P(0, -.62, 1.24), P(0, -.80, 1.24), P(0, -.98, 1.17), P(0, -1.12, 1.05), P(0, -1.19, .97)], [(.13, .22), (.098, .185), (.078, .145), (.072, .120), (.075, .105)], k=.07)
     b.tube([P(0, -.66, .86), P(0, -.84, .93), P(0, -1.0, .98)], [(.020, .07), (.014, .06), (.012, .03)], k=.05)  # dewlap
     # head
-    b.tube([h(-.10, .01), h(.10, .02), h(.30, .012), h(.55, -.005), h(.80, -.012), h(1.0, -.018)], [(.088, .080), (.106, .092), (.104, .088), (.074, .072), (.069, .060), (.080, .054)], k=.03)
-    b.ball(h(1.01, -.020), (.082, .046, .050), .03)
-    b.tube([h(-.02, -.09), h(.25, -.125), h(.60, -.128), h(.92, -.122)], [(.070, .050), (.060, .038), (.046, .026), (.044, .022)], k=.02)
+    b.tube([h(-.10, .01), h(.10, .02), h(.30, .012), h(.55, -.005), h(.80, -.012), h(1.0, -.018)], [(.088, .080), (.106, .092), (.104, .088), (.082, .074), (.084, .066), (.096, .062)], k=.03)
+    b.ball(h(1.01, -.020), (.098, .052, .056), .03)
+    b.tube([h(-.02, -.09), h(.25, -.125), h(.60, -.128), h(.92, -.122)], [(.070, .050), (.066, .040), (.058, .030), (.058, .026)], k=.02)
     b.tube([h(.50, -.075), h(.75, -.077), h(1.12, -.080)], [(.10, .010), (.10, .017), (.10, .022)], k=.012, cut=True)  # it will not close
     for s in (1, -1):
         b.ball(h(.27, .030, .093 * s), (.026, .036, .034), .025); b.ball(h(.33, .006, .117 * s), .021, .012, cut=True); b.ridge([h(.20, .052, .072 * s), h(.30, .054, .096 * s), h(.42, .020, .080 * s)], .012, .010)
@@ -66,10 +66,10 @@ def hide(L):
     b.ball(P(0, .60, .905), (.085, .11, .055), .04)
     for x, y in ((.05, .54), (-.05, .55)): b.tube([P(x, y, .87), P(x * 1.1, y, .81)], [.016, .010], k=.015)
     # the split: hide gone, the ribs still there
-    b.ball(WOUND + P(.03, 0, 0), (.17, .185, .115), .012, cut=True)
+    b.ball(WOUND + P(.03, -.03, .015), (.17, .130, .095), .012, cut=True); b.ball(WOUND + P(.03, .10, -.035), (.16, .115, .060), .010, cut=True); b.ball(WOUND + P(.03, -.12, -.050), (.15, .085, .040), .010, cut=True); b.ball(WOUND + P(.03, .03, .090), (.15, .050, .055), .010, cut=True)
     for k in range(5): y = -.02 + k * .085; b.tube([P(.09, y - .01, 1.24), P(.180, y, 1.16), P(.212, y + .022, 1.04), P(.185, y + .045, .92), P(.10, y + .04, .84)], [(.012, .017)] * 5, k=.008, x=(0, 1, 0))
     b.ridge([WOUND + P(.0, .205 * math.cos(a) * (1 + .10 * math.sin(3 * a)), .130 * math.sin(a) * (1 + .14 * math.sin(4 * a + 1))) for a in np.linspace(0, 2 * math.pi, 25)], .016, .012, n=60, fade=False)
-    V, F = b.mesh(.004, 9., 3); wd = lambda V: np.linalg.norm((V - WOUND) / (.20, .20, .13), axis=1) - .16 * (flesh.noise(V, 11., 5) - .5)
+    V, F = b.mesh(.004, 9., 3); wd = lambda V: np.linalg.norm((V - WOUND) / (.20, .20, .13), axis=1) - .75 * (flesh.noise(V, 9., 5) - .5)
 
     def bald(V): return np.clip((flesh.noise(V, 3.2, 7) + .25 * np.exp(-(wd(V) - 1) ** 2 * 3) * (V[:, 0] > 0) + .10 * np.clip((.55 - V[:, 2]) / .5, 0, 1) - .53) * 9, 0, 1)
 
@@ -81,13 +81,13 @@ def hide(L):
         n = len(V); coat = np.repeat(flesh.hexc("#7D7463")[None], n, 0) * (.80 + .40 * flesh.noise(V * (1, .3, .6), 60., 11, 3))[:, None]
         spot = np.clip((flesh.noise(V + P(.3, .1, 0), 2.1, 23, 3) - .485) * 26, 0, 1); coat = flesh.mix(coat, flesh.hexc("#3B332B") * (.8 + .4 * flesh.noise(V, 40, 12))[:, None], spot)  # the pattern she was known by
         skin = np.repeat(flesh.hexc("#8C8172")[None], n, 0) * (.78 + .4 * flesh.noise(V, 7., 13))[:, None]; skin = flesh.mix(skin, flesh.hexc("#7C5F55"), .5 * np.clip((flesh.noise(V, 5, 31) - .5) * 6, 0, 1)); crack = np.exp(-(flesh.cells(V + .02 * (flesh.noise(V, 9, 2)[:, None] - .5), 15., 3) / .06) ** 2); skin = flesh.mix(skin, flesh.hexc("#332722"), .75 * crack)
-        k = bald(V); c = flesh.mix(coat, skin, k); u = (V - P(0, -1.2, .98)) @ D / .469; head = V[:, 1] < -1.12
+        k = bald(V); c = flesh.mix(coat, skin, k); u = (V - P(0, -1.2, .98)) @ D / .415; head = V[:, 1] < -1.12
         c = flesh.mix(c, flesh.hexc("#4A3B36"), np.clip((u - .86) * 9, 0, 1) * head * .85)  # wet muzzle
         q = np.clip((.70 - V[:, 2]) / .55, 0, 1) * (.35 + .75 * flesh.noise(V, 8, 14)); c = flesh.mix(c, flesh.hexc("#2F2A22"), np.clip(q, 0, .85))  # field mud
         c = c * np.clip(1 + .10 * cav, .62, 1.22)[:, None]; w = wd(V); left = V[:, 0] > .02; inside = np.clip((1 - w) * 7, 0, 1) * left; rim = np.exp(-((w - 1.05) / .13) ** 2) * left
         c = flesh.mix(c, flesh.hexc("#5A2F29"), .75 * rim); deep = np.clip((.185 - V[:, 0]) / .05, 0, 1); meat = flesh.mix(np.repeat(flesh.hexc("#8C7F68")[None], n, 0), flesh.hexc("#3C1F1E"), deep); c = flesh.mix(c, meat * (.7 + .6 * flesh.noise(V, 25, 15))[:, None], inside)
         mouth = head * np.clip(1 - np.abs((V - P(0, -1.2, .98)) @ U + .078) / .022, 0, 1) * (u > .48); c = flesh.mix(c, flesh.hexc("#43201F"), np.clip(mouth * 1.6, 0, 1)); socket = head * np.exp(-(np.linalg.norm(np.abs(V) * (1, 0, 0) + V * (0, 1, 1) - h(.33, .006, .117), axis=1) / .024) ** 2); c = flesh.mix(c, flesh.hexc("#241C1A"), socket)
-        g = inside * np.clip((.150 - V[:, 0]) / .05, 0, 1) * np.clip((flesh.noise(V, 13, 16) - .50) * 7, 0, 1); glow = flesh.hexc("#B8FF2E") * (g * .55)[:, None]; seep = inside * (1 - deep) * .01 + rim * crack * .06; glow = glow + flesh.hexc("#B8FF2E") * seep[:, None]
+        g = inside * np.clip((.150 - V[:, 0]) / .05, 0, 1) * np.clip((flesh.noise(V, 13, 16) - .50) * 7, 0, 1); glow = flesh.hexc("#B8FF2E") * (g * .22 * np.clip((.11 - V[:, 0]) / .04, 0, 1))[:, None]; seep = inside * (1 - deep) * .01 + rim * crack * .06; glow = glow + flesh.hexc("#B8FF2E") * seep[:, None]
         r = .86 - .22 * k - .30 * np.clip((u - .9) * 9, 0, 1) * head - .40 * inside; return np.clip(c, .11, .85), r, np.zeros(n), glow
     return flesh.part("hide", V, F, colour, 11000, wrinkle, 1.)
 
@@ -110,7 +110,12 @@ def build():
         for i in range(13):  # rows of molars, crowded, far too far forward
             u = .54 + i * .040; a = np.clip((u - .86) / .17, 0, 1); x = .061 * (1 - .45 * a ** 2) - .004
             for s in (1, -1):
-                v = (-.063 if up else -.098) + r.uniform(-.003, .003); c = h(u + r.uniform(-.004, .004), v, x * s); b.tube([c + U * (.012 if up else -.012), c + U * (-.003 if up else .003)], [(.0078, .0068), (.0088, .0080)], k=.002); [b.ball(c + U * (-.007 if up else .007) + D * dx + P(dy, 0, 0), .0042, .003) for dx in (-.004, .004) for dy in (-.0042, .0042)]
+                if r.random() < .24: continue
+                v = (-.063 if up else -.098) + r.uniform(-.008, .006); c = h(u + r.uniform(-.004, .004), v, x * s); b.tube([c + U * (.012 if up else -.012), c + U * (-.003 if up else .003)], np.array([(.0078, .0068), (.0088, .0080)]) * r.uniform(.75, 1.2), k=.002); [b.ball(c + U * (-.007 if up else .007) + D * dx + P(dy, 0, 0), .0042, .003) for dx in (-.004, .004) for dy in (-.0042, .0042)]
+    gum = flesh.Vol((-.12, -1.58, .52), (.12, -1.20, .92), .003)
+    for s in (1, -1):
+        for v in (-.052, -.110): gum.tube([h(u, v + .004 * math.sin(u * 23), (.061 * (1 - .45 * np.clip((u - .86) / .17, 0, 1) ** 2) - .004) * s) for u in np.linspace(.50, 1.03, 9)], [(.0115, .0100)] * 9, k=.004)
+    parts.append(flesh.part("gums", *gum.mesh(.002, 60), plain("#5E3431", .35, seed=12, f=50), 700, share=.8))
     parts.append(flesh.part("molars", *b.mesh(), plain("#A2906B", .35, seed=9, f=60), 2000, share=1.))
     b = flesh.Vol((-.13, -1.38, .82), (.13, -1.24, .94), .003); [b.ball(h(.325, .008, .108 * s), .0185, .002) for s in (1, -1)]
     parts.append(flesh.part("eyes", *b.mesh(), plain("#5E5C55", .12, dirt=.2), 160, share=.8))
@@ -124,7 +129,7 @@ def build():
     parts.append(flesh.part("collar", *b.mesh(.002, 45), plain("#3E2D20", .8), 900, lambda V, N: -.002 * np.exp(-(flesh.cells(V, 45, 2) / .1) ** 2), .8))
     bc = ring[24] + P(0, -.012, -.020); b = flesh.Vol(bc - (.09, .09, .16), bc + (.09, .09, .05), .0032); b.tube([bc + P(0, 0, .0), bc + P(0, 0, -.018), bc + P(0, 0, -.075), bc + P(0, 0, -.118)], [(.012, .008), (.034, .024), (.046, .034), (.060, .046)], k=.004); b.tube([bc + P(0, 0, -.045), bc + P(0, 0, -.14)], [(.036, .024), (.056, .042)], k=.003, cut=True); b.f = np.maximum(b.f, (bc[2] - .118 - (b.lo[2] + b.c * np.arange(b.n[2])))[None, None, :].astype(np.float32)); b.tube([bc + P(-.012, 0, .0), bc + P(-.010, 0, .022), bc + P(.010, 0, .022), bc + P(.012, 0, .0)], [.0055] * 4, k=.003)
     parts.append(flesh.part("bell", *b.mesh(.0012, 50), plain("#7C683A", .45, .85, 1.0, 45), 700, share=.9))
-    legs = quad.bones(arm, "leg_"); gb = dict(hide=quad.bones(arm, "pelvis", "spine", "neck", "head", "jaw") + legs, hooves=legs, horns=["head"], molars=["head", "jaw"], eyes=["head"], tail=quad.bones(arm, "tail", "pelvis"), collar=quad.bones(arm, "neck"), bell=quad.bones(arm, "neck"))
+    legs = quad.bones(arm, "leg_"); gb = dict(hide=quad.bones(arm, "pelvis", "spine", "neck", "head", "jaw") + legs, hooves=legs, horns=["head"], molars=["head", "jaw"], gums=["head", "jaw"], eyes=["head"], tail=quad.bones(arm, "tail", "pelvis"), collar=quad.bones(arm, "neck"), bell=quad.bones(arm, "neck"))
     f = flesh.finish(EID, parts, arm, "Heifer", group_bones=gb, rigid=("horns", "eyes", "bell", "hooves"), views=((45, 50), (90, 8), (35, 12, (0, -1.25, .95), 3.0), (215, 25), (75, 20, tuple(WOUND), 2.6), (-60, 30)),
         pose=[("neck_01", (1, 0, 0), 10), ("head", (1, 0, 0), -12), ("tail_02", (1, 0, 0), 15), ("leg_fl_01", (1, 0, 0), 12), ("leg_fl_02", (1, 0, 0), -20), ("leg_br_01", (1, 0, 0), -10)],
         notes="One sculpted body (crlib/flesh.py), one sheet with its own glow map. Quadruped rig: root, pelvis, spine_01..04, neck_01..02, head, jaw, tail_01..04, leg_{fl,fr,bl,br}_01..04. The hind hocks bend forward (the wrong way) in the bind pose itself. The bell has no clapper.")

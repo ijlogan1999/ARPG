@@ -87,7 +87,7 @@ class Woman(Person):
         """A sheet round the skull, open in front: edge gives the angle of its front border over the height. Rows of points (rest pose), angles in degrees."""
         J, b = s.J, s.b; H = J["Head"]; hd = b.bone(("Head", "Jaw", "Neck")) > .5; u = np.linspace(-1, 1, n); R, A = [], []
         for z in zs:
-            V = b.V[hd & (np.abs(b.V[:, 2] - H[2] - z) < .007)]; V = V[np.abs(V[:, 0]) < .082]; m = V[:, :2].mean(0); r = T.hull_radius(V[:, :2] - m, np.zeros(2)); e = float(edge(z)); a = np.where(u < 0, -1, 1) * (180 - (180 - e) * np.abs(u)); th = np.radians(a); rr = np.interp(np.angle(np.exp(1j * th)), np.append(T.TH, np.pi), np.append(r, r[0])) + off + (bulge(np.abs(a), z, e, th) if bulge else 0)
+            V = b.V[hd & (np.abs(b.V[:, 2] - H[2] - z) < .007)]; V = V[np.abs(V[:, 0]) < .082 * max(s.spec["prop"].get("Head", (1,))[0] / 1.02, 1)]; m = V[:, :2].mean(0); r = T.hull_radius(V[:, :2] - m, np.zeros(2)); e = float(edge(z)); a = np.where(u < 0, -1, 1) * (180 - (180 - e) * np.abs(u)); th = np.radians(a); rr = np.interp(np.angle(np.exp(1j * th)), np.append(T.TH, np.pi), np.append(r, r[0])) + off + (bulge(np.abs(a), z, e, th) if bulge else 0)
             R.append(np.stack([m[0] + rr * np.sin(th), m[1] - rr * np.cos(th), np.full(n, H[2] + z)], 1)); A.append(a)
         R = np.array(R)
         for _ in range(3): R[1:-1] = .25 * R[:-2] + .5 * R[1:-1] + .25 * R[2:]
@@ -111,11 +111,13 @@ class Woman(Person):
             for sx in (1, -1): x = J["UpperChest"][0] + sx * .078; q = m.V[(np.abs(m.V[:, 2] - z) < .015) & (np.abs(m.V[:, 0] - x) < .015)]; m.inflate(np.array([x, q[:, 1].min() + .012, z]), .085, full, (1, 1, 1))
         return m.V
 
-    def headscarf(s, col="#7d7460", off=.017):
+    def headscarf(s, col="#7d7460", off=.012):
         """A kerchief from the hairline down the cheeks, tied under the chin; it stands off a little at the nape."""
-        zt = s.topz(); zs = np.concatenate([np.linspace(-.088, 0, 14)[:-1], .108 * np.sqrt(1 - np.linspace(1, 0, 22) ** 2), np.linspace(.108, zt, 10)[1:]]); edge = lambda z: np.interp(z, [-.088, -.060], [20, 46]) if z < -.06 else 62 * np.sqrt(max(1 - max(z / .108, 0) ** 2, 0)) if z > 0 else np.interp(z, [-.06, 0], [46, 62])
-        def bulge(d, z, e, th): low = smoothstep((.02 - z) / .09); rim = np.exp(-((d - e) / 9) ** 2) * (z < .10); return .011 * np.exp(-((d - 92) / 20) ** 2 - ((z - .018) / .035) ** 2) + .016 * low * smoothstep((d - 90) / 60) - .011 * rim + (.0042 * np.sin(np.radians(d) * 9 + z * 60) + .002 * np.sin(np.radians(d) * 17 + 2)) * (.25 + .75 * low) * (1 - rim) * (z < .11)
-        R, _a = s.cowl(edge, off, zs, bulge=bulge); s.crown("scarf", R, .005, col, .0022, .92)
+        zt = s.topz(); zs = np.concatenate([np.linspace(-.088, 0, 14)[:-1], .108 * np.sqrt(1 - np.linspace(1, 0, 22) ** 2), np.linspace(.108, zt, 10)[1:]]); edge = lambda z: np.interp(z, [-.088, -.060], [20, 46]) if z < -.06 else 72 * np.sqrt(max(1 - max(z / .108, 0) ** 2, 0)) if z > 0 else np.interp(z, [-.06, 0], [46, 72])
+        def bulge(d, z, e, th): low = smoothstep((.02 - z) / .09); rim = np.exp(-((d - e) / 9) ** 2) * (z < .10); return .020 * np.exp(-((d - 92) / 24) ** 2 - ((z - .018) / .040) ** 2) + .016 * low * smoothstep((d - 90) / 60) - .011 * rim + (.0042 * np.sin(np.radians(d) * 9 + z * 60) + .002 * np.sin(np.radians(d) * 17 + 2)) * (.25 + .75 * low) * (1 - rim) * (z < .11)
+        R, _a = s.cowl(edge, off, zs, bulge=bulge); H = s.J["Head"]; k = smoothstep((np.abs(_a) - 105) / 55) * smoothstep(-(R[..., 2] - H[2]) / .085); R[..., 2] -= .022 * k; R[..., 1] += .016 * k  # its point hangs down the nape
+        V, F, *r_ = s.P["body"]; q = np.asarray(V, float) - s.J2["Head"]; ear = (np.abs(q[:, 0]) > .0775) & (q[:, 2] > -.05) & (q[:, 2] < .07) & (q[:, 1] > -.05); s.P["body"] = (V, [t for t in F if not ear[list(t)].any()], *r_)  # the ears lie flat under it
+        s.crown("scarf", R, .005, col, .0022, .92)
         p = (R[0][0] + R[0][-1]) / 2; p = p + [0, -.006, -.004]; k, Fk = uvsphere(.011); L = [(k * [1.25, .9, .9] + p, np.asarray(Fk))]
         L += [f.tube(T.resample(spline([p, p + [sx * .016, -.010, -.010], p + [sx * .028, -.012, -.040], p + [sx * .036, -.006, -l]], 20), 20), np.linspace(.0055, .0095, 20), 8) for sx, l in ((1, .080), (-1, .060))]; v, Fv = f.join(L); s.P.put("knot", s.head(v), Fv, col, 0, 0, .92)
 
@@ -129,36 +131,76 @@ class Woman(Person):
 
     def root(s, R, A):
         """Shadow where the hair leaves the skin."""
-        d = np.minimum(np.abs(R - R[:, :1]).sum(-1), np.abs(R - R[:, -1:]).sum(-1)); return (.80 + .20 * smoothstep(d / .022)).ravel()
+        d = np.minimum(np.abs(R - R[:, :1]).sum(-1), np.abs(R - R[:, -1:]).sum(-1)); return (.88 + .12 * smoothstep(d / .022)).ravel()
 
-    def wisps(s, R, c, col, seed, tied, n=150):
-        """Locks that lie proud of the rest, and short ones that have come loose at the temples and the nape: they break the outline."""
-        rng = np.random.default_rng(seed + 40); X = R.reshape(-1, 3); t = T.cKDTree(X); cen = R.mean((0, 1)); L = []; m, w = R.shape[:2]
-        for i in range(n):  # most of them start at the hairline, a little before it, on the skin: no edge of a cap
-            side = 0 if i % 2 else w - 1; sg = 1 if side == 0 else -1; r = rng.integers(int(m * (.10 if tied else .30)), m - 8); at = 0 if i < .75 * n else rng.integers(4, 34); p = R[r, side + sg * at]; p = p + (p - R[r, side + sg * (at + 3)]) * (rng.uniform(.1, 1.1) if at == 0 else 0); k = np.linspace(0, rng.uniform(.30, .80), 9)[:, None]
-            if tied: q = p * (1 - k) + c * k + rng.normal(0, .004, 3) * k
-            else: j = np.linspace(0, 1, 9); a = np.clip(r - j * rng.uniform(14, 34), 0, m - 1).astype(int); b_ = side + sg * (at + j ** .6 * rng.uniform(5, 16)).astype(int); q = R[a, b_]; q = np.concatenate([p[None], q[1:]])
-            for _ in range(2): q[1:] = X[t.query(q[1:])[1]]; q[1:-1] = .25 * q[:-2] + .5 * q[1:-1] + .25 * q[2:]
-            o = q - cen; o /= np.linalg.norm(o, axis=1)[:, None]; k = k / k.max(); L.append(f.tube(q + o * (.0012 + rng.uniform(.0010, .0050) * np.sin(np.pi * k) + rng.uniform(0, .004) * k ** 3), rng.uniform(.0010, .0022) * (np.sin(np.pi * np.clip(k[:, 0], .06, .97)) ** .6 + .05), 4))
-        for i in range(10):
-            sg = 1 if i % 2 else -1; r = int(m * rng.uniform(.10, .42)); p = R[r, 0 if sg < 0 else w - 1]; p = p if np.sign(p[0] - cen[0]) == sg else R[r, w - 1 if sg < 0 else 0]; l = rng.uniform(.022, .055); k = np.linspace(0, 1, 7)[:, None]; bend = rng.uniform(-.010, .006)
-            L.append(f.tube(p + k * [sg * .004, bend, -l] + np.sin(np.pi * k) * [sg * rng.uniform(.003, .008), 0, 0], rng.uniform(.0008, .0015) * (1.05 - k[:, 0]), 4))
-        V, F = f.join(L); s.P.put("wisps", s.head(V), F, col, 0, 1, .55); s.P.paint("wisps", np.clip(np.tile(hexc(col), (len(V), 1)) * (.85 + .25 * noise(V, .006, seed))[:, None], 0, 1))
+    def wisps(s, R, c, col, seed, tied, n=9):
+        """A few locks that have come loose at the temples and the nape. Each is a flat, tapering lock of its own, whole in the light model too; many thin ones turn into a ragged edge there."""
+        rng = np.random.default_rng(seed + 40); cen = R.mean((0, 1)); L = []; m, w = R.shape[:2]
+        for i in range(n):
+            sg = 1 if i % 2 else -1; r = int(m * rng.uniform(.12, .46)); at = rng.integers(2, 9); p = R[r, at]; p = p if np.sign(p[0] - cen[0]) == sg else R[r, w - 1 - at]; l = rng.uniform(.030, .060) * (1 if tied else .7); k = np.linspace(0, 1, 9)[:, None]; bend = rng.uniform(-.012, .004)
+            L.append(f.tube(p + k * [sg * .002, bend, -l] + np.sin(np.pi * k) * [sg * rng.uniform(.002, .006), 0, 0] + np.sin(2.4 * np.pi * k) * [0, rng.uniform(.001, .003), 0], rng.uniform(.0012, .0020) * (1.04 - k[:, 0] ** 1.5), 4))
+        V, F = f.join(L); s.P.put("wisps", s.head(V), F, col, 0, 1, .55); s.P.paint("wisps", np.clip(np.tile(hexc(col), (len(V), 1)) * (.92 + .10 * noise(V, .012, seed))[:, None], 0, 1))
+
+    knot_z = .010
+
+    def underlay(s, X, shape, col, cen):
+        G = X.reshape(shape); d = np.minimum(np.linalg.norm(G - G[:, :1], axis=-1), np.linalg.norm(G - G[:, -1:], axis=-1)).ravel(); o = (X - cen) * [1, 1, .6]; o /= np.linalg.norm(o, axis=1)[:, None]; Y = X - o * (.0014 + .0060 * np.exp(-d / .006))[:, None]
+        V, F, *r = s.P["hair"]; q = s.head(Y); V = np.asarray(V, float).copy(); V[:len(q)] = q; s.P["hair"] = (V.astype(np.float32), F, *r); s.P.paint("hair", np.clip(np.asarray(s.P.vc["hair"][0]) * .80, 0, 1))
+
+    def locks(s, X, shape, col, grey, seed, tied, c, part, low):
+        """The hair itself: flat, overlapping locks over a dark underlayer, each growing thin out of the skin, swelling and running out. Tied: from the hairline and the parting round the head to the knot. Loose: from the parting down to the hem, no two the same length."""
+        s.few = []; rng = np.random.default_rng(seed + 90); m, w = shape[:2]; G = X.reshape(shape); H = s.J["Head"]; cen = H + [0, .012, .035]; Q = X - cen; R_ = np.linalg.norm(Q, axis=1); t = T.cKDTree(Q / R_[:, None]); L, C = [], []
+        def lay(D):  # directions from the middle of the head -> points on the hair
+            D = D / np.linalg.norm(D, axis=1)[:, None]; d, i = t.query(D, k=6); k = 1 / (d + .01) ** 2; return cen + D * ((R_[i] * k).sum(1) / k.sum(1))[:, None], D
+        def lock(P, N, width, lift, tone, tip=.12, root=.10):
+            n = len(P); u = np.linspace(0, 1, n); d = np.gradient(P, axis=0); d /= np.linalg.norm(d, axis=1)[:, None]; b = np.cross(d, N); b /= np.linalg.norm(b, axis=1)[:, None]; N = np.cross(b, d); a = np.linspace(-1, 1, 13); sh = np.minimum(smoothstep(u / root) * .8 + .2, smoothstep((1 - u) / tip) * .92 + .08); hw = width * .5 * sh
+            ph = rng.uniform(0, 6.3, 3); fib = .00028 * np.sin(a[None] * 15 + ph[0] + 1.5 * np.sin(u * 5 + ph[1])[:, None]); rise = np.minimum(smoothstep(u / .10), smoothstep((1 - u) / .10) * .8 + .2)
+            V = P[:, None] + b[:, None] * (a[None] * hw[:, None])[..., None] + N[:, None] * ((lift * rise)[:, None] + (1 - a[None] ** 2) * .30 * hw[:, None] * .75 - .0014 + fib)[..., None]
+            F = T.grid_faces(n, 13); q = V.reshape(-1, 3)[F[:, :3]]; o = np.repeat(N, 13, 0)[F[:, 0]]; turn = (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * o).sum() < 0; F = F[:, ::-1] if turn else F
+            e = np.unique(np.linspace(0, n - 1, 8 if tied else 10).round().astype(int)); f_ = T.grid_faces(len(e), 3); s.few.append((V[e][:, [0, 6, 12]].reshape(-1, 3), f_[:, ::-1] if turn else f_))
+            g = tone * (.90 + .10 * np.sin(a[None] * 15 + ph[0] + 1.5 * np.sin(u * 5 + ph[1])[:, None]) - .16 * a[None] ** 4) * (.86 + .14 * smoothstep(u / .15))[:, None]; L.append((V.reshape(-1, 3), F)); C.append(np.stack([g.ravel(), np.full(g.size, grey * rng.uniform(.35, 1.05))], 1))
+        tone = lambda: rng.uniform(.90, 1.10); u = np.linspace(0, 1, 26)[:, None]
+        if tied:
+            d1 = c - cen; d1 = d1 / np.linalg.norm(d1); S = []
+            for side in (0, w - 1):  # along the hairline, one every few millimetres
+                E = G[:, side]; l = np.append(0, np.cumsum(np.linalg.norm(np.diff(E, axis=0), axis=1))); keep = E[:, 2] - H[2] < .118; l = l[keep]; E = E[keep]
+                for q in np.arange(.004, l[-1], .0090): S.append((np.array([np.interp(q + rng.uniform(-.002, .002), l, E[:, k]) for k in range(3)]), 0))
+            for y in np.linspace(-.098, .055, 21):  # and along the parting, to both sides of it
+                for sx in (1, -1): S.append((lay(np.array([[H[0] + part + sx * .0012, H[1] + y, H[2] + .125]]) - cen)[0][0], sx))
+            for p, sx in S:
+                d0 = (p - cen) / np.linalg.norm(p - cen); sg = sx or (1 if p[0] > H[0] + part * (d0[2] > .5) else -1); front = smoothstep((.25 - d0 @ d1) / .9); mid = np.array([sg * .95, .10 + .35 * (d0[1] > -.2), np.clip(d0[2] * .62 + .08, -.45, .70)]); mid = mid * front + (d0 + d1) * .5 * (1 - front) + [sg * .12 * (1 - front), 0, 0]
+                D = d0 * (1 - u) ** 2 + 2 * mid * u * (1 - u) * 1.0 + d1 * u ** 2; P, N = lay(D); P[0] = p; hz = P[:, 2] - H[2]; P = P + N * (.0016 * np.sin(2 * np.pi * u[:, 0] * 3.2 + d0[2] * 4) * smoothstep(u[:, 0] / .2) * smoothstep((1 - u[:, 0]) / .2))[:, None]
+                lock(P, N, rng.uniform(.015, .021), rng.uniform(.0002, .0020), tone(), tip=.18, root=.05 if sx else .12)
+        else:
+            for layer, step in ((0, 7), (1, 9)):
+                for j0 in range(0, w, step):
+                    j = float(np.clip(j0 + rng.uniform(-2, 2), 0, w - 1)); a0 = m - 1; a1 = rng.uniform(0, 3) if layer == 0 else rng.uniform(1, 13); r_ = a0 + (a1 - a0) * u[:, 0]; jj = np.clip(j + 2.5 * np.sin(u[:, 0] * 5 + j) * u[:, 0], 0, w - 1); i0 = np.floor(r_).astype(int); k0 = np.floor(jj).astype(int); i1 = np.minimum(i0 + 1, m - 1); k1 = np.minimum(k0 + 1, w - 1); fr, fj = (r_ - i0)[:, None], (jj - k0)[:, None]
+                    P = (G[i0, k0] * (1 - fj) + G[i0, k1] * fj) * (1 - fr) + (G[i1, k0] * (1 - fj) + G[i1, k1] * fj) * fr; top = H + [part, -.01, 0]; P[0] = P[0] * .35 + np.array([top[0], P[0][1], P[0][2]]) * .65
+                    for _ in range(2): P[1:-1] = .25 * P[:-2] + .5 * P[1:-1] + .25 * P[2:]
+                    N = (P - cen) * [1, 1, .4]; N /= np.linalg.norm(N, axis=1)[:, None]; P = np.concatenate([P, P[-1:] + (P[-1] - P[-2]) / max(np.linalg.norm(P[-1] - P[-2]), 1e-6) * rng.uniform(.003, .012) - N[-1:] * .004]); N = np.concatenate([N, N[-1:]])
+                    lock(P, N, rng.uniform(.012, .018), .0004 + layer * .0018 + rng.uniform(0, .0012), tone(), tip=.20, root=.10)
+        V, F = f.join(L); C = np.concatenate(C); rgb = hexc(col) * C[:, :1]; g_ = np.clip(C[:, 1:], 0, .85); return V, F, np.clip(rgb * (1 - g_) + hexc("#8b867d") * g_, 0, 1)
 
     def updo(s, col="#4a3a2c", grey=.15, bun=.034, at=(.012, .010), off=.006, part=.020, seed=3, ear=0, low=-.046, ang=(150, 142, 128, 110, 92, 76, 64, 50, 38)):
         """Hair parted at one side and drawn back into a knot low on the back of the head. at: (how far behind the skull, height over the head joint). No bun: a man's hair, combed with water."""
-        hk = s.spec["prop"].get("Head", (1, 1, 1))[1]; X = s.bob(col, grey, off, low * hk, part, seed, tied=True, border=lambda z: np.interp(z / hk, [low, -.030, .0, .030, .046, .062, .085, .104, .116], ang) * smoothstep((.1285 - z / hk) / .010))
+        s.knot_z = at[1]; hk = s.spec["prop"].get("Head", (1, 1, 1))[1]; X = s.bob(col, grey, off, low * hk, part, seed, tied=True, border=lambda z: np.interp(z / hk, [low, -.030, .0, .030, .046, .062, .085, .104, .116], ang) * smoothstep((.1285 - z / hk) / .010))
         if not bun: return
         c = np.array([s.J["Head"][0] + part * .2, X[:, 1].max() + at[0], s.J["Head"][2] + at[1]]); k, Fk = uvsphere(1.0); th = np.arctan2(k[:, 0], k[:, 2]); rad = np.hypot(k[:, 0], k[:, 2]); sw = th * 3 + rad * 9; B = k * [bun, bun * .72, bun * .92] * (1 + .06 * np.sin(sw * 2) + .025 * np.sin(sw * 7))[:, None] + c
-        V0, F0, *r = s.P["hair"]; tri = lambda F: [tuple(int(a) for a in t) for t in F]; F0 = tri(F0); n0 = len(V0); rgb = np.concatenate([np.asarray(s.P.vc["hair"][0]), np.clip(hexc(col) * (.74 + .34 * np.sin(sw * 7) * .5)[:, None] * (1 - grey * .4) + hexc("#8b867d") * grey * .4, 0, 1)]); s.P["hair"] = (np.concatenate([V0, s.head(B)]).astype(np.float32), F0 + [tuple(a + n0 for a in t) for t in tri(Fk)], *r); s.P.paint("hair", rgb)
+        s.P.put("bun", s.head(B), Fk, col, 0, 0, .5); s.P.paint("bun", np.clip(hexc(col) * (.88 + .16 * np.sin(sw * 7))[:, None] * (1 - grey * .4) + hexc("#8b867d") * grey * .4, 0, 1))
 
     def bob(s, col="#2e2520", grey=0, off=.012, low=-.070, part=.022, seed=4, tied=False, border=None, wisps=True):
         """Cut to the jaw, parted at one side."""
         flow = 0 if tied else 1; zt = s.topz(); zs = np.concatenate([np.linspace(low, .102, 60), np.linspace(.102, zt - .0005, 26)[1:]]); edge = (lambda z: border(z) + (2.6 * np.sin(z * 210 + seed) + 1.6 * np.sin(z * 97 + 2 * seed)) * (z < .118)) if border else (lambda z: np.interp(z, [-.075, -.040, .0, .040, .070, .092, .106, .116], [112, 110, 102, 88, 72, 56, 44, 30]) * smoothstep((.1285 - z) / .010))
         R, A = s.cowl(edge, off, zs, n=201, bulge=lambda d, z, e, th: -(max(off - .0012, .004) if tied else .007) * np.exp(-((d - e) / (11 if tied else 6)) ** 2) * (z < .118) + flow * (.010 * np.exp(-((d - 92) / 26) ** 2 - ((z - .012) / .05) ** 2) + .010 * smoothstep((.0 - z) / .07) * smoothstep((d - 100) / 50) - .012 * smoothstep((-.050 - z) / .02)))
-        R = s.dome(R); root = np.append(s.root(R, A), 1); X = R.reshape(-1, 3); cen = R.mean((0, 1)); top = s.J["Head"] + [part, -.01, zt]; q = X - top; ph = np.arctan2(q[:, 0], -q[:, 1]) if not tied else 1.35 * np.arctan2(X[:, 0] - s.J["Head"][0] - part * .2, X[:, 2] - s.J["Head"][2] - .012); wob = noise(X, .05, seed) * .12; out = (X - cen) * [1, 1, .4]; out /= np.linalg.norm(out, axis=1)[:, None]; far = smoothstep((np.linalg.norm(q[:, :2], axis=1) - .008) / .03); g = strands(ph + wob * .5, 80, seed) * .0013 + strands(ph + wob * .3, 23, seed + 1) * .0012; X = X + out * (g * far)[:, None]; s.crown("hair", X.reshape(R.shape), .0003, col, 0, .5); ph = np.append(ph, 0)
-        g_ = grey * smoothstep((strands(ph, 70, seed + 4) + .5) / 1.2)[:, None]; s.P.paint("hair", np.clip(np.tile(hexc(col), (len(ph), 1)) * (.80 + .22 * strands(ph, 170, seed + 2) + .10 * strands(ph, 47, seed + 3))[:, None] * (1 - g_) + hexc("#8b867d") * g_, 0, 1) * root[:, None])
-        if wisps: s.wisps(X.reshape(R.shape), np.array([s.J["Head"][0], X[:, 1].max(), s.J["Head"][2] + low]), col, seed, tied)
+        R = s.dome(R); root = np.append(s.root(R, A), 1); X = R.reshape(-1, 3); cen = R.mean((0, 1)); top = s.J["Head"] + [part, -.01, zt]; q = X - top; ph = np.arctan2(q[:, 0], -q[:, 1]) if not tied else 1.35 * np.arctan2(X[:, 0] - s.J["Head"][0] - part * .2, X[:, 2] - s.J["Head"][2] - .012); wob = noise(X, .05, seed) * .12; out = (X - cen) * [1, 1, .4]; out /= np.linalg.norm(out, axis=1)[:, None]; far = smoothstep((np.linalg.norm(q[:, :2], axis=1) - .008) / .03); lz = X[:, 2] - s.J["Head"][2]; side = smoothstep((.085 - lz) / .05); g = strands(ph + wob * .5, 110, seed) * .0005 + strands(ph + wob * .3, 19, seed + 1) * .0013 + (.0026 if tied else .0036) * side * np.sin(2 * np.pi * lz / .034 + 2.2 * np.sin(ph) + seed);  # combed into soft waves at the sides
+        X = X + out * (g * far)[:, None]; s.crown("hair", X.reshape(R.shape), .0003, col, 0, .5); ph = np.append(ph, 0)
+        g_ = grey * smoothstep((strands(ph, 70, seed + 4) + .5) / 1.2)[:, None]; s.P.paint("hair", np.clip(np.tile(hexc(col), (len(ph), 1)) * (.92 + .11 * strands(ph + np.append(wob, 0), 190, seed + 2) + .08 * strands(ph, 31, seed + 3) - .16 * np.exp(-(np.append(np.linalg.norm(q[:, :2] * [1, .12], axis=1), 0) / .0022) ** 2))[:, None] * (1 - g_) + hexc("#8b867d") * g_, 0, 1) * root[:, None])
+        if wisps:  # what was the whole of the hair is the underlayer now: a little smaller, darker, and gone before the hairline
+            s.underlay(X, R.shape, col, cen)
+            V, F, rgb = s.locks(X, R.shape, col, grey, seed, tied, np.array([s.J["Head"][0] + part * .2, X[:, 1].max() + .004, s.J["Head"][2] + s.knot_z]) if tied else None, part, low); V0, F0, *r_ = s.P["hair"]; n0 = len(V0); c0 = np.asarray(s.P.vc["hair"][0]); s.P["hair"] = (np.concatenate([V0, s.head(V)]).astype(np.float32), [tuple(int(a) for a in t) for t in F0] + [tuple(int(a) + n0 for a in t) for t in F], *r_); s.P.paint("hair", np.concatenate([c0, rgb]))
+            G = np.asarray(V0, float)[:-1].reshape(R.shape); a = np.unique(np.linspace(0, G.shape[0] - 1, 17).round().astype(int)); b_ = np.unique(np.linspace(0, G.shape[1] - 1, 25).round().astype(int)); g = G[a][:, b_]; n = len(b_); q = np.concatenate([g.reshape(-1, 3), np.asarray(V0, float)[-1:]]); fs = [*map(tuple, T.grid_faces(*g.shape[:2]))] + [(len(q) - 1 - n + k, len(q) - n + k, len(q) - 1) for k in range(n - 1)]; mid = q.mean(0)
+            fs = [t if np.cross(q[t[1]] - q[t[0]], q[t[2]] - q[t[0]]) @ (q[list(t)].mean(0) - mid) > 0 else t[::-1] for t in fs]; V_, F_ = f.join(s.few); s.__dict__.setdefault("light", {})["hair"] = (np.concatenate([q, s.head(V_)]), fs + [tuple(int(i) + len(q) for i in t) for t in F_])
+            s.wisps(X.reshape(R.shape), np.array([s.J["Head"][0], X[:, 1].max(), s.J["Head"][2] + low]), col, seed, tied)
         return X
 
     def suit(s, col, inside, skirt, hem=.84, below=.26, closed=True, last=-.10, flare=.10, folds=(6, .002, .020), jflare=.10, buttons=None, blouse="#8d8468", collar=True, waist=.014, keepcollar=False, **kw):
@@ -189,15 +231,17 @@ class Woman(Person):
             h = P + e * .020 * np.sin(q) + [0, 0, -.012 - .020 * np.cos(q)] + o * .004 * np.cos(9 * q); w = e * np.sin(q * .35) + [0, 0, -np.cos(q * .35)]; u = np.cross(w, o); L += [f.tube(np.array([h + w * .008 + (w * np.cos(b) + u * np.sin(b)) * .008 for b in t[::2]]), .0017, 5), f.tube(np.array([h + w * .015, h + w * l]), .0021, 6), f.tube(np.array([h + w * (l - .004), h + w * (l - .004) + u * .010]), .0026, 5), f.tube(np.array([h + w * (l - .013), h + w * (l - .013) + u * .008]), .0022, 5)]
         v, F = f.join(L); s.P.put("keys", v, F, col, 0, 0, .45, 1.0)
 
-    def cloche(s, col="#33383c"):
+    def cloche(s, col="#4b3538"):
         """A felt hat pulled down to the brows, its brim turned up a little on one side."""
-        s.hat_(col, [(.013, -.026), (.008, -.017), (.003, -.006), (.0010, .004), (.0025, .010), (.0010, .022), (-.004, .038), (-.013, .054), (-.028, .068), (-.048, .078), (-.074, .083)], .087, -.020, .010, .021)
+        z = np.array([.004, .016, .030, .044, .058, .071, .082, .091, .098, .1025]); s.hat_(col, [(.016, -.024), (.010, -.015), (.004, -.006), *((-.090 * (1 - np.sqrt(1 - (q / .107) ** 2)), q) for q in z)], .092, -.030, .0, .015)
+        V = np.asarray(s.P["hat"][0], float); H = s.J2["Head"]; q = V[(np.abs(V[:, 2] - H[2] - .112) < .012) & (V[:, 1] > H[1] - .03) & (V[:, 1] < H[1] + .03)]; p = q[np.argmax(q[:, 0])] + [.004, 0, 0]  # a flat bow over one ear
+        L = [f.tube(T.resample(spline([p, p + [.005, sy * .016, .012], p + [.004, sy * .036, .004], p + [.004, sy * .020, -.008], p], 20), 20), np.full(20, .0042), 6) for sy in (1, -1)]; v, Fv = f.join(L); s.P.put("knot", v, Fv, "#2a2022", 0, 0, .7)
 
     def hat_(s, col, prof, lift, back, up, off=.012):
         """prof: brim to crown as (distance from the head, height). back: how much lower the brim is behind; up: how far one side is turned up."""
         H = s.J["Head"]; th = np.linspace(-np.pi, np.pi, 73); hd = s.b.bone(("Head",)) > .5; W = s.b.V[hd]; q = W[np.abs(W[:, 2] - H[2] - .060) < .007]; q = q[np.abs(q[:, 0]) < .082]; m = q[:, :2].mean(0); r = T.hull_radius(q[:, :2] - m, np.zeros(2)); r = np.interp(th, np.append(T.TH, np.pi), np.append(r, r[0])) + off; back = back * smoothstep((np.abs(th) - 1.2) / 1.6); up = up * np.exp(-((th - 1.1) / .5) ** 2)
         ring = lambda a, z, k=0: np.stack([m[0] + (r + a) * np.sin(th), m[1] - (r + a) * np.cos(th), H[2] + lift + z + k], 1); R = np.array([ring(a, z, (back + up * (z < 0)) * (z < .012) + .5 * back * (.012 <= z < .05)) for a, z in prof]); s.crown("hat", R, .003, col, .0030, .9)
-        rib = np.array([ring(a, z, back * .75) for a, z in ((.0020, .006), (.0048, .008), (.0040, .024), (.0010, .026))]); n = len(th); i = np.arange(4 * n).reshape(4, n); s.P.put("ribbon", s.head(rib.reshape(-1, 3)), np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4), "#1c1a19", 0, 0, .6)
+        rib = np.array([ring(a, z, back * .75) for a, z in ((.0010, .004), (.0034, .006), (.0022, .030), (-.0010, .032))]); n = len(th); i = np.arange(4 * n).reshape(4, n); s.P.put("ribbon", s.head(rib.reshape(-1, 3)), np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4), "#1c1a19", 0, 0, .6)
         if "hair" not in s.P: return
         V, F, *q = s.P["hair"]; h0 = s.head(np.array([H + [0, 0, lift + .005]]))[0]; keep = np.asarray(V)[:, 2] < h0[2]; s.P["hair"] = (V, [t for t in F if keep[list(t)].any()], *q)
 
@@ -236,7 +280,7 @@ def ruth(s): s.skin(); s.eyes(); s.boots(); s.suit("#3f474c", "#2c3236", "#2c2e3
 
 
 def townswoman(s):
-    s.skin(); s.eyes(); s.boots(); s.dress_("#5b4b3a", "#352c22", collar=False); s.apron(); s.shawl("#4a4740", front=.46, side=.41, back=.60); s.updo(s.spec["hair"], .25, bun=0); s.headscarf(); s.kerchief_hair(); s.inside("body", low=1.30); s.hide("body", ["coat"], .030); s.hide("hair", ["scarf"], .010, .08); s.under_apron()
+    s.skin(); s.eyes(); s.boots(); s.dress_("#5b4b3a", "#352c22", collar=False, buttons=(1.42, 1.36, 1.30, 1.24, 1.18)); s.apron(); s.updo(s.spec["hair"], .25, bun=0); s.headscarf(); s.kerchief_hair(); s.inside("body", low=1.30); s.hide("body", ["coat"], .030); s.hide("hair", ["scarf"], .010, .08); s.under_apron()
 
 
 W_CUT = dict(ST=(.163, .012, 1.482), OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.157, .012, 1.478), neck=(.060, .012, 1.526), throat=1.490, ease_above=.016))
@@ -248,9 +292,9 @@ _f = SPEC["npc_townsfolk_female"]
 for i, fn, h, sk, hr, mix, face, more in (
         ("npc_delphine_rook", delphine, 1.64, "#a98a78", "#6d665e", (.05, .15, .05), [((.044, -.080, -.012), .026, -.004, (1, 1, 1)), ((.0, -.100, -.066), .026, .003, (1.2, 1, .8)), ((.036, -.100, -.034), .016, -.002, (1, 1, 1.4))], {"Hips": (1.17, 1, 1.15), "Spine": (1.10, 1, 1.12), "UpperChest": (.97, 1, 1.05), "bust": .034}),
         ("npc_constance_wainwright", constance, 1.69, "#b0937f", "#6a645c", (.0, .0, .0), [((.044, -.082, -.010), .026, -.005, (1, 1, 1.2)), ((.050, -.080, .018), .016, .003, (1, 1, .8)), ((.0, -.130, .012), .012, .002, (.8, 1, 1.6))], {"Spine": (.86, 1, .88), "Hips": (.98, 1, .98), "Shoulder": (.86, .88, .90), "bust": .010}),
-        ("npc_winifred_oakes", winifred, 1.60, "#b8947e", "#54301f", (.0, .0, .0), [((.046, -.080, -.012), .028, .005, (1, 1, 1)), ((.0, -.100, -.066), .024, -.002, (1.3, 1, .8))], {"Hips": (1.13, 1, 1.10), "Spine": (.90, 1, .93), "Head": (1.03, 1.0, 1.0), "bust": .030}),
-        ("npc_adelaide_voss", adelaide, 1.68, "#a88873", "#554b43", (.15, .15, .05), [((.044, -.082, -.012), .026, -.004, (1, 1, 1.1)), ((.0, -.100, -.066), .026, .004, (1.4, 1, .8)), ((.034, -.104, .066), .015, .003, (1.4, 1, .6))], {"Hips": (1.06, 1, 1.06), "Spine": (.93, 1, .96), "Shoulder": (.98, .92, .96), "bust": .022}),
-        ("npc_ruth_ingersoll", ruth, 1.70, "#b3917c", "#2b2320", (.05, .05, .0), [((.046, -.080, -.012), .026, -.002, (1, 1, 1)), ((.0, -.104, -.060), .020, .002, (1.0, 1, .8))], {"Spine": (.90, 1, .92), "Hips": (1.04, 1, 1.04), "bust": .018})):
+        ("npc_winifred_oakes", winifred, 1.60, "#b8947e", "#54301f", (.0, .0, .0), [((.046, -.080, -.012), .028, .005, (1, 1, 1)), ((.0, -.100, -.066), .024, -.002, (1.3, 1, .8))], {"Hips": (1.13, 1, 1.10), "Spine": (.85, 1, .91), "Head": (1.03, 1.0, 1.0), "bust": .030}),
+        ("npc_adelaide_voss", adelaide, 1.68, "#a88873", "#554b43", (.15, .15, .05), [((.044, -.082, -.012), .026, -.004, (1, 1, 1.1)), ((.0, -.100, -.066), .026, .004, (1.4, 1, .8)), ((.034, -.104, .066), .015, .003, (1.4, 1, .6))], {"Hips": (1.08, 1, 1.06), "Spine": (.86, 1, .92), "Shoulder": (.98, .92, .96), "bust": .022}),
+        ("npc_ruth_ingersoll", ruth, 1.70, "#b3917c", "#2b2320", (.05, .05, .0), [((.046, -.080, -.012), .026, -.002, (1, 1, 1)), ((.0, -.104, -.060), .020, .002, (1.0, 1, .8))], {"Spine": (.84, 1, .90), "Hips": (1.06, 1, 1.05), "bust": .022})):
     SPEC[i] = dict(_f, id=i, dress=fn, height=h, skin=sk, hair=hr, mix=mix, face=face, bust=more.pop("bust", .02), prop={"Head": (1.02, 1.0, 1.02), **NARROW, **more})
 SPEC["npc_ada_thessaly"] = dict(_f, id="npc_ada_thessaly", bust=0, dress=ada, height=1.40, skin="#b8967f", hair="#6b5136", mix=(.0, .0, .55), prop={"Head": (1.17, 1.13, 1.17), "Neck": (.90, 1, .90), "Spine": (.90, 1, .92), "Hips": (.86, 1, .90), "UpperArm": (.84, 1.0, .84), "LowerArm": (.88, 1.0, .88), "Hand": (.92, .92, .92), "UpperLeg": (.84, 1, .86), "LowerLeg": (.88, 1, .88)},
     face=[((.044, -.082, -.020), .030, .006, (1, 1, 1)), ((.0, -.100, -.066), .026, -.003, (1.2, 1, .8)), ((0, -.130, .024), .014, -.004, (1.0, 1, 1.0))])

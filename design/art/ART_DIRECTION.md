@@ -359,12 +359,13 @@ Triangle counts are LOD0, final in-engine (after triangulation). Textures are ma
 |---|---|---|---|---|
 | Player character (body + default outfit) | 25 000 – 35 000 | Body 1, Head 1, Outfit 1–2 | 2048 (head 1024) | Gear pieces swap as separate skinned meshes sharing the rig |
 | Player gear piece (helm, gloves, boots, body armour) | 2 000 – 6 000 each | 1 | 1024 | Bound to same skeleton; masking body sections via shader (hide hands under gloves) |
-| Player weapon | 1 500 – 5 000 | 1 | 1024 | Pivot at grip; socket bone `prop_r`/`prop_l` |
+| Player weapon | 1 500 – 9 500 | 1 | 1024 | Pivot at grip; socket bone `prop_r`/`prop_l` |
 | Hub NPC (named) | 15 000 – 22 000 | 2 | 2048 / 1024 | |
 | Townsfolk / generic NPC | 8 000 – 12 000 | 1 (atlas) | 1024 | Modular heads/bodies, colour variation by mask |
 | Regular enemy | 8 000 – 15 000 | 1–2 | 1024 – 2048 | 20+ on screen possible |
-| Swarm unit (rat) | 300 – 600 | shared atlas | 512 | GPU instanced, vertex animation texture (VAT) |
-| Elite / mini-boss | 18 000 – 30 000 | 2–3 | 2048 | |
+| Swarm unit (rat) | 300 – 2 000 | shared atlas | 512 | GPU instanced, vertex animation texture (VAT) |
+| Large beast (heifer, lath crawler) | 15 000 – 20 000 | 1 | 2048 | At most a few on screen |
+| Elite / mini-boss | 18 000 – 30 000 (the Unclassified 40 000) | 2–3 | 2048 | |
 | Act boss (Crane, all phases) | 50 000 – 80 000 | 3–4 | 4096 (body) | Phase 2/3 transformation via blendshapes + additional meshes |
 | Small prop (bottle, book, lantern) | 100 – 1 000 | trim/atlas | 512 | |
 | Medium prop (crate, barrel, lamp post, cart) | 500 – 3 000 | atlas or own | 1024 | |

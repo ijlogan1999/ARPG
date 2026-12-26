@@ -225,8 +225,8 @@
             "width_m": 0.112
           },
           "tris": {
-            "LOD0": 1220,
-            "LOD1": 610
+            "LOD0": 1820,
+            "LOD1": 910
           },
           "lod_meshes": [
             "enemy_wall_rats_LOD0",
@@ -246,7 +246,7 @@
           "props": [
             {
               "file": "Assets/Art/Creatures/enemy_wall_rats/enemy_wall_rats_crack_spawner.fbx",
-              "tris": 2155,
+              "tris": 2154,
               "rig": "none (static prop)",
               "sockets": [
                 "spawn_point (empty, rats emerge along -Y)"
@@ -321,13 +321,13 @@
           "spec_size_m": 2.4,
           "spec_size_note": "2.4 m long, 0.6 m high when crawling; 1.9 m when it rears",
           "measured_rest": {
-            "height_m": 0.601,
-            "length_m": 2.561,
+            "height_m": 0.602,
+            "length_m": 2.726,
             "width_m": 1.973
           },
           "tris": {
-            "LOD0": 18044,
-            "LOD1": 9022
+            "LOD0": 19112,
+            "LOD1": 9555
           },
           "lod_meshes": [
             "enemy_lath_crawler_LOD0",
@@ -617,12 +617,12 @@
           "spec_size_note": "1.5 m at shoulder, 2.6 m long",
           "measured_rest": {
             "height_m": 1.481,
-            "length_m": 2.798,
+            "length_m": 2.771,
             "width_m": 0.505
           },
           "tris": {
-            "LOD0": 17060,
-            "LOD1": 8530
+            "LOD0": 17758,
+            "LOD1": 8878
           },
           "lod_meshes": [
             "enemy_blighted_heifer_LOD0",
@@ -1133,13 +1133,13 @@
           "spec_size_m": 1.2,
           "spec_size_note": "1.2 m at the shoulder, 2.2 m long",
           "measured_rest": {
-            "height_m": 1.473,
-            "length_m": 2.127,
-            "width_m": 0.296
+            "height_m": 1.458,
+            "length_m": 2.133,
+            "width_m": 0.328
           },
           "tris": {
-            "LOD0": 1838,
-            "LOD1": 1102
+            "LOD0": 1732,
+            "LOD1": 1038
           },
           "lod_meshes": [
             "enemy_unseen_angle_whelp_LOD0",
@@ -1220,9 +1220,9 @@
           "spec_size_m": 3.0,
           "spec_size_note": "",
           "measured_rest": {
-            "height_m": 2.74,
-            "length_m": 0.563,
-            "width_m": 1.855
+            "height_m": 2.735,
+            "length_m": 0.581,
+            "width_m": 1.921
           },
           "tris": {
             "LOD0": 13000,

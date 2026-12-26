@@ -39,7 +39,8 @@ Ian approved the hero on 2026-12-25 and asked for the rest of the game's assets 
 4. State 2026-12-26, evening: people rebuilt after the second outside review (D751, D752); 20 museum and church pieces (D753, D754); the seven other creatures (D755 to D760); six weapons (D761); carpets, wallpaper, marble and parquet of the museum (D762). All in the game. Tests: classes 12/12, fights and areas 56/56, EditMode 3/3, data 0 errors.
    How: `python tools/blender/env/museum_surfaces.py`, creatures `tools/blender/creatures/enemies/<id>.py`, weapons `blender -b -P tools/blender/weapons/build.py -- [ids]` (then enter size and material in `character_manifest.json`), import with `ArtPipeline.BuildPieces`, areas with `ZONES=id,id` and `ZoneBuilder.BuildAll`.
    Known faults: jacket fronts ride up in the walk, puffy upper arms on some enemies, ledger graves chipped very evenly, salt in the barrels plain white, display cases, bookcases and the great stair still simple. Do not render in Blender while the frame rate tests run: it costs them half their speed.
-   Next: third outside review (people, creatures, museum, weapons).
+   Third outside review (reviews/assets_group3/FINDINGS.md): 10 of 48 good enough. Worked in since: hair from locks, weave, trousers, waists, usher, bishop's later shapes, spitter, gutter, hound, pole attacks, museum glass, skeletons, litter and light (D765 to D771).
+   Next: import, full tests, fourth outside review.
    Open, in this order: second outside review of the people, museum pieces (armour, busts, wall ruins), pulpit and organ, other creatures (`Assets/Art/Creatures`), weapons.
 
 Tools: `ArtCompare.Render` photographs every prefab beside the hero into `Logs/compare`; `DROWNED_STAR_CLASS=occult_scholar` lets the zone tests play as her; their pictures go to `Logs/previews`.

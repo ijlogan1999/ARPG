@@ -297,11 +297,13 @@ class Person(Pl.Plain, K.Man):
             if k not in ("ccollar", "scollar", "mask"): V, F, *r = s.P[k]; s.P[k] = (V, outward(V, F), *r)  # the collars are turned in game.py
         p = os.path.join(OUT, s.spec["id"] + ".npz"); s.P.save(p); D = dict(np.load(p)); W = np.asarray(s.b.W, np.float32); B = s.body.V if hasattr(s.body, "V") else np.asarray(s.body); t = T.cKDTree(B); names = list(s.b.names); one = lambda n, k: np.tile(np.eye(len(names), dtype=np.float32)[names.index(k)], (n, 1))
         light = s.__dict__.get("light", {})  # simple shapes for parts that fall apart when triangles are taken away
+        if "hair" in light:  # under a hat or a kerchief the light hair goes where the full hair has gone
+            V, F = light["hair"]; H = np.asarray(s.P["hair"][0], float); u = np.unique(np.concatenate([np.asarray(t) for t in s.P["hair"][1]])); c = np.array([np.asarray(V)[list(t)].mean(0) for t in F]); d = T.cKDTree(H[u]).query(c)[0]; light["hair"] = (V, [t for t, q in zip(F, d) if q < .008])
         for k, (V, F) in light.items(): D[k + "|LV"] = np.asarray(V, np.float32); D[k + "|LF"] = np.concatenate([np.asarray(t) for t in F]); D[k + "|LS"] = np.array([len(t) for t in F])
         for k, V, F in [(k, p[0], p[1]) for k, p in s.P.items()] + [(k + "|L", *p) for k, p in light.items()]:
             if k in s.__dict__.get("tied", {}): w = np.zeros((len(V), len(names)), np.float32); [w.__setitem__((slice(None), names.index(q)), a) for q, a in s.tied[k].items()]
             elif k in s.__dict__.get("rigid", {}): w = one(len(V), s.rigid[k])
-            elif k in ("cap", "peak", "wisps", "hair", "scarf", "knot", "hat", "ribbon", "moustache", "mask", "stitches", "beard") or k.startswith("eye"): w = one(len(V), "Head")
+            elif k.split("|")[0] in ("cap", "peak", "wisps", "bun", "hair", "scarf", "knot", "hat", "ribbon", "moustache", "mask", "stitches", "beard") or k.startswith("eye"): w = one(len(V), "Head")
             elif k.startswith("gaff") or k.endswith(("_R", "_L")): w = one(len(V), "LeftHand" if k.endswith("_L") else "RightHand")
             elif k.split("|")[0] in ("pocketL", "pocketR", "coat", "pshirt", "ptrousers", "shells", "rope", "skirt", "tie", "stole", "bib", "tag", "flower", "chain", "orphrey", "cork", "lid", "anchorchain", "lead", "chasuble", "pillar", "amice", "strap", "satchel", "satchelstraps", "braids", "ribbonL", "ribbonR", "belt", "buckle", "keys", "apron", "aband", "shawl", "stockings", "ccollar", "lapelLeft", "lapelRight", "waistcoat", "vbuttons", "lace", "rounds", "collar", "buttons"): w = s.cloth_weights(k, V, F, W, B, names)
             else: d, i = t.query(np.asarray(V, float), k=12); q = 1 / (d + .004) ** 2; w = (W[i] * (q / q.sum(1, keepdims=True))[..., None]).sum(1)
@@ -318,7 +320,7 @@ def townsman(s):
 
 SPEC = dict(
     npc_townsfolk_male=dict(id="npc_townsfolk_male", height=1.76, skin="#a5836d", stubble=1.0, prop={"Spine": (1.05, 1, 1.12), "Hips": (1.03, 1, 1.05), "Head": (1.02, 1.0, 1.02), "UpperArm": (.96, 1.06, .96), "LowerArm": (1.0, 1.05, 1.0), "UpperLeg": (.93, 1.06, .95)},
-        len={"UpperLeg": .98, "LowerLeg": .97, "Spine": .98, "Chest": .98, "Neck": .78}, cut=dict(ST=(.180, .012, 1.484), HEM=.070, OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.174, .012, 1.480), neck=(.064, .012, 1.530), throat=1.497, ease_above=.018), TR=(.80, .061), FALL=1.0),
+        len={"UpperLeg": .98, "LowerLeg": .97, "Spine": .98, "Chest": .98, "Neck": .78}, cut=dict(ST=(.180, .012, 1.484), HEM=.070, OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.174, .012, 1.480), neck=(.064, .012, 1.530), throat=1.497, ease_above=.018), TR=(.66, .054), FALL=.86),
         face=[((0, -.128, .028), .017, .004, (1.2, 1, .9)), ((.050, -.075, -.018), .030, .004, (1, 1, 1)), ((.0, -.105, -.060), .026, .003, (1.2, 1, .8)), ((.034, -.104, .068), .016, .003, (1.4, 1, .6))], dress=townsman))
 
 def spec(i):

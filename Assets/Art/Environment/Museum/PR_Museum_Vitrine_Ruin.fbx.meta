@@ -22,8 +22,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_glass_broken
+    second: {fileID: 2100000, guid: f4107bcaa2e7b1940bb6eb6c4939e147, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_glass_grimy
     second: {fileID: 2100000, guid: 4334c2da6903ab144978c986c98ffb12, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_iron_rusted
+    second: {fileID: 2100000, guid: f1b77d1106b68b24d905da69a0943b8e, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
@@ -34,6 +44,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_ooze_black
     second: {fileID: 2100000, guid: 95a98e437b5c32a49b2f796ac0e8f248, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_paper_aged
+    second: {fileID: 2100000, guid: 41f46c098a7d218478610946d9c86b44, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

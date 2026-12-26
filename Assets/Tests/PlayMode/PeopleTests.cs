@@ -32,7 +32,7 @@ namespace DrownedStar.Tests
                 Animator a = body.GetComponent<Animator>();
                 float rest = a.GetBoneTransform(HumanBodyBones.LeftFoot).position.y - at.y; // how high this shoe holds the ankle when it is flat on the ground
                 foreach (string set in prefab.name is "enemy_boss_tide_bishop" or "enemy_boss_tide_bishop_p2" or "enemy_boss_tide_bishop_p3" or "enemy_congregation_gunman" or "enemy_hearer" or "enemy_named_nell_greeley" or "enemy_unseen_usher" or "enemy_elite_lantern_deacon" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : prefab.name.StartsWith("npc_") ? new[] { ClipLibrary.PeopleSet(prefab.name) } : new[] { "people_1", "people_2", "people_3" })
-                using (var clips = new ActorAnimator(a, views.Clips, new[] { set }.Concat(ClipLibrary.EnemySets(prefab.name, "")).OrderBy(s => s == ClipLibrary.Skirt ? 0 : 1).Distinct().ToArray()))
+                using (var clips = new ActorAnimator(a, views.Clips, new[] { set }.Concat(ClipLibrary.EnemySets(prefab.name, "")).OrderBy(s => ClipLibrary.Holds.Contains(s) ? 0 : 1).Distinct().ToArray()))
                 {
                     a.cullingMode = AnimatorCullingMode.AlwaysAnimate; // the camera only renders for the pictures here
                     foreach ((string gait, float speed) in !prefab.name.StartsWith("npc_") && (set is "people_2" or "people_3") ? new[] { ("stand", 0f) } : new[] { ("stand", 0f), ("walk", 1.4f) })
@@ -62,7 +62,7 @@ namespace DrownedStar.Tests
                         brain.enabled = true;
                     }
                     int key = 0;
-                    foreach ((string clip, float until) in prefab.name.StartsWith("enemy_") ? new[] { ("enemy_swing", 0.35f), ("enemy_swing", 0.6f), ("enemy_lunge", 0.5f), ("death_back", 1f), ("death_front", 1f) } : new (string, float)[0])
+                    foreach ((string clip, float until) in prefab.name.StartsWith("enemy_") ? new[] { ("enemy_swing", 0.35f), ("enemy_swing", 0.6f), ("enemy_lunge", 0.5f), ("death_back", 1f), ("death_front", 1f), ("death_kneel", 1f) } : new (string, float)[0])
                     {
                         key++;
                         brain.enabled = false;

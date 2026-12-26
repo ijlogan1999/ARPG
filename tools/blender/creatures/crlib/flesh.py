@@ -245,9 +245,11 @@ def face(pid="npc_ozias_pell", w=.078, lo=1.585, hi=1.765):
 def folded(name, V, F, n, colour, share=1., sub=4):
     """The body as if folded from sheets: n flat triangles, and a dense copy that knows how far each spot is from its fold.
     colour(V, N, edge 0..1 from fold to middle, facet number) -> as usual."""
-    o = bpy.data.objects.new("f", raw(V, F)); core.link(o); d = o.modifiers.new("d", "DECIMATE"); d.ratio = n / core.tri_count(o); d.use_collapse_triangulate = True; core.apply_modifiers(o); me = o.data; me.calc_loop_triangles()
+    o = bpy.data.objects.new("f", raw(V, F)); core.link(o)
+    if n: d = o.modifiers.new("d", "DECIMATE"); d.ratio = n / core.tri_count(o); d.use_collapse_triangulate = True; core.apply_modifiers(o)
+    me = o.data; me.calc_loop_triangles()
     X = np.array([v.co[:] for v in me.vertices]); T = np.array([t.vertices[:] for t in me.loop_triangles]); bpy.data.objects.remove(o); a, b, c = X[T[:, 0]], X[T[:, 1]], X[T[:, 2]]
-    if np.einsum("ij,ij->i", a, np.cross(b, c)).sum() < 0: T = T[:, ::-1]
+    if n and np.einsum("ij,ij->i", a, np.cross(b, c)).sum() < 0: T = T[:, ::-1]  # n None: sheets that are flat already
     N = np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]); N /= np.linalg.norm(N, axis=1)[:, None] + 1e-12; k = 2 ** sub; ij = [(i, j) for i in range(k + 1) for j in range(k + 1 - i)]; at = {q: m for m, q in enumerate(ij)}; B = np.array([(k - i - j, i, j) for i, j in ij]) / k
     G = [(at[i, j], at[i + 1, j], at[i, j + 1]) for i in range(k) for j in range(k - i)] + [(at[i + 1, j], at[i + 1, j + 1], at[i, j + 1]) for i in range(k - 1) for j in range(k - 1 - i)]
     H = np.einsum("bk,tkx->tbx", B, X[T]).reshape(-1, 3); m = len(B); HF = (np.array(G)[None] + (np.arange(len(T)) * m)[:, None, None]).reshape(-1, 3); L = np.linalg.norm(N * 0 + np.cross(X[T[:, 1]] - X[T[:, 0]], X[T[:, 2]] - X[T[:, 0]]), axis=1); h = np.stack([L / (np.linalg.norm(X[T[:, (q + 1) % 3]] - X[T[:, (q + 2) % 3]], axis=1) + 1e-9) for q in range(3)], 1); e = (B[None] * h[:, None]).min(2).ravel()  # metres to the nearest fold

@@ -2,7 +2,8 @@
 
 Somebody who lived between the walls for too long and went on growing there: one long starved back with three pairs of
 shoulders, arms that bend once more than arms do, and human hands. The skin is the white of old plaster and has healed
-round the laths it squeezed past. There is no head; the face is on the belly, and looks up when the thing rears.
+round the laths it squeezed past. The head is still there,
+blind, grown over and plastered; the face that works is on the belly, and looks up when the thing rears.
 """
 import os, sys
 sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), ".."))
@@ -37,13 +38,32 @@ def armature():
 def back(y): return .388 + .022 * math.exp(-((y + .70) / .16) ** 2) + .020 * math.exp(-((y) / .16) ** 2) + .014 * math.exp(-((y - .66) / .16) ** 2) - .05 * max(0, y - .95) / .3 - .05 * max(0, -1.0 - y) / .2
 
 
-LATHS = [(.93, .05, 7), (.80, -.03, -5), (.44, .02, 9), (.33, -.06, -3), (.21, .05, 4), (-.24, -.02, -8), (-.35, .06, 3), (-.47, .0, -4), (-1.0, .03, 6)]
+LATHS = [(.90, .05, 24), (.47, .03, -31), (.36, -.05, 8), (-.27, -.03, -14), (-.33, .05, 38), (-.52, .0, -6), (-.98, .03, 19)]
+SK = P(0, -1.285, .300)  # the old head
+
+
+def skull(b):
+    """A human head hanging forward: grown shut, the ears still on it."""
+    b.ball(SK + P(0, .020, .012), (.080, .104, .084), .035); b.ball(SK + P(0, -.050, -.052), (.052, .058, .050), .035); b.ball(SK + P(0, -.082, -.078), (.026, .026, .022), .02)
+    b.ridge([SK + P(-.056, -.072, .022), SK + P(0, -.098, .020), SK + P(.056, -.072, .022)], .012, .009)
+    for s in (1, -1):
+        b.ball(SK + P(.031 * s, -.098, -.002), (.021, .024, .016), .014, cut=True); b.ridge([SK + P(.030 * s, -.088, -.026), SK + P(.066 * s, -.045, -.022), SK + P(.080 * s, .005, -.010)], .012, .010); b.ball(SK + P(.050 * s, -.066, -.052), (.018, .028, .022), .02, cut=True)
+        b.ball(SK + P(.084 * s, .022, -.012), (.010, .020, .031), .008); b.ball(SK + P(.093 * s, .016, -.010), (.007, .011, .018), .006, cut=True); b.tube([P(.030 * s, -1.02, .345), P(.045 * s, -1.10, .335), P(.062 * s, -1.19, .315)], [.014, .016, .012], k=.02)
+    b.tube([SK + P(0, -.094, .014), SK + P(.002, -.113, -.014), SK + P(.004, -.116, -.028)], [.008, .010, .012], k=.010); b.ridge([SK + P(-.026, -.092, -.054), SK + P(0, -.104, -.052), SK + P(.026, -.092, -.055)], .006, -.009)
+
+
+def hips(b):
+    """The other end was a person's too: hip bones, the sacrum, two thighs that stop."""
+    b.ball(P(0, 1.06, .290), (.128, .100, .066), .04); b.ball(P(0, 1.14, .335), (.040, .070, .020), .03)
+    for s in (1, -1):
+        b.ridge([P(.045 * s, 1.03, .352), P(.112 * s, .985, .345), P(.150 * s, 1.01, .300)], .017, .018); b.ball(P(.062 * s, 1.150, .285), (.060, .070, .056), .03)
+        b.tube([P(.088 * s, 1.10, .262), P((.128 if s > 0 else .112) * s, 1.19, .215), P((.150 if s > 0 else .120) * s, 1.27 if s > 0 else 1.22, .170)], [.055, .043, .030], k=.03); b.lump(P((.150 if s > 0 else .120) * s, 1.28 if s > 0 else 1.23, .165), .018, -.010)
 
 
 def skin():
-    b = flesh.Vol((-1.02, -1.32, -.02), (1.02, 1.36, .66), .0085)
+    b = flesh.Vol((-1.02, -1.50, -.02), (1.02, 1.36, .66), .0085)
     b.tube([P(0, 1.27, .27), P(0, 1.12, .285), P(0, .90, .30), P(0, .62, .305), P(0, .34, .300), P(0, .10, .31), P(0, -.05, .312), P(0, -.32, .302), P(0, -.58, .312), P(0, -.78, .315), P(0, -1.0, .305), P(0, -1.14, .292), P(0, -1.20, .285)],
-           [(.045, .045), (.095, .062), (.112, .068), (.150, .082), (.104, .064), (.142, .080), (.150, .084), (.106, .066), (.146, .084), (.158, .092), (.135, .088), (.085, .070), (.045, .050)], k=.03)
+           [(.045, .045), (.095, .062), (.112, .068), (.150, .082), (.104, .064), (.142, .080), (.150, .084), (.106, .066), (.146, .084), (.158, .092), (.135, .088), (.062, .060), (.050, .052)], k=.03); skull(b); hips(b)
     for k in range(27):  # spine
         y = 1.18 - k * .088 + .006 * math.sin(k * 2.3); b.ball(P(.004 * math.sin(k * 1.7), y, back(y) - .012), (.012, .021, .018 + .004 * math.sin(k * 3.1)), .02)
     r = np.random.default_rng(4)
@@ -64,7 +84,7 @@ def skin():
                 g = (f - 1.5) / 1.5; k0 = p + P((.012 + .010 * (1 - abs(g))) * s, .028 * g, -.004); d = P((.090 - .012 * abs(g)) * s, -.030 + .075 * g, 0); j1 = k0 + d * .55 + P(0, 0, -.020); j2 = k0 + d * 1.15 + P(0, 0, -.052); j3 = k0 + d * 1.65; j3[2] = .008
                 b.tube([k0 - d * .25, k0, j1, j2, j3], [.012, .0125, .0100, .0088, .0060], k=.006); [b.ball(j, .0112, .005) for j in (j1, j2)]
             k0 = p + P(-.008 * s, -.030, .020); j3 = k0 + P(.012 * s, -.095, 0); j3[2] = .008; b.tube([k0 + P(0, .02, .015), k0 + P(0, -.018, -.005), k0 + P(.004 * s, -.058, -.034), j3], [.015, .013, .010, .007], k=.008)
-    for y, x, a in LATHS: d = P(math.cos(math.radians(a)), math.sin(math.radians(a)), 0); z = back(y) - .003; b.ridge([P(x, y, z) - d * .13 + P(0, 0, -.03), P(x, y, z), P(x, y, z) + d * .13 + P(0, 0, -.03)], .026, .012)
+    for y, x, a in LATHS: d = P(math.cos(math.radians(a)), math.sin(math.radians(a)), 0); z = back(y) - .003; b.ridge([P(x, y, z) - d * .13 + P(0, 0, -.03), P(x, y, z), P(x, y, z) + d * .13 + P(0, 0, -.03)], .026, .012); [b.lump(P(x, y, z) + d * t + P(0, 0, -.012), (.030, .026, .022), .016) for t in (-.07, .08)]
     b.ridge([FC + P(.128 * math.cos(a), .152 * math.sin(a), .045) for a in np.linspace(0, 2 * math.pi, 25)], .026, .016, n=60, fade=False); b.ball(FC + P(0, .004, .010), (.116, .144, .100), .018, cut=True)  # the skin folds in round the face
     V, F = b.mesh(.003, 14., 2)
     def wrinkle(V, N):
@@ -88,10 +108,13 @@ def build():
     b = flesh.Vol(ex.min(0) - .05, ex.max(0) + .05, .0028); [b.ball(x, .0135 * FS, .002) for x in ex]; parts.append(flesh.part("eyes", *b.mesh(), flesh.plain("#4A4844", .10, dirt=.15), 300))
     b = flesh.Vol((-.42, -1.12, .30), (.42, 1.08, .48), .0042); pl = flesh.Vol((-.95, -1.12, .28), (.95, 1.08, .66), .0055); nails = []; hair = []
     for i, (y, x, a) in enumerate(LATHS):  # laths, broken off short
-        d = P(math.cos(math.radians(a)), math.sin(math.radians(a)), r.uniform(-.05, .05)); c = P(x, y, back(y) + .003); l, q = r.uniform(.13, .24), r.uniform(.13, .24); b.tube([c - d * l, c - d * (l - .02), c, c + d * (q - .025), c + d * q], [(.004, .0040), (.0150, .0046), (.0170, .0048), (.0160, .0046), (.006, .0035)], k=.002, x=(0, 1, 0))
+        d = P(math.cos(math.radians(a)), math.sin(math.radians(a)), (.42, -.30, .10, .36, -.45, -.08, .30)[i]); d /= np.linalg.norm(d); c = P(x, y, back(y) - .006); l, q = r.uniform(.13, .24), r.uniform(.13, .24); b.tube([c - d * l, c - d * (l - .02), c, c + d * (q - .025), c + d * q], [(.004, .0040), (.0150, .0046), (.0170, .0048), (.0160, .0046), (.006, .0035)], k=.002, x=(0, 1, 0))
         for t in (-.05, .06): nails.append((np.linspace(c + d * t + P(0, 0, -.01), c + d * t + P(.004, 0, .020), 3), .0028, .0028)); nails.append((np.linspace(c + d * t + P(.004, 0, .018), c + d * t + P(.004, 0, .021), 2), .0062, .0062))
         for t in r.uniform(-.8, .8, 2): m = c + d * t * min(l, q); pl.ball(m + P(0, r.uniform(-.02, .02), .002), (r.uniform(.014, .034), r.uniform(.014, .030), r.uniform(.005, .009)), .012)
         for _ in range(4): t = r.uniform(-1, 1); m = c + d * t * min(l, q); g = P(r.uniform(-.05, .05), r.uniform(-.06, .06), 0); hair.append((flesh.curve([m, m + g * .6 + P(0, 0, .018), m + g * 1.6 + P(0, 0, -.004)], 5), .0016, .0005))
+    for k in range(46):  # what is left of the hair, in three tufts
+        a = (-.7, .5, 2.4)[k % 3] + r.normal(0, .30); h = r.uniform(.25, .95); n = P(math.cos(a) * math.sqrt(1 - h * h), .35 + math.sin(a) * math.sqrt(1 - h * h) * .6, h); m = SK + P(0, .020, .012) + n * (.076, .098, .081); L = r.uniform(.05, .13)
+        hair.append((flesh.curve([m - n * .006, m + n * .020 + P(0, .01, 0), m + n * .016 + P(math.cos(a) * L * .6, .02, -L * .45), m + P(math.cos(a) * L * .8, .03, -L)], 6), .0022, .0006))
     for y in LIMB_Y:
         for s in (1, -1):
             for j in (1, 2):

@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_canvas_dark
+    second: {fileID: 2100000, guid: 675f1dca4fc1c6548a2cec5e19415c42, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_linen_cotton
     second: {fileID: 2100000, guid: 24c19d571239db04db438b2bc03f35f1, type: 2}
   - first:
@@ -19,6 +24,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_stone_granite
     second: {fileID: 2100000, guid: 912ae5708eefb884ba36ecd34ab5d567, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_stone_worn
+    second: {fileID: 2100000, guid: 703d92cef4f473b48a117337fe56c7fa, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

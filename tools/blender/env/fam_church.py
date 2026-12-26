@@ -13,6 +13,7 @@ from common import fbm3, rot, T
 from kit import piece
 from fam_terrain import ground_tile
 from fam_town import solid_with_openings
+from joinery import slab
 
 FAM = "Church"
 GH = 6.0
@@ -310,12 +311,19 @@ def _(mb):
             ops.append((x - 0.45, x + 0.45, z, z + 0.8))
     solid_with_openings(mb, -2, 2, 0, 3.5, 0, t, ops, "stone_granite")
     r = mb.rng
-    for (x0, x1, z0, z1) in ops:
+    for i, (x0, x1, z0, z1) in enumerate(ops):
         mb.boxmm((x0, t - 0.1, z0), (x1, t, z1), "stone_granite")               # niche back
-        if r.random() < 0.4:
-            mb.boxmm((x0 + 0.02, 0.02, z0 + 0.02), (x1 - 0.02, 0.08, z1 - 0.02), "plaster_stained")   # sealed slab
-        else:
-            mb.cyl(((x0 + x1) / 2, t * 0.5, z0), 0.12, 0.6, "linen_cotton", seg=6, m=rot(0, 90, 0) @ T(0, 0, -0.3))
+        w, h, c = (x1 - x0) / 2 - .012, z1 - z0 - .015, (x0 + x1) / 2
+        whole = [(-w, 0), (w, 0), (w, h), (-w, h)]
+        if i in (0, 4, 5):      # closed: a gravestone with a sunk field, let into the wall
+            broken = [(-w, 0), (w, 0), (w, h * .44), (w * .62, h * .52), (w * .40, h * .71), (w * .04, h * .74), (-w * .12, h), (-w, h)]
+            with mb.at(T(c, .085, z0 + .006) @ rot(0, r.uniform(-.8, .8), 0)): slab(mb, broken if i == 4 else whole, .075, "stone_worn", 40 + i, 0. if i == 4 else .075, step=.10)
+            if i == 4:          # the corner that fell in
+                with mb.at(T(c + .20, .30, z0 + .035) @ rot(-86, 0, 20)): slab(mb, [(-.16, 0), (.14, .02), (.17, .20), (-.02, .26)], .07, "stone_worn", 47, 0., step=.10)
+        if i in (1, 2, 3, 4):   # somebody in a shroud, feet to the wall's end, and the dust of the others
+            s = 1 if i % 2 else -1; q = [(-.40, .045), (-.36, .075), (-.27, .070), (-.20, .115), (-.02, .125), (.14, .090), (.27, .062), (.35, .085), (.40, .040)]
+            if i != 2: mb.tube([(c + s * a, t * .52 + .012 * math.sin(a * 9), z0 + b * .82) for a, b in q], [b for a, b in q], "canvas_dark", seg=14)
+            for k in range(7): a = r.uniform(-w * .8, w * .8); mb.cyl((c + a, r.uniform(.14, .30), z0 - .004), r.uniform(.018, .05), r.uniform(.012, .035), "stone_granite", seg=5, r2=.012)
     mb.socket("socket_crawler_anchor", (0, -0.05, 2.9))
 
 

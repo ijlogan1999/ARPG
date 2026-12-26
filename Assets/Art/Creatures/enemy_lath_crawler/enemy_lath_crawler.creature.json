@@ -9,13 +9,13 @@
       "spec_size_m": 2.4,
       "spec_size_note": "2.4 m long, 0.6 m high when crawling; 1.9 m when it rears",
       "measured_rest": {
-        "height_m": 0.601,
-        "length_m": 2.561,
+        "height_m": 0.602,
+        "length_m": 2.726,
         "width_m": 1.973
       },
       "tris": {
-        "LOD0": 18044,
-        "LOD1": 9022
+        "LOD0": 19112,
+        "LOD1": 9555
       },
       "lod_meshes": [
         "enemy_lath_crawler_LOD0",

@@ -37,7 +37,7 @@ namespace DrownedStar.Editor.Art
 
         private static void AddClips(ClipLibrary library)
         {
-            var all = library.Entries.Where(e => e.set != ClipLibrary.Skirt && !e.set.StartsWith("people_", StringComparison.Ordinal) && !(e.set == ClipLibrary.Drowned && File.Exists("Assets/Art/Animations/Shared/A_drowned_" + e.name + ".fbx"))).ToList();
+            var all = library.Entries.Where(e => !ClipLibrary.Holds.Contains(e.set) && !(e.set == ClipLibrary.Shared && (e.name == "death_kneel" || ClipLibrary.Holds.Any(h => e.name.StartsWith(h + "_enemy", StringComparison.Ordinal)))) && !e.set.StartsWith("people_", StringComparison.Ordinal) && !(e.set == ClipLibrary.Drowned && File.Exists("Assets/Art/Animations/Shared/A_drowned_" + e.name + ".fbx"))).ToList();
             foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_people_*.fbx").OrderBy(f => f, StringComparer.Ordinal))
             {
                 string id = Path.GetFileNameWithoutExtension(file).Substring(2);
@@ -45,8 +45,10 @@ namespace DrownedStar.Editor.Art
             }
             foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_drowned_*.fbx").OrderBy(f => f, StringComparer.Ordinal))
                 all.Add(new ClipLibrary.Entry { set = ClipLibrary.Drowned, name = Path.GetFileNameWithoutExtension(file).Substring("A_drowned_".Length), clip = HeroImport.ClipOf(file.Replace('\\', '/')), speed = 0, loop = false });
-            foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_skirt_*.fbx").OrderBy(f => f, StringComparer.Ordinal))
-                all.Add(new ClipLibrary.Entry { set = ClipLibrary.Skirt, name = Path.GetFileNameWithoutExtension(file).Substring("A_skirt_".Length), clip = HeroImport.ClipOf(file.Replace('\\', '/')), speed = 0, loop = false });
+            all.Add(new ClipLibrary.Entry { set = ClipLibrary.Shared, name = "death_kneel", clip = HeroImport.ClipOf("Assets/Art/Animations/Shared/A_death_kneel.fbx"), speed = 0, loop = false });
+            foreach (string hold in ClipLibrary.Holds)
+            foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_" + hold + "_*.fbx").OrderBy(f => f, StringComparer.Ordinal))
+                all.Add(new ClipLibrary.Entry { set = hold, name = Path.GetFileNameWithoutExtension(file).Substring(hold.Length + 3), clip = HeroImport.ClipOf(file.Replace('\\', '/')), speed = 0, loop = false });
             library.Set(all.OrderBy(e => e.set, StringComparer.Ordinal).ThenBy(e => e.name, StringComparer.Ordinal).ToList(), library.BaseHumanScale);
             EditorUtility.SetDirty(library);
         }

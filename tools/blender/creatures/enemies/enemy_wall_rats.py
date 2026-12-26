@@ -30,7 +30,7 @@ def body(L):
     b.tube([P(0, -.095, .066), P(0, -.130, .068), P(0, -.160, .058), P(0, -.186, .047), P(0, -.195, .044)], [(.020, .021), (.024, .022), (.0175, .0165), (.0098, .0100), (.0062, .006)], k=.010)
     b.tube([P(0, -.150, .046), P(0, -.185, .034)], [(.009, .006), (.004, .003)], k=.004); b.ball(P(0, -.197, .045), (.0050, .0045, .0040), .002)
     for s in (1, -1):
-        b.ball(P(.0155 * s, -.150, .069), (.0062, .0070, .0055), .003, cut=True); b.tube([P(.013 * s, -.112, .084), P(.021 * s, -.106, .099), P(.025 * s, -.104, .108)], [(.007, .0028), (.0115, .0022), (.006, .0016)], k=.004, x=(1, .3, 0))
+        b.ball(P(.0155 * s, -.150, .069), (.0062, .0070, .0055), .003, cut=True); b.tube([P(.013 * s, -.112, .084), P(.021 * s, -.106, .099), P(.025 * s, -.104, .108)], [(.0085, .0060), (.0118, .0030), (.0065, .0020)], k=.008, x=(1, .3, 0))
         for k in range(6): b.ridge([P(.012 * s, .040 - k * .017, .099), P(.033 * s, .036 - k * .017, .076), P(.026 * s, .030 - k * .017, .045)], .0036, .0022)
         f = L["legs"]["fl" if s > 0 else "fr"]; h = L["legs"]["bl" if s > 0 else "br"]
         b.tube([P(.022 * s, -.062, .066), P(.031 * s, -.056, .042), P(.035 * s, -.070, .021), P(.035 * s, -.083, .008)], [.015, .0095, .0058, .0046], k=.008)
@@ -46,10 +46,10 @@ def coat(V, N, cav):
     q = V * (1.6, .28, 1.6); hair = flesh.noise(q, 260, 3, 3); c = np.repeat(flesh.hexc("#4A4036")[None], len(V), 0) * (.62 + .80 * hair)[:, None]; back = np.clip((V[:, 2] - .070) / .03, 0, 1); c = flesh.mix(c, flesh.hexc("#26221F"), .60 * back * (V[:, 1] < .12))
     skin = flesh.mix(np.repeat(flesh.hexc("#8F7C70")[None], len(V), 0), flesh.hexc("#6E4C46"), np.clip(flesh.noise(V, 60, 5) * 1.6 - .5, 0, 1)); hand = np.clip((.016 - V[:, 2]) / .006, 0, 1); ear = np.clip((V[:, 2] - .096) / .006, 0, 1) * (V[:, 1] < -.09); nose = np.clip((-V[:, 1] - .190) / .004, 0, 1)
     mange = np.clip((flesh.noise(V, 26, 9) - .60) * 7, 0, .75) * (np.abs(V[:, 0]) > .012); k = np.maximum.reduce([hand, ear, nose, .85 * mange]); c = flesh.mix(c, np.clip(skin * (1 + .12 * cav[:, None]), 0, 1), k); c = flesh.mix(c, flesh.hexc("#1E1A18"), .45 * np.clip(-cav * .5, 0, 1))
-    return np.clip(c, .11, .8), np.clip(.62 - .25 * hair * (1 - k), .25, .9), np.zeros(len(V)), np.zeros((len(V), 3))
+    return np.clip(c, .11, .8), np.clip(.93 - .10 * hair - .22 * k, .5, .95), np.zeros(len(V)), np.zeros((len(V), 3))
 
 
-def fur(V, N): return .0022 * (flesh.noise(V * (1.6, .28, 1.6), 260, 3, 3) - .5) * np.clip((V[:, 2] - .012) / .01, 0, 1)
+def fur(V, N): return (.0016 * (flesh.noise(V * (1.6, .28, 1.6), 260, 3, 3) - .5) + .0024 * np.clip(flesh.noise(V * (1.3, .5, 1.3), 95, 13, 2) - .48, 0, 1)) * np.clip((V[:, 2] - .012) / .01, 0, 1)
 
 
 def crack():
@@ -57,7 +57,7 @@ def crack():
     rng = np.random.default_rng(31); g = .0045; nx, nz = 260, 190; x, z = np.meshgrid((np.arange(nx) - nx / 2) * g, np.arange(nz) * g, indexing="ij"); X, Z = x.ravel(), z.ravel(); O = np.zeros(len(X)); c = P(0, .33); a = np.arctan2(Z - c[1], X); r = np.hypot(X / 1.35, Z - c[1])
     ring = lambda k, seed: flesh.noise(np.stack([np.cos(a) * k, np.sin(a) * k, O], 1), 1., seed) - .5
     hole = .135 + .13 * ring(1.7, 2) + .07 * ring(6, 3); rim = hole + .085 + .11 * ring(2.2, 5) + .05 * ring(9, 6); e = flesh.cells(np.stack([X, Z, O], 1), 8, 4); chip = np.clip(e / .05, 0, 1); inn = r < hole; mid = (r >= hole) & (r < rim); u = np.clip((rim - r) / np.maximum(rim - hole, .02), 0, 1)
-    grain = flesh.noise(np.stack([X, Z, O], 1), 30, 7) - .5; h = np.where(inn, .004, np.where(mid, .010 + .034 * u ** .8 * (.55 + .8 * flesh.noise(np.stack([X, Z, O], 1), 7, 8)) - .0035 * (1 - chip) + .008 * grain, 0.)); thin = np.exp(-(e / .025) ** 2) * (r < rim + .13) * (r >= rim); lay = np.zeros(len(X), bool); lz = []
+    grain = flesh.noise(np.stack([X, Z, O], 1), 30, 7) - .5; h = np.where(inn, .004, np.where(mid, .007 + .017 * u ** 1.6 * (.35 + 1.2 * flesh.noise(np.stack([X, Z, O], 1), 7, 8)) - .0060 * (1 - chip) + .004 * grain, 0.)); thin = np.exp(-(e / .025) ** 2) * (r < rim + .13) * (r >= rim); lay = np.zeros(len(X), bool); lz = []
     for k, zz in enumerate((.20, .27, .34, .41, .48)):  # laths, some snapped
         m = (np.abs(Z - zz - .02 * X * (-1) ** k) < .0145) & inn
         if k in (1, 3): m &= np.abs(X - (.05 if k == 1 else -.07)) > .045 + .02 * flesh.noise(np.stack([O, Z, O], 1), 160, k)
@@ -68,7 +68,7 @@ def crack():
         n = flesh.noise(V, 24, 3); c = np.repeat(flesh.hexc("#8F8A7E")[None], len(V), 0) * (.75 + .45 * n)[:, None]; broken = np.clip((np.abs(N[:, 1]) < .75) * 1., 0, 1); c = flesh.mix(c, flesh.hexc("#B5AD9A"), .65 * broken); c = flesh.mix(c, flesh.hexc("#4C443A"), .45 * (1 - chip)); c = flesh.mix(c, flesh.hexc("#5A4A36"), .55 * np.clip((flesh.noise(V, 6, 9) - .5) * 5, 0, 1)); c[inn] = flesh.hexc("#1D1B1A"); w = flesh.hexc("#6B553C") * (.55 + .8 * flesh.noise(V[lay] * (.08, 1, 1), 300, 4))[:, None]; c[lay] = w; return np.clip(c, .1, .8), np.where(inn & ~lay, 1., .9), np.zeros(len(V)), np.zeros((len(V), 3))
     parts = [flesh.part("rim", V, F, col, 1300)]; vs, fs, n = [], [], 0
     for k in range(16):  # what fell
-        s = rng.uniform(.012, .042); q = P(rng.normal(0, .19), -.03 - abs(rng.normal(0, .07)), s * .30); v = flesh.Vol(q - .06, q + .06, .0055); R = np.linalg.qr(np.eye(3) + rng.normal(0, .35, (3, 3)))[0]; v.ball(q, (s, s * .8, s * .45), .004, rot=R); d = rng.normal(size=3); v.ball(q + d / np.linalg.norm(d) * s * 1.1, s * .75, .003, cut=True); a_, b_ = v.mesh()
+        s = rng.uniform(.012, .042); q = P(rng.normal(0, .19), -.03 - abs(rng.normal(0, .07)), s * .30); v = flesh.Vol(q - .06, q + .06, .0055); R = np.linalg.qr(np.eye(3) + rng.normal(0, .35, (3, 3)))[0]; v.ball(q, (s, s * .8, s * .45), .004, rot=R); d = rng.normal(size=3); [v.ball(q + e_ * s * 2.35, s * 1.75, .0008, cut=True) for e_ in (lambda A: A / np.linalg.norm(A, axis=1)[:, None])(np.vstack([d[None], rng.normal(size=(5, 3))]))]; a_, b_ = v.mesh()
         if len(a_) > 20: a_[:, 2] -= a_[:, 2].min(); vs.append(a_); fs.append(b_ + n); n += len(a_)
     parts.append(flesh.part("fallen", np.concatenate(vs), np.concatenate(fs), flesh.plain("#9A9382", .95, dirt=.6), 640, share=.8))
     hair = [([P(px, -.03, pz), P(px + rng.uniform(-.03, .03), -.055, pz - .03), P(px + rng.uniform(-.05, .05), -.060, pz - rng.uniform(.05, .10))], .0016, .0006) for px, pz in ((rng.uniform(-.2, .2), rng.uniform(.25, .52)) for _ in range(18))]; parts.append(flesh.part("horsehair", *flesh.wires(hair, 3), flesh.plain("#3A3028", .8), 9999, share=.5))
@@ -80,9 +80,9 @@ def crack():
 
 
 def build():
-    core.reset_scene(); prop = crack(); core.reset_scene(); L = skeleton(); arm = rig.make_armature(quad.quad_specs(L)); parts = [flesh.part("skin", *body(L), coat, 900, wrinkle=fur)]
+    core.reset_scene(); prop = crack(); core.reset_scene(); L = skeleton(); arm = rig.make_armature(quad.quad_specs(L)); parts = [flesh.part("skin", *body(L), coat, 1500, wrinkle=fur)]
     t = [P(0, .118, .052)] + L["tail"]; e = []; R = []
-    for k in range(len(t) - 1): r = .0062 * (1 - .058 * k); e += [t[k], (t[k] + t[k + 1]) / 2]; R += [r * 1.35, r * .80]
+    for k in range(len(t) - 1): r = .0062 * (1 - .058 * k); e += [t[k], (t[k] + t[k + 1]) / 2]; R += [r * (1.20 + 1.1 * math.exp(-k * 1.6)), r * (.92 + .5 * math.exp(-k * 1.6))]
     b = flesh.Vol((-.03, .09, -.01), (.03, .50, .075), .0018); b.tube(e + [t[-1]], R + [.0014], k=.002, n=60); parts.append(flesh.part("tail", *b.mesh(), flesh.plain("#86685C", .55, dirt=.7, f=90), 260, share=.9))
     b = flesh.Vol((-.03, -.17, .055), (.03, -.13, .085), .0011); [b.ball(P(.0152 * s, -.149, .0690), .0046, .001) for s in (1, -1)]; parts.append(flesh.part("eyes", *b.mesh(), flesh.plain("#1D1B1B", .12, dirt=.05), 60, share=.8))
     allb = quad.bones(arm, "pelvis", "spine", "neck", "head", "jaw", "leg_"); pose = [("tail_03", (0, 0, 1), 25), ("tail_06", (0, 0, 1), -35), ("tail_09", (0, 0, 1), 30), ("head", (0, 0, 1), 15)]

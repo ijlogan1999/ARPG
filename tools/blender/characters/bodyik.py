@@ -18,6 +18,9 @@ STANCE = dict(
     # hands: target, elbow direction, extra wrist bend (+ = towards the palm), finger curl 0..1
     rh_r=0.30, rh_u=0.95, rh_f=0.05, re_r=0.45, re_u=-0.2, re_f=-0.9, rw=8.0, rg=0.45,
     lh_r=-0.29, lh_u=0.96, lh_f=0.10, le_r=-0.45, le_u=-0.2, le_f=-0.9, lw=8.0, lg=0.45,
+    # something long in the right fist: ra = 1 turns the fist so that it points along (ra_r, ra_u, ra_f), as far as a wrist goes;
+    # la = 1 puts the left hand on it, lp metres further along
+    ra=0.0, ra_r=0.0, ra_u=0.0, ra_f=1.0, la=0.0, lp=0.45,
     # shoulders lift; c = 1: the hand target is measured on the upright chest and moves with it (tucks, deep bows)
     rs=0.0, ls=0.0, rc=0.0, lc=0.0,
     # feet: ankle position on the floor, lift, toe direction (+ = to the left), pitch (+ = toes down)
@@ -104,6 +107,37 @@ class Body:
             M[name] = m
         return end
 
+    def grip(self, M, side):
+        """Middle of the closed fist and the direction of what it holds, towards the thumb."""
+        h = M[side + "Hand"] @ self.rest[side + "Hand"].inverted()
+        a, b, c = (h @ self.rest[side + n + "Proximal"].to_translation() for n in ("Index", "Little", "Middle"))
+        d = (c - h @ self.rest[side + "Hand"].to_translation()).normalized()
+        ax = a - b
+        ax = (ax - d * ax.dot(d)).normalized()
+        palm = (h.to_3x3() @ self._palm(side)).normalized()
+        return c + palm * 0.03, ax
+
+    def _palm(self, side):
+        """Out of the palm, in the rest pose: the way the finger tips go when the hand closes."""
+        m = self.rest[side + "MiddleProximal"]
+        x = (m.to_3x3() @ Vector((1, 0, 0))).normalized()
+        y = (m.to_3x3() @ Vector((0, 1, 0))).normalized()
+        return Matrix.Rotation(math.radians(self.finger[side] * 90), 3, x) @ y
+
+    def _aim(self, M, side, want, k):
+        """Turns the forearm's roll (up to 85 degrees), then the wrist sideways (up to 38), until the fist points along `want`."""
+        name = side + "Hand"
+        d = (M[side + "LowerArm"].to_3x3() @ Vector((0, 1, 0))).normalized()
+        ax = self.grip(M, side)[1]
+        a, b = ax - d * ax.dot(d), want - d * want.dot(d)
+        if b.length > 0.05:
+            roll = max(-85, min(85, math.degrees(math.atan2(d.dot(a.cross(b)), a.dot(b)))))
+            M[name] = self._spin(M[name], Matrix.Rotation(math.radians(roll * k), 3, d))
+        ax = self.grip(M, side)[1]
+        n = ax.cross(want)
+        if n.length > 1e-4:
+            M[name] = self._spin(M[name], Matrix.Rotation(math.radians(min(38, math.degrees(ax.angle(want))) * k), 3, n.normalized()))
+
     def solve(self, p):
         """World (armature space) matrices of every bone for a pose dict."""
         M = {"Root": self.rest["Root"].copy()}
@@ -117,7 +151,7 @@ class Body:
         half = _turn(p["head_y"] / 2, p["head_p"] / 2, p["head_r"] / 2)
         for n in ("Neck", "Head"):
             M[n] = self._spin(self._child(M, n), half)
-        for side, s, sx in (("Left", "l", 1), ("Right", "r", -1)):
+        for side, s, sx in (("Right", "r", -1), ("Left", "l", 1)):
             sh = side + "Shoulder"
             M[sh] = self._spin(self._child(M, sh), Matrix.Rotation(math.radians(-sx * p[s + "s"]), 3, "Y"))
             target, pole = bl_vec(p[s + "h_r"], p[s + "h_u"], p[s + "h_f"]), bl_vec(p[s + "e_r"], p[s + "e_u"], p[s + "e_f"])
@@ -131,6 +165,16 @@ class Body:
             hand = self._child(M, side + "Hand")
             ax = (hand.to_3x3() @ Vector((1, 0, 0))).normalized()
             M[side + "Hand"] = self._spin(hand, Matrix.Rotation(math.radians(self.finger[side] * p[s + "w"]), 3, ax))
+            if side == "Right" and p["ra"] > 0.001:
+                self._aim(M, side, bl_vec(p["ra_r"], p["ra_u"], p["ra_f"]).normalized(), p["ra"])
+            if side == "Left" and p["la"] > 0.001:
+                at, along = self.grip(M, "Right")
+                goal, free = at + along * p["lp"], M["LeftHand"].copy()
+                for _ in range(4):  # the fist closes round it, so the wrist has to stand off
+                    self._limb(M, "LeftUpperArm", "LeftLowerArm", target, pole.normalized(), -1)
+                    M["LeftHand"] = self._spin(self._child(M, "LeftHand"), Matrix.Identity(3))
+                    self._aim(M, "Left", along, 1.0)
+                    target = target + (goal - self.grip(M, "Left")[0]) * p["la"]
             foot_yaw = math.radians(p[s + "f_y"])
             pole = Matrix.Rotation(foot_yaw * 0.7, 3, "Z") @ bl_vec(0, 0.12, 1)
             target = bl_vec(p[s + "f_r"], self.ankle + p[s + "f_u"], p[s + "f_f"])

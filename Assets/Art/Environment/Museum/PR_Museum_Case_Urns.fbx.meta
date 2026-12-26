@@ -37,8 +37,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_glass_museum
+    second: {fileID: 2100000, guid: 55577a19df225ee438337dbb2c1be06f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_iron_painted_black
+    second: {fileID: 2100000, guid: 7cf9f940e0f2fd34f8b6754f94c27b30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_leather_worn
+    second: {fileID: 2100000, guid: 994610ac1fe80ee4a87d30446466b690, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_mahogany
     second: {fileID: 2100000, guid: 3e7c648522cfc2f46a4f94afafda56bc, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_stone_granite
+    second: {fileID: 2100000, guid: 912ae5708eefb884ba36ecd34ab5d567, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

@@ -99,6 +99,11 @@ MonoBehaviour:
     speed: 0
     loop: 0
   - set: 
+    name: death_kneel
+    clip: {fileID: -623603649343465320, guid: 8663faaab0248a6478421c357db592a6, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
     name: dodge_roll
     clip: {fileID: -623603649343465320, guid: ad6a57f026ae5e6409d2c491b972911c, type: 3}
     speed: 0
@@ -603,6 +608,11 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: c8301a910c9c3c94c891df5d4b5130fa, type: 3}
     speed: 6
     loop: 1
+  - set: fork
+    name: enemy_lunge
+    clip: {fileID: -623603649343465320, guid: d56b62ff70226c54ba09de660c313844, type: 3}
+    speed: 0
+    loop: 0
   - set: gunfighter
     name: dodge_roll
     clip: {fileID: -623603649343465320, guid: a636a431025a1d2489bc602c8abb1e5c, type: 3}
@@ -748,6 +758,16 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: b5fb208c0d561444bb0cfcd096b26fe4, type: 3}
     speed: 1.4
     loop: 1
+  - set: pole
+    name: enemy_lunge
+    clip: {fileID: -623603649343465320, guid: abb738e4bfdd9ad4386f16be37ab5414, type: 3}
+    speed: 0
+    loop: 0
+  - set: pole
+    name: enemy_swing
+    clip: {fileID: -623603649343465320, guid: 096f768224586384cb067afd18944ff0, type: 3}
+    speed: 0
+    loop: 0
   - set: skirt
     name: enemy_lunge
     clip: {fileID: -623603649343465320, guid: 7836cdc09c6d04947b6cbb12941a0c74, type: 3}

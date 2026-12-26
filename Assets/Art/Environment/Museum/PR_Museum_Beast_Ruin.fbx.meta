@@ -17,6 +17,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_iron_rusted
+    second: {fileID: 2100000, guid: f1b77d1106b68b24d905da69a0943b8e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_museum_marble_ruined
     second: {fileID: 2100000, guid: 990a7b47d970b1444b65dd3b6ac12ca6, type: 2}
   - first:

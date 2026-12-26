@@ -47,24 +47,40 @@ def hound(L):
     V, F = b.mesh(); return V * .9, F
 
 
+def flaps(V, F, seed=11):
+    """Where a fold has given way the sheet stands off the body, its free edge torn. Two skins, a hair apart."""
+    r = np.random.default_rng(seed); N = flesh.normals(flesh.raw(V, F)); X, T = [], []
+    # place on the hound, which way the sheet runs, along what it is still held, length, width, how far it stands off
+    for at, run, held, l, w, off in (((.12, -.52, 1.02), (0, .5, -1), (0, 1, .4), .20, .20, .55), ((-.12, -.40, .96), (0, .8, -.6), (0, .5, 1), .23, .17, .70), ((.09, -.06, 1.04), (0, 1, .1), (0, 0, 1), .19, .20, .50), ((-.08, .20, 1.03), (0, .9, -.5), (0, .4, 1), .17, .15, .80), ((.10, .58, .88), (0, .6, -1), (0, 1, .5), .22, .17, .50), ((-.11, .60, .92), (0, .9, -.3), (0, .2, 1), .20, .16, .60),
+                                      ((.03, -.68, 1.34), (0, 1, -.3), (1, 0, .2), .19, .11, .75), ((-.03, -.30, 1.21), (0, 1, .25), (1, 0, 0), .22, .13, .60), ((.02, .34, 1.12), (0, 1, .2), (1, 0, 0), .18, .11, .70), ((.05, -.92, 1.38), (0, 1, -.1), (0, .1, 1), .13, .07, .60), ((-.09, -.44, .62), (0, 1, .2), (0, 0, 1), .10, .13, .50), ((.10, .50, .55), (0, 1, .5), (0, -.5, 1), .10, .14, .55)):
+        i = np.argmin(np.linalg.norm(V - np.array(at) * .9, axis=1)); n = N[i]; tan = lambda q: (lambda k: k / np.linalg.norm(k))(np.array(q, float) - n * (np.array(q, float) @ n)); g, h = tan(run), np.array(held, float); h = h - n * (h @ n); h -= g * (h @ g); h /= np.linalg.norm(h); c = 2; k = 2; l, w = l * 1.5, w * 1.25; o = V[i] - n * .012 - g * .02; torn = l * r.uniform(.62, 1.0, c + 1); torn[r.integers(0, c + 1)] *= .70; P = np.zeros((k + 1, c + 1, 3)); fold = r.uniform(-.35, .35, k)
+        for q in range(c + 1):
+            p = o + h * (q / c - .5) * w * (1 - .18 * r.random()); P[0, q] = p; a = 0
+            for j in range(k): a += off * (1.0 if j else .55) + fold[j] * .5 * (j > 0); p = p + (g * math.cos(a) + n * math.sin(a)) * torn[q] / k; P[j + 1, q] = p + n * .004 * r.normal()
+        f_ = np.array([(j * (c + 1) + q, j * (c + 1) + q + 1, (j + 1) * (c + 1) + q + 1, (j + 1) * (c + 1) + q) for j in range(k) for q in range(c)]); tri = np.array([t for a_, b_, c_, d_ in f_ for t in ((a_, b_, c_), (a_, c_, d_))]); up = np.cross(h, g) if np.cross(h, g) @ n > 0 else -np.cross(h, g); fl = P.reshape(-1, 3); m = np.cross(fl[tri[0, 1]] - fl[tri[0, 0]], fl[tri[0, 2]] - fl[tri[0, 0]]) @ up
+        if m < 0: tri = tri[:, ::-1]
+        for s_, t_ in ((1, tri), (-1, tri[:, ::-1])): T.append(t_ + sum(map(len, X))); X.append(fl + n * .0011 * s_)
+    return np.concatenate(X), np.concatenate(T)
+
+
 def paper(V, N, e, f):
-    r = np.random.default_rng(6); n = len(V); tone = r.uniform(.80, 1.12, f.max() + 1)[f]; c = np.repeat(flesh.hexc("#878C8C")[None], n, 0) * (tone * (.84 + .30 * flesh.noise(V, 14, 3)))[:, None]
-    c = flesh.mix(c, flesh.hexc("#6E6650"), .55 * np.clip((flesh.noise(V, 5, 8) - .50) * 5, 0, 1)); q = r.normal(size=(f.max() + 1, 3))[f]; d = np.cross(N, q); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; w = np.einsum("ij,ij->i", V, d); u = np.einsum("ij,ij->i", V, np.cross(N, d)); on = (r.random(f.max() + 1) < .45)[f]
-    line = np.exp(-((w * 38 % 1 - .5) / .055) ** 2) * on * (flesh.noise(V, 9, 5) > .42) + np.exp(-((u * 7 % 1 - .5) / .012) ** 2) * on; c = flesh.mix(c, flesh.hexc("#2F3E52"), np.clip(.60 * line, 0, .7))  # what was drawn on the sheet
-    fold = np.exp(-(e / .0016) ** 2); dark = np.exp(-(e / .011) ** 2); c = flesh.mix(c, flesh.hexc("#4B4C4A"), .30 * dark); c = flesh.mix(c, flesh.hexc("#C6C2B4"), fold * .75 * np.clip((flesh.noise(V, 11, 9) - .42) * 6, 0, 1))
+    r = np.random.default_rng(6); n = len(V); tone = r.uniform(.80, 1.12, f.max() + 1)[f]; c = np.repeat(flesh.hexc("#A0967E")[None], n, 0) * (tone * (.84 + .30 * flesh.noise(V, 14, 3)))[:, None]
+    c = flesh.mix(c, flesh.hexc("#6B5638"), .70 * np.clip((flesh.noise(V, 5, 8) - .50) * 5, 0, 1)); q = r.normal(size=(f.max() + 1, 3))[f]; d = np.cross(N, q); d /= np.linalg.norm(d, axis=1)[:, None] + 1e-9; w = np.einsum("ij,ij->i", V, d); u = np.einsum("ij,ij->i", V, np.cross(N, d)); on = (r.random(f.max() + 1) < .60)[f]
+    line = np.exp(-((w * 38 % 1 - .5) / .055) ** 2) * on * (flesh.noise(V, 9, 5) > .42) + np.exp(-((u * 7 % 1 - .5) / .012) ** 2) * on; c = flesh.mix(c, flesh.hexc("#2F3E52"), np.clip(.80 * line, 0, .85))  # what was drawn on the sheet
+    fold = np.exp(-(e / .0016) ** 2); dark = np.exp(-(e / .011) ** 2); c = flesh.mix(c, flesh.hexc("#4B4C4A"), .30 * dark); c = flesh.mix(c, flesh.hexc("#D0C8B0"), fold * .85 * np.clip((flesh.noise(V, 11, 9) - .42) * 6, 0, 1))
     wet = np.clip((flesh.noise(V, 6, 15) - .60) * 10, 0, 1) * np.clip((V[:, 2] - .5) * 3, 0, 1); c = flesh.mix(c, flesh.hexc("#2A3947"), .8 * wet); low = np.clip((.22 - V[:, 2]) / .2, 0, 1); c = flesh.mix(c, flesh.hexc("#2C2A27"), .6 * low)
     return np.clip(c, .11, .82), .95 - .55 * wet, np.zeros(n), np.zeros((n, 3))
 
 
 def build():
-    core.reset_scene(); L = skeleton(); specs = quad.quad_specs(L); core.scale_all(specs, core.Builder(), .9); arm = rig.make_armature(specs); V, F = hound(L); parts = [flesh.folded("planes", V, F, 820, paper)]
+    core.reset_scene(); L = skeleton(); specs = quad.quad_specs(L); core.scale_all(specs, core.Builder(), .9); arm = rig.make_armature(specs); V, F = hound(L); parts = [flesh.folded("planes", V, F, 520, paper), flesh.folded("flaps", *flaps(V, F), None, paper, sub=3)]
     r = np.random.default_rng(3); b = flesh.Vol((-.14, -1.20, .94), (.14, .66, 1.76), .004)  # what drips, upwards: a hanging bead, a thread, a drop on its way
-    for y, x in ((-1.08, .008), (-.72, -.012), (-.40, .03), (-.18, -.03), (.10, .015), (.34, -.01), (.52, .02)):
-        z = np.interp(-y, [-.55, -.2, .2, .5, .62, .72, .9, 1.08], [1.02, 1.05, 1.11, 1.16, 1.25, 1.37, 1.47, 1.40]); h = r.uniform(.07, .20); b.tube([P(x, y, z - .03), P(x, y, z + .03), P(x + .004, y, z + h * .6), P(x + .003, y, z + h)], [.013, .0075, .0045, .0055], k=.004); b.ball(P(x + .003, y, z + h), (.0095, .0095, .017), .006)
+    for y, x in ((-1.08, .008), (-.40, .03), (-.18, -.03), (.34, -.01)):
+        z = np.interp(-y, [-.55, -.2, .2, .5, .62, .72, .9, 1.08], [1.02, 1.05, 1.11, 1.16, 1.25, 1.37, 1.47, 1.40]); h = r.uniform(.14, .26); b.tube([P(x, y, z - .03), P(x, y, z + .03), P(x + .004, y, z + h * .6), P(x + .003, y, z + h)], [.020, .0070, .0040, .0045], k=.004); b.ball(P(x + .003, y, z + h), (.0095, .0095, .017), .006)
     sm = lambda q: (q[0] * .9, q[1]); parts.append(flesh.part("drips", *sm(b.mesh()), flesh.plain("#2C3C4C", .12, dirt=.25), 900, share=.7))
     b = flesh.Vol((-.07, -.92, 1.26), (.07, -.80, 1.34), .0025); [b.ball(P(.047 * s, -.862, 1.297), (.010, .016, .009), .002) for s in (1, -1)]; parts.append(flesh.part("eyes", *b.mesh(), flesh.plain("#25272A", .15, dirt=.1), 120, share=.6))
     allb = quad.bones(arm, "pelvis", "spine", "neck", "head", "jaw", "tail", "leg_"); pose = [("neck_01", (1, 0, 0), -8), ("head", (1, 0, 0), 18), ("leg_fl_01", (1, 0, 0), 30), ("leg_fl_02", (1, 0, 0), -40), ("leg_br_01", (1, 0, 0), -25), ("spine_03", (0, 0, 1), 15)]
-    f = flesh.finish(EID, parts, arm, "Whelp", group_bones=dict(planes=allb, drips=quad.bones(arm, "spine", "head", "neck"), eyes=["head"]), rigid=("drips", "eyes"), power=6., smooth=2, lod=.6, pose=pose, cage=.004, views=((45, 50), (90, 8), (35, 12, (0, -.85, 1.2), 2.4), (215, 25)),
+    f = flesh.finish(EID, parts, arm, "Whelp", group_bones=dict(planes=allb, flaps=quad.bones(arm, "pelvis", "spine", "neck", "head", "leg_"), drips=quad.bones(arm, "spine", "head", "neck"), eyes=["head"]), rigid=("drips", "eyes"), power=6., smooth=2, lod=.6, pose=pose, cage=.004, views=((45, 50), (90, 8), (35, 12, (0, -.85, 1.2), 2.4), (215, 25)),
         notes="A sculpted hound folded into flat triangles (crlib/flesh.py, folded); flat shading, matte, one sheet. The drips rise and are stiff on spine and head.")
     flesh.save(EID, [f])
 

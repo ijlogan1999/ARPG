@@ -49,7 +49,7 @@ namespace DrownedStar.Game.AI
             view._sets = ClipLibrary.EnemySets(id, set);
             view._body = go.transform.Cast<Transform>().ToArray();
             view._animator = new ActorAnimator(go.GetComponent<Animator>(), views.Clips, view._sets);
-            view._deathClip = set == "own" ? "death" : Random.value < 0.5f ? "death_back" : "death_front";
+            view._deathClip = set == "own" ? "death" : ClipLibrary.Death(id, Random.value);
             view._rim = views.Effects.Rim;
             if (!agent.IsDisguised) view.Dress();
             view._renderers = go.GetComponentsInChildren<Renderer>();

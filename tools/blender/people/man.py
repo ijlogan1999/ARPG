@@ -9,7 +9,7 @@ from woman import Woman, brows
 
 class Fellow(Person):
     band, belt, crown, head, topz, hat_, keys, brooch, under_apron, apron = (Woman.__dict__[k] for k in ("band", "belt", "crown", "head", "topz", "hat_", "keys", "brooch", "under_apron", "apron"))
-    cowl, dome, root, wisps, bob = (Woman.__dict__[k] for k in ("cowl", "dome", "root", "wisps", "bob"))
+    cowl, dome, root, wisps, bob, underlay, locks = (Woman.__dict__[k] for k in ("cowl", "dome", "root", "wisps", "bob", "underlay", "locks"))
 
     def slick(s, col, grey=0, seed=5):
         """Combed back with water, as a man of 1928 wears it: ears free, short at the nape."""
