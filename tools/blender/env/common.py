@@ -56,6 +56,8 @@ MATS = {
     "copper_verdigris": dict(col="#5C8A7A", rough=0.75, tex="copper_verdigris"),
     "glass_grimy": dict(col="#C8D0C8", rough=0.25, alpha=0.35),
     "glass_museum": dict(col="#7E8A86", rough=0.06, alpha=0.08),   # polished daily: only its reflections show
+    "glass_edge": dict(col="#A9B8B2", rough=0.10, alpha=0.62),      # the broken rim of a pane catches the light
+    "coffin_paint": dict(col="#A08F6C", rough=0.62), "coffin_wood": dict(col="#6B4A31", rough=0.55), "coffin_blue": dict(col="#2F4650", rough=0.6), "coffin_red": dict(col="#6A2F24", rough=0.65),
     "glass_broken": dict(col="#8FA09A", rough=0.12, alpha=0.24),
     "glass_stained": dict(col="#4C3557", rough=0.3, alpha=0.6),
     "lamp_glow": dict(col="#E8A14A", rough=0.3, emit=2.0),          # gas mantle / lantern glass (EV via Unity)

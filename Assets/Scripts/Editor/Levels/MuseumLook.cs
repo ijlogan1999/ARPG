@@ -60,7 +60,7 @@ namespace DrownedStar.Editor.Levels
             {
                 if (r == 12 || (r > 12 && c == 7)) Put("PR_Museum_Bookcase", r == 12 ? 90 : 0);
                 else if (r < 9 && c < 10) Put(c == 4 ? "PR_Museum_Bookcase" : cases[r % 3], 0);
-                else Put(cases[c / 4 % 3], 0);
+                else Put(c / 4 % 3 == 2 && r % 2 == 1 ? "PR_Museum_Case_Priest" : cases[c / 4 % 3], 0);
             }
             else if (c == 16 && r == 11) s.Put("Museum/EN_Museum_GrandStair" + end, 68, 0.03f, 48, 180, 1, false);
             else if ((c == 16 || c == 17) && (r == 11 || r == 12)) { }
@@ -77,8 +77,18 @@ namespace DrownedStar.Editor.Levels
             float x = (float)p.X + (float)rng.NextDouble() * 2 - 1, z = (float)p.Z + (float)rng.NextDouble() * 2 - 1;
             // The ceiling came down in places, not everywhere.
             float fell = Mathf.PerlinNoise(c * 0.43f + 3.7f, r * 0.43f + 9.1f);
-            if (rng.NextDouble() < (fell > 0.56f ? 0.85 : 0.06)) s.Put("Museum/PR_Museum_Debris", x, 0.03f, z, rng.Next(360), 0.8f + (float)rng.NextDouble() * 0.5f, false);
             bool wallX = !map.IsWalkable(c - 1, r) || !map.IsWalkable(c + 1, r), wallZ = !map.IsWalkable(c, r - 1) || !map.IsWalkable(c, r + 1);
+            double roll = rng.NextDouble();
+            float size = 0.8f + (float)rng.NextDouble() * 0.45f;
+            if ((wallX || wallZ) && roll < (fell > 0.5f ? 0.55 : 0.05))
+            {
+                // Heaps lie along the walls, where the cornice came down with the ceiling, and lean on the wall behind them.
+                bool high = wallZ ? !map.IsWalkable(c, r - 1) : !map.IsWalkable(c + 1, r);
+                float off = 2f - 0.75f * size;
+                if (wallZ) s.Put("Museum/PR_Museum_Debris", (x + (float)p.X) / 2, 0.03f, (float)p.Z + (high ? off : -off), high ? 180 : 0, size, false);
+                else s.Put("Museum/PR_Museum_Debris", (float)p.X + (high ? off : -off), 0.03f, (z + (float)p.Z) / 2, high ? 270 : 90, size, false);
+            }
+            else if (roll < (fell > 0.6f ? 0.35 : 0.02)) s.Put("Museum/PR_Museum_Debris_Small", x, 0.03f, z, rng.Next(360), size, false);
             if (rng.NextDouble() < 0.07) s.Put("Museum/PR_Museum_OozeFlow", x, 0.035f, z, rng.Next(360), 0.7f + (float)rng.NextDouble() * 0.5f, false);
             if (!wallX || !wallZ || rng.NextDouble() > 0.6) return;
             float dx = map.IsWalkable(c + 1, r) ? -1.3f : 1.3f, dz = map.IsWalkable(c, r - 1) ? -1.3f : 1.3f;
@@ -129,8 +139,8 @@ namespace DrownedStar.Editor.Levels
             else if (pick == 0 || pick == 3 || pick == 5) Put("PR_Museum_Vitrine" + end, 0, yaw);
             else if (pick == 1) { Put("PR_Museum_Plant" + end, -1.3f, 30); if (!ruined) Put("PR_Museum_Bench", 0.4f, yaw); else Put("PR_Museum_Growth", 0.6f, pick * 50, 0.7f); }
             else if (pick == 2 || pick == 6) { Put("PR_Museum_Beast" + end, 0, yaw + (pick == 2 ? 180 : 0), 0.62f); }
-            else if (pick == 4) { Put("PR_Museum_Vitrine" + end, -0.5f, yaw, 0.9f); Put(ruined ? "PR_Museum_Debris" : "PR_Museum_Plant", 1.45f, 70, 0.8f); }
-            else if (ruined) { Put("PR_Museum_Growth", 0, pick * 50); Put("PR_Museum_Debris", 0.4f, 10); }
+            else if (pick == 4) { Put("PR_Museum_Vitrine" + end, -0.5f, yaw, 0.9f); Put(ruined ? "PR_Museum_Debris_Small" : "PR_Museum_Plant", 1.45f, 70, 0.8f); }
+            else if (ruined) { Put("PR_Museum_Growth", 0, pick * 50); Put("PR_Museum_Debris_Small", 0.9f, 10); }
             else { Put("PR_Museum_Plant", -1.2f, 0, 0.9f); Put("PR_Museum_Globe", 0, 0, 0.75f); Put("PR_Museum_Plant", 1.2f, 90, 0.9f); }
             // The rope says where the room ends.
             string rope = "Museum/PR_Museum_Rope" + end;

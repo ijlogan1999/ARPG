@@ -70,14 +70,18 @@ def paper(ruin):
     write("museum_paint" + ("_ruined" if ruin else ""), c, h, ro)
 
 
-def parquet():
-    g = lambda k: np.asarray(Image.open(os.path.join(OUT, "T_museum_parquet_%s.png" % k)), float) / 255; c, m = g("BaseColor")[..., :3], g("MaskMap"); lum = c.mean(2); lift = np.zeros((S, S)); gone = np.zeros((S, S)); r = np.random.default_rng(91); X, Y = x * S, y * S
-    for q in range(26):  # blocks that came out, along the lines of the herringbone, mostly side by side
-        if q % 3 == 0: k, y0 = r.integers(0, 16), r.random() * S
-        else: y0 += 20 * r.choice((1, 1, 2, -3)); k = (k + r.choice((0, 0, 1))) % 16
-        d = (X - 20 - 64 * k) % S; v = (Y - y0 - np.where(k % 2 == 0, 1, -1) * d + S / 2) % S - S / 2; gone = np.maximum(gone, st(10.5, 9.0, np.abs(v)) * st(0, 1.5, d) * st(63.5, 62, d))
-    t = .5 * fb(3, 3, 93, 6) + .5 * fb(9, 9, 94, 4); damp = st(.45, .75, t); c = mix(c, (lum * .55)[..., None] * np.array([1.0, .93, .84]) * 1.2, .55 + .25 * damp); c = c * (.92 - .20 * damp)[..., None]; tide = fb(3, 3, 95, 6); c = mix(c, hexc("#4E4A40"), .16 * np.exp(-((tide - .55) / .012) ** 2)); c = mix(c, hexc("#2A241E") * (.7 + .5 * fb(40, 40, 97, 3))[..., None], .92 * gone); grit = st(.68, .80, fb(70, 70, 99, 3)); c = mix(c, hexc("#6A6252"), .30 * grit * (1 - damp))
-    n0 = g("Normal")[..., :3]; name = "museum_parquet_ruined"; h = -.006 * soft(gone, .7) + .0005 * grit + .0006 * fb(12, 12, 101); write(name, c, h, np.clip(1 - m[..., 3] + .25 - .35 * damp, .2, .95)); a = np.asarray(Image.open(os.path.join(OUT, "T_%s_Normal.png" % name)), float) / 127.5 - 1; b = n0 * 2 - 1; a = np.dstack([a[..., :2] + b[..., :2], a[..., 2] * b[..., 2]]); a /= np.linalg.norm(a, axis=2, keepdims=True); Image.fromarray(((a / 2 + .5) * 255).round().astype(np.uint8)).save(os.path.join(OUT, "T_%s_Normal.png" % name), optimize=True)
+def parquet(ruin):
+    """Oak squares of half a metre, four staves each, laid against each other: large enough to be read from the height of the game's camera."""
+    n = 4; k = 4; i, j = (x * n).astype(int), (y * n).astype(int); fx, fy = x * n - i, y * n - j; lie = (i + j) % 2 == 0; a, l = np.where(lie, fy, fx), np.where(lie, fx, fy); q = np.minimum((a * k).astype(int), k - 1); fa = a * k - q
+    r = np.random.default_rng(201); num = r.random((n, n, k, 4)); own = num[j, i, q]; e = np.minimum(np.minimum(fa, 1 - fa) / k, np.minimum(l, 1 - l)) * (2 / n)  # metres to the edge of the stave
+    u, v = l / n * .5 + own[..., 0], a / n + own[..., 1]; bend = .012 * (fb(3, 6, 203, 4, u, v) - .5); grain = fb(5, 90, 205, 3, u, v + bend); ring = .5 + .5 * np.sin(2 * np.pi * (v + bend * 3) * 46); pore = st(.66, .84, fb(26, 256, 207, 2, u, v))
+    c = mix(hexc("#5F4A35") * np.ones((S, S, 1)), hexc("#7A6046"), .55 * own[..., 2] + .20 * grain); c = c * (.92 + .10 * lie + .10 * (grain - .5) + .05 * (ring - .5) - .16 * pore)[..., None]; joint = st(.0042, .0014, e); edge = st(.012, .003, e); wear = fb(2, 2, 209, 4)
+    h = -.0016 * joint - .0004 * edge + .00012 * grain - .00010 * pore + .0004 * own[..., 3]; ro = .30 + .14 * wear + .10 * pore + .4 * joint; c = mix(c, hexc("#2C231B"), np.clip(.88 * joint + .16 * edge, 0, 1))
+    if ruin:
+        lum = c.mean(2, keepdims=True); c = mix(c, lum * np.array([1.04, .98, .88]), .60) * .80; damp = fb(2, 2, 211, 6); c = c * (1 - .16 * st(.45, .7, damp))[..., None]; lift = num[j, i, q, 3]; dull = st(.35, .8, fb(6, 6, 213, 5)); c = mix(c, hexc("#5A5346"), .22 * dull)
+        gone = np.zeros((n, n, k)); gone = gone[j, i, q] * st(.0005, .002, e); c = mix(c, hexc("#25201B") * (.8 + .4 * fb(40, 40, 215, 3))[..., None], .94 * gone); split = st(.012, .0, np.abs(fa - .5 - .12 * (fb(4, 4, 217) - .5))) * (own[..., 1] > .78); c = mix(c, hexc("#25201B"), .7 * split)
+        h = h + .0022 * (lift - .5) - .008 * gone - .001 * split + .0003 * dull; ro = np.clip(ro + .28 - .25 * st(.5, .7, damp), .25, .95)
+    write("museum_parquet" + ("_ruined" if ruin else ""), c, h, ro)
 
 
 WOOL = [hexc(h) for h in ("#5A2220", "#26292F", "#A08C66", "#6E4A2C", "#3F4A40")]  # madder, ink, bone, tobacco, moss
@@ -110,6 +114,6 @@ def velvet():
     n = fb(5, 5, 131, 6); fine = fb(170, 170, 133, 2); c = hexc("#54211E") * (.72 + .50 * n)[..., None]; c = mix(c, hexc("#80503F"), .45 * st(.58, .80, fb(8, 5, 135, 5))); c = mix(c, hexc("#3A2A20"), .5 * st(.60, .75, fb(4, 4, 137, 5))); write("velvet_red", c * (.92 + .14 * fine)[..., None], .0003 * fine + .0015 * n, .92)
 
 
-ALL = {"marble": lambda: (marble(0), marble(1)), "paper": lambda: (paper(0), paper(1)), "parquet": parquet, "carpet": lambda: (carpet(0), carpet(1)), "velvet": velvet}
+ALL = {"marble": lambda: (marble(0), marble(1)), "paper": lambda: (paper(0), paper(1)), "parquet": lambda: (parquet(0), parquet(1)), "carpet": lambda: (carpet(0), carpet(1)), "velvet": velvet}
 if __name__ == "__main__":
     for k in sys.argv[1:] or ALL: ALL[k]()

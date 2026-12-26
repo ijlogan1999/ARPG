@@ -12,6 +12,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_coffin_blue
+    second: {fileID: 2100000, guid: 528cf51057b376c418f913ff9ac265cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_coffin_paint
+    second: {fileID: 2100000, guid: 6cf2c8eaef7e5ae49ae2d2e8e6d55b78, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_coffin_red
+    second: {fileID: 2100000, guid: f1a9734a6e0302c479120b49d6304aad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_copper_verdigris
     second: {fileID: 2100000, guid: 972ddd6b081a6354791b78211f9e2fe8, type: 2}
   - first:
@@ -32,13 +47,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_iron_painted_black
+    second: {fileID: 2100000, guid: 7cf9f940e0f2fd34f8b6754f94c27b30, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_mahogany
     second: {fileID: 2100000, guid: 3e7c648522cfc2f46a4f94afafda56bc, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_paper_aged
+    second: {fileID: 2100000, guid: 41f46c098a7d218478610946d9c86b44, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_velvet_red
     second: {fileID: 2100000, guid: 959ba1b8b3a82de40911170e7f4e95c8, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_wood_dark
+    second: {fileID: 2100000, guid: 4ca06c4466ace52478b49fa371245568, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

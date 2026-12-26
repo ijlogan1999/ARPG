@@ -425,7 +425,7 @@ LOOPS["people_5_idle"] = (9.5, stand(STOOPED, 2, 20, 0.012, 2.3))
 LOOPS["people_6_idle"] = (8.0, stand(BELTED, 2, -20, 0.009, 3.6))
 # townspeople walk upright and in no hurry, arms close to the body
 for _i, (_v, _p, _sw, _lean) in enumerate(((1.25, 1.06, .15, 2), (1.15, 1.12, .10, 3), (1.35, 1.02, .18, 1), (1.20, 1.08, .09, 2), (0.95, 1.22, .08, 13), (1.40, 1.04, .20, -1))):
-    GAITS["people_%d_walk" % (_i + 1)] = (_v, dict(speed=_v, period=_p, duty=.62, lean=_lean, crouch=-.022, bounce=.022, lift=.09, swing=_sw, width=.085, twist=6, base=pose(EASY, hip_r=0, pel_r=0, spi_r=0, pel_y=0, spi_y=0, head_y=0, rh_r=.235, lh_r=-.235, rf_f=0, lf_f=0)))
+    GAITS["people_%d_walk" % (_i + 1)] = (_v, dict(speed=_v, period=_p, duty=.62, lean=_lean, crouch=-.012, bounce=.018, lift=.09, swing=_sw, width=.095, twist=6, base=pose(EASY, kn=.12, hip_r=0, pel_r=0, spi_r=0, pel_y=0, spi_y=0, head_y=0, rh_r=.235, lh_r=-.235, rf_f=0, lf_f=0)))
 LOOPS["occult_scholar_idle"] = (3.6, scholar_idle)
 LOOPS["gunfighter_idle"] = (2.8, breathe(GUNMAN, 0.9, 1.4))
 LOOPS["zealot_idle"] = (2.0, zealot_idle)

@@ -22,8 +22,18 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_glass_edge
+    second: {fileID: 2100000, guid: 6a98c7413607bca49b9abc0efef7f828, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_glass_grimy
     second: {fileID: 2100000, guid: 4334c2da6903ab144978c986c98ffb12, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_glass_museum
+    second: {fileID: 2100000, guid: 55577a19df225ee438337dbb2c1be06f, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

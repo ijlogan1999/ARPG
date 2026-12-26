@@ -30,7 +30,7 @@ def skeleton():
     return dict(spine=spine, neck=neck, head=head, tail=tail, legs=legs)
 
 
-def h(u, v, x=0.): return P(x, -1.2, .98) + D * u * .415 + U * v
+def h(u, v, x=0.): return P(x, -1.2, .98) + D * u * .375 + U * v
 
 
 WOUND = P(.25, .16, 1.04)
@@ -42,13 +42,13 @@ def hide(L):
     b.tube([P(0, -.62, 1.24), P(0, -.80, 1.24), P(0, -.98, 1.17), P(0, -1.12, 1.05), P(0, -1.19, .97)], [(.13, .22), (.098, .185), (.078, .145), (.072, .120), (.075, .105)], k=.07)
     b.tube([P(0, -.66, .86), P(0, -.84, .93), P(0, -1.0, .98)], [(.020, .07), (.014, .06), (.012, .03)], k=.05)  # dewlap
     # head
-    b.tube([h(-.10, .01), h(.10, .02), h(.30, .012), h(.55, -.005), h(.80, -.012), h(1.0, -.018)], [(.088, .080), (.106, .092), (.104, .088), (.082, .074), (.084, .066), (.096, .062)], k=.03)
-    b.ball(h(1.01, -.020), (.098, .052, .056), .03)
-    b.tube([h(-.02, -.09), h(.25, -.125), h(.60, -.128), h(.92, -.122)], [(.070, .050), (.066, .040), (.058, .030), (.058, .026)], k=.02)
+    b.tube([h(-.10, .01), h(.10, .02), h(.30, .012), h(.55, -.005), h(.80, -.012), h(1.0, -.018)], [(.088, .080), (.108, .100), (.106, .098), (.088, .086), (.092, .080), (.104, .076)], k=.03)
+    b.ball(h(1.02, -.012), (.104, .044, .064), .03); b.ridge([h(1.06, .035, -.07), h(1.10, .042), h(1.06, .035, .07)], .012, .008); b.ridge([h(1.15, .02), h(1.15, -.03), h(1.12, -.06)], .007, -.009)
+    b.tube([h(-.02, -.09), h(.25, -.125), h(.60, -.128), h(.92, -.122)], [(.074, .066), (.070, .054), (.062, .040), (.064, .032)], k=.02)
     b.tube([h(.50, -.075), h(.75, -.077), h(1.12, -.080)], [(.10, .010), (.10, .017), (.10, .022)], k=.012, cut=True)  # it will not close
     for s in (1, -1):
-        b.ball(h(.27, .030, .093 * s), (.026, .036, .034), .025); b.ball(h(.33, .006, .117 * s), .021, .012, cut=True); b.ridge([h(.20, .052, .072 * s), h(.30, .054, .096 * s), h(.42, .020, .080 * s)], .012, .010)
-        b.ridge([h(.36, -.035, .085 * s), h(.55, -.030, .066 * s), h(.75, -.020, .056 * s)], .014, .009); b.lump(h(.52, .012, .066 * s), (.03, .035, .03), -.012); b.ball(h(1.05, .010, .044 * s), (.012, .020, .014), .010, cut=True)
+        b.ball(h(.27, .030, .093 * s), (.026, .036, .034), .025); b.ball(h(.33, .008, .118 * s), (.022, .025, .021), .010, cut=True); b.ridge([h(.26, .018, .110 * s), h(.33, .036, .118 * s), h(.42, .014, .108 * s)], .009, .012); b.ridge([h(.26, .002, .110 * s), h(.33, -.020, .116 * s), h(.42, .006, .108 * s)], .008, .009); b.ridge([h(.20, .052, .072 * s), h(.30, .054, .096 * s), h(.42, .020, .080 * s)], .012, .010)
+        b.ridge([h(.36, -.035, .085 * s), h(.55, -.030, .066 * s), h(.75, -.020, .056 * s)], .014, .009); b.lump(h(.52, .012, .066 * s), (.03, .035, .03), -.012); b.ball(h(1.09, .012, .056 * s), (.020, .026, .017), .007, cut=True); b.ridge([h(1.02, .030, .040 * s), h(1.06, .040, .066 * s), h(1.10, .020, .088 * s), h(1.10, -.012, .080 * s)], .008, .009)  # nostrils that stand open
         ear = [h(-.04, .015, .085 * s), h(-.06, -.005, .150 * s), h(.02, -.035, .215 * s), h(.10, -.055, .245 * s)]; b.tube(ear, [(.022, .020), (.040, .013), (.036, .010), (.008, .006)], k=.015, x=(0, -.6, -.8)); b.tube([q + D * 0 + P(0, -.018, .004) for q in ear[1:3]], [(.026, .010), (.020, .008)], k=.008, x=(0, -.6, -.8), cut=True)
         # haunch: hook, pin, thigh; the hollow in front of it
         b.tube([P(.02 * s, .86, 1.32), P(.09 * s, .80, 1.31), P(.152 * s, .745, 1.285)], [.055, .055, .046], k=.07); b.ball(P(.095 * s, 1.10, 1.285), (.035, .045, .035), .04); b.lump(P(.20 * s, .50, 1.24), (.10, .13, .09), -.040); b.lump(P(.10 * s, .97, 1.31), (.05, .07, .05), -.020)
@@ -71,17 +71,21 @@ def hide(L):
     b.ridge([WOUND + P(.0, .205 * math.cos(a) * (1 + .10 * math.sin(3 * a)), .130 * math.sin(a) * (1 + .14 * math.sin(4 * a + 1))) for a in np.linspace(0, 2 * math.pi, 25)], .016, .012, n=60, fade=False)
     V, F = b.mesh(.004, 9., 3); wd = lambda V: np.linalg.norm((V - WOUND) / (.20, .20, .13), axis=1) - .75 * (flesh.noise(V, 9., 5) - .5)
 
-    def bald(V): return np.clip((flesh.noise(V, 3.2, 7) + .25 * np.exp(-(wd(V) - 1) ** 2 * 3) * (V[:, 0] > 0) + .10 * np.clip((.55 - V[:, 2]) / .5, 0, 1) - .53) * 9, 0, 1)
+    def bald(V): return np.clip((flesh.noise(V, 3.2, 7) + .25 * np.exp(-(wd(V) - 1) ** 2 * 3) * (V[:, 0] > 0) + .10 * np.clip((.55 - V[:, 2]) / .5, 0, 1) - .60 + .05 * (flesh.noise(V * (1, .25, .6), 70., 44, 2) - .5)) * 14, 0, 1)
+
+    def tight(V): return np.clip((flesh.noise(V, 4.2, 41) - .47) * 7, 0, 1)  # it cracks where it has to stretch, not everywhere
+
+    def net(V): q = 1 + .9 * (flesh.noise(V, 2.6, 42) - .5); return flesh.cells(V * (1, .8, .65) + .075 * np.stack([flesh.noise(V, 7, 50 + i) - .5 for i in range(3)], 1), 14., 3) * q
 
     def wrinkle(V, N):
-        c = flesh.cells(V + .02 * (flesh.noise(V, 9, 2)[:, None] - .5), 15., 3); fine = flesh.cells(V, 38., 4); k = bald(V); inside = np.clip((1 - wd(V)) * 8, 0, 1) * (V[:, 0] > .02); hair = flesh.noise(V * (1, .22, .55), 150., 6, 2) - .5
-        return (1 - inside) * (k * (-.0040 * np.exp(-(c / .07) ** 2) - .0014 * np.exp(-(fine / .10) ** 2)) + (1 - k) * (.0022 * hair + .0016)) + inside * .002 * (flesh.noise(V, 50, 8) - .5)
+        c = net(V); fine = flesh.cells(V, 38., 4); k = bald(V); inside = np.clip((1 - wd(V)) * 8, 0, 1) * (V[:, 0] > .02); hair = flesh.noise(V * (1, .22, .55), 150., 6, 2) - .5
+        bend = tight(V); return (1 - inside) * (k * bend * (-.0040 * np.exp(-(c / .07) ** 2) - .0014 * np.exp(-(fine / .10) ** 2)) + (1 - k) * (.0022 * hair + .0016)) + inside * .002 * (flesh.noise(V, 50, 8) - .5)
 
     def colour(V, N, cav):
         n = len(V); coat = np.repeat(flesh.hexc("#7D7463")[None], n, 0) * (.80 + .40 * flesh.noise(V * (1, .3, .6), 60., 11, 3))[:, None]
-        spot = np.clip((flesh.noise(V + P(.3, .1, 0), 2.1, 23, 3) - .485) * 26, 0, 1); coat = flesh.mix(coat, flesh.hexc("#3B332B") * (.8 + .4 * flesh.noise(V, 40, 12))[:, None], spot)  # the pattern she was known by
-        skin = np.repeat(flesh.hexc("#8C8172")[None], n, 0) * (.78 + .4 * flesh.noise(V, 7., 13))[:, None]; skin = flesh.mix(skin, flesh.hexc("#7C5F55"), .5 * np.clip((flesh.noise(V, 5, 31) - .5) * 6, 0, 1)); crack = np.exp(-(flesh.cells(V + .02 * (flesh.noise(V, 9, 2)[:, None] - .5), 15., 3) / .06) ** 2); skin = flesh.mix(skin, flesh.hexc("#332722"), .75 * crack)
-        k = bald(V); c = flesh.mix(coat, skin, k); u = (V - P(0, -1.2, .98)) @ D / .415; head = V[:, 1] < -1.12
+        spot = np.clip((flesh.noise(V + P(.3, .1, 0), 2.1, 23, 3) - .485 + .055 * (flesh.noise(V * (1, .22, .55), 85., 45, 2) - .5) + .05 * (flesh.noise(V, 11., 46, 2) - .5)) * 60, 0, 1); coat = flesh.mix(coat, flesh.hexc("#3B332B") * (.8 + .4 * flesh.noise(V, 40, 12))[:, None], spot)  # the pattern she was known by
+        skin = np.repeat(flesh.hexc("#8C8172")[None], n, 0) * (.78 + .4 * flesh.noise(V, 7., 13))[:, None]; skin = flesh.mix(skin, flesh.hexc("#7C5F55"), .5 * np.clip((flesh.noise(V, 5, 31) - .5) * 6, 0, 1)); crack = np.exp(-(net(V) / (.02 + .07 * flesh.noise(V, 6, 43))) ** 2) * tight(V); skin = flesh.mix(skin, flesh.hexc("#332722"), .75 * crack)
+        k = bald(V); c = flesh.mix(coat, skin, k); u = (V - P(0, -1.2, .98)) @ D / .375; head = V[:, 1] < -1.12
         c = flesh.mix(c, flesh.hexc("#4A3B36"), np.clip((u - .86) * 9, 0, 1) * head * .85)  # wet muzzle
         q = np.clip((.70 - V[:, 2]) / .55, 0, 1) * (.35 + .75 * flesh.noise(V, 8, 14)); c = flesh.mix(c, flesh.hexc("#2F2A22"), np.clip(q, 0, .85))  # field mud
         c = c * np.clip(1 + .10 * cav, .62, 1.22)[:, None]; w = wd(V); left = V[:, 0] > .02; inside = np.clip((1 - w) * 7, 0, 1) * left; rim = np.exp(-((w - 1.05) / .13) ** 2) * left
@@ -117,8 +121,8 @@ def build():
         for v in (-.052, -.110): gum.tube([h(u, v + .004 * math.sin(u * 23), (.061 * (1 - .45 * np.clip((u - .86) / .17, 0, 1) ** 2) - .004) * s) for u in np.linspace(.50, 1.03, 9)], [(.0115, .0100)] * 9, k=.004)
     parts.append(flesh.part("gums", *gum.mesh(.002, 60), plain("#5E3431", .35, seed=12, f=50), 700, share=.8))
     parts.append(flesh.part("molars", *b.mesh(), plain("#A2906B", .35, seed=9, f=60), 2000, share=1.))
-    b = flesh.Vol((-.13, -1.38, .82), (.13, -1.24, .94), .003); [b.ball(h(.325, .008, .108 * s), .0185, .002) for s in (1, -1)]
-    parts.append(flesh.part("eyes", *b.mesh(), plain("#5E5C55", .12, dirt=.2), 160, share=.8))
+    b = flesh.Vol((-.13, -1.38, .82), (.13, -1.24, .94), .003); [b.ball(h(.33, .008, .109 * s), .0225, .002) for s in (1, -1)]
+    parts.append(flesh.part("eyes", *b.mesh(), plain("#2E2521", .08, dirt=.3), 260, share=.8))
     # tail
     b = flesh.Vol((-.09, 1.02, .16), (.09, 1.36, 1.36), .006); t = L["tail"]; b.tube([P(0, 1.08, 1.29), t[0] + P(0, .02, 0), t[1], t[2], t[3]], [.032, .024, .017, .013, .011], k=.02)
     for i in range(9): a = i * .7; b.tube([t[3] + P(.006 * math.cos(a), .006 * math.sin(a), .05), t[3] + P(.022 * math.cos(a), .022 * math.sin(a), -.05), t[3] + P(.018 * math.cos(a + .5), .02 * math.sin(a + .5), -.16 - .012 * (i % 4))], [.009, .011, .003], k=.006)

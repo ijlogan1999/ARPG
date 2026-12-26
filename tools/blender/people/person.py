@@ -169,6 +169,31 @@ class Person(Pl.Plain, K.Man):
         for S, sg in (("Left", 1), ("Right", -1)):
             a, b = s.J2[S + "LowerLeg"], s.J2[S + "Foot"]; m = (V[:, 0] * sg > 0) & (V[:, 2] < a[2] + .06); z = V[m, 2]; h = np.linspace(z.min(), z.max(), 30); c = np.array([(lambda q: (q.min(0) + q.max(0)) / 2)(V[m][np.abs(z - t) < .025][:, :2]) for t in h]); t = (h - b[2]) / (a[2] - b[2])
             x = b[None, :2] + (a - b)[None, :2] * t[:, None]; d = (x - c) * [1, .6]; d[:, 1] -= .004; w = smoothstep((a[2] + .06 - z) / .20) * k; V[m, 0] += np.interp(z, h, d[:, 0]) * w; V[m, 1] += np.interp(z, h, d[:, 1]) * w
+        s.P["ptrousers"] = (V.astype(np.float32), F, *r); s.straight()
+
+    def straight(s, hw=.070, hip=.88):
+        """Wool hangs from the fullest place of the hip straight down to the shoe; it does not follow thigh, knee and calf. The leg is laid out anew on the rows and columns it was sewn from, so the hem is whole; it goes round the shoe and lies higher on the instep than at the heel."""
+        V, F, *r = s.P["ptrousers"]; V = np.asarray(V, float).copy(); mid = s.J2["Hips"][0]; hw = max(hw, s.TR[1] + .012); W0 = np.asarray(f.weld(s.Dt, s.Vt)[0], float); assert len(W0) == len(V), "trousers were cut after sewing"; near = T.cKDTree(W0); V0 = V.copy()
+        for S, sg in (("Left", 1), ("Right", -1)):
+            G = near.query(np.asarray(s.Vt, float)[s.gt.ids[S]])[1]; zr = V0[G][:, :, 2]; r0 = int(np.argmax(zr.mean(1) < hip)); X = V0[G[r0:]]; n, nc = X.shape[:2]; h = X[:, :, 2].mean(1); c = (X[:, :, :2].min(1) + X[:, :, :2].max(1)) / 2; o = np.argsort(h); h, c = h[o], c[o]
+            low = np.array([np.interp(.20, h, c[:, k]) for k in (0, 1)]); top = np.array([np.interp(hip - .03, h, c[:, k]) for k in (0, 1)]); k = np.clip((h - .16) / (hip - .20), 0, 1)[:, None]; c = c + .55 * (low * (1 - k) + top * k - c) * smoothstep((h - .14) / .08)[:, None]
+            th = (sg * (-np.pi / 2 + 2 * np.pi * np.linspace(0, 1, nc)) + np.pi) % (2 * np.pi) - np.pi; b = np.linspace(-np.pi, np.pi, 49); q0 = X[min(2, n - 1), :, :2]; d0 = q0 - (q0.min(0) + q0.max(0)) / 2; t0 = np.arctan2(d0[:, 0], -d0[:, 1]); o = np.argsort(t0); R = np.interp(th, t0[o], np.linalg.norm(d0, axis=1)[o], period=2 * np.pi); R = np.minimum(R, np.median(R) * 1.25)
+            for _ in range(3): R[:-1] = .25 * np.roll(R[:-1], 1) + .5 * R[:-1] + .25 * np.roll(R[:-1], -1); R[-1] = R[0]
+            f0 = np.clip(np.cos(th), 0, 1); hem = .082 + .044 * f0 ** 1.5 + .003 * np.sin(th * 2 + sg); t = np.linspace(0, 1, n)[:, None]; Z = X[0, :, 2] * (1 - t) + hem * t; TH = np.broadcast_to(th, Z.shape); u = np.clip((Z - .10) / (hip - .14), 0, 1); q = .35 * smoothstep(u) + .65 * u
+            rn = (R * .985 * q + hw * (1 - q)) * (1 + .055 * np.exp(-(TH / .24) ** 2) + .045 * np.exp(-((np.pi - np.abs(TH)) / .26) ** 2) - .025 * np.exp(-((np.abs(TH) - .8) / .4) ** 2)); rn = rn - .007 * np.exp(-((Z - hem - .085 - .015 * np.cos(TH)) / .018) ** 2) * (.5 + .5 * np.cos(TH)) - .004 * np.exp(-((Z - .53 - .03 * np.sin(TH * 2 + sg)) / .024) ** 2) * (.5 - .5 * np.cos(TH))
+            C = np.stack([np.interp(Z, h, c[:, a]) for a in (0, 1)], 2)
+            if S + "Boot" in s.P:  # clear of the shoe all round, and nobody sees the shaft under the cloth
+                Bv, Bf, *br = s.P[S + "Boot"]; B = np.asarray(Bv, float); need = np.zeros_like(rn)
+                for a in np.arange(.084, .30, .012):
+                    q_ = B[np.abs(B[:, 2] - a) < .010]
+                    if len(q_) < 8: continue
+                    e = q_[:, :2] - [np.interp(a, h, c[:, k]) for k in (0, 1)]; te = np.arctan2(e[:, 0], -e[:, 1]); re = np.linalg.norm(e, axis=1); H = np.array([re[np.abs((te - x + np.pi) % (2 * np.pi) - np.pi) < .20].max(initial=0) for x in b]); up = Z - a; need = np.maximum(need, np.interp(TH, b, H) * np.exp(-(up / np.where(up > 0, .055, .010)) ** 2))
+                need = np.minimum(need + .009, .118) * (need > .02)
+                for _ in range(4): need[:, :-1] = np.maximum(need[:, :-1], .25 * np.roll(need[:, :-1], 1, 1) + .5 * need[:, :-1] + .25 * np.roll(need[:, :-1], -1, 1)); need[:, -1] = need[:, 0]
+                rn = np.maximum(rn, need); s.P[S + "Boot"] = (Bv, [x for x in Bf if B[np.asarray(x), 2].min() < .205], *br)
+            Y = np.stack([C[..., 0] + rn * np.sin(TH), C[..., 1] - rn * np.cos(TH), Z], 2); Y[..., 0] = mid + sg * np.maximum(sg * (Y[..., 0] - mid), .006); w = smoothstep((X[0, :, 2] - Z) / .10)[..., None]; V[G[r0:, :]] = X * (1 - w) + Y * w; V[G[r0:, -1]] = V[G[r0:, 0]]
+        e = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0); n = np.maximum(np.bincount(e.ravel(), minlength=len(V)), 1)[:, None]; w = smoothstep((hip + .03 - V[:, 2]) / .05) * smoothstep((V[:, 2] - .66) / .08)
+        for _ in range(10): a = np.zeros_like(V); [np.add.at(a, e[:, q], V[e[:, 1 - q]]) for q in (0, 1)]; V += .45 * w[:, None] * (a / n - V)
         s.P["ptrousers"] = (V.astype(np.float32), F, *r)
 
     def tuck(s, under, over, gap=.022, by=.014):
@@ -248,6 +273,21 @@ class Person(Pl.Plain, K.Man):
         if k in ("coat", "pshirt"): top = np.minimum(*[np.linalg.norm(V - s.J2[S + "UpperArm"], axis=1) for S in ("Left", "Right")]) < .12; near = near | top
         for _ in range({"shells": 0, "ptrousers": 45, "coat": getattr(s, "SKIRT", 30), "apron": 60, "shawl": 7}.get(k, 14)): acc = np.zeros_like(out); n = np.zeros(len(V)); [(np.add.at(acc, e[:, x], out[e[:, 1 - x]]), np.add.at(n, e[:, x], 1)) for x in (0, 1)]; out = np.where((near | (~sl))[:, None] & (n > 0)[:, None], .5 * out + .5 * acc / np.maximum(n, 1)[:, None], out)
         return s.own_leg(V, e, out, names) if k == "ptrousers" else out
+
+    def part_legs(s, k="ptrousers", gap=.006):
+        """Heavy thighs press the cloth of one leg into the other; here each leg gets its own side of the middle back, and the cloth there lies smooth."""
+        from scipy.sparse import coo_matrix; from scipy.sparse.csgraph import connected_components
+        V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); used = np.unique(np.concatenate([np.asarray(t) for t in F])); e = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0); mid = s.J2["Hips"][0]
+        foot = [used[(V[used, 0] - mid) * g > 0] for g in (1, -1)]; foot = [i[np.argmin(V[i, 2])] for i in foot]; lo, hi = V[used, 2].min(), V[used, 2].max(); side = np.zeros(len(V))
+        for _ in range(12):
+            z = (lo + hi) / 2; q = V[:, 2] < z; b = e[q[e].all(1)]; _n, c = connected_components(coo_matrix((np.ones(len(b)), (b[:, 0], b[:, 1])), shape=(len(V), len(V))), directed=False)
+            if c[foot[0]] != c[foot[1]] and q[foot].all(): lo = z; side = np.where(c == c[foot[0]], 1, np.where(c == c[foot[1]], -1, 0))
+            else: hi = z
+        x = V[:, 0] - mid; near = smoothstep((.075 - np.abs(x)) / .03) * smoothstep((V[:, 2] - lo + .24) / .06) * smoothstep((lo + .09 - V[:, 2]) / .04); n = np.maximum(np.bincount(e.ravel(), minlength=len(V)), 1)[:, None]
+        for _ in range(25):
+            a = np.zeros_like(V); [np.add.at(a, e[:, i], V[e[:, 1 - i]]) for i in (0, 1)]; V += .5 * near[:, None] * (a / n - V)
+            for g in (1, -1): m = (side == g) & (V[:, 2] < lo - .015); V[m, 0] = mid + g * np.maximum(g * (V[m, 0] - mid), gap)
+        s.P[k] = (V.astype(np.float32), F, *r)
 
     def own_leg(s, V, e, W, names):
         """Where the thighs touch, the cloth of one leg would half follow the other and be dragged into the gap. Below the crotch it follows its own leg only."""

@@ -9,13 +9,13 @@
       "spec_size_m": 3.0,
       "spec_size_note": "",
       "measured_rest": {
-        "height_m": 2.735,
+        "height_m": 2.727,
         "length_m": 0.581,
         "width_m": 1.921
       },
       "tris": {
-        "LOD0": 13000,
-        "LOD1": 6500
+        "LOD0": 15420,
+        "LOD1": 7709
       },
       "lod_meshes": [
         "enemy_unseen_colour_that_walks_LOD0",

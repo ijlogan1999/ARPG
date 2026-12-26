@@ -20,7 +20,7 @@ STANCE = dict(
     lh_r=-0.29, lh_u=0.96, lh_f=0.10, le_r=-0.45, le_u=-0.2, le_f=-0.9, lw=8.0, lg=0.45,
     # something long in the right fist: ra = 1 turns the fist so that it points along (ra_r, ra_u, ra_f), as far as a wrist goes;
     # la = 1 puts the left hand on it, lp metres further along
-    ra=0.0, ra_r=0.0, ra_u=0.0, ra_f=1.0, la=0.0, lp=0.45,
+    ra=0.0, ra_r=0.0, ra_u=0.0, ra_f=1.0, la=0.0, lp=0.45, kn=0.0,
     # shoulders lift; c = 1: the hand target is measured on the upright chest and moves with it (tucks, deep bows)
     rs=0.0, ls=0.0, rc=0.0, lc=0.0,
     # feet: ankle position on the floor, lift, toe direction (+ = to the left), pitch (+ = toes down)
@@ -176,7 +176,7 @@ class Body:
                     self._aim(M, "Left", along, 1.0)
                     target = target + (goal - self.grip(M, "Left")[0]) * p["la"]
             foot_yaw = math.radians(p[s + "f_y"])
-            pole = Matrix.Rotation(foot_yaw * 0.7, 3, "Z") @ bl_vec(0, 0.12, 1)
+            pole = Matrix.Rotation(foot_yaw * 0.7, 3, "Z") @ bl_vec((-1 if side == "Right" else 1) * p["kn"], 0.12, 1)
             target = bl_vec(p[s + "f_r"], self.ankle + p[s + "f_u"], p[s + "f_f"])
             self._limb(M, side + "UpperLeg", side + "LowerLeg", target, pole.normalized(), 1)
             at = M[side + "LowerLeg"] @ Vector((0, self.length[side + "LowerLeg"], 0))

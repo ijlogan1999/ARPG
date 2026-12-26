@@ -161,7 +161,14 @@ def hearer(s):
 
 class Gutter(Drowned, Foe):
     """A cannery hand with the sea already in the throat."""
-    LONG = ("apron",); BELL = (1.0, .075)
+    LONG = ()
+
+    def cloth_weights(s, k, V, F, W, B, names):
+        """A split apron, as people wear who stand with a tub between their knees: each half is on its own thigh and goes with it."""
+        out = super().cloth_weights(k, V, F, W, B, names)
+        if k == "apron":
+            V = np.asarray(V, float); X, w = s.done["coat"]; d, i = T.cKDTree(X).query(V, k=6); q = 1 / (d + .004) ** 2; up = (w[i] * (q / q.sum(1, keepdims=True))[..., None]).sum(1); down = np.zeros_like(up); L = np.where(V[:, 2] < .93, (V[:, 0] > 0) * 1., smoothstep(V[:, 0] / .05 + .5)); down[:, names.index("LeftUpperLeg")] = L; down[:, names.index("RightUpperLeg")] = 1 - L; t = smoothstep((1.06 - V[:, 2]) / .16)[:, None]; out = up * (1 - t) + down * t; s.done[k] = (V, out)
+        return out
 
     def mark(s, V, rgb, glow, rough):
         V, rgb, glow, rough = Drowned.mark(s, V, rgb, glow, rough); b = s.b
@@ -186,7 +193,9 @@ def gutter(s):
     for _ in range(40): G[1:-1] = .25 * G[:-2] + .5 * G[1:-1] + .25 * G[2:]; G[:, 1:-1] = .25 * G[:, :-2] + .5 * G[:, 1:-1] + .25 * G[:, 2:]
     Fg = T.grid_faces(n, m); q = G.reshape(-1, 3)[Fg[:, :3]]; Fg = Fg if np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0])[:, 1].mean() < 0 else Fg[:, ::-1]
     V, F, *r = s.P["coat"]; V = np.asarray(V, float); mid = V[np.abs(V[:, 2] - 1.0) < .03][:, 1].mean(); s.P["coat"] = (V, [t for t in F if not (V[list(t), 2].max() < 1.055 and np.abs(V[list(t), 0]).max() < .165 and V[list(t), 1].mean() < mid)], *r)
-    s.P.put("apron", G.reshape(-1, 3), Fg, "#3a3b35", .0030, 1, .42); s.band("aband", 1.075, "#2c2a24", h=.016)
+    Gv = G.reshape(-1, 3); zf = Gv[Fg].mean(1)[:, 2]; cross = (Gv[Fg][..., 0].min(1) < -1e-6) & (Gv[Fg][..., 0].max(1) > 1e-6) if m % 2 == 0 else (Gv[Fg][..., 0].min(1) < 1e-6) & (Gv[Fg][..., 0].max(1) > -1e-6)
+    Fg = Fg[~(cross & (zf < .93))]
+    s.P.put("apron", Gv, Fg, "#3a3b35", .0030, 1, .42); s.band("aband", 1.075, "#2c2a24", h=.016)
     v, F = s.over(.082, 1.315, .020, .008, 90, 4, ("coat",), meet=.010); s.P.put("bib", v, F, "#2c2a24", .0024, 1, .5)
     V = np.asarray(s.P["apron"][0], float); n1, n2, n3 = noise(V, .11, 13), noise(V, .016, 14), noise(V, .05, 15); lap = np.exp(-((V[:, 2] - .90) / .20) ** 2); rgb = np.tile(hexc("#3a3b35"), (len(V), 1)) * (1 + .10 * n1)[:, None]; rgb = mix(rgb, "#3f2823", .55 * smoothstep((n1 + .4 * n3 + .5 * lap - .35) / .5)); s.P.paint("apron", np.clip(mix(rgb, "#8b8d86", .40 * smoothstep((n2 + .30 * lap - .80) / .14)), 0, 1), None, np.full(len(V), .40))
     s.short("#24231f", seed=15, n=420); knives(s); s.tuck("ptrousers", "coat"); s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .05)
@@ -480,8 +489,8 @@ class Mouth(Bishop):
     def maw(s):
         """What stands in the open mouth: light, brightest far down."""
         H = s.J["Head"]; q = s.b.V[s.b.bone(("Head", "Jaw")) > .4] - H; q = q[q[:, 1] < -.07]; at = lambda x: q[np.argsort(np.hypot(q[:, 0] - x, q[:, 2] + .0185))[:6], 1].mean(); G = []
-        for a in np.linspace(-1, 1, 15): x = .0215 * a; y = at(x); hi = -.0185 + .0015 * (1 - a * a); lo = -.0195 - .043 * max(1 - a * a, 0) ** .6; G.append([[x, y + .0035 + .004 * np.sin(np.pi * t), hi + (lo - hi) * t] for t in np.linspace(0, 1, 11)])
-        G = np.array(G); F = T.grid_faces(15, 11); v = G.reshape(-1, 3); k = v[F[:, :3]]; F = F if np.cross(k[:, 1] - k[:, 0], k[:, 2] - k[:, 0])[:, 1].mean() < 0 else F[:, ::-1]; a = np.repeat(np.linspace(-1, 1, 15), 11); t = np.tile(np.linspace(0, 1, 11), 15); g = np.clip((1 - a ** 4) * (.45 + .75 * np.sin(np.pi * np.clip(t, 0, 1)) ** .6), 0, 1); s.P.put("maw", s.head(H + v), F, "#2a1c30", 0, 0, .3); s.P.paint("maw", np.tile(hexc("#6a5a72"), (len(v), 1)), g); s.rigid["maw"] = "Head"
+        for a in np.linspace(-1, 1, 15): x = .0215 * a; y = at(x); hi = -.0185 + .0015 * (1 - a * a); lo = -.0195 - .043 * max(1 - a * a, 0) ** .6; G.append([[x, y - .0012 + .0045 * np.sin(np.pi * t) * (1 - a * a), hi + (lo - hi) * t] for t in np.linspace(0, 1, 11)])
+        G = np.array(G); F = T.grid_faces(15, 11); v = G.reshape(-1, 3); k = v[F[:, :3]]; F = F if np.cross(k[:, 1] - k[:, 0], k[:, 2] - k[:, 0])[:, 1].mean() < 0 else F[:, ::-1]; a = np.repeat(np.linspace(-1, 1, 15), 11); t = np.tile(np.linspace(0, 1, 11), 15); g = np.clip(np.clip(1 - (a / .62) ** 2, 0, 1) * np.exp(-((t - .60) / .20) ** 2) * (1 + .35 * np.sin(a * 21 + t * 9)), 0, 1); s.P.put("maw", s.head(H + v), F, "#2a1c30", 0, 0, .3); s.P.paint("maw", mix(np.tile(hexc("#1e1c1f"), (len(v), 1)), "#6a5a72", g), g); s.rigid["maw"] = "Head"
 
     def slit(s, k, n, z, seed, wide=.020):
         """Splits a cloth from the hem upward into uneven strips."""
@@ -504,7 +513,7 @@ class Roots(Mouth):
     """The third shape. The fragment has grown into him; there is a man in there and he is afraid."""
     def bared(s):
         """What the second shape still wore over the alb has burst: the chasuble is gone but for one side of it, hanging from the left shoulder; the candles are out and lost."""
-        V, Fc, *q = s.P["chasuble"]; X = np.asarray(V, float); lim = .015 + .16 * (1.45 - X[:, 2]) + .028 * np.sin(X[:, 2] * 21) + .014 * np.sin(X[:, 2] * 57); keep = X[:, 0] > lim; X = X.copy(); Fc = [t for t in Fc if keep[list(t)].any()]; X[:, 0] = np.maximum(X[:, 0], np.where(np.abs(X[:, 0] - lim) < .06, lim, X[:, 0])); s.P["chasuble"] = (X.astype(np.float32), Fc, *q)
+        V, Fc, *q = s.P["chasuble"]; X = np.asarray(V, float); lim = .015 + .16 * (1.45 - X[:, 2]) + .060 * noise(np.stack([X[:, 2] * 0, X[:, 2] * 0, X[:, 2]], 1), .11, 31) + .022 * noise(np.stack([X[:, 2] * 0, X[:, 2] * 0, X[:, 2]], 1), .026, 8) - .07 * np.exp(-((X[:, 2] - 1.12) / .035) ** 2); keep = X[:, 0] > lim; X = X.copy(); Fc = [t for t in Fc if keep[list(t)].any()]; X[:, 0] = np.maximum(X[:, 0], np.where(np.abs(X[:, 0] - lim) < .06, lim, X[:, 0])); s.P["chasuble"] = (X.astype(np.float32), Fc, *q)
         for k in ("candles", "orphrey", "pillar"): s.P.pop(k, None)
 
     def roots(s, seed=5):
@@ -513,16 +522,16 @@ class Roots(Mouth):
         for i in range(26):
             a = i * 2.399 + g.uniform(-.2, .2); R = g.uniform(.42, .86); h = g.uniform(.90, zt + .12); tw = g.uniform(-.9, .9); t = np.linspace(0, 1, 60); rr = .085 + (R - .085) * smoothstep((t - .12) / .88) ** 1.5 + .025 * np.sin(t * 13 + i); aa = a + tw * t; z = h * (1 - t) ** 1.25 + .05 * np.sin(np.pi * t) * g.uniform(0, 1) - .02 * t; P = np.stack([c[0] + rr * np.sin(aa), c[1] - rr * np.cos(aa) * .92, z], 1); w = g.uniform(.012, .060) * (.65 + .6 * np.sin(np.pi * np.clip(t * .9 + .05, 0, 1))) * (1 - .72 * t ** 3); v, Fq = f.tube(P, w, 14); j = T.cKDTree(P).query(v)[1]; crack = np.exp(-((noise(v, .035, 9 + i)) / .06) ** 2); v = P[j] + (v - P[j]) * (1 + .26 * noise(v * [1, 1, .4], .030, 55 + i) - .22 * crack)[:, None]; add(v, Fq, .30 * np.clip(.5 + noise(v * [1, 1, .3], .022, 33 + i), 0, 1) + .12 * crack, np.clip(.30 * crack * smoothstep((.45 - t[j]) / .4) * smoothstep((noise(v, .12, 71 + i) - .05) / .4), 0, 1))
         for i in range(17):  # shards
-            a = g.uniform(-np.pi, np.pi); up = i < 6; rr = g.uniform(.20, .34) if up else g.uniform(.30, .75); a = np.pi + g.uniform(-.95, .95) if up else a; o = np.array([c[0] + rr * np.sin(a), c[1] - rr * np.cos(a), .0]); d = np.array([.42 * np.sin(a), -.42 * np.cos(a), 1.0]) if not up else np.array([.10 * np.sin(a), -.14 * np.cos(a), 1.0]); d /= np.linalg.norm(d); l = g.uniform(1.35, 2.15) if up else g.uniform(.30, .72); w = l * g.uniform(.036, .052) if up else l * .085; ts = np.linspace(-.06, 1, 26); off = np.cross(d, [0, 1.0, .2]); Q = o + d * (l * ts)[:, None] + off * (w * .22 * np.sin(ts * 4 + i))[:, None]; rad = w * np.interp(ts, [-.06, .10, .45, .62, .64, .84, .86, 1], [1.35, 1.1, 1.0, .92, .74, .56, .42, .02]) * (1 + .05 * np.sin(ts * 31 + i)); v, Fq = f.tube(Q, rad, 5); v = v + off * (w * .10 * noise(v, .06, 20 + i))[:, None]; h = (v - o) @ d / l; ck = np.exp(-(noise(v, .055, 40 + i) / .040) ** 2); add(v, Fq, .10 + .30 * h + .25 * ck, np.clip(.34 * ck * smoothstep((.80 - h) / .6), 0, 1))
+            a = g.uniform(-np.pi, np.pi); up = i < 6; rr = g.uniform(.20, .34) if up else g.uniform(.30, .75); a = np.pi + g.uniform(-.95, .95) if up else a; o = np.array([c[0] + rr * np.sin(a), c[1] - rr * np.cos(a), .0]); d = np.array([.42 * np.sin(a), -.42 * np.cos(a), 1.0]) if not up else np.array([.10 * np.sin(a), -.14 * np.cos(a), 1.0]); d /= np.linalg.norm(d); l = g.uniform(1.35, 2.15) if up else g.uniform(.30, .72); w = l * g.uniform(.036, .052) if up else l * .085; ts = np.linspace(-.06, 1, 26); off = np.cross(d, [0, 1.0, .2]); Q = o + d * (l * ts)[:, None] + off * (w * (.85 * np.sin(ts * 3.1 + i) + .45 * np.sin(ts * 7.3 + 2 * i)))[:, None]; rad = w * np.interp(ts, [-.06, .10, .45, .62, .64, .84, .86, 1], [1.35, 1.1, 1.0, .92, .74, .56, .42, .02]) * (1 + .05 * np.sin(ts * 31 + i)); v, Fq = f.tube(Q, rad, 9); jq = T.cKDTree(Q).query(v)[1]; v = Q[jq] + (v - Q[jq]) * (1 + .55 * noise(v * [1, 1, .22], .022, 20 + i) + .25 * noise(v, .05, 90 + i))[:, None]; h = (v - o) @ d / l; ck = np.exp(-(noise(v, .055, 40 + i) / .040) ** 2); add(v, Fq, .10 + .30 * h + .25 * ck, np.clip(.34 * ck * smoothstep((.80 - h) / .6), 0, 1))
         v, Fq = f.join(L); v = np.asarray(v, float); s.P.put("roots", v, Fq, "#1d1a24", 0, 0, .12); s.P.paint("roots", np.clip(np.concatenate(C), 0, 1), np.concatenate(G), np.clip(.74 + .30 * noise(v, .05, 61), .40, .95))
 
 
 def bishop2(s, rooted=False):
-    keep = Bishop.crozier; s.__dict__["crozier"] = lambda: None; bishop(s); s.slit("chasuble", 9, 1.16, 3, .022); s.slit("pillar", 5, .95, 4, .012); s.slit("coat", 12, .98, 5, .030); s.tear("coat", .6, .16, 8); s.tendrils(.74 if rooted else .80); s.maw(); [s.rims(k, 14, -9) for k in ("coat", "chasuble", "pillar")]
+    keep = Bishop.crozier; s.__dict__["crozier"] = lambda: None; bishop(s); s.slit("chasuble", 5, 1.02, 3, .010); s.slit("coat", 5, .62, 5, .010); s.tear("coat", .6, .10, 8); s.tendrils(.74 if rooted else .80); s.maw(); [s.rims(k, 14, -9) for k in ("coat", "chasuble", "pillar")]
     if rooted:
         for k in ("LeftBoot", "RightBoot", *[S + "Sole%d" % i for S in ("Left", "Right") for i in range(4)]): s.P.pop(k, None)
         V, Fc, *q = s.P["body"]; X = np.asarray(V, float); s.P["body"] = (V, [t for t in Fc if X[list(t), 2].min() > .90 or abs(X[t[0], 0]) > .24], *q)
-        for k, z in (("coat", .66), ("chasuble", .78), ("pillar", .80)): V, Fc, *q = s.P[k]; X = np.asarray(V, float); a = np.arctan2(X[:, 0], -X[:, 1]); lim = z + .07 * np.sin(a * 5) + .04 * np.sin(a * 11 + 1); inn = (X[:, 2] < lim) & (np.abs(X[:, 0]) < .60); s.P[k] = (V, [t for t in Fc if not inn[list(t)].any()], *q)
+        for k, z in (("coat", .66), ("chasuble", .78), ("pillar", .80)): V, Fc, *q = s.P[k]; X = np.asarray(V, float); a = np.arctan2(X[:, 0], -X[:, 1]); lim = z + .05 * np.sin(a * 2 + 1) + .16 * np.maximum(noise(np.stack([a * .11, a * 0, a * 0], 1), .05, 17), 0) + .035 * noise(np.stack([a * .11, a * 0, X[:, 2] * .2], 1), .012, 23); inn = (X[:, 2] < lim) & (np.abs(X[:, 0]) < .60); s.P[k] = (V, [t for t in Fc if not inn[list(t)].any()], *q)
         [s.rims(k, 30, -9) for k in ("coat", "chasuble", "pillar")]; s.roots(); s.rigid["roots"] = "Hips"; s.bared()
 
 

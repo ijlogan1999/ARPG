@@ -5,7 +5,7 @@
  "fbx": "Y up, -Z forward, unit scale applied, transforms baked; root empty + <id>_LOD0..n + socket_* empties",
  "uv": "box-projected object space, 1 UV unit = 2.0 m (512 px/m with 1024 textures)",
  "storey_height_m": 4.0,
- "piece_count": 249,
+ "piece_count": 252,
  "materials": {
   "M_apple_withered": {
    "albedo_srgb": "#5A2E22",
@@ -153,6 +153,26 @@
    },
    "tiling_m": 2.0
   },
+  "M_coffin_blue": {
+   "albedo_srgb": "#2F4650",
+   "roughness": 0.6,
+   "metallic": 0.0
+  },
+  "M_coffin_paint": {
+   "albedo_srgb": "#A08F6C",
+   "roughness": 0.62,
+   "metallic": 0.0
+  },
+  "M_coffin_red": {
+   "albedo_srgb": "#6A2F24",
+   "roughness": 0.65,
+   "metallic": 0.0
+  },
+  "M_coffin_wood": {
+   "albedo_srgb": "#6B4A31",
+   "roughness": 0.55,
+   "metallic": 0.0
+  },
   "M_copper_verdigris": {
    "albedo_srgb": "#5C8A7A",
    "roughness": 0.75,
@@ -211,6 +231,12 @@
    "roughness": 0.12,
    "metallic": 0.0,
    "transparent_alpha": 0.24
+  },
+  "M_glass_edge": {
+   "albedo_srgb": "#A9B8B2",
+   "roughness": 0.1,
+   "metallic": 0.0,
+   "transparent_alpha": 0.62
   },
   "M_glass_grimy": {
    "albedo_srgb": "#C8D0C8",
@@ -5977,26 +6003,26 @@
     4.0,
     4.0
    ],
-   "height_m": 0.16,
+   "height_m": 0.14,
    "bounds_min": [
     -2.0,
-    -0.031,
+    -0.02,
     -2.0
    ],
    "bounds_max": [
     2.0,
-    0.131,
+    0.12,
     2.0
    ],
    "collider": "box (bounds)",
    "lods": [
     {
      "name": "EN_Museum_Floor_Marble_Ruin_4x4_LOD0",
-     "tris": 236
+     "tris": 164
     },
     {
      "name": "EN_Museum_Floor_Marble_Ruin_4x4_LOD1",
-     "tris": 118
+     "tris": 82
     }
    ],
    "materials": [
@@ -6055,26 +6081,26 @@
     4.0,
     4.0
    ],
-   "height_m": 0.17,
+   "height_m": 0.11,
    "bounds_min": [
     -2.0,
-    -0.034,
+    -0.012,
     -2.0
    ],
    "bounds_max": [
     2.0,
-    0.134,
+    0.097,
     2.0
    ],
    "collider": "box (bounds)",
    "lods": [
     {
      "name": "EN_Museum_Floor_Parquet_Ruin_4x4_LOD0",
-     "tris": 236
+     "tris": 164
     },
     {
      "name": "EN_Museum_Floor_Parquet_Ruin_4x4_LOD1",
-     "tris": 118
+     "tris": 82
     }
    ],
    "materials": [
@@ -9992,35 +10018,37 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.62,
-    2.53
+    3.52,
+    2.4
    ],
    "height_m": 2.22,
    "bounds_min": [
-    -1.8,
+    -1.677,
     -0.0,
-    -1.115
+    -1.06
    ],
    "bounds_max": [
-    1.815,
+    1.846,
     2.223,
-    1.411
+    1.336
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Bones_Ruin_LOD0",
-     "tris": 8508
+     "tris": 8796
     },
     {
      "name": "PR_Museum_Case_Bones_Ruin_LOD1",
-     "tris": 3402
+     "tris": 3518
     }
    ],
    "materials": [
     "M_mahogany_rotten",
     "M_velvet_red",
     "M_iron_rusted",
+    "M_glass_museum",
+    "M_glass_edge",
     "M_glass_broken",
     "M_bone",
     "M_canvas_dark",
@@ -10055,11 +10083,11 @@
    "lods": [
     {
      "name": "PR_Museum_Case_Mummy_LOD0",
-     "tris": 520
+     "tris": 5940
     },
     {
      "name": "PR_Museum_Case_Mummy_LOD1",
-     "tris": 208
+     "tris": 2375
     }
    ],
    "materials": [
@@ -10067,8 +10095,13 @@
     "M_velvet_red",
     "M_brass_tarnished",
     "M_glass_museum",
+    "M_coffin_paint",
     "M_gilt",
-    "M_copper_verdigris"
+    "M_paper_aged",
+    "M_iron_painted_black",
+    "M_coffin_blue",
+    "M_wood_dark",
+    "M_coffin_red"
    ],
    "sockets": [],
    "tags": []
@@ -10081,38 +10114,144 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.18,
-    2.49
+    3.9,
+    2.37
    ],
    "height_m": 2.22,
    "bounds_min": [
-    -1.677,
+    -1.966,
     0.0,
-    -1.042
+    -1.445
    ],
    "bounds_max": [
-    1.5,
+    1.935,
     2.223,
-    1.45
+    0.92
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Mummy_Ruin_LOD0",
-     "tris": 754
+     "tris": 6826
     },
     {
      "name": "PR_Museum_Case_Mummy_Ruin_LOD1",
-     "tris": 300
+     "tris": 2729
     }
    ],
    "materials": [
     "M_mahogany_rotten",
     "M_velvet_red",
     "M_iron_rusted",
+    "M_glass_museum",
+    "M_glass_edge",
     "M_glass_broken",
     "M_ooze_black",
-    "M_wood_dark"
+    "M_wood_dark",
+    "M_iron_painted_black",
+    "M_coffin_blue",
+    "M_brass_tarnished",
+    "M_coffin_red"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Case_Priest",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Case_Priest.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    3.0,
+    1.5
+   ],
+   "height_m": 2.1,
+   "bounds_min": [
+    -1.5,
+    0.0,
+    -0.75
+   ],
+   "bounds_max": [
+    1.5,
+    2.1,
+    0.75
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Case_Priest_LOD0",
+     "tris": 5588
+    },
+    {
+     "name": "PR_Museum_Case_Priest_LOD1",
+     "tris": 2235
+    }
+   ],
+   "materials": [
+    "M_mahogany",
+    "M_velvet_red",
+    "M_brass_tarnished",
+    "M_glass_museum",
+    "M_wood_dark",
+    "M_coffin_wood",
+    "M_paper_aged",
+    "M_iron_painted_black",
+    "M_coffin_blue",
+    "M_gilt",
+    "M_coffin_red"
+   ],
+   "sockets": [],
+   "tags": []
+  },
+  {
+   "id": "PR_Museum_Case_Priest_Ruin",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Case_Priest_Ruin.fbx",
+   "class": "large_prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    3.36,
+    2.97
+   ],
+   "height_m": 2.22,
+   "bounds_min": [
+    -1.861,
+    0.0,
+    -1.463
+   ],
+   "bounds_max": [
+    1.5,
+    2.223,
+    1.511
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Case_Priest_Ruin_LOD0",
+     "tris": 6474
+    },
+    {
+     "name": "PR_Museum_Case_Priest_Ruin_LOD1",
+     "tris": 2589
+    }
+   ],
+   "materials": [
+    "M_mahogany_rotten",
+    "M_velvet_red",
+    "M_iron_rusted",
+    "M_glass_museum",
+    "M_glass_edge",
+    "M_glass_broken",
+    "M_ooze_black",
+    "M_wood_dark",
+    "M_iron_painted_black",
+    "M_coffin_blue",
+    "M_brass_tarnished",
+    "M_coffin_wood",
+    "M_coffin_red"
    ],
    "sockets": [],
    "tags": []
@@ -10173,35 +10312,37 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.81,
-    2.71
+    3.51,
+    2.73
    ],
    "height_m": 2.22,
    "bounds_min": [
-    -1.932,
+    -1.861,
     0.0,
-    -1.358
+    -1.295
    ],
    "bounds_max": [
-    1.876,
+    1.645,
     2.223,
-    1.348
+    1.437
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Urns_Ruin_LOD0",
-     "tris": 2332
+     "tris": 2620
     },
     {
      "name": "PR_Museum_Case_Urns_Ruin_LOD1",
-     "tris": 932
+     "tris": 1048
     }
    ],
    "materials": [
     "M_mahogany_rotten",
     "M_velvet_red",
     "M_iron_rusted",
+    "M_glass_museum",
+    "M_glass_edge",
     "M_glass_broken",
     "M_leather_worn",
     "M_iron_painted_black",
@@ -10343,42 +10484,88 @@
    "id": "PR_Museum_Debris",
    "family": "Museum",
    "file": "Assets/Art/Environment/Museum/PR_Museum_Debris.fbx",
-   "class": "prop",
+   "class": "large_prop",
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    2.43,
-    2.95
+    4.39,
+    2.02
    ],
-   "height_m": 0.25,
+   "height_m": 1.08,
    "bounds_min": [
-    -1.165,
-    -0.026,
-    -0.81
+    -2.298,
+    -0.069,
+    -0.889
    ],
    "bounds_max": [
-    1.261,
-    0.22,
-    2.141
+    2.09,
+    1.007,
+    1.131
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Debris_LOD0",
-     "tris": 792
+     "tris": 1712
     },
     {
      "name": "PR_Museum_Debris_LOD1",
-     "tris": 316
+     "tris": 683
     }
    ],
    "materials": [
-    "M_museum_paint_ruined",
     "M_plaster_stained",
+    "M_stone_worn",
+    "M_museum_paint_ruined",
+    "M_mahogany_rotten",
+    "M_plaster_white"
+   ],
+   "sockets": [],
+   "tags": [],
+   "note": "A heap that leans on a wall at +y, 3 m long and 0.7 m high."
+  },
+  {
+   "id": "PR_Museum_Debris_Small",
+   "family": "Museum",
+   "file": "Assets/Art/Environment/Museum/PR_Museum_Debris_Small.fbx",
+   "class": "prop",
+   "grid_snap_m": 2,
+   "pivot": "bottom-centre of the footprint on the ground (y = 0)",
+   "footprint_m": [
+    1.77,
+    1.25
+   ],
+   "height_m": 0.46,
+   "bounds_min": [
+    -1.105,
+    -0.166,
+    -0.631
+   ],
+   "bounds_max": [
+    0.664,
+    0.298,
+    0.616
+   ],
+   "collider": "box or capsule (bounds)",
+   "lods": [
+    {
+     "name": "PR_Museum_Debris_Small_LOD0",
+     "tris": 832
+    },
+    {
+     "name": "PR_Museum_Debris_Small_LOD1",
+     "tris": 332
+    }
+   ],
+   "materials": [
+    "M_plaster_stained",
+    "M_museum_paint_ruined",
+    "M_stone_worn",
     "M_mahogany_rotten"
    ],
    "sockets": [],
-   "tags": []
+   "tags": [],
+   "note": "A few pieces that lie where they fell, for open floor."
   },
   {
    "id": "PR_Museum_Desk",
@@ -11228,29 +11415,29 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    2.49,
-    1.89
+    2.77,
+    1.62
    ],
    "height_m": 1.21,
    "bounds_min": [
     -1.334,
     0.0,
-    -0.767
+    -0.518
    ],
    "bounds_max": [
-    1.155,
+    1.435,
     1.206,
-    1.118
+    1.1
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Vitrine_Ruin_LOD0",
-     "tris": 808
+     "tris": 948
     },
     {
      "name": "PR_Museum_Vitrine_Ruin_LOD1",
-     "tris": 322
+     "tris": 378
     }
    ],
    "materials": [
@@ -11261,8 +11448,10 @@
     "M_stone_granite",
     "M_brick_red",
     "M_iron_rusted",
-    "M_glass_broken",
-    "M_paper_aged"
+    "M_glass_museum",
+    "M_glass_edge",
+    "M_paper_aged",
+    "M_glass_broken"
    ],
    "sockets": [],
    "tags": []

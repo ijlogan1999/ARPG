@@ -321,13 +321,13 @@
           "spec_size_m": 2.4,
           "spec_size_note": "2.4 m long, 0.6 m high when crawling; 1.9 m when it rears",
           "measured_rest": {
-            "height_m": 0.602,
+            "height_m": 0.603,
             "length_m": 2.726,
-            "width_m": 1.973
+            "width_m": 1.977
           },
           "tris": {
-            "LOD0": 19112,
-            "LOD1": 9555
+            "LOD0": 25117,
+            "LOD1": 12557
           },
           "lod_meshes": [
             "enemy_lath_crawler_LOD0",
@@ -617,12 +617,12 @@
           "spec_size_note": "1.5 m at shoulder, 2.6 m long",
           "measured_rest": {
             "height_m": 1.481,
-            "length_m": 2.771,
+            "length_m": 2.759,
             "width_m": 0.505
           },
           "tris": {
-            "LOD0": 17758,
-            "LOD1": 8878
+            "LOD0": 17858,
+            "LOD1": 8928
           },
           "lod_meshes": [
             "enemy_blighted_heifer_LOD0",
@@ -1220,13 +1220,13 @@
           "spec_size_m": 3.0,
           "spec_size_note": "",
           "measured_rest": {
-            "height_m": 2.735,
+            "height_m": 2.727,
             "length_m": 0.581,
             "width_m": 1.921
           },
           "tris": {
-            "LOD0": 13000,
-            "LOD1": 6500
+            "LOD0": 15420,
+            "LOD1": 7709
           },
           "lod_meshes": [
             "enemy_unseen_colour_that_walks_LOD0",

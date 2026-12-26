@@ -7,13 +7,43 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_brass_tarnished
+    second: {fileID: 2100000, guid: 264902a0c5478d64f92d8e2cb649ec23, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_coffin_blue
+    second: {fileID: 2100000, guid: 528cf51057b376c418f913ff9ac265cf, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_coffin_red
+    second: {fileID: 2100000, guid: f1a9734a6e0302c479120b49d6304aad, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_glass_broken
     second: {fileID: 2100000, guid: f4107bcaa2e7b1940bb6eb6c4939e147, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_glass_edge
+    second: {fileID: 2100000, guid: 6a98c7413607bca49b9abc0efef7f828, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_glass_grimy
     second: {fileID: 2100000, guid: 4334c2da6903ab144978c986c98ffb12, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_glass_museum
+    second: {fileID: 2100000, guid: 55577a19df225ee438337dbb2c1be06f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_iron_painted_black
+    second: {fileID: 2100000, guid: 7cf9f940e0f2fd34f8b6754f94c27b30, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

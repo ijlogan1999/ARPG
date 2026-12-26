@@ -124,7 +124,7 @@ def floor(mb, mat, ruined, under):
         return
     r = mb.rng
     mb.grid(-2, -2, 4, 4, 8, 8, mat, hfn=lambda x, y: 0.0 if max(abs(x), abs(y)) > 1.99 else 0.025 * fbm3((x, y, 3.0), 1.1, 3))
-    for _ in range(9):  # lifted tiles and blocks
+    for _ in range(3):  # lifted tiles and blocks
         x, y = r.uniform(-1.6, 1.6), r.uniform(-1.6, 1.6)
         mb.box((x, y, 0.05), (r.uniform(0.18, 0.45), r.uniform(0.12, 0.4), 0.03), under, m=rot(r.uniform(-14, 14), r.uniform(-14, 14), r.uniform(0, 90)))
 
@@ -147,7 +147,18 @@ def shards(mb, n, rx, ry, z=0.02):
         a = r.uniform(0, 6.28)
         mb.quad([(x, y, z), (x + math.cos(a) * s, y + math.sin(a) * s, z + r.uniform(0, 0.05)),
                  (x + math.cos(a + 1.1) * s * 0.8, y + math.sin(a + 1.1) * s * 0.8, z + r.uniform(0, 0.05)),
-                 (x + math.cos(a + 1.9) * s * 0.3, y + math.sin(a + 1.9) * s * 0.3, z)], "glass_broken")
+                 (x + math.cos(a + 1.9) * s * 0.3, y + math.sin(a + 1.9) * s * 0.3, z)], "glass_edge" if s < 0.07 else "glass_broken")
+
+
+def broken_pane(mb, a, b, up, n=9, low=0.05, high=0.55, spike=0.35):
+    """What still stands in a frame after a blow: clear glass from a to b, its broken rim bright, highest where the frame holds it."""
+    r = mb.rng; a, b, up = Vector(a), Vector(b), Vector(up); t = sorted([0.0, 1.0] + [min(0.97, max(0.03, (i + r.uniform(-0.3, 0.3)) / n)) for i in range(1, n)])
+    side = r.random(); h = [max(0.02, low + (high - low) * (abs(q - side) ** 1.6) * r.uniform(0.5, 1.2) + (spike * r.random() if r.random() < 0.22 else 0)) for q in t]
+    foot = [a + (b - a) * q for q in t]; top = [p + up * min(k, 0.97) for p, k in zip(foot, h)]
+    for i in range(len(t) - 1):
+        mb.quad([foot[i], foot[i + 1], top[i + 1], top[i]], "glass_museum")
+        d = (top[i + 1] - top[i]).normalized(); w = up.normalized() * 0.014
+        mb.quad([top[i] - w, top[i + 1] - w, top[i + 1], top[i]], "glass_edge")
 
 
 def urn(mb, x, y, z, k=1.0, mat="leather_worn"):
@@ -188,6 +199,42 @@ def loose_bone(mb, a, b, r=0.022):
             mb.sphere(tuple(e + q * (s * r * 0.75)), r * 0.95, "bone", seg=8, rings=6)
 
 
+def coffin(mb, priest, ruined):
+    """A coffin in the shape of a body, head at -x: a lid carved with wig, face, collar and crossed hands. The priest's is slimmer, dark wood with little gold."""
+    wood = "wood_dark" if ruined else ("wood_dark" if priest else "coffin_paint"); gold = "brass_tarnished" if ruined else "gilt"; face = "wood_dark" if ruined else ("coffin_wood" if priest else "gilt"); k = 0.90 if priest else 1.0
+    prof = [(-1.20, 0.10, 0.20), (-1.17, 0.20, 0.27), (-1.05, 0.262, 0.33), (-0.88, 0.275, 0.35), (-0.74, 0.262, 0.31), (-0.64, 0.30, 0.27), (-0.52, 0.385, 0.29), (-0.36, 0.405, 0.32), (-0.10, 0.375, 0.31), (0.25, 0.325, 0.275), (0.60, 0.275, 0.235), (0.86, 0.240, 0.215), (0.98, 0.235, 0.25), (1.08, 0.235, 0.34), (1.16, 0.215, 0.36), (1.20, 0.16, 0.30)]
+    n = 18; rows = [[(x, -w * k * math.cos(math.pi * i / n) if True else 0, 0.16 + (hh - 0.16 + 0.10) * max(0.0, math.sin(math.pi * i / n)) ** 0.75) for i in range(n + 1)] for x, w, hh in prof]
+    low = [[(x, -w * k * 1.02, z) for z in (0.0, 0.155)] + [(x, w * k * 1.02, z) for z in (0.155, 0.0)] for x, w, hh in prof]
+    mb.loft(low, wood, close_sections=True, cap=True)
+    if ruined:  # the lid has slid off and lies beside it; what is inside has no bottom
+        mb.poly_prism([(x * 0.93, -w * k * 0.80) for x, w, _ in prof] + [(x * 0.93, w * k * 0.80) for x, w, _ in reversed(prof)], 0.150, 0.168, "ooze_black", plane="XY")
+    with mb.at(T(0.12, -0.36, 0.10) @ rot(-38, 0, 6) if ruined else T(0, 0, 0.012)):
+        mb.loft(rows, wood, cap=True)
+        top = lambda x: next(a[2] + (b[2] - a[2]) * (x - a[0]) / (b[0] - a[0]) for a, b in zip(prof, prof[1:]) if a[0] <= x <= b[0]) + 0.10
+        wide = lambda x: k * next(a[1] + (b[1] - a[1]) * (x - a[0]) / (b[0] - a[0]) for a, b in zip(prof, prof[1:]) if a[0] <= x <= b[0])
+        def skin(x, y): return 0.16 + (top(x) - 0.16) * max(0.0, 1 - (y / wide(x)) ** 2) ** 0.375
+        band = lambda x, m, r=0.010, s=0.93: mb.tube([(x, wide(x) * s * math.sin(t), skin(x, wide(x) * s * math.sin(t)) + r * 0.3) for t in [math.pi * (i / 14 - 0.5) for i in range(15)]], r, m, seg=6)
+        # face in the wig
+        mb.sphere((-0.90, 0, 0.435), 0.13, face, seg=18, rings=12, scale=(1.22, 0.92, 0.62))
+        mb.loft([[(-0.86 + a, y * 0.021, 0.500 + zz * (1 - abs(y)) ) for y in (-1, -0.4, 0.4, 1)] for a, zz in ((-0.075, 0.008), (-0.03, 0.026), (0.005, 0.038), (0.012, 0.012))], face)  # nose
+        for s in (-1, 1):
+            mb.sphere((-0.915, s * 0.046, 0.503), 0.020, "paper_aged" if not ruined else "wood_dark", seg=10, rings=6, scale=(0.55, 1.25, 0.5)); mb.sphere((-0.915, s * 0.046, 0.512), 0.0095, "iron_painted_black", seg=8, rings=5, scale=(1, 1, 0.5))
+            mb.tube([(-0.932, s * 0.018, 0.510), (-0.938, s * 0.048, 0.508), (-0.925, s * 0.082, 0.490)], 0.0045, "iron_painted_black", seg=5)
+            for q in range(5):  # tresses of the wig, from the crown down on to the breast
+                y = 0.118 + q * 0.027; mb.tube([(-1.10, s * y * 0.7, skin(-1.10, min(y * 0.7, 0.2)) + 0.004), (-0.90, s * y, skin(-0.90, min(y, 0.245)) + 0.010), (-0.70, s * y * 0.98, skin(-0.72, min(y, 0.24)) + 0.012), (-0.50 + 0.02 * q, s * y * 0.95, skin(-0.50, y) + 0.008)], 0.0135, "coffin_blue" if q % 2 == 0 or priest else gold, seg=6)
+        mb.tube([(-0.80, -0.030, 0.493), (-0.795, 0, 0.500), (-0.80, 0.030, 0.493)], [0.004, 0.008, 0.004], face, seg=6)
+        mb.lathe([(0.030, 0), (0.024, 0.05), (0.026, 0.085), (0.018, 0.09)], "wood_dark", seg=9, base=(-0.755, 0, 0.425), m=rot(0, 62, 0))
+        for i in range(4 if not priest else 2): band(-0.47 + i * 0.037, (gold, "coffin_blue", "coffin_red", gold)[i], 0.0125)
+        # crossed forearms and fists
+        for s in (-1, 1):
+            z0 = skin(-0.14, 0.16); mb.tube([(-0.05, s * 0.27, skin(-0.05, 0.27) - 0.005), (-0.13, s * 0.12, z0 + 0.022), (-0.22, -s * 0.05, skin(-0.22, 0.05) + 0.030 + 0.012 * s), (-0.27, -s * 0.12, skin(-0.27, 0.12) + 0.030)], [0.040, 0.036, 0.029, 0.026], face, seg=10)
+            mb.sphere((-0.30, -s * 0.150, skin(-0.30, 0.15) + 0.036), 0.040, face, seg=10, rings=7, scale=(1.1, 0.9, 0.8)); mb.tube([(-0.40, -s * 0.215, skin(-0.38, 0.2) + 0.075), (-0.30, -s * 0.150, skin(-0.30, 0.15) + 0.058), (-0.17, -s * 0.09, skin(-0.17, 0.09) + 0.070)], 0.011, gold, seg=6)
+        # painted cross bands and the column down the middle
+        for i, x in enumerate((0.08, 0.30, 0.52, 0.74, 0.92)): band(x, gold if not priest else "coffin_wood", 0.0075); band(x + 0.028, ("coffin_blue", "coffin_red")[i % 2], 0.0060)
+        for y in (-0.05, 0.05): mb.tube([(x, y, skin(x, y) + 0.003) for x in (0.06, 0.2, 0.35, 0.5, 0.65, 0.8, 0.93)], 0.0060, gold, seg=5)
+        for i in range(9): mb.box((0.115 + i * 0.088, 0, skin(0.115 + i * 0.088, 0) + 0.004), (0.034, 0.052 if i % 3 else 0.030, 0.008), ("coffin_blue", "coffin_red", gold)[i % 3])
+
+
 def case(mb, kind, ruined):
     """A glazed case, 3.0 x 1.5 m and 2.1 m high."""
     r = mb.rng
@@ -217,11 +264,12 @@ def case(mb, kind, ruined):
                   [(x0, y0, h), (x1, y0, h), (x1, y1, h), (x0, y1, h)]):
             mb.quad(q, "glass_museum")
     else:
-        mb.quad([(x0, y1, b), (x0 + 1.1, y1, b), (x0 + 0.5, y1, b + 0.9), (x0, y1, h - 0.1)], "glass_broken")
-        mb.quad([(x1, y0, b), (x1, y1, b), (x1, y1, b + 1.0), (x1, y0, b + 0.3)], "glass_broken")
+        up = (0, 0, h - b - 0.05)
+        broken_pane(mb, (x0, y1, b), (x1, y1, b), up, 13, high={"urns": 0.7, "bones": 0.45}.get(kind, 0.9)); broken_pane(mb, (x1, y0, b), (x1, y1, b), up, 7, high=0.8)
+        broken_pane(mb, (x0, y0, b), (x0, y1, b), up, 6, high=0.35); broken_pane(mb, (x0, y0, b), (x1, y0, b), up, 11, low=0.02, high=0.12, spike=0.15)
         shards(mb, 26, 2.0, 1.4)
         shards(mb, 10, 1.2, 0.5, b + 0.03)
-        for k in range(3 if kind == "mummy" else 0):  # only the coffin has let something out
+        for k in range(3 if kind in ("mummy", "priest") else 0):  # only the coffin has let something out
             mb.tube([(0.1 + k * 0.5, -d / 2 + 0.1, b + 0.1), (0.1 + k * 0.5, -d / 2 - 0.04, b - 0.1), (0.12 + k * 0.5, -d / 2 - 0.05, 0.05)], [0.09, 0.06, 0.12], "ooze_black", seg=7)
     z = b + 0.02
     if kind == "urns":
@@ -245,21 +293,12 @@ def case(mb, kind, ruined):
                 a = r.uniform(0, 3.1)
                 x, y = r.uniform(-1.6, 1.6), r.uniform(-1.4, -0.9)
                 loose_bone(mb, (x, y, 0.03), (x + math.cos(a) * 0.4, y + math.sin(a) * 0.4, 0.03), 0.024)
-    elif kind == "mummy":
+    elif kind in ("mummy", "priest"):
         with mb.at(T(0, 0, z) @ rot(0, 0, 9 if ruined else 0)):
-            pts = [(-1.15, 0.24), (-0.75, 0.42), (0.1, 0.36), (1.1, 0.24)]
-            outline = [(x, -y) for x, y in pts] + [(x, y) for x, y in reversed(pts)]
-            mb.poly_prism(outline, 0.0, 0.3, "wood_dark" if ruined else "gilt", plane="XY")
-            if not ruined:
-                mb.poly_prism([(x * 0.92, y * 0.82) for x, y in outline], 0.3, 0.42, "gilt", plane="XY")
-                mb.sphere((-0.88, 0, 0.42), 0.2, "gilt", seg=12, rings=8, scale=(1.15, 0.9, 0.8))
-                for i in range(6):
-                    mb.boxmm((-0.5 + i * 0.25, -0.3 + i * 0.02, 0.42), (-0.42 + i * 0.25, 0.3 - i * 0.02, 0.44), "copper_verdigris" if i % 2 else "velvet_red")
-            else:
-                mb.poly_prism([(x * 0.85, y * 0.7) for x, y in outline], 0.3, 0.31, "ooze_black", plane="XY")
+            coffin(mb, kind == "priest", ruined)
 
 
-for _kind in ("urns", "bones", "mummy"):
+for _kind in ("urns", "bones", "mummy", "priest"):
     for _ruined in (False, True):
         def _mk(kind=_kind, ruined=_ruined):
             @piece(f"PR_Museum_Case_{kind.capitalize()}" + ("_Ruin" if ruined else ""), FAM, cls="large_prop")
@@ -491,22 +530,34 @@ def rubble(mb):
     mb.ico((0.2, 0.1, 0.1), 1.0, "ooze_black", subdiv=3, scale=(1.4, 1.1, 0.5), displace=0.4, seed=8, flatten_below=-0.05)
 
 
-@piece("PR_Museum_Debris", FAM)
-def debris(mb):
-    """What came off the ceiling in one go: a heap of plaster with a skirt of crumbs, laths in it, a few curls of paint."""
+def fallen(mb, long, deep, high, slabs, crumbs, laths, wall):
+    """Plaster that came down in one go. It lies as a heap: slabs lean on each other up the slope, crumbs roll out in front, laths stick out of it. wall: the heap leans on +y."""
     r = mb.rng
-    for i in range(30):
-        q = r.random() ** 0.6; a, d = r.uniform(0, 6.28), 0.95 * q; big = 1 - 0.65 * q
-        mb.box((math.cos(a) * d * 1.25, math.sin(a) * d * 0.8, 0.03 + 0.17 * (1 - q) * r.random()), (r.uniform(0.18, 0.42) * big, r.uniform(0.12, 0.30) * big, r.uniform(0.025, 0.06)),
-               r.choice(("plaster_stained", "plaster_stained", "museum_paint_ruined")), m=rot(r.uniform(-28, 28) * (1 - q), r.uniform(-28, 28) * (1 - q), r.uniform(0, 180)))
-    for i in range(26):
-        a, d = r.uniform(0, 6.28), abs(r.gauss(0.75, 0.28)); k = r.uniform(0.02, 0.055)
-        mb.box((math.cos(a) * d * 1.25, math.sin(a) * d * 0.85, k * 0.4), (k * 1.6, k * 1.2, k), "plaster_stained", m=rot(r.uniform(-20, 20), r.uniform(-20, 20), r.uniform(0, 180)))
-    for i in range(5):
-        mb.box((r.gauss(0, 0.3), r.gauss(0, 0.22), r.uniform(0.08, 0.20)), (r.uniform(0.7, 1.3), 0.035, 0.012), "mahogany_rotten", m=rot(0, r.uniform(-9, 9), 25 + r.gauss(0, 22)))
-    for i in range(3):
-        with mb.at(T(r.gauss(0, 0.8), r.gauss(0, 0.6), 0.02) @ rot(0, 0, r.uniform(0, 360))):
-            mb.loft([[(math.cos(k * 0.6) * 0.12, y, 0.02 + math.sin(k * 0.6) * 0.1) for y in (-0.15, 0.15)] for k in range(6)], "museum_paint_ruined")
+    slope = lambda x, y: high * max(0.0, 1 - (x / long) ** 2) ** 1.2 * (min(1.0, max(0.0, (y + deep) / (1.6 * deep))) ** 1.3 if wall else max(0.0, 1 - (y / deep) ** 2))
+    g = 9; mb.loft([[(x, y, slope(x, y) * 0.92 - 0.055 + 0.05 * fbm3((x * 2.6, y * 2.6, 4.0), 1.0, 3)) for y in [deep * (2 * j / g - 1) for j in range(g + 1)]] for x in [long * (2 * i / 13 - 1) for i in range(14)]], "plaster_stained")
+    for i in range(slabs):
+        x, y = r.gauss(0, long * 0.42), r.uniform(-0.8, 0.95) * deep; x = max(-long, min(long, x)); z = slope(x, y); k = r.choice((1.0, 0.7, 0.45, 0.45)) * (0.6 + 0.6 * z / high) * min(1.0, 0.35 + high)
+        pts = [(math.cos(t) * k * r.uniform(0.24, 0.40), math.sin(t) * k * r.uniform(0.18, 0.32)) for t in [math.tau * (q + r.uniform(-0.25, 0.25)) / 6 for q in range(6)]]
+        with mb.at(T(x, y, z + 0.02) @ rot(r.uniform(5, 42) if z > 0.08 else r.uniform(-5, 5), r.uniform(-18, 18) if z > 0.08 else 0, r.uniform(-40, 40))):
+            mb.poly_prism(pts, 0, r.uniform(0.035, 0.07), r.choice(("plaster_stained", "plaster_stained", "plaster_stained", "museum_paint_ruined", "stone_worn")), plane="XY")
+    for i in range(crumbs):
+        x = r.gauss(0, long * 0.55); y = -deep * r.uniform(0.5, 1.0) - abs(r.gauss(0, 0.16)) if wall else r.gauss(0, deep * 0.75); k = r.uniform(0.02, 0.06)
+        mb.box((x, y, slope(x, y) + k * 0.35), (k * 1.7, k * 1.2, k), "plaster_stained", m=rot(r.uniform(-20, 20), r.uniform(-20, 20), r.uniform(0, 180)))
+    for i in range(laths):
+        x = r.gauss(0, long * 0.35); mb.box((x, r.uniform(-0.3, 0.4) * deep, high * r.uniform(0.35, 0.95)), (r.uniform(0.7, 1.4), 0.036, 0.012), "mahogany_rotten", m=rot(0, r.uniform(-26, 26), 70 + r.gauss(0, 28)))
+
+
+@piece("PR_Museum_Debris", FAM, cls="large_prop", note="A heap that leans on a wall at +y, 3 m long and 0.7 m high.")
+def debris(mb):
+    fallen(mb, 1.55, 0.72, 0.68, 34, 34, 7, True)
+    with mb.at(T(0.35, -0.05, 0.42) @ rot(24, 9, -12)):  # a length of the cornice, still in one piece
+        mb.loft([[(x, y, z) for y, z in ((0, 0), (0.05, 0.012), (0.07, 0.05), (0.12, 0.062), (0.15, 0.11), (0.21, 0.12), (0.21, 0.16), (0, 0.16))] for x in (-0.62, -0.2, 0.25, 0.58)], "plaster_white", close_sections=True, cap=True)
+    mb.box((-0.55, 0.05, 0.50), (0.15, 1.9, 0.17), "mahogany_rotten", m=rot(27, 0, 24))
+
+
+@piece("PR_Museum_Debris_Small", FAM, note="A few pieces that lie where they fell, for open floor.")
+def debris_small(mb):
+    fallen(mb, 0.55, 0.38, 0.13, 8, 16, 1, False)
 
 
 @piece("PR_Shelf_Goods", FAM, note="1.2 m of a shop shelf: tins, jars, a parcel, books lying down. Stands on any shelf; turn it for another look.")
@@ -636,7 +687,7 @@ def vitrine(mb, ruined):
             for a, b in (((-1.2, -0.5), (1.2, -0.5)), ((1.2, 0.5), (-1.2, 0.5)), ((-1.2, 0.5), (-1.2, -0.5))):
                 mb.cyl_between((a[0], a[1], 1.05), (b[0], b[1], 1.05), 0.018, "iron_rusted", seg=6)
                 mb.cyl_between((a[0], a[1], 0.86), (a[0], a[1], 1.05), 0.018, "iron_rusted", seg=6)
-            mb.quad([(-1.2, -0.5, 1.05), (-0.35, -0.5, 1.05), (-0.72, 0.1, 1.05), (-1.2, 0.5, 1.05)], "glass_broken")
+            broken_pane(mb, (-1.2, -0.5, 1.05), (-1.2, 0.5, 1.05), (2.4, 0, 0), 7, low=0.04, high=0.32, spike=0.12); broken_pane(mb, (1.2, 0.5, 1.05), (-1.2, 0.5, 1.05), (0, -1.0, 0), 11, low=0.03, high=0.25, spike=0.15)
             for i in range(9):  # the trays were emptied in a hurry
                 mb.box((r.uniform(-0.6, 1.0), r.uniform(-0.36, 0.36), 0.884), (0.15, 0.10, 0.004), "paper_aged", m=rot(0, 0, r.uniform(0, 180)))
     if ruined:

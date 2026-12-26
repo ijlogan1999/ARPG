@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using DrownedStar.Editor.HeroStage;
@@ -160,10 +161,43 @@ namespace DrownedStar.Editor.Art
                 animator.avatar = avatar;
                 animator.applyRootMotion = false;
                 HeroPrefabBuilder.Sockets(body);
+                if (Array.IndexOf(ClipLibrary.EnemySets(id, null), ClipLibrary.Pole) >= 0) Shaft(body, (SkinnedMeshRenderer)near[0]);
                 Directory.CreateDirectory(Prefabs);
                 PrefabUtility.SaveAsPrefabAsset(body, Prefabs + "/" + id + ".prefab");
             }
             finally { UnityEngine.Object.DestroyImmediate(body); }
+        }
+
+        /// <summary>Finds the straight shaft in the right hand (the longest line of points that belong to that hand alone) and lets the left hand hold it too.</summary>
+        private static void Shaft(GameObject body, SkinnedMeshRenderer skin)
+        {
+            Transform Bone(string name) => skin.bones.First(b => b.name == name);
+            Transform right = Bone("RightHand");
+            Mesh mesh = skin.sharedMesh;
+            int index = Array.IndexOf(skin.bones, right);
+            Vector3[] vertices = mesh.vertices;
+            BoneWeight[] weights = mesh.boneWeights;
+            Matrix4x4 toHand = mesh.bindposes[index];
+            List<Vector3> points = Enumerable.Range(0, vertices.Length).Where(i => weights[i].boneIndex0 == index && weights[i].weight0 > 0.99f).Select(i => toHand.MultiplyPoint3x4(vertices[i])).ToList();
+            float metre = 1 / right.lossyScale.x;
+            var random = new System.Random(1);
+            Vector3 from = Vector3.zero, axis = Vector3.zero;
+            int best = 0;
+            for (int n = 0; n < 1500; n++)
+            {
+                Vector3 a = points[random.Next(points.Count)], d = points[random.Next(points.Count)] - a;
+                if (d.magnitude < 0.5f * metre) continue;
+                d.Normalize();
+                int count = points.Count(p => Vector3.Cross(p - a, d).magnitude < 0.03f * metre);
+                if (count > best) { best = count; from = a; axis = d; }
+            }
+            if (best < 20) throw new InvalidOperationException(body.name + ": no shaft in the right hand");
+            List<Vector3> on = points.Where(p => Vector3.Cross(p - from, axis).magnitude < 0.03f * metre).ToList();
+            Vector3 middle = on.Aggregate(Vector3.zero, (x, y) => x + y) / on.Count;
+            float low = on.Min(p => Vector3.Dot(p - middle, axis)) + 0.08f * metre, high = on.Max(p => Vector3.Dot(p - middle, axis)) - 0.08f * metre;
+            Transform palm = body.GetComponentsInChildren<Transform>(true).First(t => t.name == "prop_l");
+            body.AddComponent<SecondHand>().Set(right, Bone("LeftUpperArm"), Bone("LeftLowerArm"), Bone("LeftHand"), palm, middle + axis * low, middle + axis * high);
+            Debug.Log("[PeopleBuilder] " + body.name + ": shaft of " + ((high - low) / metre).ToString("0.00") + " m, " + best + " of " + points.Count + " points");
         }
     }
 }
