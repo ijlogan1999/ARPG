@@ -159,6 +159,11 @@
    "zone": "Tweed_Satchel_P",
    "use": "Tweed_Satchel",
    "with": "base_tweed_jacket"
+  },
+  {
+   "zone": "Plain_Hips",
+   "use": "Plain_Hips_B",
+   "with": "bound_boots"
   }
  ],
  "springs": [

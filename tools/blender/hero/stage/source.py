@@ -14,7 +14,7 @@ SHOWN = dict(Body="Body_", Plain="Plain_", **{"Bound set": "Bound_", "Tweed set"
 
 
 def where(z):
-    if re.search(r"_[PTC]$", z) and not z.endswith("Body_P"): return "Fitted"
+    if re.search(r"_[PTCB]$", z) and not z.endswith("Body_P"): return "Fitted"
     return next((c for c, p in SHOWN.items() if z.startswith(p)), "Fitted")
 
 

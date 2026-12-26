@@ -21,13 +21,14 @@ which). All pieces hang on the same skeleton, so any mix works.
 | `Plain_Shirt` | shirt, always underneath | 15706 | 5080 | 1552 | 773 |
 | `Plain_Waist` | waistband and braces | 1145 | 419 | 171 | 55 |
 | `Plain_Hips` | seat of the trousers | 1224 | 413 | 119 | 38 |
+| `Plain_Hips_B` | seat of the trousers over the laced boots | 962 | 288 | 86 | 26 |
 | `Plain_Trousers` | long trousers | 7990 | 2829 | 820 | 225 |
 | `Plain_Shoes` | low plain shoes | 3380 | 2051 | 841 | 386 |
 | `Bound_Coat` | greatcoat | 23581 | 10275 | 2853 | 1196 |
 | `Bound_Covers` | book covers as a collar | 3926 | 1230 | 552 | 291 |
 | `Bound_Under` | waistcoat and what of the shirt shows | 6785 | 2961 | 1187 | 739 |
 | `Bound_Glove` | grey glove | 4477 | 1731 | 482 | 146 |
-| `Bound_Boots` | tall boots with tucked trousers | 10304 | 6380 | 2831 | 775 |
+| `Bound_Boots` | tall boots with tucked trousers | 10379 | 6432 | 2847 | 786 |
 | `Bound_Belt` | officer's belt and cross strap | 2664 | 1067 | 535 | 215 |
 | `Bound_Folio` | the chained folio | 12085 | 6337 | 3304 | 495 |
 | `Bound_Hipstrap` | thin strap that carries the folio when the belt is not worn | 1132 | 456 | 245 | 70 |

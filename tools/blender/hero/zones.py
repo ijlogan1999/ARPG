@@ -107,6 +107,18 @@ def thin(D, part="trousers", d=.005):
     g = on * s(.105, .130, x) * s(-.085, -.050, y) * s(.075, .040, y) * s(.72, .79, z) * s(1.03, .98, z); D["V"] = (D["V"] - D["N"] * (d * g)[:, None]).astype(D["V"].dtype); print("thinner: %d points" % (g > .01).sum()); return D
 
 
+def unfold(D, part="trousers", at=(0.0, -.085, .937), r=(.034, .060, .052), turns=3, back=.5):
+    """The draped trousers have a pinched fold at the fork, turned over on itself: from the front one looks through it. The cloth there is smoothed a little and gets a back side, so that it is a crease and not a hole."""
+    V, w = D["V"].astype(float), D["weld"]; F = D["F"][D["part"] == [str(p) for p in D["parts"]].index(part)]; m = w.max() + 1; one = np.zeros(m, int); one[w] = np.arange(len(w)); X = V[one]; e = np.unique(np.sort(np.concatenate([w[F[:, [0, 1]]], w[F[:, [1, 2]]], w[F[:, [2, 0]]]]), 1), axis=0); deg = np.maximum(np.bincount(e.ravel(), minlength=m), 1)[:, None]
+    k = np.clip(1.6 * (1 - np.linalg.norm((X - at) / r, axis=1)), 0, 1)[:, None]; k *= np.isin(np.arange(m), w[F]) [:, None]
+    def normals(X): a = np.cross(X[w[F[:, 1]]] - X[w[F[:, 0]]], X[w[F[:, 2]]] - X[w[F[:, 0]]]); q = np.zeros((m, 3)); [np.add.at(q, w[F[:, i]], a) for i in range(3)]; return q / np.maximum(np.linalg.norm(q, axis=1, keepdims=True), 1e-12)
+    for i in range(2 * turns): q = np.zeros((m, 3)); np.add.at(q, e[:, 0], X[e[:, 1]]); np.add.at(q, e[:, 1], X[e[:, 0]]); X = X + (.6, -back)[i % 2] * k * (q / deg - X)  # one step smooths, the other gives the volume back
+    N = normals(X); on = (k[:, 0] > 0)[w]; s = np.sign((N[w][on] * D["N"][on]).sum(1).mean()); h = k[w][on]; n = D["N"][on] * (1 - h) + s * N[w][on] * h; D["V"] = D["V"].copy(); D["N"] = D["N"].copy(); D["V"][on] = X[w][on]; D["N"][on] = n / np.linalg.norm(n, axis=1, keepdims=True)
+    f = np.nonzero((D["part"] == [str(p) for p in D["parts"]].index(part)) & (np.linalg.norm((D["V"][D["F"]].mean(1) - at) / r, axis=1) < 1.25))[0]; G = D["F"][f]; u, inv = np.unique(G, return_inverse=True); c = len(D["V"]); G = c + inv.reshape(-1, 3)[:, ::-1]
+    for q in [q for q in D if q != "weld" and D[q].ndim and len(D[q]) == c]: D[q] = np.concatenate([D[q], -D[q][u] if q == "N" else D[q][u]])
+    D["weld"] = np.r_[D["weld"], m + np.unique(w[u], return_inverse=True)[1].ravel()].astype(D["weld"].dtype); F = np.concatenate([D["F"], G.astype(D["F"].dtype)]); g = np.r_[np.arange(len(D["F"])), f]; o = np.argsort(D["mat"][g], kind="stable"); D.update(F=F[o], mat=D["mat"][g][o], part=D["part"][g][o]); return D
+
+
 def cut(D, part, z, side, z0=0.0, amt=0.0):
     """What lies above (side 1) or below (-1) the height z of one part; faces on the line are divided."""
     V, F = D["V"].astype(float), D["F"]; own = np.array([str(p) == part for p in D["parts"]])[D["part"]]; s = side * (V[:, 2] - z); keep = np.nonzero(~own | (s[F] >= 0).all(1))[0]; mix = np.nonzero(own & (s[F] >= 0).any(1) & (s[F] < 0).any(1))[0]; new, pts, tri, src = {}, [], [], []; w = D["weld"]; wn = {}
@@ -291,6 +303,7 @@ def zone(name):
     D = dict(V=S["LV"][u], N=S["LN"][u], F=F[o].astype(np.int32), UV0=S["LT"][u], UV1=(S["LT"][u] * float(S["cell"]) * 512 / S["dens"][S["LI"][u]][:, None]).astype(np.float32), weld=np.unique(S["LW"][u], return_inverse=True)[1].astype(np.int32), mat=mat[o], mats=np.array(["%s_%s" % (sh, m) for m in mats]), part=P[f][o].astype(np.int32), parts=np.array(names), isl=S["LI"][u].astype(np.int32), isls=S["isl"]); D = torso(sunk(hidden(D))) if name == "Body_Head" else inset(D) if name == "Bound_Coat" else D; D = turned(D) if name in ("Bound_Coat", "Bound_Folio", "Tweed_Jacket") else tuck(D, "satchel", "satflap", .0036, .955) if name == "Tweed_Satchel" else core(shining(D, S["LX"][f][o])) if name == "Body_ArmR" else D
     for c in CUTS.get(name, ()): D = cut(D, *c)
     if name in ("Bound_Boots", "Bound_Under"): D = thin(D)
+    if name == "Bound_Boots": D = unfold(D)
     if name == "Bound_Under": D = covered(D)
     if name == "Bound_Coat": D = rolled(D)
     if name == "Bound_Covers": D = papered(D)

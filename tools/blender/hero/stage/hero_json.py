@@ -19,7 +19,7 @@ ITEMS = [
     dict(id="base_satchel_strap", slot="belt", name="Satchel", show=["Tweed_Satchel_P"], hide=[]),
     dict(id="chained_folio", slot="off_hand", name="Chained folio", show=["Bound_Folio_P", "Bound_Hipstrap_P"], hide=[])]
 # belts and bags lie differently over every set of clothes: ../fit.py makes them for the plain shirt (P), the tweed jacket (T) and the greatcoat (C); the one they were modelled on has no letter
-VARIANTS = [dict(zone=z + "_P", use=z + e[z in ("Tweed_Satchel",)], **{"with": i}) for i, e in (("bound_greatcoat", ("", "_C")), ("base_tweed_jacket", ("_T", ""))) for z in ("Bound_Belt", "Bound_Folio", "Bound_Hipstrap", "Tweed_Satchel")]
+VARIANTS = [dict(zone=z + "_P", use=z + e[z in ("Tweed_Satchel",)], **{"with": i}) for i, e in (("bound_greatcoat", ("", "_C")), ("base_tweed_jacket", ("_T", ""))) for z in ("Bound_Belt", "Bound_Folio", "Bound_Hipstrap", "Tweed_Satchel")] + [dict(zone="Plain_Hips", use="Plain_Hips_B", **{"with": "bound_boots"})]  # the seat over the trousers that are tucked into the boots: ../hipfit.py
 FULL = ["bound_greatcoat", "bound_glove", "bound_boots", "bound_belt", "chained_folio"]
 # which zone a chain of bones belongs to; the numbers of the springs stand in ../posed.py, where they are tried out
 HANGS = dict(Coat="Bound_Coat", Cover="Bound_Covers", Folio="Bound_Folio", Satchel="Tweed_Satchel", Hair="Body_Hair")

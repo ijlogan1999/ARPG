@@ -7,7 +7,7 @@ set -e -o pipefail
 S=$(cd "$(dirname "$0")" && pwd -W); P=$(cd "$S/../../../.." && pwd -W); W=$P/hero/work; H=$P/Assets/Art/Characters/occult_scholar_hero; T=$H/Textures
 BL="/c/Program Files/Blender Foundation/Blender 5.3/blender.exe"; UN="/c/Program Files/Unity/Hub/Editor/6000.3.29f1/Editor/Unity.exe"
 Z=$1; shift; BONES=(); for b in "$@" "$W/hair/hair_bones.json"; do [ -f "$b" ] || { echo "no $b"; exit 1; }; BONES+=(--bones "$b"); done
-if tasklist | grep -qi "^Unity.exe"; then echo "Unity is open, nothing done"; exit 9; fi
+if [ -e "$P/Temp/UnityLockfile" ]; then echo "this project is open in Unity, nothing done"; exit 9; fi  # another project may be open
 python - "$Z" <<'PY'
 import sys, glob, os, numpy as np
 bad = [os.path.basename(f) for f in glob.glob(sys.argv[1] + "/*_LOD0.npz") if not {"W", "bones"} <= set(np.load(f).files)]
