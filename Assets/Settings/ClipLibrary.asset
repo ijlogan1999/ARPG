@@ -748,6 +748,11 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: b5fb208c0d561444bb0cfcd096b26fe4, type: 3}
     speed: 1.4
     loop: 1
+  - set: skirt
+    name: enemy_lunge
+    clip: {fileID: -623603649343465320, guid: 7836cdc09c6d04947b6cbb12941a0c74, type: 3}
+    speed: 0
+    loop: 0
   - set: zealot
     name: dodge_roll
     clip: {fileID: -623603649343465320, guid: 0b7cb7ce0612c364790b977361088b34, type: 3}

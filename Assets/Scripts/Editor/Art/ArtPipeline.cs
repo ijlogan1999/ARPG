@@ -230,7 +230,7 @@ namespace DrownedStar.Editor.Art
                     continue;
                 }
                 e.name = s.Id.StartsWith("A_", StringComparison.Ordinal) ? s.Id.Substring(2) : s.Id;
-                e.set = classes.FirstOrDefault(c => e.name.StartsWith(c + "_", StringComparison.Ordinal)) ?? (e.name.StartsWith("people_", StringComparison.Ordinal) ? e.name.Substring(0, "people_1".Length) : e.name.StartsWith(ClipLibrary.Drowned + "_", StringComparison.Ordinal) ? ClipLibrary.Drowned : ClipLibrary.Shared);
+                e.set = classes.FirstOrDefault(c => e.name.StartsWith(c + "_", StringComparison.Ordinal)) ?? (e.name.StartsWith("people_", StringComparison.Ordinal) ? e.name.Substring(0, "people_1".Length) : e.name.StartsWith(ClipLibrary.Drowned + "_", StringComparison.Ordinal) ? ClipLibrary.Drowned : e.name.StartsWith(ClipLibrary.Skirt + "_", StringComparison.Ordinal) ? ClipLibrary.Skirt : ClipLibrary.Shared);
                 if (e.set.Length > 0) e.name = e.name.Substring(e.set.Length + 1);
                 entries.Add(e);
                 string drowned = e.name == "idle_drowned" ? "idle" : e.name == "shamble" ? "walk" : e.name == "lurch" ? "run" : null;

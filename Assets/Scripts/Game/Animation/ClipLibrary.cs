@@ -12,6 +12,9 @@ namespace DrownedStar.Game.Animation
         /// <summary>Shambling movement of the drowned.</summary>
         public const string Drowned = "drowned";
 
+        /// <summary>Attacks with a short step, for long skirts.</summary>
+        public const string Skirt = "skirt";
+
         private const int Stances = 3;
 
         // People with a name stand as they are: the old one stooped, the landlady with folded hands.
@@ -28,6 +31,17 @@ namespace DrownedStar.Game.Animation
             int sum = 0;
             foreach (char c in id ?? "") sum = (sum * 31 + c) & 0xffff;
             return "people_" + (1 + sum % Stances);
+        }
+
+        /// <summary>Where an enemy looks for its clips, first set first.</summary>
+        public static string[] EnemySets(string id, string animSet)
+        {
+            if (animSet == "own") return new[] { id };
+            var sets = new List<string>();
+            if (id == "enemy_named_nell_greeley" || id == "enemy_brine_spitter") sets.Add(Skirt);
+            if (animSet == "drowned") sets.Add(Drowned);
+            sets.Add(Shared);
+            return sets.ToArray();
         }
 
         [Serializable]

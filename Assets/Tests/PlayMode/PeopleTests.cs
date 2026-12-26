@@ -32,7 +32,7 @@ namespace DrownedStar.Tests
                 Animator a = body.GetComponent<Animator>();
                 float rest = a.GetBoneTransform(HumanBodyBones.LeftFoot).position.y - at.y; // how high this shoe holds the ankle when it is flat on the ground
                 foreach (string set in prefab.name is "enemy_boss_tide_bishop" or "enemy_boss_tide_bishop_p2" or "enemy_boss_tide_bishop_p3" or "enemy_congregation_gunman" or "enemy_hearer" or "enemy_named_nell_greeley" or "enemy_unseen_usher" or "enemy_elite_lantern_deacon" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : prefab.name.StartsWith("npc_") ? new[] { ClipLibrary.PeopleSet(prefab.name) } : new[] { "people_1", "people_2", "people_3" })
-                using (var clips = new ActorAnimator(a, views.Clips, set, ClipLibrary.Shared))
+                using (var clips = new ActorAnimator(a, views.Clips, new[] { set }.Concat(ClipLibrary.EnemySets(prefab.name, "")).OrderBy(s => s == ClipLibrary.Skirt ? 0 : 1).Distinct().ToArray()))
                 {
                     a.cullingMode = AnimatorCullingMode.AlwaysAnimate; // the camera only renders for the pictures here
                     foreach ((string gait, float speed) in !prefab.name.StartsWith("npc_") && (set is "people_2" or "people_3") ? new[] { ("stand", 0f) } : new[] { ("stand", 0f), ("walk", 1.4f) })

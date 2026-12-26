@@ -247,6 +247,12 @@ action("drowned_enemy_lunge",
        (0.38, "s", pose(DROWNED, hip_u=-0.24, hip_f=-0.14, spi_p=22, head_p=-20, pel_y=-20, spi_y=-26, head_y=40, rh_r=0.46, rh_u=1.12, rh_f=-0.34, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.24, lh_u=1.16, lh_f=0.44, rf_f=-0.36)),
        (0.50, "i", pose(DROWNED, hip_u=-0.18, hip_f=0.30, spi_p=30, pel_p=12, head_p=-32, pel_y=14, spi_y=20, head_y=-28, rh_r=0.20, rh_u=1.16, rh_f=1.02, re_r=0.8, re_u=-0.5, re_f=0, lh_r=-0.50, lh_u=0.96, lh_f=-0.06, le_r=-0.6, le_u=0, le_f=-0.8, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
        (0.70, "o", pose(DROWNED, hip_u=-0.24, hip_f=0.26, spi_p=34, pel_p=12, head_p=-28, pel_y=18, spi_y=26, head_y=-34, rh_r=0.06, rh_u=1.00, rh_f=0.86, re_r=0.8, re_u=-0.5, re_f=0, lh_r=-0.50, lh_u=0.92, lh_f=-0.04, le_r=-0.6, le_u=0, le_f=-0.8, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
+# in a long skirt the feet stay close together: a deep stride pulls the cloth in between the legs
+_SK = dict(lf_f=0.26, rf_f=-0.12, rf_p=18, rf_u=0.02)
+action("skirt_enemy_lunge",
+       (0.38, "s", pose(DROWNED, hip_u=-0.10, hip_f=-0.10, spi_p=20, head_p=-22, pel_y=-14, spi_y=-24, head_y=32, rh_r=0.46, rh_u=1.12, rh_f=-0.30, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.32, lh_u=0.96, lh_f=0.34, rf_f=-0.14)),
+       (0.50, "i", pose(DROWNED, hip_u=-0.08, hip_f=0.13, spi_p=36, pel_p=10, head_p=-36, pel_y=10, spi_y=20, head_y=-26, rh_r=0.22, rh_u=1.06, rh_f=0.92, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.46, lh_u=0.94, lh_f=0.18, le_r=-0.8, le_u=0, le_f=-0.5, lg=0.2, **_SK)),
+       (0.70, "o", pose(DROWNED, hip_u=-0.10, hip_f=0.12, spi_p=40, pel_p=10, head_p=-34, pel_y=12, spi_y=26, head_y=-32, rh_r=0.10, rh_u=0.98, rh_f=0.80, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.48, lh_u=0.92, lh_f=0.12, le_r=-0.8, le_u=0, le_f=-0.6, lg=0.4, **_SK)))
 action("enemy_spit",
        (0.40, "s", pose(DROWNED, spi_p=-22, head_p=-30, hip_f=-0.08, rh_r=0.40, rh_u=1.00, rh_f=-0.24, lh_r=-0.40, lh_u=1.00, lh_f=-0.24, le_f=-1, jaw=4, rs=10, ls=10)),
        (0.50, "i", pose(DROWNED, spi_p=36, pel_p=10, head_p=-10, hip_f=0.14, hip_u=-0.16, rh_r=0.42, rh_u=0.98, rh_f=-0.10, lh_r=-0.42, lh_u=0.98, lh_f=-0.10, le_f=-1, jaw=34, lf_f=0.30)),

@@ -5440,6 +5440,19 @@
    "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
   },
   {
+   "id": "A_skirt_enemy_lunge",
+   "file": "Assets/Art/Animations/Shared/A_skirt_enemy_lunge.fbx",
+   "length_s": 1.0,
+   "clip_s": 1.0,
+   "fps": 30,
+   "loop": false,
+   "root_motion": false,
+   "events": [],
+   "hit_at": 0.5,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
    "id": "A_stagger",
    "file": "Assets/Art/Animations/Shared/A_stagger.fbx",
    "length_s": 1.0,
