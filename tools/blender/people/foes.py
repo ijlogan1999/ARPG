@@ -522,7 +522,7 @@ class Roots(Mouth):
     """The third shape. The fragment has grown into him; there is a man in there and he is afraid."""
     def bared(s):
         """What the second shape still wore over the alb has burst: the chasuble is gone but for one side of it, hanging from the left shoulder; the candles are out and lost."""
-        V, Fc, *q = s.P["chasuble"]; X = np.asarray(V, float); lim = .015 + .16 * (1.45 - X[:, 2]) + .085 * noise(np.stack([X[:, 2] * 0, X[:, 2] * 0, X[:, 2]], 1), .15, 31) + .012 * noise(np.stack([X[:, 2] * 0, X[:, 2] * 0, X[:, 2]], 1), .026, 8) - .07 * np.exp(-((X[:, 2] - 1.12) / .035) ** 2); keep = X[:, 0] > lim; X = X.copy(); Fc = [t for t in Fc if keep[list(t)].any()]; X[:, 0] = np.maximum(X[:, 0], np.where(np.abs(X[:, 0] - lim) < .06, lim, X[:, 0])); s.P["chasuble"] = (X.astype(np.float32), Fc, *q)
+        V, Fc, *q = s.P["chasuble"]; X = np.asarray(V, float); lim = .015 + .16 * (1.45 - X[:, 2]) + .050 * noise(np.stack([X[:, 2] * 0, X[:, 2] * 0, X[:, 2]], 1), .24, 31) + .006 * noise(np.stack([X[:, 2] * 0, X[:, 2] * 0, X[:, 2]], 1), .026, 8) - .09 * np.exp(-((X[:, 2] - 1.12) / .020) ** 2) + .07 * np.exp(-((X[:, 2] - .93) / .014) ** 2); keep = X[:, 0] > lim; X = X.copy(); Fc = [t for t in Fc if keep[list(t)].any()]; X[:, 0] = np.maximum(X[:, 0], np.where(np.abs(X[:, 0] - lim) < .06, lim, X[:, 0])); s.P["chasuble"] = (X.astype(np.float32), Fc, *q)
         for k in ("candles", "orphrey", "pillar"): s.P.pop(k, None)
 
     def roots(s, seed=5):
@@ -540,7 +540,7 @@ def bishop2(s, rooted=False):
     if rooted:
         for k in ("LeftBoot", "RightBoot", *[S + "Sole%d" % i for S in ("Left", "Right") for i in range(4)]): s.P.pop(k, None)
         V, Fc, *q = s.P["body"]; X = np.asarray(V, float); s.P["body"] = (V, [t for t in Fc if X[list(t), 2].min() > .90 or abs(X[t[0], 0]) > .24], *q)
-        for k, z in (("coat", .66), ("chasuble", .78), ("pillar", .80)): V, Fc, *q = s.P[k]; X = np.asarray(V, float); a = np.arctan2(X[:, 0], -X[:, 1]); lim = z + .05 * np.sin(a * 2 + 1) + .16 * np.maximum(noise(np.stack([a * .11, a * 0, a * 0], 1), .05, 17), 0) + .035 * noise(np.stack([a * .11, a * 0, X[:, 2] * .2], 1), .012, 23); inn = (X[:, 2] < lim) & (np.abs(X[:, 0]) < .60); s.P[k] = (V, [t for t in Fc if not inn[list(t)].any()], *q)
+        for k, z in (("coat", .66), ("chasuble", .78), ("pillar", .80)): V, Fc, *q = s.P[k]; X = np.asarray(V, float); a = np.arctan2(X[:, 0], -X[:, 1]); lim = z + .05 * np.sin(a * 2 + 1) + .30 * np.maximum(noise(np.stack([a * .11, a * 0, a * 0], 1), .085, 17), 0) ** 1.6 + .010 * noise(np.stack([a * .11, a * 0, X[:, 2] * .2], 1), .012, 23); inn = (X[:, 2] < lim) & (np.abs(X[:, 0]) < .60); s.P[k] = (V, [t for t in Fc if not inn[list(t)].any()], *q)
         [s.rims(k, 30, -9) for k in ("coat", "chasuble", "pillar")]; s.roots(); s.rigid["roots"] = "Hips"; s.bared()
 
 

@@ -76,7 +76,8 @@ class Jonas(Foe):
 
     def bucket(s):
         """From his own well. The water in it still shines."""
-        c, ax, pal, d = s.fist("Left", .010); t0 = c + d * .20; r = lambda h: .112 + .10 * (.25 - h) / 1.6; th = np.linspace(-np.pi / 2, np.pi / 2, 30); H = np.array([t0 + d * .035 + ax * .124 * np.sin(q) - d * .222 * np.cos(q) for q in th]); I = [f.tube(H, .0052, 8), f.tube(np.array([c - ax * .050, c + ax * .050]), .0135, 10)]
+        c, ax, pal, d = s.fist("Left", .010); a_ = np.radians(20); d, pal = d * np.cos(a_) + pal * np.sin(a_), pal * np.cos(a_) - d * np.sin(a_); t0 = c + d * .20;  # the hand slants outwards, the bucket hangs straight
+        r = lambda h: .112 + .10 * (.25 - h) / 1.6; th = np.linspace(-np.pi / 2, np.pi / 2, 30); H = np.array([t0 + d * .035 + ax * .124 * np.sin(q) - d * .222 * np.cos(q) for q in th]); I = [f.tube(H, .0052, 8), f.tube(np.array([c - ax * .050, c + ax * .050]), .0135, 10)]
         n = 26; t = np.linspace(0, 2 * np.pi, n * 4, endpoint=False); gap = 1 - .035 * (np.arange(n * 4) % 4 == 0); prof = [(1.0, .245), (1.0, .10), (1.0, .004), (1.0, .0), (.86, .0), (.86, .20), (.0, .205)]; B = np.array([[t0 + d * h + (ax * np.cos(q) + pal * np.sin(q)) * r(.25 - h) * k * (g if k == 1.0 else 1) for q, g in zip(t, gap)] for k, h in prof]); s.P.put("bucket_L", B.reshape(-1, 3), closed_rings(len(prof), n * 4), "#54432f", 0, 0, .7)
         for h in (.055, .195): I += [lathe(t0 + d * h, d, ax, pal, [(r(.25 - h) + .001, -.011), (r(.25 - h) + .0045, -.010), (r(.25 - h) + .0045, .010), (r(.25 - h) + .001, .011)], 30)]
         for sx in (1, -1): o = t0 + d * .035 + ax * .122 * sx; I.append(f.tube(np.array([o - ax * .010, o + ax * .008]), .014, 10))

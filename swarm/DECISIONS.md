@@ -743,3 +743,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D829. What stands on a cloth (the bishop's candles) takes the weights of the spot it stands on (`stuck` in person.py). Reason: when he bent down the candles floated above his back.
 - D830. The minimap paints only newly seen cells, and `ExploredMap.Reveal` checks only the cells within reach (core test compares with checking all of them). Reason: a whole large area was painted again for every new cell. It was not the cause of the rare slow frame.
 - D831. The gunfighter's coat fronts overlap more, the deacon's hook is thicker, the spitter's sac starts under the chin. Reason: ribbons, a hair-thin line and a beard in the pictures.
+- D832. The zealot is a third deeper in chest and neck, forearms and thighs heavier. Reason: the art bible calls him a block, by far the widest; the twelfth outside review saw a man like the others.
+- D833. Ada's head is larger for her body and her face still closer to the child in the MakeHuman data. Reason: four reviews in a row saw a small grown woman.
+- D834. What hangs from a hand (the farmer's bucket) is built 20 degrees off the line of the hand, so it hangs straight in the resting pose. Reason: it stood out sideways and hid the apples.
+- D835. Who falls on the side lays the tool flat; the spitter only falls on her front. Reason: the diver's tool stood in the air, and on her back she was a flat cloth.
+- D836. The tears of the third bishop's robe are few, long and uneven; the trousers have a few slanting folds at the knee. Reason: even teeth and even rings look made by a machine.

@@ -239,7 +239,7 @@ ACTIONS["staff_death_kneel"] = ACTIONS["death_kneel"] = [
     (1.0, "o", pose(SLUMP, head_y=52, head_r=22))]
 
 # on the left side, knees drawn up, the tool arm over the body
-ON_SIDE = pose(FLAT, hip_u=0.0, body_r=-84, body_y=0, body_u=0.17 - 0.93, spi_p=30, spi_y=6, head_p=16, head_r=-8, rh_r=0.16, rh_u=1.02, rh_f=0.40, re_r=1, re_u=-0.2, re_f=-0.2, lh_r=-0.22, lh_u=1.36, lh_f=0.46, le_r=-0.4, le_u=-0.6, le_f=0.4,
+ON_SIDE = pose(FLAT, hip_u=0.0, body_r=-84, body_y=0, body_u=0.17 - 0.93, spi_p=30, spi_y=6, head_p=16, head_r=-8, rh_r=0.16, rh_u=1.02, rh_f=0.40, ra=1, ra_r=-0.12, ra_u=-0.35, ra_f=1, re_r=1, re_u=-0.2, re_f=-0.2, lh_r=-0.22, lh_u=1.36, lh_f=0.46, le_r=-0.4, le_u=-0.6, le_f=0.4,
                rf_r=0.10, rf_u=0.34, rf_f=0.20, rf_p=30, lf_r=-0.09, lf_u=0.16, lf_f=0.02, lf_p=34)
 ACTIONS["death_side"] = [
     (0.0, "s", S),
@@ -262,8 +262,8 @@ action("enemy_flurry",
        (0.74, "i", pose(DROWNED, rh_r=-0.12, rh_u=0.90, rh_f=0.68, re_r=0.9, re_u=0, re_f=0, lh_r=-0.40, lh_u=1.20, lh_f=0.10, spi_y=30, spi_p=30, head_y=-20, hip_f=0.16, lf_f=0.32)))
 action("enemy_lunge",
        (0.38, "s", pose(DROWNED, hip_u=-0.26, hip_f=-0.15, spi_p=26, head_p=-26, pel_y=-16, spi_y=-22, head_y=32, rh_r=0.46, rh_u=1.02, rh_f=-0.34, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.32, lh_u=0.86, lh_f=0.34, rf_f=-0.36)),
-       (0.50, "i", pose(DROWNED, hip_u=-0.20, hip_f=0.30, spi_p=30, pel_p=12, head_p=-34, pel_y=12, spi_y=18, head_y=-24, rh_r=0.22, rh_u=0.98, rh_f=1.00, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.42, lh_u=0.80, lh_f=0.22, le_r=-0.8, le_u=0, le_f=-0.5, lg=0.2, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
-       (0.70, "o", pose(DROWNED, hip_u=-0.26, hip_f=0.26, spi_p=34, pel_p=12, head_p=-30, pel_y=16, spi_y=24, head_y=-30, rh_r=0.06, rh_u=0.88, rh_f=0.84, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.44, lh_u=0.78, lh_f=0.14, le_r=-0.8, le_u=0, le_f=-0.6, lg=0.4, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
+       (0.50, "i", pose(DROWNED, hip_u=-0.20, hip_f=0.30, spi_p=30, pel_p=12, head_p=-34, pel_y=12, spi_y=18, head_y=-24, rh_r=0.22, rh_u=0.98, rh_f=1.00, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.28, lh_u=0.98, lh_f=0.74, le_r=-0.7, le_u=-0.7, le_f=-0.2, lg=0.2, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
+       (0.70, "o", pose(DROWNED, hip_u=-0.26, hip_f=0.26, spi_p=34, pel_p=12, head_p=-30, pel_y=16, spi_y=24, head_y=-30, rh_r=0.06, rh_u=0.88, rh_f=0.84, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.26, lh_u=0.92, lh_f=0.62, le_r=-0.7, le_u=-0.7, le_f=-0.2, lg=0.5, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
 # the dockhand drives the hook in with his right arm, the left one trails, and he looks at the one he means
 action("drowned_enemy_lunge",
        (0.38, "s", pose(DROWNED, hip_u=-0.24, hip_f=-0.14, spi_p=22, head_p=-20, pel_y=-20, spi_y=-26, head_y=40, rh_r=0.46, rh_u=1.12, rh_f=-0.34, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.24, lh_u=1.16, lh_f=0.44, rf_f=-0.36)),
@@ -327,7 +327,7 @@ action("fork_throw_underhand",
        (0.66, "o", pose(lh_r=-0.24, lh_u=1.46, lh_f=0.58, le_r=-0.8, le_u=-0.5, le_f=-0.3, pel_y=-12, spi_y=-22, head_y=22, spi_p=4, hip_u=-0.08, hip_f=0.10, **_FU)))
 # with the boathook in one fist: over the shoulder and down to the front, the elbow clear of the chest
 action("pole_throw_overhand",
-       (0.36, "s", pose(DROWNED, rh_r=0.52, rh_u=1.66, rh_f=-0.20, re_r=1, re_u=0, re_f=-0.4, rg=1, rn=0, ra=1, ra_r=0.45, ra_u=0.90, ra_f=0.05, pel_y=-26, spi_y=-24, head_y=44, spi_p=-6, hip_f=-0.10, lh_r=-0.38, lh_u=1.30, lh_f=0.40)),
+       (0.36, "s", pose(DROWNED, rh_r=0.52, rh_u=1.50, rh_f=0.10, re_r=1, re_u=-0.5, re_f=-0.3, rg=1, rn=0, ra=1, ra_r=0.25, ra_u=1, ra_f=0.0, pel_y=-22, spi_y=-18, head_y=36, spi_p=-6, hip_f=-0.10, lh_r=-0.26, lh_u=1.24, lh_f=0.62, le_r=-0.7, le_u=-0.7, le_f=0)),
        (0.50, "i", pose(DROWNED, rh_r=0.42, rh_u=1.18, rh_f=0.60, re_r=1, re_u=0, re_f=-0.2, rg=1, rn=0, ra=1, ra_r=0.0, ra_u=0.10, ra_f=1, pel_y=6, spi_y=12, head_y=-14, spi_p=22, hip_f=0.18, hip_u=-0.14, lf_f=0.36, lh_r=-0.42, lh_u=0.94, lh_f=0.0)),
        (0.66, "o", pose(DROWNED, rh_r=0.38, rh_u=0.96, rh_f=0.52, re_r=1, re_u=0, re_f=-0.2, rg=1, rn=0, ra=1, ra_r=-0.05, ra_u=-0.20, ra_f=1, pel_y=10, spi_y=16, head_y=-18, spi_p=30, hip_f=0.18, hip_u=-0.18, lf_f=0.36, lh_r=-0.42, lh_u=0.92, lh_f=0.0)))
 # the scarecrow throws his arms wide: with both hands before the face the sickle goes through his hat
