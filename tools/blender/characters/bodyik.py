@@ -29,6 +29,8 @@ STANCE = dict(
     # turn of the finished pose about the hips, then a shift of the whole body (up, forward)
     body_p=0.0, body_y=0.0, body_r=0.0, body_u=0.0, body_f=0.0,
     jaw=0.0,
+    # rn, ln = 1: a hand at rest, each finger more bent than the one before; rt, lt: how far the thumb closes (degrees at grip 1)
+    rn=0.0, ln=0.0, rt=30.0, lt=30.0,
 )
 
 
@@ -201,7 +203,8 @@ class Body:
                 m = self._spin(m, Matrix.Rotation(math.radians(-p["jaw"]), 3, ax))
             for side, s in (("Left", "l"), ("Right", "r")):
                 if n.startswith(side) and any(f in n for f in rig.FINGERS):
-                    curl = p[s + "g"] * (30 if "Thumb" in n else 78)
+                    rest = {"Index": .55, "Middle": .85, "Ring": 1.10, "Little": 1.30}.get(next((f for f in ("Index", "Middle", "Ring", "Little") if f in n), ""), 1.0)
+                    curl = p[s + "g"] * (p[s + "t"] if "Thumb" in n else 78 * (1 + p[s + "n"] * (rest - 1)))
                     ax = (m.to_3x3() @ Vector((1, 0, 0))).normalized()
                     m = self._spin(m, Matrix.Rotation(math.radians(self.finger[side] * curl), 3, ax))
             M[n] = m

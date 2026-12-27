@@ -239,7 +239,7 @@ ACTIONS["death_kneel"] = [
     (1.0, "o", pose(SLUMP, head_p=38, head_r=14))]
 
 # ---------------------------------------------------------------- enemies
-DROWNED = pose(spi_p=16, spi_r=5, head_p=-14, head_r=12, hip_u=-0.09, rh_r=0.34, rh_u=0.86, rh_f=0.20, lh_r=-0.36, lh_u=0.80, lh_f=0.10, rg=0.7, lg=0.4, jaw=12)
+DROWNED = pose(spi_p=16, spi_r=5, head_p=-14, head_r=12, hip_u=-0.09, rh_r=0.34, rh_u=0.86, rh_f=0.20, lh_r=-0.36, lh_u=0.80, lh_f=0.10, rg=0.7, lg=0.4, rn=.6, rt=18, ln=1, lt=8, jaw=12)
 action("enemy_swing",
        (0.40, "s", pose(DROWNED, rh_r=0.60, rh_u=1.66, rh_f=-0.24, re_r=1, re_u=0, re_f=-0.4, pel_y=-34, spi_y=-34, head_y=56, spi_p=-4, hip_f=-0.08, lh_f=0.42, lh_u=1.12)),
        (0.50, "i", pose(DROWNED, rh_r=0.08, rh_u=1.02, rh_f=0.76, re_r=0.9, re_u=0, re_f=0, pel_y=14, spi_y=26, head_y=-32, spi_p=30, hip_f=0.16, hip_u=-0.16, lf_f=0.34)),
@@ -276,7 +276,7 @@ action("pole_enemy_lunge",
        (0.50, "i", pose(POLE, hip_u=-0.18, hip_f=0.28, spi_p=24, pel_p=10, head_p=-26, pel_y=-10, spi_y=-8, head_y=16, rh_r=0.26, rh_u=0.94, rh_f=0.42, re_r=0.7, re_u=0.25, re_f=-1.0, ra_r=-0.10, ra_u=0.25, ra_f=1, lp=0.34, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
        (0.70, "o", pose(POLE, hip_u=-0.24, hip_f=0.24, spi_p=26, pel_p=10, head_p=-26, pel_y=-14, spi_y=-10, head_y=22, rh_r=0.28, rh_u=0.90, rh_f=0.30, re_r=0.7, re_u=0.25, re_f=-1.0, ra_r=-0.10, ra_u=0.18, ra_f=1, lp=0.36, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
 # the farmer keeps the bucket in his left hand and drives the fork in with one arm, the shaft under his elbow
-_FK = dict(ra=1, rg=.85, lh_r=-0.44, lh_u=0.86, lh_f=0.02, le_r=-0.7, le_u=0, le_f=-0.7, lg=.85)
+_FK = dict(ra=1, rg=.85, lh_r=-0.52, lh_u=0.86, lh_f=0.02, le_r=-0.7, le_u=0, le_f=-0.7, lg=.85)
 action("fork_enemy_lunge",
        (0.38, "s", pose(DROWNED, hip_u=-0.24, hip_f=-0.14, spi_p=16, head_p=-14, pel_y=-26, spi_y=-24, head_y=46, rh_r=0.36, rh_u=0.98, rh_f=-0.18, re_r=0.6, re_u=0.6, re_f=-0.5, ra_r=-0.10, ra_u=0.02, ra_f=1, rf_f=-0.36, **_FK)),
        (0.50, "i", pose(DROWNED, hip_u=-0.18, hip_f=0.30, spi_p=26, pel_p=10, head_p=-28, pel_y=8, spi_y=10, head_y=-14, rh_r=0.26, rh_u=0.96, rh_f=0.52, re_r=0.7, re_u=0.6, re_f=-0.4, ra_r=-0.06, ra_u=0.12, ra_f=1, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05, **_FK)),
@@ -297,6 +297,17 @@ action("enemy_roar",
        (0.36, "s", pose(DROWNED, spi_p=34, head_p=20, hip_u=-0.20, rh_r=0.20, rh_u=1.0, rh_f=0.34, lh_r=-0.20, lh_u=1.0, lh_f=0.34, jaw=0)),
        (0.50, "i", pose(DROWNED, spi_p=-20, head_p=-30, hip_u=-0.08, hip_f=0.06, rh_r=0.66, rh_u=1.24, rh_f=-0.14, re_f=-1, lh_r=-0.66, lh_u=1.24, lh_f=-0.14, le_f=-1, jaw=36, rg=0.3, lg=0.3)),
        (0.80, "l", pose(DROWNED, spi_p=-22, head_p=-32, hip_u=-0.09, hip_f=0.06, rh_r=0.68, rh_u=1.20, rh_f=-0.16, re_f=-1, lh_r=-0.68, lh_u=1.20, lh_f=-0.16, le_f=-1, jaw=36, rg=0.3, lg=0.3)))
+# the bishop strikes with the crook, from above, the shaft a hand away from neck and shoulder
+action("staff_melee_swing_heavy",
+       (0.38, "s", pose(DROWNED, hip_u=-0.12, hip_f=-0.12, spi_p=-8, head_p=-6, pel_y=-16, spi_y=-16, head_y=30, rh_r=0.52, rh_u=1.56, rh_f=-0.02, re_r=1, re_u=-0.2, re_f=-0.3, rg=1, rn=0, ra=1, ra_r=0.30, ra_u=0.95, ra_f=-0.25, lh_r=-0.40, lh_u=1.04, lh_f=0.24, rf_f=-0.36)),
+       (0.50, "i", pose(DROWNED, hip_u=-0.16, hip_f=0.24, spi_p=24, pel_p=8, head_p=-24, pel_y=6, spi_y=10, head_y=-12, rh_r=0.36, rh_u=1.12, rh_f=0.62, re_r=1, re_u=-0.2, re_f=-0.3, rg=1, rn=0, ra=1, ra_r=-0.05, ra_u=0.12, ra_f=1, lh_r=-0.44, lh_u=0.92, lh_f=0.06, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
+       (0.70, "o", pose(DROWNED, hip_u=-0.20, hip_f=0.22, spi_p=28, pel_p=8, head_p=-24, pel_y=8, spi_y=12, head_y=-14, rh_r=0.36, rh_u=1.02, rh_f=0.56, re_r=1, re_u=-0.2, re_f=-0.3, rg=1, rn=0, ra=1, ra_r=-0.05, ra_u=-0.10, ra_f=1, lh_r=-0.44, lh_u=0.90, lh_f=0.04, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
+# the farmer reaches back for a throw with the bucket held away from the leg
+_BK = dict(lh_r=-0.54, lh_u=0.90, lh_f=0.06, le_r=-0.8, le_u=0, le_f=-0.6, lg=.95)
+action("fork_throw_underhand",
+       (0.32, "s", pose(rh_r=0.46, rh_u=1.00, rh_f=-0.36, re_r=0.7, re_u=0.2, re_f=-0.7, rg=1, ra=1, ra_r=0.30, ra_u=1, ra_f=-0.10, pel_y=-20, spi_y=-16, head_y=32, spi_p=12, hip_u=-0.12, lf_f=0.24, **_BK)),
+       (0.50, "i", pose(rh_r=0.34, rh_u=1.10, rh_f=0.56, re_r=0.8, re_u=-0.6, re_f=-0.3, rg=1, ra=1, ra_r=0.25, ra_u=1, ra_f=0.45, pel_y=0, spi_y=12, head_y=-10, spi_p=18, hip_u=-0.15, hip_f=0.10, lf_f=0.30, **_BK)),
+       (0.64, "o", pose(rh_r=0.36, rh_u=1.28, rh_f=0.52, re_r=0.8, re_u=-0.6, re_f=-0.3, rg=1, ra=1, ra_r=0.25, ra_u=1, ra_f=0.25, spi_y=16, head_y=-12, spi_p=8, hip_f=0.08, lf_f=0.30, **_BK)))
 # the scarecrow throws his arms wide: with both hands before the face the sickle goes through his hat
 action("sickle_enemy_cast",
        (0.40, "s", pose(rh_r=0.62, rh_u=1.56, rh_f=0.16, re_r=1, re_u=-0.4, re_f=-0.2, rg=1, lh_r=-0.50, lh_u=1.60, lh_f=0.20, le_r=-1, le_u=-0.4, le_f=-0.2, lg=0.1, spi_p=-14, head_p=-20, hip_u=-0.02)),
@@ -411,11 +422,11 @@ def zealot_idle(t):
 
 # ---------------------------------------------------------------- people who only stand there (sets people_1 .. people_3)
 # The leg that carries the weight is straight and its hip is the higher one. Low hips would make Unity fold a nearly straight knee sideways.
-EASY = pose(hip_r=0.040, hip_u=0.003, pel_r=-3.5, pel_y=-6, pel_p=0, spi_r=5, spi_y=4, spi_p=2, head_y=2, head_p=0, head_r=1, rh_r=0.300, rh_u=0.880, rh_f=0.03, rw=4, rg=0.4, lh_r=-0.262, lh_u=0.880, lh_f=0.05, lw=4, lg=0.4,
+EASY = pose(hip_r=0.040, hip_u=0.003, pel_r=-3.5, pel_y=-6, pel_p=0, spi_r=5, spi_y=4, spi_p=2, head_y=2, head_p=0, head_r=1, rh_r=0.300, rh_u=0.880, rh_f=0.03, rw=2, rg=0.34, rn=1, rt=8, lh_r=-0.262, lh_u=0.880, lh_f=0.05, lw=10, lg=0.62, ln=.8, lt=16,
             rf_r=0.080, rf_f=-0.02, rf_y=-7, lf_r=-0.115, lf_f=0.06, lf_y=13)
 BEHIND = pose(hip_r=0.0, hip_u=0.006, hip_f=-0.01, pel_y=-3, pel_p=0, spi_y=2, spi_p=-2, head_y=0, head_p=3, rh_r=0.035, rh_u=0.985, rh_f=-0.185, re_r=0.8, re_u=0, re_f=-0.6, rw=0, rg=0.5, lh_r=-0.035, lh_u=1.005, lh_f=-0.2, le_r=-0.8, le_u=0, le_f=-0.6, lw=0, lg=0.5,
               rf_r=0.105, rf_f=-0.02, rf_y=-9, lf_r=-0.105, lf_f=0.02, lf_y=9)
-AKIMBO = pose(hip_r=-0.042, hip_u=0.003, pel_r=3.5, pel_y=8, pel_p=0, spi_r=-5, spi_y=-5, spi_p=1, head_y=-3, head_p=0, lh_r=-0.240, lh_u=1.045, lh_f=0.050, le_r=-1, le_u=-0.1, le_f=-0.45, lw=20, lg=0.5, rh_r=0.268, rh_u=0.880, rh_f=0.05, rw=4, rg=0.4,
+AKIMBO = pose(hip_r=-0.042, hip_u=0.003, pel_r=3.5, pel_y=8, pel_p=0, spi_r=-5, spi_y=-5, spi_p=1, head_y=-3, head_p=0, lh_r=-0.240, lh_u=1.045, lh_f=0.050, le_r=-1, le_u=-0.1, le_f=-0.45, lw=20, lg=0.5, ln=.5, lt=10, rh_r=0.268, rh_u=0.880, rh_f=0.05, rw=12, rg=0.78, rn=.5, rt=24,
               rf_r=0.125, rf_f=0.07, rf_y=-15, lf_r=-0.080, lf_f=-0.02, lf_y=7)
 
 
@@ -434,12 +445,12 @@ def stand(base, breaths, look, shift, seed):
 LOOPS["people_1_idle"] = (8.0, stand(EASY, 2, 22, 0.010, 0.4))
 LOOPS["people_2_idle"] = (9.0, stand(BEHIND, 2, -18, 0.012, 1.7))
 LOOPS["people_3_idle"] = (7.5, stand(AKIMBO, 2, -24, 0.008, 2.9))
-# hands folded before the apron; an old back that leans on nothing any more; both thumbs behind the belt
-FOLDED = pose(hip_r=0.018, hip_u=0.004, pel_r=-1.5, pel_y=4, pel_p=0, spi_r=2, spi_y=-2, spi_p=3, head_y=3, head_p=5, head_r=-2, rh_r=0.070, rh_u=0.975, rh_f=0.250, re_r=0.9, re_u=-0.3, re_f=-0.4, rw=20, rg=0.45, lh_r=-0.062, lh_u=0.962, lh_f=0.186, le_r=-0.9, le_u=-0.3, le_f=-0.4, lw=20, lg=0.45,
+# hands folded before the apron; an old back that leans on nothing any more; one hand half a fist, the other open
+FOLDED = pose(hip_r=0.018, hip_u=0.004, pel_r=-1.5, pel_y=4, pel_p=0, spi_r=2, spi_y=-2, spi_p=3, head_y=3, head_p=5, head_r=-2, rh_r=0.070, rh_u=0.975, rh_f=0.250, re_r=0.9, re_u=-0.3, re_f=-0.4, rw=20, rg=0.45, rn=.7, rt=10, ln=.7, lt=10, lh_r=-0.062, lh_u=0.962, lh_f=0.186, le_r=-0.9, le_u=-0.3, le_f=-0.4, lw=20, lg=0.45,
               rf_r=0.075, rf_f=-0.03, rf_y=-6, lf_r=-0.080, lf_f=0.03, lf_y=8)
-STOOPED = pose(hip_r=-0.022, hip_u=-0.006, hip_f=-0.03, pel_r=2, pel_y=-5, pel_p=2, spi_r=-3, spi_y=5, spi_p=16, head_y=-3, head_p=-9, head_r=3, rs=4, ls=4, rh_r=0.255, rh_u=0.850, rh_f=0.12, rw=8, rg=0.6, lh_r=-0.250, lh_u=0.860, lh_f=0.10, lw=8, lg=0.55,
+STOOPED = pose(hip_r=-0.022, hip_u=-0.006, hip_f=-0.03, pel_r=2, pel_y=-5, pel_p=2, spi_r=-3, spi_y=5, spi_p=16, head_y=-3, head_p=-9, head_r=3, rs=4, ls=4, rh_r=0.255, rh_u=0.850, rh_f=0.12, rw=14, rg=0.66, rn=.6, rt=14, lh_r=-0.250, lh_u=0.860, lh_f=0.10, lw=4, lg=0.40, ln=1, lt=6,
                rf_r=0.090, rf_f=0.05, rf_y=-12, lf_r=-0.085, lf_f=-0.04, lf_y=10)
-BELTED = pose(hip_r=0.030, hip_u=0.003, hip_f=0.015, pel_r=-3, pel_y=9, pel_p=0, spi_r=3, spi_y=-7, spi_p=-3, head_y=-2, head_p=2, rh_r=0.195, rh_u=1.050, rh_f=0.185, re_r=1, re_u=-0.2, re_f=-0.35, rw=25, rg=0.6, lh_r=-0.262, lh_u=0.880, lh_f=0.05, lw=4, lg=0.45,
+BELTED = pose(hip_r=0.030, hip_u=0.003, hip_f=0.015, pel_r=-3, pel_y=9, pel_p=0, spi_r=3, spi_y=-7, spi_p=-3, head_y=-2, head_p=2, rh_r=0.292, rh_u=0.878, rh_f=0.07, rw=12, rg=0.85, rn=.4, rt=26, lh_r=-0.262, lh_u=0.880, lh_f=0.05, lw=2, lg=0.30, ln=1, lt=6,
               rf_r=0.100, rf_f=-0.03, rf_y=-9, lf_r=-0.115, lf_f=0.06, lf_y=12)
 LOOPS["people_4_idle"] = (8.5, stand(FOLDED, 2, 16, 0.007, 0.9))
 LOOPS["people_5_idle"] = (9.5, stand(STOOPED, 2, 20, 0.012, 2.3))
@@ -490,6 +501,11 @@ ACTIONS["occult_scholar_hit_light"] = [(0.0, "s", SCHOLAR), (0.25, "o", pose(SCH
 ACTIONS["gunfighter_hit_light"] = [(0.0, "s", GUNMAN), (0.22, "o", pose(GUNMAN, pel_y=20, spi_y=24, spi_p=8, head_y=-30, head_p=18, hip_f=-0.14, rf_f=-0.30, rh_f=-0.06, rh_r=0.42, lh_r=-0.36, lh_u=1.14)), (1.0, "s", GUNMAN)]
 ACTIONS["zealot_hit_light"] = [(0.0, "s", BOXER), (0.18, "o", pose(BOXER, head_y=-24, head_r=-10, head_p=-6, spi_p=17)), (0.5, "s", pose(BOXER, head_y=20, head_p=-18)), (1.0, "s", BOXER)]
 
+# the farmer carries his fork upright beside him, tines up, and the bucket clear of the leg
+FORKED = pose(DROWNED, rh_r=0.40, rh_u=1.02, rh_f=0.16, re_r=1, re_u=-0.4, re_f=-0.4, rg=.95, rn=0, ra=1, ra_r=0.12, ra_u=1, ra_f=0.10, lh_r=-0.47, lh_u=0.84, lh_f=0.04, le_r=-0.8, le_u=0, le_f=-0.6, lg=.95, ln=0)
+LOOPS["fork_idle"] = (3.2, breathe(FORKED, 0.4, 3.0))
+GAITS["fork_walk"] = (GAITS["shamble"][0], dict(GAITS["shamble"][1], base=FORKED, swing=.03))
+GAITS["fork_run"] = (GAITS["lurch"][0], dict(GAITS["lurch"][1], base=FORKED, swing=.05))
 for _n, (_v, _kw) in GAITS.items():
     LOOPS[_n] = (_kw["period"], gait(**_kw))
 SPEEDS = {n: v for n, (v, _) in GAITS.items()}

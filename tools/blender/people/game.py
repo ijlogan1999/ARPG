@@ -140,7 +140,11 @@ def fallen(o, k):
         for a_ in np.arange(z.min(), 1.16, .04):  # as wide as before
             q = np.abs(z - a_) < .03
             if q.sum() > 8: w[q & (np.abs(z - a_) <= .02)] *= np.clip(np.percentile(np.abs(wide[q]), 95) / max(np.percentile(np.abs(w[q]), 95), 1e-4), 1, 1.5)
-    y = np.where(t > 0, y, X[:, 1]); d[:, 1] = y - X[:, 1]; d[:, 0] = w - wide + wide * .12 * t
+    spit = "spitter" in str(ID) or "nell" in str(ID)
+    if spit or "bishop" in str(ID):  # cloth that has gone down lies in folds: both layers rise and sink together, more towards the hem
+        a_ = w / np.interp(z, [.1, 1.1], [1.0, .55]); q = 1 - np.abs(np.sin(a_ * 17 + 2.2 * np.sin(z * 5.5) + 1.1 * np.sin(a_ * 6 + 2))); y = y - .030 * t * (q ** 1.7 - .30) * np.interp(z, [.1, .9], [1.0, .35]) * side * np.clip(np.abs(u) * 3, 0, 1)
+    slim = np.interp(z, [.1, 1.0], [.30, .0]) if spit else 0.  # her skirt falls to one side and follows the legs
+    y = np.where(t > 0, y, X[:, 1]); d[:, 1] = y - X[:, 1]; d[:, 0] = w - wide + wide * (.12 - slim) * t + (.09 * t * np.interp(z, [.1, .9], [1., 0]) if spit else 0)
     o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel())
 
 

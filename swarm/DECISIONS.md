@@ -720,3 +720,9 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D806. Rolled cuffs are tied to upper arm and forearm. Reason: by the nearest skin their inner side followed the trunk, a spike of cloth under every raised arm.
 - D807. On the dead bishop the pleats of the robe are opened sideways as well as pressed flat. Reason: pressed only in depth every pleat became a sheet of its own.
 - D808. The spitter's apron band follows her real width, her sac is narrower under the chin, the scarecrow's sack ends inside the hat, draped folds are smoothed earlier (`unknot`). Reason: seventh outside review and own look at the pictures.
+- D809. Hands at rest bend each finger more than the one before (`rn`, `ln`, `rt`, `lt` in bodyik.py); left and right differ in every way of standing. Reason: eighth outside review, the same curled hand on everybody.
+- D810. Sleeves get their folds from `creases()`: at the crook, across the elbow and above the cuff. Eyes have a shaded upper lid, a dark edge of the iris and a smaller light. Reason: smooth tubes and empty eyes in the same review.
+- D811. Ada has a child's eyes, a smaller nose, narrow shoulders and thin arms. Reason: she still read as a small stout adult.
+- D812. Cloth of the fallen gets folds after it is pressed flat; the skirts of the spitter and Nell follow the legs to one side. Reason: smooth, the dead robe looked like a film of glass.
+- D813. The farmer stands, walks and runs with the fork upright and the bucket clear of the leg (`fork_*`); the bishop strikes with the crook (`staff_melee_swing_heavy`). Reason: fork, arm and bucket were one tangle, and the butt of the staff led the blow.
+- D814. The spitter's sac is as wide as the throat where it begins, with veins and a dark wet end; unripe fruit is russet instead of grey. Reason: it read as a stuffed sock, the fruit as missing material.

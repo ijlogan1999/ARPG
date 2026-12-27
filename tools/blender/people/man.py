@@ -36,7 +36,7 @@ class Fellow(Person):
         b, J = s.b, s.J; H = J["Head"]; r = np.random.default_rng(seed); V = b.V[(b.bone(("Head", "Jaw")) > .4) & (b.V[:, 1] < H[1] - .08)] - H; L = []
         def on(x, z, h): d = np.hypot(V[:, 0] - x, V[:, 2] - z); k = d < .006; k = k if k.any() else d == d.min(); return H + [x, V[k][:, 1].min() - h, z]
         for sx in (1, -1):
-            for i in range(n): t = r.uniform(0, 1); x0 = .001 + .016 * t; z0 = -.0085 + r.uniform(-.0015, .002); q = np.linspace(0, 1, 6); l = .016 + r.uniform(0, .004); L.append(f.tube(np.array([on(sx * (x0 + l * a), z0 - droop * (.35 * a + .65 * a * a) - .003 * a * t, .0022 + .0022 * np.sin(np.pi * a)) for a in q]), np.interp(q, [0, .3, 1], [.0014, .0019, .0004]), 5))
+            for i in range(n): t = r.uniform(0, 1); x0 = .001 + .016 * t; z0 = -.0085 + r.uniform(-.0015, .002); q = np.linspace(0, 1, 6); l = .016 + r.uniform(0, .004); L.append(f.tube(np.array([on(sx * (x0 + l * a), z0 - droop * (.35 * a + .65 * a * a) - .003 * a * t, .0022 + .0022 * np.sin(np.pi * a)) for a in q]), np.interp(q, [0, .3, 1], [.0006, .0013, .0002]), 5))
         v, F = f.join(L); s.P.put("moustache", s.head(v), F, col, 0, 0, .6)
 
     def short(s, col, seed=8, n=520, cap=None):
@@ -58,8 +58,8 @@ class Fellow(Person):
 
 
 def amos(s): s.base("#23282f", "#9d927a"); s.tie("#1c1d20"); s.coat_over("#2a323d", "#23262b", ease_waist=.022); s.P.pop("scollar"); s.P.pop("tie"); s.coatbuttons((1.40, 1.31, 1.22, 1.15), r=.010, col="#8a7440", loose=2); s.belt(1.105, "#1e1a17"); s.keys(1.105, th=-42); s.pocket("pocketL", "Left", 1.37, .070, .150, .095, "#2d3541"); s.cap("#232a33", tilt=3, z0=.088); s.short("#77726a", cap=5); s.moustache("#7d776e"); s.finish()
-def silas(s): s.base("#37332d", "#a3977f"); s.tie("#6d5a33"); s.vest("#33211f"); s.short("#3a2c21", seed=14, n=620); s.moustache("#33261c", droop=.006); s.finish(True)
-def ozias(s): s.base("#37332d", "#a89c84"); s.vest("#4f4234", waist=.022, hem=1.0); s.short("#43362a", seed=11, cap=6); s.cap("#574536", tilt=2, z0=.094); s.moustache("#43362a", n=40, droop=.013); s.finish(True)
+def silas(s): s.base("#37332d", "#a3977f"); s.tie("#6d5a33"); s.vest("#33211f"); s.short("#3a2c21", seed=14, n=1050); s.moustache("#3a2c21", n=64, droop=.006); s.finish(True)
+def ozias(s): s.base("#37332d", "#a89c84"); s.vest("#4f4234", waist=.022, hem=1.0); s.short("#43362a", seed=11, cap=6); s.cap("#574536", tilt=2, z0=.094); s.moustache("#43362a", n=70, droop=.013); s.finish(True)
 def dutch(s): s.base("#26272a", "#a79c86"); s.tie("#4a2419"); s.coat_over("#2a2b2e", "#1f1f21", throat=1.31, hem=.78); s.coatbuttons((1.24, 1.15), r=.010, loose=-1); s.slick("#2e2620", .15, seed=6); s.hat_("#312f2d", [(.058, -.006), (.040, -.010), (.018, -.008), (.004, -.003), (.0015, .006), (.0015, .030), (-.002, .058), (-.008, .082), (-.020, .096), (-.040, .098), (-.070, .090)], lift=.085, back=.006, up=.004); s.finish()
 
 

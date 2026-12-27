@@ -49,7 +49,7 @@ namespace DrownedStar.Editor.Art
             all.Add(new ClipLibrary.Entry { set = ClipLibrary.Shared, name = "death_kneel", clip = HeroImport.ClipOf("Assets/Art/Animations/Shared/A_death_kneel.fbx"), speed = 0, loop = false });
             foreach (string hold in ClipLibrary.Holds)
             foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_" + hold + "_*.fbx").OrderBy(f => f, StringComparer.Ordinal))
-                all.Add(new ClipLibrary.Entry { set = hold, name = Path.GetFileNameWithoutExtension(file).Substring(hold.Length + 3), clip = HeroImport.ClipOf(file.Replace('\\', '/')), speed = 0, loop = false });
+                all.Add(new ClipLibrary.Entry { set = hold, name = Path.GetFileNameWithoutExtension(file).Substring(hold.Length + 3), clip = HeroImport.ClipOf(file.Replace('\\', '/')), speed = file.EndsWith("_walk.fbx", StringComparison.Ordinal) ? 1.6f : file.EndsWith("_run.fbx", StringComparison.Ordinal) ? 3.2f : 0, loop = file.EndsWith("_idle.fbx", StringComparison.Ordinal) || file.EndsWith("_walk.fbx", StringComparison.Ordinal) || file.EndsWith("_run.fbx", StringComparison.Ordinal) });
             library.Set(all.OrderBy(e => e.set, StringComparer.Ordinal).ThenBy(e => e.name, StringComparer.Ordinal).ToList(), library.BaseHumanScale);
             EditorUtility.SetDirty(library);
         }

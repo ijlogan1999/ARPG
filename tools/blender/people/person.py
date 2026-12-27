@@ -358,8 +358,27 @@ class Person(Pl.Plain, K.Man):
         for k in ("eyeLeft", "eyeRight"):
             if k not in s.P or k not in s.P.vc: continue
             V = np.asarray(s.P[k][0], float); c = (V.max(0) + V.min(0)) / 2; q = V - c; q /= np.linalg.norm(q, axis=1)[:, None]; ang = lambda a: np.degrees(np.arccos(np.clip(q @ (a / np.linalg.norm(a)), -1, 1))); rgb, gl, ro = (list(s.P.vc[k]) + [None, None])[:3]; rgb = np.asarray(rgb, float).copy(); a0 = ang(fw)
-            if gl is None: rgb = rgb * (1 + .9 * np.exp(-((a0 - 19) / 6) ** 2))[:, None]; rgb = mix(rgb, "#0c0c0d", smoothstep((12 - a0) / 3)); rgb = mix(rgb, "#a39a8d", .5 * smoothstep((a0 - 33) / 4))
-            rgb = mix(rgb, "#d8d2c4", .95 * smoothstep((8.5 - ang(fw + .24 * up + .17 * sd)) / 3)); s.P.paint(k, np.clip(rgb, 0, 1), gl, ro)
+            if gl is None: rgb = rgb * (1 + .9 * np.exp(-((a0 - 19) / 6) ** 2))[:, None]; rgb = mix(rgb, "#0c0c0d", smoothstep((12 - a0) / 3)); rgb = rgb * (1 - .30 * np.exp(-((a0 - 25) / 4) ** 2))[:, None]; rgb = mix(rgb, "#8f867a", .7 * smoothstep((a0 - 31) / 4))
+            rgb = rgb * (1 - .60 * smoothstep((q @ up - .16) / .22))[:, None]; rgb = mix(rgb, "#c9c3b5", .75 * smoothstep((6.0 - ang(fw + .16 * up + .17 * sd)) / 2.5)); s.P.paint(k, np.clip(rgb, 0, 1), gl, ro)
+
+    def big_eyes(s, by=1.24, reach=.040):
+        """A child's eyes are nearly as large as they will ever be, in a smaller face."""
+        V, F, *r = s.P["body"]; V = np.asarray(V, float).copy()
+        for k in ("eyeLeft", "eyeRight"):
+            E, G, *q = s.P[k]; E = np.asarray(E, float); c = (E.max(0) + E.min(0)) / 2; d = np.linalg.norm(V - c, axis=1); w = 1 - smoothstep((d - .016) / (reach - .016)); V = c + (V - c) * (1 + (by - 1) * w)[:, None]; s.P[k] = ((c + (E - c) * by).astype(np.float32), G, *q)
+        s.P["body"] = (V.astype(np.float32), F, *r)
+
+    def creases(s, by=.0115):
+        """Folds of a worn sleeve: a fan of sharp ones in the crook of the arm, longer ones across the outside, cloth pushed together above the cuff. Left and right differ."""
+        def ridge(x): return (1 - np.abs(np.sin(x))) ** 1.6 - .42
+        for k in ("coat", "pshirt"):
+            if k not in s.P: continue
+            V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); quads = np.array([t if len(t) == 4 else (*t, t[-1]) for t in F]); N = T.Body(V, quads).N
+            for S, sd in (("Left", 1.0), ("Right", -1.0)):
+                a, w, u0 = s.J2[S + "LowerArm"], s.J2[S + "Hand"], s.J2[S + "UpperArm"]; u = w - a; l = np.linalg.norm(u); u = u / l; X = V - a; t = X @ u; R = X - t[:, None] * u; rad = np.linalg.norm(R, axis=1); on = smoothstep((.135 - rad) / .02) * (V[:, 0] * sd > abs(u0[0]) + .03)
+                fr = np.array([0, -1.0, 0]) - u * -u[1]; fr /= np.linalg.norm(fr); si = np.cross(u, fr); th = np.arctan2(R @ si, R @ fr); inner = .5 + .5 * np.cos(th); wob = noise(V, .06, 90 + (sd > 0)); el = np.exp(-(t / .062) ** 2); cu = np.exp(-((t - l * .80) / .050) ** 2)
+                h = el * inner * ridge(t / .0145 + 1.3 * np.abs(np.sin(th)) * np.sign(t) + 1.6 * wob) + .55 * el * (1 - inner) * ridge(t / .021 + .9 * th + 1.8 * wob) + .60 * cu * ridge(t / .0135 + 1.1 * np.sin(th + sd) + 1.5 * wob) + .30 * np.exp(-((t + .13) / .06) ** 2) * ridge(t / .023 + 1.4 * th + 2 * wob); V += N * (by * h * on)[:, None]
+            s.P[k] = (V.astype(np.float32), F, *r)
 
     def clear_sleeves(s, keep=.30):
         """Inside a long sleeve the arm (and a shirt under a coat) ends a hand's breadth above the cuff. A forearm that reaches the elbow comes through the crook of the sleeve as soon as the arm bends."""
@@ -380,11 +399,11 @@ class Person(Pl.Plain, K.Man):
             if drop.any(): V, F, *r = s.P[under]; s.P[under] = (V, [q for q, d in zip(F, drop) if not d], *r); print("sleeves cleared:", under, int(drop.sum()), "faces")
 
     def save(s):
-        s.wet_eyes(); s.relax_shoulder("pshirt", 12); s.covered(); [s.rims(k) for k in ("coat", "waistcoat") if k in s.P]; [s.unknot(k) for k in ("coat", "waistcoat", "pshirt") if k in s.P]
+        "ada" in s.spec["id"] and s.big_eyes(); s.wet_eyes(); s.relax_shoulder("pshirt", 12); s.covered(); [s.rims(k) for k in ("coat", "waistcoat") if k in s.P]; [s.unknot(k) for k in ("coat", "waistcoat", "pshirt") if k in s.P]
         if "coat" in s.P and "pshirt" in s.P: s.beneath("pshirt", "coat", edge=.004)
         for k in [q for q in s.P if q.startswith("lapel")]:  # a lapel lies on its coat; a point that has flown off comes back
             V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); X = np.asarray(s.P["coat"][0], float); d, i = T.cKDTree(X).query(V); far = d > .06; V[far] = X[i[far]] + [0, -.004, 0]; s.P[k] = (V.astype(np.float32), F, *r); far.any() and print(k, far.sum(), "points brought back")
-        s.clear_sleeves()
+        s.creases(); s.clear_sleeves()
         s.clear_neck("pshirt", .003); s.clear_neck("scollar", .006)
         """The parts, the bones and for every part the weights of the body under it."""
         for k in s.P:

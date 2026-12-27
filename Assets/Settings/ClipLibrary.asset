@@ -613,6 +613,26 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: d56b62ff70226c54ba09de660c313844, type: 3}
     speed: 0
     loop: 0
+  - set: fork
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 5d58a8085e312c043a8f01f297583499, type: 3}
+    speed: 0
+    loop: 1
+  - set: fork
+    name: run
+    clip: {fileID: -623603649343465320, guid: 6f99f8ba0d0771c4a882a95aa1652f90, type: 3}
+    speed: 3.2
+    loop: 1
+  - set: fork
+    name: throw_underhand
+    clip: {fileID: -623603649343465320, guid: a93a08f024ec4264eb9ceb62ace50a25, type: 3}
+    speed: 0
+    loop: 0
+  - set: fork
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 1d5ec52fcbddbd64fb85a1b59e14f45b, type: 3}
+    speed: 1.6
+    loop: 1
   - set: gunfighter
     name: dodge_roll
     clip: {fileID: -623603649343465320, guid: a636a431025a1d2489bc602c8abb1e5c, type: 3}
@@ -791,6 +811,11 @@ MonoBehaviour:
   - set: skirt
     name: enemy_lunge
     clip: {fileID: -623603649343465320, guid: 7836cdc09c6d04947b6cbb12941a0c74, type: 3}
+    speed: 0
+    loop: 0
+  - set: staff
+    name: melee_swing_heavy
+    clip: {fileID: -623603649343465320, guid: 41d1a4d62daffa94a8f62feb3a3cbf09, type: 3}
     speed: 0
     loop: 0
   - set: zealot
