@@ -157,7 +157,7 @@ class Person(Pl.Plain, K.Man):
         for S, sg in (("Left", 1), ("Right", -1)):  # the pressed crease in front and behind, and one break where the leg meets the shoe
             m = np.nonzero((V[:, 0] * sg > 0) & (V[:, 2] < .92))[0]; z = V[m, 2]; h = np.linspace(z.min(), z.max(), 34); c = np.array([(lambda q: (q.min(0) + q.max(0)) / 2)(V[m][np.abs(z - t) < .02][:, :2]) for t in h]); d = V[m, :2] - np.stack([np.interp(z, h, c[:, k]) for k in (0, 1)], 1); th = np.arctan2(d[:, 0], -d[:, 1]); rr = np.linalg.norm(d, axis=1)[:, None]; low = z - z.min()
             up = smoothstep((.92 - z) / .14); fr = np.exp(-(th / .30) ** 2); bk = np.exp(-((np.pi - np.abs(th)) / .32) ** 2); side = np.exp(-((np.abs(th) - .85) / .45) ** 2); br = np.exp(-((low - .075 - .02 * np.cos(th)) / .016) ** 2) * (.5 + .5 * np.cos(th)); kn = np.exp(-((z - .53 - .03 * np.sin(th * 2 + sg)) / .022) ** 2) * (.5 - .5 * np.cos(th))
-            V[m, :2] += d / rr * ((.0075 * fr + .0050 * bk - .0035 * side) * up - .010 * br - .006 * kn)[:, None]
+            V[m, :2] += d / rr * ((.0075 * fr + .0050 * bk - .0035 * side) * up - .017 * br - .010 * kn)[:, None]
         s.P["ptrousers"] = (V.astype(np.float32), F, *r)
 
     def scalp(s, r=.013, col="#1c1712"):
@@ -195,6 +195,10 @@ class Person(Pl.Plain, K.Man):
             Y = np.stack([C[..., 0] + rn * np.sin(TH), C[..., 1] - rn * np.cos(TH), Z], 2); Y[..., 0] = mid + sg * np.maximum(sg * (Y[..., 0] - mid), .006); w = smoothstep((X[0, :, 2] - Z) / .10)[..., None]; V[G[r0:, :]] = X * (1 - w) + Y * w; V[G[r0:, -1]] = V[G[r0:, 0]]
         e = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0); n = np.maximum(np.bincount(e.ravel(), minlength=len(V)), 1)[:, None]; w = smoothstep((hip + .03 - V[:, 2]) / .05) * smoothstep((V[:, 2] - .66) / .08)
         for _ in range(10): a = np.zeros_like(V); [np.add.at(a, e[:, q], V[e[:, 1 - q]]) for q in (0, 1)]; V += .45 * w[:, None] * (a / n - V)
+        for S, sg in (("Left", 1), ("Right", -1)):  # the knee has worn a bag into the cloth, folds pull from the hollow behind it, and it gathers on the shoe
+            m = np.nonzero((V[:, 0] * sg > 0) & (V[:, 2] < .86))[0]; z = V[m, 2]; h = np.linspace(z.min(), z.max(), 34); c = np.array([(lambda q: (q.min(0) + q.max(0)) / 2)(V[m][np.abs(z - t) < .025][:, :2]) for t in h]); d = V[m, :2] - np.stack([np.interp(z, h, c[:, k]) for k in (0, 1)], 1); th = np.arctan2(d[:, 0], -d[:, 1]); rr = np.linalg.norm(d, axis=1)[:, None]; low = z - z.min(); back = np.clip(-np.cos(th), 0, 1); wob = .5 * noise(V[m], .09, 71)
+            out = .013 * np.exp(-((z - .575) / .055) ** 2) * np.clip(np.cos(th), 0, 1) ** 1.5 + .0065 * np.sin((z + .055 * np.cos(th - sg * .5)) * 2 * np.pi / .062 + sg + 2 * wob) * (.25 + .75 * back) * np.exp(-((z - .50) / .085) ** 2) + .0060 * np.sin((z + .030 * np.sin(th + sg)) * 2 * np.pi / .052 + 2 * wob) * np.exp(-((low - .095) / .048) ** 2) * smoothstep((low - .015) / .03)
+            V[m, :2] += d / rr * out[:, None]
         s.P["ptrousers"] = (V.astype(np.float32), F, *r)
 
     def tuck(s, under, over, gap=.022, by=.014):
@@ -330,8 +334,35 @@ class Person(Pl.Plain, K.Man):
         if B is not None: q = m[:, 0] > .01; d, N, _c = B.dist(V[q]); V[q] += N * np.maximum(.010 - d, 0)[:, None]
         s.P[k] = (V.astype(np.float32), F, *r)
 
+    def unknot(s, k, turns=14):
+        """Where the draped cloth has folded over itself in a small knot (mostly in the crook of the arm) its inner side shows as a dark mark; there it is smoothed until every face looks the way its surroundings look."""
+        V, F, *r = s.P[k]; V0 = np.asarray(V, float); _u, first, same = np.unique(np.round(V0 / .0006).astype(int), axis=0, return_index=True, return_inverse=True); same = same.ravel(); X = V0[first].copy(); Q = np.array([[same[a] for a in (t if len(t) == 4 else (*t, t[-1]))] for t in F])
+        e = np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]]); e = np.sort(e[e[:, 0] != e[:, 1]], 1); e, c = np.unique(e, axis=0, return_counts=True); n = np.maximum(np.bincount(e.ravel(), minlength=len(X)), 1)[:, None]; free = np.ones(len(X), bool); free[np.unique(e[c == 1])] = False
+        def mean(A): o = np.zeros_like(A); [np.add.at(o, e[:, x], A[e[:, 1 - x]]) for x in (0, 1)]; return o / n
+        found = 0
+        for _ in range(turns):
+            fn = np.cross(X[Q[:, 2]] - X[Q[:, 0]], X[Q[:, 3]] - X[Q[:, 1]]); N = np.zeros_like(X); [np.add.at(N, Q[:, x], fn) for x in range(4)]
+            for _i in range(7): N = .4 * N + .6 * mean(N)
+            g = N[Q].sum(1); bad = (fn * g).sum(1) < .10 * np.linalg.norm(fn, axis=1) * np.linalg.norm(g, axis=1); found = found or int(bad.sum())
+            if not bad.any(): break
+            m = np.zeros(len(X)); m[np.unique(Q[bad])] = 1
+            for _i in range(3): m = np.maximum(m, .85 * np.minimum(mean(m[:, None])[:, 0] * 4, 1))
+            m = (m * free)[:, None]
+            for _i in range(8): X += .6 * m * (mean(X) - X)
+        found and print("unknot", k, found, "->", int(bad.sum())); moved = np.linalg.norm(X - V0[first], axis=1) > 1e-7; s.P[k] = (np.where(moved[same][:, None], X[same], V0).astype(np.float32), F, *r)
+
+    def wet_eyes(s):
+        """A pupil, a paler ring in the iris and the small light every living or wet eye carries, a little up and to one side."""
+        fw = s.M["Head"][0] @ np.array([0, -1.0, 0]); up = s.M["Head"][0] @ np.array([0, 0, 1.0]); sd = np.cross(up, fw)
+        mix = lambda rgb, c, k: rgb * (1 - k[:, None]) + hexc(c) * k[:, None]
+        for k in ("eyeLeft", "eyeRight"):
+            if k not in s.P or k not in s.P.vc: continue
+            V = np.asarray(s.P[k][0], float); c = (V.max(0) + V.min(0)) / 2; q = V - c; q /= np.linalg.norm(q, axis=1)[:, None]; ang = lambda a: np.degrees(np.arccos(np.clip(q @ (a / np.linalg.norm(a)), -1, 1))); rgb, gl, ro = (list(s.P.vc[k]) + [None, None])[:3]; rgb = np.asarray(rgb, float).copy(); a0 = ang(fw)
+            if gl is None: rgb = rgb * (1 + .9 * np.exp(-((a0 - 19) / 6) ** 2))[:, None]; rgb = mix(rgb, "#0c0c0d", smoothstep((12 - a0) / 3)); rgb = mix(rgb, "#a39a8d", .5 * smoothstep((a0 - 33) / 4))
+            rgb = mix(rgb, "#d8d2c4", .95 * smoothstep((8.5 - ang(fw + .24 * up + .17 * sd)) / 3)); s.P.paint(k, np.clip(rgb, 0, 1), gl, ro)
+
     def save(s):
-        s.relax_shoulder("pshirt", 12); s.covered(); [s.rims(k) for k in ("coat", "waistcoat") if k in s.P]
+        s.wet_eyes(); s.relax_shoulder("pshirt", 12); s.covered(); [s.rims(k) for k in ("coat", "waistcoat") if k in s.P]; [s.unknot(k) for k in ("coat", "waistcoat", "pshirt") if k in s.P]
         if "coat" in s.P and "pshirt" in s.P: s.beneath("pshirt", "coat", edge=.004)
         for k in [q for q in s.P if q.startswith("lapel")]:  # a lapel lies on its coat; a point that has flown off comes back
             V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); X = np.asarray(s.P["coat"][0], float); d, i = T.cKDTree(X).query(V); far = d > .06; V[far] = X[i[far]] + [0, -.004, 0]; s.P[k] = (V.astype(np.float32), F, *r); far.any() and print(k, far.sum(), "points brought back")

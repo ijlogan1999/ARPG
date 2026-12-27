@@ -705,3 +705,9 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D791. The upright roots of the bishop's last shape are shorter, bent, gnarled and matt. Reason: smooth glossy spikes looked like plastic.
 - D792. The townspeople's own features are laid on a third more strongly, Ada has a smaller head and thinner limbs. Reason: faces looked alike when seen side by side, and Ada looked like a small adult.
 - D793. The Gill-Gutter's apron takes its movement from the leg right behind it instead of from a share of both legs. Reason: no clearance was enough while cloth and thigh moved differently.
+- D794. Draped cloth is smoothed where it has folded over itself (`Person.unknot`). Reason: small knots in the crook of the arm showed the dark inner side as ragged marks.
+- D795. The boathooks of dockhand and captain point to the thumb side and lead the blow, and the gunman has his own aiming pose (`AIM` in `clips.py`). Reason: the hooks pointed backwards and the gunman's hands met under his chin.
+- D796. Trousers have worn knees and gather on the shoe, laid on after `straight()`. Reason: the legs were smooth tubes.
+- D797. Every eye has a pupil and a small wet light painted in (`wet_eyes`). Reason: the faces looked blank from the game's camera.
+- D798. Apron bands follow the waist, bareheaded men have more hair triangles, and the Brine Spitter's sac begins as the skin of the jaw. Reason: bands ended in the air, locks broke into strips, and the sac looked stuck on.
+- D799. On the fallen, hems of robes that reach the feet are pressed flat, shorter coats are only smoothed. Reason: torn hems stood up as shards, but the same press put a coat under the knees.

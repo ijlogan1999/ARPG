@@ -42,6 +42,7 @@ Ian approved the hero on 2026-12-25 and asked for the rest of the game's assets 
    Known faults: jacket fronts ride up in the walk, puffy upper arms on some enemies, ledger graves chipped very evenly, salt in the barrels plain white, display cases, bookcases and the great stair still simple. Do not render in Blender while the frame rate tests run: it costs them half their speed.
    Third outside review (reviews/assets_group3/FINDINGS.md): 10 of 48 good enough. Worked in since: hair from locks, weave, trousers, waists, usher, bishop's later shapes, spitter, gutter, hound, pole attacks, museum glass, skeletons, litter and light (D765 to D771).
    Next: import, full tests, fourth outside review.
+   Sixth outside review of the people (reviews/assets_group6/FINDINGS.md): 14 of 31 good enough. Worked in: 1, 2, 5, 6, 8, 10, 11, 12 and the eyes of 3 (D794 to D799). Open: skin of 3, 4, 13, 14, 15 and the minor ones; then a fresh review.
    Open, in this order: second outside review of the people, museum pieces (armour, busts, wall ruins), pulpit and organ, other creatures (`Assets/Art/Creatures`), weapons.
 
 Tools: `ArtCompare.Render` photographs every prefab beside the hero into `Logs/compare`; `DROWNED_STAR_CLASS=occult_scholar` lets the zone tests play as her; their pictures go to `Logs/previews`.

@@ -273,8 +273,8 @@ action("pole_enemy_swing",
        (0.66, "o", pose(POLE, rh_r=0.24, rh_u=0.86, rh_f=0.32, ra_r=-0.75, ra_u=-0.35, ra_f=0.62, lp=0.34, pel_y=18, spi_y=22, head_y=-32, spi_p=32, hip_f=0.16, hip_u=-0.18, lf_f=0.34)))
 action("pole_enemy_lunge",
        (0.38, "s", pose(POLE, hip_u=-0.24, hip_f=-0.14, spi_p=16, head_p=-14, pel_y=-34, spi_y=-26, head_y=56, rh_r=0.34, rh_u=0.98, rh_f=-0.20, re_r=0.6, re_u=0.6, re_f=-0.5, ra_r=-0.12, ra_u=0.02, ra_f=1, lp=0.42, rf_f=-0.36)),
-       (0.50, "i", pose(POLE, hip_u=-0.18, hip_f=0.28, spi_p=24, pel_p=10, head_p=-26, pel_y=-10, spi_y=-8, head_y=16, rh_r=0.26, rh_u=0.94, rh_f=0.42, re_r=0.7, re_u=0.6, re_f=-0.4, ra_r=-0.10, ra_u=0.12, ra_f=1, lp=0.34, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
-       (0.70, "o", pose(POLE, hip_u=-0.24, hip_f=0.24, spi_p=26, pel_p=10, head_p=-26, pel_y=-14, spi_y=-10, head_y=22, rh_r=0.28, rh_u=0.90, rh_f=0.30, re_r=0.7, re_u=0.6, re_f=-0.4, ra_r=-0.10, ra_u=0.04, ra_f=1, lp=0.36, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
+       (0.50, "i", pose(POLE, hip_u=-0.18, hip_f=0.28, spi_p=24, pel_p=10, head_p=-26, pel_y=-10, spi_y=-8, head_y=16, rh_r=0.26, rh_u=0.94, rh_f=0.42, re_r=0.7, re_u=0.25, re_f=-1.0, ra_r=-0.10, ra_u=0.25, ra_f=1, lp=0.34, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
+       (0.70, "o", pose(POLE, hip_u=-0.24, hip_f=0.24, spi_p=26, pel_p=10, head_p=-26, pel_y=-14, spi_y=-10, head_y=22, rh_r=0.28, rh_u=0.90, rh_f=0.30, re_r=0.7, re_u=0.25, re_f=-1.0, ra_r=-0.10, ra_u=0.18, ra_f=1, lp=0.36, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
 # the farmer keeps the bucket in his left hand and drives the fork in with one arm, the shaft under his elbow
 _FK = dict(ra=1, rg=.85, lh_r=-0.44, lh_u=0.86, lh_f=0.02, le_r=-0.7, le_u=0, le_f=-0.7, lg=.85)
 action("fork_enemy_lunge",
@@ -297,7 +297,9 @@ action("enemy_roar",
        (0.36, "s", pose(DROWNED, spi_p=34, head_p=20, hip_u=-0.20, rh_r=0.20, rh_u=1.0, rh_f=0.34, lh_r=-0.20, lh_u=1.0, lh_f=0.34, jaw=0)),
        (0.50, "i", pose(DROWNED, spi_p=-20, head_p=-30, hip_u=-0.08, hip_f=0.06, rh_r=0.66, rh_u=1.24, rh_f=-0.14, re_f=-1, lh_r=-0.66, lh_u=1.24, lh_f=-0.14, le_f=-1, jaw=36, rg=0.3, lg=0.3)),
        (0.80, "l", pose(DROWNED, spi_p=-22, head_p=-32, hip_u=-0.09, hip_f=0.06, rh_r=0.68, rh_u=1.20, rh_f=-0.16, re_f=-1, lh_r=-0.68, lh_u=1.20, lh_f=-0.16, le_f=-1, jaw=36, rg=0.3, lg=0.3)))
-action("enemy_shoot", (0.26, "o", SMG), *[(0.50 + 0.04 * i, "l", pose(SMG, rh_f=0.10 if i % 2 else 0.14, lh_f=0.48 if i % 2 else 0.52, spi_p=5 if i % 2 else 9)) for i in range(9)])
+# the gun in front of the right shoulder, the forearm straight behind it, the left hand under the barrel
+AIM = pose(SMG, rh_r=0.21, rh_u=1.16, rh_f=0.27, re_r=0.12, re_u=-0.8, re_f=-0.7, lh_r=0.05, lh_u=1.21, lh_f=0.48, le_r=-0.6, le_u=-1.0, le_f=0.1, pel_y=-14, spi_y=-8, head_y=20, head_r=6)
+action("enemy_shoot", (0.26, "o", AIM), *[(0.50 + 0.04 * i, "l", pose(AIM, rh_f=0.24 if i % 2 else 0.27, lh_f=0.45 if i % 2 else 0.48, spi_p=6 if i % 2 else 9)) for i in range(9)])
 action("alert", (0.3, "o", pose(DROWNED, spi_p=0, head_p=-6, hip_u=-0.03)), (0.7, "s", pose(DROWNED, spi_p=2, head_p=-8, hip_u=-0.03)))
 
 
@@ -418,7 +420,7 @@ FOLDED = pose(hip_r=0.018, hip_u=0.004, pel_r=-1.5, pel_y=4, pel_p=0, spi_r=2, s
               rf_r=0.075, rf_f=-0.03, rf_y=-6, lf_r=-0.080, lf_f=0.03, lf_y=8)
 STOOPED = pose(hip_r=-0.022, hip_u=-0.006, hip_f=-0.03, pel_r=2, pel_y=-5, pel_p=2, spi_r=-3, spi_y=5, spi_p=16, head_y=-3, head_p=-9, head_r=3, rs=4, ls=4, rh_r=0.255, rh_u=0.850, rh_f=0.12, rw=8, rg=0.6, lh_r=-0.250, lh_u=0.860, lh_f=0.10, lw=8, lg=0.55,
                rf_r=0.090, rf_f=0.05, rf_y=-12, lf_r=-0.085, lf_f=-0.04, lf_y=10)
-BELTED = pose(hip_r=0.030, hip_u=0.003, hip_f=0.015, pel_r=-3, pel_y=9, pel_p=0, spi_r=3, spi_y=-7, spi_p=-3, head_y=-2, head_p=2, rh_r=0.175, rh_u=1.035, rh_f=0.130, re_r=1, re_u=-0.2, re_f=-0.35, rw=25, rg=0.6, lh_r=-0.262, lh_u=0.880, lh_f=0.05, lw=4, lg=0.45,
+BELTED = pose(hip_r=0.030, hip_u=0.003, hip_f=0.015, pel_r=-3, pel_y=9, pel_p=0, spi_r=3, spi_y=-7, spi_p=-3, head_y=-2, head_p=2, rh_r=0.195, rh_u=1.050, rh_f=0.185, re_r=1, re_u=-0.2, re_f=-0.35, rw=25, rg=0.6, lh_r=-0.262, lh_u=0.880, lh_f=0.05, lw=4, lg=0.45,
               rf_r=0.100, rf_f=-0.03, rf_y=-9, lf_r=-0.115, lf_f=0.06, lf_y=12)
 LOOPS["people_4_idle"] = (8.5, stand(FOLDED, 2, 16, 0.007, 0.9))
 LOOPS["people_5_idle"] = (9.5, stand(STOOPED, 2, 20, 0.012, 2.3))

@@ -11,7 +11,7 @@ import fig_render as fr
 A = hl.args(); ID = A[0]; SIZE = int(A[1]) if len(A) > 1 else 2048; T0 = time.time()
 D = np.load(os.path.join(hl.WORK, "people", ID + ".npz")); OUT = os.path.join(hl.REPO, "Assets", "Art", "People", ID); os.makedirs(OUT, exist_ok=True)
 # part: triangles at LOD0, share of the sheet per area, kind of surface
-SHARE = dict(body=(3600, 1.5, "skin"), eyeLeft=(60, 1.5, "eye"), eyeRight=(60, 1.5, "eye"), LeftBoot=(420, 1, "leather"), RightBoot=(420, 1, "leather"), LeftSole0=(60, .6, "leather"), LeftSole1=(60, .6, "leather"), RightSole0=(60, .6, "leather"), RightSole1=(60, .6, "leather"),
+SHARE = dict(body=(3600, 1.5, "skin"), eyeLeft=(110, 5, "eye"), eyeRight=(110, 5, "eye"), LeftBoot=(420, 1, "leather"), RightBoot=(420, 1, "leather"), LeftSole0=(60, .6, "leather"), LeftSole1=(60, .6, "leather"), RightSole0=(60, .6, "leather"), RightSole1=(60, .6, "leather"),
              pshirt=(260, 1, "knit"), scollar=(200, 1, "linen"), ptrousers=(1500, 1, "wool"), coat=(3000, 1, "wool"), ccollar=(260, 1, "wool"), lapelLeft=(160, 1, "wool"), lapelRight=(160, 1, "wool"), cap=(420, 1, "wool"), peak=(110, 1, "wool"), hair=(1500, .8, "hair"),
              buttons=(300, .7, "leather"), pocketL=(160, 1, "wool"), pocketR=(160, 1, "wool"), LeftTop=(150, 1, "rubber"), RightTop=(150, 1, "rubber"), LeftShaft=(420, 1, "rubber"), RightShaft=(420, 1, "rubber"), rope=(1400, .7, "linen"), gaffpole=(110, .8, "wood"), gaffhook=(300, .8, "iron"), shells=(2300, .7, "shell"))
 OWN = {"enemy_tidebound_dockhand": dict(coat=(3000, 1, "oilskin"), cap=(520, 1, "oilskin"), hair=(700, .6, "hair"), LeftBoot=(420, 1, "rubber"), RightBoot=(420, 1, "rubber"), pshirt=(200, .7, "knit"), ptrousers=(700, .8, "wool"))}
@@ -38,6 +38,7 @@ if ID in ("gunfighter", "zealot"): SHARE.update(body=(6500, 1.7, "skin"), pshirt
 if ID in ("npc_silas_penhallow", "npc_ozias_pell"): SHARE.update(pshirt=(1900, 1, "linen"), coat=(1500, 1, "wool"))
 if ID == "npc_winifred_oakes": SHARE.update(coat=(3000, 1, "knit"))
 if ID.startswith("npc_") and {"skirt", "apron", "belt", "brooch", "braids", "scarf"} & set(map(str, D["names"])) or "nell" in ID: SHARE.update(hair=(1500 if "scarf" in D["names"] else 4600, 1.0, "hair"), wisps=(700, .7, "hair"), bun=(260, .8, "hair"))
+if ID in ("npc_silas_penhallow", "enemy_hearer", "enemy_gill_gutter"): SHARE.update(hair=(6500, 1.2, "hair"))  # bareheaded with short hair: with fewer triangles the locks break into strips
 OTHER = (400, 1, "wool")
 
 
@@ -127,7 +128,10 @@ def fallen(o, k):
     t = np.clip((1.16 - z) / .22, 0, 1); t = t * t * (3 - 2 * t); h = np.interp(z, [.1, .5, .95, 1.15], [.070, .095, .135, .160]); c = np.interp(z, [.1, .5, 1.0], [.030, .010, .0])
     if k == "sac":  # a skin of water: it runs to the lowest place and lies flat on the chest
         m = X[:, 1].max(); q = (X[:, 1] - m) * .42; a = np.clip((1.40 - z) / .25, 0, 1); d = np.zeros_like(X); d[:, 1] = (m + q - X[:, 1]) * a; d[:, 0] = X[:, 0] * .38 * a; o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel()); return
-    u = (X[:, 1] - c) / h; y = c + (h + .005 * HANGS[k]) * u / (1 + np.abs(u) ** 3) ** (1 / 3) + .010 * np.sin(X[:, 0] * 31 + z * 9) * np.sign(u) * (k != "roots"); d = np.zeros_like(X); d[:, 1] = (y - X[:, 1]) * t; d[:, 0] = X[:, 0] * .12 * t
+    u = (X[:, 1] - c) / h; y = c + (h + .005 * HANGS[k]) * u / (1 + np.abs(u) ** 3) ** (1 / 3) + .010 * np.sin(X[:, 0] * 31 + z * 9) * np.sign(u) * (k != "roots"); d = np.zeros_like(X)
+    e = np.array([q.vertices[:] for q in o.data.edges]); n = np.maximum(np.bincount(e.ravel(), minlength=len(X)), 1); y = X[:, 1] + (y - X[:, 1]) * t; hem = np.clip((.62 - z) / .30, 0, 1); y = c + (y - c) * (1 - (.45 if z.min() < .30 else .0) * hem); side = np.sign(u); w = X[:, 0].astype(float)  # the hem has no body to lie on: it goes down furthest, and its torn ends do not stand up
+    for _ in range(14): y = (1 - .55 * t) * y + .55 * t * (np.bincount(e[:, 0], y[e[:, 1]], len(X)) + np.bincount(e[:, 1], y[e[:, 0]], len(X))) / n
+    y = np.where(t > 0, y, X[:, 1]); d[:, 1] = y - X[:, 1]; d[:, 0] = w * .12 * t
     o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel())
 
 
