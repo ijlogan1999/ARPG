@@ -69,7 +69,7 @@ namespace DrownedStar.Game.Animation
         // Two ways each, so that a room full of dead does not look stamped. Long robes go down on their knees and stay a robe.
         private static readonly Dictionary<string, string[]> Falls = new Dictionary<string, string[]>
         {
-            ["enemy_boss_tide_bishop"] = new[] { "death_kneel", "death_kneel" }, ["enemy_boss_tide_bishop_p2"] = new[] { "death_kneel", "death_kneel" }, ["enemy_boss_tide_bishop_p3"] = new[] { "death_front", "death_front" },
+            ["enemy_boss_tide_bishop"] = new[] { "death_front", "death_front" }, ["enemy_boss_tide_bishop_p2"] = new[] { "death_front", "death_front" }, ["enemy_boss_tide_bishop_p3"] = new[] { "death_front", "death_front" },
             ["enemy_named_nell_greeley"] = new[] { "death_front", "death_front" }, ["enemy_hearer"] = new[] { "death_kneel", "death_front" },
             ["enemy_mini_orchard_father"] = new[] { "death_front", "death_front" }, ["enemy_mini_orchard_father_p2"] = new[] { "death_front", "death_front" }, ["enemy_hue_scarecrow"] = new[] { "death_front", "death_front" },
             ["enemy_grey_husk"] = new[] { "death_side", "death_front" }, ["enemy_gill_gutter"] = new[] { "death_back", "death_side" }, ["enemy_drowned_diver"] = new[] { "death_side", "death_side" },

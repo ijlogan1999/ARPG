@@ -761,3 +761,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D847. Silas folds his hands, Ozias has one on the hip, the townsman lets his arms hang; only Dutch keeps them behind the back. Reason: three men stood alike.
 - D848. The straw hat is browner, the bucket has a floor of its own, rubber boots are duller, the zealot's collar is lower. Reason: green in the blue evening light, a black hole seen from below, polished plastic, hidden slits.
 - D849. The pictures of people are taken without the on-screen display. Reason: it covered the heads of the dead.
+- D850. Upper lids hang lower still, lid rims are dark instead of red, mouths of three women are wider, Ada's nose is shorter and her cheeks fuller. Reason: the fifteenth outside review still saw one startled mask.
+- D851. Captain and dockhand have a standing and a walking clip of their own, the hook beside the leg with its iron forward and down. Reason: the pole ran through the coat.
+- D852. The first and second bishop fall on the front at full length. Reason: three reviews in a row saw a mound without legs.
+- D853. The zealot's shirt is grey instead of cream. Reason: it could not be told from skin, and the slits beside the neck did not stand out.
+- D854. Shawls settle three times as long, are drawn in behind the shoulders and hang down the back. Reason: with the arms down their sides stood out like wings.

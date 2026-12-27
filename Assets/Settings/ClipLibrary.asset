@@ -799,10 +799,25 @@ MonoBehaviour:
     speed: 0
     loop: 0
   - set: pole
+    name: idle
+    clip: {fileID: -623603649343465320, guid: f1651d52907620d4c982e953bd710e38, type: 3}
+    speed: 0
+    loop: 1
+  - set: pole
+    name: run
+    clip: {fileID: -623603649343465320, guid: 2f22c7c255192bc4a9cd7a0d37ecba90, type: 3}
+    speed: 3.2
+    loop: 1
+  - set: pole
     name: throw_overhand
     clip: {fileID: -623603649343465320, guid: 7cd579ddcc1d9494089dd73e8b5aa028, type: 3}
     speed: 0
     loop: 0
+  - set: pole
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 28832d3bb67bdca4987290d4025cb143, type: 3}
+    speed: 1.6
+    loop: 1
   - set: rooted
     name: cast_ground_punch
     clip: {fileID: -623603649343465320, guid: ee8f79cbe0f5f274d98467db68f5afcf, type: 3}

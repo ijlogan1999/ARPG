@@ -86,7 +86,7 @@ class Person(Pl.Plain, K.Man):
                 Q = P * [sx, 1] + r.normal(0, .0009, 2); g_, i = T.cKDTree(Q).query(e[:, [0, 2]]); u = i / (len(Q) - 1); cut += r.uniform(.6, 1.15) * deep * np.sin(np.pi * np.clip(u, .04, .96)) ** .6 * (np.exp(-(g_ / wide) ** 2) - .35 * np.exp(-((g_ - 2.0 * wide) / wide) ** 2))
         m.V[H] += d
         for S, sd in (("Left", 1), ("Right", .82)):  # nobody in this town stares: the lid slides down over the eyeball, a little more on one side
-            c = J[S + "Eye"]; Q = m.V[H] - c; l = np.linalg.norm(Q, axis=1); w = np.exp(-(Q[:, 0] / .017) ** 2 - ((Q[:, 2] - .0060) / .0058) ** 2) * (Q[:, 1] < -.003); Q[:, 2] -= .0040 * LIDS.get(s.spec["id"], 0) * sd * w; Q *= (l / np.maximum(np.linalg.norm(Q, axis=1), 1e-6))[:, None]; m.V[H] = c + Q
+            c = J[S + "Eye"]; Q = m.V[H] - c; l = np.linalg.norm(Q, axis=1); w = np.exp(-(Q[:, 0] / .017) ** 2 - ((Q[:, 2] - .0060) / .0058) ** 2) * (Q[:, 1] < -.003); Q[:, 2] -= .0056 * LIDS.get(s.spec["id"], 0) * sd * w; Q *= (l / np.maximum(np.linalg.norm(Q, axis=1), 1e-6))[:, None]; m.V[H] = c + Q
         N = m.normals()[H]; m.V[H] -= N * (cut * front * max(age - .12, 0) * 1.25)[:, None]
 
     def mark(s, V, rgb, glow, rough):  # weather: red nose, cheeks and ears, grey round the eyes
@@ -100,8 +100,8 @@ class Person(Pl.Plain, K.Man):
         rim = np.zeros(len(V))
         for S in ("Left", "Right"): r_ = np.linalg.norm((V - s.J[S + "Eye"] - [0, -.011, 0]) / [.0185, .024, .0100], axis=1); rim = np.maximum(rim, np.exp(-((r_ - 1.0) / .20) ** 2)) * 1.0
         blood = np.clip(.5 + .9 * noise(V, .011, 41) + .5 * noise(V, .0045, 42), 0, 1.4) * hd  # skin is never one colour: blood under it, sallow at temple and brow, darker where the lids meet
-        rgb = rgb * (1 - (.30 * red * (.6 + .6 * blood) + .10 * blood + .20 * chin * blood)[:, None] * np.array([.18, 1, 1.05])) * (1 - .30 * dark[:, None] * np.array([.8, 1, .85]))
-        rgb = rgb * (1 - .46 * (rim * hd)[:, None] * np.array([.75, 1, 1])) * (1 - .30 * lip[:, None] * np.array([.35, 1, .95])) * (1 - .10 * brow[:, None] * np.array([.3, .6, 1.4]))
+        rgb = rgb * (1 - (.30 * red * (.6 + .6 * blood) + .10 * blood + .20 * chin * blood)[:, None] * np.array([.18, 1, 1.05])) * (1 - .40 * dark[:, None] * np.array([.95, 1, .95]))
+        rgb = rgb * (1 - .46 * (rim * hd)[:, None] * np.array([1, 1, .96])) * (1 - .30 * lip[:, None] * np.array([.35, 1, .95])) * (1 - .10 * brow[:, None] * np.array([.3, .6, 1.4]))
         spot = smoothstep((noise(V, .0036, 43) - .55) / .12) * smoothstep((noise(V, .05, 44) + .1) / .4) * hd; rgb = rgb * (1 - .20 * spot[:, None] * np.array([.7, 1, 1.1]))
         if rough is not None: rough = np.clip(rough + hd * (.07 - .20 * np.clip(bl([0, -.125, .030], .022) + .7 * brow + .8 * lip, 0, 1) + .06 * noise(V, .006, 45)), .28, .95)
         return V, np.clip(rgb, 0, 1), glow, rough
@@ -298,7 +298,7 @@ class Person(Pl.Plain, K.Man):
                 o, l = s.J2[S + "UpperArm"], s.J2[S + "LowerArm"] - s.J2[S + "UpperArm"]; m = np.nonzero(sl & (V[:, 0] * np.sign(o[0]) > 0))[0]; need = smoothstep(((V[m] - o) @ l / (l @ l) - .12) / .38); mine = [i for i in arm if names[i].startswith(S)]; have = out[np.ix_(m, mine)].sum(1); w = np.maximum(have, need); A = out[np.ix_(m, mine)]; bare = have < 1e-3; A[bare] = 0; A[bare, mine.index(names.index(S + "UpperArm"))] = 1; A = A / A.sum(1, keepdims=True); R_ = out[m].copy(); R_[:, mine] = 0; t_ = R_.sum(1, keepdims=True); R_ = np.where(t_ > 1e-6, R_ / np.maximum(t_, 1e-6), 0); w = np.where(t_[:, 0] > 1e-6, w, 1); R_ *= (1 - w)[:, None]; R_[:, mine] = A * w[:, None]; out[m] = R_
         if k == "shawl":  # what lies over the arm goes down with the arm
             for S in ("Left", "Right"):
-                i_ = names.index(S + "UpperArm"); x_ = V[:, 0] * np.sign(s.J2[S + "UpperArm"][0]) - abs(s.J2[S + "UpperArm"][0]); w_ = .92 * smoothstep((x_ + .015) / .075); out *= (1 - w_)[:, None]; out[:, i_] += w_
+                i_ = names.index(S + "UpperArm"); x_ = V[:, 0] * np.sign(s.J2[S + "UpperArm"][0]) - abs(s.J2[S + "UpperArm"][0]); w_ = .45 * smoothstep((x_ + .015) / .075) * (V[:, 1] < s.J2[S + "UpperArm"][1] + .01); out *= (1 - w_)[:, None]; out[:, i_] += w_
         if k == "ptrousers":  # the hem hangs from the shin, it does not turn with the shoe
             for S in ("Left", "Right"): c = [names.index(S + q) for q in ("Foot", "Toes")]; out[:, names.index(S + "LowerLeg")] += out[:, c].sum(1); out[:, c] = 0
         out[np.ix_(~sl, far)] = 0; e = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0); near = T.cKDTree(V[sl]).query(V)[0] < .07 if sl.any() else np.zeros(len(V), bool)

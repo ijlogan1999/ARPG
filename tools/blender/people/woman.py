@@ -76,7 +76,7 @@ class Woman(Person):
         n, m = 84, 30; th = np.radians(np.linspace(gap, 360 - gap, n + 1)); a = np.abs(np.degrees(th) - 180); L = np.interp(a, [0, 40, 95, 150, 171], [back, back * .86, side, front * .92, front]); r0 = .092; u = np.linspace(0, 1, m + 1)[:, None]; J = s.J2; c = J["Neck"] + [0, -.006, .0]; rr = r0 + L[None] * u
         # flat over the shoulders, then down: along the arms at the sides, steep in front and behind
         zt = np.asarray(s.V)[np.abs(s.V[:, 0]) < .16][:, 2].max(); l = rr - r0; f1 = np.minimum(l, .085); f2 = l - f1; ph = np.radians(76 - 36 * np.abs(np.sin(th)) ** 1.5); q_ = r0 + f1 * np.cos(.35) + f2 * np.cos(ph); X = np.stack([c[0] + q_ * np.sin(th), c[1] - q_ * np.cos(th), zt + .024 - f1 * np.sin(.35) - f2 * np.sin(ph)], -1); g = T.Garment("shawl"); i = g.add("v", X); g.pin["t"] = (i[:2].ravel(), .8); gap < 5 and g.sew(i[2:13, 0], i[2:13, -1]); W, F = np.asarray(s.P["coat"][0]), np.asarray(s.P["coat"][1])
-        D, V = f.drape("p_shawl_" + s.tag, g, None, [(W, F)], frames=80, quality=7, bend=.05, gsm=.45, flat=g.pack()["R"]); W2, F2 = f.weld(D, V); s.P.put("shawl", W2, F2, col, .0045, 1, .95)
+        D, V = f.drape("p_shawl_" + s.tag, g, None, [(W, F)], frames=240, quality=7, bend=.02, gsm=.60, flat=g.pack()["R"]); W2, F2 = f.weld(D, V); W2 = np.asarray(W2, float).copy(); u_ = s.J2["LeftUpperArm"]; x0_ = abs(u_[0]) - .035; e_ = np.clip(np.abs(W2[:, 0]) - x0_, 0, None); back_ = smoothstep((W2[:, 1] - u_[1] - .005) / .035); W2[:, 0] = np.sign(W2[:, 0]) * (np.abs(W2[:, 0]) - e_ * .82 * back_); W2[:, 1] -= .30 * e_ * back_; s.P.put("shawl", W2, F2, col, .0045, 1, .95)
         n1, n2 = noise(W2, .09, 71), noise(W2, .012, 72); s.P.paint("shawl", np.clip(np.tile(hexc(col), (len(W2), 1)) * (1 + .05 * n1 + .10 * n2)[:, None], 0, 1))
 
     def mark(s, V, rgb, glow, rough):
@@ -259,7 +259,7 @@ class Woman(Person):
         zw = J["Spine"][2] + .012; w = V[:, 2] - zw; h += .95 * np.exp(-(w / .040) ** 2) * ridge(w / .0135 + 9 * np.abs(V[:, 0]) + 1.7 * wob) * smoothstep((np.abs(V[:, 0]) - .02) / .04); V += N * (by * h * trunk)[:, None]; s.P["coat"] = (V.astype(np.float32), F, *r)
 
     def finish(s, low=1.30, open_=False, neck=.075):
-        s.scalp(.010, "#%02x%02x%02x" % tuple(int(.78 * int(s.spec["hair"][k:k + 2], 16)) for k in (1, 3, 5)))
+        s.scalp(.008, "#%02x%02x%02x" % tuple(int(.62 * int(s.spec["hair"][k:k + 2], 16)) for k in (1, 3, 5)))
         s.inside("body", low=low, neck=neck); s.hide("body", ["coat"], .030)
         if "pshirt" in s.P: s.inside("pshirt", low=9 if open_ else 1.02); s.hide("pshirt", ["coat"], .035, .06)
 
@@ -323,7 +323,7 @@ def delphine(s): s.skin(); s.eyes(); s.boots(); s.dress_("#2f2c2b", "#1f1c1a", b
 def constance(s): s.skin(); s.eyes(); s.boots(); s.suit("#35463f", "#2a332f", "#292f2c", hem=.86, buttons=None, blouse="#a79c86", keepcollar=True, collar=False, waist=.006); s.pulls(); s.vee(1.215, 1.497, .056, "#a79c86"); s.revers(1.215, .058, "#27352f", notch=(1.375, .022)); s.buttonrows((1.195, 1.135), (.012,), .0115); s.brooch(1.455); s.updo("#4c3a2c", .30, bun=.030, at=(.010, .035)); s.finish()
 def winifred(s): s.skin(); s.eyes(); s.boots(); s.suit("#5c4435", "#3d2f25", "#63584a", hem=.90, below=.24, buttons=None, waist=.020, collar=False, keepcollar=True, blouse="#a3957c"); s.vee(1.155, 1.497, .050, "#a3957c"); s.revers(1.155, .040, "#7a5f49", back=.040, off=.0085); s.buttonrows((1.13, 1.06, .99), (.012,), .0105, "#2a1d14"); s.bob("#472a1d"); s.finish()
 def adelaide(s): s.skin(); s.eyes(); s.boots(); s.suit("#4c4236", "#372f27", "#665a47", hem=.80, below=.30, buttons=None, waist=.014, blouse="#86796a", keepcollar=True, collar=False); s.pulls(); s.vee(1.262, 1.497, .056, "#86796a"); s.revers(1.262, .078, "#41372e", notch=(1.385, .026)); s.buttonrows((1.225, 1.150, 1.030), (-.052, .062), .0125); s.belt(1.105); s.pocket("pocketL", "Left", 1.02, .075, .150, .120, "#4b4135"); s.pocket("pocketR", "Right", 1.02, .078, .150, .120, "#4d4337", -.004); s.updo("#6b4a30", .06, bun=.027, at=(.008, -.010)); s.finish()
-def ruth(s): s.skin(); s.eyes(); s.boots(); s.suit("#3f474c", "#2c3236", "#2c2e30", hem=.46, below=.30, last=-.60, jflare=.12, buttons=(1.25, 1.14, 1.03), waist=.018); s.shawl("#353c41", front=.24, side=.165, back=.36); V, F, _c, *r = s.P["ccollar"]; s.P["ccollar"] = (V, F, "#23211f", *r); s.bob("#2b2320"); s.cloche(); s.finish()
+def ruth(s): s.skin(); s.eyes(); s.boots(); s.suit("#3f474c", "#2c3236", "#2c2e30", hem=.46, below=.30, last=-.60, jflare=.12, buttons=(1.25, 1.14, 1.03), waist=.018); s.shawl("#353c41", front=.30, side=.17, back=.44); V, F, _c, *r = s.P["ccollar"]; s.P["ccollar"] = (V, F, "#23211f", *r); s.bob("#2b2320"); s.cloche(); s.finish()
 
 
 def townswoman(s):

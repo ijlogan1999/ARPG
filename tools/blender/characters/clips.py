@@ -468,7 +468,7 @@ LOOPS["people_1_idle"] = (8.0, stand(EASY, 2, 22, 0.010, 0.4))
 LOOPS["people_2_idle"] = (9.0, stand(BEHIND, 2, -18, 0.012, 1.7))
 LOOPS["people_3_idle"] = (7.5, stand(AKIMBO, 2, -24, 0.008, 2.9))
 # hands folded before the apron; an old back that leans on nothing any more; one hand half a fist, the other open
-FOLDED = pose(hip_r=0.018, hip_u=0.004, pel_r=-1.5, pel_y=4, pel_p=0, spi_r=2, spi_y=-2, spi_p=3, head_y=3, head_p=5, head_r=-2, rh_r=0.070, rh_u=0.975, rh_f=0.250, re_r=0.9, re_u=-0.3, re_f=-0.4, rw=20, rg=0.45, rn=.7, rt=10, ln=.7, lt=10, lh_r=-0.062, lh_u=0.962, lh_f=0.186, le_r=-0.9, le_u=-0.3, le_f=-0.4, lw=20, lg=0.45,
+FOLDED = pose(hip_r=0.018, hip_u=0.004, pel_r=-1.5, pel_y=4, pel_p=0, spi_r=2, spi_y=-2, spi_p=3, head_y=3, head_p=5, head_r=-2, rh_r=0.070, rh_u=0.975, rh_f=0.250, re_r=0.9, re_u=-0.3, re_f=-0.4, rw=20, rg=0.78, rn=.15, rt=30, ln=.15, lt=30, lh_r=-0.062, lh_u=0.962, lh_f=0.186, le_r=-0.9, le_u=-0.3, le_f=-0.4, lw=20, lg=0.70,
               rf_r=0.075, rf_f=-0.03, rf_y=-6, lf_r=-0.080, lf_f=0.03, lf_y=8)
 STOOPED = pose(hip_r=-0.022, hip_u=-0.006, hip_f=-0.03, pel_r=2, pel_y=-5, pel_p=2, spi_r=-3, spi_y=5, spi_p=16, head_y=-3, head_p=-9, head_r=3, rs=4, ls=4, rh_r=0.255, rh_u=0.850, rh_f=0.12, rw=14, rg=0.66, rn=.6, rt=14, lh_r=-0.250, lh_u=0.860, lh_f=0.10, lw=4, lg=0.40, ln=1, lt=6,
                rf_r=0.090, rf_f=0.05, rf_y=-12, lf_r=-0.085, lf_f=-0.04, lf_y=10)
@@ -535,6 +535,11 @@ ACTIONS["zealot_hit_light"] = [(0.0, "s", BOXER), (0.18, "o", pose(BOXER, head_y
 
 # the farmer carries his fork upright beside him, tines up, and the bucket clear of the leg
 FORKED = pose(DROWNED, rh_r=0.40, rh_u=1.02, rh_f=0.16, re_r=1, re_u=-0.4, re_f=-0.4, rg=.95, rn=0, ra=1, ra_r=0.12, ra_u=1, ra_f=0.10, lh_r=-0.47, lh_u=0.84, lh_f=0.04, le_r=-0.8, le_u=0, le_f=-0.6, lg=.95, ln=0)
+# the hook is carried beside the leg, its iron forward and down, clear of the coat
+HOOKED = pose(DROWNED, rh_r=0.47, rh_u=0.90, rh_f=0.12, re_r=0.8, re_u=-0.1, re_f=-0.6, ra=1, ra_r=0.30, ra_u=-0.45, ra_f=0.80, rg=.85)
+LOOPS["pole_idle"] = (3.2, breathe(HOOKED, 0.4, 4.0))
+GAITS["pole_walk"] = (GAITS["shamble"][0], dict(GAITS["shamble"][1], base=HOOKED, swing=.03))
+GAITS["pole_run"] = (GAITS["lurch"][0], dict(GAITS["lurch"][1], base=HOOKED, swing=.05))
 LOOPS["fork_idle"] = (3.2, breathe(FORKED, 0.4, 3.0))
 GAITS["fork_walk"] = (GAITS["shamble"][0], dict(GAITS["shamble"][1], base=FORKED, swing=.03))
 GAITS["fork_run"] = (GAITS["lurch"][0], dict(GAITS["lurch"][1], base=FORKED, swing=.05))
