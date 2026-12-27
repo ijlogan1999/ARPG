@@ -228,15 +228,15 @@ ACTIONS["death_front"] = [
     (1.0, "o", pose(ON_FRONT, head_y=56))]
 
 # down on the knees, back on the heels, and folded over; a robe falls round it as it should
-SLUMP = pose(FLAT, hip_u=-0.63, hip_f=-0.16, pel_p=16, spi_p=52, spi_r=6, head_p=34, head_y=14, head_r=10, rf_f=-0.50, rf_r=0.13, rf_p=78, rf_u=0.0, lf_f=-0.48, lf_r=-0.12, lf_p=78, lf_u=0.0,
-             rh_r=0.24, rh_u=0.13, rh_f=0.36, re_r=1, re_u=0.2, re_f=-0.2, lh_r=-0.30, lh_u=0.12, lh_f=0.26, le_r=-1, le_u=0.2, le_f=-0.2)
+SLUMP = pose(FLAT, hip_u=-0.76, hip_f=-0.20, pel_p=62, spi_p=36, spi_r=8, head_p=-8, head_y=46, head_r=18, rf_f=-0.50, rf_r=0.13, rf_p=78, rf_u=0.0, lf_f=-0.48, lf_r=-0.12, lf_p=78, lf_u=0.0,
+             rh_r=0.34, rh_u=0.06, rh_f=0.74, re_r=1, re_u=0.05, re_f=-0.2, lh_r=-0.46, lh_u=0.06, lh_f=-0.02, le_r=-1, le_u=0.05, le_f=0.4)
 ACTIONS["staff_death_kneel"] = ACTIONS["death_kneel"] = [
     (0.0, "s", S),
     (0.14, "o", pose(FLINCH, spi_p=-14, head_p=-20, hip_f=-0.06)),
     (0.38, "i", pose(KNEES, spi_p=-6, head_p=-16, rh_r=0.40, rh_u=0.70, lh_r=-0.42, lh_u=0.74)),
     (0.52, "s", pose(KNEES, hip_u=-0.56, hip_f=-0.08, spi_p=8, head_p=6, rh_r=0.36, rh_u=0.50, lh_r=-0.38, lh_u=0.52)),
     (0.78, "i", SLUMP),
-    (1.0, "o", pose(SLUMP, head_p=38, head_r=14))]
+    (1.0, "o", pose(SLUMP, head_y=52, head_r=22))]
 
 # on the left side, knees drawn up, the tool arm over the body
 ON_SIDE = pose(FLAT, hip_u=0.0, body_r=-84, body_y=0, body_u=0.17 - 0.93, spi_p=30, spi_y=6, head_p=16, head_r=-8, rh_r=0.16, rh_u=1.02, rh_f=0.40, re_r=1, re_u=-0.2, re_f=-0.2, lh_r=-0.22, lh_u=1.36, lh_f=0.46, le_r=-0.4, le_u=-0.6, le_f=0.4,
@@ -327,7 +327,7 @@ action("fork_throw_underhand",
        (0.66, "o", pose(lh_r=-0.24, lh_u=1.46, lh_f=0.58, le_r=-0.8, le_u=-0.5, le_f=-0.3, pel_y=-12, spi_y=-22, head_y=22, spi_p=4, hip_u=-0.08, hip_f=0.10, **_FU)))
 # with the boathook in one fist: over the shoulder and down to the front, the elbow clear of the chest
 action("pole_throw_overhand",
-       (0.36, "s", pose(DROWNED, rh_r=0.52, rh_u=1.66, rh_f=-0.20, re_r=1, re_u=0, re_f=-0.4, rg=1, rn=0, ra=1, ra_r=0.15, ra_u=0.75, ra_f=-0.55, pel_y=-26, spi_y=-24, head_y=44, spi_p=-6, hip_f=-0.10, lh_r=-0.38, lh_u=1.30, lh_f=0.40)),
+       (0.36, "s", pose(DROWNED, rh_r=0.52, rh_u=1.66, rh_f=-0.20, re_r=1, re_u=0, re_f=-0.4, rg=1, rn=0, ra=1, ra_r=0.45, ra_u=0.90, ra_f=0.05, pel_y=-26, spi_y=-24, head_y=44, spi_p=-6, hip_f=-0.10, lh_r=-0.38, lh_u=1.30, lh_f=0.40)),
        (0.50, "i", pose(DROWNED, rh_r=0.42, rh_u=1.18, rh_f=0.60, re_r=1, re_u=0, re_f=-0.2, rg=1, rn=0, ra=1, ra_r=0.0, ra_u=0.10, ra_f=1, pel_y=6, spi_y=12, head_y=-14, spi_p=22, hip_f=0.18, hip_u=-0.14, lf_f=0.36, lh_r=-0.42, lh_u=0.94, lh_f=0.0)),
        (0.66, "o", pose(DROWNED, rh_r=0.38, rh_u=0.96, rh_f=0.52, re_r=1, re_u=0, re_f=-0.2, rg=1, rn=0, ra=1, ra_r=-0.05, ra_u=-0.20, ra_f=1, pel_y=10, spi_y=16, head_y=-18, spi_p=30, hip_f=0.18, hip_u=-0.18, lf_f=0.36, lh_r=-0.42, lh_u=0.92, lh_f=0.0)))
 # the scarecrow throws his arms wide: with both hands before the face the sickle goes through his hat
@@ -424,7 +424,7 @@ GAITS = {
 # ---------------------------------------------------------------- the three classes (CLASSES.md, silhouette and animation set)
 # A clip named <class>_<name> replaces the shared <name> for that class.
 SCHOLAR = pose(BOOK, spi_p=-3, spi_y=2, hip_u=-0.012, hip_f=-0.045, pel_y=-6, head_p=20, head_y=-4, rh_r=0.22, rh_u=1.02, rh_f=0.12, rg=0.2, rf_r=0.10, rf_f=-0.10, rf_y=-16, lf_r=-0.09, lf_f=0.14)
-GUNMAN = pose(hip_r=0.055, hip_u=-0.03, pel_r=5, spi_r=-6, spi_p=3, pel_y=-20, spi_y=12, head_y=8, head_p=4, head_r=3, rh_r=0.30, rh_u=0.88, rh_f=0.10, rg=0.75, lh_r=-0.25, lh_u=1.02, lh_f=0.02, le_r=-1, lg=0.4,
+GUNMAN = pose(hip_r=0.055, hip_u=-0.03, pel_r=5, spi_r=-6, spi_p=3, pel_y=-20, spi_y=12, head_y=8, head_p=4, head_r=3, rh_r=0.36, rh_u=0.88, rh_f=0.10, rg=0.75, lh_r=-0.36, lh_u=0.94, lh_f=0.02, le_r=-1, lg=0.4,
               rf_r=0.12, rf_f=-0.10, rf_y=-28, lf_r=-0.17, lf_f=0.16, lf_y=22, lf_p=4)
 BOXER = pose(hip_u=-0.13, hip_f=0.03, pel_y=-18, spi_p=20, spi_y=2, head_p=-14, head_y=16, rs=8, ls=8, rh_r=0.22, rh_u=1.16, rh_f=0.30, re_r=0.8, re_u=-0.8, re_f=-0.2, rg=1,
              lh_r=-0.22, lh_u=1.20, lh_f=0.40, le_r=-0.8, le_u=-0.8, le_f=-0.2, lg=1, rf_r=0.22, rf_f=-0.20, rf_y=-34, lf_r=-0.22, lf_f=0.18, lf_y=16)
@@ -479,7 +479,7 @@ LOOPS["people_5_idle"] = (9.5, stand(STOOPED, 2, 20, 0.012, 2.3))
 LOOPS["people_6_idle"] = (8.0, stand(BELTED, 2, -20, 0.009, 3.6))
 # townspeople walk upright and in no hurry, arms close to the body
 for _i, (_v, _p, _sw, _lean) in enumerate(((1.25, 1.06, .15, 2), (1.15, 1.12, .10, 3), (1.35, 1.02, .18, 1), (1.20, 1.08, .09, 2), (0.95, 1.22, .08, 13), (1.40, 1.04, .20, -1))):
-    GAITS["people_%d_walk" % (_i + 1)] = (_v, dict(speed=_v, period=_p, duty=.62, lean=_lean, crouch=-.012, bounce=.018, lift=.09, swing=_sw, width=.095, twist=6, base=pose(EASY, kn=.12, hip_r=0, pel_r=0, spi_r=0, pel_y=0, spi_y=0, head_y=0, rh_r=.300, lh_r=-.300, rf_f=0, lf_f=0)))
+    GAITS["people_%d_walk" % (_i + 1)] = (_v, dict(speed=_v, period=_p, duty=.62, lean=_lean, crouch=-.012, bounce=.018, lift=.09, swing=_sw, width=.095, twist=6, base=pose(EASY, kn=.12, hip_r=0, pel_r=0, spi_r=0, pel_y=0, spi_y=0, head_y=0, rh_r=(.285, .275, .30, .270, .28, .305)[_i], lh_r=-(.275, .285, .29, .275, .27, .30)[_i], rg=(.62, .45, .78, .55, .70, .85)[_i], lg=(.50, .66, .40, .72, .58, .45)[_i], rf_f=0, lf_f=0)))
 # the bishop walks on the staff: it goes ahead of the left foot, the back bends over it, the censer swings after the step
 _BW = gait(speed=1.6, period=1.24, duty=0.64, lean=13, crouch=-0.09, lift=0.07, swing=0, base=pose(DROWNED, **{k: v for k, v in _ST.items()}), twist=15, lurch=1.6)
 def staff_walk(t):

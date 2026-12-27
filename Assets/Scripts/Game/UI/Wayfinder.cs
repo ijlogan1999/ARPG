@@ -30,6 +30,7 @@ namespace DrownedStar.Game.UI
         private Vector2 _pointing;
         private float _thinkIn;
         private int _zoom = 2;
+        private static readonly Unity.Profiling.ProfilerMarker GuideTime = new("Ui.Guide"), MapTime = new("Ui.Map");
 
         /// <summary>Builds it: signs and arrow in the layer over the world, the minimap in the fixed one.</summary>
         public Wayfinder(GameUi ui, VisualElement world, VisualElement hud)
@@ -113,8 +114,7 @@ namespace DrownedStar.Game.UI
             if (thought)
             {
                 _thinkIn = ThinkEvery;
-                Goal = _guide.Main();
-                Side = _guide.Side();
+                using (GuideTime.Auto()) { Goal = _guide.Main(); Side = _guide.Side(); }
                 // One knows one's way around town.
                 _s.World.Explored.Reveal(CurrentMap, _s.Player.Position, _s.World.IsInTown ? double.PositiveInfinity : ExploredMap.RevealRadius);
                 _place.text = CurrentMap.Zone.Name + "   [" + _ui.Input.KeyName("map_overlay") + "] Map";
@@ -122,7 +122,7 @@ namespace DrownedStar.Game.UI
             if (_ui.Input.Pressed("minimap_zoom_in")) _zoom = Mathf.Min(_zoom + 1, Zooms.Length - 1);
             if (_ui.Input.Pressed("minimap_zoom_out")) _zoom = Mathf.Max(_zoom - 1, 0);
             _mini.Scale = Zooms[_zoom];
-            Fill(_mini);
+            using (MapTime.Auto()) Fill(_mini);
             Camera cam = _ui.Host.WorldCamera;
             PointAtGoal(cam);
             Signs(cam);

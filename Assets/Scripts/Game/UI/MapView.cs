@@ -25,6 +25,8 @@ namespace DrownedStar.Game.UI
         private readonly List<Label> _labels = new List<Label>();
         private readonly List<Mark> _shown = new List<Mark>();
         private Texture2D _picture;
+        private readonly Color32[] _cell = new Color32[CellPixels * CellPixels];
+        private byte[] _painted;
         private ZoneMap _map;
         private int _version = -1, _used;
         private readonly List<Rect> _taken = new List<Rect>();
@@ -83,35 +85,47 @@ namespace DrownedStar.Game.UI
 
         // ------------------------------------------------------------------ the ground
 
+        // Only the cells that changed since the last time are painted: all of a large area at once takes as long as several frames.
         private void Paint(ZoneMap map)
         {
+            bool other = _picture == null || _map == null || _map.Id != map.Id;
             _map = map;
             _version = _s.World.Explored.Version;
-            int w = map.Width * CellPixels, h = map.Height * CellPixels;
-            if (_picture == null || _picture.width != w || _picture.height != h)
+            int w = map.Width * CellPixels, h = map.Height * CellPixels, cells = map.Width * map.Height;
+            if (other)
             {
                 if (_picture != null) Object.Destroy(_picture);
                 _picture = new Texture2D(w, h, TextureFormat.RGBA32, false) { filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp };
+                _picture.SetPixels32(new Color32[w * h]);
+                _painted = new byte[(cells + 7) / 8];
+                _sheet.style.backgroundImage = Background.FromTexture2D(_picture);
             }
-            var pixels = new Color32[w * h];
-            for (int r = 0; r < map.Height; r++)
-                for (int c = 0; c < map.Width; c++)
-                {
-                    if (!_s.World.Explored.IsSeen(map, c, r)) continue;
-                    char s = map[c, r];
-                    bool open = map.IsWalkable(c, r);
-                    Color32 fill = s == '~' ? Deep : !open ? Clear : s == ',' ? Wet : ":=<>Wv^+".IndexOf(s) >= 0 ? Road : Ground;
-                    for (int y = 0; y < CellPixels; y++)
-                        for (int x = 0; x < CellPixels; x++)
-                        {
-                            // A line where the ground ends.
-                            bool edge = open && ((x == 0 && Shut(map, c - 1, r)) || (x == CellPixels - 1 && Shut(map, c + 1, r)) || (y == 0 && Shut(map, c, r + 1)) || (y == CellPixels - 1 && Shut(map, c, r - 1)));
-                            pixels[((map.Height - 1 - r) * CellPixels + y) * w + c * CellPixels + x] = edge ? Wall : fill;
-                        }
-                }
-            _picture.SetPixels32(pixels);
-            _picture.Apply();
-            _sheet.style.backgroundImage = Background.FromTexture2D(_picture);
+            byte[] seen = _s.World.Explored.Seen(map);
+            bool changed = other;
+            for (int b = 0; b < _painted.Length; b++)
+            {
+                byte now = seen != null && b < seen.Length ? seen[b] : (byte)0;
+                int differs = now ^ _painted[b];
+                if (differs == 0) continue;
+                for (int bit = 0; bit < 8 && b * 8 + bit < cells; bit++)
+                    if ((differs & (1 << bit)) != 0) PaintCell(map, (b * 8 + bit) % map.Width, (b * 8 + bit) / map.Width, (now & (1 << bit)) != 0);
+                _painted[b] = now;
+                changed = true;
+            }
+            if (changed) _picture.Apply();
+        }
+
+        private void PaintCell(ZoneMap map, int c, int r, bool seen)
+        {
+            char s = map[c, r];
+            bool open = seen && map.IsWalkable(c, r);
+            Color32 fill = !seen ? Clear : s == '~' ? Deep : !open ? Clear : s == ',' ? Wet : ":=<>Wv^+".IndexOf(s) >= 0 ? Road : Ground;
+            // A line where the ground ends.
+            bool west = open && Shut(map, c - 1, r), east = open && Shut(map, c + 1, r), south = open && Shut(map, c, r + 1), north = open && Shut(map, c, r - 1);
+            for (int y = 0; y < CellPixels; y++)
+                for (int x = 0; x < CellPixels; x++)
+                    _cell[y * CellPixels + x] = (x == 0 && west) || (x == CellPixels - 1 && east) || (y == 0 && south) || (y == CellPixels - 1 && north) ? Wall : fill;
+            _picture.SetPixels32(c * CellPixels, (map.Height - 1 - r) * CellPixels, CellPixels, CellPixels, _cell);
         }
 
         private static bool Shut(ZoneMap map, int c, int r) => map[c, r] != '~' && !map.IsWalkable(c, r);

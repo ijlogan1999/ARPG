@@ -109,6 +109,26 @@ namespace DrownedStar.Core.Tests
         }
 
         [Fact]
+        public void RevealMarksExactlyTheCellsWithinSight()
+        {
+            GameDatabase db = TestData.Db;
+            foreach (ZoneDef zone in db.Zones)
+                for (int n = 0; n < zone.Submaps.Count; n++)
+                {
+                    var map = new ZoneMap(db, zone, n);
+                    foreach ((int c, int r) in new[] { (0, 0), (map.Width / 2, map.Height / 2), (map.Width - 1, map.Height - 1), (map.Width / 3, 0) })
+                    {
+                        var seen = new ExploredMap();
+                        Position3 at = map.Center(c, r);
+                        seen.Reveal(map, at);
+                        for (int y = 0; y < map.Height; y++)
+                            for (int x = 0; x < map.Width; x++)
+                                Assert.Equal(ZoneMap.Distance(map.Center(x, y), at) <= ExploredMap.RevealRadius, seen.IsSeen(map, x, y));
+                    }
+                }
+        }
+
+        [Fact]
         public void SeenGroundIsKeptInTheSave()
         {
             var s = In("z01_rail_cut");

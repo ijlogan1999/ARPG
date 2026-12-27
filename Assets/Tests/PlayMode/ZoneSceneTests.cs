@@ -115,7 +115,7 @@ namespace DrownedStar.Tests
             int frames = 0, collected = System.GC.CollectionCount(0);
             bool cleanup = false; // memory was cleaned up in the slowest frame
             string what = "";
-            var parts = new[] { "BehaviourUpdate", "Game.Ai", "Game.Arrivals", "Game.Enemies", "Game.Attacks", "Game.Actions", "Game.Save", "Game.Ui" }
+            var parts = new[] { "BehaviourUpdate", "Game.Ai", "Game.Arrivals", "Game.Enemies", "Game.Attacks", "Game.Actions", "Game.Save", "Game.Ui", "Ui.Layout", "Ui.Skills", "Ui.Way", "Ui.Guide", "Ui.Map", "Ui.Tracker", "Ui.Overlay", "GC.Collect" }
                 .Select(n => (n, Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Scripts, n))).ToArray();
             while (Time.realtimeSinceStartup - start < 6)
             {

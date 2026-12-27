@@ -238,18 +238,24 @@ namespace DrownedStar.Game.UI
             int points = _s.Constellation.PointsAvailable;
             _points.Show(points > 0 && _s.HasMagic);
             _points.text = points > 0 ? "★ " + points + " to spend (" + _ui.Input.KeyName("constellation") + ")" : "";
-            TickSkills(p);
-            _widget.Refresh();
-            TickStatuses(p);
-            if (Wayfinder.Tick(_trackerDirty)) _trackerDirty = true; // distances change
-            if (_trackerDirty) { RebuildTracker(); _tracker.Show(_tracker.childCount > 0); }
+            using (SkillTime.Auto())
+            {
+                TickSkills(p);
+                _widget.Refresh();
+                TickStatuses(p);
+            }
+            using (WayTime.Auto()) if (Wayfinder.Tick(_trackerDirty)) _trackerDirty = true; // distances change
+            using (TrackerTime.Auto()) if (_trackerDirty) { RebuildTracker(); _tracker.Show(_tracker.childCount > 0); }
             _prompt.Show(!string.IsNullOrEmpty(Prompt));
             _promptText.text = Prompt ?? "";
             _banner.Show(Time.unscaledTime < _bannerUntil && _ui.Find<AreaMapScreen>() == null);
             if (Time.unscaledTime > _subtitleUntil) NextSubtitle();
-            AiAgent hurt = Overlay.Tick(dt);
+            AiAgent hurt;
+            using (OverlayTime.Auto()) hurt = Overlay.Tick(dt);
             TickBoss(_s.Boss ?? hurt, dt);
         }
+
+        private static readonly Unity.Profiling.ProfilerMarker SkillTime = new("Ui.Skills"), WayTime = new("Ui.Way"), TrackerTime = new("Ui.Tracker"), OverlayTime = new("Ui.Overlay");
 
         // Before the artifact there is only a weapon: what comes later is not shown at all, so nothing looks broken.
         private void ShowMagic()

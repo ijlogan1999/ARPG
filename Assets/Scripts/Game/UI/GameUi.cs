@@ -165,7 +165,7 @@ namespace DrownedStar.Game.UI
         {
             if (_root?.panel == null) return;
             Vector2 mouse = MousePosition();
-            PointerOverWindow = _root.panel.Pick(mouse) != null;
+            using (PickTime.Auto()) PointerOverWindow = _root.panel.Pick(mouse) != null; // lays out everything that has changed
             PointerOverUi = Held != null || PointerOverWindow;
             bool typing = _root.panel.focusController?.focusedElement is TextElement || _root.panel.focusController?.focusedElement is TextField;
             if (!typing && Input != null && !Input.IsRebinding) ReadKeys();
@@ -176,6 +176,8 @@ namespace DrownedStar.Game.UI
             if (_notice.IsShown() && Time.unscaledTime > _noticeUntil) _notice.Show(false);
             _notice.style.top = Hud != null && Hud.ShowsBoss ? 120 : 30; // below the life bar
         }
+
+        private static readonly Unity.Profiling.ProfilerMarker PickTime = new Unity.Profiling.ProfilerMarker("Ui.Layout");
 
         private void ReadKeys()
         {

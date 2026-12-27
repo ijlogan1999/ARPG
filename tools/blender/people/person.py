@@ -90,6 +90,7 @@ class Person(Pl.Plain, K.Man):
         red = (.8 * bl([0, -.125, .030], .020) + .5 * (bl([.045, -.085, .015], .026) + bl([-.045, -.085, .015], .026)) + .5 * (bl([.080, .0, .035], .025) + bl([-.080, .0, .035], .025))) * hd
         dark = (bl([.033, -.10, .045], .013) + bl([-.033, -.10, .045], .013)) * hd
         beard = smoothstep((-.030 - q[:, 2]) / .022) * smoothstep((-.030 - q[:, 1]) / .04) * hd * smoothstep((q[:, 2] + .150) / .03) * s.spec.get("stubble", 0); rgb = rgb * (1 - beard[:, None] * (.42 + .10 * noise(V, .004, 5)[:, None]) * np.array([1, .95, .82]))
+        paw = np.clip(s.b.bone(("Hand", "Thumb", "Index", "Middle", "Ring", "Little")), 0, 1)[:, None] * (.8 + .2 * noise(V, .02, 77)[:, None]); rgb = rgb * (1 - paw * np.array([.12, .24, .26]))  # hands that work out of doors
         rgb = rgb * (1 - .30 * red[:, None] * np.array([.2, 1, 1.05])) * (1 - .22 * dark[:, None]); return V, np.clip(rgb, 0, 1), glow, rough
 
     def jacket(s, col, inside, hem=.80, closed=True, last=-.02, collar=True, openat=0, cloth=None, **kw):
@@ -187,7 +188,7 @@ class Person(Pl.Plain, K.Man):
             th = (sg * (-np.pi / 2 + 2 * np.pi * np.linspace(0, 1, nc)) + np.pi) % (2 * np.pi) - np.pi; b = np.linspace(-np.pi, np.pi, 49); q0 = X[min(2, n - 1), :, :2]; d0 = q0 - (q0.min(0) + q0.max(0)) / 2; t0 = np.arctan2(d0[:, 0], -d0[:, 1]); o = np.argsort(t0); R = np.interp(th, t0[o], np.linalg.norm(d0, axis=1)[o], period=2 * np.pi); R = np.minimum(R, np.median(R) * 1.25)
             for _ in range(3): R[:-1] = .25 * np.roll(R[:-1], 1) + .5 * R[:-1] + .25 * np.roll(R[:-1], -1); R[-1] = R[0]
             f0 = np.clip(np.cos(th), 0, 1); hem = .082 + .044 * f0 ** 1.5 + .003 * np.sin(th * 2 + sg); t = np.linspace(0, 1, n)[:, None]; Z = X[0, :, 2] * (1 - t) + hem * t; TH = np.broadcast_to(th, Z.shape); u = np.clip((Z - .10) / (hip - .14), 0, 1); q = .35 * smoothstep(u) + .65 * u
-            wide, crease, turnup = LEGS.get(s.spec['id'], (1.0, 0, 0)); rn = (R * .985 * q + hw * wide * (1 - q)) * (1 + .055 * np.exp(-(TH / .24) ** 2) + .045 * np.exp(-((np.pi - np.abs(TH)) / .26) ** 2) - .025 * np.exp(-((np.abs(TH) - .8) / .4) ** 2)); rn = rn - .009 * np.exp(-((Z - hem - .070 - .030 * np.sin(TH + .7 * sg)) / .016) ** 2) * smoothstep(np.cos(TH) + .2) + .0075 * np.exp(-((Z - .50) / .085) ** 2) * ((1 - np.abs(np.sin((Z - .50) / .021 + 1.5 * np.abs(TH) + sg * .5 * np.sin(TH)))) ** 1.5 - .40) * (.35 + .65 * smoothstep((np.abs(TH) - .5) / .8)) - .004 * np.exp(-((Z - .53 - .03 * np.sin(TH * 2 + sg)) / .024) ** 2) * (.5 - .5 * np.cos(TH))
+            wide, crease, turnup = LEGS.get(s.spec['id'], (1.0, 0, 0)); rn = (R * .985 * q + hw * wide * (1 - q)) * (1 + .055 * np.exp(-(TH / .24) ** 2) + .045 * np.exp(-((np.pi - np.abs(TH)) / .26) ** 2) - .025 * np.exp(-((np.abs(TH) - .8) / .4) ** 2)); rn = rn - .015 * np.exp(-((Z - hem - .070 - .030 * np.sin(TH + .7 * sg)) / .016) ** 2) * smoothstep(np.cos(TH) + .2) + .0150 * np.exp(-((Z - .50) / .085) ** 2) * ((1 - np.abs(np.sin((Z - .50) / .021 + 1.5 * np.abs(TH) + sg * .5 * np.sin(TH)))) ** 1.5 - .40) * (.35 + .65 * smoothstep((np.abs(TH) - .5) / .8)) - .004 * np.exp(-((Z - .53 - .03 * np.sin(TH * 2 + sg)) / .024) ** 2) * (.5 - .5 * np.cos(TH))
             rn = rn + crease * np.exp(-(TH / .13) ** 2) * smoothstep((Z - .16) / .10) + turnup * smoothstep((hem + .052 - Z) / .006)  # an ironed crease; a turn-up stands off the leg
             C = np.stack([np.interp(Z, h, c[:, a]) for a in (0, 1)], 2)
             if S + "Boot" in s.P:  # clear of the shoe all round, and nobody sees the shaft under the cloth
@@ -393,7 +394,7 @@ class Person(Pl.Plain, K.Man):
             for S, sd in (("Left", 1.0), ("Right", -1.0)):
                 a, w, u0 = s.J2[S + "LowerArm"], s.J2[S + "Hand"], s.J2[S + "UpperArm"]; u = w - a; l = np.linalg.norm(u); u = u / l; X = V - a; t = X @ u; R = X - t[:, None] * u; rad = np.linalg.norm(R, axis=1); on = smoothstep((.135 - rad) / .02) * (V[:, 0] * sd > abs(u0[0]) + .03)
                 fr = np.array([0, -1.0, 0]) - u * -u[1]; fr /= np.linalg.norm(fr); si = np.cross(u, fr); th = np.arctan2(R @ si, R @ fr); inner = .5 + .5 * np.cos(th); wob = noise(V, .06, 90 + (sd > 0)); el = np.exp(-(t / .062) ** 2); cu = np.exp(-((t - l * .80) / .050) ** 2)
-                h = el * inner * ridge(t / .0145 + 1.3 * np.abs(np.sin(th)) * np.sign(t) + 1.6 * wob) + .55 * el * (1 - inner) * ridge(t / .021 + .9 * th + 1.8 * wob) + .60 * cu * ridge(t / .0135 + 1.1 * np.sin(th + sd) + 1.5 * wob) + .30 * np.exp(-((t + .13) / .06) ** 2) * ridge(t / .023 + 1.4 * th + 2 * wob); V += N * (by * h * on)[:, None]
+                h = el * inner * ridge(t / .0145 + 1.3 * np.abs(np.sin(th)) * np.sign(t) + 1.6 * wob) + .55 * el * (1 - inner) * ridge(t / .021 + .9 * th + 1.8 * wob) + .60 * cu * ridge(t / .0135 + 1.1 * np.sin(th + sd) + 1.5 * wob) + .16 * np.exp(-((t + .13) / .06) ** 2) * ridge(t / .030 + 1.2 * th + 1.5 * wob); V += N * (by * h * on)[:, None]
             s.P[k] = (V.astype(np.float32), F, *r)
 
     def clear_sleeves(s, keep=.30):
@@ -438,6 +439,8 @@ class Person(Pl.Plain, K.Man):
             else: d, i = t.query(np.asarray(V, float), k=12); q = 1 / (d + .004) ** 2; w = (W[i] * (q / q.sum(1, keepdims=True))[..., None]).sum(1)
             if k.startswith(("LeftBoot", "LeftSole", "RightBoot", "RightSole")): S = k[:4] if k[0] == "L" else k[:5]; toe = names.index(S + "Toes"); z = w[:, toe].copy(); w = w * 0; w[:, toe] = np.clip(z, 0, 1); w[:, names.index(S + "Foot")] = 1 - w[:, toe]
             D[k + "|W"] = (w / w.sum(1, keepdims=True)).astype(np.float32)
+        for k, (on, base) in s.__dict__.get("stuck", {}).items():  # what stands on a cloth goes with the place it stands on, all of it alike
+            if k in s.P and on in s.P: D[k + "|W"] = D[on + "|W"][T.cKDTree(np.asarray(s.P[on][0], float)).query(base)[1]]
         D.update(bones=np.array(names), J=np.array([s.J2[n] for n in names]), Tn=np.array(list(s.T2)), T=np.array([s.T2[n] for n in s.T2]), height=np.float32(s.spec["height"]), fixed=np.array(s.spec.get("fixed", []), dtype=str)); hasattr(s, "crotch") and D.update(crotch=np.float32(s.crotch)); np.savez_compressed(p, **D); return p
 
 

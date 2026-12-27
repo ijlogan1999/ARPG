@@ -70,10 +70,10 @@ namespace DrownedStar.Game.Animation
         private static readonly Dictionary<string, string[]> Falls = new Dictionary<string, string[]>
         {
             ["enemy_boss_tide_bishop"] = new[] { "death_kneel", "death_kneel" }, ["enemy_boss_tide_bishop_p2"] = new[] { "death_kneel", "death_kneel" }, ["enemy_boss_tide_bishop_p3"] = new[] { "death_front", "death_front" },
-            ["enemy_named_nell_greeley"] = new[] { "death_kneel", "death_kneel" }, ["enemy_hearer"] = new[] { "death_kneel", "death_front" },
+            ["enemy_named_nell_greeley"] = new[] { "death_front", "death_front" }, ["enemy_hearer"] = new[] { "death_kneel", "death_front" },
             ["enemy_mini_orchard_father"] = new[] { "death_front", "death_front" }, ["enemy_mini_orchard_father_p2"] = new[] { "death_front", "death_front" }, ["enemy_hue_scarecrow"] = new[] { "death_front", "death_front" },
-            ["enemy_grey_husk"] = new[] { "death_side", "death_front" }, ["enemy_gill_gutter"] = new[] { "death_back", "death_side" }, ["enemy_drowned_diver"] = new[] { "death_kneel", "death_kneel" },
-            ["enemy_congregation_gunman"] = new[] { "death_front", "death_side" }, ["enemy_elite_lantern_deacon"] = new[] { "death_front", "death_front" }, ["enemy_unseen_usher"] = new[] { "death_side", "death_kneel" }
+            ["enemy_grey_husk"] = new[] { "death_side", "death_front" }, ["enemy_gill_gutter"] = new[] { "death_back", "death_side" }, ["enemy_drowned_diver"] = new[] { "death_side", "death_side" },
+            ["enemy_congregation_gunman"] = new[] { "death_front", "death_side" }, ["enemy_elite_lantern_deacon"] = new[] { "death_front", "death_front" }, ["enemy_unseen_usher"] = new[] { "death_side", "death_front" }
         };
 
         /// <summary>How somebody falls. What stands out from the back (staff, branches, beam) must not end up under the body.</summary>

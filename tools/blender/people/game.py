@@ -128,7 +128,7 @@ def fallen(o, k):
         e = np.array([q.vertices[:] for q in o.data.edges]); n = np.maximum(np.bincount(e.ravel(), minlength=len(X)), 1); m = X[:, 1].astype(float)
         for _ in range(60): m = .4 * m + .6 * (np.bincount(e[:, 0], m[e[:, 1]], len(X)) + np.bincount(e[:, 1], m[e[:, 0]], len(X))) / n
         u = (m - .03) / .11; d = np.zeros_like(X); d[:, 1] = .03 + .11 * u / (1 + np.abs(u) ** 3) ** (1 / 3) - m; o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel()); return
-    t = np.clip((1.16 - z) / .22, 0, 1); t = t * t * (3 - 2 * t); h = np.interp(z, [.1, .5, .95, 1.15], [.070, .095, .135, .160]); c = np.interp(z, [.1, .5, 1.0], [.030, .010, .0])
+    t = np.clip((1.16 - z) / .22, 0, 1); t = t * t * (3 - 2 * t); h = np.interp(z, [.1, .5, .95, 1.15], [.070, .095, .135, .160]); c = np.interp(z, [.1, .5, 1.0], [.030, .010, .0]); h = h * (np.interp(z, [.3, .8], [1.25, 1.75]) if "spitter" in str(ID) else 1)
     if k == "sac":  # a skin of water: it runs to the lowest place and lies flat on the chest
         m = X[:, 1].max(); q = (X[:, 1] - m) * .42; a = np.clip((1.40 - z) / .25, 0, 1); d = np.zeros_like(X); d[:, 1] = (m + q - X[:, 1]) * a; d[:, 0] = X[:, 0] * .38 * a; o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel()); return
     u = (X[:, 1] - c) / h; y = c + (h + .005 * HANGS[k]) * u / (1 + np.abs(u) ** 3) ** (1 / 3) + .010 * np.sin(X[:, 0] * 31 + z * 9) * np.sign(u) * (k != "roots"); d = np.zeros_like(X)
