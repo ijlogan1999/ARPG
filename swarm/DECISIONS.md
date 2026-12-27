@@ -716,3 +716,7 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D802. The arm, and a shirt under a coat, end inside a long sleeve above the cuff (`clear_sleeves`). Reason: hidden layers can come through a bent elbow.
 - D803. Ada has a rounder child's face, the townswoman a slate scarf with a pale edge, the Zealot a low collar, the Gunfighter an even one. Reason: seventh outside review (adult jaw, scarf the colour of skin, neck slits hidden, ragged collar).
 - D804. The scarecrow's post ends at the shoulders; apron, captain's coat and the tree's fruit are matt; the gunman aims lower and level. Reason: seventh outside review.
+- D805. The scarecrow (`sickle`) and the Orchard-Father as a tree (`rooted`) have attack clips of their own. Reason: the sickle went through the hat, and with dropping hips the roots sank through the paving.
+- D806. Rolled cuffs are tied to upper arm and forearm. Reason: by the nearest skin their inner side followed the trunk, a spike of cloth under every raised arm.
+- D807. On the dead bishop the pleats of the robe are opened sideways as well as pressed flat. Reason: pressed only in depth every pleat became a sheet of its own.
+- D808. The spitter's apron band follows her real width, her sac is narrower under the chin, the scarecrow's sack ends inside the hat, draped folds are smoothed earlier (`unknot`). Reason: seventh outside review and own look at the pictures.

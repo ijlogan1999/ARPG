@@ -38,7 +38,7 @@ namespace DrownedStar.Editor.Art
 
         private static void AddClips(ClipLibrary library)
         {
-            var all = library.Entries.Where(e => !ClipLibrary.Holds.Contains(e.set) && !(e.set == ClipLibrary.Shared && (e.name == "death_kneel" || ClipLibrary.Holds.Any(h => e.name.StartsWith(h + "_enemy", StringComparison.Ordinal)))) && !e.set.StartsWith("people_", StringComparison.Ordinal) && !(e.set == ClipLibrary.Drowned && File.Exists("Assets/Art/Animations/Shared/A_drowned_" + e.name + ".fbx"))).ToList();
+            var all = library.Entries.Where(e => !ClipLibrary.Holds.Contains(e.set) && !(e.set == ClipLibrary.Shared && (e.name == "death_kneel" || ClipLibrary.Holds.Any(h => e.name.StartsWith(h + "_", StringComparison.Ordinal)))) && !e.set.StartsWith("people_", StringComparison.Ordinal) && !(e.set == ClipLibrary.Drowned && File.Exists("Assets/Art/Animations/Shared/A_drowned_" + e.name + ".fbx"))).ToList();
             foreach (string file in Directory.GetFiles("Assets/Art/Animations/Shared", "A_people_*.fbx").OrderBy(f => f, StringComparer.Ordinal))
             {
                 string id = Path.GetFileNameWithoutExtension(file).Substring(2);

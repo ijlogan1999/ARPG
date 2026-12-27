@@ -134,7 +134,13 @@ def fallen(o, k):
     u = (X[:, 1] - c) / h; y = c + (h + .005 * HANGS[k]) * u / (1 + np.abs(u) ** 3) ** (1 / 3) + .010 * np.sin(X[:, 0] * 31 + z * 9) * np.sign(u) * (k != "roots"); d = np.zeros_like(X)
     e = np.array([q.vertices[:] for q in o.data.edges]); n = np.maximum(np.bincount(e.ravel(), minlength=len(X)), 1); y = X[:, 1] + (y - X[:, 1]) * t; hem = np.clip((.62 - z) / .30, 0, 1); y = c + (y - c) * (1 - (.45 if z.min() < .30 else .0) * hem); side = np.sign(u); w = X[:, 0].astype(float)  # the hem has no body to lie on: it goes down furthest, and its torn ends do not stand up
     for _ in range(60 if "bishop" in str(ID) else 14): y = (1 - .55 * t) * y + .55 * t * (np.bincount(e[:, 0], y[e[:, 1]], len(X)) + np.bincount(e[:, 1], y[e[:, 0]], len(X))) / n
-    y = np.where(t > 0, y, X[:, 1]); d[:, 1] = y - X[:, 1]; d[:, 0] = w * .12 * t
+    wide = w.copy()
+    if "bishop" in str(ID) and z.min() < .30:  # a pleated robe: pressed flat only in depth, every pleat becomes a sheet of its own; opened sideways too it is one cloth
+        for _ in range(60): w = (1 - .55 * t) * w + .55 * t * (np.bincount(e[:, 0], w[e[:, 1]], len(X)) + np.bincount(e[:, 1], w[e[:, 0]], len(X))) / n
+        for a_ in np.arange(z.min(), 1.16, .04):  # as wide as before
+            q = np.abs(z - a_) < .03
+            if q.sum() > 8: w[q & (np.abs(z - a_) <= .02)] *= np.clip(np.percentile(np.abs(wide[q]), 95) / max(np.percentile(np.abs(w[q]), 95), 1e-4), 1, 1.5)
+    y = np.where(t > 0, y, X[:, 1]); d[:, 1] = y - X[:, 1]; d[:, 0] = w - wide + wide * .12 * t
     o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel())
 
 

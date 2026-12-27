@@ -334,7 +334,7 @@ class Person(Pl.Plain, K.Man):
         if B is not None: q = m[:, 0] > .01; d, N, _c = B.dist(V[q]); V[q] += N * np.maximum(.010 - d, 0)[:, None]
         s.P[k] = (V.astype(np.float32), F, *r)
 
-    def unknot(s, k, turns=14):
+    def unknot(s, k, turns=40, least=.28):
         """Where the draped cloth has folded over itself in a small knot (mostly in the crook of the arm) its inner side shows as a dark mark; there it is smoothed until every face looks the way its surroundings look."""
         V, F, *r = s.P[k]; V0 = np.asarray(V, float); _u, first, same = np.unique(np.round(V0 / .0006).astype(int), axis=0, return_index=True, return_inverse=True); same = same.ravel(); X = V0[first].copy(); Q = np.array([[same[a] for a in (t if len(t) == 4 else (*t, t[-1]))] for t in F])
         e = np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 3]], Q[:, [3, 0]]]); e = np.sort(e[e[:, 0] != e[:, 1]], 1); e, c = np.unique(e, axis=0, return_counts=True); n = np.maximum(np.bincount(e.ravel(), minlength=len(X)), 1)[:, None]; free = np.ones(len(X), bool); free[np.unique(e[c == 1])] = False
@@ -343,7 +343,7 @@ class Person(Pl.Plain, K.Man):
         for _ in range(turns):
             fn = np.cross(X[Q[:, 2]] - X[Q[:, 0]], X[Q[:, 3]] - X[Q[:, 1]]); N = np.zeros_like(X); [np.add.at(N, Q[:, x], fn) for x in range(4)]
             for _i in range(7): N = .4 * N + .6 * mean(N)
-            g = N[Q].sum(1); bad = (fn * g).sum(1) < .10 * np.linalg.norm(fn, axis=1) * np.linalg.norm(g, axis=1); found = found or int(bad.sum())
+            g = N[Q].sum(1); bad = (fn * g).sum(1) < least * np.linalg.norm(fn, axis=1) * np.linalg.norm(g, axis=1); found = found or int(bad.sum())
             if not bad.any(): break
             m = np.zeros(len(X)); m[np.unique(Q[bad])] = 1
             for _i in range(3): m = np.maximum(m, .85 * np.minimum(mean(m[:, None])[:, 0] * 4, 1))

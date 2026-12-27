@@ -5391,6 +5391,45 @@
    "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
   },
   {
+   "id": "A_rooted_cast_ground_punch",
+   "file": "Assets/Art/Animations/Shared/A_rooted_cast_ground_punch.fbx",
+   "length_s": 1.0,
+   "clip_s": 1.0,
+   "fps": 30,
+   "loop": false,
+   "root_motion": false,
+   "events": [],
+   "hit_at": 0.5,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
+   "id": "A_rooted_enemy_lunge",
+   "file": "Assets/Art/Animations/Shared/A_rooted_enemy_lunge.fbx",
+   "length_s": 1.0,
+   "clip_s": 1.0,
+   "fps": 30,
+   "loop": false,
+   "root_motion": false,
+   "events": [],
+   "hit_at": 0.5,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
+   "id": "A_rooted_enemy_roar",
+   "file": "Assets/Art/Animations/Shared/A_rooted_enemy_roar.fbx",
+   "length_s": 1.0,
+   "clip_s": 1.0,
+   "fps": 30,
+   "loop": false,
+   "root_motion": false,
+   "events": [],
+   "hit_at": 0.5,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
    "id": "A_run",
    "file": "Assets/Art/Animations/Shared/A_run.fbx",
    "length_s": 0.6333,
@@ -5478,6 +5517,19 @@
    "root_motion": false,
    "events": [],
    "hit_at": null,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
+   "id": "A_sickle_enemy_cast",
+   "file": "Assets/Art/Animations/Shared/A_sickle_enemy_cast.fbx",
+   "length_s": 1.0,
+   "clip_s": 1.0,
+   "fps": 30,
+   "loop": false,
+   "root_motion": false,
+   "events": [],
+   "hit_at": 0.5,
    "speed_mps": null,
    "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
   },

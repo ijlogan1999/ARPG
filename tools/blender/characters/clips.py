@@ -297,6 +297,25 @@ action("enemy_roar",
        (0.36, "s", pose(DROWNED, spi_p=34, head_p=20, hip_u=-0.20, rh_r=0.20, rh_u=1.0, rh_f=0.34, lh_r=-0.20, lh_u=1.0, lh_f=0.34, jaw=0)),
        (0.50, "i", pose(DROWNED, spi_p=-20, head_p=-30, hip_u=-0.08, hip_f=0.06, rh_r=0.66, rh_u=1.24, rh_f=-0.14, re_f=-1, lh_r=-0.66, lh_u=1.24, lh_f=-0.14, le_f=-1, jaw=36, rg=0.3, lg=0.3)),
        (0.80, "l", pose(DROWNED, spi_p=-22, head_p=-32, hip_u=-0.09, hip_f=0.06, rh_r=0.68, rh_u=1.20, rh_f=-0.16, re_f=-1, lh_r=-0.68, lh_u=1.20, lh_f=-0.16, le_f=-1, jaw=36, rg=0.3, lg=0.3)))
+# the scarecrow throws his arms wide: with both hands before the face the sickle goes through his hat
+action("sickle_enemy_cast",
+       (0.40, "s", pose(rh_r=0.62, rh_u=1.56, rh_f=0.16, re_r=1, re_u=-0.4, re_f=-0.2, rg=1, lh_r=-0.50, lh_u=1.60, lh_f=0.20, le_r=-1, le_u=-0.4, le_f=-0.2, lg=0.1, spi_p=-14, head_p=-20, hip_u=-0.02)),
+       (0.50, "i", pose(rh_r=0.62, rh_u=1.10, rh_f=0.46, re_r=1, re_u=-0.4, re_f=0, rg=1, lh_r=-0.24, lh_u=1.30, lh_f=0.68, le_r=-1, le_u=-0.4, le_f=0, lg=0.0, lw=-30, spi_p=20, head_p=-10, hip_f=0.10, hip_u=-0.10, lf_f=0.26)),
+       (0.72, "o", pose(rh_r=0.62, rh_u=1.04, rh_f=0.42, re_r=1, re_u=-0.4, re_f=0, rg=1, lh_r=-0.28, lh_u=1.26, lh_f=0.64, le_r=-1, le_u=-0.4, le_f=0, lg=0.0, lw=-30, spi_p=20, head_p=-10, hip_f=0.10, hip_u=-0.11, lf_f=0.26)))
+# the Orchard-Father as a tree: his roots hang on the hips and stand in the ground, so the hips stay where they are and everything comes from the back
+ROOTED = pose(DROWNED, hip_u=0, hip_f=0, hip_r=0, pel_p=0, pel_y=0)
+action("rooted_enemy_lunge",
+       (0.38, "s", pose(ROOTED, spi_p=-10, spi_y=-30, head_p=-4, head_y=26, rh_r=0.50, rh_u=1.24, rh_f=-0.30, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.34, lh_u=0.96, lh_f=0.30)),
+       (0.50, "i", pose(ROOTED, spi_p=34, spi_y=26, head_p=-28, head_y=-20, rh_r=0.16, rh_u=1.02, rh_f=0.86, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.46, lh_u=0.94, lh_f=0.06, le_r=-0.8, le_u=0, le_f=-0.5, lg=0.2)),
+       (0.70, "o", pose(ROOTED, spi_p=38, spi_y=32, head_p=-26, head_y=-24, rh_r=0.02, rh_u=0.92, rh_f=0.76, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.48, lh_u=0.92, lh_f=0.02, le_r=-0.8, le_u=0, le_f=-0.6, lg=0.4)))
+action("rooted_cast_ground_punch",
+       (0.32, "s", pose(ROOTED, rh_r=0.36, rh_u=1.72, rh_f=0.0, re_r=1, re_u=0.1, re_f=0, rg=1, lh_r=-0.36, lh_u=1.72, lh_f=0.0, le_r=-1, le_u=0.1, le_f=0, lg=1, spi_p=-14, head_p=-12)),
+       (0.50, "i", pose(ROOTED, rh_r=0.22, rh_u=0.72, rh_f=0.66, re_r=1, re_u=0.1, re_f=-0.2, rg=1, lh_r=-0.22, lh_u=0.72, lh_f=0.66, le_r=-1, le_u=0.1, le_f=-0.2, lg=1, spi_p=54, head_p=-36)),
+       (0.74, "o", pose(ROOTED, rh_r=0.22, rh_u=0.68, rh_f=0.64, re_r=1, re_u=0.1, re_f=-0.2, rg=1, lh_r=-0.22, lh_u=0.68, lh_f=0.64, le_r=-1, le_u=0.1, le_f=-0.2, lg=1, spi_p=56, head_p=-34)))
+action("rooted_enemy_roar",
+       (0.36, "s", pose(ROOTED, spi_p=30, head_p=16, rh_r=0.24, rh_u=1.06, rh_f=0.36, lh_r=-0.24, lh_u=1.06, lh_f=0.36, jaw=0)),
+       (0.50, "i", pose(ROOTED, spi_p=-18, head_p=-28, rh_r=0.66, rh_u=1.28, rh_f=-0.10, re_f=-1, lh_r=-0.66, lh_u=1.28, lh_f=-0.10, le_f=-1, jaw=36, rg=0.3, lg=0.3)),
+       (0.80, "l", pose(ROOTED, spi_p=-20, head_p=-30, rh_r=0.68, rh_u=1.24, rh_f=-0.12, re_f=-1, lh_r=-0.68, lh_u=1.24, lh_f=-0.12, le_f=-1, jaw=36, rg=0.3, lg=0.3)))
 # the gun in front of the right shoulder, the forearm straight behind it, the left hand under the barrel
 AIM = pose(SMG, rh_r=0.19, rh_u=1.13, rh_f=0.29, re_r=-0.05, re_u=-0.35, re_f=-1.0, lh_r=0.09, lh_u=1.15, lh_f=0.50, le_r=-0.6, le_u=-1.0, le_f=0.1, pel_y=-14, spi_y=-8, head_y=20, head_r=6)
 action("enemy_shoot", (0.26, "o", AIM), *[(0.50 + 0.04 * i, "l", pose(AIM, rh_f=0.26 if i % 2 else 0.29, lh_f=0.47 if i % 2 else 0.50, spi_p=6 if i % 2 else 9)) for i in range(9)])

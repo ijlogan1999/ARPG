@@ -19,9 +19,13 @@ namespace DrownedStar.Game.Animation
         public const string Pole = "pole";
         /// <summary>Attacks with a fork in the right hand and a load in the left.</summary>
         public const string Fork = "fork";
+        /// <summary>Clips for the scarecrow: the blade in his right hand stays clear of the hat.</summary>
+        public const string Sickle = "sickle";
+        /// <summary>Clips for somebody whose roots stand in the ground: the hips do not move.</summary>
+        public const string Rooted = "rooted";
 
         /// <summary>Sets whose clips are files of their own, A_set_name.</summary>
-        public static readonly string[] Holds = { Skirt, Pole, Fork };
+        public static readonly string[] Holds = { Skirt, Pole, Fork, Sickle, Rooted };
 
         private const int Stances = 3;
 
@@ -49,6 +53,8 @@ namespace DrownedStar.Game.Animation
             if (id == "enemy_named_nell_greeley" || id == "enemy_brine_spitter") sets.Add(Skirt);
             if (id == "enemy_elite_wreck_captain" || id == "enemy_tidebound_dockhand") sets.Add(Pole);
             if (id == "enemy_mini_orchard_father" || id == "enemy_boss_tide_bishop") sets.Add(Fork);
+            if (id == "enemy_hue_scarecrow") sets.Add(Sickle);
+            if (id == "enemy_mini_orchard_father_p2") sets.Add(Rooted);
             if (animSet == "drowned") sets.Add(Drowned);
             sets.Add(Shared);
             return sets.ToArray();

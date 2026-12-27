@@ -768,6 +768,26 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: 096f768224586384cb067afd18944ff0, type: 3}
     speed: 0
     loop: 0
+  - set: rooted
+    name: cast_ground_punch
+    clip: {fileID: -623603649343465320, guid: ee8f79cbe0f5f274d98467db68f5afcf, type: 3}
+    speed: 0
+    loop: 0
+  - set: rooted
+    name: enemy_lunge
+    clip: {fileID: -623603649343465320, guid: aecbb0d337f090f4ea377c488d555476, type: 3}
+    speed: 0
+    loop: 0
+  - set: rooted
+    name: enemy_roar
+    clip: {fileID: -623603649343465320, guid: 7ce90523f5754374fb1259ce54a11cc2, type: 3}
+    speed: 0
+    loop: 0
+  - set: sickle
+    name: enemy_cast
+    clip: {fileID: -623603649343465320, guid: f8c0ab63957178a4d98859eaf56d5b84, type: 3}
+    speed: 0
+    loop: 0
   - set: skirt
     name: enemy_lunge
     clip: {fileID: -623603649343465320, guid: 7836cdc09c6d04947b6cbb12941a0c74, type: 3}
