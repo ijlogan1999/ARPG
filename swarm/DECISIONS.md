@@ -805,3 +805,7 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D891. The wide light and dark clouds on cloth have a third of their strength, sleeves of coats 28 % less room. Reason: three reviews saw airbrush instead of cloth, two saw tubes instead of shoulders.
 - D892. Where one layer covers another, the lower one is pressed behind it or the upper one lifted off it (behind, above in game.py); nothing is cut away. Reason: cutting the bishop's alb tore holes at armhole and hem.
 - D893. A change to a face moves skin and the inside of the mouth together. Reason: pressing the cheek in along its normals pushed the inside out as a dark fleck.
+- D894. The weakest small props are built again in tools/blender/env/made.py (salt barrel, car, candle rack, lamp posts, lanterns, bookcases, display cases): same names, sizes and lights as before. Reason: they were still boxes, cylinders and balls next to finished figures.
+- D895. The safe-haven lamp has a painted black hood with brass only in the cage and cap. Reason: a whole brass roof read as gold.
+- D896. The ritual dagger has a model (WP_Ritual_Dagger): a flensing knife ground down, one arm of the guard missing, a sounding lead as pommel; all three dagger bases share it. Reason: its bearer went empty-handed.
+- D897. The back of a thin sheet shares its corners (common.double_open_thin). Reason: seen from behind, curved sheets came out in facets.

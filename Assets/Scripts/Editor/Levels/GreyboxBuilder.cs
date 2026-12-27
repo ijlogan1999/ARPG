@@ -87,6 +87,13 @@ namespace DrownedStar.Editor.Levels
             Debug.Log("[Greybox] built " + ScenePath);
         }
 
+        /// <summary>Item classes and Rite props that have a model.</summary>
+        internal static readonly (string id, string model)[] Weapons =
+        {
+            ("revolver", "WP_Revolver_Service"), ("shotgun", "WP_Shotgun_Coach"), ("tommy_gun", "WP_TommyGun_M1928"),
+            ("tome", "WP_Tome_Grimoire"), ("brass_knuckles", "WP_BrassKnuckles"), ("sceptre", "WP_Relic_Sceptre"), ("ritual_dagger", "WP_Ritual_Dagger"), ("reliquary", "WP_Relic_Sceptre"),
+        };
+
         internal static ViewCatalog BuildCatalog(GameDatabase db)
         {
             var classes = new List<ViewCatalog.Entry>();
@@ -96,8 +103,7 @@ namespace DrownedStar.Editor.Levels
 
             // Item classes and Rite props that have a model.
             var props = new List<ViewCatalog.Entry>();
-            foreach ((string id, string model) in new[] { ("revolver", "WP_Revolver_Service"), ("shotgun", "WP_Shotgun_Coach"), ("tommy_gun", "WP_TommyGun_M1928"),
-                ("tome", "WP_Tome_Grimoire"), ("brass_knuckles", "WP_BrassKnuckles"), ("sceptre", "WP_Relic_Sceptre"), ("reliquary", "WP_Relic_Sceptre") })
+            foreach ((string id, string model) in Weapons)
                 props.Add(new ViewCatalog.Entry { id = id, prefab = Entry(model, "Weapons").prefab });
 
             // Things a zone is furnished with at run time.

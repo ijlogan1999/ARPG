@@ -86,7 +86,7 @@ MATS = {
     "rubber": dict(col="#1E1E1E", rough=0.8),
     "leather_worn": dict(col="#3A2C20", rough=0.55),
     "coal": dict(col="#1E1E1E", rough=0.7),
-    "salt_crust": dict(col="#D8D2C4", rough=0.9),
+    "salt_crust": dict(col="#B4AEA2", rough=0.9),
     "paper_aged": dict(col="#D8CDB4", rough=0.9),
     "wax_candle": dict(col="#D8CDB4", rough=0.6),
     "museum_paint": dict(col="#5F7A66", rough=0.55, tex="museum_paint"),
@@ -480,8 +480,16 @@ class MeshBuilder:
         if not ids:
             return
         bm = self.bm
+        bm.normal_update()
+        twins = {}  # one vertex per vertex, so that the back is as smooth as the front
+
+        def twin(v):
+            if v not in twins:
+                twins[v] = bm.verts.new(v.co - v.normal * 0.002)
+            return twins[v]
+
         for f in [f for f in self._open_faces if f.is_valid and f.material_index in ids]:
-            vs = [bm.verts.new(v.co + f.normal * -0.002) for v in reversed(f.verts)]
+            vs = [twin(v) for v in reversed(f.verts)]
             g = bm.faces.new(vs)
             g.material_index = f.material_index
 

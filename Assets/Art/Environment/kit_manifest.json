@@ -571,7 +571,7 @@
    "metallic": 0.0
   },
   "M_salt_crust": {
-   "albedo_srgb": "#D8D2C4",
+   "albedo_srgb": "#B4AEA2",
    "roughness": 0.9,
    "metallic": 0.0
   },
@@ -8188,11 +8188,11 @@
    "lods": [
     {
      "name": "PR_Barrel_LOD0",
-     "tris": 3176
+     "tris": 3944
     },
     {
      "name": "PR_Barrel_LOD1",
-     "tris": 1270
+     "tris": 1576
     }
    ],
    "materials": [
@@ -8216,7 +8216,7 @@
     0.64,
     0.65
    ],
-   "height_m": 0.93,
+   "height_m": 1.0,
    "bounds_min": [
     -0.322,
     0.0,
@@ -8224,24 +8224,25 @@
    ],
    "bounds_max": [
     0.322,
-    0.934,
+    0.999,
     0.325
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Barrel_Salt_LOD0",
-     "tris": 3576
+     "tris": 6612
     },
     {
      "name": "PR_Barrel_Salt_LOD1",
-     "tris": 1430
+     "tris": 2644
     }
    ],
    "materials": [
     "M_wood_dock_wet",
     "M_iron_rusted",
-    "M_salt_crust"
+    "M_salt_crust",
+    "M_wood_floor"
    ],
    "sockets": [],
    "tags": [
@@ -8717,34 +8718,35 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.83,
-    0.47
+    0.81,
+    0.49
    ],
-   "height_m": 3.82,
+   "height_m": 3.85,
    "bounds_min": [
-    -0.413,
+    -0.403,
     0.0,
-    -0.233
+    -0.245
    ],
    "bounds_max": [
-    0.413,
-    3.82,
-    0.233
+    0.403,
+    3.845,
+    0.245
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_GasLampPost_LOD0",
-     "tris": 602
+     "tris": 2744
     },
     {
      "name": "PR_GasLampPost_LOD1",
-     "tris": 240
+     "tris": 1096
     }
    ],
    "materials": [
     "M_iron_painted_black",
     "M_glass_grimy",
+    "M_brass_tarnished",
     "M_lamp_glow"
    ],
    "sockets": [
@@ -8975,36 +8977,38 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.21,
-    0.54
+    0.25,
+    0.53
    ],
-   "height_m": 0.6,
+   "height_m": 0.62,
    "bounds_min": [
-    -0.105,
-    1.6,
+    -0.126,
+    1.578,
     -0.04
    ],
    "bounds_max": [
-    0.105,
+    0.126,
     2.2,
-    0.495
+    0.491
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_HavenLamp_BarnLantern_LOD0",
-     "tris": 468
+     "tris": 2272
     },
     {
      "name": "PR_HavenLamp_BarnLantern_LOD1",
-     "tris": 186
+     "tris": 908
     }
    ],
    "materials": [
     "M_wood_dock_wet",
     "M_iron_rusted",
+    "M_brass_tarnished",
     "M_glass_grimy",
-    "M_lamp_glow"
+    "M_lamp_glow",
+    "M_wood_dark"
    ],
    "sockets": [
     {
@@ -9033,7 +9037,7 @@
     0.82,
     0.83
    ],
-   "height_m": 3.57,
+   "height_m": 3.54,
    "bounds_min": [
     -0.414,
     -0.053,
@@ -9041,18 +9045,18 @@
    ],
    "bounds_max": [
     0.411,
-    3.518,
+    3.485,
     0.42
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_HavenLamp_Post_LOD0",
-     "tris": 1270
+     "tris": 4850
     },
     {
      "name": "PR_HavenLamp_Post_LOD1",
-     "tris": 508
+     "tris": 1940
     }
    ],
    "materials": [
@@ -9213,35 +9217,37 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    0.21,
-    0.19
+    0.25,
+    0.31
    ],
-   "height_m": 0.46,
+   "height_m": 0.36,
    "bounds_min": [
-    -0.105,
+    -0.126,
     0.0,
-    -0.095
+    -0.22
    ],
    "bounds_max": [
-    0.105,
-    0.455,
-    0.095
+    0.126,
+    0.358,
+    0.091
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Lantern_Kerosene_LOD0",
-     "tris": 428
+     "tris": 2232
     },
     {
      "name": "PR_Lantern_Kerosene_LOD1",
-     "tris": 170
+     "tris": 892
     }
    ],
    "materials": [
     "M_iron_rusted",
+    "M_brass_tarnished",
     "M_glass_grimy",
-    "M_lamp_glow"
+    "M_lamp_glow",
+    "M_wood_dark"
    ],
    "sockets": [
     {
@@ -9309,29 +9315,29 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    1.86,
-    3.84
+    1.72,
+    3.72
    ],
    "height_m": 2.03,
    "bounds_min": [
-    -0.93,
+    -0.86,
     -0.005,
-    -1.772
+    -1.657
    ],
    "bounds_max": [
-    0.93,
-    2.03,
-    2.073
+    0.86,
+    2.027,
+    2.064
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_ModelT_LOD0",
-     "tris": 3980
+     "tris": 11210
     },
     {
      "name": "PR_ModelT_LOD1",
-     "tris": 1592
+     "tris": 4483
     }
    ],
    "materials": [
@@ -9341,8 +9347,9 @@
     "M_iron_painted_black",
     "M_car_paint_black",
     "M_coal",
+    "M_leather_worn",
     "M_glass_grimy",
-    "M_leather_worn"
+    "M_clapboard_painted_green"
    ],
    "sockets": [
     {
@@ -9802,38 +9809,38 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.5,
-    0.94
+    3.52,
+    1.0
    ],
    "height_m": 2.23,
    "bounds_min": [
-    -1.75,
+    -1.76,
     0.0,
-    -0.47
+    -0.5
    ],
    "bounds_max": [
-    1.75,
-    2.23,
-    0.47
+    1.76,
+    2.225,
+    0.5
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Bookcase_LOD0",
-     "tris": 2640
+     "tris": 19140
     },
     {
      "name": "PR_Museum_Bookcase_LOD1",
-     "tris": 1056
+     "tris": 7656
     }
    ],
    "materials": [
     "M_mahogany",
-    "M_clapboard_painted_green",
-    "M_leather_worn",
-    "M_canvas_dark",
+    "M_velvet_red",
     "M_burlap",
-    "M_velvet_red"
+    "M_canvas_dark",
+    "M_clapboard_painted_green",
+    "M_leather_worn"
    ],
    "sockets": [],
    "tags": []
@@ -9847,35 +9854,35 @@
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
     3.5,
-    2.33
+    2.34
    ],
-   "height_m": 2.38,
+   "height_m": 2.26,
    "bounds_min": [
     -1.75,
-    0.0,
-    -1.142
+    -0.004,
+    -1.173
    ],
    "bounds_max": [
     1.75,
-    2.378,
-    1.191
+    2.258,
+    1.167
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Bookcase_Ruin_LOD0",
-     "tris": 2284
+     "tris": 12470
     },
     {
      "name": "PR_Museum_Bookcase_Ruin_LOD1",
-     "tris": 912
+     "tris": 4988
     }
    ],
    "materials": [
     "M_mahogany_rotten",
-    "M_canvas_dark",
     "M_leather_worn",
     "M_burlap",
+    "M_canvas_dark",
     "M_paper_aged",
     "M_ooze_black"
    ],
@@ -9973,35 +9980,35 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.0,
-    1.5
+    3.02,
+    1.52
    ],
    "height_m": 2.1,
    "bounds_min": [
-    -1.5,
+    -1.51,
     0.0,
-    -0.75
+    -0.76
    ],
    "bounds_max": [
-    1.5,
-    2.1,
-    0.75
+    1.51,
+    2.104,
+    0.76
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Bones_LOD0",
-     "tris": 7040
+     "tris": 8816
     },
     {
      "name": "PR_Museum_Case_Bones_LOD1",
-     "tris": 2816
+     "tris": 3526
     }
    ],
    "materials": [
     "M_mahogany",
-    "M_velvet_red",
     "M_brass_tarnished",
+    "M_velvet_red",
     "M_glass_museum",
     "M_bone",
     "M_canvas_dark",
@@ -10018,29 +10025,29 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.52,
+    3.53,
     2.4
    ],
-   "height_m": 2.22,
+   "height_m": 2.23,
    "bounds_min": [
-    -1.677,
+    -1.686,
     -0.0,
     -1.06
    ],
    "bounds_max": [
     1.846,
-    2.223,
+    2.227,
     1.336
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Bones_Ruin_LOD0",
-     "tris": 8796
+     "tris": 10360
     },
     {
      "name": "PR_Museum_Case_Bones_Ruin_LOD1",
-     "tris": 3518
+     "tris": 4144
     }
    ],
    "materials": [
@@ -10065,35 +10072,35 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.0,
-    1.5
+    3.02,
+    1.52
    ],
    "height_m": 2.1,
    "bounds_min": [
-    -1.5,
+    -1.51,
     0.0,
-    -0.75
+    -0.76
    ],
    "bounds_max": [
-    1.5,
-    2.1,
-    0.75
+    1.51,
+    2.104,
+    0.76
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Mummy_LOD0",
-     "tris": 5940
+     "tris": 7716
     },
     {
      "name": "PR_Museum_Case_Mummy_LOD1",
-     "tris": 2375
+     "tris": 3086
     }
    ],
    "materials": [
     "M_mahogany",
-    "M_velvet_red",
     "M_brass_tarnished",
+    "M_velvet_red",
     "M_glass_museum",
     "M_coffin_paint",
     "M_gilt",
@@ -10117,7 +10124,7 @@
     3.9,
     2.37
    ],
-   "height_m": 2.22,
+   "height_m": 2.23,
    "bounds_min": [
     -1.966,
     0.0,
@@ -10125,18 +10132,18 @@
    ],
    "bounds_max": [
     1.935,
-    2.223,
+    2.227,
     0.92
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Mummy_Ruin_LOD0",
-     "tris": 6826
+     "tris": 8390
     },
     {
      "name": "PR_Museum_Case_Mummy_Ruin_LOD1",
-     "tris": 2729
+     "tris": 3355
     }
    ],
    "materials": [
@@ -10164,35 +10171,35 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.0,
-    1.5
+    3.02,
+    1.52
    ],
    "height_m": 2.1,
    "bounds_min": [
-    -1.5,
+    -1.51,
     0.0,
-    -0.75
+    -0.76
    ],
    "bounds_max": [
-    1.5,
-    2.1,
-    0.75
+    1.51,
+    2.104,
+    0.76
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Priest_LOD0",
-     "tris": 5588
+     "tris": 7364
     },
     {
      "name": "PR_Museum_Case_Priest_LOD1",
-     "tris": 2235
+     "tris": 2945
     }
    ],
    "materials": [
     "M_mahogany",
-    "M_velvet_red",
     "M_brass_tarnished",
+    "M_velvet_red",
     "M_glass_museum",
     "M_wood_dark",
     "M_coffin_wood",
@@ -10216,7 +10223,7 @@
     3.36,
     2.97
    ],
-   "height_m": 2.22,
+   "height_m": 2.23,
    "bounds_min": [
     -1.861,
     0.0,
@@ -10224,18 +10231,18 @@
    ],
    "bounds_max": [
     1.5,
-    2.223,
+    2.227,
     1.511
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Priest_Ruin_LOD0",
-     "tris": 6474
+     "tris": 8038
     },
     {
      "name": "PR_Museum_Case_Priest_Ruin_LOD1",
-     "tris": 2589
+     "tris": 3215
     }
    ],
    "materials": [
@@ -10264,35 +10271,35 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    3.0,
-    1.5
+    3.02,
+    1.52
    ],
    "height_m": 2.1,
    "bounds_min": [
-    -1.5,
+    -1.51,
     0.0,
-    -0.75
+    -0.76
    ],
    "bounds_max": [
-    1.5,
-    2.1,
-    0.75
+    1.51,
+    2.104,
+    0.76
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Urns_LOD0",
-     "tris": 5044
+     "tris": 6820
     },
     {
      "name": "PR_Museum_Case_Urns_LOD1",
-     "tris": 2016
+     "tris": 2728
     }
    ],
    "materials": [
     "M_mahogany",
-    "M_velvet_red",
     "M_brass_tarnished",
+    "M_velvet_red",
     "M_glass_museum",
     "M_leather_worn",
     "M_iron_painted_black",
@@ -10315,7 +10322,7 @@
     3.51,
     2.73
    ],
-   "height_m": 2.22,
+   "height_m": 2.23,
    "bounds_min": [
     -1.861,
     0.0,
@@ -10323,18 +10330,18 @@
    ],
    "bounds_max": [
     1.645,
-    2.223,
+    2.227,
     1.437
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_Museum_Case_Urns_Ruin_LOD0",
-     "tris": 2620
+     "tris": 4184
     },
     {
      "name": "PR_Museum_Case_Urns_Ruin_LOD1",
-     "tris": 1048
+     "tris": 1672
     }
    ],
    "materials": [
@@ -11913,34 +11920,35 @@
    "grid_snap_m": 2,
    "pivot": "bottom-centre of the footprint on the ground (y = 0)",
    "footprint_m": [
-    1.24,
-    0.4
+    1.39,
+    0.55
    ],
-   "height_m": 1.29,
+   "height_m": 1.4,
    "bounds_min": [
-    -0.62,
-    0.0,
-    -0.2
+    -0.693,
+    0.001,
+    -0.276
    ],
    "bounds_max": [
-    0.62,
-    1.287,
-    0.2
+    0.693,
+    1.4,
+    0.276
    ],
    "collider": "box or capsule (bounds)",
    "lods": [
     {
      "name": "PR_VotiveRack_Haven_LOD0",
-     "tris": 1044
+     "tris": 6742
     },
     {
      "name": "PR_VotiveRack_Haven_LOD1",
-     "tris": 416
+     "tris": 2696
     }
    ],
    "materials": [
     "M_iron_painted_black",
     "M_wax_candle",
+    "M_coal",
     "M_lamp_glow"
    ],
    "sockets": [

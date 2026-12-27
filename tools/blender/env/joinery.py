@@ -77,7 +77,7 @@ def cask(mb, h=.9, r0=.27, r1=.325, n=16, open_top=False, mid="wood_dock_wet"):
             rows.append([(math.cos(6.2832 * (i + f) / n) * q, math.sin(6.2832 * (i + f) / n) * q, h + e + dz) for f in (.0, .1, .5, .9, 1.0)]); uvs.append([(u0 + h / 2 + (.03 - dz) / 2, lo + (hi - lo) * (.05 + .9 * f)) for f in (.0, .1, .5, .9, 1.0)])
         skin(mb, rows, uvs, mid, closed=False)
     for t, w in ((.045, .036), (.235, .030), (.765, .030), (.955, .036)):  # hoops: flat iron, driven on a little crooked
-        x, y = r.uniform(-.006, .006), r.uniform(-.006, .006); g = 16; q = lambda z: R(z / h) + .001
+        x, y = r.uniform(-.006, .006), r.uniform(-.006, .006); g = 32; q = lambda z: R(z / h) + .003
         prof = lambda b: [(q(b) - .004, b), (q(b) + .006, b + .002), (q(b + w) + .006, b + w - .002), (q(b + w) - .004, b + w)]
         secs = [[(math.cos(6.2832 * j / g) * p[0], math.sin(6.2832 * j / g) * p[0], p[1] + x * math.cos(6.2832 * j / g) + y * math.sin(6.2832 * j / g)) for j in range(g)] for p in prof(t * h - w / 2)]
         mb.loft(secs, "iron_rusted", close_sections=True); a = r.uniform(0, 6.28); [mb.sphere((math.cos(a + s) * (R(t) + .008), math.sin(a + s) * (R(t) + .008), t * h), .008, "iron_rusted", seg=5, rings=3) for s in (0, .10)]

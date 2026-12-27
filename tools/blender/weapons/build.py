@@ -195,7 +195,31 @@ def sceptre():
     return [part("shaft", w, walnut((1, 1, .06), seed=47, base="#4A3324"), 500), part("cage", m, brass(green=.45, seed=53), 4300), part("vial", g, vial, 700, share=1.2), part("chain", r, steel("#5A4C40", rust=.75, seed=59), 2200, share=.8)]
 
 
-WEAPONS = {"WP_Revolver_Service": revolver, "WP_Shotgun_Coach": shotgun, "WP_TommyGun_M1928": tommy, "WP_Tome_Grimoire": tome, "WP_BrassKnuckles": knuckles, "WP_Relic_Sceptre": sceptre}
+def dagger():
+    """Ground down out of a flensing knife: too long for the guard, one edge whetted hollow, the grip bound in net twine, a sounding lead for a pommel."""
+    b = Hard((-.007, -.024, .040), (.007, .024, .320), .00055); Z0, Z1 = .052, .306
+    def f(X):
+        z = X[..., 2]; t = np.clip((z - Z0) / (Z1 - Z0), 0, 1); w = np.interp(t, [0, .06, .12, .40, .70, .90, 1], [.0115, .0125, .0158, .0140, .0112, .0062, .0004]); hol = .0022 * np.exp(-((t - .36) / .13) ** 2)
+        y = X[..., 1] - .0035 * np.sin(t * 2.4) * t; hw = np.where(y > 0, w - hol, w); th = np.interp(t, [0, .15, .8, 1], [.0033, .0030, .0021, .0008]); a, c = np.abs(X[..., 0]) / th, np.abs(y) / hw; d = (a + c - 1) * th * hw / np.hypot(th, hw)
+        return np.maximum(d, np.maximum(Z0 - z, z - Z1))
+    b._put((-.004, -.018, Z0), (.004, .022, Z1), f, .0004, False); b.block((0, 0, .056), (.0034, .0100, .010), .0008)
+    for z, y, r in ((.1720, .0172, .0024), (.2150, -.0128, .0019), (.2210, -.0126, .0013)): b.turn((-.01, y, z), (.01, y, z), r, r=.0002, k=.0004, cut=True)  # bone struck here
+    def etch(V, N): z = V[:, 2]; m = np.clip((z - .078) * 300, 0, 1) * np.clip((.232 - z) * 300, 0, 1) * np.clip((np.abs(N[:, 0]) - .7) * 9, 0, 1); q = np.abs(V[:, 1] - .0024 * np.sin(z * 210) - .0015 * np.sin(z * 90)); return -.00042 * m * np.exp(-(q / .0007) ** 2) - .0003 * m * np.exp(-((q - .0036) / .0005) ** 2)
+    iron = steel("#565A5E", "#B4AFA4", rust=.20, seed=61, rough=.32)
+    def whet(V, N, cav):  # the edges see a stone every night, the flats never do
+        c, ro, me, em = iron(V, N, cav); t = np.clip((V[:, 2] - Z0) / (Z1 - Z0), 0, 1); w = np.interp(t, [0, .06, .12, .40, .70, .90, 1], [.0115, .0125, .0158, .0140, .0112, .0062, .0004]); y = np.abs(V[:, 1] - .0035 * np.sin(t * 2.4) * t); e = np.clip((y / np.maximum(w, .001) - .62) * 7, 0, 1) * np.clip((t - .10) * 14, 0, 1) * (.65 + .35 * noise(V * (1, 1, .3), 160, 63))
+        return mix(c, hexc("#A7A59D"), .8 * e), ro + (.24 - ro) * .8 * e, np.maximum(me, e), em
+    g = Hard((-.020, -.056, -.092), (.020, .056, .072), .0008); g.sawn([(-.044, .0505), (-.040, .0455), (-.016, .0470), (.016, .0470), (.027, .0450), (.0305, .0500), (.0265, .0555), (.014, .0580), (-.016, .0580), (-.036, .0600), (-.044, .0560)], .0052, .0016, 1)
+    g.ball(P(0, -.0430, .0545), (.0066, .0066, .0066), .002); g.block((0, 0, .0525), (.0085, .0165, .0066), .0022, k=.002); g.turn((0, 0, .040), (0, 0, .0465), .0132, .0150, r=.0014); g.ring((0, 0, .0415), .0128, .0016, 2)  # one arm of the guard is gone
+    l = Hard((-.022, -.022, -.100), (.022, .022, -.040), .0008); l.turn((0, 0, -.0560), (0, 0, -.0500), .0130, .0120, r=.0014); l.tube([P(0, 0, -.054), P(.0004, 0, -.063), P(0, .0005, -.074), P(0, 0, -.083)], [.0118, .0158, .0150, .0085], k=.002); l.ring((0, 0, -.0885), .0056, .0019, 0)
+    h = Hard((-.020, -.020, -.058), (.020, .020, .048), .0006); h.tube([P(0, 0, -.052), P(0, 0, -.030), P(0, 0, .0), P(0, 0, .026), P(0, 0, .042)], [.0112, .0122, .0130, .0120, .0114], k=.001)
+    def lay(V, N): z = V[:, 2] + .0011 * np.arctan2(V[:, 1], V[:, 0]) / math.pi; m = np.clip((.0375 - np.abs(z + .005)) * 900, 0, 1); return .0011 * m * np.abs(np.sin(z / .0022 * math.pi)) ** .7 + .00025 * m * np.sin(z * 900 + 14 * np.arctan2(V[:, 1], V[:, 0]))
+    def twine(V, N, cav):
+        n = len(V); a = noise(V, 60, 5); c = np.repeat(hexc("#5E4D38")[None], n, 0) * (.55 + .55 * a)[:, None]; c = mix(c, hexc("#1E1917"), np.clip(-cav * .5, 0, .8)); c = mix(c, hexc("#2C1512"), .75 * np.clip((noise(V, 24, 8) + (V[:, 2] - .01) * 9 - .55) * 5, 0, 1)); return np.clip(c, .11, .8), np.clip(.82 - .2 * np.clip(cav, 0, 1), .3, 1), np.zeros(n), np.zeros((n, 3))
+    return [part("blade", b, whet, 1500, etch, share=1.6), part("guard", g, brass(green=.45, seed=67), 1300), part("lead", l, steel("#5A5C5E", "#8C8A84", rust=.12, seed=71, rough=.55), 800), part("grip", h, twine, 1200, lay, share=1.2)]
+
+
+WEAPONS = {"WP_Revolver_Service": revolver, "WP_Shotgun_Coach": shotgun, "WP_TommyGun_M1928": tommy, "WP_Tome_Grimoire": tome, "WP_BrassKnuckles": knuckles, "WP_Relic_Sceptre": sceptre, "WP_Ritual_Dagger": dagger}
 
 
 def picture(low, name):

@@ -4448,6 +4448,27 @@
     "M_WP_Relic_Sceptre"
    ],
    "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
+  },
+  {
+   "id": "WP_Ritual_Dagger",
+   "file": "Assets/Art/Weapons/WP_Ritual_Dagger.fbx",
+   "socket": "prop_r",
+   "description": "ritual dagger ground from a flensing knife",
+   "tris": 4798,
+   "bounds_min": [
+    -0.015,
+    -0.05,
+    -0.096
+   ],
+   "bounds_max": [
+    0.016,
+    0.03,
+    0.306
+   ],
+   "materials": [
+    "M_WP_Ritual_Dagger"
+   ],
+   "pivot": "grip centre = socket origin; +Y forward (barrel/blade), +Z thumb side (Blender axes)"
   }
  ],
  "animations": [
@@ -6843,6 +6864,25 @@
    "normal": "Assets/Art/Textures/Weapons/T_WP_Relic_Sceptre_Normal.png",
    "mask_map": "Assets/Art/Textures/Weapons/T_WP_Relic_Sceptre_MaskMap.png",
    "emissive_map": "Assets/Art/Textures/Weapons/T_WP_Relic_Sceptre_Emissive.png",
+   "smoothness_override": null,
+   "metallic_override": null,
+   "emission_hex": null,
+   "emission_ev100": null,
+   "hdrp_shader": "HDRP/Lit"
+  },
+  {
+   "name": "M_WP_Ritual_Dagger",
+   "family": "Weapon",
+   "palette_hex": "#FFFFFF",
+   "tint_linear": [
+    1,
+    1,
+    1
+   ],
+   "base_color": "Assets/Art/Textures/Weapons/T_WP_Ritual_Dagger_BaseColor.png",
+   "normal": "Assets/Art/Textures/Weapons/T_WP_Ritual_Dagger_Normal.png",
+   "mask_map": "Assets/Art/Textures/Weapons/T_WP_Ritual_Dagger_MaskMap.png",
+   "emissive_map": null,
    "smoothness_override": null,
    "metallic_override": null,
    "emission_hex": null,

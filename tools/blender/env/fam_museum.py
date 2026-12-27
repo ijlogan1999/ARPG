@@ -12,6 +12,7 @@ from common import T, fbm3, rot
 from fam_town import solid_with_openings
 from fam_statues import curtain, picture, square, turned
 from kit import piece
+import made
 
 FAM = "Museum"
 H, TH = 4.0, 0.3
@@ -241,11 +242,7 @@ def case(mb, kind, ruined):
     wood = "mahogany_rotten" if ruined else "mahogany"
     brass = "iron_rusted" if ruined else "brass_tarnished"
     w, d, b, h = 3.0, 1.5, 0.75, 2.1
-    mb.boxmm((-w / 2, -d / 2, 0), (w / 2, d / 2, 0.1), wood)
-    mb.boxmm((-w / 2 + 0.05, -d / 2 + 0.05, 0.1), (w / 2 - 0.05, d / 2 - 0.05, b - 0.05), wood)
-    mb.boxmm((-w / 2, -d / 2, b - 0.05), (w / 2, d / 2, b), wood)
-    for i in range(3):
-        mb.boxmm((-1.35 + i * 0.93, -d / 2 + 0.02, 0.2), (-0.57 + i * 0.93, -d / 2 + 0.05, b - 0.15), wood)
+    made.case_base(mb, w, d, b, wood, ruined)
     mb.boxmm((-w / 2 + 0.1, -d / 2 + 0.1, b), (w / 2 - 0.1, d / 2 - 0.1, b + 0.02), "velvet_red")
     with mb.at(rot(0, 5 if ruined else 0, 0)):
         for x in (-w / 2 + 0.03, 0, w / 2 - 0.03):
@@ -253,10 +250,8 @@ def case(mb, kind, ruined):
                 if ruined and x == 0:
                     continue
                 mb.boxmm((x - 0.025, y - 0.025, b), (x + 0.025, y + 0.025, h), brass)
-        for y in (-d / 2 + 0.03, d / 2 - 0.03):
-            mb.boxmm((-w / 2, y - 0.03, h - 0.05), (w / 2, y + 0.03, h), brass)
-        for x in (-w / 2 + 0.03, w / 2 - 0.03):
-            mb.boxmm((x - 0.03, -d / 2, h - 0.05), (x + 0.03, d / 2, h), brass)
+        made.moulding(mb, w / 2 - 0.05, d / 2 - 0.05, [(-0.012, h - 0.055), (0.038, h - 0.055), (0.044, h - 0.040), (0.056, h - 0.030), (0.060, h - 0.012), (0.050, h + 0.004), (-0.012, h + 0.004)], brass)
+        made.moulding(mb, w / 2 - 0.05, d / 2 - 0.05, [(-0.010, b), (0.040, b), (0.040, b + 0.022), (0.028, b + 0.034), (-0.010, b + 0.034)], brass)
     y0, y1, x0, x1 = -d / 2 + 0.03, d / 2 - 0.03, -w / 2 + 0.03, w / 2 - 0.03
     if not ruined:
         for q in ([(x0, y0, b), (x1, y0, b), (x1, y0, h), (x0, y0, h)], [(x0, y1, b), (x1, y1, b), (x1, y1, h), (x0, y1, h)],
@@ -447,41 +442,11 @@ for _ruined in (False, True):
 
 
 # --------------------------------------------------------------------------- shelves, clock, small things
-def bookcase(mb, ruined):
-    """3.4 x 0.9 m, books on both sides."""
-    r = mb.rng
-    wood = "mahogany_rotten" if ruined else "mahogany"
-    books = ("canvas_dark", "leather_worn", "burlap") if ruined else ("velvet_red", "leather_worn", "clapboard_painted_green", "canvas_dark", "burlap")
-    for x in (-1.7, 0, 1.7):
-        mb.boxmm((x - 0.04, -0.45, 0), (x + 0.04, 0.45, 2.2), wood)
-    mb.boxmm((-1.7, -0.02, 0), (1.7, 0.02, 2.2), wood)
-    for z in (0.08, 0.6, 1.12, 1.64, 2.18):
-        if ruined and z == 1.12:
-            mb.box((0.85, -0.1, 0.9), (1.6, 0.8, 0.04), wood, m=rot(0, 15, 0))
-            mb.boxmm((-1.7, -0.45, z), (0, 0.45, z + 0.04), wood)
-            continue
-        mb.boxmm((-1.75, -0.47, z), (1.75, 0.47, z + 0.05), wood)
-    for z in (0.13, 0.65, 1.17, 1.69):
-        for side in (-1, 1):
-            x = -1.62
-            while x < 1.6:
-                w = r.uniform(0.05, 0.16)
-                if abs(x + w / 2) > 0.1 and r.random() > (0.45 if ruined else 0.06):
-                    hh = r.uniform(0.28, 0.42)
-                    mb.box((x + w / 2, side * 0.24, z + hh / 2), (w * 0.92, 0.28, hh), r.choice(books), m=rot(0, r.uniform(-14, 14) if ruined else 0, 0))
-                x += w
-    if ruined:
-        for i in range(12):
-            mb.box((r.uniform(-1.6, 1.6), r.choice((-1, 1)) * r.uniform(0.6, 1.1), 0.04), (0.2, 0.28, 0.06), r.choice(books + ("paper_aged",)), m=rot(0, 0, r.uniform(0, 180)))
-        mb.ico((-0.9, 0, 2.2), 0.6, "ooze_black", subdiv=3, scale=(1.3, 0.8, 0.3), displace=0.4, seed=6)
-        mb.tube([(-0.9, -0.4, 2.2), (-0.92, -0.52, 1.8), (-0.9, -0.5, 0.9), (-0.9, -0.6, 0.05)], [0.16, 0.1, 0.07, 0.16], "ooze_black", seg=7)
-
-
 for _ruined in (False, True):
     def _mk(ruined=_ruined):
         @piece("PR_Museum_Bookcase" + ("_Ruin" if ruined else ""), FAM, cls="large_prop")
         def _(mb):
-            bookcase(mb, ruined)
+            made.bookcase(mb, ruined)
     _mk()
 
 

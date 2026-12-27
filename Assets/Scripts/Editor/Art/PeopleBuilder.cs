@@ -58,6 +58,11 @@ namespace DrownedStar.Editor.Art
         /// <summary>Points the catalog at the new bodies.</summary>
         public static void Fill(ViewCatalog catalog)
         {
+            foreach ((string id, string model) in Levels.GreyboxBuilder.Weapons)
+            {
+                var weapon = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Weapons/" + model + ".prefab");
+                if (weapon != null) catalog.SetProp(id, weapon);
+            }
             if (!AssetDatabase.IsValidFolder(Prefabs)) return;
             foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { Prefabs }))
             {

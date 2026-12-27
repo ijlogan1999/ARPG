@@ -66,6 +66,31 @@ namespace DrownedStar.Tests
         }
 
         [UnityTest, Timeout(600000)]
+        public IEnumerator TheDaggerLiesInHerHand()
+        {
+            var session = _game.Session;
+            var dagger = session.Loot.Generator.Create("base_brass_letter_opener", DrownedStar.Core.Items.RarityIds.Common, 8, new DrownedStar.Core.Rng.Pcg32(7));
+            session.Items.Equipment.Equip(dagger, DrownedStar.Core.Entities.EquipmentSlot.MainHand, 8);
+            yield return Frames(30);
+            Transform held = _game.PlayerBody.Props.Right;
+            Assert.IsNotNull(held, "a dagger has a model");
+            Transform hand = _game.PlayerBody.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.RightHand);
+            Assert.Less(Vector3.Distance(held.position, hand.position), 0.15f, "its grip is in the hand");
+            ((Behaviour)_camera.GetComponent("CinemachineBrain")).enabled = false;
+            Transform body = _game.PlayerBody.transform;
+            foreach ((string view, Vector3 from) in new[] { ("", new Vector3(0.9f, 0.5f, 1.0f)), ("_side", new Vector3(1.4f, 0.5f, 0)) })
+            {
+                for (int i = 0; i < 12; i++) // she turns to the pointer, so the camera goes with her
+                {
+                    _camera.transform.position = hand.position + body.rotation * from;
+                    _camera.transform.LookAt(hand.position);
+                    yield return null;
+                }
+                yield return Capture("hero_dagger" + view);
+            }
+        }
+
+        [UnityTest, Timeout(600000)]
         public IEnumerator EquipmentIsSeen()
         {
             HeroWorn worn = _game.PlayerBody.GetComponent<HeroWorn>();

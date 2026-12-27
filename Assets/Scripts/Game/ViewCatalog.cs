@@ -64,6 +64,14 @@ namespace DrownedStar.Game
             enemies = enemyEntries;
         }
 
+        /// <summary>Gives an item class its model (editor builder).</summary>
+        public void SetProp(string id, GameObject prefab)
+        {
+            int i = props.FindIndex(e => e.id == id);
+            var entry = new Entry { id = id, prefab = prefab };
+            if (i < 0) props.Add(entry); else props[i] = entry;
+        }
+
         /// <summary>Puts another body in for one class (editor builder).</summary>
         public void SetClass(string id, GameObject prefab)
         {

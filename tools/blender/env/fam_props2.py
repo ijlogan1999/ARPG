@@ -3,6 +3,7 @@ import math
 from mathutils import Vector
 from common import fbm3, rot, T
 from kit import piece
+import made
 from joinery import board, cask, hewn, lid, own, rope, skin, slab, tufts
 FAM = "Props"; TAU = 6.283185
 circ = lambda R, z, n, a0=0.: [(math.cos(a0 + TAU * i / n) * R, math.sin(a0 + TAU * i / n) * R, z) for i in range(n + 1)]
@@ -14,9 +15,7 @@ def _(mb): cask(mb)
 
 
 @piece("PR_Barrel_Salt", FAM, snap=2, tags=["breakable", "quest_prop"], note="open salt barrel, heaped crust")
-def _(mb):
-    cask(mb, open_top=True); mb.ico((0, 0, .80), .212, "salt_crust", subdiv=3, scale=(1, 1, .62), displace=.28, dscale=1.6, seed=4, flatten_below=-.3); r = mb.rng
-    for i in range(9): a = r.uniform(0, TAU); q = r.uniform(.24, .30); mb.ico((math.cos(a) * q, math.sin(a) * q, .895 - r.uniform(0, .05)), r.uniform(.018, .042), "salt_crust", subdiv=1, scale=(1, 1, r.uniform(.6, 1.5)), displace=.5, seed=i)
+def _(mb): made.salt_barrel(mb)
 
 
 def crate(mb, s, n=5, lite=False):

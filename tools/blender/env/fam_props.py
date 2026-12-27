@@ -11,6 +11,7 @@ from mathutils import Vector
 
 from common import fbm3, rot, T
 from joinery import hewn
+import made
 from kit import piece
 
 FAM = "Props"
@@ -27,25 +28,7 @@ def ring(mb, c, R, r, mid, seg=16, pseg=6, m=None):
 @piece("PR_GasLampPost", FAM, snap=2, tags=["light_gas_2000K"],
        note="3.7 m cast-iron gas lamp, square four-pane lantern, ladder bar; socket_light at the mantle")
 def _(mb):
-    mb.lathe([(0.22, 0.0), (0.22, 0.12), (0.17, 0.18), (0.17, 0.45), (0.12, 0.55), (0.1, 0.62)],
-             "iron_painted_black", seg=8)
-    mb.cyl((0, 0, 0.62), 0.085, 2.3, "iron_painted_black", seg=12, r2=0.06)
-    for z in (1.0, 2.5):
-        mb.cyl((0, 0, z), 0.09, 0.05, "iron_painted_black", seg=12)
-    mb.boxmm((-0.38, -0.025, 2.55), (0.38, 0.025, 2.6), "iron_painted_black")         # ladder bar
-    for x in (-0.38, 0.38):
-        mb.sphere((x, 0, 2.575), 0.035, "iron_painted_black", seg=8, rings=5)
-    mb.lathe([(0.06, 2.92), (0.1, 3.0), (0.14, 3.02), (0.14, 3.06)], "iron_painted_black", seg=8)
-    # lantern: tapered square box, 4 panes
-    zb, zt = 3.06, 3.5
-    wb, wt = 0.15, 0.22
-    for k in range(4):
-        with mb.at(rot(0, 0, 90 * k)):
-            mb.quad([(-wb, -wb, zb), (wb, -wb, zb), (wt, -wt, zt), (-wt, -wt, zt)], "glass_grimy")
-            mb.cyl_between((wb, -wb, zb), (wt, -wt, zt), 0.012, "iron_painted_black", seg=4)
-    mb.cyl((0, 0, zt), wt * 1.5, 0.18, "iron_painted_black", seg=4, r2=0.05, m=rot(0, 0, 45))
-    mb.lathe([(0.04, zt + 0.18), (0.05, zt + 0.24), (0.0, zt + 0.32)], "iron_painted_black", seg=6)
-    mb.sphere((0, 0, 3.22), 0.045, "lamp_glow", seg=8, rings=6)
+    made.gas_lamp(mb)
     mb.socket("socket_light", (0, 0, 3.22))
 
 
@@ -171,76 +154,7 @@ def wheel(mb, c, r=0.38, w=0.09, spokes=12):
 @piece("PR_ModelT", FAM, cls="large_prop", snap=2, tags=["cover"],
        note="1920s Ford Model T touring, top up; ~3.4 x 1.7 x 2.0 m; bonnet toward Unity +Z")
 def _(mb):
-    paint = "car_paint_black"
-    wb = 2.54
-    tr = 1.42 / 2
-    yf, yr = -wb / 2 - 0.35, wb / 2 - 0.35     # front axle at -Y (Unity +Z)
-    for y in (yf, yr):
-        for s in (-1, 1):
-            wheel(mb, (s * tr, y, 0.38))
-        mb.cyl_between((-tr, y, 0.38), (tr, y, 0.38), 0.03, "iron_painted_black", seg=6)
-    # frame + running boards
-    for s in (-1, 1):
-        mb.boxmm((s * 0.42 - 0.04, yf - 0.2, 0.48), (s * 0.42 + 0.04, yr + 0.45, 0.6), "iron_painted_black")
-        xa, xb = sorted((s * 0.68, s * 0.93))
-        mb.boxmm((xa, yf + 0.45, 0.42), (xb, yr - 0.45, 0.45), "iron_painted_black")
-    # fenders: arcs over each wheel, joined to the running board
-    for y in (yf, yr):
-        for s in (-1, 1):
-            secs = []
-            for k in range(9):
-                a = math.radians(-10 + 200 * k / 8) if y == yf else math.radians(-10 + 200 * k / 8)
-                a0 = math.pi - a if y == yf else a
-                yy = y + math.cos(a0) * 0.46
-                zz = 0.38 + math.sin(a0) * 0.46
-                secs.append([(s * (tr - 0.08), yy, zz), (s * (tr + 0.13), yy, zz), (s * (tr + 0.13), yy, zz + 0.012)][:2])
-            mb.loft(secs if s > 0 else [r[::-1] for r in secs], paint)
-    # radiator + bonnet + cowl
-    yrad = yf - 0.15
-    mb.boxmm((-0.29, yrad - 0.08, 0.6), (0.29, yrad + 0.04, 1.32), "brass_tarnished")
-    mb.boxmm((-0.25, yrad - 0.09, 0.66), (0.25, yrad - 0.07, 1.26), "coal")
-    mb.cyl((0, yrad - 0.02, 1.32), 0.035, 0.06, "brass_tarnished", seg=8)
-    hood = []
-    for k in range(2):
-        yy = yrad + 0.04 + k * 0.82
-        hood.append([(0.27, yy, 0.62), (0.27, yy, 1.15), (0.2, yy, 1.27), (0.0, yy, 1.3), (-0.2, yy, 1.27),
-                     (-0.27, yy, 1.15), (-0.27, yy, 0.62)])
-    mb.loft(hood, paint)
-    ycowl = yrad + 0.86
-    mb.loft([[(p[0] * 1.0, ycowl, p[2]) for p in hood[1]],
-             [(p[0] * 1.7, ycowl + 0.35, p[2] + (0.05 if p[2] > 1.0 else 0)) for p in hood[1]]], paint)
-    # windscreen
-    yw = ycowl + 0.35
-    for s in (-1, 1):
-        mb.boxmm((s * 0.47 - 0.02, yw - 0.02, 1.25), (s * 0.47 + 0.02, yw + 0.02, 1.85), "brass_tarnished")
-    mb.boxmm((-0.47, yw - 0.02, 1.83), (0.47, yw + 0.02, 1.87), "brass_tarnished")
-    mb.quad([(-0.45, yw, 1.3), (0.45, yw, 1.3), (0.45, yw, 1.82), (-0.45, yw, 1.82)], "glass_grimy")
-    # body tub (front + rear seats) as closed lofted shell
-    body = []
-    for k, (yy, top) in enumerate(((yw, 1.3), (yw + 1.0, 1.25), (yw + 1.05, 1.32), (yr + 0.55, 1.3), (yr + 0.75, 1.1))):
-        hw = 0.72 if k < 4 else 0.6
-        body.append([(hw, yy, 0.6), (hw, yy, top), (-hw, yy, top), (-hw, yy, 0.6)])
-    mb.loft(body, paint, close_sections=True, cap=True)
-    for yy in (yw + 0.55, yr + 0.15):
-        mb.boxmm((-0.62, yy - 0.25, 1.0), (0.62, yy + 0.25, 1.15), "leather_worn")
-        mb.boxmm((-0.62, yy + 0.22, 1.15), (0.62, yy + 0.32, 1.65), "leather_worn")
-    # steering
-    mb.cyl_between((-0.3, yw + 0.05, 1.05), (-0.3, yw + 0.35, 1.45), 0.02, "iron_painted_black", seg=6)
-    ring(mb, (-0.3, yw + 0.36, 1.46), 0.19, 0.015, "wood_dark", seg=16, pseg=4, m=rot(-50, 0, 0))
-    # folding top: 4 bows + canvas
-    for yy in (yw + 0.05, yw + 0.9, yr + 0.2, yr + 0.65):
-        for s in (-1, 1):
-            mb.cyl_between((s * 0.7, yy, 1.25), (s * 0.68, yy, 2.0), 0.015, "wood_dark", seg=5)
-    mb.boxmm((-0.74, yw, 1.98), (0.74, yr + 0.72, 2.03), "leather_worn")
-    mb.loft([[(0.74, yr + 0.72, 2.0), (-0.74, yr + 0.72, 2.0)], [(0.62, yr + 0.85, 1.35), (-0.62, yr + 0.85, 1.35)]],
-            "leather_worn")
-    # lamps
-    for s in (-1, 1):
-        mb.cyl_between((s * 0.42, yrad - 0.05, 0.95), (s * 0.42, yrad - 0.05, 1.05), 0.015, "iron_painted_black", seg=5)
-        mb.lathe([(0.0, 0.0), (0.1, 0.02), (0.11, 0.12), (0.09, 0.18), (0.0, 0.2)], "iron_painted_black", seg=10,
-                 base=(s * 0.42, yrad - 0.05, 1.05), m=rot(90, 0, 0) @ T(0, -0.1, -0.1))
-        mb.cyl((s * 0.42, yrad - 0.16, 1.15), 0.09, 0.01, "glass_grimy", seg=10, m=rot(90, 0, 0))
-        mb.socket(f"socket_headlamp_{'l' if s < 0 else 'r'}", (s * 0.42, yrad - 0.2, 1.15))
+    made.car(mb, wheel)
 
 
 # --------------------------------------------------------------------------- churchyard
@@ -272,33 +186,8 @@ def _(mb):
 def _(mb):
     hewn(mb, 0.42, 0.40, -0.05, 0.17, "stone_worn", 41, cell=0.1, bevel=0.03, chips=0.07)
     hewn(mb, 0.30, 0.27, 0.15, 0.31, "stone_worn", 42, cell=0.09, bevel=0.03, chips=0.05)
-    mb.lathe([(0.2, 0.3), (0.2, 0.4), (0.12, 0.5), (0.09, 2.3), (0.13, 2.4), (0.13, 2.45)], "iron_painted_black", seg=12)
-    zb = 2.45
-    mb.lathe([(0.18, zb), (0.22, zb + 0.08)], "brass_tarnished", seg=12, close_top=False)
-    for k in range(6):
-        a = 2 * math.pi * k / 6
-        mb.cyl_between((math.cos(a) * 0.2, math.sin(a) * 0.2, zb + 0.08), (math.cos(a) * 0.26, math.sin(a) * 0.26, zb + 0.6),
-                       0.015, "brass_tarnished", seg=4)
-    mb.lathe([(0.19, zb + 0.08), (0.25, zb + 0.6)], "glass_grimy", seg=6, close_top=False, close_bottom=False)
-    mb.lathe([(0.27, zb + 0.6), (0.3, zb + 0.66), (0.12, zb + 0.85), (0.05, zb + 0.9), (0.0, zb + 0.95)], "brass_tarnished", seg=12)
-    ring(mb, (0, 0, zb + 1.0), 0.06, 0.012, "brass_tarnished", seg=10, pseg=4, m=rot(90, 0, 0))
-    mb.sphere((0, 0, zb + 0.32), 0.09, "lamp_glow", seg=10, rings=6)
-    mb.socket("socket_light", (0, 0, zb + 0.32))
-
-
-def hurricane_lantern(mb, base=(0, 0, 0)):
-    x, y, z = base
-    mb.lathe([(0.0, 0.0), (0.09, 0.0), (0.1, 0.06), (0.07, 0.1)], "iron_rusted", seg=10, base=base)
-    mb.lathe([(0.04, 0.1), (0.07, 0.14), (0.075, 0.22), (0.05, 0.27), (0.04, 0.28)], "glass_grimy", seg=10, base=base,
-             close_top=False, close_bottom=False)
-    mb.lathe([(0.06, 0.28), (0.07, 0.31), (0.03, 0.36), (0.0, 0.37)], "iron_rusted", seg=10, base=base)
-    for k in range(4):
-        a = math.pi / 2 * k
-        mb.cyl_between((x + math.cos(a) * 0.08, y + math.sin(a) * 0.08, z + 0.1),
-                       (x + math.cos(a) * 0.08, y + math.sin(a) * 0.08, z + 0.29), 0.006, "iron_rusted", seg=4)
-    pts = [(x + 0.1 * math.cos(math.pi * k / 8), y, z + 0.2 + 0.25 * math.sin(math.pi * k / 8)) for k in range(9)]
-    mb.tube(pts, 0.005, "iron_rusted", seg=4)
-    mb.sphere((x, y, z + 0.19), 0.025, "lamp_glow", seg=6, rings=4)
+    made.haven_post(mb)
+    mb.socket("socket_light", (0, 0, 2.77))
 
 
 @piece("PR_HavenLamp_BarnLantern", FAM, snap=2, tags=["haven", "light_kerosene_1900K"],
@@ -307,31 +196,20 @@ def _(mb):
     mb.boxmm((-0.05, 0.0, 1.6), (0.05, 0.04, 2.2), "wood_dock_wet")
     mb.cyl_between((0, 0.0, 2.1), (0, -0.4, 2.1), 0.012, "iron_rusted", seg=5)
     mb.cyl_between((0, -0.4, 2.1), (0, -0.4, 2.02), 0.008, "iron_rusted", seg=4)
-    hurricane_lantern(mb, (0, -0.4, 1.6))
+    made.hurricane(mb, (0, -0.4, 1.578))
     mb.socket("socket_light", (0, -0.4, 1.79))
 
 
 @piece("PR_Lantern_Kerosene", FAM, snap=2, tags=["light_kerosene_1900K"], note="0.37 m hurricane lantern, ground/hand prop")
 def _(mb):
-    hurricane_lantern(mb)
+    made.hurricane(mb, bail=-86)
     mb.socket("socket_light", (0, 0, 0.19))
 
 
 @piece("PR_VotiveRack_Haven", FAM, snap=2, tags=["haven", "light_candle_1850K"],
        note="iron votive rack, 3 tiers x 8 candles (St. Brendan haven); socket_light")
 def _(mb):
-    for x in (-0.6, 0.6):
-        mb.boxmm((x - 0.02, -0.2, 0), (x + 0.02, 0.2, 0.03), "iron_painted_black")
-        mb.boxmm((x - 0.015, -0.015, 0), (x + 0.015, 0.015, 1.25), "iron_painted_black")
-    for k in range(3):
-        z = 0.7 + k * 0.2
-        y = -0.12 + k * 0.12
-        mb.boxmm((-0.62, y - 0.05, z - 0.02), (0.62, y + 0.05, z), "iron_painted_black")
-        for i in range(8):
-            x = -0.52 + i * 0.148
-            h = 0.06 + ((i * 7 + k * 3) % 5) * 0.02
-            mb.cyl((x, y, z), 0.022, h, "wax_candle", seg=6)
-            mb.sphere((x, y, z + h + 0.025), 0.012, "lamp_glow", seg=5, rings=3, scale=(1, 1, 1.8))
+    made.votive_rack(mb)
     mb.socket("socket_light", (0, 0, 1.1))
 
 

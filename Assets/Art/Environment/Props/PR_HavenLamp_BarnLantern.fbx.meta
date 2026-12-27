@@ -7,6 +7,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_brass_tarnished
+    second: {fileID: 2100000, guid: 264902a0c5478d64f92d8e2cb649ec23, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_glass_grimy
     second: {fileID: 2100000, guid: 4334c2da6903ab144978c986c98ffb12, type: 2}
   - first:
@@ -19,6 +24,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_lamp_glow
     second: {fileID: 2100000, guid: 751c35cf65395c748951da5497f8990b, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_wood_dark
+    second: {fileID: 2100000, guid: 4ca06c4466ace52478b49fa371245568, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule

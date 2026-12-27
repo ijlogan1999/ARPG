@@ -19,6 +19,11 @@ ModelImporter:
       assembly: UnityEngine.CoreModule
       name: M_wood_dock_wet
     second: {fileID: 2100000, guid: 1262499a9af8c4a4997b818e7d64334f, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_wood_floor
+    second: {fileID: 2100000, guid: c0786b57d2c700e47868b6f81ba60e31, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

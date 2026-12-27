@@ -101,6 +101,8 @@ MonoBehaviour:
     prefab: {fileID: 2377623246325211379, guid: 0f88706f371af3d47a275945c6a8cc6e, type: 3}
   - id: set_rat_crack
     prefab: {fileID: 6427579513682848873, guid: b096664252e3973489c4c216f17c022a, type: 3}
+  - id: ritual_dagger
+    prefab: {fileID: 7743233541584117656, guid: b573dfeb3df36844d9f6b9ea8d46ea28, type: 3}
   npcs:
   - id: npc_amos_tilley
     prefab: {fileID: 7686753387591241898, guid: 722ae51469d5ff94c965c2f7e6d99488, type: 3}
