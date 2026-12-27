@@ -75,7 +75,7 @@ class Woman(Person):
         """A knitted square folded to a triangle, laid round the shoulders and hanging as it falls."""
         n, m = 84, 30; th = np.radians(np.linspace(gap, 360 - gap, n + 1)); a = np.abs(np.degrees(th) - 180); L = np.interp(a, [0, 40, 95, 150, 171], [back, back * .86, side, front * .92, front]); r0 = .092; u = np.linspace(0, 1, m + 1)[:, None]; J = s.J2; c = J["Neck"] + [0, -.006, .0]; rr = r0 + L[None] * u
         # flat over the shoulders, then down: along the arms at the sides, steep in front and behind
-        zt = np.asarray(s.V)[np.abs(s.V[:, 0]) < .16][:, 2].max(); l = rr - r0; f1 = np.minimum(l, .085); f2 = l - f1; ph = np.radians(76 - 36 * np.abs(np.sin(th)) ** 1.5); q_ = r0 + f1 * np.cos(.35) + f2 * np.cos(ph); X = np.stack([c[0] + q_ * np.sin(th), c[1] - q_ * np.cos(th), zt + .024 - f1 * np.sin(.35) - f2 * np.sin(ph)], -1); g = T.Garment("shawl"); i = g.add("v", X); g.pin["t"] = (i[:2].ravel(), .8); W, F = np.asarray(s.P["coat"][0]), np.asarray(s.P["coat"][1])
+        zt = np.asarray(s.V)[np.abs(s.V[:, 0]) < .16][:, 2].max(); l = rr - r0; f1 = np.minimum(l, .085); f2 = l - f1; ph = np.radians(76 - 36 * np.abs(np.sin(th)) ** 1.5); q_ = r0 + f1 * np.cos(.35) + f2 * np.cos(ph); X = np.stack([c[0] + q_ * np.sin(th), c[1] - q_ * np.cos(th), zt + .024 - f1 * np.sin(.35) - f2 * np.sin(ph)], -1); g = T.Garment("shawl"); i = g.add("v", X); g.pin["t"] = (i[:2].ravel(), .8); gap < 5 and g.sew(i[2:13, 0], i[2:13, -1]); W, F = np.asarray(s.P["coat"][0]), np.asarray(s.P["coat"][1])
         D, V = f.drape("p_shawl_" + s.tag, g, None, [(W, F)], frames=80, quality=7, bend=.05, gsm=.45, flat=g.pack()["R"]); W2, F2 = f.weld(D, V); s.P.put("shawl", W2, F2, col, .0045, 1, .95)
         n1, n2 = noise(W2, .09, 71), noise(W2, .012, 72); s.P.paint("shawl", np.clip(np.tile(hexc(col), (len(W2), 1)) * (1 + .05 * n1 + .10 * n2)[:, None], 0, 1))
 
@@ -327,7 +327,7 @@ def ruth(s): s.skin(); s.eyes(); s.boots(); s.suit("#3f474c", "#2c3236", "#2c2e3
 
 
 def townswoman(s):
-    s.skin(); s.eyes(); s.boots(); s.dress_("#5b4b3a", "#352c22", collar=False, buttons=(1.42, 1.36, 1.30, 1.24, 1.18)); s.pulls(); s.apron(); s.updo(s.spec["hair"], .25, bun=0); s.headscarf(); s.kerchief_hair(); s.shawl("#3c4043", front=.30, side=.24, back=.44, gap=3); s.inside("body", low=1.30); s.hide("body", ["coat"], .030); s.hide("hair", ["scarf"], .010, .08); s.under_apron()
+    s.skin(); s.eyes(); s.boots(); s.dress_("#5b4b3a", "#352c22", collar=False, buttons=(1.42, 1.36, 1.30, 1.24, 1.18)); s.pulls(); s.apron(); s.updo(s.spec["hair"], .25, bun=0); s.headscarf(); s.kerchief_hair(); s.shawl("#3c4043", front=.30, side=.17, back=.44, gap=1.5); s.inside("body", low=1.30); s.hide("body", ["coat"], .030); s.hide("hair", ["scarf"], .010, .08); s.under_apron()
 
 
 W_CUT = dict(ST=(.163, .012, 1.482), OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.157, .012, 1.478), neck=(.060, .012, 1.526), throat=1.490, ease_above=.016))

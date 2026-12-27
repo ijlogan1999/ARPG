@@ -261,18 +261,18 @@ action("enemy_flurry",
        (0.62, "i", pose(DROWNED, rh_r=0.44, rh_u=1.40, rh_f=0.10, re_r=1, re_u=0, re_f=-0.4, lh_r=0.10, lh_u=1.00, lh_f=0.70, le_r=-0.9, le_u=0, le_f=0, spi_y=-30, spi_p=24, head_y=24, hip_f=0.16, lf_f=0.32)),
        (0.74, "i", pose(DROWNED, rh_r=-0.12, rh_u=0.90, rh_f=0.68, re_r=0.9, re_u=0, re_f=0, lh_r=-0.40, lh_u=1.20, lh_f=0.10, spi_y=30, spi_p=30, head_y=-20, hip_f=0.16, lf_f=0.32)))
 action("enemy_lunge",
-       (0.38, "s", pose(DROWNED, hip_u=-0.26, hip_f=-0.15, spi_p=26, head_p=-26, pel_y=-16, spi_y=-22, head_y=32, rh_r=0.46, rh_u=1.02, rh_f=-0.34, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.32, lh_u=0.86, lh_f=0.34, rf_f=-0.36)),
+       (0.38, "s", pose(DROWNED, hip_u=-0.26, hip_f=-0.15, spi_p=26, head_p=-26, pel_y=-16, spi_y=-22, head_y=32, rh_r=0.46, rh_u=1.02, rh_f=-0.34, re_r=0.5, re_u=-0.5, re_f=-0.7, lh_r=-0.32, lh_u=0.86, lh_f=0.34, rf_f=-0.36)),
        (0.50, "i", pose(DROWNED, hip_u=-0.20, hip_f=0.30, spi_p=30, pel_p=12, head_p=-34, pel_y=12, spi_y=18, head_y=-24, rh_r=0.22, rh_u=0.98, rh_f=1.00, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.28, lh_u=0.98, lh_f=0.74, le_r=-0.7, le_u=-0.7, le_f=-0.2, lg=0.2, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
        (0.70, "o", pose(DROWNED, hip_u=-0.26, hip_f=0.26, spi_p=34, pel_p=12, head_p=-30, pel_y=16, spi_y=24, head_y=-30, rh_r=0.06, rh_u=0.88, rh_f=0.84, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.26, lh_u=0.92, lh_f=0.62, le_r=-0.7, le_u=-0.7, le_f=-0.2, lg=0.5, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
 # the dockhand drives the hook in with his right arm, the left one trails, and he looks at the one he means
 action("drowned_enemy_lunge",
-       (0.38, "s", pose(DROWNED, hip_u=-0.24, hip_f=-0.14, spi_p=22, head_p=-20, pel_y=-20, spi_y=-26, head_y=40, rh_r=0.46, rh_u=1.12, rh_f=-0.34, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.24, lh_u=1.16, lh_f=0.44, rf_f=-0.36)),
+       (0.38, "s", pose(DROWNED, hip_u=-0.24, hip_f=-0.14, spi_p=22, head_p=-20, pel_y=-20, spi_y=-26, head_y=40, rh_r=0.46, rh_u=1.12, rh_f=-0.34, re_r=0.5, re_u=-0.5, re_f=-0.7, lh_r=-0.24, lh_u=1.16, lh_f=0.44, rf_f=-0.36)),
        (0.50, "i", pose(DROWNED, hip_u=-0.18, hip_f=0.30, spi_p=30, pel_p=12, head_p=-32, pel_y=14, spi_y=20, head_y=-28, rh_r=0.20, rh_u=1.16, rh_f=1.02, re_r=0.8, re_u=-0.5, re_f=0, lh_r=-0.50, lh_u=0.96, lh_f=-0.06, le_r=-0.6, le_u=0, le_f=-0.8, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
        (0.70, "o", pose(DROWNED, hip_u=-0.24, hip_f=0.26, spi_p=34, pel_p=12, head_p=-28, pel_y=18, spi_y=26, head_y=-34, rh_r=0.06, rh_u=1.00, rh_f=0.86, re_r=0.8, re_u=-0.5, re_f=0, lh_r=-0.50, lh_u=0.92, lh_f=-0.04, le_r=-0.6, le_u=0, le_f=-0.8, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
 # in a long skirt the feet stay close together: a deep stride pulls the cloth in between the legs
 _SK = dict(lf_f=0.26, rf_f=-0.12, rf_p=18, rf_u=0.02)
 action("skirt_enemy_lunge",
-       (0.38, "s", pose(DROWNED, hip_u=-0.10, hip_f=-0.10, spi_p=20, head_p=-22, pel_y=-14, spi_y=-24, head_y=32, rh_r=0.46, rh_u=1.12, rh_f=-0.30, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.32, lh_u=0.96, lh_f=0.34, rf_f=-0.14)),
+       (0.38, "s", pose(DROWNED, hip_u=-0.10, hip_f=-0.10, spi_p=20, head_p=-22, pel_y=-14, spi_y=-24, head_y=32, rh_r=0.46, rh_u=1.12, rh_f=-0.30, re_r=0.5, re_u=-0.5, re_f=-0.7, lh_r=-0.32, lh_u=0.96, lh_f=0.34, rf_f=-0.14)),
        (0.50, "i", pose(DROWNED, hip_u=-0.08, hip_f=0.13, spi_p=36, pel_p=10, head_p=-36, pel_y=10, spi_y=20, head_y=-26, rh_r=0.22, rh_u=1.06, rh_f=0.92, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.26, lh_u=1.06, lh_f=0.66, le_r=-0.7, le_u=-0.7, le_f=-0.2, lg=0.2, **_SK)),
        (0.70, "o", pose(DROWNED, hip_u=-0.10, hip_f=0.12, spi_p=40, pel_p=10, head_p=-34, pel_y=12, spi_y=26, head_y=-32, rh_r=0.10, rh_u=0.98, rh_f=0.80, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.26, lh_u=0.98, lh_f=0.56, le_r=-0.7, le_u=-0.7, le_f=-0.2, lg=0.5, **_SK)))
 # a long shaft in both hands: the hook comes down over the shoulder and rakes across; the lunge is a thrust from the hip
@@ -338,7 +338,7 @@ action("sickle_enemy_cast",
 # the Orchard-Father as a tree: his roots hang on the hips and stand in the ground, so the hips stay where they are and everything comes from the back
 ROOTED = pose(DROWNED, hip_u=0, hip_f=0, hip_r=0, pel_p=0, pel_y=0)
 action("rooted_enemy_lunge",
-       (0.38, "s", pose(ROOTED, spi_p=-22, spi_y=-52, spi_r=10, head_p=4, head_y=46, rh_r=0.62, rh_u=1.78, rh_f=-0.26, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.56, lh_u=1.40, lh_f=0.30)),
+       (0.38, "s", pose(ROOTED, spi_p=-22, spi_y=-52, spi_r=10, head_p=4, head_y=46, rh_r=0.62, rh_u=1.78, rh_f=-0.26, re_r=0.5, re_u=-0.5, re_f=-0.7, lh_r=-0.56, lh_u=1.40, lh_f=0.30)),
        (0.50, "i", pose(ROOTED, spi_p=44, spi_y=36, spi_r=-10, head_p=-34, head_y=-26, rh_r=0.16, rh_u=1.02, rh_f=0.86, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.46, lh_u=0.94, lh_f=0.06, le_r=-0.8, le_u=0, le_f=-0.5, lg=0.2)),
        (0.70, "o", pose(ROOTED, spi_p=52, spi_y=54, spi_r=-14, head_p=-30, head_y=-38, rh_r=0.02, rh_u=0.92, rh_f=0.76, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.48, lh_u=0.92, lh_f=0.02, le_r=-0.8, le_u=0, le_f=-0.6, lg=0.4)))
 action("rooted_cast_ground_punch",

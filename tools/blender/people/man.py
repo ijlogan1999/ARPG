@@ -58,9 +58,9 @@ class Fellow(Person):
 
 
 def amos(s): s.base("#23282f", "#9d927a"); s.tie("#1c1d20"); s.coat_over("#2a323d", "#23262b", ease_waist=.022); s.P.pop("scollar"); s.P.pop("tie"); s.coatbuttons((1.40, 1.31, 1.22, 1.15), r=.010, col="#8a7440", loose=2); s.belt(1.105, "#1e1a17"); s.keys(1.105, th=-42); s.pocket("pocketL", "Left", 1.37, .070, .150, .095, "#2d3541"); s.cap("#232a33", tilt=3, z0=.088); s.short("#77726a", cap=5); s.moustache("#7d776e"); s.finish()
-def silas(s): s.base("#37332d", "#a3977f"); s.tie("#6d5a33"); s.vest("#33211f"); s.short("#3a2c21", seed=14, n=1050); s.moustache("#3a2c21", n=64, droop=.006); s.finish(True)
-def ozias(s): s.base("#37332d", "#a89c84"); s.vest("#4f4234", waist=.022, hem=1.0); s.short("#43362a", seed=11, cap=6); s.cap("#574536", tilt=2, z0=.094); s.moustache("#43362a", n=70, droop=.013); s.finish(True)
-def dutch(s): s.base("#26272a", "#a79c86"); s.tie("#4a2419"); s.coat_over("#2a2b2e", "#1f1f21", throat=1.31, hem=.78); s.coatbuttons((1.24, 1.15), r=.010, loose=-1); s.slick("#2e2620", .15, seed=6); s.hat_("#312f2d", [(.058, -.006), (.040, -.010), (.018, -.008), (.004, -.003), (.0015, .006), (.0015, .030), (-.002, .058), (-.008, .082), (-.020, .096), (-.040, .098), (-.070, .090)], lift=.085, back=.006, up=.004); s.finish()
+def silas(s): s.base("#37332d", "#a3977f"); s.tie("#6d5a33"); s.vest("#33211f"); s.pocket("pocketL", "Left", 1.150, .060, .125, .022, "#3d2926", .003); s.pocket("pocketR", "Right", 1.148, .062, .125, .022, "#3a2725", -.002); s.short("#3a2c21", seed=14, n=1050); s.moustache("#3a2c21", n=64, droop=.006); s.finish(True)
+def ozias(s): s.base("#37332d", "#a89c84"); s.vest("#4f4234", waist=.022, hem=1.0); s.pocket("pocketL", "Left", 1.155, .062, .135, .024, "#5a4c3d", .004); s.pocket("pocketR", "Right", 1.150, .064, .135, .024, "#55483a", -.003); s.short("#43362a", seed=11, cap=6); s.cap("#574536", tilt=2, z0=.094); s.moustache("#43362a", n=70, droop=.013); s.finish(True)
+def dutch(s): s.base("#26272a", "#a79c86"); s.tie("#4a2419"); s.coat_over("#2a2b2e", "#1f1f21", throat=1.31, hem=.78); s.coatbuttons((1.24, 1.15), r=.010, loose=-1); s.pocket("pocketL", "Left", 1.035, .080, .185, .050, "#323337", .003); s.pocket("pocketR", "Right", 1.030, .082, .185, .050, "#303135", -.004); s.slick("#2e2620", .15, seed=6); s.hat_("#312f2d", [(.058, -.006), (.040, -.010), (.018, -.008), (.004, -.003), (.0015, .006), (.0015, .030), (-.002, .058), (-.008, .082), (-.020, .096), (-.040, .098), (-.070, .090)], lift=.085, back=.006, up=.004); s.finish()
 
 
 _b = Pe.SPEC["npc_townsfolk_male"]; SPEC = {}

@@ -751,3 +751,7 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D837. Skin has blood under it (nose, cheeks, chin, lips), sallow brows, dark lid rims, spots and uneven gloss. Reason: the thirteenth outside review saw smooth waxy mannequins.
 - D838. Men's short hair has 1.7 times the strands at two thirds of the thickness, with more triangles and less contrast. Reason: it looked like cords.
 - D839. Adelaide's coat is open at the neck over a blouse, and the townswoman's shawl closes higher and goes down with the arm. Reason: her lapels lay on a closed front, and the cape stood out like a lampshade.
+- D840. The townswoman wears her shawl wrapped round the neck instead of as a cape; Ruth's is sewn shut in front. Reason: the cape stood out like a lampshade and showed the dress at the throat.
+- D841. Dutch, Silas and Ozias have lapped fronts and pockets; the captain's cork blocks differ in size and angle and are held by canvas bands. Reason: smooth shells and an even grid look made by a machine.
+- D842. The spitter's throat is translucent nearly up to the jaw; the husk's hair is one grey. Reason: the pale top read as a bib, the stripes as a knitted cap.
+- D843. When an enemy draws back for a lunge the elbow points down and back. Reason: it stood out sideways like a wing.

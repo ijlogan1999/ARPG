@@ -48,7 +48,7 @@ def outward(V, F):
 # how a man's trousers are cut: width at the shoe, ironed crease, turn-up
 LEGS = dict(npc_dutch_calloway=(.90, .007, 0), npc_silas_penhallow=(.94, .006, .0055), npc_ozias_pell=(1.16, 0, 0), npc_townsfolk_male=(1.08, 0, .006), npc_amos_tilley=(1.0, .005, 0), zealot=(1.12, 0, 0), gunfighter=(.92, 0, 0))
 # where the upper front of a closed coat ends, metres from the middle
-FRONTS = dict(npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_amos_tilley=.050, npc_townsfolk_male=.026)
+FRONTS = dict(npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_amos_tilley=.050, npc_townsfolk_male=.026, npc_dutch_calloway=.022, npc_silas_penhallow=.017, npc_ozias_pell=.018)
 
 
 class Person(Pl.Plain, K.Man):
