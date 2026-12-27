@@ -6,6 +6,7 @@ using DrownedStar.Core.Quests;
 using DrownedStar.Core.Sanity;
 using DrownedStar.Core.Session;
 using DrownedStar.Core.World;
+using DrownedStar.Game.Animation;
 using DrownedStar.Game.Util;
 using UnityEngine;
 using UnityEngine.AI;
@@ -327,8 +328,20 @@ namespace DrownedStar.Game.World
             i.transform.SetPositionAndRotation(at, Quaternion.Euler(0, yaw, 0));
             i.Configure(kind, id, range);
             i.Dress(_views);
+            Seat(i);
             Interactables.Add(i);
             return i;
+        }
+
+        // It stays when the one who sat on it has got up.
+        private void Seat(Interactable of)
+        {
+            if (of.Kind != InteractKind.Npc && of.Kind != InteractKind.Meeting || !(ClipLibrary.SeatOf(of.Id) is (string prop, float height))) return;
+            var place = new GameObject("Seat " + of.Id);
+            place.transform.SetParent(_root);
+            place.transform.SetPositionAndRotation(of.transform.position, of.transform.rotation);
+            Solid(prop, place.transform);
+            place.transform.localScale = new Vector3(1, height, 1);
         }
 
         // A model that stands in the way of bodies.

@@ -1,5 +1,10 @@
 """Whose face it is: shapes from faces.py with their strength (1 = as strong as the source has it). age: 0 young .. 1 old, also for the skin (person.mark)."""
 WHO = dict(
+    npc_hollis_marsh={"age": .72, "old-man": .62, "head-oval": .7, "head-fat-decr": .8, "nose-scale-vert-incr": .6, "nose-point-down": .4, "ear-scale-incr": .5, "chin-width-decr": .6, "cheek-volume-decr": .6, "eyebrows-angle-up": .7, "eye-bag-incr": .6},
+    npc_tom_greeley={"age": .18, "old-man": .10, "head-square": .4, "head-oval": .3, "nose-scale-horiz-incr": .4, "nose-hump-incr": .3, "cheek-bones-incr": .5, "eyebrows-angle-up": .5, "mouth-scale-horiz-incr": .5, "eye-bag-incr": .5},
+    npc_abijah_lowe={"age": 1.0, "old-man": .95, "head-rectangular": .5, "head-fat-decr": .9, "cheek-volume-decr": .9, "nose-volume-incr": .6, "nose-hump-incr": .7, "ear-scale-incr": .8, "ear-lobe-incr": .6, "eyebrows-trans-forward": .3, "eyebrows-trans-down": .3},
+    npc_eben_coffin={"age": .90, "old-man": .80, "head-round": .6, "head-fat-incr": .3, "neck-double-incr": .5, "nose-volume-incr": .8, "nose-point-up": .3, "ear-wing-incr": .5, "eye-bag-incr": .9, "mouth-angles-down": .6},
+    npc_miriam_coffin={"age": .85, "old-woman": .85, "head-square": .5, "head-fat-incr": .3, "cheek-bones-incr": .4, "nose-point-down": .3, "nose-volume-incr": .4, "chin-prominent-incr": .4, "mouth-upperlip-volume-decr": .7, "mouth-angles-down": .4, "eyebrows-trans-down": .3},
     npc_amos_tilley={"age": .85, "old-man": .75, "head-square": .5, "nose-volume-incr": .8, "nose-scale-horiz-incr": .6, "eye-bag-incr": 1.0, "ear-scale-incr": .6, "mouth-angles-down": .4, "eyebrows-trans-down": .3},
     npc_silas_penhallow={"age": .45, "old-man": .30, "head-oval": .6, "head-fat-decr": .8, "nose-hump-incr": 1.0, "nose-scale-vert-incr": .7, "cheek-volume-decr": .8, "chin-width-decr": .8, "mouth-scale-horiz-decr": .4, "eyebrows-angle-up": .3},
     npc_ozias_pell={"age": .55, "old-man": .45, "head-round": .7, "head-fat-incr": .75, "neck-double-incr": .9, "nose-volume-incr": .7, "nose-point-up": .6, "cheek-volume-incr": .6, "ear-lobe-incr": .6, "mouth-scale-horiz-incr": .9},

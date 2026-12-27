@@ -63,6 +63,8 @@ namespace DrownedStar.Editor.Art
                 var weapon = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Weapons/" + model + ".prefab");
                 if (weapon != null) catalog.SetProp(id, weapon);
             }
+            var pew = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Prefabs/Environment/Church/EN_Church_Pew_4m.prefab");
+            if (pew != null) catalog.SetProp("set_pew", pew);
             if (!AssetDatabase.IsValidFolder(Prefabs)) return;
             foreach (string guid in AssetDatabase.FindAssets("t:Prefab", new[] { Prefabs }))
             {

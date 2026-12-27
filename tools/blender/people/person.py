@@ -46,14 +46,14 @@ def outward(V, F):
 
 
 # how a man's trousers are cut: width at the shoe, ironed crease, turn-up
-LEGS = dict(npc_dutch_calloway=(.90, .007, 0), npc_silas_penhallow=(.94, .006, .0055), npc_ozias_pell=(1.16, 0, 0), npc_townsfolk_male=(1.08, 0, .006), npc_amos_tilley=(1.0, .005, 0), zealot=(1.12, 0, 0), gunfighter=(.92, 0, 0))
+LEGS = dict(npc_hollis_marsh=(.96, .006, 0), npc_abijah_lowe=(1.02, 0, 0), npc_eben_coffin=(1.04, 0, 0), npc_dutch_calloway=(.90, .007, 0), npc_silas_penhallow=(.94, .006, .0055), npc_ozias_pell=(1.16, 0, 0), npc_townsfolk_male=(1.08, 0, .006), npc_amos_tilley=(1.0, .005, 0), zealot=(1.12, 0, 0), gunfighter=(.92, 0, 0))
 # where the upper front of a closed coat ends, metres from the middle
-LIPS = dict(npc_ada_thessaly=.03, npc_winifred_oakes=.16, npc_townsfolk_female=.12, npc_ruth_ingersoll=.16, npc_constance_wainwright=.12, npc_adelaide_voss=.13, npc_delphine_rook=.08, npc_ozias_pell=.04)  # how red the lips are
-MOUTH = dict(npc_ada_thessaly=(.0150, .92), npc_winifred_oakes=(.0050, 1.06), npc_townsfolk_female=(.0056, 1.08), npc_ruth_ingersoll=(.0050, 1.04), npc_constance_wainwright=(.0036, 1.12), npc_adelaide_voss=(.0040, 1.10), npc_delphine_rook=(.0030, 1.10))  # lips set back by so many metres, so much of their width
-CLEAN = dict(zealot=.95, npc_ada_thessaly=.28, npc_winifred_oakes=.55, npc_constance_wainwright=.65, npc_adelaide_voss=.70, npc_ruth_ingersoll=.65, npc_townsfolk_female=.75, npc_delphine_rook=.75)  # how much weather the skin has seen: a child almost none
-LIDS = dict(npc_ada_thessaly=.45, npc_amos_tilley=1.0, npc_silas_penhallow=.35, npc_ozias_pell=.80, npc_dutch_calloway=.90, npc_townsfolk_male=.65, npc_townsfolk_female=.95, npc_delphine_rook=1.0, npc_constance_wainwright=.90, npc_winifred_oakes=.65, npc_adelaide_voss=.85, npc_ruth_ingersoll=.80, gunfighter=1.0, zealot=.75)  # how far the upper lid hangs
-UNEVEN = dict(npc_adelaide_voss=(.016, 1.1), npc_constance_wainwright=(.012, 3.9), npc_winifred_oakes=(.014, 2.4), npc_ozias_pell=(.013, .6), npc_silas_penhallow=(.011, 4.4), npc_townsfolk_male=(.014, 2.0))  # how much and where a hem hangs lower
-FRONTS = dict(npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_amos_tilley=.050, npc_townsfolk_male=.026, npc_dutch_calloway=.022, npc_silas_penhallow=.017, npc_ozias_pell=.018)
+LIPS = dict(npc_miriam_coffin=.08, npc_hollis_marsh=.03, npc_tom_greeley=.02, npc_abijah_lowe=.05, npc_eben_coffin=0, npc_ada_thessaly=.03, npc_winifred_oakes=.16, npc_townsfolk_female=.12, npc_ruth_ingersoll=.16, npc_constance_wainwright=.12, npc_adelaide_voss=.13, npc_delphine_rook=.08, npc_ozias_pell=.04)  # how red the lips are
+MOUTH = dict(npc_miriam_coffin=(.0034, 1.10), npc_ada_thessaly=(.0150, .92), npc_winifred_oakes=(.0050, 1.06), npc_townsfolk_female=(.0056, 1.08), npc_ruth_ingersoll=(.0050, 1.04), npc_constance_wainwright=(.0036, 1.12), npc_adelaide_voss=(.0040, 1.10), npc_delphine_rook=(.0030, 1.10))  # lips set back by so many metres, so much of their width
+CLEAN = dict(npc_miriam_coffin=.80, npc_tom_greeley=.40, npc_hollis_marsh=.60, zealot=.95, npc_ada_thessaly=.28, npc_winifred_oakes=.55, npc_constance_wainwright=.65, npc_adelaide_voss=.70, npc_ruth_ingersoll=.65, npc_townsfolk_female=.75, npc_delphine_rook=.75)  # how much weather the skin has seen: a child almost none
+LIDS = dict(npc_miriam_coffin=1.0, npc_hollis_marsh=.55, npc_tom_greeley=.45, npc_abijah_lowe=.90, npc_eben_coffin=.95, npc_ada_thessaly=.45, npc_amos_tilley=1.0, npc_silas_penhallow=.35, npc_ozias_pell=.80, npc_dutch_calloway=.90, npc_townsfolk_male=.65, npc_townsfolk_female=.95, npc_delphine_rook=1.0, npc_constance_wainwright=.90, npc_winifred_oakes=.65, npc_adelaide_voss=.85, npc_ruth_ingersoll=.80, gunfighter=1.0, zealot=.75)  # how far the upper lid hangs
+UNEVEN = dict(npc_miriam_coffin=(.014, 3.1), npc_hollis_marsh=(.010, 1.4), npc_eben_coffin=(.018, 5.2), npc_adelaide_voss=(.016, 1.1), npc_constance_wainwright=(.012, 3.9), npc_winifred_oakes=(.014, 2.4), npc_ozias_pell=(.013, .6), npc_silas_penhallow=(.011, 4.4), npc_townsfolk_male=(.014, 2.0))  # how much and where a hem hangs lower
+FRONTS = dict(npc_miriam_coffin=.018, npc_hollis_marsh=.018, npc_abijah_lowe=.050, npc_eben_coffin=.024, npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_amos_tilley=.050, npc_townsfolk_male=.026, npc_dutch_calloway=.022, npc_silas_penhallow=.017, npc_ozias_pell=.018)
 
 
 class Person(Pl.Plain, K.Man):
@@ -260,12 +260,12 @@ class Person(Pl.Plain, K.Man):
             G.append([s.on(X, N, np.interp(-(z - h * t - drop * u * (1 - t)), -zs, np.arange(len(zs))), a0 + (a1 - a0) * u, .0045 + .0025 * np.sin(np.pi * u) * (1 - t) ** 2 + .0014 * (t < .16)) for u in np.linspace(0, 1, 12)])
         G = np.array(G, float).reshape(-1, 3); F = T.grid_faces(12, 12); F = F if side == "Left" else F[:, ::-1]; s.P.put(name, G, F, col, .0024, 1, .9)
 
-    def cap(s, col="#3a3833", tilt=9, z0=.080):
+    def cap(s, col="#3a3833", tilt=9, z0=.080, prof=None, soft=1):
         """A flat cap: band, soft crown pulled forward over a stiff peak."""
         J, b = s.J, s.b; n = 72; th = np.linspace(-np.pi, np.pi, n, endpoint=False); base = head_ring(b, J, z0, th, .004); c = base.mean(0); o = base - c; o[:, 2] = 0; r = np.linalg.norm(o, axis=1)[:, None]; o /= r; R = []
         fr = .5 + .5 * np.cos(th)  # 1 in front
-        for up, out in ((-.004, .0), (.012, .003), (.028, .010), (.042, .016), (.053, .015), (.063, .006), (.071, -.010), (.077, -.032), (.080, -.058), (.082, -.085)):
-            w = .004 * np.sin(5 * th + 1.1) * smoothstep(up / .03) + .003 * np.sin(9 * th + 2.0) * smoothstep(up / .04); rr = np.maximum(r[:, 0] + out + w + .010 * fr * smoothstep((up - .02) / .03) * (out > 0), .004)
+        for up, out in prof or ((-.004, .0), (.012, .003), (.028, .010), (.042, .016), (.053, .015), (.063, .006), (.071, -.010), (.077, -.032), (.080, -.058), (.082, -.085)):
+            w = (.004 * np.sin(5 * th + 1.1) * smoothstep(up / .03) + .003 * np.sin(9 * th + 2.0) * smoothstep(up / .04)) * soft; rr = np.maximum(r[:, 0] + out + w + .010 * soft * fr * smoothstep((up - .02) / .03) * (out > 0), .004)
             R.append(c + o * rr[:, None] + np.stack([0 * th, 0 * th, up + .010 * (1 - fr) * smoothstep(up / .03) - .010 * fr * smoothstep((up - .03) / .02)], 1))
         R = np.array(R); X = R.reshape(-1, 3); F = T.grid_faces(len(R), n); i = np.arange(len(R) * n).reshape(len(R), n); F = np.concatenate([F, np.stack([i[:-1, -1], i[1:, -1], i[1:, 0], i[:-1, 0]], 1)]); X = np.concatenate([X, [R[-1].mean(0)]]); top = [(i[-1, k], len(X) - 1, i[-1, (k + 1) % n]) for k in range(n)]
         a = np.radians(np.linspace(-52, 52, 25)); P = []
@@ -495,6 +495,8 @@ def spec(i):
     if i in SPEC: return Mn.Fellow, SPEC[i]
     if i in Wo.SPEC: return Wo.Woman, Wo.SPEC[i]
     if i in Mn.SPEC: return Mn.Fellow, Mn.SPEC[i]
+    import folk as Fk
+    if i in Fk.SPEC: return Fk.SPEC[i]
     import foes as Fo
     if i in Fo.SPEC: return Fo.SPEC[i]
     import farm as Fm

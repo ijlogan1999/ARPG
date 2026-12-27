@@ -37,8 +37,18 @@ namespace DrownedStar.Game.Animation
         private static readonly Dictionary<string, int> Own = new Dictionary<string, int>
         {
             ["npc_ozias_pell"] = 3, ["npc_ruth_ingersoll"] = 1, ["npc_silas_penhallow"] = 4, ["npc_adelaide_voss"] = 3, ["npc_townsfolk_female"] = 1, ["npc_constance_wainwright"] = 4,
-            ["npc_delphine_rook"] = 5, ["npc_amos_tilley"] = 5, ["npc_dutch_calloway"] = 2, ["npc_winifred_oakes"] = 3, ["npc_townsfolk_male"] = 6, ["npc_ada_thessaly"] = 1
+            ["npc_delphine_rook"] = 5, ["npc_amos_tilley"] = 5, ["npc_dutch_calloway"] = 2, ["npc_winifred_oakes"] = 3, ["npc_townsfolk_male"] = 6, ["npc_ada_thessaly"] = 1,
+            ["npc_miriam_coffin"] = 4, ["npc_abijah_lowe"] = 5, ["npc_tom_greeley"] = 7, ["npc_eben_coffin"] = 8, ["npc_hollis_marsh"] = 9
         };
+
+        // What those sit on who do not stand: a thing of the catalog and how high it is made.
+        private static readonly Dictionary<string, (string, float)> Seats = new Dictionary<string, (string, float)>
+        {
+            ["npc_tom_greeley"] = ("set_crate", 0.75f), ["npc_hollis_marsh"] = ("set_crate", 0.75f), ["npc_eben_coffin"] = ("set_pew", 1)
+        };
+
+        /// <summary>The seat of somebody who sits, or null.</summary>
+        public static (string Prop, float Height)? SeatOf(string id) => id != null && Seats.TryGetValue(id, out (string, float) seat) ? seat : ((string, float)?)null;
 
         /// <summary>The way somebody of the town stands; always the same for the same person.</summary>
         public static string PeopleSet(string id)

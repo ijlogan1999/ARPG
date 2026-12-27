@@ -109,7 +109,7 @@ namespace DrownedStar.Editor.Levels
             // Things a zone is furnished with at run time.
             foreach ((string id, string model) in new[] { ("set_waypoint", "Props/PR_WaypointObelisk"), ("set_chest", "Props/PR_Chest_Strongbox"),
                 ("set_haven", "Props/PR_HavenLamp_Post"), ("set_lantern", "Props/PR_Lantern_Kerosene"),
-                ("set_crate", "Props/PR_Crate_Small"), ("set_barrel", "Props/PR_Barrel"),
+                ("set_crate", "Props/PR_Crate_Small"), ("set_barrel", "Props/PR_Barrel"), ("set_pew", "Church/EN_Church_Pew_4m"),
                 ("set_ooze", "Museum/PR_Museum_Ooze"), ("set_artifact", "Museum/PR_Museum_Artifact") })
                 props.Add(new ViewCatalog.Entry { id = id, prefab = Entry(model, "Environment").prefab });
             props.Add(new ViewCatalog.Entry { id = "set_rat_crack", prefab = Entry("enemy_wall_rats_crack_spawner", "Creatures").prefab });

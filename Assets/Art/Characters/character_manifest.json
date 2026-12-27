@@ -5451,6 +5451,45 @@
    "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
   },
   {
+   "id": "A_people_7_idle",
+   "file": "Assets/Art/Animations/Shared/A_people_7_idle.fbx",
+   "length_s": 9.0,
+   "clip_s": 9.0,
+   "fps": 30,
+   "loop": true,
+   "root_motion": false,
+   "events": [],
+   "hit_at": null,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
+   "id": "A_people_8_idle",
+   "file": "Assets/Art/Animations/Shared/A_people_8_idle.fbx",
+   "length_s": 12.0,
+   "clip_s": 12.0,
+   "fps": 30,
+   "loop": true,
+   "root_motion": false,
+   "events": [],
+   "hit_at": null,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
+   "id": "A_people_9_idle",
+   "file": "Assets/Art/Animations/Shared/A_people_9_idle.fbx",
+   "length_s": 6.0,
+   "clip_s": 6.0,
+   "fps": 30,
+   "loop": true,
+   "root_motion": false,
+   "events": [],
+   "hit_at": null,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
    "id": "A_plant_object",
    "file": "Assets/Art/Animations/Shared/A_plant_object.fbx",
    "length_s": 1.0,

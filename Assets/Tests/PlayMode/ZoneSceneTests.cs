@@ -159,34 +159,6 @@ namespace DrownedStar.Tests
             Assert.Less(ms, 16.7f, "under 60 frames per second");
         }
 
-        // Starts a quest, after finishing what it requires.
-        protected void Begin(string quest)
-        {
-            QuestSystem q = _game.Session.Quests;
-            var def = _game.Session.Db.Quests.Get(quest);
-            foreach (string before in def.RequiresComplete.Concat(def.RequiresActive))
-            {
-                if (q.GetState(before) == QuestState.Complete) continue;
-                Begin(before);
-                foreach (var o in _game.Session.Db.Quests.Get(before).Objectives) q.CompleteObjective(o.Id);
-                q.TryTurnIn(before);
-            }
-            q.TryStart(quest);
-            Assert.AreEqual(QuestState.Active, q.GetState(quest));
-            while (_game.Session.PendingRewards.Count > 0) _game.Session.ChooseReward(_game.Session.PendingRewards[0].Options[0].InstanceId);
-        }
-
-        // Loads the zone again with the character as it is now.
-        protected IEnumerator Reload()
-        {
-            GameBootstrap.Load(new GameLaunch { ClassId = _game.Session.Player.ClassId, Save = _game.Session.Save(), FixedSeed = true }, _game.Session.Db);
-            yield return Frames(10);
-            _game = Object.FindFirstObjectByType<GameBootstrap>();
-            Use(_game.Screens);
-            _panel.clearColor = false;
-            yield return Frames(3);
-        }
-
         protected Interactable Thing(InteractKind kind, string id = null) => _game.Zone.Interactables.First(i => i != null && i.Kind == kind && (id == null || i.Id == id));
     }
 

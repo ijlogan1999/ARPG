@@ -809,3 +809,6 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D895. The safe-haven lamp has a painted black hood with brass only in the cage and cap. Reason: a whole brass roof read as gold.
 - D896. The ritual dagger has a model (WP_Ritual_Dagger): a flensing knife ground down, one arm of the guard missing, a sounding lead as pommel; all three dagger bases share it. Reason: its bearer went empty-handed.
 - D897. The back of a thin sheet shares its corners (common.double_open_thin). Reason: seen from behind, curved sheets came out in facets.
+- D898. Hollis Marsh, Tom Greeley, Abijah Lowe, Eben and Miriam Coffin have bodies of their own (tools/blender/people/folk.py), after what NPCS.md says of each. Reason: they borrowed a generic body, and Ian wants the rest of the game at the hero's level.
+- D899. Tom, Eben and Hollis sit (people_7 to people_9), and the game puts a crate or a pew under them (ClipLibrary.SeatOf); the seat is an obstacle and stays when they go. Reason: the texts have them sitting, and a seated person tells it without a word.
+- D900. The Scholar's changed hand closes round whatever lies in it (HeroGrip): each finger bends until it touches the grip, measured once in the bind pose. Reason: the clips are made for shorter fingers, so the hand stayed open.

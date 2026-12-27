@@ -76,6 +76,9 @@ namespace DrownedStar.Tests
             Assert.IsNotNull(held, "a dagger has a model");
             Transform hand = _game.PlayerBody.GetComponent<Animator>().GetBoneTransform(HumanBodyBones.RightHand);
             Assert.Less(Vector3.Distance(held.position, hand.position), 0.15f, "its grip is in the hand");
+            Assert.AreEqual(1, _game.PlayerBody.GetComponent<HeroWorn>().Grip.Closed, 0.01f, "and the hand is closed round it");
+            foreach (HumanBodyBones tip in new[] { HumanBodyBones.RightIndexIntermediate, HumanBodyBones.RightMiddleIntermediate, HumanBodyBones.RightRingIntermediate })
+                Assert.Less(Vector3.Distance(_game.PlayerBody.GetComponent<Animator>().GetBoneTransform(tip).position, held.position), 0.075f, tip + " is at the grip");
             ((Behaviour)_camera.GetComponent("CinemachineBrain")).enabled = false;
             Transform body = _game.PlayerBody.transform;
             foreach ((string view, Vector3 from) in new[] { ("", new Vector3(0.9f, 0.5f, 1.0f)), ("_side", new Vector3(1.4f, 0.5f, 0)) })

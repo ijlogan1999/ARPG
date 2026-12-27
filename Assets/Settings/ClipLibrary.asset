@@ -798,6 +798,21 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: b5fb208c0d561444bb0cfcd096b26fe4, type: 3}
     speed: 1.4
     loop: 1
+  - set: people_7
+    name: idle
+    clip: {fileID: -623603649343465320, guid: e005c92fa91606d42b9e442052e49d4b, type: 3}
+    speed: 0
+    loop: 1
+  - set: people_8
+    name: idle
+    clip: {fileID: -623603649343465320, guid: cfd75710fb11e3740850f50e274449fc, type: 3}
+    speed: 0
+    loop: 1
+  - set: people_9
+    name: idle
+    clip: {fileID: -623603649343465320, guid: 119a4775c3ccb754a8af1628016a4ca2, type: 3}
+    speed: 0
+    loop: 1
   - set: pole
     name: enemy_lunge
     clip: {fileID: -623603649343465320, guid: abb738e4bfdd9ad4386f16be37ab5414, type: 3}

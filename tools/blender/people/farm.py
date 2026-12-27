@@ -40,11 +40,11 @@ class Jonas(Foe):
         for sx in (1, -1): rgb = mix(rgb, "#5b4a44", .55 * bump(q, [sx * .034, -.10, .040], [.018, .03, .010]) * (b.bone(("Head", "Jaw")) > .4))
         return V, np.clip(rgb, 0, 1), glow, rough
 
-    def bib(s, col="#3b4650", top=1.355):
+    def bib(s, col="#3b4650", top=1.355, lo=1.045):
         """Overalls: trousers up to the ribs, a square of the same cloth on the chest, two straps over the shoulders."""
-        X = np.concatenate([np.asarray(s.P[k][0], float) for k in ("pshirt", "ptrousers")]); X = X[np.abs(X[:, 0]) < .20]; lo, n, m = 1.045, 70, 41; G = []
+        X = np.concatenate([np.asarray(s.P[k][0], float) for k in ("pshirt", "ptrousers")]); X = X[np.abs(X[:, 0]) < .20]; n, m = 70, 41; G = []
         for z in np.linspace(top, lo, n):
-            w = np.interp(z, [lo, 1.13, 1.22, top], [.180, .165, .122, .108]); x = np.linspace(-w, w, m); q = X[np.abs(X[:, 2] - z) < .012]; y = np.array([q[k][:, 1].min() if (k := np.abs(q[:, 0] - a) < .016).any() else np.nan for a in x]); ok = np.isfinite(y); G.append(np.stack([x, np.interp(x, x[ok], y[ok]) - .009, np.full(m, z)], 1))
+            w = np.interp(z, [min(lo, 1.10), 1.13, 1.22, top], [.180, .165, .122, .108]); x = np.linspace(-w, w, m); q = X[np.abs(X[:, 2] - z) < .012]; y = np.array([q[k][:, 1].min() if (k := np.abs(q[:, 0] - a) < .016).any() else np.nan for a in x]); ok = np.isfinite(y); G.append(np.stack([x, np.interp(x, x[ok], y[ok]) - .009, np.full(m, z)], 1))
         G = np.array(G)
         for _ in range(16): G[1:-1] = .25 * G[:-2] + .5 * G[1:-1] + .25 * G[2:]; G[:, 1:-1] = .25 * G[:, :-2] + .5 * G[:, 1:-1] + .25 * G[:, 2:]
         P = G.reshape(-1, 3); s.P.put("apron", P, out_(T.grid_faces(n, m), P), col, .0026, 1, .9); s.V = X; s.band("aband", 1.122, col, h=.017, bow=False); B, Fb, *r_ = s.P["aband"]; B = np.asarray(B, float); c_ = np.array([0, (B[:, 1].min() + B[:, 1].max()) / 2]); q_ = B[:, :2] - c_; B[:, :2] -= q_ / np.linalg.norm(q_, axis=1, keepdims=True) * .0085; s.P["aband"] = (B, Fb, *r_)

@@ -477,6 +477,24 @@ BELTED = pose(hip_r=0.030, hip_u=0.003, hip_f=0.015, pel_r=-3, pel_y=9, pel_p=0,
 LOOPS["people_4_idle"] = (8.5, stand(FOLDED, 2, 16, 0.007, 0.9))
 LOOPS["people_5_idle"] = (9.5, stand(STOOPED, 2, 20, 0.012, 2.3))
 LOOPS["people_6_idle"] = (8.0, stand(BELTED, 2, -20, 0.009, 3.6))
+# seated, the seat .46 m high under the hips: forearms on the thighs; upright in a pew with the head bowed; sunk to one side with a hand on the wound
+SEATED = pose(hip_u=-0.41, hip_f=-0.06, hip_r=0, pel_r=0, pel_y=0, pel_p=-4, spi_r=2, spi_y=3, spi_p=26, head_y=0, head_p=-10, head_r=2, rs=3, ls=3, rh_r=0.085, rh_u=0.600, rh_f=0.400, re_r=1, re_u=-0.2, re_f=-0.3, rw=0, rg=0.45, rt=20, lh_r=-0.070, lh_u=0.585, lh_f=0.430, le_r=-1, le_u=-0.2, le_f=-0.3, lw=0, lg=0.35, lt=16,
+              rf_r=0.170, rf_f=0.32, rf_y=-12, lf_r=-0.150, lf_f=0.40, lf_y=9)
+PEW = pose(SEATED, pel_p=-6, spi_r=-2, spi_y=0, spi_p=10, head_p=20, head_r=5, rh_r=0.150, rh_u=0.688, rh_f=0.290, lh_r=-0.150, lh_u=0.688, lh_f=0.280, rg=0.08, lg=0.12, rf_r=0.120, rf_f=0.36, rf_y=-6, lf_r=-0.120, lf_f=0.37, lf_y=6)
+SUNK = pose(SEATED, pel_p=-8, spi_r=9, spi_y=-6, spi_p=20, head_p=-2, head_r=-8, rs=6, rh_r=0.310, rh_u=0.520, rh_f=0.060, re_r=1, re_u=0, re_f=-0.6, rg=0.2, lh_r=-0.045, lh_u=0.765, lh_f=0.175, le_r=-1, le_u=-0.4, le_f=0, lg=0.40, rf_r=0.200, rf_f=0.50, rf_y=-16, lf_r=-0.140, lf_f=0.34, lf_y=8)
+
+
+def sit(base, breaths, look, seed, deep=1.0):
+    """As stand, but the hips stay on the seat and only the trunk breathes."""
+    def f(t):
+        a = 2 * math.pi * t; b = 0.5 - 0.5 * math.cos(a * breaths); g = max(0.0, math.sin(a + 2.2 * seed)) ** 3
+        return pose(base, spi_p=base["spi_p"] - 2.0 * deep * b, spi_r=base["spi_r"] + 0.8 * math.sin(a + seed), rs=base["rs"] + 1.5 * deep * b, ls=base["ls"] + 1.5 * deep * b, head_y=base["head_y"] + look * g, head_p=base["head_p"] - 4 * g + 1.2 * math.sin(2 * a + seed), lh_u=base["lh_u"] + 0.004 * deep * b)
+    return f
+
+
+LOOPS["people_7_idle"] = (9.0, sit(SEATED, 2, 16, 0.6))
+LOOPS["people_8_idle"] = (12.0, sit(PEW, 1, 5, 2.0, 0.5))
+LOOPS["people_9_idle"] = (6.0, sit(SUNK, 3, 9, 1.1, 1.8))
 # townspeople walk upright and in no hurry, arms close to the body
 for _i, (_v, _p, _sw, _lean) in enumerate(((1.25, 1.06, .15, 2), (1.15, 1.12, .10, 3), (1.35, 1.02, .18, 1), (1.20, 1.08, .09, 2), (0.95, 1.22, .08, 13), (1.40, 1.04, .20, -1))):
     GAITS["people_%d_walk" % (_i + 1)] = (_v, dict(speed=_v, period=_p, duty=.62, lean=_lean, crouch=-.012, bounce=.018, lift=.09, swing=_sw, width=.095, twist=6, base=pose(EASY, kn=.12, hip_r=0, pel_r=0, spi_r=0, pel_y=0, spi_y=0, head_y=0, rh_r=(.285, .275, .30, .270, .28, .305)[_i], lh_r=-(.275, .285, .29, .275, .27, .30)[_i], rg=(.62, .45, .78, .55, .70, .85)[_i], lg=(.50, .66, .40, .72, .58, .45)[_i], rf_f=0, lf_f=0)))

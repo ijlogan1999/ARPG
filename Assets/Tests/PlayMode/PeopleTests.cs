@@ -62,7 +62,7 @@ namespace DrownedStar.Tests
                         if (speed == 0)
                         {
                             Assert.That(foot, Is.InRange(0.6f * rest, 1.08f * rest), prefab.name + " stands on the ground");
-                            if (set != prefab.name && set is not ("people_2" or "people_4" or "people_6")) Assert.Less(Mathf.Max(arms.x, arms.y), 60, prefab.name + " lets the arms hang"); // a fighter's own stance has the fists up
+                            if (set != prefab.name && set is not ("people_2" or "people_4" or "people_6" or "people_7" or "people_8" or "people_9")) Assert.Less(Mathf.Max(arms.x, arms.y), 60, prefab.name + " lets the arms hang"); // a fighter's own stance has the fists up
                             yield return Capture("people_" + prefab.name + "_game");
                         }
                         brain.enabled = false;

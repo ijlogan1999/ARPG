@@ -103,6 +103,8 @@ MonoBehaviour:
     prefab: {fileID: 6427579513682848873, guid: b096664252e3973489c4c216f17c022a, type: 3}
   - id: ritual_dagger
     prefab: {fileID: 7743233541584117656, guid: b573dfeb3df36844d9f6b9ea8d46ea28, type: 3}
+  - id: set_pew
+    prefab: {fileID: 9004661978999052877, guid: fb41c643be52d304bbf1e56ab0c28724, type: 3}
   npcs:
   - id: npc_amos_tilley
     prefab: {fileID: 7686753387591241898, guid: 722ae51469d5ff94c965c2f7e6d99488, type: 3}
@@ -113,7 +115,7 @@ MonoBehaviour:
   - id: npc_winifred_oakes
     prefab: {fileID: 7299707150003024241, guid: bbd1fd6aa84364848a2631d2578f4d46, type: 3}
   - id: npc_hollis_marsh
-    prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
+    prefab: {fileID: 9171224373056011462, guid: e1525a7cebf70364dbe3abd52dad5c92, type: 3}
   - id: npc_delphine_rook
     prefab: {fileID: 6936935269940419895, guid: d2e83bba9c8b7ef439af285a42cab98e, type: 3}
   - id: npc_ozias_pell
@@ -125,15 +127,15 @@ MonoBehaviour:
   - id: npc_dutch_calloway
     prefab: {fileID: 4260109171015779594, guid: fd43297a673fb4945a8acb05869e6c29, type: 3}
   - id: npc_miriam_coffin
-    prefab: {fileID: 8192113719484289945, guid: 302c4ac89b145fb478a3195d87954c88, type: 3}
+    prefab: {fileID: 2685938655220285227, guid: 3d4f3b3c18b25954297cc57e3be46ab7, type: 3}
   - id: npc_ada_thessaly
     prefab: {fileID: 4800677538327055919, guid: 3871358ff1ee8d747acabed26f377717, type: 3}
   - id: npc_tom_greeley
-    prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
+    prefab: {fileID: 4576071322380889785, guid: fe6769222db66df41b79dd4ef02e8238, type: 3}
   - id: npc_abijah_lowe
-    prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
+    prefab: {fileID: 5118027974146514891, guid: 4bfba67cfca355347a3e81258297419f, type: 3}
   - id: npc_eben_coffin
-    prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
+    prefab: {fileID: 6046433695879906856, guid: 54f60e5005d7b3f46b7a847e469fc8ba, type: 3}
   - id: npc_townsfolk_male
     prefab: {fileID: 6216517939506936281, guid: f7ce80cb0a2b79f4fb956f5b02df6ac3, type: 3}
   - id: npc_townsfolk_female

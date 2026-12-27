@@ -80,6 +80,7 @@ namespace DrownedStar.Game.HeroStage
             _springs = new HeroSprings(file, Bone, transform) { Wind = wind, Worn = _hung.Contains };
             _ropes = new HeroRopes(file, Bone, transform);
             _twist = new HeroTwist(Bone, transform);
+            Grip = new HeroGrip(Bone);
             _arms = new HeroArms(file, Bone, transform) { Worn = _hung.Contains };
             _springs.Pressed = zone => _arms.On(zone);
             _shapes = new HeroShapes(file, Bone, transform, meshes);
@@ -97,6 +98,7 @@ namespace DrownedStar.Game.HeroStage
             float dt = Mathf.Max(Time.deltaTime, 1e-4f); // the animator lays the bones anew in every frame, also while the game is paused
             _arms.Look(dt);
             _twist.Tick();
+            Grip.Tick(dt);
             _face.Tick(transform.position + transform.forward * 4 + Vector3.up * 1.5f, 0, dt);
             _springs.Floor = transform.position.y;
             _springs.Tick(dt);
@@ -106,6 +108,9 @@ namespace DrownedStar.Game.HeroStage
             _ropes.Grip = 0;
             _ropes.Tick();
         }
+
+        /// <summary>Her changed hand, closed round what lies in it.</summary>
+        public HeroGrip Grip { get; private set; }
 
         /// <summary>After a jump to another place: nothing swings from the way there.</summary>
         public void Settle() => _springs.Reset();
