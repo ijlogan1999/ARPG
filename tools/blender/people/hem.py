@@ -71,4 +71,4 @@ if __name__ == "__main__":
     for ident in hl.args():
         D = np.load(os.path.join(hl.WORK, "people", ident + ".npz")); out = os.path.join(hl.REPO, "Assets", "Art", "People", ident); bpy.ops.wm.open_mainfile(filepath=os.path.join(hl.WORK, "people", ident + ".blend"))
         ao, low, far = bpy.data.objects["Armature"], bpy.data.objects[ident + "_LOD0"], bpy.data.objects[ident + "_LOD1"]; k = max(v.co.z for v in low.data.vertices) and float(ao.data.bones["Hips"].head_local[2]) / float(D["J"][[str(b) for b in D["bones"]].index("Hips")][2])
-        add(D, low, far, ao, k, out, ident) and export(ident, out, ao, low, far)
+        add(D, low, far, ao, k, out, ident); export(ident, out, ao, low, far)

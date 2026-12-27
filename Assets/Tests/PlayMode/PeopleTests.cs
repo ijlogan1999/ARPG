@@ -44,7 +44,7 @@ namespace DrownedStar.Tests
                 GameObject body = Object.Instantiate(prefab, at, hero.rotation);
                 Animator a = body.GetComponent<Animator>();
                 float rest = a.GetBoneTransform(HumanBodyBones.LeftFoot).position.y - at.y; // how high this shoe holds the ankle when it is flat on the ground
-                foreach (string set in prefab.name is "enemy_boss_tide_bishop" or "enemy_boss_tide_bishop_p2" or "enemy_boss_tide_bishop_p3" or "enemy_congregation_gunman" or "enemy_hearer" or "enemy_named_nell_greeley" or "enemy_unseen_usher" or "enemy_elite_lantern_deacon" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : prefab.name.StartsWith("npc_") ? new[] { ClipLibrary.PeopleSet(prefab.name) } : new[] { "people_1", "people_2", "people_3" })
+                foreach (string set in prefab.name is "enemy_boss_tide_bishop" or "enemy_boss_tide_bishop_p2" or "enemy_boss_tide_bishop_p3" or "enemy_congregation_gunman" or "enemy_hearer" or "enemy_named_nell_greeley" or "enemy_unseen_usher" or "enemy_elite_lantern_deacon" ? new[] { ClipLibrary.Shared } : prefab.name.StartsWith("enemy_") ? new[] { ClipLibrary.Drowned } : prefab.name.StartsWith("npc_") ? new[] { ClipLibrary.PeopleSet(prefab.name) } : new[] { "people_1", "people_2", "people_3", prefab.name })
                 using (var clips = new ActorAnimator(a, views.Clips, new[] { set }.Concat(ClipLibrary.EnemySets(prefab.name, "")).OrderBy(s => ClipLibrary.Holds.Contains(s) ? 0 : 1).Distinct().ToArray()))
                 {
                     a.cullingMode = AnimatorCullingMode.AlwaysAnimate; // the camera only renders for the pictures here
@@ -62,7 +62,7 @@ namespace DrownedStar.Tests
                         if (speed == 0)
                         {
                             Assert.That(foot, Is.InRange(0.6f * rest, 1.08f * rest), prefab.name + " stands on the ground");
-                            if (set is not ("people_2" or "people_4" or "people_6")) Assert.Less(Mathf.Max(arms.x, arms.y), 60, prefab.name + " lets the arms hang");
+                            if (set != prefab.name && set is not ("people_2" or "people_4" or "people_6")) Assert.Less(Mathf.Max(arms.x, arms.y), 60, prefab.name + " lets the arms hang"); // a fighter's own stance has the fists up
                             yield return Capture("people_" + prefab.name + "_game");
                         }
                         brain.enabled = false;
@@ -71,7 +71,7 @@ namespace DrownedStar.Tests
                         _camera.transform.position = middle + hero.forward * 4.6f * tall + hero.right * 1.6f + Vector3.up * 0.5f;
                         _camera.transform.LookAt(middle);
                         for (int i = 0; i < 4; i++) { clips.Tick(Vector3.forward * speed, default, Time.deltaTime, false); yield return null; }
-                        yield return Capture("people_" + prefab.name + "_" + gait + (prefab.name.StartsWith("npc_") ? "_1" : set.StartsWith("people_") ? set.Substring(6) : ""));
+                        yield return Capture("people_" + prefab.name + "_" + gait + (prefab.name.StartsWith("npc_") ? "_1" : set.StartsWith("people_") ? set.Substring(6) : set == prefab.name ? "_own" : ""));
                         brain.enabled = true;
                     }
                     int key = 0;

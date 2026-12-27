@@ -779,3 +779,7 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D865. The torn vestment of the bishop's third shape is one hanging piece with a lifted edge, and his limbs are matt. Reason: loose scraps looked printed on, and the shine looked like plastic.
 - D866. Coats, skirts and aprons of 22 people hang on bones of their own (8 for a jacket, 16 for a long skirt) that trail behind the legs on a spring and give way outward only. Reason: hems moved like one sheet; full cloth simulation for 50 enemies costs too much, and a spring that may move inward lets legs through.
 - D867. When a boss changes shape, the springs of the old body go with it. Reason: they kept moving bones that no longer existed.
+- D868. Every woman's lips are set back, each by her own measure and width. Reason: the base body pushes them forward, and four women shared one muzzle.
+- D869. Blouses run up under the collar and reach the lapels. Reason: the narrow panel left a notch of coat colour and read as a cut-out.
+- D870. Shirt sleeves have a few long folds instead of many small ones. Reason: the small ones looked like clay.
+- D871. Pictures for reviews show the players' bodies in their own fighting stance as well; the check that arms hang applies to resting poses only. Reason: the Zealot was judged by a townsman's pose he never takes in the game.

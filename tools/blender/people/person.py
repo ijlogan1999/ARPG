@@ -48,7 +48,8 @@ def outward(V, F):
 # how a man's trousers are cut: width at the shoe, ironed crease, turn-up
 LEGS = dict(npc_dutch_calloway=(.90, .007, 0), npc_silas_penhallow=(.94, .006, .0055), npc_ozias_pell=(1.16, 0, 0), npc_townsfolk_male=(1.08, 0, .006), npc_amos_tilley=(1.0, .005, 0), zealot=(1.12, 0, 0), gunfighter=(.92, 0, 0))
 # where the upper front of a closed coat ends, metres from the middle
-CLEAN = dict(npc_ada_thessaly=.28, npc_winifred_oakes=.55, npc_constance_wainwright=.65, npc_adelaide_voss=.70, npc_ruth_ingersoll=.65, npc_townsfolk_female=.75, npc_delphine_rook=.75)  # how much weather the skin has seen: a child almost none
+MOUTH = dict(npc_ada_thessaly=(.0062, .80), npc_winifred_oakes=(.0050, .90), npc_townsfolk_female=(.0056, .92), npc_ruth_ingersoll=(.0050, .86), npc_constance_wainwright=(.0036, 1.0), npc_adelaide_voss=(.0040, .96), npc_delphine_rook=(.0030, 1.0))  # lips set back by so many metres, so much of their width
+CLEAN = dict(zealot=.45, npc_ada_thessaly=.28, npc_winifred_oakes=.55, npc_constance_wainwright=.65, npc_adelaide_voss=.70, npc_ruth_ingersoll=.65, npc_townsfolk_female=.75, npc_delphine_rook=.75)  # how much weather the skin has seen: a child almost none
 LIDS = dict(npc_ada_thessaly=.45, npc_amos_tilley=1.0, npc_silas_penhallow=.35, npc_ozias_pell=.80, npc_dutch_calloway=.90, npc_townsfolk_male=.65, npc_townsfolk_female=.75, npc_delphine_rook=.90, npc_constance_wainwright=.60, npc_winifred_oakes=.30, npc_adelaide_voss=.55, npc_ruth_ingersoll=.40, gunfighter=1.0, zealot=.75)  # how far the upper lid hangs
 UNEVEN = dict(npc_adelaide_voss=(.016, 1.1), npc_constance_wainwright=(.012, 3.9), npc_winifred_oakes=(.014, 2.4), npc_ozias_pell=(.013, .6), npc_silas_penhallow=(.011, 4.4), npc_townsfolk_male=(.014, 2.0))  # how much and where a hem hangs lower
 FRONTS = dict(npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_amos_tilley=.050, npc_townsfolk_male=.026, npc_dutch_calloway=.022, npc_silas_penhallow=.017, npc_ozias_pell=.018)
@@ -86,6 +87,8 @@ class Person(Pl.Plain, K.Man):
             for sx in sides:
                 Q = P * [sx, 1] + r.normal(0, .0009, 2); g_, i = T.cKDTree(Q).query(e[:, [0, 2]]); u = i / (len(Q) - 1); cut += r.uniform(.6, 1.15) * deep * np.sin(np.pi * np.clip(u, .04, .96)) ** .6 * (np.exp(-(g_ / wide) ** 2) - .35 * np.exp(-((g_ - 2.0 * wide) / wide) ** 2))
         m.V[H] += d
+        if s.spec["id"] in MOUTH:  # the base pushes the lips of every woman forward like a snout
+            by, wide = MOUTH[s.spec["id"]]; q_ = m.V[H] - J["Head"]; w_ = np.exp(-(q_[:, 0] / .030) ** 2 - ((q_[:, 2] + .036) / .020) ** 2) * smoothstep((-.075 - q_[:, 1]) / .03); q_[:, 1] += by * w_; q_[:, 0] *= 1 - (1 - wide) * w_; m.V[H] = q_ + J["Head"]
         for S, sd in (("Left", 1), ("Right", .82)):  # nobody in this town stares: the lid slides down over the eyeball, a little more on one side
             c = J[S + "Eye"]; Q = m.V[H] - c; l = np.linalg.norm(Q, axis=1); w = np.exp(-(Q[:, 0] / .017) ** 2 - ((Q[:, 2] - .0060) / .0058) ** 2) * (Q[:, 1] < -.003); Q[:, 2] -= .0056 * LIDS.get(s.spec["id"], 0) * sd * w; Q *= (l / np.maximum(np.linalg.norm(Q, axis=1), 1e-6))[:, None]; m.V[H] = c + Q
         N = m.normals()[H]; m.V[H] -= N * (cut * front * max(age - .12, 0) * 1.25)[:, None]
@@ -419,7 +422,7 @@ class Person(Pl.Plain, K.Man):
                 fr = np.array([0, -1.0, 0]) - u * -u[1]; fr /= np.linalg.norm(fr); si = np.cross(u, fr); th = np.arctan2(R @ si, R @ fr); inner = .5 + .5 * np.cos(th); wob = noise(V, .06, 90 + (sd > 0)); el = np.exp(-(t / .062) ** 2); cu = np.exp(-((t - l * .80) / .050) ** 2)
                 h = el * inner * ridge(t / .0145 + 1.3 * np.abs(np.sin(th)) * np.sign(t) + 1.6 * wob) + .55 * el * (1 - inner) * ridge(t / .021 + .9 * th + 1.8 * wob) + .60 * cu * ridge(t / .0135 + 1.1 * np.sin(th + sd) + 1.5 * wob) + .16 * np.exp(-((t + .13) / .06) ** 2) * ridge(t / .030 + 1.2 * th + 1.5 * wob); 
                 if bare:
-                    arm_ = smoothstep((t + .30) / .05) * smoothstep((-.02 - t) / .05); pit = np.exp(-((t + .235) / .045) ** 2); h = 1.25 * h + arm_ * (.62 * ridge(t / .034 + .95 * th * sd + 1.6 * wob + .5 * np.sin(2 * th)) + .30 * ridge(t / .019 - .7 * th + 2.2 * wob)) + .55 * pit * inner * ridge(th * 3.2 + t / .05 + 1.4 * wob)
+                    arm_ = smoothstep((t + .30) / .05) * smoothstep((-.02 - t) / .05); pit = np.exp(-((t + .235) / .045) ** 2); h = 1.25 * h + arm_ * (.85 * ridge(t / .078 + 1.15 * th * sd + .7 * wob) + .10 * ridge(t / .030 - .7 * th + 1.2 * wob)) + .55 * pit * inner * ridge(th * 3.2 + t / .05 + 1.4 * wob)
                     shade_ *= 1 - on * np.clip(.30 * np.clip(-h, 0, 1) + .20 * el * (1 - inner * .6) + .26 * smoothstep((t - l * .66) / .07) * (.8 + .5 * wob), 0, .55)
                 V += N * (by * h * on)[:, None]
             s.P[k] = (V.astype(np.float32), F, *r)

@@ -4,7 +4,7 @@ Reads hero/work/people/<id>.npz. Every part loses triangles down to its share, a
 -> Assets/Art/People/<id>/<id>.fbx (LOD0, LOD1, bones), T_<id>_{BaseColor,Normal,MaskMap}.png
 """
 import sys, os, time
-sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hero"))
+sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "hero")); sys.path.insert(1, os.path.dirname(os.path.abspath(__file__)))
 import hl, bpy, numpy as np
 from mathutils import Vector, kdtree
 import fig_render as fr
@@ -26,7 +26,7 @@ if ID == "enemy_gill_gutter": SHARE.update(apron=(600, 1, "rubber"), coat=(1700,
 SHARE.update(crape=(120, 1, "linen"), beard=(2600, 1.1, "hair"), cork=(2000, .9, "wood"), lid=(420, .9, "wood"), anchorchain=(1900, .7, "iron"), anchor=(700, .8, "iron"), helmet=(2200, 1.1, "iron"), glass=(240, 1.2, "eye"), corselet=(900, 1, "iron"), hose=(620, .8, "rubber"), lead=(260, .7, "iron"), LeftSole2=(60, .6, "iron"), RightSole2=(60, .6, "iron"))
 if "captain" in ID: SHARE.update(coat=(8200, 1, "oilskin"))
 if "diver" in ID: SHARE.update(coat=(3600, 1, "linen"), ptrousers=(1500, 1, "linen"))
-if "bishop" in ID: SHARE.update(maw=(200, 2.2, "eye"), roots=(9000, .8, "eye"), tendrilIndex=(1500, 1, "eye"), tendrilMiddle=(1500, 1, "eye"), tendrilRing=(1500, 1, "eye"), tendrilLittle=(1500, 1, "eye"), coat=(8000, 1, "linen"), chasuble=(5000, 1.1, "wool"), pillar=(1300, 1.2, "linen"), amice=(500, 1, "linen"), mitre=(1700, 1.1, "wool"), candles=(2400, .9, "skin"), armchain=(2200, .7, "iron"), chain_L=(1000, .7, "iron"), censer_L=(1500, 1, "iron"), pole_R=(420, .8, "wood"), blade_R=(1200, .8, "iron"), cord_R=(900, .7, "linen"), body=(9000, 1.3, "skin"))
+if "bishop" in ID: SHARE.update(maw=(200, 2.2, "eye"), roots=(9000, .8, "leather"), tendrilIndex=(1500, 1, "eye"), tendrilMiddle=(1500, 1, "eye"), tendrilRing=(1500, 1, "eye"), tendrilLittle=(1500, 1, "eye"), coat=(8000, 1, "linen"), chasuble=(5000, 1.1, "wool"), pillar=(1300, 1.2, "linen"), amice=(500, 1, "linen"), mitre=(1700, 1.1, "wool"), candles=(2400, .9, "skin"), armchain=(2200, .7, "iron"), chain_L=(1000, .7, "iron"), censer_L=(1500, 1, "iron"), pole_R=(420, .8, "wood"), blade_R=(1200, .8, "iron"), cord_R=(900, .7, "linen"), body=(9000, 1.3, "skin"))
 if "orchard" in ID: SHARE.update(pshirt=(2400, 1, "linen"), ptrousers=(2600, 1, "linen"), apron=(700, 1.1, "linen"), bib=(360, 1, "linen"), aband=(300, .9, "linen"), rolls=(420, 1, "linen"), buttons=(110, .8, "iron"), hat=(1200, 1.2, "eye"), wristband=(420, 1, "linen"), apples=(2600, 1, "eye"), branches=(8000 if ID.endswith("p2") else 1500, .9, "wood"), roots=(7000, .8, "wood"), pole_R=(300, .8, "wood"), blade_R=(620, .8, "iron"), bucket_L=(700, 1, "wood"), hoops_L=(700, .8, "iron"), water_L=(760, 1, "eye"), body=(5200, 1.4, "skin"))
 if "spitter" in ID: SHARE.update(coat=(5200, 1, "wool"), sac=(1700, 1.5, "eye"))
 if "scarecrow" in ID: SHARE.update(sack=(1500, 1.4, "linen"), cord=(420, .8, "linen"), crop=(9999, .5, "eye"), post=(620, .9, "wood"), lash=(420, .7, "linen"), coat=(4600, 1, "wool"), blade_R=(260, .9, "iron"), haft_R=(120, .7, "wood"))
