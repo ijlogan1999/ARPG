@@ -774,3 +774,6 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D860. The wreck captain's cork is sewn to canvas belts that run round him, with shoulder straps. Reason: single blocks on the coat looked like bread rolls.
 - D861. Ruth wears a wound knitted scarf, the townswoman no shawl and a thinner headscarf with a visible knot. Reason: both wore the same piece, and it read as a bib.
 - D862. Shirt sleeves without a coat over them have deeper folds and are grey at elbow and cuff. Reason: they looked inflated.
+- D863. Women's and children's skin has seen less weather: weaker blotches and eye rims, almost none on Ada. Reason: the same marks on every face made them alike and made the child look grown-up.
+- D864. Silas has a short cut with fuller locks over dark skin. Reason: thin strands looked like wet rope, and combed back it looked like a woman's knot of hair.
+- D865. The torn vestment of the bishop's third shape is one hanging piece with a lifted edge, and his limbs are matt. Reason: loose scraps looked printed on, and the shine looked like plastic.

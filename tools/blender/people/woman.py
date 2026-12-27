@@ -204,7 +204,7 @@ class Woman(Person):
 
     def updo(s, col="#4a3a2c", grey=.15, bun=.034, at=(.012, .010), off=.006, part=.020, seed=3, ear=0, low=-.046, ang=(150, 143, 131, 116, 103, 91, 76, 58, 42)):
         """Hair parted at one side and drawn back into a knot low on the back of the head. at: (how far behind the skull, height over the head joint). No bun: a man's hair, combed with water."""
-        s.FULL = bool(bun); off = off + .0035 * s.FULL; s.knot_z = at[1]; hk = s.spec["prop"].get("Head", (1, 1, 1))[1]; X = s.bob(col, grey, off, low * hk, part, seed, tied=True, border=lambda z: np.interp(z / hk, [low, -.030, .0, .030, .046, .062, .085, .104, .116], ang) * smoothstep((.1285 - z / hk) / .010))
+        s.FULL = bool(bun) or getattr(s, "FINE", False); off = off + .0035 * s.FULL; s.knot_z = at[1]; hk = s.spec["prop"].get("Head", (1, 1, 1))[1]; X = s.bob(col, grey, off, low * hk, part, seed, tied=True, border=lambda z: np.interp(z / hk, [low, -.030, .0, .030, .046, .062, .085, .104, .116], ang) * smoothstep((.1285 - z / hk) / .010))
         if not bun: return
         c = np.array([s.J["Head"][0] + part * .2, X[:, 1].max() + at[0], s.J["Head"][2] + at[1]]); k, Fk = uvsphere(1.0); th = np.arctan2(k[:, 0], k[:, 2]); rad = np.hypot(k[:, 0], k[:, 2]); sw = th * 3 + rad * 9; B = k * [bun, bun * .72, bun * .92] * (1 + .06 * np.sin(sw * 2) + .025 * np.sin(sw * 7))[:, None] + c
         s.P.put("bun", s.head(B), Fk, col, 0, 0, .5); s.P.paint("bun", np.clip(hexc(col) * (.88 + .16 * np.sin(sw * 7))[:, None] * (1 - grey * .4) + hexc("#8b867d") * grey * .4, 0, 1))

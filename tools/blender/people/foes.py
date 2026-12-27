@@ -528,7 +528,15 @@ class Roots(Mouth):
     """The third shape. The fragment has grown into him; there is a man in there and he is afraid."""
     def bared(s):
         """What the second shape still wore over the alb has burst: the chasuble is gone but for one side of it, hanging from the left shoulder; the candles are out and lost."""
-        V, Fc, *q = s.P["chasuble"]; X = np.asarray(V, float); lim = .015 + .16 * (1.45 - X[:, 2]) + .050 * noise(np.stack([X[:, 2] * 0, X[:, 2] * 0, X[:, 2]], 1), .24, 31) + .006 * noise(np.stack([X[:, 2] * 0, X[:, 2] * 0, X[:, 2]], 1), .026, 8) - .09 * np.exp(-((X[:, 2] - 1.12) / .020) ** 2) + .07 * np.exp(-((X[:, 2] - .93) / .014) ** 2); keep = X[:, 0] > lim; X = X.copy(); Fc = [t for t in Fc if keep[list(t)].any()]; X[:, 0] = np.maximum(X[:, 0], np.where(np.abs(X[:, 0] - lim) < .06, lim, X[:, 0])); s.P["chasuble"] = (X.astype(np.float32), Fc, *q)
+        V, Fc, *q = s.P["chasuble"]; X = np.asarray(V, float); lim = .015 + .16 * (1.45 - X[:, 2]) + .036 * noise(np.stack([X[:, 2] * 0, X[:, 2] * 0, X[:, 2]], 1), .24, 31) + .003 * noise(np.stack([X[:, 2] * 0, X[:, 2] * 0, X[:, 2]], 1), .026, 8) - .035 * np.exp(-((X[:, 2] - 1.12) / .035) ** 2) + .030 * np.exp(-((X[:, 2] - .93) / .030) ** 2); keep = X[:, 0] > lim; X = X.copy(); Fc = [t for t in Fc if keep[list(t)].any()]; X[:, 0] = np.maximum(X[:, 0], np.where(np.abs(X[:, 0] - lim) < .06, lim, X[:, 0]))
+        par = np.arange(len(X))  # one piece of cloth: whatever the tear has cut off entirely is gone
+        def root(i):
+            while par[i] != i: par[i] = par[par[i]]; i = par[i]
+            return i
+        for t in Fc:
+            for a_ in t[1:]: par[root(int(a_))] = root(int(t[0]))
+        big = np.bincount([root(int(t[0])) for t in Fc]).argmax(); Fc = [t for t in Fc if root(int(t[0])) == big]
+        lift = np.exp(-np.clip(X[:, 0] - lim, 0, 1) / .020); X[:, 1] += np.where(X[:, 1] < s.J2["Neck"][1], -1, 1) * lift * (.013 + .006 * np.sin(X[:, 2] * 47)); s.P["chasuble"] = (X.astype(np.float32), Fc, *q)
         for k in ("candles", "orphrey", "pillar"): s.P.pop(k, None)
 
     def roots(s, seed=5):
@@ -538,7 +546,7 @@ class Roots(Mouth):
             a = i * 2.399 + g.uniform(-.2, .2); R = g.uniform(.42, .86); h = g.uniform(.90, zt + .12); tw = g.uniform(-.9, .9); t = np.linspace(0, 1, 60); rr = .085 + (R - .085) * smoothstep((t - .12) / .88) ** 1.5 + .025 * np.sin(t * 13 + i); aa = a + tw * t; z = h * (1 - t) ** 1.25 + .05 * np.sin(np.pi * t) * g.uniform(0, 1) - .02 * t; P = np.stack([c[0] + rr * np.sin(aa), c[1] - rr * np.cos(aa) * .92, z], 1); w = g.uniform(.012, .060) * (.65 + .6 * np.sin(np.pi * np.clip(t * .9 + .05, 0, 1))) * (1 - .72 * t ** 3); v, Fq = f.tube(P, w, 14); j = T.cKDTree(P).query(v)[1]; crack = np.exp(-((noise(v, .035, 9 + i)) / .06) ** 2); v = P[j] + (v - P[j]) * (1 + .26 * noise(v * [1, 1, .4], .030, 55 + i) - .22 * crack)[:, None]; add(v, Fq, .30 * np.clip(.5 + noise(v * [1, 1, .3], .022, 33 + i), 0, 1) + .12 * crack, np.clip(.30 * crack * smoothstep((.45 - t[j]) / .4) * smoothstep((noise(v, .12, 71 + i) - .05) / .4), 0, 1))
         for i in range(17):  # shards
             a = g.uniform(-np.pi, np.pi); up = i < 6; rr = g.uniform(.20, .34) if up else g.uniform(.30, .75); a = np.pi + g.uniform(-.95, .95) if up else a; o = np.array([c[0] + rr * np.sin(a), c[1] - rr * np.cos(a), .0]); d = np.array([.42 * np.sin(a), -.42 * np.cos(a), 1.0]) if not up else np.array([.10 * np.sin(a), -.14 * np.cos(a), 1.0]); d /= np.linalg.norm(d); l = g.uniform(.85, 1.55) if up else g.uniform(.26, .60); w = l * g.uniform(.040, .058) if up else l * .085; ts = np.linspace(-.06, 1, 40); off = np.cross(d, [0, 1.0, .2]); Q = o + d * (l * ts)[:, None] + off * (w * (1.5 * np.sin(ts * 3.1 + i) + .60 * np.sin(ts * 7.3 + 2 * i)))[:, None]; rad = w * np.interp(ts, [-.06, .10, .45, .62, .64, .84, .86, 1], [1.7, 1.25, .95, .98, .62, .58, .34, .05]) * (1 + .05 * np.sin(ts * 31 + i)); v, Fq = f.tube(Q, rad, 9); jq = T.cKDTree(Q).query(v)[1]; v = Q[jq] + (v - Q[jq]) * (1 + np.clip(.42 * noise(v * [1, 1, .22], .028, 20 + i) + .22 * noise(v, .06, 90 + i), -.35, .5))[:, None]; h = (v - o) @ d / l; ck = np.exp(-(noise(v, .055, 40 + i) / .040) ** 2); add(v, Fq, .10 + .30 * h + .25 * ck, np.clip(.34 * ck * smoothstep((.80 - h) / .6), 0, 1))
-        v, Fq = f.join(L); v = np.asarray(v, float); s.P.put("roots", v, Fq, "#1d1a24", 0, 0, .12); s.P.paint("roots", np.clip(mix(np.concatenate(C) * (1 + .30 * noise(v, .012, 62) + .22 * noise(v, .09, 63))[:, None], "#6a6157", .45 * smoothstep((.35 + noise(v, .06, 64) - v[:, 2]) / .5)), 0, 1), np.concatenate(G), np.clip(.93 + .10 * noise(v, .05, 61) - .35 * smoothstep((noise(v, .07, 65) - .45) / .3), .5, 1))
+        v, Fq = f.join(L); v = np.asarray(v, float); s.P.put("roots", v, Fq, "#1d1a24", 0, 0, .12); s.P.paint("roots", np.clip(mix(np.concatenate(C) * (1 + .30 * noise(v, .012, 62) + .22 * noise(v, .09, 63))[:, None], "#6a6157", .45 * smoothstep((.35 + noise(v, .06, 64) - v[:, 2]) / .5)), 0, 1), np.concatenate(G), np.clip(.93 + .10 * noise(v, .05, 61) - .10 * smoothstep((noise(v, .07, 65) - .45) / .3), .82, 1))
 
 
 def bishop2(s, rooted=False):

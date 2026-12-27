@@ -48,7 +48,8 @@ def outward(V, F):
 # how a man's trousers are cut: width at the shoe, ironed crease, turn-up
 LEGS = dict(npc_dutch_calloway=(.90, .007, 0), npc_silas_penhallow=(.94, .006, .0055), npc_ozias_pell=(1.16, 0, 0), npc_townsfolk_male=(1.08, 0, .006), npc_amos_tilley=(1.0, .005, 0), zealot=(1.12, 0, 0), gunfighter=(.92, 0, 0))
 # where the upper front of a closed coat ends, metres from the middle
-LIDS = dict(npc_amos_tilley=1.0, npc_silas_penhallow=.35, npc_ozias_pell=.80, npc_dutch_calloway=.90, npc_townsfolk_male=.65, npc_townsfolk_female=.75, npc_delphine_rook=.90, npc_constance_wainwright=.60, npc_winifred_oakes=.30, npc_adelaide_voss=.55, npc_ruth_ingersoll=.40, gunfighter=1.0, zealot=.75)  # how far the upper lid hangs
+CLEAN = dict(npc_ada_thessaly=.28, npc_winifred_oakes=.55, npc_constance_wainwright=.65, npc_adelaide_voss=.70, npc_ruth_ingersoll=.65, npc_townsfolk_female=.75, npc_delphine_rook=.75)  # how much weather the skin has seen: a child almost none
+LIDS = dict(npc_ada_thessaly=.45, npc_amos_tilley=1.0, npc_silas_penhallow=.35, npc_ozias_pell=.80, npc_dutch_calloway=.90, npc_townsfolk_male=.65, npc_townsfolk_female=.75, npc_delphine_rook=.90, npc_constance_wainwright=.60, npc_winifred_oakes=.30, npc_adelaide_voss=.55, npc_ruth_ingersoll=.40, gunfighter=1.0, zealot=.75)  # how far the upper lid hangs
 UNEVEN = dict(npc_adelaide_voss=(.016, 1.1), npc_constance_wainwright=(.012, 3.9), npc_winifred_oakes=(.014, 2.4), npc_ozias_pell=(.013, .6), npc_silas_penhallow=(.011, 4.4), npc_townsfolk_male=(.014, 2.0))  # how much and where a hem hangs lower
 FRONTS = dict(npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_amos_tilley=.050, npc_townsfolk_male=.026, npc_dutch_calloway=.022, npc_silas_penhallow=.017, npc_ozias_pell=.018)
 
@@ -100,9 +101,10 @@ class Person(Pl.Plain, K.Man):
         rim = np.zeros(len(V))
         for S in ("Left", "Right"): r_ = np.linalg.norm((V - s.J[S + "Eye"] - [0, -.011, 0]) / [.0185, .024, .0100], axis=1); rim = np.maximum(rim, np.exp(-((r_ - 1.0) / .20) ** 2)) * 1.0
         blood = np.clip(.5 + .9 * noise(V, .011, 41) + .5 * noise(V, .0045, 42), 0, 1.4) * hd  # skin is never one colour: blood under it, sallow at temple and brow, darker where the lids meet
+        cl_ = CLEAN.get(s.spec["id"], 1); blood = blood * cl_; dark = dark * cl_; red = red * (.3 + .7 * cl_); rim = rim * (.45 + .55 * cl_)
         rgb = rgb * (1 - (.30 * red * (.6 + .6 * blood) + .10 * blood + .20 * chin * blood)[:, None] * np.array([.18, 1, 1.05])) * (1 - .40 * dark[:, None] * np.array([.95, 1, .95]))
         rgb = rgb * (1 - .46 * (rim * hd)[:, None] * np.array([1, 1, .96])) * (1 - .30 * lip[:, None] * np.array([.35, 1, .95])) * (1 - .10 * brow[:, None] * np.array([.3, .6, 1.4]))
-        spot = smoothstep((noise(V, .0036, 43) - .55) / .12) * smoothstep((noise(V, .05, 44) + .1) / .4) * hd; rgb = rgb * (1 - .20 * spot[:, None] * np.array([.7, 1, 1.1]))
+        spot = smoothstep((noise(V, .0036, 43) - .55) / .12) * smoothstep((noise(V, .05, 44) + .1) / .4) * hd; rgb = rgb * (1 - .20 * cl_ * spot[:, None] * np.array([.7, 1, 1.1]))
         if rough is not None: rough = np.clip(rough + hd * (.07 - .20 * np.clip(bl([0, -.125, .030], .022) + .7 * brow + .8 * lip, 0, 1) + .06 * noise(V, .006, 45)), .28, .95)
         return V, np.clip(rgb, 0, 1), glow, rough
 
