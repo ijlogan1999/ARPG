@@ -795,3 +795,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D881. The bishop's cheeks stretch with the open jaw, and its corners are round. Reason: a straight flap looks like a ventriloquist's dummy.
 - D882. Short hair lies in flat, broad locks; brims are 5.5 mm thick and no hair stands through them. Reason: round cords looked like a knitted cap.
 - D883. The spitter's throat begins inside the jaw and has no rings. Reason: it looked like a striped bib.
+- D884. From the twentieth review on, only faults named by more than one reviewer, or plainly wrong, are worked in. Reason: the count has moved between 21 and 24 of 28 with each new reviewer's taste.
+- D885. The Zealot has a broken nose, three old scars and stubble. Reason: a playable body with a smooth face looked like a mannequin.
+- D886. Collar and front of a blouse have one colour and no shading at the join. Reason: the hard line read as a bib under a neck ring.
+- D887. The spitter's throat has the colour of flesh and branching veins of uneven width; the light in the bishop's throat is dimmer; the third shape's hem is dark and wet where the roots push through. Reason: stripes read as a bib, the bright lump as a toy, the clean hem as a lampshade.
+- D888. The dockhand falls on his side or face down, never on his back. Reason: on his back his oilskin sleeve and chest hid the head.

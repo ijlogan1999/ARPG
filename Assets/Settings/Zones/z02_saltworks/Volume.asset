@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-8737754212400276871
+--- !u!114 &-8142818050070250611
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -9,53 +9,42 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: a81bcacc415a1f743bfdf703afc52027, type: 3}
-  m_Name: GradientSky
-  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.GradientSky
+  m_Script: {fileID: 11500000, guid: 0d7593b3a9277ac4696b20006c21dde2, type: 3}
+  m_Name: VisualEnvironment
+  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.VisualEnvironment
   active: 1
-  rotation:
+  m_Version: 1
+  skyType:
+    m_OverrideState: 1
+    m_Value: 3
+  cloudType:
     m_OverrideState: 1
     m_Value: 0
-  skyIntensityMode:
-    m_OverrideState: 1
-    m_Value: 0
-  exposure:
-    m_OverrideState: 1
-    m_Value: 6.3
-  multiplier:
+  skyAmbientMode:
     m_OverrideState: 1
     m_Value: 1
-  upperHemisphereLuxValue:
+  planetRadius:
+    m_OverrideState: 1
+    m_Value: 6378.1
+  renderingSpace:
     m_OverrideState: 1
     m_Value: 1
-  upperHemisphereLuxColor:
-    m_OverrideState: 1
-    m_Value: {x: 0, y: 0, z: 0}
-  desiredLuxValue:
-    m_OverrideState: 1
-    m_Value: 20000
-  updateMode:
+  centerMode:
     m_OverrideState: 1
     m_Value: 0
-  updatePeriod:
+  planetCenter:
+    m_OverrideState: 1
+    m_Value: {x: 0, y: -6378.1, z: 0}
+  windOrientation:
     m_OverrideState: 1
     m_Value: 0
-  includeSunInBaking:
+  windSpeed:
     m_OverrideState: 1
     m_Value: 0
-  top:
+  fogType:
     m_OverrideState: 1
-    m_Value: {r: 0.12, g: 0.17, b: 0.21, a: 1}
-  middle:
-    m_OverrideState: 1
-    m_Value: {r: 0.2, g: 0.26, b: 0.26, a: 1}
-  bottom:
-    m_OverrideState: 1
-    m_Value: {r: 0.06, g: 0.08, b: 0.08, a: 1}
-  gradientDiffusion:
-    m_OverrideState: 1
-    m_Value: 1
---- !u!114 &-8596123857466710473
+    m_Value: 0
+--- !u!114 &-7711601050078338673
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -64,42 +53,68 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7ddcec8a8eb2d684d833ac8f5d26aebd, type: 3}
-  m_Name: HDShadowSettings
-  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.HDShadowSettings
+  m_Script: {fileID: 11500000, guid: f086a068d4c5889438831b3ae9afc11c, type: 3}
+  m_Name: Tonemapping
+  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.Tonemapping
   active: 1
-  interCascadeBorders: 1
-  maxShadowDistance:
+  mode:
     m_OverrideState: 1
-    m_Value: 60
-  directionalTransmissionMultiplier:
+    m_Value: 2
+  useFullACES:
+    m_OverrideState: 0
+    m_Value: 0
+  toeStrength:
+    m_OverrideState: 0
+    m_Value: 0
+  toeLength:
+    m_OverrideState: 0
+    m_Value: 0.5
+  shoulderStrength:
+    m_OverrideState: 0
+    m_Value: 0
+  shoulderLength:
+    m_OverrideState: 0
+    m_Value: 0.5
+  shoulderAngle:
+    m_OverrideState: 0
+    m_Value: 0
+  gamma:
     m_OverrideState: 0
     m_Value: 1
-  cascadeShadowSplitCount:
+  lutTexture:
     m_OverrideState: 0
-    m_Value: 4
-  cascadeShadowSplit0:
+    m_Value: {fileID: 0}
+  lutContribution:
     m_OverrideState: 0
-    m_Value: 0.05
-  cascadeShadowSplit1:
+    m_Value: 1
+  neutralHDRRangeReductionMode:
     m_OverrideState: 0
-    m_Value: 0.15
-  cascadeShadowSplit2:
+    m_Value: 2
+  acesPreset:
     m_OverrideState: 0
-    m_Value: 0.3
-  cascadeShadowBorder0:
+    m_Value: 3
+  fallbackMode:
     m_OverrideState: 0
-    m_Value: 0
-  cascadeShadowBorder1:
-    m_OverrideState: 0
-    m_Value: 0
-  cascadeShadowBorder2:
+    m_Value: 1
+  hueShiftAmount:
     m_OverrideState: 0
     m_Value: 0
-  cascadeShadowBorder3:
+  detectPaperWhite:
     m_OverrideState: 0
     m_Value: 0
---- !u!114 &-5056208282111098866
+  paperWhite:
+    m_OverrideState: 0
+    m_Value: 300
+  detectBrightnessLimits:
+    m_OverrideState: 0
+    m_Value: 1
+  minNits:
+    m_OverrideState: 0
+    m_Value: 0.005
+  maxNits:
+    m_OverrideState: 0
+    m_Value: 1000
+--- !u!114 &-7142173230741560765
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -250,7 +265,7 @@ MonoBehaviour:
   proceduralSoftness:
     m_OverrideState: 1
     m_Value: 0.5
---- !u!114 &-3585876075199477833
+--- !u!114 &-6747572500573830191
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -296,7 +311,7 @@ MonoBehaviour:
   m_HighQualityFiltering:
     m_OverrideState: 0
     m_Value: 1
---- !u!114 &-2176205667394766207
+--- !u!114 &-6232683537675259961
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -400,15 +415,15 @@ MonoBehaviour:
   m_Name: Volume
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: -5056208282111098866}
-  - {fileID: 3932602461248668846}
-  - {fileID: -8737754212400276871}
-  - {fileID: -2176205667394766207}
-  - {fileID: -3585876075199477833}
-  - {fileID: 3410794441202376647}
-  - {fileID: 1125434067342014489}
-  - {fileID: -8596123857466710473}
---- !u!114 &1125434067342014489
+  - {fileID: -7142173230741560765}
+  - {fileID: -8142818050070250611}
+  - {fileID: 1963010033024325202}
+  - {fileID: -6232683537675259961}
+  - {fileID: -6747572500573830191}
+  - {fileID: 4196349268196266582}
+  - {fileID: -7711601050078338673}
+  - {fileID: 8509740465750602530}
+--- !u!114 &1963010033024325202
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -417,68 +432,53 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: f086a068d4c5889438831b3ae9afc11c, type: 3}
-  m_Name: Tonemapping
-  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.Tonemapping
+  m_Script: {fileID: 11500000, guid: a81bcacc415a1f743bfdf703afc52027, type: 3}
+  m_Name: GradientSky
+  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.GradientSky
   active: 1
-  mode:
+  rotation:
     m_OverrideState: 1
-    m_Value: 2
-  useFullACES:
-    m_OverrideState: 0
     m_Value: 0
-  toeStrength:
-    m_OverrideState: 0
+  skyIntensityMode:
+    m_OverrideState: 1
     m_Value: 0
-  toeLength:
-    m_OverrideState: 0
-    m_Value: 0.5
-  shoulderStrength:
-    m_OverrideState: 0
-    m_Value: 0
-  shoulderLength:
-    m_OverrideState: 0
-    m_Value: 0.5
-  shoulderAngle:
-    m_OverrideState: 0
-    m_Value: 0
-  gamma:
-    m_OverrideState: 0
+  exposure:
+    m_OverrideState: 1
+    m_Value: 6.3
+  multiplier:
+    m_OverrideState: 1
     m_Value: 1
-  lutTexture:
-    m_OverrideState: 0
-    m_Value: {fileID: 0}
-  lutContribution:
-    m_OverrideState: 0
+  upperHemisphereLuxValue:
+    m_OverrideState: 1
     m_Value: 1
-  neutralHDRRangeReductionMode:
-    m_OverrideState: 0
-    m_Value: 2
-  acesPreset:
-    m_OverrideState: 0
-    m_Value: 3
-  fallbackMode:
-    m_OverrideState: 0
-    m_Value: 1
-  hueShiftAmount:
-    m_OverrideState: 0
+  upperHemisphereLuxColor:
+    m_OverrideState: 1
+    m_Value: {x: 0, y: 0, z: 0}
+  desiredLuxValue:
+    m_OverrideState: 1
+    m_Value: 20000
+  updateMode:
+    m_OverrideState: 1
     m_Value: 0
-  detectPaperWhite:
-    m_OverrideState: 0
+  updatePeriod:
+    m_OverrideState: 1
     m_Value: 0
-  paperWhite:
-    m_OverrideState: 0
-    m_Value: 300
-  detectBrightnessLimits:
-    m_OverrideState: 0
+  includeSunInBaking:
+    m_OverrideState: 1
+    m_Value: 0
+  top:
+    m_OverrideState: 1
+    m_Value: {r: 0.12, g: 0.17, b: 0.21, a: 1}
+  middle:
+    m_OverrideState: 1
+    m_Value: {r: 0.2, g: 0.26, b: 0.26, a: 1}
+  bottom:
+    m_OverrideState: 1
+    m_Value: {r: 0.06, g: 0.08, b: 0.08, a: 1}
+  gradientDiffusion:
+    m_OverrideState: 1
     m_Value: 1
-  minNits:
-    m_OverrideState: 0
-    m_Value: 0.005
-  maxNits:
-    m_OverrideState: 0
-    m_Value: 1000
---- !u!114 &3410794441202376647
+--- !u!114 &4196349268196266582
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -518,7 +518,7 @@ MonoBehaviour:
   opacity:
     m_OverrideState: 0
     m_Value: 1
---- !u!114 &3932602461248668846
+--- !u!114 &8509740465750602530
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -527,38 +527,38 @@ MonoBehaviour:
   m_GameObject: {fileID: 0}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 0d7593b3a9277ac4696b20006c21dde2, type: 3}
-  m_Name: VisualEnvironment
-  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.VisualEnvironment
+  m_Script: {fileID: 11500000, guid: 7ddcec8a8eb2d684d833ac8f5d26aebd, type: 3}
+  m_Name: HDShadowSettings
+  m_EditorClassIdentifier: Unity.RenderPipelines.HighDefinition.Runtime::UnityEngine.Rendering.HighDefinition.HDShadowSettings
   active: 1
-  m_Version: 1
-  skyType:
+  interCascadeBorders: 1
+  maxShadowDistance:
     m_OverrideState: 1
-    m_Value: 3
-  cloudType:
-    m_OverrideState: 1
-    m_Value: 0
-  skyAmbientMode:
-    m_OverrideState: 1
+    m_Value: 60
+  directionalTransmissionMultiplier:
+    m_OverrideState: 0
     m_Value: 1
-  planetRadius:
-    m_OverrideState: 1
-    m_Value: 6378.1
-  renderingSpace:
-    m_OverrideState: 1
-    m_Value: 1
-  centerMode:
-    m_OverrideState: 1
+  cascadeShadowSplitCount:
+    m_OverrideState: 0
+    m_Value: 4
+  cascadeShadowSplit0:
+    m_OverrideState: 0
+    m_Value: 0.05
+  cascadeShadowSplit1:
+    m_OverrideState: 0
+    m_Value: 0.15
+  cascadeShadowSplit2:
+    m_OverrideState: 0
+    m_Value: 0.3
+  cascadeShadowBorder0:
+    m_OverrideState: 0
     m_Value: 0
-  planetCenter:
-    m_OverrideState: 1
-    m_Value: {x: 0, y: -6378.1, z: 0}
-  windOrientation:
-    m_OverrideState: 1
+  cascadeShadowBorder1:
+    m_OverrideState: 0
     m_Value: 0
-  windSpeed:
-    m_OverrideState: 1
+  cascadeShadowBorder2:
+    m_OverrideState: 0
     m_Value: 0
-  fogType:
-    m_OverrideState: 1
+  cascadeShadowBorder3:
+    m_OverrideState: 0
     m_Value: 0

@@ -50,7 +50,7 @@ LEGS = dict(npc_dutch_calloway=(.90, .007, 0), npc_silas_penhallow=(.94, .006, .
 # where the upper front of a closed coat ends, metres from the middle
 LIPS = dict(npc_ada_thessaly=.03, npc_winifred_oakes=.16, npc_townsfolk_female=.12, npc_ruth_ingersoll=.16, npc_constance_wainwright=.12, npc_adelaide_voss=.13, npc_delphine_rook=.08, npc_ozias_pell=.04)  # how red the lips are
 MOUTH = dict(npc_ada_thessaly=(.0150, .92), npc_winifred_oakes=(.0050, 1.06), npc_townsfolk_female=(.0056, 1.08), npc_ruth_ingersoll=(.0050, 1.04), npc_constance_wainwright=(.0036, 1.12), npc_adelaide_voss=(.0040, 1.10), npc_delphine_rook=(.0030, 1.10))  # lips set back by so many metres, so much of their width
-CLEAN = dict(zealot=.45, npc_ada_thessaly=.28, npc_winifred_oakes=.55, npc_constance_wainwright=.65, npc_adelaide_voss=.70, npc_ruth_ingersoll=.65, npc_townsfolk_female=.75, npc_delphine_rook=.75)  # how much weather the skin has seen: a child almost none
+CLEAN = dict(zealot=.95, npc_ada_thessaly=.28, npc_winifred_oakes=.55, npc_constance_wainwright=.65, npc_adelaide_voss=.70, npc_ruth_ingersoll=.65, npc_townsfolk_female=.75, npc_delphine_rook=.75)  # how much weather the skin has seen: a child almost none
 LIDS = dict(npc_ada_thessaly=.45, npc_amos_tilley=1.0, npc_silas_penhallow=.35, npc_ozias_pell=.80, npc_dutch_calloway=.90, npc_townsfolk_male=.65, npc_townsfolk_female=.95, npc_delphine_rook=1.0, npc_constance_wainwright=.90, npc_winifred_oakes=.65, npc_adelaide_voss=.85, npc_ruth_ingersoll=.80, gunfighter=1.0, zealot=.75)  # how far the upper lid hangs
 UNEVEN = dict(npc_adelaide_voss=(.016, 1.1), npc_constance_wainwright=(.012, 3.9), npc_winifred_oakes=(.014, 2.4), npc_ozias_pell=(.013, .6), npc_silas_penhallow=(.011, 4.4), npc_townsfolk_male=(.014, 2.0))  # how much and where a hem hangs lower
 FRONTS = dict(npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_amos_tilley=.050, npc_townsfolk_male=.026, npc_dutch_calloway=.022, npc_silas_penhallow=.017, npc_ozias_pell=.018)
@@ -69,6 +69,7 @@ class Person(Pl.Plain, K.Man):
         h = J["Head"]; s.features(m, J, WHO.get(s.spec["id"], {}), len(s.spec["id"]))
         for c, r, d, q in s.spec["face"]:
             for sx in ((1, -1) if c[0] else (1,)): m.inflate(h + np.array(c) * [sx, 1, 1], r, d, q)
+        if s.spec["id"] in MOUTH and "ada_" not in s.spec["id"]: [m.inflate(h + np.array([sx * .043, -.090, -.012]), .024, -.0048 if s.spec["id"] in ("npc_townsfolk_female", "npc_ruth_ingersoll", "npc_constance_wainwright") else -.0028, (1, 1, 1.1)) for sx in (1, -1)]  # one line from ear to chin
         return m.V
 
     # from the middle between the eyes, metres: sideways, up; width, depth, sides

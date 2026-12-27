@@ -507,7 +507,7 @@ class Mouth(Bishop):
         H = s.J["Head"]; q = s.b.V[s.b.bone(("Head", "Jaw")) > .4] - H; q = q[q[:, 1] < -.07]; at = lambda x: q[np.argsort(np.hypot(q[:, 0] - x, q[:, 2] + .0185))[:6], 1].mean(); G = []
         for a in np.linspace(-1, 1, 15): x = .0215 * a; y = at(x); hi = -.0185 + .0015 * (1 - a * a); lo = -.0195 - .043 * max(1 - a * a, 0) ** .6; G.append([[x, y - .0012 + .0045 * np.sin(np.pi * t) * (1 - a * a), hi + (lo - hi) * t] for t in np.linspace(0, 1, 11)])
         G = np.array(G); F = T.grid_faces(15, 11); v = G.reshape(-1, 3); k = v[F[:, :3]]; F = F if np.cross(k[:, 1] - k[:, 0], k[:, 2] - k[:, 0])[:, 1].mean() < 0 else F[:, ::-1]; a = np.repeat(np.linspace(-1, 1, 15), 11); t = np.tile(np.linspace(0, 1, 11), 15); g = np.clip(np.clip(1 - (a / .9) ** 2, 0, 1) * smoothstep((t - .25) / .5) * (.10 + .75 * (1 - np.abs(np.sin(a * 7 + 1.7 * np.sin(t * 5)))) ** 3), 0, 1)  # threads of light far back, not one lump
-        g = g * .75; s.P.put("maw", s.head(H + v), F, "#2a1c30", 0, 0, .3); s.P.paint("maw", mix(np.tile(hexc("#1e1c1f"), (len(v), 1)), "#6a5a72", g), g); s.rigid["maw"] = "Head"
+        g = g * .42; s.P.put("maw", s.head(H + v), F, "#2a1c30", 0, 0, .3); s.P.paint("maw", mix(np.tile(hexc("#1e1c1f"), (len(v), 1)), "#6a5a72", g), g); s.rigid["maw"] = "Head"
 
     def slit(s, k, n, z, seed, wide=.020):
         """Splits a cloth from the hem upward into uneven strips."""
@@ -551,12 +551,15 @@ class Roots(Mouth):
         v, Fq = f.join(L); v = np.asarray(v, float); s.P.put("roots", v, Fq, "#1d1a24", 0, 0, .12); s.P.paint("roots", np.clip(mix(np.concatenate(C) * (1 + .30 * noise(v, .012, 62) + .22 * noise(v, .09, 63))[:, None], "#6a6157", .45 * smoothstep((.35 + noise(v, .06, 64) - v[:, 2]) / .5)), 0, 1), np.concatenate(G), np.clip(.93 + .10 * noise(v, .05, 61) - .10 * smoothstep((noise(v, .07, 65) - .45) / .3), .82, 1))
 
 
+def Fc_col(s, k): return s.P[k][2]
+
+
 def bishop2(s, rooted=False):
     keep = Bishop.crozier; s.__dict__["crozier"] = lambda: None; bishop(s); s.slit("chasuble", 5, 1.02, 3, .010); s.slit("coat", 5, .62, 5, .010); s.tear("coat", .6, .10, 8); s.tendrils(.74 if rooted else .80); s.maw(); [s.rims(k, 14, -9) for k in ("coat", "chasuble", "pillar")]
     if rooted:
         for k in ("LeftBoot", "RightBoot", *[S + "Sole%d" % i for S in ("Left", "Right") for i in range(4)]): s.P.pop(k, None)
         V, Fc, *q = s.P["body"]; X = np.asarray(V, float); s.P["body"] = (V, [t for t in Fc if X[list(t), 2].min() > .90 or abs(X[t[0], 0]) > .24], *q)
-        for k, z in (("coat", .66), ("chasuble", .78), ("pillar", .80)): V, Fc, *q = s.P[k]; X = np.asarray(V, float); a = np.arctan2(X[:, 0], -X[:, 1]); lim = z + .05 * np.sin(a * 2 + 1) + .30 * np.maximum(noise(np.stack([a * .11, a * 0, a * 0], 1), .085, 17), 0) ** 1.6 + .010 * noise(np.stack([a * .11, a * 0, X[:, 2] * .2], 1), .012, 23); inn = (X[:, 2] < lim) & (np.abs(X[:, 0]) < .60); s.P[k] = (V, [t for t in Fc if not inn[list(t)].any()], *q)
+        for k, z in (("coat", .66), ("chasuble", .78), ("pillar", .80)): V, Fc, *q = s.P[k]; X = np.asarray(V, float); a = np.arctan2(X[:, 0], -X[:, 1]); lim = z + .05 * np.sin(a * 2 + 1) + .30 * np.maximum(noise(np.stack([a * .11, a * 0, a * 0], 1), .085, 17), 0) ** 1.6 + .032 * noise(np.stack([a * .11, a * 0, X[:, 2] * .2], 1), .014, 23); wet_ = smoothstep((lim + .20 + .06 * noise(X, .05, 31) - X[:, 2]) / .19); vc_ = s.P.vc.get(k); c_ = np.tile(hexc(Fc_col(s, k)), (len(X), 1)) if vc_ is None or vc_[0] is None else np.asarray(vc_[0], float); s.P.paint(k, np.clip(mix(c_, "#2c2327", .88 * wet_), 0, 1), *([] if vc_ is None else list(vc_[1:]))); inn = (X[:, 2] < lim) & (np.abs(X[:, 0]) < .60); s.P[k] = (V, [t for t in Fc if not inn[list(t)].any()], *q)
         [s.rims(k, 30, -9) for k in ("coat", "chasuble", "pillar")]; s.roots(); s.rigid["roots"] = "Hips"; s.bared()
 
 

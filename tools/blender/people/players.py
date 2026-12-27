@@ -61,11 +61,15 @@ def gunfighter(s):
 
 class Block(Body):
     """As wide as a door. He gave the collar back; the sea gave him another way to breathe."""
-    def shape(s, m, J): super().shape(m, J); return K.Zealot.shape(m, J)
+    def shape(s, m, J): super().shape(m, J); K.Zealot.shape(m, J); q = m.V - J["Head"]; w = np.exp(-(q[:, 0] / .017) ** 2 - ((q[:, 2] - .026) / .017) ** 2) * smoothstep((-.108 - q[:, 1]) / .014); m.V[:, 0] += .0062 * w - .0035 * np.exp(-((q[:, 2] - .050) / .010) ** 2) * np.exp(-(q[:, 0] / .012) ** 2) * smoothstep((-.100 - q[:, 1]) / .010); return m.V  # the nose was broken once and set by himself
 
     def mark(s, V, rgb, glow, rough):
         V, rgb, glow, rough = super().mark(V, rgb, glow, rough)
         crop = K.H.scalp; K.H.scalp = lambda *a, **k: crop(*a, **k) * (.30 + .10 * noise(a[0].V, .02, 3))  # shaved a few days ago: a shadow without an edge
+        q = V - s.J["Head"]; hd = (s.b.bone(("Head", "Jaw")) > .4) * (q[:, 1] < -.03)
+        for P, w_, d_ in (([(.021, .083), (.029, .070), (.033, .058)], .0022, .0011), ([(-.052, .022), (-.044, .004), (-.041, -.014)], .0020, .0009), ([(.012, -.006), (.015, -.018), (.014, -.027)], .0016, .0007)):  # brow, cheek, lip: old cuts, closed without a doctor
+            L_ = spline([np.array([x, 0, z]) for x, z in P], 80)[:, [0, 2]]; g_ = T.cKDTree(L_).query(q[:, [0, 2]])[0]; c_ = np.exp(-(g_ / w_) ** 2) * hd; V = V - s.b.N * (d_ * c_)[:, None]; rgb = mix(rgb, "#c9a596", .75 * c_); rgb = mix(rgb, "#7a4a40", .35 * np.exp(-((g_ - 2 * w_) / w_) ** 2) * hd)
+        sore = (np.exp(-(((q - [.002, -.128, .022]) / [.018, .03, .015]) ** 2).sum(1)) + .7 * np.exp(-(((q - [.036, -.095, .030]) / [.018, .03, .012]) ** 2).sum(1))) * hd; rgb = mix(rgb, "#8a4238", .38 * np.clip(sore, 0, 1))
         try: return K.Zealot.mark(s, V, rgb, glow, rough)
         finally: K.H.scalp = crop
 
@@ -128,5 +132,5 @@ def zealot(s):
 
 _b = Pe.SPEC["npc_townsfolk_male"]; SPEC = dict(
     gunfighter=(Wedge, dict(_b, dress=gunfighter, height=2.00, skin="#9c7f6b", stubble=.9, hair="#2e2620", hands={"Right": (62, 70, 76, 80, 30), "Left": (24, 28, 34, 40, 10)}, prop={**_b["prop"], "Hips": (.92, 1, .93), "Spine": (.92, 1, .90), "Chest": (1.02, 1, .98), "UpperChest": (1.12, 1, 1.02), "UpperArm": (.90, 1.10, .90), "LowerArm": (.90, 1.12, .90), "UpperLeg": (.86, 1.06, .88), "LowerLeg": (.88, 1, .88)}, face=[((.050, -.075, -.018), .030, -.004, (1, 1, 1)), ((.034, -.104, .068), .016, .005, (1.4, 1, .6))])),
-    zealot=(Block, dict(_b, cut=dict(_b["cut"], TR=(.90, .066)), dress=zealot, height=1.72, skin="#a08370", stubble=.5, fixed=[S + a + b for S in ("Left", "Right") for a in ("Thumb", "Index", "Middle", "Ring", "Little") for b in ("Proximal", "Intermediate", "Distal")], hands={"Right": (96, 99, 102, 104, 46), "Left": (97, 100, 103, 105, 48)}, prop={**_b["prop"], "Hips": (1.14, 1, 1.18), "Spine": (1.24, 1, 1.32), "Chest": (1.35, 1, 1.42), "UpperChest": (1.36, 1, 1.40), "Neck": (1.52, 1, 1.52), "Head": (1.06, 1.0, 1.05), "Shoulder": (1.1, 1.08, 1.1), "UpperArm": (1.36, 1.04, 1.36), "LowerArm": (1.46, 1.04, 1.46), "Hand": (1.24, 1.08, 1.24), "UpperLeg": (1.20, 1.04, 1.20), "LowerLeg": (1.10, 1, 1.10)}, face=[((.050, -.075, -.018), .030, .004, (1, 1, 1))])))
+    zealot=(Block, dict(_b, cut=dict(_b["cut"], TR=(.90, .066)), dress=zealot, height=1.72, skin="#a08370", stubble=1.0, fixed=[S + a + b for S in ("Left", "Right") for a in ("Thumb", "Index", "Middle", "Ring", "Little") for b in ("Proximal", "Intermediate", "Distal")], hands={"Right": (96, 99, 102, 104, 46), "Left": (97, 100, 103, 105, 48)}, prop={**_b["prop"], "Hips": (1.14, 1, 1.18), "Spine": (1.24, 1, 1.32), "Chest": (1.35, 1, 1.42), "UpperChest": (1.36, 1, 1.40), "Neck": (1.52, 1, 1.52), "Head": (1.06, 1.0, 1.05), "Shoulder": (1.1, 1.08, 1.1), "UpperArm": (1.36, 1.04, 1.36), "LowerArm": (1.46, 1.04, 1.46), "Hand": (1.24, 1.08, 1.24), "UpperLeg": (1.20, 1.04, 1.20), "LowerLeg": (1.10, 1, 1.10)}, face=[((.050, -.075, -.018), .030, .004, (1, 1, 1))])))
 for i, (c, sp) in SPEC.items(): sp["id"] = i
