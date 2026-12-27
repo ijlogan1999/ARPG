@@ -102,12 +102,15 @@ namespace DrownedStar.Editor.Art
             m.SaveAndReimport();
             m.animationType = ModelImporterAnimationType.Human;
             m.avatarSetup = ModelImporterAvatarSetup.CreateFromThisModel;
-            m.humanDescription = HeroImport.Describe(AssetDatabase.LoadAssetAtPath<GameObject>(file));
+            m.humanDescription = HeroImport.Describe(AssetDatabase.LoadAssetAtPath<GameObject>(file), PeopleArmTwist);
             m.SaveAndReimport();
             Avatar a = HeroImport.AvatarOf(file);
             if (a == null || !a.isValid || !a.isHuman) throw new InvalidOperationException(id + ": the avatar is not a valid humanoid");
             return a;
         }
+
+        // These people have no twist bones as the hero has: with all of the roll in the elbow the sleeve wrings and folds through itself there. Half of it goes to the wrist.
+        private const float PeopleArmTwist = 0.5f;
 
         // The fine weave of the hero's cloth over the one sheet: the sheet alone has two pixels to a thread at best. Its blue channel says where cloth is.
         private static void Weave(Material mat, string id)

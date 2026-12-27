@@ -298,8 +298,8 @@ action("enemy_roar",
        (0.50, "i", pose(DROWNED, spi_p=-20, head_p=-30, hip_u=-0.08, hip_f=0.06, rh_r=0.66, rh_u=1.24, rh_f=-0.14, re_f=-1, lh_r=-0.66, lh_u=1.24, lh_f=-0.14, le_f=-1, jaw=36, rg=0.3, lg=0.3)),
        (0.80, "l", pose(DROWNED, spi_p=-22, head_p=-32, hip_u=-0.09, hip_f=0.06, rh_r=0.68, rh_u=1.20, rh_f=-0.16, re_f=-1, lh_r=-0.68, lh_u=1.20, lh_f=-0.16, le_f=-1, jaw=36, rg=0.3, lg=0.3)))
 # the gun in front of the right shoulder, the forearm straight behind it, the left hand under the barrel
-AIM = pose(SMG, rh_r=0.21, rh_u=1.16, rh_f=0.27, re_r=0.12, re_u=-0.8, re_f=-0.7, lh_r=0.05, lh_u=1.21, lh_f=0.48, le_r=-0.6, le_u=-1.0, le_f=0.1, pel_y=-14, spi_y=-8, head_y=20, head_r=6)
-action("enemy_shoot", (0.26, "o", AIM), *[(0.50 + 0.04 * i, "l", pose(AIM, rh_f=0.24 if i % 2 else 0.27, lh_f=0.45 if i % 2 else 0.48, spi_p=6 if i % 2 else 9)) for i in range(9)])
+AIM = pose(SMG, rh_r=0.19, rh_u=1.13, rh_f=0.29, re_r=-0.05, re_u=-0.35, re_f=-1.0, lh_r=0.09, lh_u=1.15, lh_f=0.50, le_r=-0.6, le_u=-1.0, le_f=0.1, pel_y=-14, spi_y=-8, head_y=20, head_r=6)
+action("enemy_shoot", (0.26, "o", AIM), *[(0.50 + 0.04 * i, "l", pose(AIM, rh_f=0.26 if i % 2 else 0.29, lh_f=0.47 if i % 2 else 0.50, spi_p=6 if i % 2 else 9)) for i in range(9)])
 action("alert", (0.3, "o", pose(DROWNED, spi_p=0, head_p=-6, hip_u=-0.03)), (0.7, "s", pose(DROWNED, spi_p=2, head_p=-8, hip_u=-0.03)))
 
 

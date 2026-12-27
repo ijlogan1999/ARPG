@@ -577,8 +577,8 @@ ModelImporter:
       position: {x: -0.0000000055879354, y: 0.037558068, z: 0.000000014901161}
       rotation: {x: 0.38681483, y: -0.009785741, z: 0.11680528, w: 0.91467756}
       scale: {x: 0.99999994, y: 1, z: 1}
-    armTwist: 0
-    foreArmTwist: 0
+    armTwist: 0.5
+    foreArmTwist: 0.5
     upperLegTwist: 0.5
     legTwist: 0.5
     armStretch: 0.05

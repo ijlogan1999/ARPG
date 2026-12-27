@@ -361,11 +361,30 @@ class Person(Pl.Plain, K.Man):
             if gl is None: rgb = rgb * (1 + .9 * np.exp(-((a0 - 19) / 6) ** 2))[:, None]; rgb = mix(rgb, "#0c0c0d", smoothstep((12 - a0) / 3)); rgb = mix(rgb, "#a39a8d", .5 * smoothstep((a0 - 33) / 4))
             rgb = mix(rgb, "#d8d2c4", .95 * smoothstep((8.5 - ang(fw + .24 * up + .17 * sd)) / 3)); s.P.paint(k, np.clip(rgb, 0, 1), gl, ro)
 
+    def clear_sleeves(s, keep=.30):
+        """Inside a long sleeve the arm (and a shirt under a coat) ends a hand's breadth above the cuff. A forearm that reaches the elbow comes through the crook of the sleeve as soon as the arm bends."""
+        def at(k, p, u, l): V, F = np.asarray(s.P[k][0], float), s.P[k][1]; c = np.array([V[list(t)].mean(0) for t in F]); X = c - p; t = X @ u / l; return t, np.linalg.norm(X - (X @ u)[:, None] * u, axis=1), X
+        for under, over in (("body", ("coat", "pshirt")), ("pshirt", ("coat",))):
+            if under not in s.P: continue
+            drop = np.zeros(len(s.P[under][1]), bool)
+            for S in ("Left", "Right"):
+                a, w = s.J2[S + "LowerArm"], s.J2[S + "Hand"]; u = w - a; l = np.linalg.norm(u); u = u / l; side = np.cross(u, [0, 1.0, 0]); side /= np.linalg.norm(side); up = np.cross(side, u); bins = np.arange(-.5, 1.3, .08); full = np.zeros(len(bins), bool)
+                for k in over:
+                    if k not in s.P or k == under: continue
+                    t, r, X = at(k, a, u, l); th = np.arctan2(X @ side, X @ up)
+                    for i, b in enumerate(bins): m = (t > b) & (t < b + .08) & (r < .13); full[i] |= len(np.unique(((th[m] + np.pi) / (np.pi / 4)).astype(int) % 8)) == 8
+                if not full[np.abs(bins) < .2].all(): continue
+                i = int(np.argmin(np.abs(bins))); end = i
+                while end < len(bins) and full[end]: end += 1
+                t, r, _X = at(under, a, u, l); drop |= (r < .11) & (t > -.6) & (t < bins[min(end, len(bins) - 1)] - keep)
+            if drop.any(): V, F, *r = s.P[under]; s.P[under] = (V, [q for q, d in zip(F, drop) if not d], *r); print("sleeves cleared:", under, int(drop.sum()), "faces")
+
     def save(s):
         s.wet_eyes(); s.relax_shoulder("pshirt", 12); s.covered(); [s.rims(k) for k in ("coat", "waistcoat") if k in s.P]; [s.unknot(k) for k in ("coat", "waistcoat", "pshirt") if k in s.P]
         if "coat" in s.P and "pshirt" in s.P: s.beneath("pshirt", "coat", edge=.004)
         for k in [q for q in s.P if q.startswith("lapel")]:  # a lapel lies on its coat; a point that has flown off comes back
             V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); X = np.asarray(s.P["coat"][0], float); d, i = T.cKDTree(X).query(V); far = d > .06; V[far] = X[i[far]] + [0, -.004, 0]; s.P[k] = (V.astype(np.float32), F, *r); far.any() and print(k, far.sum(), "points brought back")
+        s.clear_sleeves()
         s.clear_neck("pshirt", .003); s.clear_neck("scollar", .006)
         """The parts, the bones and for every part the weights of the body under it."""
         for k in s.P:

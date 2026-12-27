@@ -711,3 +711,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D797. Every eye has a pupil and a small wet light painted in (`wet_eyes`). Reason: the faces looked blank from the game's camera.
 - D798. Apron bands follow the waist, bareheaded men have more hair triangles, and the Brine Spitter's sac begins as the skin of the jaw. Reason: bands ended in the air, locks broke into strips, and the sac looked stuck on.
 - D799. On the fallen, hems of robes that reach the feet are pressed flat, shorter coats are only smoothed. Reason: torn hems stood up as shards, but the same press put a coat under the knees.
+- D800. Draped cloth is baked from a finer, rounded surface (`DRAPED` in `game.py`), with weaker crease and shadow, and faces turned over by thinning the mesh are straightened first (`unfold`). Reason: whole triangles in the elbow folds counted as crease and came out as jagged dark marks on the sleeves.
+- D801. The people's avatars share the forearm's roll half and half between elbow and wrist; the hero keeps hers. Reason: only she has twist bones to spread it. It did not cause the sleeve marks.
+- D802. The arm, and a shirt under a coat, end inside a long sleeve above the cuff (`clear_sleeves`). Reason: hidden layers can come through a bent elbow.
+- D803. Ada has a rounder child's face, the townswoman a slate scarf with a pale edge, the Zealot a low collar, the Gunfighter an even one. Reason: seventh outside review (adult jaw, scarf the colour of skin, neck slits hidden, ragged collar).
+- D804. The scarecrow's post ends at the shoulders; apron, captain's coat and the tree's fruit are matt; the gunman aims lower and level. Reason: seventh outside review.

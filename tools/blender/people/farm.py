@@ -99,7 +99,7 @@ class Jonas(Foe):
         """tips: (place, radius, how ripe). The ripe ones shine through their skin."""
         L, C, G = [], [], []
         for i, (o, r, ripe) in enumerate(tips): v, F = s.apple(np.asarray(o, float), r, i); L.append((v, F)); n = noise(v, .025, 30 + i); k = np.exp(-(noise(v, .020, 60 + i) / .10) ** 2); C.append(np.clip(mix(mix(np.tile(hexc("#76756a"), (len(v), 1)), "#5a2a28", np.full(len(v), min(ripe, 1.) * .85) * np.clip(.8 + .4 * n, 0, 1)), "#241c1c", .5 * k * (ripe > 1)), 0, 1)); G.append((.55 * k + .10) * (ripe > 1))
-        v, F = f.join(L); s.P.put("apples", v, F, "#5a2a28", 0, 0, .35); s.P.paint("apples", np.concatenate(C), np.concatenate(G), np.full(len(v), .35)); s.rigid["apples"] = "UpperChest"
+        v, F = f.join(L); s.P.put("apples", v, F, "#5a2a28", 0, 0, .68); s.P.paint("apples", np.concatenate(C), np.concatenate(G), np.clip(.68 + .14 * noise(np.asarray(v, float), .02, 4), .5, .9)); s.rigid["apples"] = "UpperChest"
 
     def grow(s, o, d, l, r, g, deep, L, tips, up=.35):
         """One branch and its children: crooked, thinner at every fork."""
@@ -204,7 +204,7 @@ class Scarecrow(Foe):
 
     def cross(s):
         """What he hung from: a rail through the shoulders of the coat, and the post, still tied to his back."""
-        X = np.asarray(s.P["coat"][0], float); back = np.nanmax([front_of(X, x, z, .03, True) for x in (-.08, 0, .08) for z in (1.15, 1.30, 1.42)]) + .046; z = 1.385; w = np.linspace(-1, 1, 40); rail = np.stack([.43 * w, back + .008 * np.sin(w * 4), z + .012 * np.sin(w * 3 + 1)], 1); h = np.linspace(.60, 1.98, 60); post = np.stack([.012 * np.sin(h * 5) - .02, back + .050 + .010 * np.sin(h * 3), h], 1); L = [f.tube(rail, .0200 * (1 + .06 * np.sin(np.arange(40) * .9)), 10), f.tube(post, .0290 * (1 + .05 * np.sin(np.arange(60) * .7)) * np.interp(h, [.60, .72, 1.98], [.35, 1, .95]), 11)]; v, F = f.join(L); v = np.asarray(v, float); s.P.put("post", v, F, "#5b5142", 0, 0, .9); s.P.paint("post", bark(v, 8)); s.rigid["post"] = "UpperChest"
+        X = np.asarray(s.P["coat"][0], float); back = np.nanmax([front_of(X, x, z, .03, True) for x in (-.08, 0, .08) for z in (1.15, 1.30, 1.42)]) + .046; z = 1.385; w = np.linspace(-1, 1, 40); rail = np.stack([.43 * w, back + .008 * np.sin(w * 4), z + .012 * np.sin(w * 3 + 1)], 1); h = np.linspace(.60, 1.53, 60); post = np.stack([.012 * np.sin(h * 5) - .02, back + .050 + .010 * np.sin(h * 3), h], 1); L = [f.tube(rail, .0200 * (1 + .06 * np.sin(np.arange(40) * .9)), 10), f.tube(post, .0290 * (1 + .05 * np.sin(np.arange(60) * .7)) * np.interp(h, [.60, .72, 1.53], [.35, 1, .95]), 11)]; v, F = f.join(L); v = np.asarray(v, float); s.P.put("post", v, F, "#5b5142", 0, 0, .9); s.P.paint("post", bark(v, 8)); s.rigid["post"] = "UpperChest"
         o = np.array([-.02, back + .025, z]); K = [f.tube(np.array([o + e * .052 * np.cos(q) + np.array([0, 1.0, 0]) * .050 * np.sin(q) + n_ * k * .011 for q in np.linspace(0, 2 * np.pi, 20)]), .0058, 6) for e, n_ in ((np.array([.7, 0, .7]), np.array([-.7, 0, .7])), (np.array([.7, 0, -.7]), np.array([.7, 0, .7]))) for k in (-1, 0, 1)]; s.P.put("lash", *f.join(K), "#6a5a3e", 0, 0, .95); s.rigid["lash"] = "UpperChest"
 
     def sickle(s):

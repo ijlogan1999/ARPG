@@ -45,6 +45,9 @@ OTHER = (400, 1, "wool")
 def nodes(m): t = m.node_tree; return t, t.nodes, t.nodes["Principled BSDF"]
 
 
+DRAPED = ("coat", "waistcoat", "pshirt", "skirt")  # simulated cloth: its triangles are large, so in a fold whole triangles counted as crease and came out as jagged dark marks; it is baked from a finer, rounded surface
+
+
 def surface(name, kind):
     """Colour of the part times what years have done to it: lighter on worn folds, darker in the creases, dirt from below, a grain of its own."""
     has = lambda q: name + "|" + q in D; m = hl.principled("H_" + name, hl.srgb(str(D[name + "|C"])), float(D[name + "|P"][2]), float(D[name + "|P"][3])); t, N, b = nodes(m); L = t.links.new
@@ -83,7 +86,7 @@ def surface(name, kind):
         def rib(scale, sx):
             q = new("ShaderNodeTexWave", wave_type="BANDS", bands_direction="DIAGONAL"); mp = new("ShaderNodeMapping"); mp.inputs["Scale"].default_value = (sx, sx, 1); L(geo.outputs["Position"], mp.inputs[0]); L(mp.outputs[0], q.inputs["Vector"]); q.inputs["Scale"].default_value = scale; q.inputs["Distortion"].default_value = .9; q.inputs["Detail"].default_value = 2; q.inputs["Detail Scale"].default_value = .4; return q.outputs[0]
         col = mix(1.0, col, ramp(rib(88, .8) if kind == "wool" else rib(60, .05), (.15, .84), (.75, 1.06)), "MULTIPLY")
-    ao = new("ShaderNodeAmbientOcclusion", samples=12); ao.inputs["Distance"].default_value = .035; crease = ramp(ao.outputs["AO"], (.25, .52), (.92, 1.0)); col = mix(1.0, col, crease, "MULTIPLY")
+    ao = new("ShaderNodeAmbientOcclusion", samples=12); ao.inputs["Distance"].default_value = .035; crease = ramp(ao.outputs["AO"], (.25, .88 if name in DRAPED else .52), (.92, 1.0)); col = mix(1.0, col, crease, "MULTIPLY")
     rough = float(D[name + "|P"][2]) if kind != "hair" else max(float(D[name + "|P"][2]), .82)  # thin locks with a gloss glitter like wire from afar
     if kind in ("wool", "leather", "linen", "knit", "oilskin", "rubber", "wood", "iron"):
         z = new("ShaderNodeSeparateXYZ"); L(geo.outputs["Position"], z.inputs[0]); worn = ramp(geo.outputs["Pointiness"], (.505, 0), (.545, 1)); patch = ramp(noise(22, 4), (.42, 0), (.62, 1)); worn = math("MULTIPLY", worn, patch)
@@ -130,7 +133,7 @@ def fallen(o, k):
         m = X[:, 1].max(); q = (X[:, 1] - m) * .42; a = np.clip((1.40 - z) / .25, 0, 1); d = np.zeros_like(X); d[:, 1] = (m + q - X[:, 1]) * a; d[:, 0] = X[:, 0] * .38 * a; o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel()); return
     u = (X[:, 1] - c) / h; y = c + (h + .005 * HANGS[k]) * u / (1 + np.abs(u) ** 3) ** (1 / 3) + .010 * np.sin(X[:, 0] * 31 + z * 9) * np.sign(u) * (k != "roots"); d = np.zeros_like(X)
     e = np.array([q.vertices[:] for q in o.data.edges]); n = np.maximum(np.bincount(e.ravel(), minlength=len(X)), 1); y = X[:, 1] + (y - X[:, 1]) * t; hem = np.clip((.62 - z) / .30, 0, 1); y = c + (y - c) * (1 - (.45 if z.min() < .30 else .0) * hem); side = np.sign(u); w = X[:, 0].astype(float)  # the hem has no body to lie on: it goes down furthest, and its torn ends do not stand up
-    for _ in range(14): y = (1 - .55 * t) * y + .55 * t * (np.bincount(e[:, 0], y[e[:, 1]], len(X)) + np.bincount(e[:, 1], y[e[:, 0]], len(X))) / n
+    for _ in range(60 if "bishop" in str(ID) else 14): y = (1 - .55 * t) * y + .55 * t * (np.bincount(e[:, 0], y[e[:, 1]], len(X)) + np.bincount(e[:, 1], y[e[:, 0]], len(X))) / n
     y = np.where(t > 0, y, X[:, 1]); d[:, 1] = y - X[:, 1]; d[:, 0] = w * .12 * t
     o.data.attributes.new("fallen", "FLOAT_VECTOR", "POINT").data.foreach_set("vector", d.astype(np.float32).ravel())
 
@@ -150,6 +153,19 @@ def only(*os_):
     bpy.context.view_layer.objects.active = os_[0]
 
 
+def unfold(o, k, least=.45, turns=60):
+    """Thinning the mesh turns small faces of draped cloth over, mostly at the elbow. The bake looks the wrong way there and paints a jagged dark mark. Such faces are smoothed until they look the way their surroundings look."""
+    n = len(o.data.vertices); X = np.empty(n * 3, np.float32); o.data.vertices.foreach_get("co", X); X = X.reshape(-1, 3).astype(float); o.data.calc_loop_triangles(); Q = np.array([t.vertices[:] for t in o.data.loop_triangles]); e = np.sort(np.concatenate([Q[:, [0, 1]], Q[:, [1, 2]], Q[:, [2, 0]]]), 1); e, c = np.unique(e, axis=0, return_counts=True); deg = np.maximum(np.bincount(e.ravel(), minlength=n), 1)[:, None]; free = np.ones(n, bool); free[np.unique(e[c == 1])] = False; first = None
+    def mean(A): r = np.zeros_like(A); [np.add.at(r, e[:, x], A[e[:, 1 - x]]) for x in (0, 1)]; return r / deg
+    for _ in range(turns):
+        fn = np.cross(X[Q[:, 1]] - X[Q[:, 0]], X[Q[:, 2]] - X[Q[:, 0]]); N = np.zeros_like(X); [np.add.at(N, Q[:, x], fn) for x in range(3)]
+        for _i in range(3): N = .4 * N + .6 * mean(N)
+        g = N[Q].sum(1); bad = (fn * g).sum(1) < least * np.linalg.norm(fn, axis=1) * np.linalg.norm(g, axis=1); first = int(bad.sum()) if first is None else first
+        if not bad.any(): break
+        m = np.zeros(n); m[np.unique(Q[bad])] = 1; m = np.maximum(m, .6 * (mean(m[:, None])[:, 0] > 0)) * free; X += (mean(X) - X) * (.7 * m)[:, None]
+    o.data.vertices.foreach_set("co", X.astype(np.float32).ravel()); o.data.update(); print("UNFOLDED", k, first, "->", int(bad.sum()), flush=True)
+
+
 def apply(o, m): only(o); bpy.ops.object.modifier_apply(modifier=m.name)
 
 
@@ -158,6 +174,8 @@ for k in names:
     V, F, S, P = D[k + "|V"], D[k + "|F"], D[k + "|S"], D[k + "|P"]; n, share, kind = SHARE.get(k, OTHER); fc = np.split(F, np.cumsum(S)[:-1]); W = D[k + "|W"]
     if k in ("ccollar", "scollar"): fc = [t[::-1] for t in fc]  # their outer side is the back of the draft
     h = hl.mesh("H_" + k, V, fc, None, True, surface(k, kind)); [attribute(h, k, q) for q in ("VC", "VR", "VE") if k + "|" + q in D]; [HIGH.append(h)]
+    if k in DRAPED:
+        only(h); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=.0004); bpy.ops.object.mode_set(mode="OBJECT"); ss = h.modifiers.new("s", "SUBSURF"); ss.levels = ss.render_levels = 2; ss.boundary_smooth = "PRESERVE_CORNERS"
     if k + "|LV" in D: V, fc, W = D[k + "|LV"], np.split(D[k + "|LF"], np.cumsum(D[k + "|LS"])[:-1]), D[k + "|L|W"]
     l = hl.mesh("L_" + k, V, fc, None, True)
     for j, b in enumerate(bones):
@@ -167,6 +185,7 @@ for k in names:
             for v in np.unique(np.round(W[i, j], 2)): g.add(i[np.round(W[i, j], 2) == v].tolist(), float(v), "REPLACE")
     only(l); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.mesh.remove_doubles(threshold=.0004); bpy.ops.mesh.delete_loose(); bpy.ops.object.mode_set(mode="OBJECT"); c = tris(l)
     if c > n: m = l.modifiers.new("d", "DECIMATE"); m.ratio = n / c; m.use_collapse_triangulate = True; apply(l, m)
+    if k in ("coat", "waistcoat", "pshirt"): unfold(l, k)
     part_legs(h, k, leg_side(D[k + "|W"]))
     sg = {l.vertex_groups[b_].index: g_ for b_, g_ in ((bone(a_ + q), g_) for a_, g_ in (("Left", 1), ("Right", -1)) for q in ("UpperLeg", "LowerLeg")) if b_ in l.vertex_groups}; part_legs(l, k, np.array([sum(sg.get(q.group, 0) * q.weight for q in v.groups) for v in l.data.vertices]))
     fallen(l, k); l["share"] = share; LOW.append(l); print("PART", k, c, "->", tris(l), "%.1f s" % (time.time() - T0), flush=True)
@@ -194,7 +213,7 @@ s.cycles.samples = 8; bpy.ops.object.bake(type="EMIT")
 if "parted" in low.data.attributes:  # the legs back to where they belong
     X = np.empty(len(low.data.vertices) * 3, np.float32); low.data.vertices.foreach_get("co", X); d = np.empty(len(low.data.vertices), np.float32); low.data.attributes["parted"].data.foreach_get("value", d); X[0::3] -= d; low.data.vertices.foreach_set("co", X); low.data.attributes.remove(low.data.attributes["parted"]); low.data.update()
 low.data.calc_loop_triangles(); T3 = [t_ for t_ in low.data.loop_triangles]; U3 = low.data.uv_layers[0].data; q_ = [(t_.area, abs((U3[t_.loops[1]].uv - U3[t_.loops[0]].uv).cross(U3[t_.loops[2]].uv - U3[t_.loops[0]].uv)) / 2, SHARE and 1) for t_ in T3]; r_ = np.array([(b_ / a_) ** .5 for a_, b_, _ in q_ if a_ > 1e-6]); open(os.path.join(OUT, ID + "_uv.txt"), "w").write("%.4f" % float(np.median(r_))); print("UV PER METRE %.3f" % np.median(r_), flush=True)
-store(R["Normal"], "Normal"); store(R["BaseColor"], "BaseColor"); "Emissive" in R and store(R["Emissive"], "Emissive"); r, a = grab(R["rough"]), grab(R["ao"]); k = np.ones_like(r); k[..., 0] = 0; k[..., 1] = .28 + .72 * a[..., 0]; k[..., 2] = grab(R["weave"])[..., 0]; k[..., 3] = np.where(k[..., 2] > .9, np.minimum(1 - r[..., 0], .22), 1 - r[..., 0])  # wool is matt, wet or not
+store(R["Normal"], "Normal"); store(R["BaseColor"], "BaseColor"); "Emissive" in R and store(R["Emissive"], "Emissive"); r, a = grab(R["rough"]), grab(R["ao"]); k = np.ones_like(r); k[..., 0] = 0; k[..., 2] = grab(R["weave"])[..., 0]; k[..., 1] = np.where(k[..., 2] > .3, .55 + .45 * a[..., 0], .28 + .72 * a[..., 0]); k[..., 3] = np.where(k[..., 2] > .9, np.minimum(1 - r[..., 0], .22), 1 - r[..., 0])  # wool is matt, wet or not
 mk = bpy.data.images.new("mask", SIZE, SIZE, alpha=True); mk.colorspace_settings.name = "Non-Color"; mk.alpha_mode = "CHANNEL_PACKED"; mk.pixels.foreach_set(k.astype(np.float32).ravel()); store(mk, "MaskMap")
 
 # bones, lighter version, file

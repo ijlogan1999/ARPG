@@ -136,7 +136,7 @@ namespace DrownedStar.Editor.HeroStage
         }
 
         // Bones by name, and a T-pose made from the rest pose: arms level with the elbow hinge upright, palms down, legs as they stand.
-        internal static HumanDescription Describe(GameObject model)
+        internal static HumanDescription Describe(GameObject model, float armTwist = ArmTwist)
         {
             GameObject g = UnityEngine.Object.Instantiate(model);
             try
@@ -174,7 +174,7 @@ namespace DrownedStar.Editor.HeroStage
                 {
                     human = human,
                     skeleton = bones.Select(t => new SkeletonBone { name = t.name, position = t.localPosition, rotation = t.localRotation, scale = t.localScale }).ToArray(),
-                    upperArmTwist = ArmTwist, lowerArmTwist = ArmTwist, upperLegTwist = 0.5f, lowerLegTwist = 0.5f, armStretch = 0.05f, legStretch = 0.05f, feetSpacing = 0, hasTranslationDoF = false
+                    upperArmTwist = armTwist, lowerArmTwist = armTwist, upperLegTwist = 0.5f, lowerLegTwist = 0.5f, armStretch = 0.05f, legStretch = 0.05f, feetSpacing = 0, hasTranslationDoF = false
                 };
             }
             finally { UnityEngine.Object.DestroyImmediate(g); }
