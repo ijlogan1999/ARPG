@@ -230,13 +230,24 @@ ACTIONS["death_front"] = [
 # down on the knees, back on the heels, and folded over; a robe falls round it as it should
 SLUMP = pose(FLAT, hip_u=-0.63, hip_f=-0.16, pel_p=16, spi_p=52, spi_r=6, head_p=34, head_y=14, head_r=10, rf_f=-0.50, rf_r=0.13, rf_p=78, rf_u=0.0, lf_f=-0.48, lf_r=-0.12, lf_p=78, lf_u=0.0,
              rh_r=0.24, rh_u=0.13, rh_f=0.36, re_r=1, re_u=0.2, re_f=-0.2, lh_r=-0.30, lh_u=0.12, lh_f=0.26, le_r=-1, le_u=0.2, le_f=-0.2)
-ACTIONS["death_kneel"] = [
+ACTIONS["staff_death_kneel"] = ACTIONS["death_kneel"] = [
     (0.0, "s", S),
     (0.14, "o", pose(FLINCH, spi_p=-14, head_p=-20, hip_f=-0.06)),
     (0.38, "i", pose(KNEES, spi_p=-6, head_p=-16, rh_r=0.40, rh_u=0.70, lh_r=-0.42, lh_u=0.74)),
     (0.52, "s", pose(KNEES, hip_u=-0.56, hip_f=-0.08, spi_p=8, head_p=6, rh_r=0.36, rh_u=0.50, lh_r=-0.38, lh_u=0.52)),
     (0.78, "i", SLUMP),
     (1.0, "o", pose(SLUMP, head_p=38, head_r=14))]
+
+# on the left side, knees drawn up, the tool arm over the body
+ON_SIDE = pose(FLAT, hip_u=0.0, body_r=-84, body_y=0, body_u=0.17 - 0.93, spi_p=30, spi_y=6, head_p=16, head_r=-8, rh_r=0.16, rh_u=1.02, rh_f=0.40, re_r=1, re_u=-0.2, re_f=-0.2, lh_r=-0.22, lh_u=1.36, lh_f=0.46, le_r=-0.4, le_u=-0.6, le_f=0.4,
+               rf_r=0.10, rf_u=0.34, rf_f=0.20, rf_p=30, lf_r=-0.09, lf_u=0.16, lf_f=0.02, lf_p=34)
+ACTIONS["death_side"] = [
+    (0.0, "s", S),
+    (0.16, "o", pose(FLINCH, spi_p=18, spi_r=-12, head_p=16, hip_u=-0.10, rh_r=0.10, rh_u=1.12, rh_f=0.30, lh_r=-0.06, lh_u=1.10, lh_f=0.28)),
+    (0.38, "s", pose(KNEES, hip_u=-0.44, spi_p=26, spi_r=-16, head_p=26, rh_r=0.12, rh_u=0.80, rh_f=0.36, lh_r=-0.40, lh_u=0.62, lh_f=0.20)),
+    (0.56, "i", pose(ON_SIDE, body_r=-56, body_u=-0.62, hip_u=-0.06, lh_f=0.36)),
+    (0.68, "o", ON_SIDE),
+    (1.0, "s", pose(ON_SIDE, head_r=-14, rh_u=0.98))]
 
 # ---------------------------------------------------------------- enemies
 DROWNED = pose(spi_p=16, spi_r=5, head_p=-14, head_r=12, hip_u=-0.09, rh_r=0.34, rh_u=0.86, rh_f=0.20, lh_r=-0.36, lh_u=0.80, lh_f=0.10, rg=0.7, lg=0.4, rn=.6, rt=18, ln=1, lt=8, jaw=12)
@@ -327,20 +338,20 @@ action("sickle_enemy_cast",
 # the Orchard-Father as a tree: his roots hang on the hips and stand in the ground, so the hips stay where they are and everything comes from the back
 ROOTED = pose(DROWNED, hip_u=0, hip_f=0, hip_r=0, pel_p=0, pel_y=0)
 action("rooted_enemy_lunge",
-       (0.38, "s", pose(ROOTED, spi_p=-10, spi_y=-30, head_p=-4, head_y=26, rh_r=0.50, rh_u=1.24, rh_f=-0.30, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.34, lh_u=0.96, lh_f=0.30)),
-       (0.50, "i", pose(ROOTED, spi_p=34, spi_y=26, head_p=-28, head_y=-20, rh_r=0.16, rh_u=1.02, rh_f=0.86, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.46, lh_u=0.94, lh_f=0.06, le_r=-0.8, le_u=0, le_f=-0.5, lg=0.2)),
-       (0.70, "o", pose(ROOTED, spi_p=38, spi_y=32, head_p=-26, head_y=-24, rh_r=0.02, rh_u=0.92, rh_f=0.76, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.48, lh_u=0.92, lh_f=0.02, le_r=-0.8, le_u=0, le_f=-0.6, lg=0.4)))
+       (0.38, "s", pose(ROOTED, spi_p=-22, spi_y=-52, spi_r=10, head_p=4, head_y=46, rh_r=0.62, rh_u=1.78, rh_f=-0.26, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.56, lh_u=1.40, lh_f=0.30)),
+       (0.50, "i", pose(ROOTED, spi_p=44, spi_y=36, spi_r=-10, head_p=-34, head_y=-26, rh_r=0.16, rh_u=1.02, rh_f=0.86, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.46, lh_u=0.94, lh_f=0.06, le_r=-0.8, le_u=0, le_f=-0.5, lg=0.2)),
+       (0.70, "o", pose(ROOTED, spi_p=52, spi_y=54, spi_r=-14, head_p=-30, head_y=-38, rh_r=0.02, rh_u=0.92, rh_f=0.76, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.48, lh_u=0.92, lh_f=0.02, le_r=-0.8, le_u=0, le_f=-0.6, lg=0.4)))
 action("rooted_cast_ground_punch",
-       (0.32, "s", pose(ROOTED, rh_r=0.36, rh_u=1.72, rh_f=0.0, re_r=1, re_u=0.1, re_f=0, rg=1, lh_r=-0.36, lh_u=1.72, lh_f=0.0, le_r=-1, le_u=0.1, le_f=0, lg=1, spi_p=-14, head_p=-12)),
-       (0.50, "i", pose(ROOTED, rh_r=0.22, rh_u=0.72, rh_f=0.66, re_r=1, re_u=0.1, re_f=-0.2, rg=1, lh_r=-0.22, lh_u=0.72, lh_f=0.66, le_r=-1, le_u=0.1, le_f=-0.2, lg=1, spi_p=54, head_p=-36)),
-       (0.74, "o", pose(ROOTED, rh_r=0.22, rh_u=0.68, rh_f=0.64, re_r=1, re_u=0.1, re_f=-0.2, rg=1, lh_r=-0.22, lh_u=0.68, lh_f=0.64, le_r=-1, le_u=0.1, le_f=-0.2, lg=1, spi_p=56, head_p=-34)))
+       (0.32, "s", pose(ROOTED, rh_r=0.52, rh_u=1.90, rh_f=-0.10, re_r=1, re_u=0.1, re_f=0, rg=.3, lh_r=-0.52, lh_u=1.90, lh_f=-0.10, le_r=-1, le_u=0.1, le_f=0, lg=.3, spi_p=-30, head_p=-10)),
+       (0.50, "i", pose(ROOTED, rh_r=0.22, rh_u=0.72, rh_f=0.66, re_r=1, re_u=0.1, re_f=-0.2, rg=1, lh_r=-0.22, lh_u=0.72, lh_f=0.66, le_r=-1, le_u=0.1, le_f=-0.2, lg=1, spi_p=72, head_p=-44)),
+       (0.74, "o", pose(ROOTED, rh_r=0.22, rh_u=0.68, rh_f=0.64, re_r=1, re_u=0.1, re_f=-0.2, rg=1, lh_r=-0.22, lh_u=0.68, lh_f=0.64, le_r=-1, le_u=0.1, le_f=-0.2, lg=1, spi_p=76, head_p=-42)))
 action("rooted_enemy_roar",
        (0.36, "s", pose(ROOTED, spi_p=30, head_p=16, rh_r=0.24, rh_u=1.06, rh_f=0.36, lh_r=-0.24, lh_u=1.06, lh_f=0.36, jaw=0)),
-       (0.50, "i", pose(ROOTED, spi_p=-18, head_p=-28, rh_r=0.66, rh_u=1.28, rh_f=-0.10, re_f=-1, lh_r=-0.66, lh_u=1.28, lh_f=-0.10, le_f=-1, jaw=36, rg=0.3, lg=0.3)),
-       (0.80, "l", pose(ROOTED, spi_p=-20, head_p=-30, rh_r=0.68, rh_u=1.24, rh_f=-0.12, re_f=-1, lh_r=-0.68, lh_u=1.24, lh_f=-0.12, le_f=-1, jaw=36, rg=0.3, lg=0.3)))
+       (0.50, "i", pose(ROOTED, spi_p=-26, head_p=-22, rh_r=0.68, rh_u=1.62, rh_f=-0.10, re_f=-1, lh_r=-0.68, lh_u=1.62, lh_f=-0.10, le_f=-1, jaw=36, rg=0.1, lg=0.1)),
+       (0.80, "l", pose(ROOTED, spi_p=-28, head_p=-24, rh_r=0.70, rh_u=1.56, rh_f=-0.12, re_f=-1, lh_r=-0.70, lh_u=1.56, lh_f=-0.12, le_f=-1, jaw=36, rg=0.3, lg=0.3)))
 # the gun in front of the right shoulder, the forearm straight behind it, the left hand under the barrel
-AIM = pose(SMG, rh_r=0.19, rh_u=1.13, rh_f=0.29, re_r=-0.05, re_u=-0.35, re_f=-1.0, lh_r=0.09, lh_u=1.15, lh_f=0.50, le_r=-0.6, le_u=-1.0, le_f=0.1, pel_y=-14, spi_y=-8, head_y=20, head_r=6)
-action("enemy_shoot", (0.26, "o", AIM), *[(0.50 + 0.04 * i, "l", pose(AIM, rh_f=0.26 if i % 2 else 0.29, lh_f=0.47 if i % 2 else 0.50, spi_p=6 if i % 2 else 9)) for i in range(9)])
+AIM = pose(SMG, rh_r=0.20, rh_u=1.18, rh_f=0.36, re_r=-0.05, re_u=-0.35, re_f=-1.0, lh_r=0.10, lh_u=1.20, lh_f=0.57, le_r=-0.6, le_u=-1.0, le_f=0.1, pel_y=-14, spi_y=-8, head_y=20, head_r=6)
+action("enemy_shoot", (0.26, "o", AIM), *[(0.50 + 0.04 * i, "l", pose(AIM, rh_f=0.33 if i % 2 else 0.36, lh_f=0.54 if i % 2 else 0.57, spi_p=6 if i % 2 else 9)) for i in range(9)])
 action("alert", (0.3, "o", pose(DROWNED, spi_p=0, head_p=-6, hip_u=-0.03)), (0.7, "s", pose(DROWNED, spi_p=2, head_p=-8, hip_u=-0.03)))
 
 
@@ -468,7 +479,17 @@ LOOPS["people_5_idle"] = (9.5, stand(STOOPED, 2, 20, 0.012, 2.3))
 LOOPS["people_6_idle"] = (8.0, stand(BELTED, 2, -20, 0.009, 3.6))
 # townspeople walk upright and in no hurry, arms close to the body
 for _i, (_v, _p, _sw, _lean) in enumerate(((1.25, 1.06, .15, 2), (1.15, 1.12, .10, 3), (1.35, 1.02, .18, 1), (1.20, 1.08, .09, 2), (0.95, 1.22, .08, 13), (1.40, 1.04, .20, -1))):
-    GAITS["people_%d_walk" % (_i + 1)] = (_v, dict(speed=_v, period=_p, duty=.62, lean=_lean, crouch=-.012, bounce=.018, lift=.09, swing=_sw, width=.095, twist=6, base=pose(EASY, kn=.12, hip_r=0, pel_r=0, spi_r=0, pel_y=0, spi_y=0, head_y=0, rh_r=.235, lh_r=-.235, rf_f=0, lf_f=0)))
+    GAITS["people_%d_walk" % (_i + 1)] = (_v, dict(speed=_v, period=_p, duty=.62, lean=_lean, crouch=-.012, bounce=.018, lift=.09, swing=_sw, width=.095, twist=6, base=pose(EASY, kn=.12, hip_r=0, pel_r=0, spi_r=0, pel_y=0, spi_y=0, head_y=0, rh_r=.300, lh_r=-.300, rf_f=0, lf_f=0)))
+# the bishop walks on the staff: it goes ahead of the left foot, the back bends over it, the censer swings after the step
+_BW = gait(speed=1.6, period=1.24, duty=0.64, lean=13, crouch=-0.09, lift=0.07, swing=0, base=pose(DROWNED, **{k: v for k, v in _ST.items()}), twist=15, lurch=1.6)
+def staff_walk(t):
+    a = 2 * math.pi * t; return pose(_BW(t), rh_r=0.44, rh_u=1.24 + 0.03 * math.cos(2 * a), rh_f=0.30 + 0.15 * math.cos(a), ra_f=0.10 + 0.22 * math.cos(a), lh_r=-0.52, lh_u=0.98 + 0.06 * math.cos(2 * a - 1.4), lh_f=0.10 - 0.26 * math.cos(a - 0.9), lg=1)
+LOOPS["staff_walk"] = (1.24, staff_walk)
+# changed: the feelers hang low before him and drag after each step, the chained arm swings wide against them
+_CW = gait(speed=1.6, period=1.30, duty=0.64, lean=17, crouch=-0.10, lift=0.07, swing=0, base=DROWNED, twist=18, lurch=2.4)
+def claw_walk(t):
+    a = 2 * math.pi * t; return pose(_CW(t), rh_r=0.44 + 0.10 * math.sin(a - 1.2), rh_u=0.92, rh_f=0.36 + 0.20 * math.cos(a - 0.9), re_r=1, re_u=-0.2, re_f=-0.4, rg=0.1, rn=0, lh_r=-0.54, lh_u=0.98 + 0.05 * math.cos(2 * a), lh_f=0.02 - 0.26 * math.cos(a - 0.7), lg=0.8)
+LOOPS["claw_walk"] = (1.30, claw_walk)
 LOOPS["occult_scholar_idle"] = (3.6, scholar_idle)
 LOOPS["gunfighter_idle"] = (2.8, breathe(GUNMAN, 0.9, 1.4))
 LOOPS["zealot_idle"] = (2.0, zealot_idle)

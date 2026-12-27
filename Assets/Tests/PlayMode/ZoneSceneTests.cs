@@ -114,6 +114,9 @@ namespace DrownedStar.Tests
             float start = Time.realtimeSinceStartup, from = 0, worst = 0, worstAt = 0;
             int frames = 0, collected = System.GC.CollectionCount(0);
             bool cleanup = false; // memory was cleaned up in the slowest frame
+            string what = "";
+            var parts = new[] { "BehaviourUpdate", "Game.Ai", "Game.Arrivals", "Game.Enemies", "Game.Attacks", "Game.Actions", "Game.Save", "Game.Ui" }
+                .Select(n => (n, Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Scripts, n))).ToArray();
             while (Time.realtimeSinceStartup - start < 6)
             {
                 _game.Session.Player.Life.Fill();
@@ -124,12 +127,14 @@ namespace DrownedStar.Tests
                 {
                     frames++;
                     int now = System.GC.CollectionCount(0);
-                    if (Time.unscaledDeltaTime > worst) { worst = Time.unscaledDeltaTime; worstAt = Time.realtimeSinceStartup - from; cleanup = now != collected; }
+                    if (Time.unscaledDeltaTime > worst) { worst = Time.unscaledDeltaTime; worstAt = Time.realtimeSinceStartup - from; cleanup = now != collected; what = string.Join(" ", parts.Where(q => q.Item2.Valid).Select(q => q.Item1 + "=" + (q.Item2.LastValue / 1e6).ToString("0.0"))); }
                     collected = now;
                 }
                 yield return null;
             }
             float ms = (Time.realtimeSinceStartup - from) / frames * 1000;
+            foreach (var q in parts) q.Item2.Dispose();
+            Debug.Log("[Zone] " + Zone + " slowest frame, ms: " + what);
             _camera.targetTexture = null;
             Debug.Log("[Zone] " + Zone + " fight near=" + near.Count + " engaged=" + near.Count(a => a.Engaged) + " frame ms=" + ms.ToString("0.0") + " worst=" + (worst * 1000).ToString("0.0") + " at=" + worstAt.ToString("0.00") + "s cleanup=" + cleanup + " gpu=" + SystemInfo.graphicsDeviceName);
             Assert.Less(ms, 16.7f, "under 60 frames per second");

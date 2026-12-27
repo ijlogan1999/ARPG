@@ -25,9 +25,11 @@ namespace DrownedStar.Game.Animation
         public const string Rooted = "rooted";
         /// <summary>Clips for the bishop, who strikes with the crook of his staff.</summary>
         public const string Staff = "staff";
+        /// <summary>Clips for the bishop changed: no staff any more, a hand of feelers that trails behind every movement.</summary>
+        public const string Claw = "claw";
 
         /// <summary>Sets whose clips are files of their own, A_set_name.</summary>
-        public static readonly string[] Holds = { Skirt, Pole, Fork, Sickle, Rooted, Staff };
+        public static readonly string[] Holds = { Skirt, Pole, Fork, Sickle, Rooted, Staff, Claw };
 
         private const int Stances = 3;
 
@@ -56,6 +58,7 @@ namespace DrownedStar.Game.Animation
             if (id == "enemy_elite_wreck_captain" || id == "enemy_tidebound_dockhand") sets.Add(Pole);
             if (id == "enemy_mini_orchard_father") sets.Add(Fork);
             if (id == "enemy_boss_tide_bishop") sets.Add(Staff);
+            if (id == "enemy_boss_tide_bishop_p2" || id == "enemy_boss_tide_bishop_p3") sets.Add(Claw);
             if (id == "enemy_hue_scarecrow") sets.Add(Sickle);
             if (id == "enemy_mini_orchard_father_p2") sets.Add(Rooted);
             if (animSet == "drowned") sets.Add(Drowned);
@@ -63,10 +66,20 @@ namespace DrownedStar.Game.Animation
             return sets.ToArray();
         }
 
+        // Two ways each, so that a room full of dead does not look stamped. Long robes go down on their knees and stay a robe.
+        private static readonly Dictionary<string, string[]> Falls = new Dictionary<string, string[]>
+        {
+            ["enemy_boss_tide_bishop"] = new[] { "death_kneel", "death_kneel" }, ["enemy_boss_tide_bishop_p2"] = new[] { "death_kneel", "death_kneel" }, ["enemy_boss_tide_bishop_p3"] = new[] { "death_front", "death_front" },
+            ["enemy_named_nell_greeley"] = new[] { "death_kneel", "death_kneel" }, ["enemy_hearer"] = new[] { "death_kneel", "death_front" },
+            ["enemy_mini_orchard_father"] = new[] { "death_front", "death_front" }, ["enemy_mini_orchard_father_p2"] = new[] { "death_front", "death_front" }, ["enemy_hue_scarecrow"] = new[] { "death_front", "death_front" },
+            ["enemy_grey_husk"] = new[] { "death_side", "death_front" }, ["enemy_gill_gutter"] = new[] { "death_back", "death_side" }, ["enemy_drowned_diver"] = new[] { "death_kneel", "death_kneel" },
+            ["enemy_congregation_gunman"] = new[] { "death_front", "death_side" }, ["enemy_elite_lantern_deacon"] = new[] { "death_front", "death_front" }, ["enemy_unseen_usher"] = new[] { "death_side", "death_kneel" }
+        };
+
         /// <summary>How somebody falls. What stands out from the back (staff, branches, beam) must not end up under the body.</summary>
         public static string Death(string id, float chance)
         {
-            if (id == "enemy_boss_tide_bishop" || id == "enemy_mini_orchard_father" || id == "enemy_hue_scarecrow") return "death_front";
+            if (id != null && Falls.TryGetValue(id, out string[] own)) return own[chance < 0.5f ? 0 : 1];
             return chance < 0.5f ? "death_back" : "death_front";
         }
 

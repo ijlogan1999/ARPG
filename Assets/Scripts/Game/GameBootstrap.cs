@@ -212,6 +212,9 @@ namespace DrownedStar.Game
             foreach (PackSpawnPoint point in FindObjectsByType<PackSpawnPoint>(FindObjectsSortMode.InstanceID)) Spawn(point);
         }
 
+        // Names for the parts of a frame in the profiler.
+        private static readonly Unity.Profiling.ProfilerMarker AiTime = new("Game.Ai"), ArrivalTime = new("Game.Arrivals"), EnemyTime = new("Game.Enemies"), AttackTime = new("Game.Attacks"), ActionTime = new("Game.Actions"), SaveTime = new("Game.Save"), UiTime = new("Game.Ui");
+
         private void Update()
         {
             if (Session == null) return;
@@ -228,7 +231,8 @@ namespace DrownedStar.Game
             string hint = (_hints ??= new Hints(Session, _input)).Next(Zone, command, dt);
             ui.Hud.Hint = ui.OpenCount > 0 || _awakening != null ? null : hint;
             ClickToInteract(ref command, dt);
-            Vector3 velocity = Actions.Tick(command, dt);
+            Vector3 velocity;
+            using (ActionTime.Auto()) velocity = Actions.Tick(command, dt);
             if (velocity.sqrMagnitude < 0.01f) velocity += Session.WaterDrift.ToUnity();
             _playerView.Move(velocity, dt);
             if (!ui.PointerOverUi) CameraRig.Zoom(GameInput.Wheel());
@@ -236,16 +240,17 @@ namespace DrownedStar.Game
             Occluder.Tick(mainCamera.transform.position, _playerView.transform.position + Vector3.up);
 
             foreach (KeyValuePair<AiAgent, EnemyView> e in _enemies) e.Value.SyncToCore();
-            Session.Director.Tick(dt);
-            foreach (AiAgent agent in Session.Director.Agents)
-                if (!_enemies.ContainsKey(agent)) _enemies[agent] = EnemyView.Create(views, agent, transform);
+            using (AiTime.Auto()) Session.Director.Tick(dt);
+            using (ArrivalTime.Auto())
+                foreach (AiAgent agent in Session.Director.Agents)
+                    if (!_enemies.ContainsKey(agent)) _enemies[agent] = EnemyView.Create(views, agent, transform);
             foreach (AiEvent e in Session.Director.Events)
                 if (e.Kind == AiEventKind.Teleported && e.Agent != null && _enemies.TryGetValue(e.Agent, out EnemyView moved)) moved.Warp(e.Position.ToUnity());
             foreach (TelegraphRequest t in Session.Director.Telegraphs) _effects.ShowTelegraph(t);
-            Session.EnemyAttacks.Tick();
+            using (AttackTime.Auto()) Session.EnemyAttacks.Tick();
             Zone?.Tick(_playerView.transform.position);
             Session.TickSystems(dt);
-            SyncEnemyViews(dt);
+            using (EnemyTime.Auto()) SyncEnemyViews(dt);
             _effects.Surface = _bossEffects.Surface;
             _effects.Tick(dt);
             _classEffects.Tick(dt);
@@ -266,8 +271,8 @@ namespace DrownedStar.Game
             if (!testLevel && ui.OpenCount == 0) TellStory();
             if (_awakening != null) EndAwakening(dt);
             if (Session.PendingRewards.Count > 0 && ui.OpenCount == 0) ui.Open(new RewardScreen());
-            if ((_autosaveIn -= dt) <= 0) SaveNow();
-            ui.Tick();
+            if ((_autosaveIn -= dt) <= 0) using (SaveTime.Auto()) SaveNow();
+            using (UiTime.Auto()) ui.Tick();
         }
 
         private void OnDestroy()

@@ -71,9 +71,9 @@ class Woman(Person):
             p = ring(0, z)[np.argmin(np.cos(th))]; tail = lambda sx, dx, l: f.tube(T.resample(spline([p + [0, .004, 0], p + [sx * .02, .016, -.01], p + [sx * (.02 + dx), .026, -l * .5], p + [sx * (.02 + 1.4 * dx), .030, -l]], 24), 24), .0065, 6); loop = lambda sx: f.tube(T.resample(spline([p + [0, .006, 0], p + [sx * .035, .020, .022], p + [sx * .062, .022, -.002], p + [sx * .035, .018, -.016], p + [0, .008, -.002]], 24), 24), .0060, 6); L += [loop(1), loop(-1), tail(1, .012, .20), tail(-1, .022, .15)]
         v, F = f.join(L); s.P.put(name, v, F, col, 0, 0, .9)
 
-    def shawl(s, col="#4c4a52", front=.34, side=.31, back=.50):
+    def shawl(s, col="#4c4a52", front=.34, side=.31, back=.50, gap=1.5):
         """A knitted square folded to a triangle, laid round the shoulders and hanging as it falls."""
-        n, m = 84, 30; th = np.radians(np.linspace(1.5, 358.5, n + 1)); a = np.abs(np.degrees(th) - 180); L = np.interp(a, [0, 40, 95, 150, 171], [back, back * .86, side, front * .92, front]); r0 = .092; u = np.linspace(0, 1, m + 1)[:, None]; J = s.J2; c = J["Neck"] + [0, -.006, .0]; rr = r0 + L[None] * u
+        n, m = 84, 30; th = np.radians(np.linspace(gap, 360 - gap, n + 1)); a = np.abs(np.degrees(th) - 180); L = np.interp(a, [0, 40, 95, 150, 171], [back, back * .86, side, front * .92, front]); r0 = .092; u = np.linspace(0, 1, m + 1)[:, None]; J = s.J2; c = J["Neck"] + [0, -.006, .0]; rr = r0 + L[None] * u
         # flat over the shoulders, then down: along the arms at the sides, steep in front and behind
         zt = np.asarray(s.V)[np.abs(s.V[:, 0]) < .16][:, 2].max(); l = rr - r0; f1 = np.minimum(l, .085); f2 = l - f1; ph = np.radians(76 - 36 * np.abs(np.sin(th)) ** 1.5); q_ = r0 + f1 * np.cos(.35) + f2 * np.cos(ph); X = np.stack([c[0] + q_ * np.sin(th), c[1] - q_ * np.cos(th), zt + .024 - f1 * np.sin(.35) - f2 * np.sin(ph)], -1); g = T.Garment("shawl"); i = g.add("v", X); g.pin["t"] = (i[:2].ravel(), .8); W, F = np.asarray(s.P["coat"][0]), np.asarray(s.P["coat"][1])
         D, V = f.drape("p_shawl_" + s.tag, g, None, [(W, F)], frames=80, quality=7, bend=.05, gsm=.45, flat=g.pack()["R"]); W2, F2 = f.weld(D, V); s.P.put("shawl", W2, F2, col, .0045, 1, .95)
@@ -115,7 +115,7 @@ class Woman(Person):
 
     def headscarf(s, col="#47525c", off=.012):
         """A kerchief from the hairline down the cheeks, tied under the chin; it stands off a little at the nape."""
-        zt = s.topz(); zs = np.concatenate([np.linspace(-.088, 0, 14)[:-1], .108 * np.sqrt(1 - np.linspace(1, 0, 22) ** 2), np.linspace(.108, zt, 10)[1:]]); edge = lambda z: np.interp(z, [-.088, -.060], [20, 46]) if z < -.06 else 72 * np.sqrt(max(1 - max(z / .108, 0) ** 2, 0)) if z > 0 else np.interp(z, [-.06, 0], [46, 72])
+        zt = s.topz(); zs = np.concatenate([np.linspace(-.088, 0, 14)[:-1], np.linspace(0, .052, 9), .092 * (1 - np.linspace(.97, 0, 18) ** 2) ** .2, np.linspace(.092, zt, 12)[1:]]); edge = lambda z: np.interp(z, [-.088, -.060], [20, 46]) if z < -.06 else 72 * np.sqrt(max(1 - max(z / .092, 0) ** 5, 0)) if z > 0 else np.interp(z, [-.06, 0], [46, 72])
         def bulge(d, z, e, th): low = smoothstep((.02 - z) / .09); rim = np.exp(-((d - e) / 9) ** 2) * (z < .10); return .009 * np.exp(-((d - 92) / 24) ** 2 - ((z - .018) / .040) ** 2) + .009 * low * smoothstep((d - 90) / 60) - .0040 * (1 - np.abs(np.sin(np.radians(d) * 5 + (z - .02) * 34))) ** 3 * smoothstep((.09 - z) / .06) - .011 * rim + (.0042 * np.sin(np.radians(d) * 9 + z * 60) + .002 * np.sin(np.radians(d) * 17 + 2)) * (.25 + .75 * low) * (1 - rim) * (z < .11)
         R, _a = s.cowl(edge, off, zs, bulge=bulge); H = s.J["Head"]; k = smoothstep((np.abs(_a) - 105) / 55) * smoothstep(-(R[..., 2] - H[2]) / .085); R[..., 2] -= .022 * k; R[..., 1] += .016 * k  # its point hangs down the nape
         V, F, *r_ = s.P["body"]; q = np.asarray(V, float) - s.J2["Head"]; ear = (np.abs(q[:, 0]) > .0775) & (q[:, 2] > -.05) & (q[:, 2] < .07) & (q[:, 1] > -.05); s.P["body"] = (V, [t for t in F if not ear[list(t)].any()], *r_)  # the ears lie flat under it
@@ -162,7 +162,7 @@ class Woman(Person):
             F = T.grid_faces(n, 13); q = V.reshape(-1, 3)[F[:, :3]]; o = np.repeat(N, 13, 0)[F[:, 0]]; turn = (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * o).sum() < 0; F = F[:, ::-1] if turn else F
             e = np.unique(np.linspace(0, n - 1, 8 if tied else 10).round().astype(int)); f_ = T.grid_faces(len(e), 3); s.few.append((V[e][:, [0, 6, 12]].reshape(-1, 3), f_[:, ::-1] if turn else f_))
             g = tone * (.90 + .10 * np.sin(a[None] * 15 + ph[0] + 1.5 * np.sin(u * 5 + ph[1])[:, None]) - .16 * a[None] ** 4) * (.86 + .14 * smoothstep(u / .15))[:, None]; L.append((V.reshape(-1, 3), F)); C.append(np.stack([g.ravel(), np.full(g.size, grey * rng.uniform(.35, 1.05))], 1))
-        full = tied and getattr(s, "FULL", False); tone = lambda: rng.uniform(.68, 1.22) if full else rng.uniform(.90, 1.10); u = np.linspace(0, 1, 26)[:, None]
+        full = tied and getattr(s, "FULL", False); tone = lambda: rng.uniform(.86, 1.12) if full else rng.uniform(.90, 1.10); u = np.linspace(0, 1, 26)[:, None]
         if tied:
             d1 = c - cen; d1 = d1 / np.linalg.norm(d1); S = []
             for side in (0, w - 1):  # along the hairline, one every few millimetres
@@ -175,7 +175,7 @@ class Woman(Person):
                 D = d0 * (1 - u) ** 2 + 2 * mid * u * (1 - u) * 1.0 + d1 * u ** 2; P, N = lay(D); P[0] = p; hz = P[:, 2] - H[2]; P = P + N * ((.0042 if full else .0016) * np.sin(2 * np.pi * u[:, 0] * 3.2 + d0[2] * 4) * smoothstep(u[:, 0] / .2) * smoothstep((1 - u[:, 0]) / .2))[:, None]
                 if full:
                     E_ = np.concatenate([G[:, 0], G[:, w - 1]]); near = np.exp(-(T.cKDTree(E_[E_[:, 2] - H[2] > .03]).query(P)[0] / .016) ** 2); wv = (.0042 * np.sin(2 * np.pi * u[:, 0] * 3.2 + d0[2] * 4) * smoothstep(u[:, 0] / .2) * smoothstep((1 - u[:, 0]) / .2)); P = P - N * ((wv + .0030) * near)[:, None]
-                lock(P, N, rng.uniform(.015, .021), rng.uniform(.0002, .0036 if full else .0020), tone(), tip=.18, root=.05 if sx else .12)
+                lock(P, N, rng.uniform(.010, .021), rng.uniform(.0002, .0016 if full else .0020), tone(), tip=.18, root=.05 if sx else .12)
         else:
             for layer, step in ((0, 7), (1, 9)):
                 for j0 in range(0, w, step):
@@ -188,7 +188,7 @@ class Woman(Person):
 
     def updo(s, col="#4a3a2c", grey=.15, bun=.034, at=(.012, .010), off=.006, part=.020, seed=3, ear=0, low=-.046, ang=(150, 142, 128, 110, 92, 76, 64, 50, 38)):
         """Hair parted at one side and drawn back into a knot low on the back of the head. at: (how far behind the skull, height over the head joint). No bun: a man's hair, combed with water."""
-        s.FULL = bool(bun); off = off + .006 * s.FULL; s.knot_z = at[1]; hk = s.spec["prop"].get("Head", (1, 1, 1))[1]; X = s.bob(col, grey, off, low * hk, part, seed, tied=True, border=lambda z: np.interp(z / hk, [low, -.030, .0, .030, .046, .062, .085, .104, .116], ang) * smoothstep((.1285 - z / hk) / .010))
+        s.FULL = bool(bun); off = off + .0035 * s.FULL; s.knot_z = at[1]; hk = s.spec["prop"].get("Head", (1, 1, 1))[1]; X = s.bob(col, grey, off, low * hk, part, seed, tied=True, border=lambda z: np.interp(z / hk, [low, -.030, .0, .030, .046, .062, .085, .104, .116], ang) * smoothstep((.1285 - z / hk) / .010))
         if not bun: return
         c = np.array([s.J["Head"][0] + part * .2, X[:, 1].max() + at[0], s.J["Head"][2] + at[1]]); k, Fk = uvsphere(1.0); th = np.arctan2(k[:, 0], k[:, 2]); rad = np.hypot(k[:, 0], k[:, 2]); sw = th * 3 + rad * 9; B = k * [bun, bun * .72, bun * .92] * (1 + .06 * np.sin(sw * 2) + .025 * np.sin(sw * 7))[:, None] + c
         s.P.put("bun", s.head(B), Fk, col, 0, 0, .5); s.P.paint("bun", np.clip(hexc(col) * (.88 + .16 * np.sin(sw * 7))[:, None] * (1 - grey * .4) + hexc("#8b867d") * grey * .4, 0, 1))
@@ -205,7 +205,7 @@ class Woman(Person):
             V, F, rgb = s.locks(X, R.shape, col, grey, seed, tied, np.array([s.J["Head"][0] + part * .2, X[:, 1].max() + .004, s.J["Head"][2] + s.knot_z]) if tied else None, part, low); V0, F0, *r_ = s.P["hair"]; n0 = len(V0); c0 = np.asarray(s.P.vc["hair"][0]).copy(); pl = np.append(np.exp(-((X[:, 0] - s.J["Head"][0] - part) / .0024) ** 2) * (X[:, 2] - s.J["Head"][2] > .100) * smoothstep((s.J["Head"][1] + .050 - X[:, 1]) / .02), 0)[:, None] * (.75 if tied else 0); c0 = c0 * (1 - pl) + hexc(s.spec["skin"]) * .62 * pl; s.P["hair"] = (np.concatenate([V0, s.head(V)]).astype(np.float32), [tuple(int(a) for a in t) for t in F0] + [tuple(int(a) + n0 for a in t) for t in F], *r_); s.P.paint("hair", np.concatenate([c0, rgb]))
             G = np.asarray(V0, float)[:-1].reshape(R.shape); a = np.unique(np.linspace(0, G.shape[0] - 1, 17).round().astype(int)); b_ = np.unique(np.linspace(0, G.shape[1] - 1, 25).round().astype(int)); g = G[a][:, b_]; n = len(b_); q = np.concatenate([g.reshape(-1, 3), np.asarray(V0, float)[-1:]]); fs = [*map(tuple, T.grid_faces(*g.shape[:2]))] + [(len(q) - 1 - n + k, len(q) - n + k, len(q) - 1) for k in range(n - 1)]; mid = q.mean(0)
             fs = [t if np.cross(q[t[1]] - q[t[0]], q[t[2]] - q[t[0]]) @ (q[list(t)].mean(0) - mid) > 0 else t[::-1] for t in fs]; V_, F_ = f.join(s.few); s.__dict__.setdefault("light", {})["hair"] = (np.concatenate([q, s.head(V_)]), fs + [tuple(int(i) + len(q) for i in t) for t in F_])
-            s.wisps(X.reshape(R.shape), np.array([s.J["Head"][0], X[:, 1].max(), s.J["Head"][2] + low]), col, seed, tied)
+            0 and s.wisps(X.reshape(R.shape), np.array([s.J["Head"][0], X[:, 1].max(), s.J["Head"][2] + low]), col, seed, tied)
         return X
 
     def suit(s, col, inside, skirt, hem=.84, below=.26, closed=True, last=-.10, flare=.10, folds=(6, .002, .020), jflare=.10, buttons=None, blouse="#8d8468", collar=True, waist=.014, keepcollar=False, **kw):
@@ -216,8 +216,47 @@ class Woman(Person):
         s.tuck("skirt", "coat", .040, .034); s.hide("skirt", ["coat"], .075, .09)
         if buttons: s.coatbuttons(buttons, r=.0095, loose=-1)
 
+    def on_cloth(s, P, off, k=14, r=.010, front=False):
+        """Points laid down on the coat: each goes to the cloth nearest to it and stands off it by off."""
+        V, F, *_ = s.P["coat"]; V = np.asarray(V, float); quads = np.array([t if len(t) == 4 else (*t, t[-1]) for t in F]); N = np.asarray(T.Body(V, quads).N, float); trunk = np.abs(V[:, 0]) < .21; V, N = V[trunk], N[trunk]; c = np.array([0, V[:, 1].mean(), 1.20]); N = N * np.where(((V - c) * N).sum(1) < 0, -1, 1)[:, None]; P = np.asarray(P, float); q = P.reshape(-1, 3)
+        if front: m = (N[:, 1] < -.25) & (V[:, 1] < c[1]); V, N = V[m], N[m]; d, i = T.cKDTree(V[:, [0, 2]]).query(q[:, [0, 2]], k=k)
+        else: d, i = T.cKDTree(V).query(q, k=k)
+        w = np.exp(-(d / r) ** 2) + 1e-6; w /= w.sum(1, keepdims=True); A = (V[i] * w[..., None]).sum(1); B = (N[i] * w[..., None]).sum(1); B /= np.linalg.norm(B, axis=1)[:, None]
+        if front: A[:, [0, 2]] = q[:, [0, 2]]
+        return (A + B * np.asarray(off).reshape(-1, 1)).reshape(P.shape)
+
+    def strip(s, name, X, col, thick=.0030, rough=.92, tone=.05):
+        F = T.grid_faces(*X.shape[:2]); V = X.reshape(-1, 3); a = V[F[:, :3]]; n = np.cross(a[:, 1] - a[:, 0], a[:, 2] - a[:, 0]); o = a.mean(1) - [0, s.J2["Neck"][1], 0]; F = F[:, ::-1] if (n * o * [1, 1, 0]).sum() < 0 else F; s.P.put(name, V, F, col, thick, 1, rough); s.P.paint(name, np.clip(np.tile(hexc(col), (len(V), 1)) * (1 + tone * noise(V, .05, 31))[:, None], 0, 1))
+
+    def revers(s, low, wide, col, x0=.004, back=.050, notch=None, off=.0065, name="collar", zn=None, n=9):
+        """The turned-back edge of a coat: from the lowest button up over the chest, round the neck and down again, in one piece. wide: its breadth on the chest; notch: (height, depth) of the cut in its edge."""
+        J = s.J2; y0 = J["Neck"][1]; zn = zn or J["Neck"][2] - .058; t = np.linspace(0, 1, 40); L = []; zf = zn - .050
+        for sg in (1, -1):
+            z = low + (zf - low) * t; xi = x0 + (.058 - x0) * t ** 1.15; xo = xi + wide * np.sin(np.pi * np.clip(t * .56 + .02, 0, 1)) ** .8
+            if notch: xo = xo - notch[1] * np.clip(1 - np.abs(z - notch[0]) / .012, 0, 1)
+            G = s.on_cloth(np.stack([xi + (xo - xi) * u for u in np.linspace(0, 1, n)], 1)[..., None] * [sg, 0, 0] + np.stack([z * 0, z * 0, z], 1)[:, None], np.full(40 * n, off) + np.tile(.0035 * np.sin(np.pi * np.linspace(0, 1, n)), 40), front=True); L.append(G)
+        a = np.radians(np.linspace(52, 308, 41)); u = np.linspace(0, 1, n); e0, e1 = L[0][-1], L[1][-1]; ri = np.interp(np.degrees(a), [52, 90, 180, 270, 308], [.074, .072, .068, .072, .074]); ro = ri + np.interp(np.degrees(a), [52, 180, 308], [wide * .85, back, wide * .85]); B = np.stack([np.stack([np.sin(a) * (ri + (ro - ri) * k), y0 - np.cos(a) * (ri + (ro - ri) * k), np.full(41, zn + .045 - .045 * k)], 1) for k in u], 1); B = s.on_cloth(B, np.full(41 * n, off) + np.tile(.0035 * np.sin(np.pi * u), 41))
+        for k in range(8): w = smoothstep((8 - k) / 8); B[k] = B[k] * (1 - w) + (e0 + (B[8] - B[0]) * k / 8) * w; B[-1 - k] = B[-1 - k] * (1 - w) + (e1 + (B[-9] - B[-1]) * k / 8) * w
+        X = np.concatenate([L[0], B[1:-1], L[1][::-1]]); 
+        for _ in range(2): X[1:-1] = .25 * X[:-2] + .5 * X[1:-1] + .25 * X[2:]
+        X = s.on_cloth(X, np.full(X.shape[0] * n, off) + np.tile(.0035 * np.sin(np.pi * u), len(X)), r=.007); X[1:-1] = .25 * X[:-2] + .5 * X[1:-1] + .25 * X[2:]; s.strip(name, X, col)
+
+    def vee(s, low, top, half, col="#b3a88f", off=.0050):
+        """The blouse that shows between the turned-back edges."""
+        t = np.linspace(0, 1, 26); z = low + (top - low) * t; x = np.linspace(-1, 1, 15); G = np.stack([np.stack([(half * t ** .9 + .004) * u, z * 0, z], 1) for u in x], 1); s.strip("bib", s.on_cloth(G, np.full(26 * 15, off) + (.0010 * np.sin(x * 9))[None].repeat(26, 0).ravel(), front=True), col, .0, .9)
+
+    def buttonrows(s, zs, xs, r=.010, col="#1a1714", off=.004):
+        P = np.array([[x, 0, z] for z in zs for x in xs]); A = s.on_cloth(P, np.full(len(P), off), front=True); B = s.on_cloth(P, np.full(len(P), off + .01), front=True); L = [button(a, (b - a) / np.linalg.norm(b - a), r) for a, b in zip(A, B)]; s.P.put("buttons", *f.join(L), col, 0, 0, .35)
+
+    def pulls(s, by=.015):
+        """What a body does to a fitted bodice: folds run from the armhole towards the bust, and the cloth is pushed together at the waist."""
+        V, F, *r = s.P["coat"]; V = np.asarray(V, float).copy(); quads = np.array([t if len(t) == 4 else (*t, t[-1]) for t in F]); N = T.Body(V, quads).N; J = s.J2; ridge = lambda x: (1 - np.abs(np.sin(x))) ** 1.5 - .42; wob = noise(V, .07, 17); h = np.zeros(len(V)); y = J["Spine"][1]; trunk = 1 - smoothstep((np.abs(V[:, 0]) - .165) / .02)
+        for sg, k in ((1, 1.0), (-1, .8)):
+            q = V - [sg * (abs(J["LeftUpperArm"][0]) - .012), 0, J["UpperChest"][2] - .045]; d = np.hypot(q[:, 0], q[:, 2]); a = np.arctan2(q[:, 2], -sg * q[:, 0]); h += k * ridge(a * 4.2 + 1.2 * wob + sg) * np.exp(-(d / .085) ** 2) * smoothstep((d - .008) / .02) * smoothstep((q[:, 0] * -sg + .01) / .02)
+        zw = J["Spine"][2] + .012; w = V[:, 2] - zw; h += .95 * np.exp(-(w / .040) ** 2) * ridge(w / .0135 + 9 * np.abs(V[:, 0]) + 1.7 * wob) * smoothstep((np.abs(V[:, 0]) - .02) / .04); V += N * (by * h * trunk)[:, None]; s.P["coat"] = (V.astype(np.float32), F, *r)
+
     def finish(s, low=1.30, open_=False, neck=.075):
-        s.scalp(.010, "#%02x%02x%02x" % tuple(int(.6 * int(s.spec["hair"][k:k + 2], 16)) for k in (1, 3, 5)))
+        s.scalp(.010, "#%02x%02x%02x" % tuple(int(.78 * int(s.spec["hair"][k:k + 2], 16)) for k in (1, 3, 5)))
         s.inside("body", low=low, neck=neck); s.hide("body", ["coat"], .030)
         if "pshirt" in s.P: s.inside("pshirt", low=9 if open_ else 1.02); s.hide("pshirt", ["coat"], .035, .06)
 
@@ -277,15 +316,15 @@ def satchel(s, col="#4a3322"):
 def ada(s): s.skin(); s.eyes(); s.boots(); s.dress_("#56616a", "#363d43", hem=.44, flare=.085, folds=(7, .002, .018), waist=.026, hip=.036); s.apron("#8f8570", drop=.10); s.under_apron(); V, F, _c, *r = s.P["ccollar"]; s.P["ccollar"] = (V, F, "#a39a84", *r); braids(s, s.spec["hair"]); satchel(s); s.finish()
 
 
-def delphine(s): s.skin(); s.eyes(); s.boots(); s.dress_("#2f2c2b", "#1f1c1a", buttons=(1.42, 1.37, 1.32, 1.27, 1.22, 1.17)); s.belt(1.105); s.keys(1.105); s.brooch(1.468); s.updo("#8f8a82", .70, bun=.036); s.finish()
-def constance(s): s.skin(); s.eyes(); s.boots(); s.suit("#35463f", "#2a332f", "#292f2c", hem=.86, buttons=(1.38, 1.29, 1.20), blouse="#a79c86", keepcollar=True, collar=False); s.brooch(1.455); s.updo("#4c3a2c", .30, bun=.030, at=(.010, .035)); s.finish()
-def winifred(s): s.skin(); s.eyes(); s.boots(); s.suit("#5c4435", "#3d2f25", "#63584a", hem=.90, below=.24, buttons=(1.38, 1.31, 1.24, 1.17), waist=.020, collar=False, keepcollar=True, blouse="#a3957c"); s.bob("#472a1d"); s.finish()
-def adelaide(s): s.skin(); s.eyes(); s.boots(); s.suit("#4c4236", "#372f27", "#665a47", hem=.80, below=.30, buttons=(1.37, 1.28, 1.19), waist=.022); s.belt(1.105); s.pocket("pocketL", "Left", 1.02, .075, .150, .120, "#483e33"); s.pocket("pocketR", "Right", 1.02, .078, .150, .120, "#50463a", -.004); s.updo("#6b4a30", .06, bun=.027, at=(.008, -.010)); s.finish()
-def ruth(s): s.skin(); s.eyes(); s.boots(); s.suit("#3f474c", "#2c3236", "#2c2e30", hem=.46, below=.30, last=-.60, jflare=.12, buttons=(1.36, 1.25, 1.14, 1.03), waist=.018); V, F, _c, *r = s.P["ccollar"]; s.P["ccollar"] = (V, F, "#23211f", *r); s.bob("#2b2320"); s.cloche(); s.finish()
+def delphine(s): s.skin(); s.eyes(); s.boots(); s.dress_("#2f2c2b", "#1f1c1a", buttons=(1.42, 1.37, 1.32, 1.27, 1.22, 1.17)); s.pulls(); s.belt(1.105); s.keys(1.105); s.brooch(1.468); s.updo("#8f8a82", .70, bun=.036); s.finish()
+def constance(s): s.skin(); s.eyes(); s.boots(); s.suit("#35463f", "#2a332f", "#292f2c", hem=.86, buttons=None, blouse="#a79c86", keepcollar=True, collar=False, waist=.006); s.pulls(); s.vee(1.225, 1.470, .056, "#aca188"); s.revers(1.215, .058, "#27352f", notch=(1.375, .022)); s.buttonrows((1.195, 1.135), (.012,), .0115); s.brooch(1.455); s.updo("#4c3a2c", .30, bun=.030, at=(.010, .035)); s.finish()
+def winifred(s): s.skin(); s.eyes(); s.boots(); s.suit("#5c4435", "#3d2f25", "#63584a", hem=.90, below=.24, buttons=None, waist=.020, collar=False, keepcollar=True, blouse="#a3957c"); s.vee(1.165, 1.470, .050, "#a3957c"); s.revers(1.155, .040, "#7a5f49", back=.040, off=.0085); s.buttonrows((1.13, 1.06, .99), (.012,), .0105, "#2a1d14"); s.bob("#472a1d"); s.finish()
+def adelaide(s): s.skin(); s.eyes(); s.boots(); s.suit("#4c4236", "#372f27", "#665a47", hem=.80, below=.30, buttons=None, waist=.014); V, F, _c, *r = s.P["ccollar"]; s.P["ccollar"] = (V, F, "#3a3129", *r); s.pulls(); s.revers(1.255, .085, "#3a3129", x0=.030, notch=(1.385, .030)); s.buttonrows((1.225, 1.150, 1.030), (-.052, .062), .0125); s.belt(1.105); s.pocket("pocketL", "Left", 1.02, .075, .150, .120, "#483e33"); s.pocket("pocketR", "Right", 1.02, .078, .150, .120, "#50463a", -.004); s.updo("#6b4a30", .06, bun=.027, at=(.008, -.010)); s.finish()
+def ruth(s): s.skin(); s.eyes(); s.boots(); s.suit("#3f474c", "#2c3236", "#2c2e30", hem=.46, below=.30, last=-.60, jflare=.12, buttons=(1.25, 1.14, 1.03), waist=.018); s.shawl("#353c41", front=.215, side=.235, back=.235); V, F, _c, *r = s.P["ccollar"]; s.P["ccollar"] = (V, F, "#23211f", *r); s.bob("#2b2320"); s.cloche(); s.finish()
 
 
 def townswoman(s):
-    s.skin(); s.eyes(); s.boots(); s.dress_("#5b4b3a", "#352c22", collar=False, buttons=(1.42, 1.36, 1.30, 1.24, 1.18)); s.apron(); s.updo(s.spec["hair"], .25, bun=0); s.headscarf(); s.kerchief_hair(); s.inside("body", low=1.30); s.hide("body", ["coat"], .030); s.hide("hair", ["scarf"], .010, .08); s.under_apron()
+    s.skin(); s.eyes(); s.boots(); s.dress_("#5b4b3a", "#352c22", collar=False, buttons=(1.42, 1.36, 1.30, 1.24, 1.18)); s.pulls(); s.apron(); s.updo(s.spec["hair"], .25, bun=0); s.headscarf(); s.kerchief_hair(); s.shawl("#3c4043", front=.30, side=.24, back=.44, gap=9); s.inside("body", low=1.30); s.hide("body", ["coat"], .030); s.hide("hair", ["scarf"], .010, .08); s.under_apron()
 
 
 W_CUT = dict(ST=(.163, .012, 1.482), OPEN=0, DEEP=True, SH=dict(Pl.Plain.SH, st=(.157, .012, 1.478), neck=(.060, .012, 1.526), throat=1.490, ease_above=.016))

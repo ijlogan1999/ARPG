@@ -48,7 +48,7 @@ def outward(V, F):
 # how a man's trousers are cut: width at the shoe, ironed crease, turn-up
 LEGS = dict(npc_dutch_calloway=(.90, .007, 0), npc_silas_penhallow=(.94, .006, .0055), npc_ozias_pell=(1.16, 0, 0), npc_townsfolk_male=(1.08, 0, .006), npc_amos_tilley=(1.0, .005, 0), zealot=(1.12, 0, 0), gunfighter=(.92, 0, 0))
 # where the upper front of a closed coat ends, metres from the middle
-FRONTS = dict(npc_adelaide_voss=.030, npc_constance_wainwright=.022, npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_winifred_oakes=.022, npc_townsfolk_female=.018, npc_amos_tilley=.050, npc_townsfolk_male=.026)
+FRONTS = dict(npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_amos_tilley=.050, npc_townsfolk_male=.026)
 
 
 class Person(Pl.Plain, K.Man):
@@ -187,7 +187,7 @@ class Person(Pl.Plain, K.Man):
             th = (sg * (-np.pi / 2 + 2 * np.pi * np.linspace(0, 1, nc)) + np.pi) % (2 * np.pi) - np.pi; b = np.linspace(-np.pi, np.pi, 49); q0 = X[min(2, n - 1), :, :2]; d0 = q0 - (q0.min(0) + q0.max(0)) / 2; t0 = np.arctan2(d0[:, 0], -d0[:, 1]); o = np.argsort(t0); R = np.interp(th, t0[o], np.linalg.norm(d0, axis=1)[o], period=2 * np.pi); R = np.minimum(R, np.median(R) * 1.25)
             for _ in range(3): R[:-1] = .25 * np.roll(R[:-1], 1) + .5 * R[:-1] + .25 * np.roll(R[:-1], -1); R[-1] = R[0]
             f0 = np.clip(np.cos(th), 0, 1); hem = .082 + .044 * f0 ** 1.5 + .003 * np.sin(th * 2 + sg); t = np.linspace(0, 1, n)[:, None]; Z = X[0, :, 2] * (1 - t) + hem * t; TH = np.broadcast_to(th, Z.shape); u = np.clip((Z - .10) / (hip - .14), 0, 1); q = .35 * smoothstep(u) + .65 * u
-            wide, crease, turnup = LEGS.get(s.spec['id'], (1.0, 0, 0)); rn = (R * .985 * q + hw * wide * (1 - q)) * (1 + .055 * np.exp(-(TH / .24) ** 2) + .045 * np.exp(-((np.pi - np.abs(TH)) / .26) ** 2) - .025 * np.exp(-((np.abs(TH) - .8) / .4) ** 2)); rn = rn - .007 * np.exp(-((Z - hem - .085 - .015 * np.cos(TH)) / .018) ** 2) * (.5 + .5 * np.cos(TH)) - .004 * np.exp(-((Z - .53 - .03 * np.sin(TH * 2 + sg)) / .024) ** 2) * (.5 - .5 * np.cos(TH))
+            wide, crease, turnup = LEGS.get(s.spec['id'], (1.0, 0, 0)); rn = (R * .985 * q + hw * wide * (1 - q)) * (1 + .055 * np.exp(-(TH / .24) ** 2) + .045 * np.exp(-((np.pi - np.abs(TH)) / .26) ** 2) - .025 * np.exp(-((np.abs(TH) - .8) / .4) ** 2)); rn = rn - .009 * np.exp(-((Z - hem - .070 - .030 * np.sin(TH + .7 * sg)) / .016) ** 2) * smoothstep(np.cos(TH) + .2) + .0075 * np.exp(-((Z - .50) / .085) ** 2) * ((1 - np.abs(np.sin((Z - .50) / .021 + 1.5 * np.abs(TH) + sg * .5 * np.sin(TH)))) ** 1.5 - .40) * (.35 + .65 * smoothstep((np.abs(TH) - .5) / .8)) - .004 * np.exp(-((Z - .53 - .03 * np.sin(TH * 2 + sg)) / .024) ** 2) * (.5 - .5 * np.cos(TH))
             rn = rn + crease * np.exp(-(TH / .13) ** 2) * smoothstep((Z - .16) / .10) + turnup * smoothstep((hem + .052 - Z) / .006)  # an ironed crease; a turn-up stands off the leg
             C = np.stack([np.interp(Z, h, c[:, a]) for a in (0, 1)], 2)
             if S + "Boot" in s.P:  # clear of the shoe all round, and nobody sees the shaft under the cloth

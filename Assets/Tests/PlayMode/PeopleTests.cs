@@ -27,7 +27,7 @@ namespace DrownedStar.Tests
             string id = prefab.EndsWith("_p2") || prefab.EndsWith("_p3") ? prefab.Substring(0, prefab.Length - 3) : prefab;
             EnemyDef enemy = _game.Session.Db.Enemies.Get(id);
             var clips = (enemy.Attacks ?? new List<EnemyAttackDef>()).Select(a => a.Anim).Where(c => !string.IsNullOrEmpty(c)).DefaultIfEmpty("enemy_lunge").Distinct().Take(4);
-            return clips.SelectMany(c => new[] { (c, 0.38f), (c, 0.55f) }).Concat(new[] { (ClipLibrary.Death(id, 0), 1f), (ClipLibrary.Death(id, 1), 1f) }).ToArray();
+            return clips.SelectMany(c => new[] { (c, 0.38f), (c, 0.55f) }).Concat(new[] { (ClipLibrary.Death(prefab, 0), 1f), (ClipLibrary.Death(prefab, 1), 1f) }).ToArray();
         }
 
         [UnityTest, Timeout(1200000)]
@@ -81,7 +81,7 @@ namespace DrownedStar.Tests
                         for (int i = 0; i <= 50; i++)
                         {
                             clips.Tick(Vector3.zero, new ActionPose { Clip = clip, Key = key, Progress = until * i / 50 }, Time.deltaTime, false);
-                            EnemyView.Settle(body, clip.StartsWith("death") ? until * i / 50 : 0);
+                            EnemyView.Settle(body, clip.StartsWith("death") ? until * i / 50 : 0, clip);
                             yield return null;
                         }
                         Assert.AreEqual(clip, clips.ActionClip);

@@ -85,6 +85,8 @@ namespace DrownedStar.Game.AI
             body.name = prefab.name;
             Layers.Set(body, Layers.Actors);
             _body = new[] { body.transform };
+            string set = Agent.Profile.Enemy.AnimSet;
+            if (set != "own") { _sets = ClipLibrary.EnemySets(prefab.name, set); _deathClip = ClipLibrary.Death(prefab.name, Random.value); } // a tree does not carry the farmer's fork
             _animator = new ActorAnimator(body.GetComponent<Animator>(), _views.Clips, _sets);
             RarityLook.Apply(body, Agent.Monster.Rarity, _views.Effects.Rim);
             _renderers = body.GetComponentsInChildren<Renderer>();
@@ -176,12 +178,14 @@ namespace DrownedStar.Game.AI
                 foreach (Collider c in GetComponentsInChildren<Collider>()) c.enabled = false;
             }
             _deadFor += dt;
-            Settle(gameObject, _deadFor / DeathSeconds);
+            Settle(gameObject, _deadFor / DeathSeconds, _deathClip);
         }
 
         /// <summary>Lets long clothes sink onto a body that goes down (shape "Fallen" of the model). <paramref name="progress"/> 0 to 1 through the death.</summary>
-        public static void Settle(GameObject body, float progress)
+        public static void Settle(GameObject body, float progress, string clip)
         {
+            if (clip == "death_kneel") return; // a robe stands round somebody on the knees
+
             foreach (SkinnedMeshRenderer r in body.GetComponentsInChildren<SkinnedMeshRenderer>())
             {
                 int shape = r.sharedMesh != null ? r.sharedMesh.GetBlendShapeIndex("Fallen") : -1;

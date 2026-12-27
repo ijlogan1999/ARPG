@@ -153,9 +153,9 @@ class Hearer(Foe):
 
 
 def hearer(s):
-    s.base("#33342f", "#7f7a69"); s.coat_over("#a9a491", "#6f6b5e", hem=.40, last=-.62, flare=(lambda a: 0 * a + .11,) * 2, folds=(8, .003, .030), sleeve=(1.0, 1.0), sleeve_ease=.034, cuff_ease=.060, ease_above=.034, ease_waist=.046, d=.014, cloth=dict(bend=.3, gsm=.45, bdamp=1.0, frames=60), collar=False); s.P.pop("scollar", None); s.stole(h=.016)
+    s.base("#33342f", "#7f7a69"); s.coat_over("#8b8571", "#5e5a4d", hem=.40, last=-.62, flare=(lambda a: 0 * a + .11,) * 2, folds=(8, .003, .030), sleeve=(1.0, 1.0), sleeve_ease=.034, cuff_ease=.060, ease_above=.034, ease_waist=.046, d=.014, cloth=dict(bend=.3, gsm=.45, bdamp=1.0, frames=60), collar=False); s.P.pop("scollar", None); s.stole(h=.022)
     V = np.asarray(s.P["coat"][0], float); n1, n2 = noise(V, .16, 51), noise(V, .035, 52); rgb = s.P.vc["coat"][0]; wet = smoothstep((.70 + .14 * n1 - V[:, 2]) / .22); rgb = mix(rgb, "#5a5a4b", .72 * wet)
-    for zt in (.74, .90): rgb = mix(rgb, "#d0c8b2", .6 * np.exp(-((V[:, 2] - zt - .040 * n1 - .008 * n2) / .007) ** 2))
+    for zt in (.74, .90): rgb = mix(rgb, "#aaa28a", .6 * np.exp(-((V[:, 2] - zt - .040 * n1 - .008 * n2) / .007) ** 2))
     s.P.paint("coat", np.clip(rgb, 0, 1), None, np.clip(.88 - .35 * wet, .3, 1)); s.tear("coat", .9, .08, 7); s.short("#2d2a26", seed=22, n=620); s.stitches(); s.LONG = ("coat",); s.finish(); s.cut_legs(.58)
 
 

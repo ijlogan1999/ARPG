@@ -104,6 +104,11 @@ MonoBehaviour:
     speed: 0
     loop: 0
   - set: 
+    name: death_side
+    clip: {fileID: -623603649343465320, guid: 573f8cec3c5b8ac46baf26f04f7e50f6, type: 3}
+    speed: 0
+    loop: 0
+  - set: 
     name: dodge_roll
     clip: {fileID: -623603649343465320, guid: ad6a57f026ae5e6409d2c491b972911c, type: 3}
     speed: 0
@@ -286,6 +291,11 @@ MonoBehaviour:
   - set: 
     name: walk
     clip: {fileID: -623603649343465320, guid: f5ee2cc0a4becdd44a47ce4923efcf22, type: 3}
+    speed: 1.6
+    loop: 1
+  - set: claw
+    name: walk
+    clip: {fileID: -623603649343465320, guid: f574b909ecd443244a24c625e195e6d7, type: 3}
     speed: 1.6
     loop: 1
   - set: drowned
@@ -819,6 +829,11 @@ MonoBehaviour:
     speed: 0
     loop: 0
   - set: staff
+    name: death_kneel
+    clip: {fileID: -623603649343465320, guid: 1e5667c5d5cf4d44996a5d0f7cdb394f, type: 3}
+    speed: 0
+    loop: 0
+  - set: staff
     name: melee_swing_heavy
     clip: {fileID: -623603649343465320, guid: 41d1a4d62daffa94a8f62feb3a3cbf09, type: 3}
     speed: 0
@@ -828,6 +843,11 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: 632f85d26419b764796316416ab5a064, type: 3}
     speed: 0
     loop: 0
+  - set: staff
+    name: walk
+    clip: {fileID: -623603649343465320, guid: 051af3a9a19ff3b4f97ea732ffd2a198, type: 3}
+    speed: 1.6
+    loop: 1
   - set: zealot
     name: dodge_roll
     clip: {fileID: -623603649343465320, guid: 0b7cb7ce0612c364790b977361088b34, type: 3}

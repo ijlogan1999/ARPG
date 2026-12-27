@@ -99,8 +99,8 @@ class Jonas(Foe):
     def apples(s, tips, seed=3):
         """tips: (place, radius, how ripe). The ripe ones shine through their skin."""
         L, C, G = [], [], []
-        for i, (o, r, ripe) in enumerate(tips): v, F = s.apple(np.asarray(o, float), r, i); L.append((v, F)); n = noise(v, .025, 30 + i); k = np.exp(-(noise(v, .020, 60 + i) / .10) ** 2); C.append(np.clip(mix(mix(np.tile(hexc("#5f4f37"), (len(v), 1)), "#5a2a28", np.full(len(v), .30 + min(ripe, 1.) * .60) * np.clip(.8 + .4 * n, 0, 1)), "#241c1c", .5 * k * (ripe > 1)), 0, 1)); G.append((.55 * k + .10) * (ripe > 1))
-        v, F = f.join(L); s.P.put("apples", v, F, "#5a2a28", 0, 0, .68); s.P.paint("apples", np.concatenate(C), np.concatenate(G), np.clip(.68 + .14 * noise(np.asarray(v, float), .02, 4), .5, .9)); s.rigid["apples"] = "UpperChest"
+        for i, (o, r, ripe) in enumerate(tips): v, F = s.apple(np.asarray(o, float), r, i); L.append((v, F)); n = noise(v, .025, 30 + i); k = np.exp(-(noise(v, .020, 60 + i) / .10) ** 2); C.append(np.clip(mix(mix(np.tile(hexc("#5f4f37"), (len(v), 1)), "#5a2a28", np.full(len(v), .30 + min(ripe, 1.) * .60) * np.clip(.8 + .4 * n, 0, 1)), "#241c1c", .75 * smoothstep(k * 1.4) * (ripe > 1) + .25 * smoothstep(n / .5)), 0, 1)); G.append(.42 * smoothstep((k - .55) / .35) * (ripe > 1) * (i % 2 == 0))
+        v, F = f.join(L); s.P.put("apples", v, F, "#5a2a28", 0, 0, .84); s.P.paint("apples", np.concatenate(C), np.concatenate(G), np.clip(.86 + .10 * noise(np.asarray(v, float), .02, 4), .74, .97)); s.rigid["apples"] = "UpperChest"
 
     def grow(s, o, d, l, r, g, deep, L, tips, up=.35):
         """One branch and its children: crooked, thinner at every fork."""

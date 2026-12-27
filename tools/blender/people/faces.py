@@ -50,6 +50,8 @@ def main():
     young = target("macrodetails/caucasian-male-young", n); T = {k.split("/")[1].replace("?-", ""): target(k, n) for k in LIST}
     T["old-man"] = target("macrodetails/caucasian-male-old", n) - young; T["old-woman"] = target("macrodetails/caucasian-female-old", n) - target("macrodetails/caucasian-female-young", n)
     b = np.unique(fc); top = v[b][:, 2].max(); h = b[v[b][:, 2] > top - .30]
+    girl = target("macrodetails/caucasian-female-young", n); g0 = v - young + girl; g1 = v - young + target("macrodetails/caucasian-female-child", n)  # a child's head brought to the size and place of a grown one: what is left is its proportions
+    hh = b[g0[b][:, 2] > g0[b][:, 2].max() - .21]; c0, c1 = g0[hh].mean(0), g1[hh].mean(0); k_ = np.sqrt(((g0[hh] - c0) ** 2).sum() / ((g1[hh] - c1) ** 2).sum()); T["child"] = (g1 - c1) * k_ + c0 - g0; print("child scale", round(float(k_), 3))
     D = np.load(os.path.join(W, "base.npz")); B = (D["VF"] + D["VM"]) / 2 - [0, 0, .0393]; tb = B[:, 2].max(); H = np.nonzero((B[:, 2] > tb - .30) & (np.abs(B[:, 0]) < .13))[0]; X = B[H]
     pa, pb = profile(v[h]), profile(X); print("ours", np.round(pb[:, 1:], 3).tolist()); print("mh", np.round(pa[:, 1:], 3).tolist())
     ext = lambda V, p: (lambda q: np.array([[q[:, 0].max(), 0, 0]]))(V[np.abs(V[:, 2] - p[0, 2]) < .03])
