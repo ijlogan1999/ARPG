@@ -748,3 +748,6 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D834. What hangs from a hand (the farmer's bucket) is built 20 degrees off the line of the hand, so it hangs straight in the resting pose. Reason: it stood out sideways and hid the apples.
 - D835. Who falls on the side lays the tool flat; the spitter only falls on her front. Reason: the diver's tool stood in the air, and on her back she was a flat cloth.
 - D836. The tears of the third bishop's robe are few, long and uneven; the trousers have a few slanting folds at the knee. Reason: even teeth and even rings look made by a machine.
+- D837. Skin has blood under it (nose, cheeks, chin, lips), sallow brows, dark lid rims, spots and uneven gloss. Reason: the thirteenth outside review saw smooth waxy mannequins.
+- D838. Men's short hair has 1.7 times the strands at two thirds of the thickness, with more triangles and less contrast. Reason: it looked like cords.
+- D839. Adelaide's coat is open at the neck over a blouse, and the townswoman's shawl closes higher and goes down with the arm. Reason: her lapels lay on a closed front, and the cape stood out like a lampshade.

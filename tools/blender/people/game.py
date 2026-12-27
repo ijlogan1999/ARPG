@@ -12,7 +12,7 @@ A = hl.args(); ID = A[0]; SIZE = int(A[1]) if len(A) > 1 else 2048; T0 = time.ti
 D = np.load(os.path.join(hl.WORK, "people", ID + ".npz")); OUT = os.path.join(hl.REPO, "Assets", "Art", "People", ID); os.makedirs(OUT, exist_ok=True)
 # part: triangles at LOD0, share of the sheet per area, kind of surface
 SHARE = dict(body=(3600, 1.5, "skin"), eyeLeft=(110, 5, "eye"), eyeRight=(110, 5, "eye"), LeftBoot=(420, 1, "leather"), RightBoot=(420, 1, "leather"), LeftSole0=(60, .6, "leather"), LeftSole1=(60, .6, "leather"), RightSole0=(60, .6, "leather"), RightSole1=(60, .6, "leather"),
-             pshirt=(260, 1, "knit"), scollar=(200, 1, "linen"), ptrousers=(1500, 1, "wool"), coat=(3000, 1, "wool"), ccollar=(260, 1, "wool"), lapelLeft=(160, 1, "wool"), lapelRight=(160, 1, "wool"), cap=(420, 1, "wool"), peak=(110, 1, "wool"), hair=(1500, .8, "hair"),
+             pshirt=(260, 1, "knit"), scollar=(200, 1, "linen"), ptrousers=(1500, 1, "wool"), coat=(3000, 1, "wool"), ccollar=(260, 1, "wool"), lapelLeft=(160, 1, "wool"), lapelRight=(160, 1, "wool"), cap=(420, 1, "wool"), peak=(110, 1, "wool"), hair=(3400, .8, "hair"),
              buttons=(300, .7, "leather"), pocketL=(160, 1, "wool"), pocketR=(160, 1, "wool"), LeftTop=(150, 1, "rubber"), RightTop=(150, 1, "rubber"), LeftShaft=(420, 1, "rubber"), RightShaft=(420, 1, "rubber"), rope=(1400, .7, "linen"), gaffpole=(110, .8, "wood"), gaffhook=(300, .8, "iron"), shells=(2300, .7, "shell"))
 OWN = {"enemy_tidebound_dockhand": dict(coat=(3000, 1, "oilskin"), cap=(520, 1, "oilskin"), hair=(700, .6, "hair"), LeftBoot=(420, 1, "rubber"), RightBoot=(420, 1, "rubber"), pshirt=(200, .7, "knit"), ptrousers=(700, .8, "wool"))}
 SHARE.update(OWN.get(ID, {})); FIXED = {str(b) for b in D["fixed"]} if "fixed" in D else set(); bone = lambda b: b + "_fixed" if b in FIXED else b  # no animation finds these
@@ -94,7 +94,7 @@ def surface(name, kind):
         low = math("MULTIPLY", ramp(z.outputs["Z"], (.0, 1), (.42, 0)), ramp(noise(26, 6, .7), (.36, .15), (.66, 1))); col = mix(math("MULTIPLY", low, .75 if kind != "rubber" else .35), col, tuple(hl.srgb("#574b3a")) + (1,))
     L(col, b.inputs["Base Color"]); r = ramp(noise(30, 4), (.3, max(rough - .10, .05)), (.7, min(rough + .08, 1))); L(r, b.inputs["Roughness"]) if not has("VR") else None
     if has("VR"): at = new("ShaderNodeAttribute", attribute_name="VR"); L(at.outputs["Fac"], b.inputs["Roughness"])
-    bump = new("ShaderNodeBump"); bump.inputs["Distance"].default_value = {"wool": .0007, "knit": .0012, "linen": .0004, "leather": .0006, "skin": .0003, "hair": .0005, "oilskin": .0006, "rubber": .0004, "wood": .0012, "iron": .0011, "shell": .0008}[kind]; bump.inputs["Strength"].default_value = .8; L(noise(fine, 3, .7, (1, 1, .12) if kind == "hair" else None), bump.inputs["Height"]); L(bump.outputs[0], b.inputs["Normal"])
+    bump = new("ShaderNodeBump"); bump.inputs["Distance"].default_value = {"wool": .0007, "knit": .0012, "linen": .0004, "leather": .0006, "skin": .0006, "hair": .0005, "oilskin": .0006, "rubber": .0004, "wood": .0012, "iron": .0011, "shell": .0008}[kind]; bump.inputs["Strength"].default_value = .8; L(noise(fine, 3, .7, (1, 1, .12) if kind == "hair" else None), bump.inputs["Height"]); L(bump.outputs[0], b.inputs["Normal"])
     return m
 
 

@@ -91,7 +91,15 @@ class Person(Pl.Plain, K.Man):
         dark = (bl([.033, -.10, .045], .013) + bl([-.033, -.10, .045], .013)) * hd
         beard = smoothstep((-.030 - q[:, 2]) / .022) * smoothstep((-.030 - q[:, 1]) / .04) * hd * smoothstep((q[:, 2] + .150) / .03) * s.spec.get("stubble", 0); rgb = rgb * (1 - beard[:, None] * (.42 + .10 * noise(V, .004, 5)[:, None]) * np.array([1, .95, .82]))
         paw = np.clip(s.b.bone(("Hand", "Thumb", "Index", "Middle", "Ring", "Little")), 0, 1)[:, None] * (.8 + .2 * noise(V, .02, 77)[:, None]); rgb = rgb * (1 - paw * np.array([.12, .24, .26]))  # hands that work out of doors
-        rgb = rgb * (1 - .30 * red[:, None] * np.array([.2, 1, 1.05])) * (1 - .22 * dark[:, None]); return V, np.clip(rgb, 0, 1), glow, rough
+        lip = bl([0, -.120, -.036], [.024, .030, .0085]) * hd; chin = bl([0, -.110, -.075], .022) * hd; brow = bl([0, -.110, .085], [.050, .040, .022]) * hd
+        rim = np.zeros(len(V))
+        for S in ("Left", "Right"): r_ = np.linalg.norm((V - s.J[S + "Eye"] - [0, -.011, 0]) / [.0185, .024, .0100], axis=1); rim = np.maximum(rim, np.exp(-((r_ - 1.0) / .20) ** 2)) * 1.0
+        blood = np.clip(.5 + .9 * noise(V, .011, 41) + .5 * noise(V, .0045, 42), 0, 1.4) * hd  # skin is never one colour: blood under it, sallow at temple and brow, darker where the lids meet
+        rgb = rgb * (1 - (.30 * red * (.6 + .6 * blood) + .10 * blood + .20 * chin * blood)[:, None] * np.array([.18, 1, 1.05])) * (1 - .30 * dark[:, None] * np.array([.8, 1, .85]))
+        rgb = rgb * (1 - .46 * (rim * hd)[:, None] * np.array([.75, 1, 1])) * (1 - .30 * lip[:, None] * np.array([.35, 1, .95])) * (1 - .10 * brow[:, None] * np.array([.3, .6, 1.4]))
+        spot = smoothstep((noise(V, .0036, 43) - .55) / .12) * smoothstep((noise(V, .05, 44) + .1) / .4) * hd; rgb = rgb * (1 - .20 * spot[:, None] * np.array([.7, 1, 1.1]))
+        if rough is not None: rough = np.clip(rough + hd * (.07 - .20 * np.clip(bl([0, -.125, .030], .022) + .7 * brow + .8 * lip, 0, 1) + .06 * noise(V, .006, 45)), .28, .95)
+        return V, np.clip(rgb, 0, 1), glow, rough
 
     def jacket(s, col, inside, hem=.80, closed=True, last=-.02, collar=True, openat=0, cloth=None, **kw):
         """closed: buttoned to the neck, with a turn-down collar. Otherwise open over the chest, with lapels."""
@@ -283,6 +291,9 @@ class Person(Pl.Plain, K.Man):
         if sl.any():  # a wide sleeve beside a stout body follows its arm, and the farther down the arm, the more
             for S in ("Left", "Right"):
                 o, l = s.J2[S + "UpperArm"], s.J2[S + "LowerArm"] - s.J2[S + "UpperArm"]; m = np.nonzero(sl & (V[:, 0] * np.sign(o[0]) > 0))[0]; need = smoothstep(((V[m] - o) @ l / (l @ l) - .12) / .38); mine = [i for i in arm if names[i].startswith(S)]; have = out[np.ix_(m, mine)].sum(1); w = np.maximum(have, need); A = out[np.ix_(m, mine)]; bare = have < 1e-3; A[bare] = 0; A[bare, mine.index(names.index(S + "UpperArm"))] = 1; A = A / A.sum(1, keepdims=True); R_ = out[m].copy(); R_[:, mine] = 0; t_ = R_.sum(1, keepdims=True); R_ = np.where(t_ > 1e-6, R_ / np.maximum(t_, 1e-6), 0); w = np.where(t_[:, 0] > 1e-6, w, 1); R_ *= (1 - w)[:, None]; R_[:, mine] = A * w[:, None]; out[m] = R_
+        if k == "shawl":  # what lies over the arm goes down with the arm
+            for S in ("Left", "Right"):
+                i_ = names.index(S + "UpperArm"); x_ = V[:, 0] * np.sign(s.J2[S + "UpperArm"][0]) - abs(s.J2[S + "UpperArm"][0]); w_ = .92 * smoothstep((x_ + .015) / .075); out *= (1 - w_)[:, None]; out[:, i_] += w_
         if k == "ptrousers":  # the hem hangs from the shin, it does not turn with the shoe
             for S in ("Left", "Right"): c = [names.index(S + q) for q in ("Foot", "Toes")]; out[:, names.index(S + "LowerLeg")] += out[:, c].sum(1); out[:, c] = 0
         out[np.ix_(~sl, far)] = 0; e = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0); near = T.cKDTree(V[sl]).query(V)[0] < .07 if sl.any() else np.zeros(len(V), bool)

@@ -273,8 +273,8 @@ action("drowned_enemy_lunge",
 _SK = dict(lf_f=0.26, rf_f=-0.12, rf_p=18, rf_u=0.02)
 action("skirt_enemy_lunge",
        (0.38, "s", pose(DROWNED, hip_u=-0.10, hip_f=-0.10, spi_p=20, head_p=-22, pel_y=-14, spi_y=-24, head_y=32, rh_r=0.46, rh_u=1.12, rh_f=-0.30, re_r=0.9, re_u=0, re_f=-0.4, lh_r=-0.32, lh_u=0.96, lh_f=0.34, rf_f=-0.14)),
-       (0.50, "i", pose(DROWNED, hip_u=-0.08, hip_f=0.13, spi_p=36, pel_p=10, head_p=-36, pel_y=10, spi_y=20, head_y=-26, rh_r=0.22, rh_u=1.06, rh_f=0.92, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.46, lh_u=0.94, lh_f=0.18, le_r=-0.8, le_u=0, le_f=-0.5, lg=0.2, **_SK)),
-       (0.70, "o", pose(DROWNED, hip_u=-0.10, hip_f=0.12, spi_p=40, pel_p=10, head_p=-34, pel_y=12, spi_y=26, head_y=-32, rh_r=0.10, rh_u=0.98, rh_f=0.80, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.48, lh_u=0.92, lh_f=0.12, le_r=-0.8, le_u=0, le_f=-0.6, lg=0.4, **_SK)))
+       (0.50, "i", pose(DROWNED, hip_u=-0.08, hip_f=0.13, spi_p=36, pel_p=10, head_p=-36, pel_y=10, spi_y=20, head_y=-26, rh_r=0.22, rh_u=1.06, rh_f=0.92, re_r=0.8, re_u=-0.6, re_f=0, rg=0.1, lh_r=-0.26, lh_u=1.06, lh_f=0.66, le_r=-0.7, le_u=-0.7, le_f=-0.2, lg=0.2, **_SK)),
+       (0.70, "o", pose(DROWNED, hip_u=-0.10, hip_f=0.12, spi_p=40, pel_p=10, head_p=-34, pel_y=12, spi_y=26, head_y=-32, rh_r=0.10, rh_u=0.98, rh_f=0.80, re_r=0.8, re_u=-0.6, re_f=0, rg=0.8, lh_r=-0.26, lh_u=0.98, lh_f=0.56, le_r=-0.7, le_u=-0.7, le_f=-0.2, lg=0.5, **_SK)))
 # a long shaft in both hands: the hook comes down over the shoulder and rakes across; the lunge is a thrust from the hip
 POLE = pose(DROWNED, ra=1, la=1, rg=.85, lg=.85, le_r=-0.8, le_u=-0.6, le_f=0, re_r=0.8, re_u=0.3, re_f=-0.6)
 action("pole_enemy_swing",
