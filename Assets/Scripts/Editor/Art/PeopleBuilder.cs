@@ -166,10 +166,37 @@ namespace DrownedStar.Editor.Art
                 animator.applyRootMotion = false;
                 HeroPrefabBuilder.Sockets(body);
                 if (Array.IndexOf(ClipLibrary.EnemySets(id, null), ClipLibrary.Pole) >= 0) Shaft(body, (SkinnedMeshRenderer)near[0]);
+                Hems(body, id, all);
                 Directory.CreateDirectory(Prefabs);
                 PrefabUtility.SaveAsPrefabAsset(body, Prefabs + "/" + id + ".prefab");
             }
             finally { UnityEngine.Object.DestroyImmediate(body); }
+        }
+
+        /// <summary>Lets coats and skirts swing: tools/blender/people/hem.py has made the bones and noted what each of them follows.</summary>
+        private static void Hems(GameObject body, string id, Renderer[] skins)
+        {
+            string note = Folder + "/" + id + "/" + id + "_hem.txt";
+            if (!File.Exists(note)) return;
+            Transform[] all = body.GetComponentsInChildren<Transform>(true);
+            Transform Bone(string name) => all.First(t => t.name == name);
+            var bones = new List<Transform>();
+            var follow = new List<Transform>();
+            var weights = new List<float>();
+            foreach (string[] line in File.ReadAllLines(note).Where(l => l.Length > 0).Select(l => l.Split(' ')))
+            {
+                bones.Add(Bone(line[0]));
+                for (int i = 1; i <= 4; i++)
+                {
+                    string[] one = i < line.Length ? line[i].Split(':') : new[] { "Hips", "0" };
+                    follow.Add(Bone(one[0]));
+                    weights.Add(float.Parse(one[1], System.Globalization.CultureInfo.InvariantCulture));
+                }
+                float sum = weights.Skip(weights.Count - 4).Sum();
+                for (int i = weights.Count - 4; i < weights.Count; i++) weights[i] /= sum;
+            }
+            body.AddComponent<Hem>().Set(Bone("Hips"), skins, bones.ToArray(), follow.ToArray(), weights.ToArray());
+            Debug.Log("[PeopleBuilder] " + id + ": " + bones.Count + " bones in the hem");
         }
 
         /// <summary>Finds the straight shaft in the right hand (the longest line of points that belong to that hand alone) and lets the left hand hold it too.</summary>

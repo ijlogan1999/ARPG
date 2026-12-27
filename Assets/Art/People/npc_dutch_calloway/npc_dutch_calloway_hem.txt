@@ -1,0 +1,8 @@
+Hem0_0 LeftUpperLeg:0.7318 RightUpperLeg:0.1795 Hips:0.0885
+Hem0_1 LeftUpperLeg:0.9978
+Hem0_2 LeftUpperLeg:0.9951
+Hem0_3 LeftUpperLeg:0.8106 RightUpperLeg:0.1544 Hips:0.0349
+Hem0_4 RightUpperLeg:0.8215 LeftUpperLeg:0.1493 Hips:0.0292
+Hem0_5 RightUpperLeg:0.9895 LeftUpperLeg:0.0064
+Hem0_6 RightUpperLeg:0.9963
+Hem0_7 RightUpperLeg:0.8365 Hips:0.0818 LeftUpperLeg:0.0816

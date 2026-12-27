@@ -80,6 +80,8 @@ namespace DrownedStar.Game.AI
             _animator.Dispose();
             if (TryGetComponent(out LODGroup lods)) Destroy(lods);
             if (TryGetComponent(out Animator old)) old.enabled = false;
+            if (TryGetComponent(out Hem hem)) { hem.enabled = false; Destroy(hem); } // they move bones that are about to go
+            if (TryGetComponent(out SecondHand second)) { second.enabled = false; Destroy(second); }
             foreach (Transform t in _body) if (t != null) { t.gameObject.SetActive(false); Destroy(t.gameObject); }
             GameObject body = Instantiate(prefab, transform.position, transform.rotation, transform);
             body.name = prefab.name;

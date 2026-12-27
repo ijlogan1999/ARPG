@@ -777,3 +777,5 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D863. Women's and children's skin has seen less weather: weaker blotches and eye rims, almost none on Ada. Reason: the same marks on every face made them alike and made the child look grown-up.
 - D864. Silas has a short cut with fuller locks over dark skin. Reason: thin strands looked like wet rope, and combed back it looked like a woman's knot of hair.
 - D865. The torn vestment of the bishop's third shape is one hanging piece with a lifted edge, and his limbs are matt. Reason: loose scraps looked printed on, and the shine looked like plastic.
+- D866. Coats, skirts and aprons of 22 people hang on bones of their own (8 for a jacket, 16 for a long skirt) that trail behind the legs on a spring and give way outward only. Reason: hems moved like one sheet; full cloth simulation for 50 enemies costs too much, and a spring that may move inward lets legs through.
+- D867. When a boss changes shape, the springs of the old body go with it. Reason: they kept moving bones that no longer existed.

@@ -1,0 +1,16 @@
+Hem0_0 LeftUpperLeg:0.4892 Hips:0.3183 RightUpperLeg:0.1925
+Hem0_1 LeftUpperLeg:0.6722 Hips:0.3138 RightUpperLeg:0.0140
+Hem0_2 LeftUpperLeg:0.6516 Hips:0.2972 RightUpperLeg:0.0511
+Hem0_3 LeftUpperLeg:0.4520 Hips:0.2982 RightUpperLeg:0.2498
+Hem0_4 RightUpperLeg:0.4578 Hips:0.2877 LeftUpperLeg:0.2545
+Hem0_5 RightUpperLeg:0.6647 Hips:0.2850 LeftUpperLeg:0.0503
+Hem0_6 RightUpperLeg:0.6844 Hips:0.3033 LeftUpperLeg:0.0123
+Hem0_7 RightUpperLeg:0.4717 Hips:0.2902 LeftUpperLeg:0.2381
+Hem1_0 LeftUpperLeg:0.5296 RightUpperLeg:0.2499 Hips:0.2020 LeftLowerLeg:0.0185
+Hem1_1 LeftUpperLeg:0.7358 Hips:0.2005 LeftLowerLeg:0.0427 RightUpperLeg:0.0210
+Hem1_2 LeftUpperLeg:0.7313 Hips:0.2008 RightUpperLeg:0.0406 LeftLowerLeg:0.0273
+Hem1_3 LeftUpperLeg:0.4779 RightUpperLeg:0.2936 Hips:0.2039 LeftLowerLeg:0.0246
+Hem1_4 RightUpperLeg:0.5073 LeftUpperLeg:0.2665 Hips:0.2035 RightLowerLeg:0.0227
+Hem1_5 RightUpperLeg:0.6984 Hips:0.2008 LeftUpperLeg:0.0517 RightLowerLeg:0.0491
+Hem1_6 RightUpperLeg:0.7459 Hips:0.2005 RightLowerLeg:0.0452 LeftUpperLeg:0.0084
+Hem1_7 RightUpperLeg:0.5327 LeftUpperLeg:0.2420 Hips:0.2023 RightLowerLeg:0.0230

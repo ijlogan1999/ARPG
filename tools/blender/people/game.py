@@ -235,6 +235,6 @@ bpy.ops.object.mode_set(mode="OBJECT"); l1 = low.copy(); l1.data = low.data.copy
 for o in (low, l1):
     only(o); bpy.ops.object.vertex_group_limit_total(limit=4); bpy.ops.object.vertex_group_normalize_all(lock_active=False); o.parent = ao; o.modifiers.new("Armature", "ARMATURE").object = ao
 z = max(v.co.z for v in low.data.vertices); k = float(D["height"]) / z; ao.scale = (k, k, k); only(ao, low, l1); bpy.context.view_layer.objects.active = ao; bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-bpy.ops.wm.save_as_mainfile(filepath=os.path.join(hl.WORK, "people", ID + ".blend"), compress=True); only(ao, low, l1)
+bpy.ops.wm.save_as_mainfile(filepath=os.path.join(hl.WORK, "people", ID + ".blend"), compress=True); import hem; hem.add(D, low, l1, ao, k, OUT, ID); only(ao, low, l1)
 bpy.ops.export_scene.fbx(filepath=os.path.join(OUT, ID + ".fbx"), use_selection=True, object_types={"ARMATURE", "MESH"}, add_leaf_bones=False, bake_anim=False, use_tspace=False, mesh_smooth_type="FACE", axis_forward="-Z", axis_up="Y", apply_scale_options="FBX_SCALE_ALL", use_armature_deform_only=False)
 print("GAME", ID, "LOD0", tris(low), "LOD1", tris(l1), "scale %.3f" % k, "%.1f s" % (time.time() - T0), flush=True)
