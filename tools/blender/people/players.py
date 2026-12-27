@@ -106,11 +106,24 @@ class Block(Body):
             col = r[0]; s.P["wrap" + S] = (X.astype(np.float32), Fq, *r); s.P.vc.pop("wrap" + S, None); n3 = noise(X, .05, 12); s.P.paint("wrap" + S, np.clip(hexc("#a2967c") * (.80 + .22 * saw(p1).ravel() * np.where(on.ravel(), .6, 1) + .10 * n3)[:, None] * (1 - .55 * smoothstep((((tt - t0) / (t1 - t0)).ravel() + .25 * n3 - .78) / .15))[:, None] + hexc("#4a2a20") * (.22 * smoothstep((((tt - t0) / (t1 - t0)).ravel() + .25 * n3 - .78) / .15))[:, None], 0, 1))
 
 
+def neckband(s):
+    """A knitted undershirt: a raised band round the neck, a short opening with two buttons. Without them it reads as a bare, blank chest."""
+    V, F, *r = s.P["pshirt"]; V = np.asarray(V, float).copy(); e, n = np.unique(np.sort(np.concatenate([np.stack([np.asarray(t), np.roll(t, -1)], 1) for t in F]), 1), axis=0, return_counts=True); rim = np.unique(e[n == 1]); J = s.J2
+    rim = rim[(V[rim, 2] > J["UpperChest"][2]) & (np.hypot(V[rim, 0], V[rim, 1] - J["Neck"][1]) < .13)]; assert len(rim) > 20, len(rim)
+    d = T.cKDTree(V[rim]).query(V)[0]; N = np.asarray(T.Body(V, np.array([t if len(t) == 4 else (*t, t[-1]) for t in F])).N, float); out = V - [0, J["Neck"][1], 0]; N = N * np.where((N[:, :2] * out[:, :2]).sum(1) < 0, -1, 1)[:, None]
+    front = V[:, 1] < J["Neck"][1]; top = V[rim][np.abs(V[rim, 0]) < .02]; top = top[top[:, 1] < J["Neck"][1]][:, 2].mean(); fly = front * smoothstep((.0155 - np.abs(V[:, 0] - .004)) / .003) * (V[:, 2] < top) * smoothstep((V[:, 2] - top + .125) / .006)
+    band = smoothstep((.021 - d) / .004); V = V + N * (.0030 * np.maximum(band, .75 * fly))[:, None]; s.P["pshirt"] = (V.astype(np.float32), F, *r)
+    rgb = np.asarray(s.P.vc["pshirt"][0], float) * (1 + .10 * np.sin(V[:, 0] * 900) * (1 - band))[:, None]; seam = np.maximum(np.exp(-((d - .0225) / .0022) ** 2), front * (V[:, 2] < top) * (V[:, 2] > top - .125) * np.exp(-((np.abs(V[:, 0] - .004) - .0165) / .0018) ** 2)); rgb = rgb * (1 + .16 * band)[:, None]; s.P.paint("pshirt", np.clip(rgb * (1 - .80 * seam)[:, None], 0, 1))
+    L = []; f_ = V[front]; Nf = N[front]
+    for z in (top - .034, top - .072): j = np.argmin(np.hypot(f_[:, 0] - .004, f_[:, 2] - z)); L.append(button(f_[j] + Nf[j] * .001, Nf[j] / np.linalg.norm(Nf[j]), .0065))
+    s.P.put("vbuttons", *f.join(L), "#2a2622", 0, 0, .5)
+
+
 def zealot(s):
-    s.rigid = {}; s.base("#3a3732", "#7c7a70", collar=False); 
+    s.rigid = {}; s.base("#3a3732", "#5b5a54", collar=False); 
     s.jacket("#2f3841", "#1f2327", hem=.88, closed=True, last=-.03, collar=False, throat=1.27, sleeve=(.44, .44), cloth=dict(bend=.5, gsm=.6, bdamp=1.0, frames=55), d=.012, pad=.0015, ease_above=.018, ease_waist=.028, ease_hip=.034, sleeve_ease=.014, cuff_ease=.024, flare=two(flat(.02), flat(.02))); K.DS.ring_collar(s.P, s.D, s.V, s.g, .024, .036, "#2a323a"); s.rumple("collar", .0016); shade(s, "collar", ("#59646c", lambda V: .25 * smoothstep(noise(V, .05, 14) / .7))); s.linen(); shade(s, "pshirt", ("#5f5744", lambda V: .60 * np.exp(-((V[:, 2] - V[np.abs(V[:, 0]) < .05][:, 2].max() + .022) / .006) ** 2)), ("#6b6350", lambda V: .40 * smoothstep(noise(V, .06, 9) / .6))); s.coatbuttons((1.22, 1.13, 1.04), r=.013, loose=-1); V, F, *r = s.P["pshirt"]; J = s.J2; X = np.asarray(V, float); arm = np.maximum(*[(X - J[S + "UpperArm"]) @ ((J[S + "LowerArm"] - J[S + "UpperArm"]) / np.linalg.norm(J[S + "LowerArm"] - J[S + "UpperArm"])) * (X[:, 0] * sg > .15) for S, sg in (("Left", 1), ("Right", -1))]); s.P["pshirt"] = (V, [t for t in F if not (arm[list(t)] > .06).any()], *r)
     shade(s, "coat", ("#59646c", lambda V: .25 * smoothstep(noise(V, .11, 14) / .7)), ("#8f8d80", lambda V: .14 * np.exp(-((V[:, 2] - .99 - .03 * noise(V, .16, 5)) / .016) ** 2)), ("#1d2226", lambda V: .5 * smoothstep((1.02 + .04 * noise(V, .1, 5) - V[:, 2]) / .08))); shade(s, "ptrousers", ("#24221f", lambda V: .5 * smoothstep((.62 + .10 * noise(V, .1, 7) - V[:, 2]) / .10)), ("#8f8d80", lambda V: .12 * np.exp(-((V[:, 2] - .64 - .06 * noise(V, .2, 7)) / .016) ** 2)))
-    s.part_legs(); s.front("ptrousers", 0, .96); s.tuck("ptrousers", "coat"); s.tuck("pshirt", "coat"); s.front("pshirt", -.02, 0); s.bare(); s.hide("ptrousers", ["coat"], .05)
+    s.part_legs(); s.front("ptrousers", 0, .96); s.tuck("ptrousers", "coat"); s.tuck("pshirt", "coat"); s.front("pshirt", -.02, 0); neckband(s); s.bare(); s.hide("ptrousers", ["coat"], .05)
 
 
 _b = Pe.SPEC["npc_townsfolk_male"]; SPEC = dict(

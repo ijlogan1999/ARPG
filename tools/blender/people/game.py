@@ -23,7 +23,7 @@ if ID == "enemy_grey_husk": SHARE.update(pshirt=(1500, 1, "linen"), coat=(1300, 
 if ID == "enemy_congregation_gunman": SHARE.update(coat=(3000, 1, "oilskin"))
 if ID == "enemy_hearer": SHARE.update(coat=(3600, 1, "linen"))
 if ID == "enemy_gill_gutter": SHARE.update(apron=(600, 1, "rubber"), coat=(1700, 1, "linen"))
-SHARE.update(crape=(120, 1, "linen"), beard=(2600, 1.1, "hair"), cork=(1100, .9, "wood"), lid=(420, .9, "wood"), anchorchain=(1900, .7, "iron"), anchor=(700, .8, "iron"), helmet=(2200, 1.1, "iron"), glass=(240, 1.2, "eye"), corselet=(900, 1, "iron"), hose=(620, .8, "rubber"), lead=(260, .7, "iron"), LeftSole2=(60, .6, "iron"), RightSole2=(60, .6, "iron"))
+SHARE.update(crape=(120, 1, "linen"), beard=(2600, 1.1, "hair"), cork=(2000, .9, "wood"), lid=(420, .9, "wood"), anchorchain=(1900, .7, "iron"), anchor=(700, .8, "iron"), helmet=(2200, 1.1, "iron"), glass=(240, 1.2, "eye"), corselet=(900, 1, "iron"), hose=(620, .8, "rubber"), lead=(260, .7, "iron"), LeftSole2=(60, .6, "iron"), RightSole2=(60, .6, "iron"))
 if "captain" in ID: SHARE.update(coat=(8200, 1, "oilskin"))
 if "diver" in ID: SHARE.update(coat=(3600, 1, "linen"), ptrousers=(1500, 1, "linen"))
 if "bishop" in ID: SHARE.update(maw=(200, 2.2, "eye"), roots=(9000, .8, "eye"), tendrilIndex=(1500, 1, "eye"), tendrilMiddle=(1500, 1, "eye"), tendrilRing=(1500, 1, "eye"), tendrilLittle=(1500, 1, "eye"), coat=(8000, 1, "linen"), chasuble=(5000, 1.1, "wool"), pillar=(1300, 1.2, "linen"), amice=(500, 1, "linen"), mitre=(1700, 1.1, "wool"), candles=(2400, .9, "skin"), armchain=(2200, .7, "iron"), chain_L=(1000, .7, "iron"), censer_L=(1500, 1, "iron"), pole_R=(420, .8, "wood"), blade_R=(1200, .8, "iron"), cord_R=(900, .7, "linen"), body=(9000, 1.3, "skin"))

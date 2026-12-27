@@ -411,12 +411,17 @@ class Person(Pl.Plain, K.Man):
         def ridge(x): return (1 - np.abs(np.sin(x))) ** 1.6 - .42
         for k in ("coat", "pshirt"):
             if k not in s.P: continue
-            V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); quads = np.array([t if len(t) == 4 else (*t, t[-1]) for t in F]); N = T.Body(V, quads).N
+            V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); quads = np.array([t if len(t) == 4 else (*t, t[-1]) for t in F]); N = T.Body(V, quads).N; bare = k == "pshirt" and not ("coat" in s.P and np.abs(np.asarray(s.P["coat"][0], float)[:, 0]).max() > abs(s.J2["LeftLowerArm"][0])); shade_ = np.ones(len(V))  # shirt sleeves with no coat over them carry the whole arm: deeper folds, and grey where they are handled
             for S, sd in (("Left", 1.0), ("Right", -1.0)):
                 a, w, u0 = s.J2[S + "LowerArm"], s.J2[S + "Hand"], s.J2[S + "UpperArm"]; u = w - a; l = np.linalg.norm(u); u = u / l; X = V - a; t = X @ u; R = X - t[:, None] * u; rad = np.linalg.norm(R, axis=1); on = smoothstep((.135 - rad) / .02) * (V[:, 0] * sd > abs(u0[0]) + .03)
                 fr = np.array([0, -1.0, 0]) - u * -u[1]; fr /= np.linalg.norm(fr); si = np.cross(u, fr); th = np.arctan2(R @ si, R @ fr); inner = .5 + .5 * np.cos(th); wob = noise(V, .06, 90 + (sd > 0)); el = np.exp(-(t / .062) ** 2); cu = np.exp(-((t - l * .80) / .050) ** 2)
-                h = el * inner * ridge(t / .0145 + 1.3 * np.abs(np.sin(th)) * np.sign(t) + 1.6 * wob) + .55 * el * (1 - inner) * ridge(t / .021 + .9 * th + 1.8 * wob) + .60 * cu * ridge(t / .0135 + 1.1 * np.sin(th + sd) + 1.5 * wob) + .16 * np.exp(-((t + .13) / .06) ** 2) * ridge(t / .030 + 1.2 * th + 1.5 * wob); V += N * (by * h * on)[:, None]
+                h = el * inner * ridge(t / .0145 + 1.3 * np.abs(np.sin(th)) * np.sign(t) + 1.6 * wob) + .55 * el * (1 - inner) * ridge(t / .021 + .9 * th + 1.8 * wob) + .60 * cu * ridge(t / .0135 + 1.1 * np.sin(th + sd) + 1.5 * wob) + .16 * np.exp(-((t + .13) / .06) ** 2) * ridge(t / .030 + 1.2 * th + 1.5 * wob); 
+                if bare:
+                    arm_ = smoothstep((t + .30) / .05) * smoothstep((-.02 - t) / .05); pit = np.exp(-((t + .235) / .045) ** 2); h = 1.25 * h + arm_ * (.62 * ridge(t / .034 + .95 * th * sd + 1.6 * wob + .5 * np.sin(2 * th)) + .30 * ridge(t / .019 - .7 * th + 2.2 * wob)) + .55 * pit * inner * ridge(th * 3.2 + t / .05 + 1.4 * wob)
+                    shade_ *= 1 - on * np.clip(.30 * np.clip(-h, 0, 1) + .20 * el * (1 - inner * .6) + .26 * smoothstep((t - l * .66) / .07) * (.8 + .5 * wob), 0, .55)
+                V += N * (by * h * on)[:, None]
             s.P[k] = (V.astype(np.float32), F, *r)
+            if bare: c_ = s.P.vc.get(k); c_ = np.tile(hexc(s.P[k][2]), (len(V), 1)) if c_ is None or c_[0] is None else np.asarray(c_[0], float); s.P.paint(k, np.clip(c_ * shade_[:, None] * (1 - np.array([0, .03, .10]) * (1 - shade_[:, None]) * 2), 0, 1))
 
     def clear_sleeves(s, keep=.30):
         """Inside a long sleeve the arm (and a shirt under a coat) ends a hand's breadth above the cuff. A forearm that reaches the elbow comes through the crook of the sleeve as soon as the arm bends."""

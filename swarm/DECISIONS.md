@@ -769,3 +769,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D855. Readable key names are remembered per key path (GameInput). Reason: the unspent-points line asked the input package for one every frame, which threw away about 190 KB per frame and now and then froze a fight for about 100 ms.
 - D856. Women's hair: the hairline runs back at the temples, locks are half as wide, twice as many and differ more in tone; more triangles for it. Reason: three reviews in a row saw a cap with a hard edge.
 - D857. The spitter's throat glows less, is duller and shows darker veins and deeper wrinkles. Reason: it read as a glass bag, not as skin.
+- D858. The zealot wears a dark knitted undershirt with a neckband and two buttons. Reason: smooth and skin-coloured it read as a blank chest.
+- D859. The spitter's throat has flesh colours and five long forking veins. Reason: even speckles read as a beard or a knitted scarf.
+- D860. The wreck captain's cork is sewn to canvas belts that run round him, with shoulder straps. Reason: single blocks on the coat looked like bread rolls.
+- D861. Ruth wears a wound knitted scarf, the townswoman no shawl and a thinner headscarf with a visible knot. Reason: both wore the same piece, and it read as a bib.
+- D862. Shirt sleeves without a coat over them have deeper folds and are grey at elbow and cuff. Reason: they looked inflated.
