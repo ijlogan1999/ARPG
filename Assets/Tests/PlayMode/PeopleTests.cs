@@ -36,6 +36,7 @@ namespace DrownedStar.Tests
             var views = AssetDatabase.LoadAssetAtPath<ViewCatalog>("Assets/Settings/ViewCatalog.asset");
             Transform hero = _game.PlayerBody.transform;
             var brain = (Behaviour)_camera.GetComponent("CinemachineBrain");
+            foreach (var ui in Object.FindObjectsByType<UnityEngine.UIElements.UIDocument>(FindObjectsSortMode.None)) ui.rootVisualElement.style.display = UnityEngine.UIElements.DisplayStyle.None; // nothing in front of the feet and the dead
             foreach (string path in AssetDatabase.FindAssets("t:Prefab", new[] { System.Environment.GetEnvironmentVariable("PEOPLE_FOLDER") ?? "Assets/Prefabs/People" }).Select(AssetDatabase.GUIDToAssetPath).Where(p => p.Contains(System.Environment.GetEnvironmentVariable("PEOPLE_ONLY") ?? "")))
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);

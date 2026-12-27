@@ -48,6 +48,8 @@ def outward(V, F):
 # how a man's trousers are cut: width at the shoe, ironed crease, turn-up
 LEGS = dict(npc_dutch_calloway=(.90, .007, 0), npc_silas_penhallow=(.94, .006, .0055), npc_ozias_pell=(1.16, 0, 0), npc_townsfolk_male=(1.08, 0, .006), npc_amos_tilley=(1.0, .005, 0), zealot=(1.12, 0, 0), gunfighter=(.92, 0, 0))
 # where the upper front of a closed coat ends, metres from the middle
+LIDS = dict(npc_amos_tilley=1.0, npc_silas_penhallow=.35, npc_ozias_pell=.80, npc_dutch_calloway=.90, npc_townsfolk_male=.65, npc_townsfolk_female=.75, npc_delphine_rook=.90, npc_constance_wainwright=.60, npc_winifred_oakes=.30, npc_adelaide_voss=.55, npc_ruth_ingersoll=.40, gunfighter=1.0, zealot=.75)  # how far the upper lid hangs
+UNEVEN = dict(npc_adelaide_voss=(.016, 1.1), npc_constance_wainwright=(.012, 3.9), npc_winifred_oakes=(.014, 2.4), npc_ozias_pell=(.013, .6), npc_silas_penhallow=(.011, 4.4), npc_townsfolk_male=(.014, 2.0))  # how much and where a hem hangs lower
 FRONTS = dict(npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_amos_tilley=.050, npc_townsfolk_male=.026, npc_dutch_calloway=.022, npc_silas_penhallow=.017, npc_ozias_pell=.018)
 
 
@@ -82,7 +84,10 @@ class Person(Pl.Plain, K.Man):
             P = spline([np.array([x, 0, z]) for x, z in pts], 160)[:, [0, 2]]
             for sx in sides:
                 Q = P * [sx, 1] + r.normal(0, .0009, 2); g_, i = T.cKDTree(Q).query(e[:, [0, 2]]); u = i / (len(Q) - 1); cut += r.uniform(.6, 1.15) * deep * np.sin(np.pi * np.clip(u, .04, .96)) ** .6 * (np.exp(-(g_ / wide) ** 2) - .35 * np.exp(-((g_ - 2.0 * wide) / wide) ** 2))
-        m.V[H] += d; N = m.normals()[H]; m.V[H] -= N * (cut * front * max(age - .12, 0) * 1.25)[:, None]
+        m.V[H] += d
+        for S, sd in (("Left", 1), ("Right", .82)):  # nobody in this town stares: the lid slides down over the eyeball, a little more on one side
+            c = J[S + "Eye"]; Q = m.V[H] - c; l = np.linalg.norm(Q, axis=1); w = np.exp(-(Q[:, 0] / .017) ** 2 - ((Q[:, 2] - .0060) / .0058) ** 2) * (Q[:, 1] < -.003); Q[:, 2] -= .0040 * LIDS.get(s.spec["id"], 0) * sd * w; Q *= (l / np.maximum(np.linalg.norm(Q, axis=1), 1e-6))[:, None]; m.V[H] = c + Q
+        N = m.normals()[H]; m.V[H] -= N * (cut * front * max(age - .12, 0) * 1.25)[:, None]
 
     def mark(s, V, rgb, glow, rough):  # weather: red nose, cheeks and ears, grey round the eyes
         q = V - s.J["Head"]; hd = s.b.bone(("Head", "Jaw")) > .4
@@ -387,6 +392,11 @@ class Person(Pl.Plain, K.Man):
             E, G, *q = s.P[k]; E = np.asarray(E, float); c = (E.max(0) + E.min(0)) / 2; d = np.linalg.norm(V - c, axis=1); w = 1 - smoothstep((d - .016) / (reach - .016)); V = c + (V - c) * (1 + (by - 1) * w)[:, None]; s.P[k] = ((c + (E - c) * by).astype(np.float32), G, *q)
         s.P["body"] = (V.astype(np.float32), F, *r)
 
+    def hemline(s):
+        """No hem hangs level on somebody who works in it."""
+        if s.spec["id"] not in UNEVEN or "coat" not in s.P: return
+        by, ph = UNEVEN[s.spec["id"]]; V, F, *r = s.P["coat"]; V = np.asarray(V, float).copy(); on = np.abs(V[:, 0]) < .30; lo = V[on, 2].min(); t = np.clip((lo + .17 - V[:, 2]) / .17, 0, 1) ** 1.5 * on; a = np.arctan2(V[:, 0], -V[:, 1]); V[:, 2] += t * (by * np.sin(a + ph) + .4 * by * np.sin(3 * a + 2 * ph)); s.P["coat"] = (V.astype(np.float32), F, *r)
+
     def placket(s, by=.0065):
         """A closed coat or bodice is two pieces of cloth: one front lies over the other, its edge stands up; the buttons sit on the upper one."""
         x0 = FRONTS.get(s.spec["id"])
@@ -431,7 +441,7 @@ class Person(Pl.Plain, K.Man):
         if "coat" in s.P and "pshirt" in s.P: s.beneath("pshirt", "coat", edge=.004)
         for k in [q for q in s.P if q.startswith("lapel")]:  # a lapel lies on its coat; a point that has flown off comes back
             V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); X = np.asarray(s.P["coat"][0], float); d, i = T.cKDTree(X).query(V); far = d > .06; V[far] = X[i[far]] + [0, -.004, 0]; s.P[k] = (V.astype(np.float32), F, *r); far.any() and print(k, far.sum(), "points brought back")
-        s.placket(); s.creases(); s.clear_sleeves()
+        s.placket(); s.hemline(); s.creases(); s.clear_sleeves()
         s.clear_neck("pshirt", .003); s.clear_neck("scollar", .006)
         """The parts, the bones and for every part the weights of the body under it."""
         for k in s.P:

@@ -77,7 +77,7 @@ class Drowned(Person):
             C0, R0 = np.array(C0), np.array(R0)
             for _ in range(4): R0[1:-1] = .25 * R0[:-2] + .5 * R0[1:-1] + .25 * R0[2:]; C0[1:-1] = .25 * C0[:-2] + .5 * C0[1:-1] + .25 * C0[2:]; R0 = .25 * np.roll(R0, 1, 1) + .5 * R0 + .25 * np.roll(R0, -1, 1)
             th = np.asarray(T.TH); ring = lambda c, r, z, dz=0: np.stack([c[0] + r * np.sin(th), c[1] - r * np.cos(th), z + dz * np.cos(th)], 1); X = [ring(C0[i], R0[i] + .0035 * np.sin(z * 150 + 1.2 * np.cos(th)) * np.exp(-((z - .185) / .05) ** 2), z) for i, z in enumerate(zs)]; Y = [ring(C0[-1], R0[-1] + d, top + h) for d, h in ((.0035, .006), (.0075, .002), (.0085, -.016), (.0080, -.036), (.0060, -.040))]
-            Y = np.array([X[-1]] + Y)[::-1, ::4]; s.P.put(S + "Top", Y.reshape(-1, 3), closed_rings(*Y.shape[:2]), "#232424", .0020, 1, .4); X = np.array(X)[:, ::4]; s.P.put(S + "Shaft", X.reshape(-1, 3), closed_rings(*X.shape[:2]), "#1b1c1c", .0020, 1, .34)
+            Y = np.array([X[-1]] + Y)[::-1, ::4]; s.P.put(S + "Top", Y.reshape(-1, 3), closed_rings(*Y.shape[:2]), "#262727", .0020, 1, .60); X = np.array(X)[:, ::4]; s.P.put(S + "Shaft", X.reshape(-1, 3), closed_rings(*X.shape[:2]), "#1f2020", .0020, 1, .56)
         for S in ("Left", "Right"): V, F, _c, *r = s.P[S + "Boot"]; s.P[S + "Boot"] = (V, F, "#1b1c1c", *r)
         V, F, *r = s.P["ptrousers"]; s.P["ptrousers"] = (V, [t for t in F if V[list(t), 2].max() > top - .045], *r)
 

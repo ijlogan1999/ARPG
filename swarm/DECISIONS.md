@@ -755,3 +755,9 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D841. Dutch, Silas and Ozias have lapped fronts and pockets; the captain's cork blocks differ in size and angle and are held by canvas bands. Reason: smooth shells and an even grid look made by a machine.
 - D842. The spitter's throat is translucent nearly up to the jaw; the husk's hair is one grey. Reason: the pale top read as a bib, the stripes as a knitted cap.
 - D843. When an enemy draws back for a lunge the elbow points down and back. Reason: it stood out sideways like a wing.
+- D844. Every townsperson has eyelids of their own height, one side a little lower. Reason: the fourteenth outside review saw one staring head on everybody.
+- D845. Ruth wears her shawl wrapped round the neck. Reason: the short cape stood out in wings, and the art bible forbids short capes.
+- D846. Hems of jackets and waistcoats hang a centimetre or two lower on one side. Reason: level hems cut the figures into blocks.
+- D847. Silas folds his hands, Ozias has one on the hip, the townsman lets his arms hang; only Dutch keeps them behind the back. Reason: three men stood alike.
+- D848. The straw hat is browner, the bucket has a floor of its own, rubber boots are duller, the zealot's collar is lower. Reason: green in the blue evening light, a black hole seen from below, polished plastic, hidden slits.
+- D849. The pictures of people are taken without the on-screen display. Reason: it covered the heads of the dead.
