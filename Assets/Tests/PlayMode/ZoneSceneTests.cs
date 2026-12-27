@@ -111,6 +111,20 @@ namespace DrownedStar.Tests
             Application.targetFrameRate = -1;
             _camera.targetTexture = _screen;
             // Two seconds for them to come, then measure while the player keeps shooting; nobody dies of it.
+            // FRAME_DETAIL=1: every timer the engine has, to find what a slow frame was spent on. It costs time itself, so not in ordinary runs.
+            var all = new List<(string, Unity.Profiling.ProfilerRecorder)>();
+            if (System.Environment.GetEnvironmentVariable("FRAME_DETAIL") == "1")
+            {
+                var handles = new List<Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle>();
+                Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetAvailable(handles);
+                foreach (var h in handles)
+                {
+                    var d = Unity.Profiling.LowLevel.Unsafe.ProfilerRecorderHandle.GetDescription(h);
+                    if (d.UnitType == Unity.Profiling.ProfilerMarkerDataUnit.TimeNanoseconds) all.Add((d.Category.Name + "/" + d.Name, Unity.Profiling.ProfilerRecorder.StartNew(d.Category, d.Name)));
+                }
+            }
+            var garbage = Unity.Profiling.ProfilerRecorder.StartNew(Unity.Profiling.ProfilerCategory.Memory, "GC Allocated In Frame");
+            double thrown = 0;
             float start = Time.realtimeSinceStartup, from = 0, worst = 0, worstAt = 0;
             int frames = 0, collected = System.GC.CollectionCount(0);
             bool cleanup = false; // memory was cleaned up in the slowest frame
@@ -126,14 +140,19 @@ namespace DrownedStar.Tests
                 if (from > 0)
                 {
                     frames++;
+                    thrown += garbage.LastValue;
                     int now = System.GC.CollectionCount(0);
                     if (Time.unscaledDeltaTime > worst) { worst = Time.unscaledDeltaTime; worstAt = Time.realtimeSinceStartup - from; cleanup = now != collected; what = string.Join(" ", parts.Where(q => q.Item2.Valid).Select(q => q.Item1 + "=" + (q.Item2.LastValue / 1e6).ToString("0.0"))); }
+                    if (all.Count > 0 && Time.unscaledDeltaTime > 0.04f) Debug.Log("[Slow] " + Zone + " at=" + (Time.realtimeSinceStartup - from).ToString("0.00") + "s ms=" + (Time.unscaledDeltaTime * 1000).ToString("0.0") + " " + string.Join(" | ", all.Where(q => q.Item2.Valid).OrderByDescending(q => q.Item2.LastValue).Take(40).Select(q => q.Item1 + "=" + (q.Item2.LastValue / 1e6).ToString("0.0"))));
                     collected = now;
                 }
                 yield return null;
             }
             float ms = (Time.realtimeSinceStartup - from) / frames * 1000;
             foreach (var q in parts) q.Item2.Dispose();
+            foreach (var q in all) q.Item2.Dispose();
+            garbage.Dispose();
+            Debug.Log("[Zone] " + Zone + " garbage per frame, KB: " + (thrown / frames / 1024).ToString("0.0"));
             Debug.Log("[Zone] " + Zone + " slowest frame, ms: " + what);
             _camera.targetTexture = null;
             Debug.Log("[Zone] " + Zone + " fight near=" + near.Count + " engaged=" + near.Count(a => a.Engaged) + " frame ms=" + ms.ToString("0.0") + " worst=" + (worst * 1000).ToString("0.0") + " at=" + worstAt.ToString("0.00") + "s cleanup=" + cleanup + " gpu=" + SystemInfo.graphicsDeviceName);

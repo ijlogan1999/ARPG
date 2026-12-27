@@ -168,16 +168,16 @@ namespace DrownedStar.Game.UI
             using (PickTime.Auto()) PointerOverWindow = _root.panel.Pick(mouse) != null; // lays out everything that has changed
             PointerOverUi = Held != null || PointerOverWindow;
             bool typing = _root.panel.focusController?.focusedElement is TextElement || _root.panel.focusController?.focusedElement is TextField;
-            if (!typing && Input != null && !Input.IsRebinding) ReadKeys();
-            for (int i = _open.Count - 1; i >= 0; i--) if (i < _open.Count) _open[i].Tick();
-            Hud?.Tick();
+            using (KeyTime.Auto()) if (!typing && Input != null && !Input.IsRebinding) ReadKeys();
+            using (ScreenTime.Auto()) for (int i = _open.Count - 1; i >= 0; i--) if (i < _open.Count) _open[i].Tick();
+            using (HudTime.Auto()) Hud?.Tick();
             if (_ghost != null) { _ghost.style.left = mouse.x - _ghost.resolvedStyle.width / 2; _ghost.style.top = mouse.y - _ghost.resolvedStyle.height / 2; }
             if (_tooltip != null) PlaceTooltip();
             if (_notice.IsShown() && Time.unscaledTime > _noticeUntil) _notice.Show(false);
             _notice.style.top = Hud != null && Hud.ShowsBoss ? 120 : 30; // below the life bar
         }
 
-        private static readonly Unity.Profiling.ProfilerMarker PickTime = new Unity.Profiling.ProfilerMarker("Ui.Layout");
+        private static readonly Unity.Profiling.ProfilerMarker PickTime = new("Ui.Layout"), KeyTime = new("Ui.Keys"), ScreenTime = new("Ui.Screens"), HudTime = new("Ui.Hud");
 
         private void ReadKeys()
         {

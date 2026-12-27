@@ -227,6 +227,7 @@ namespace DrownedStar.Game.UI
             float dt = Time.deltaTime;
             Character p = _s.Player;
             if (_magic != _s.HasMagic) ShowMagic();
+            ValueTime.Begin();
             _life.Set(p.Life.Current, p.Life.Max, p.Ward.Max > 0 ? (float)(p.Ward.Current / p.Ward.Max) : 0, dt);
             _will.Set(p.Will.Current, p.Will.Max, 0, dt);
             SanityState state = p.SanitySystem.State;
@@ -235,9 +236,12 @@ namespace DrownedStar.Game.UI
             _sanityText.text = "Sanity " + p.SanitySystem.Value.ToString("0") + "   " + state;
             _xp.Set((float)_s.Progression.LevelProgress, dt);
             _level.text = "Level " + _s.Progression.Level;
+            ValueTime.End();
+            PointTime.Begin();
             int points = _s.Constellation.PointsAvailable;
             _points.Show(points > 0 && _s.HasMagic);
             _points.text = points > 0 ? "★ " + points + " to spend (" + _ui.Input.KeyName("constellation") + ")" : "";
+            PointTime.End();
             using (SkillTime.Auto())
             {
                 TickSkills(p);
@@ -249,13 +253,13 @@ namespace DrownedStar.Game.UI
             _prompt.Show(!string.IsNullOrEmpty(Prompt));
             _promptText.text = Prompt ?? "";
             _banner.Show(Time.unscaledTime < _bannerUntil && _ui.Find<AreaMapScreen>() == null);
-            if (Time.unscaledTime > _subtitleUntil) NextSubtitle();
+            using (SubtitleTime.Auto()) if (Time.unscaledTime > _subtitleUntil) NextSubtitle();
             AiAgent hurt;
             using (OverlayTime.Auto()) hurt = Overlay.Tick(dt);
-            TickBoss(_s.Boss ?? hurt, dt);
+            using (BossTime.Auto()) TickBoss(_s.Boss ?? hurt, dt);
         }
 
-        private static readonly Unity.Profiling.ProfilerMarker SkillTime = new("Ui.Skills"), WayTime = new("Ui.Way"), TrackerTime = new("Ui.Tracker"), OverlayTime = new("Ui.Overlay");
+        private static readonly Unity.Profiling.ProfilerMarker SkillTime = new("Ui.Skills"), WayTime = new("Ui.Way"), TrackerTime = new("Ui.Tracker"), OverlayTime = new("Ui.Overlay"), BossTime = new("Ui.Boss"), SubtitleTime = new("Ui.Subtitle"), ValueTime = new("Ui.Values"), PointTime = new("Ui.Points");
 
         // Before the artifact there is only a weapon: what comes later is not shown at all, so nothing looks broken.
         private void ShowMagic()

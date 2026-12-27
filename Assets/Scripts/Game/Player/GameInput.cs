@@ -76,7 +76,15 @@ namespace DrownedStar.Game.Player
             }
         }
 
-        private static string Readable(string path) => InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+        // The package builds its description of the whole keyboard for every name, so each path is asked for only once.
+        private static readonly Dictionary<string, string> ReadablePaths = new Dictionary<string, string>();
+
+        private static string Readable(string path)
+        {
+            if (!ReadablePaths.TryGetValue(path, out string name))
+                ReadablePaths[path] = name = InputControlPath.ToHumanReadableString(path, InputControlPath.HumanReadableStringOptions.OmitDevice);
+            return name;
+        }
 
         // ------------------------------------------------------------------ rebinding
 
