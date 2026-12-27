@@ -48,7 +48,7 @@ def outward(V, F):
 # how a man's trousers are cut: width at the shoe, ironed crease, turn-up
 LEGS = dict(npc_dutch_calloway=(.90, .007, 0), npc_silas_penhallow=(.94, .006, .0055), npc_ozias_pell=(1.16, 0, 0), npc_townsfolk_male=(1.08, 0, .006), npc_amos_tilley=(1.0, .005, 0), zealot=(1.12, 0, 0), gunfighter=(.92, 0, 0))
 # where the upper front of a closed coat ends, metres from the middle
-MOUTH = dict(npc_ada_thessaly=(.0062, .80), npc_winifred_oakes=(.0050, .90), npc_townsfolk_female=(.0056, .92), npc_ruth_ingersoll=(.0050, .86), npc_constance_wainwright=(.0036, 1.0), npc_adelaide_voss=(.0040, .96), npc_delphine_rook=(.0030, 1.0))  # lips set back by so many metres, so much of their width
+MOUTH = dict(npc_ada_thessaly=(.0125, .78), npc_winifred_oakes=(.0050, .90), npc_townsfolk_female=(.0056, .92), npc_ruth_ingersoll=(.0050, .86), npc_constance_wainwright=(.0036, 1.0), npc_adelaide_voss=(.0040, .96), npc_delphine_rook=(.0030, 1.0))  # lips set back by so many metres, so much of their width
 CLEAN = dict(zealot=.45, npc_ada_thessaly=.28, npc_winifred_oakes=.55, npc_constance_wainwright=.65, npc_adelaide_voss=.70, npc_ruth_ingersoll=.65, npc_townsfolk_female=.75, npc_delphine_rook=.75)  # how much weather the skin has seen: a child almost none
 LIDS = dict(npc_ada_thessaly=.45, npc_amos_tilley=1.0, npc_silas_penhallow=.35, npc_ozias_pell=.80, npc_dutch_calloway=.90, npc_townsfolk_male=.65, npc_townsfolk_female=.75, npc_delphine_rook=.90, npc_constance_wainwright=.60, npc_winifred_oakes=.30, npc_adelaide_voss=.55, npc_ruth_ingersoll=.40, gunfighter=1.0, zealot=.75)  # how far the upper lid hangs
 UNEVEN = dict(npc_adelaide_voss=(.016, 1.1), npc_constance_wainwright=(.012, 3.9), npc_winifred_oakes=(.014, 2.4), npc_ozias_pell=(.013, .6), npc_silas_penhallow=(.011, 4.4), npc_townsfolk_male=(.014, 2.0))  # how much and where a hem hangs lower
@@ -88,7 +88,7 @@ class Person(Pl.Plain, K.Man):
                 Q = P * [sx, 1] + r.normal(0, .0009, 2); g_, i = T.cKDTree(Q).query(e[:, [0, 2]]); u = i / (len(Q) - 1); cut += r.uniform(.6, 1.15) * deep * np.sin(np.pi * np.clip(u, .04, .96)) ** .6 * (np.exp(-(g_ / wide) ** 2) - .35 * np.exp(-((g_ - 2.0 * wide) / wide) ** 2))
         m.V[H] += d
         if s.spec["id"] in MOUTH:  # the base pushes the lips of every woman forward like a snout
-            by, wide = MOUTH[s.spec["id"]]; q_ = m.V[H] - J["Head"]; w_ = np.exp(-(q_[:, 0] / .030) ** 2 - ((q_[:, 2] + .036) / .020) ** 2) * smoothstep((-.075 - q_[:, 1]) / .03); q_[:, 1] += by * w_; q_[:, 0] *= 1 - (1 - wide) * w_; m.V[H] = q_ + J["Head"]
+            by, wide = MOUTH[s.spec["id"]]; ada_ = "ada_" in s.spec["id"]; lip_ = -.009 if ada_ else -.018; up_ = .013 if ada_ else .015; low_ = .021; q_ = m.V[H] - J["Head"]; w_ = np.exp(-(q_[:, 0] / .030) ** 2 - ((q_[:, 2] - lip_) / np.where(q_[:, 2] > lip_, up_, low_)) ** 2) * smoothstep((-.075 - q_[:, 1]) / .03); q_[:, 1] += by * w_; q_[:, 0] *= 1 - (1 - wide) * w_; m.V[H] = q_ + J["Head"]
         for S, sd in (("Left", 1), ("Right", .82)):  # nobody in this town stares: the lid slides down over the eyeball, a little more on one side
             c = J[S + "Eye"]; Q = m.V[H] - c; l = np.linalg.norm(Q, axis=1); w = np.exp(-(Q[:, 0] / .017) ** 2 - ((Q[:, 2] - .0060) / .0058) ** 2) * (Q[:, 1] < -.003); Q[:, 2] -= .0056 * LIDS.get(s.spec["id"], 0) * sd * w; Q *= (l / np.maximum(np.linalg.norm(Q, axis=1), 1e-6))[:, None]; m.V[H] = c + Q
         N = m.normals()[H]; m.V[H] -= N * (cut * front * max(age - .12, 0) * 1.25)[:, None]
@@ -100,7 +100,7 @@ class Person(Pl.Plain, K.Man):
         dark = (bl([.033, -.10, .045], .013) + bl([-.033, -.10, .045], .013)) * hd
         beard = smoothstep((-.030 - q[:, 2]) / .022) * smoothstep((-.030 - q[:, 1]) / .04) * hd * smoothstep((q[:, 2] + .150) / .03) * s.spec.get("stubble", 0); rgb = rgb * (1 - beard[:, None] * (.42 + .10 * noise(V, .004, 5)[:, None]) * np.array([1, .95, .82]))
         paw = np.clip(s.b.bone(("Hand", "Thumb", "Index", "Middle", "Ring", "Little")), 0, 1)[:, None] * (.8 + .2 * noise(V, .02, 77)[:, None]); rgb = rgb * (1 - paw * np.array([.12, .24, .26]))  # hands that work out of doors
-        lip = bl([0, -.120, -.036], [.024, .030, .0085]) * hd; chin = bl([0, -.110, -.075], .022) * hd; brow = bl([0, -.110, .085], [.050, .040, .022]) * hd
+        lip = bl([0, -.125, -.0195], [.021, .030, .0070]) * hd; chin = bl([0, -.110, -.050], .020) * hd; brow = bl([0, -.110, .085], [.050, .040, .022]) * hd
         rim = np.zeros(len(V))
         for S in ("Left", "Right"): r_ = np.linalg.norm((V - s.J[S + "Eye"] - [0, -.011, 0]) / [.0185, .024, .0100], axis=1); rim = np.maximum(rim, np.exp(-((r_ - 1.0) / .20) ** 2)) * 1.0
         blood = np.clip(.5 + .9 * noise(V, .011, 41) + .5 * noise(V, .0045, 42), 0, 1.4) * hd  # skin is never one colour: blood under it, sallow at temple and brow, darker where the lids meet

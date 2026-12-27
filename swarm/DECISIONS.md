@@ -787,3 +787,6 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D873. Skin that lies wholly under the gunman's fish skin is left out of the game model. Reason: thinned out it came through the mask, which the old textures had hidden by accident.
 - D874. The Zealot's fingers are fixed as sculpted, closed; no movement drives them. Reason: Unity passes only part of a thumb's bending on, so the thumb stood out from the fist.
 - D875. Blouses have a button band, small buttons and folds gathered at the collar. Reason: the blank panel read as a bib.
+- D876. The colour of the lips lies on the lips, 18 mm higher than before, and the women's lips are set back at that same height. Reason: every chin was red and the upper lip still stood out like a snout.
+- D877. Ada has a chin, a longer nose and a smaller mouth than the plain child shape gives. Reason: pushed beyond its measure the child shape lost its chin.
+- D878. The stole hangs in waves with uneven ends, the robe is matt when wet, the light in the bishop's throat is threads far back. Reason: boards, satin and a sweet.

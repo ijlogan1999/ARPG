@@ -1,16 +1,16 @@
-Hem0_0 LeftUpperLeg:0.6230 RightUpperLeg:0.2079 Hips:0.1690
-Hem0_1 LeftUpperLeg:0.8029 Hips:0.1967
-Hem0_2 LeftUpperLeg:0.8160 Hips:0.1768 RightUpperLeg:0.0071
-Hem0_3 LeftUpperLeg:0.5590 RightUpperLeg:0.2520 Hips:0.1889
-Hem0_4 RightUpperLeg:0.6244 LeftUpperLeg:0.1961 Hips:0.1794
-Hem0_5 RightUpperLeg:0.8199 Hips:0.1719 LeftUpperLeg:0.0081
-Hem0_6 RightUpperLeg:0.8191 Hips:0.1802
-Hem0_7 RightUpperLeg:0.6524 LeftUpperLeg:0.1760 Hips:0.1717
-Hem1_0 LeftUpperLeg:0.6963 RightUpperLeg:0.1611 Hips:0.1011 LeftLowerLeg:0.0415
+Hem0_0 LeftUpperLeg:0.6855 Hips:0.1595 RightUpperLeg:0.1549
+Hem0_1 LeftUpperLeg:0.8028 Hips:0.1965
+Hem0_2 LeftUpperLeg:0.8159 Hips:0.1769 RightUpperLeg:0.0071
+Hem0_3 LeftUpperLeg:0.5590 RightUpperLeg:0.2520 Hips:0.1890
+Hem0_4 RightUpperLeg:0.6243 LeftUpperLeg:0.1961 Hips:0.1795
+Hem0_5 RightUpperLeg:0.8198 Hips:0.1720 LeftUpperLeg:0.0081
+Hem0_6 RightUpperLeg:0.8188 Hips:0.1803
+Hem0_7 RightUpperLeg:0.6841 Hips:0.1703 LeftUpperLeg:0.1455
+Hem1_0 LeftUpperLeg:0.6964 RightUpperLeg:0.1611 Hips:0.1011 LeftLowerLeg:0.0414
 Hem1_1 LeftUpperLeg:0.8437 Hips:0.1000 LeftLowerLeg:0.0559
-Hem1_2 LeftUpperLeg:0.8258 Hips:0.1001 LeftLowerLeg:0.0647 RightUpperLeg:0.0093
-Hem1_3 LeftUpperLeg:0.5923 RightUpperLeg:0.2554 Hips:0.1023 LeftLowerLeg:0.0501
-Hem1_4 RightUpperLeg:0.5900 LeftUpperLeg:0.2514 Hips:0.1026 RightLowerLeg:0.0560
-Hem1_5 RightUpperLeg:0.8253 Hips:0.1001 RightLowerLeg:0.0687 LeftUpperLeg:0.0059
-Hem1_6 RightUpperLeg:0.8236 Hips:0.1000 RightLowerLeg:0.0760
-Hem1_7 RightUpperLeg:0.6987 LeftUpperLeg:0.1491 Hips:0.1011 RightLowerLeg:0.0511
+Hem1_2 LeftUpperLeg:0.8259 Hips:0.1001 LeftLowerLeg:0.0647 RightUpperLeg:0.0093
+Hem1_3 LeftUpperLeg:0.5923 RightUpperLeg:0.2554 Hips:0.1023 LeftLowerLeg:0.0500
+Hem1_4 RightUpperLeg:0.5901 LeftUpperLeg:0.2514 Hips:0.1026 RightLowerLeg:0.0559
+Hem1_5 RightUpperLeg:0.8254 Hips:0.1001 RightLowerLeg:0.0686 LeftUpperLeg:0.0059
+Hem1_6 RightUpperLeg:0.8237 Hips:0.1000 RightLowerLeg:0.0760
+Hem1_7 RightUpperLeg:0.6998 LeftUpperLeg:0.1487 Hips:0.1011 RightLowerLeg:0.0504

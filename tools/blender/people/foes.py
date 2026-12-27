@@ -75,7 +75,8 @@ class Foe(Fellow):
 
     def stole(s, x=.074, h=.007, z0=.70):
         """The Congregation's: green of old weed, a knot worked into both ends."""
-        v, F = s.over(x, z0, .066, h, meet=.034); s.P.put("stole", v, F, "#33392f", .0022, 1, .85); n = noise(v, .05, 9); z = v[:, 2] - z0 + .70; e = np.exp(-((z - .765) / .004) ** 2) + np.exp(-((z - .845) / .004) ** 2) + np.exp(-((np.abs(z - .805) - .020 * np.abs(np.sin((np.abs(v[:, 0]) - x) * 95))) / .004) ** 2) * (np.abs(z - .805) < .026); s.P.paint("stole", np.clip(mix(np.tile(hexc("#33392f"), (len(v), 1)) * (1 + .12 * n)[:, None], "#8f8468", np.clip(e, 0, 1) * .75), 0, 1))
+        v, F = s.over(x, z0, .066, h, meet=.034); v = np.asarray(v, float).copy(); lo = smoothstep((1.30 - v[:, 2]) / .30); sd = np.sign(v[:, 0]); front_ = v[:, 1] < 0; u_ = (np.abs(v[:, 0]) - x) / .033; v[:, 1] -= front_ * lo * (.0060 * np.sin(v[:, 2] * 15 + sd * 1.4) + .0050 * np.sin(u_ * 2.6 + v[:, 2] * 7 + sd) + .0060); v[:, 0] += front_ * lo * (.0080 * np.sin(v[:, 2] * 8.5 + sd * 2.0) + sd * .010 * lo); v[:, 2] += front_ * smoothstep((z0 + .10 - v[:, 2]) / .10) * (.012 * sd + .008 * u_)  # it hangs from the neck and has been wet: it waves, and its ends are not level
+        s.P.put("stole", v, F, "#33392f", .0022, 1, .85); n = noise(v, .05, 9); z = v[:, 2] - z0 + .70; e = np.exp(-((z - .765) / .004) ** 2) + np.exp(-((z - .845) / .004) ** 2) + np.exp(-((np.abs(z - .805) - .020 * np.abs(np.sin((np.abs(v[:, 0]) - x) * 95))) / .004) ** 2) * (np.abs(z - .805) < .026); s.P.paint("stole", np.clip(mix(np.tile(hexc("#33392f"), (len(v), 1)) * (1 + .12 * n)[:, None], "#8f8468", np.clip(e, 0, 1) * .75), 0, 1))
 
     def baldric(s, col="#8b836f", edge="#1b1b1c", w=.074, h=.0035, n=110, m=11):
         """The broad linen sash the men at a funeral wear, from one shoulder to the other hip."""
@@ -156,7 +157,7 @@ def hearer(s):
     s.base("#33342f", "#7f7a69"); s.coat_over("#8b8571", "#5e5a4d", hem=.40, last=-.62, flare=(lambda a: 0 * a + .11,) * 2, folds=(8, .003, .030), sleeve=(1.0, 1.0), sleeve_ease=.034, cuff_ease=.060, ease_above=.034, ease_waist=.046, d=.014, cloth=dict(bend=.3, gsm=.45, bdamp=1.0, frames=60), collar=False); s.P.pop("scollar", None); s.stole(h=.022)
     V = np.asarray(s.P["coat"][0], float); n1, n2 = noise(V, .16, 51), noise(V, .035, 52); rgb = s.P.vc["coat"][0]; wet = smoothstep((.70 + .14 * n1 - V[:, 2]) / .22); rgb = mix(rgb, "#5a5a4b", .72 * wet)
     for zt in (.74, .90): rgb = mix(rgb, "#aaa28a", .6 * np.exp(-((V[:, 2] - zt - .040 * n1 - .008 * n2) / .007) ** 2))
-    s.P.paint("coat", np.clip(rgb, 0, 1), None, np.clip(.88 - .35 * wet, .3, 1)); s.tear("coat", .9, .08, 7); s.short("#2d2a26", seed=22, n=620); s.stitches(); s.LONG = ("coat",); s.finish(); s.cut_legs(.58)
+    s.P.paint("coat", np.clip(rgb, 0, 1), None, np.clip(.95 - .16 * wet, .3, 1)); s.tear("coat", .9, .08, 7); s.short("#2d2a26", seed=22, n=620); s.stitches(); s.LONG = ("coat",); s.finish(); s.cut_legs(.58)
 
 
 class Gutter(Drowned, Foe):
@@ -505,7 +506,8 @@ class Mouth(Bishop):
         """What stands in the open mouth: light, brightest far down."""
         H = s.J["Head"]; q = s.b.V[s.b.bone(("Head", "Jaw")) > .4] - H; q = q[q[:, 1] < -.07]; at = lambda x: q[np.argsort(np.hypot(q[:, 0] - x, q[:, 2] + .0185))[:6], 1].mean(); G = []
         for a in np.linspace(-1, 1, 15): x = .0215 * a; y = at(x); hi = -.0185 + .0015 * (1 - a * a); lo = -.0195 - .043 * max(1 - a * a, 0) ** .6; G.append([[x, y - .0012 + .0045 * np.sin(np.pi * t) * (1 - a * a), hi + (lo - hi) * t] for t in np.linspace(0, 1, 11)])
-        G = np.array(G); F = T.grid_faces(15, 11); v = G.reshape(-1, 3); k = v[F[:, :3]]; F = F if np.cross(k[:, 1] - k[:, 0], k[:, 2] - k[:, 0])[:, 1].mean() < 0 else F[:, ::-1]; a = np.repeat(np.linspace(-1, 1, 15), 11); t = np.tile(np.linspace(0, 1, 11), 15); g = np.clip(np.clip(1 - (a / .62) ** 2, 0, 1) * np.exp(-((t - .60) / .20) ** 2) * (1 + .35 * np.sin(a * 21 + t * 9)), 0, 1); s.P.put("maw", s.head(H + v), F, "#2a1c30", 0, 0, .3); s.P.paint("maw", mix(np.tile(hexc("#1e1c1f"), (len(v), 1)), "#6a5a72", g), g); s.rigid["maw"] = "Head"
+        G = np.array(G); F = T.grid_faces(15, 11); v = G.reshape(-1, 3); k = v[F[:, :3]]; F = F if np.cross(k[:, 1] - k[:, 0], k[:, 2] - k[:, 0])[:, 1].mean() < 0 else F[:, ::-1]; a = np.repeat(np.linspace(-1, 1, 15), 11); t = np.tile(np.linspace(0, 1, 11), 15); g = np.clip(np.clip(1 - (a / .9) ** 2, 0, 1) * smoothstep((t - .25) / .5) * (.10 + .75 * (1 - np.abs(np.sin(a * 7 + 1.7 * np.sin(t * 5)))) ** 3), 0, 1)  # threads of light far back, not one lump
+        g = g * .75; s.P.put("maw", s.head(H + v), F, "#2a1c30", 0, 0, .3); s.P.paint("maw", mix(np.tile(hexc("#1e1c1f"), (len(v), 1)), "#6a5a72", g), g); s.rigid["maw"] = "Head"
 
     def slit(s, k, n, z, seed, wide=.020):
         """Splits a cloth from the hem upward into uneven strips."""

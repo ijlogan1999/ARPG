@@ -5,6 +5,7 @@ Under review: 12 townspeople, two playable bodies (gunfighter, zealot) and 14 en
 * `women_full.jpg` (standing, walking), `women_upper.jpg` (close). Left to right, in the close picture row by row: Ada (a child), Adelaide, Constance, Delphine, Ruth, townswoman, Winifred.
 * `men_and_players_full.jpg`, `men_and_players_upper.jpg`, same layout: Amos, Dutch, Ozias, Silas, townsman, gunfighter, zealot. (The order may start with other men; go by the clothes: long tan coat = gunfighter, bandaged fists = zealot.)
 * `enemies_1` to `enemies_6`: one row per enemy: standing, walking, two attacks, dead. 1 the Tide-Bishop in three shapes; 2 brine spitter, congregation gunman, drowned diver; 3 lantern deacon, wreck captain, gill-touched gutter; 4 grey husk, hearer, scarecrow; 5 orchard father as farmer, as tree, Nell Greeley (her sewn mouth is intended); 6 dockhand, pale usher.
+* `enemies_faces.jpg`: heads close up, row by row: Tide-Bishop in three shapes, spitter; gunman, diver, deacon, captain; gutter, husk, hearer, scarecrow; orchard father twice, Nell, dockhand.
 
 Ignore the interface, the train, the ground, the lamp posts and the labels.
 
