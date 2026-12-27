@@ -783,3 +783,7 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D869. Blouses run up under the collar and reach the lapels. Reason: the narrow panel left a notch of coat colour and read as a cut-out.
 - D870. Shirt sleeves have a few long folds instead of many small ones. Reason: the small ones looked like clay.
 - D871. Pictures for reviews show the players' bodies in their own fighting stance as well; the check that arms hang applies to resting poses only. Reason: the Zealot was judged by a townsman's pose he never takes in the game.
+- D872. Every piece of a person takes colour and relief only from its own original, not from all pieces together. Reason: rays that hit the neighbouring piece, or nothing, painted black spots, pale lines and foreign patches at every seam between two pieces.
+- D873. Skin that lies wholly under the gunman's fish skin is left out of the game model. Reason: thinned out it came through the mask, which the old textures had hidden by accident.
+- D874. The Zealot's fingers are fixed as sculpted, closed; no movement drives them. Reason: Unity passes only part of a thumb's bending on, so the thumb stood out from the fist.
+- D875. Blouses have a button band, small buttons and folds gathered at the collar. Reason: the blank panel read as a bib.

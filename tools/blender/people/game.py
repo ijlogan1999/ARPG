@@ -20,7 +20,8 @@ SHARE.update(skirt=(1500, 1, "wool"), belt=(300, .7, "leather"), buckle=(60, .6,
 if "shawl" in D["names"]: SHARE.update(coat=(4200, 1, "wool"))
 SHARE.update(mask=(900, 1.3, "leather"), stitches=(180, .8, "linen"), stole=(320, 1, "linen"), bib=(260, 1, "rubber"), tag=(16, 1, "linen"), gun_R=(700, .8, "iron"), drum_R=(220, .8, "iron"), wood_R=(160, .8, "wood"), haft_R=(48, .7, "wood"), haft_L=(48, .7, "wood"), blade_R=(90, .8, "iron"), blade_L=(90, .8, "iron"))
 if ID == "enemy_grey_husk": SHARE.update(pshirt=(1500, 1, "linen"), coat=(1300, 1, "linen"), ptrousers=(1500, 1, "linen"))
-if ID == "enemy_congregation_gunman": SHARE.update(coat=(3000, 1, "oilskin"))
+if ID == "enemy_congregation_gunman": SHARE.update(coat=(3000, 1, "oilskin"), mask=(2600, 1.3, "leather"))
+if "bib" in D["names"] and "vbuttons" in D["names"]: SHARE.update(bib=(700, 1, "linen"), collar=(900, 1, "wool"))
 if ID == "enemy_hearer": SHARE.update(coat=(3600, 1, "linen"))
 if ID == "enemy_gill_gutter": SHARE.update(apron=(600, 1, "rubber"), coat=(1700, 1, "linen"))
 SHARE.update(crape=(120, 1, "linen"), beard=(2600, 1.1, "hair"), cork=(2000, .9, "wood"), lid=(420, .9, "wood"), anchorchain=(1900, .7, "iron"), anchor=(700, .8, "iron"), helmet=(2200, 1.1, "iron"), glass=(240, 1.2, "eye"), corselet=(900, 1, "iron"), hose=(620, .8, "rubber"), lead=(260, .7, "iron"), LeftSole2=(60, .6, "iron"), RightSole2=(60, .6, "iron"))
@@ -176,6 +177,27 @@ def unfold(o, k, least=.45, turns=60):
     o.data.vertices.foreach_set("co", X.astype(np.float32).ravel()); o.data.update(); print("UNFOLDED", k, first, "->", int(bad.sum()), flush=True)
 
 
+def rim_of(o):
+    """A search tree over points along the open edges of a piece."""
+    from mathutils.kdtree import KDTree
+    c = {}
+    for f_ in o.data.polygons:
+        for e in f_.edge_keys: c[e] = c.get(e, 0) + 1
+    L_ = [o.data.vertices[a].co.lerp(o.data.vertices[b].co, u) for (a, b), n_ in c.items() if n_ == 1 for u in (0, .25, .5, .75)]; t_ = KDTree(len(L_)); [t_.insert(q, k_) for k_, q in enumerate(L_)]; t_.balance(); return t_
+
+
+def tree_of(o):
+    from mathutils.bvhtree import BVHTree
+    return BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [f_.vertices[:] for f_ in o.data.polygons])
+
+
+def bare(low_, over, reach=.018, edge=.010):
+    """Skin that lies wholly under another piece is never seen; thinned out it would only come through. It goes, but for a margin along the edges and holes."""
+    import bmesh
+    t_, rim = tree_of(over), rim_of(over); under = [t_.find_nearest(v.co, reach)[0] is not None and rim.find(v.co)[2] > edge for v in low_.data.vertices]
+    bm = bmesh.new(); bm.from_mesh(low_.data); bm.verts.ensure_lookup_table(); g = [f_ for f_ in bm.faces if all(under[v.index] for v in f_.verts)]; n_ = len(g); bmesh.ops.delete(bm, geom=g, context="FACES"); bm.to_mesh(low_.data); bm.free(); low_.data.update(); print("BARE", low_.name, "under", over.name, n_, flush=True)
+
+
 def apply(o, m): only(o); bpy.ops.object.modifier_apply(modifier=m.name)
 
 
@@ -200,26 +222,54 @@ for k in names:
     sg = {l.vertex_groups[b_].index: g_ for b_, g_ in ((bone(a_ + q), g_) for a_, g_ in (("Left", 1), ("Right", -1)) for q in ("UpperLeg", "LowerLeg")) if b_ in l.vertex_groups}; part_legs(l, k, np.array([sum(sg.get(q.group, 0) * q.weight for q in v.groups) for v in l.data.vertices]))
     fallen(l, k); l["share"] = share; LOW.append(l); print("PART", k, c, "->", tris(l), "%.1f s" % (time.time() - T0), flush=True)
 
+by_ = {l.name[2:]: l for l in LOW}
+if "gunman" in str(ID): bare(by_["body"], by_["mask"])
+
 # one sheet
 for l in LOW:
     only(l); l.data.uv_layers.new(name="UVMap"); bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.smart_project(angle_limit=np.radians(72), island_margin=.0, area_weight=.3, correct_aspect=False, scale_to_bounds=False); bpy.ops.uv.average_islands_scale(); bpy.ops.object.mode_set(mode="OBJECT")
     P = np.array([[*l.data.vertices[i].co] for i in range(len(l.data.vertices))]); U = np.empty(len(l.data.loops) * 2, np.float32); l.data.uv_layers[0].data.foreach_get("uv", U); U = U.reshape(-1, 2); l.data.calc_loop_triangles(); T = np.array([t.loops[:] for t in l.data.loop_triangles]); vi = np.array([q.vertex_index for q in l.data.loops]); X = P[vi[T]]; a3 = np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1).sum(); u = U[T]; e, g = u[:, 1] - u[:, 0], u[:, 2] - u[:, 0]; a2 = np.abs(e[:, 0] * g[:, 1] - e[:, 1] * g[:, 0]).sum(); U *= np.sqrt(a3 / a2) * l["share"]; l.data.uv_layers[0].data.foreach_set("uv", U.ravel())
-only(*LOW); bpy.ops.object.join(); low = bpy.context.view_layer.objects.active; low.name = ID + "_LOD0"; low.data.name = low.name
+for i_, l in enumerate(LOW): at_ = l.data.attributes.new("part", "INT", "FACE"); at_.data.foreach_set("value", np.full(len(l.data.polygons), i_, np.int32))
+PARTS = [l.name[2:] for l in LOW]; only(*LOW); bpy.ops.object.join(); low = bpy.context.view_layer.objects.active; low.name = ID + "_LOD0"; low.data.name = low.name
 bpy.ops.object.mode_set(mode="EDIT"); bpy.ops.mesh.select_all(action="SELECT"); bpy.ops.uv.select_all(action="SELECT"); bpy.ops.uv.pack_islands(rotate=True, scale=True, margin_method="ADD", margin=3 / SIZE, shape_method="CONCAVE"); bpy.ops.object.mode_set(mode="OBJECT"); print("SHEET %.1f s" % (time.time() - T0), tris(low), "triangles", flush=True)
 
 # bake
 s = hl.gpu(32, (64, 64), False); s.cycles.bake_type = "NORMAL"; bk = s.render.bake; bk.use_selected_to_active = True; bk.cage_extrusion = .012; bk.max_ray_distance = .030; bk.margin = 8
 m = hl.principled("M_" + ID); low.data.materials.clear(); low.data.materials.append(m); t, N, b = nodes(m); im = N.new("ShaderNodeTexImage"); N.active = im
-def image(n, data): i = bpy.data.images.new(n, SIZE, SIZE, alpha=False, float_buffer=False); i.colorspace_settings.name = "Non-Color" if data else "sRGB"; im.image = i; return i
+def image(n, data): i = bpy.data.images.new(n, SIZE, SIZE, alpha=True, float_buffer=False); i.generated_color = (0, 0, 0, 0); i.colorspace_settings.name = "Non-Color" if data else "sRGB"; im.image = i; return i
 def grab(i): a = np.empty(SIZE * SIZE * 4, np.float32); i.pixels.foreach_get(a); return a.reshape(SIZE, SIZE, 4)
 def store(i, n): i.filepath_raw = os.path.join(OUT, "T_%s_%s.png" % (ID, n)); i.file_format = "PNG"; i.save()
-only(low, *HIGH); bpy.context.view_layer.objects.active = low; R = {}
+ONE = {}
+for i_, k in enumerate(PARTS):  # each piece by itself: beside another one it would take that one's colour, or none
+    import bmesh
+    o_ = low.copy(); o_.data = low.data.copy(); hl.link(o_); bm = bmesh.new(); bm.from_mesh(o_.data); la = bm.faces.layers.int["part"]; bmesh.ops.delete(bm, geom=[f_ for f_ in bm.faces if f_[la] != i_], context="FACES"); bm.to_mesh(o_.data); bm.free(); o_.hide_render = True; ONE[k] = o_
+def apart(ty, **kw):
+    bk.margin = 0; first = True; low.hide_render = True  # the light models would darken the creases of the high one: only the one being baked may be there, and that one Blender leaves out
+    for h in HIGH:
+        k = h.name[2:]
+        if k not in ONE or not len(ONE[k].data.polygons): continue
+        ONE[k].hide_render = False; only(ONE[k], h); bpy.ops.object.bake(type=ty, use_clear=first, **kw); first = False; ONE[k].hide_render = True
+    bk.margin = 8; low.hide_render = False
+def spread(i, turns=24):
+    """Fills what no ray has reached, and the seams, from the nearest points that have a colour."""
+    a = grab(i); have = a[..., 3] > .5
+    for _ in range(turns):
+        c, n_ = np.zeros_like(a[..., :3]), np.zeros(have.shape, np.float32)
+        for ax, d_ in ((0, 1), (0, -1), (1, 1), (1, -1)): q = np.roll(have, d_, ax); c += np.roll(a[..., :3], d_, ax) * q[..., None]; n_ += q
+        new_ = ~have & (n_ > 0); a[new_, :3] = c[new_] / n_[new_][:, None]; have |= new_
+    a[..., 3] = 1; i.pixels.foreach_set(a.astype(np.float32).ravel()); i.update()
+R = {}
 for n, ty, data in (("Normal", "NORMAL", True), ("BaseColor", "DIFFUSE", False), ("rough", "ROUGHNESS", True), ("ao", "AO", True), *((("Emissive", "EMIT", False),) if any(k + "|VE" in D for k in names) else ())):
-    R[n] = image(n, data); kw = dict(pass_filter={"COLOR"}) if ty == "DIFFUSE" else {}; s.cycles.samples = 32 if ty != "AO" else 96; bpy.ops.object.bake(type=ty, **kw); print("BAKED", n, "%.1f s" % (time.time() - T0), flush=True)
+    R[n] = image(n, data); kw = dict(pass_filter={"COLOR"}) if ty == "DIFFUSE" else {}; s.cycles.samples = 32 if ty != "AO" else 96
+    if ty == "AO": only(low, *HIGH); bpy.ops.object.bake(type=ty, **kw)
+    else: apart(ty, **kw); spread(R[n])
+    print("BAKED", n, "%.1f s" % (time.time() - T0), flush=True)
 hl_ = R["weave"] = image("weave", True)
 for h in HIGH:  # which parts are cloth
     t2, N2, b2 = nodes(h.data.materials[0]); L2 = t2.links; [L2.remove(q) for n_ in ("Emission Color", "Emission Strength") for q in list(b2.inputs[n_].links)]; w_ = WOVEN.get(SHARE.get(h.name[2:], OTHER)[2], 0.0); b2.inputs["Emission Color"].default_value = (w_, w_, w_, 1); b2.inputs["Emission Strength"].default_value = 1
-s.cycles.samples = 8; bpy.ops.object.bake(type="EMIT")
+s.cycles.samples = 8; apart("EMIT"); spread(R["weave"])
+for o_ in ONE.values(): bpy.data.objects.remove(o_)
+only(low, *HIGH); low.data.attributes.remove(low.data.attributes["part"])
 if "parted" in low.data.attributes:  # the legs back to where they belong
     X = np.empty(len(low.data.vertices) * 3, np.float32); low.data.vertices.foreach_get("co", X); d = np.empty(len(low.data.vertices), np.float32); low.data.attributes["parted"].data.foreach_get("value", d); X[0::3] -= d; low.data.vertices.foreach_set("co", X); low.data.attributes.remove(low.data.attributes["parted"]); low.data.update()
 low.data.calc_loop_triangles(); T3 = [t_ for t_ in low.data.loop_triangles]; U3 = low.data.uv_layers[0].data; q_ = [(t_.area, abs((U3[t_.loops[1]].uv - U3[t_.loops[0]].uv).cross(U3[t_.loops[2]].uv - U3[t_.loops[0]].uv)) / 2, SHARE and 1) for t_ in T3]; r_ = np.array([(b_ / a_) ** .5 for a_, b_, _ in q_ if a_ > 1e-6]); open(os.path.join(OUT, ID + "_uv.txt"), "w").write("%.4f" % float(np.median(r_))); print("UV PER METRE %.3f" % np.median(r_), flush=True)

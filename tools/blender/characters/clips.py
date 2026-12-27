@@ -426,7 +426,7 @@ GAITS = {
 SCHOLAR = pose(BOOK, spi_p=-3, spi_y=2, hip_u=-0.012, hip_f=-0.045, pel_y=-6, head_p=20, head_y=-4, rh_r=0.22, rh_u=1.02, rh_f=0.12, rg=0.2, rf_r=0.10, rf_f=-0.10, rf_y=-16, lf_r=-0.09, lf_f=0.14)
 GUNMAN = pose(hip_r=0.055, hip_u=-0.03, pel_r=5, spi_r=-6, spi_p=3, pel_y=-20, spi_y=12, head_y=8, head_p=4, head_r=3, rh_r=0.36, rh_u=0.88, rh_f=0.10, rg=0.75, lh_r=-0.36, lh_u=0.94, lh_f=0.02, le_r=-1, lg=0.4,
               rf_r=0.12, rf_f=-0.10, rf_y=-28, lf_r=-0.17, lf_f=0.16, lf_y=22, lf_p=4)
-BOXER = pose(hip_u=-0.13, hip_f=0.03, pel_y=-18, spi_p=20, spi_y=2, head_p=-14, head_y=16, rs=8, ls=8, rh_r=0.22, rh_u=1.16, rh_f=0.30, re_r=0.8, re_u=-0.8, re_f=-0.2, rg=1,
+BOXER = pose(hip_u=-0.13, hip_f=0.03, pel_y=-18, spi_p=20, spi_y=2, head_p=-14, head_y=16, rs=8, ls=8, rh_r=0.22, rh_u=1.16, rh_f=0.30, re_r=0.8, re_u=-0.8, re_f=-0.2, rg=1, rt=62, lt=62,
              lh_r=-0.22, lh_u=1.20, lh_f=0.40, le_r=-0.8, le_u=-0.8, le_f=-0.2, lg=1, rf_r=0.22, rf_f=-0.20, rf_y=-34, lf_r=-0.22, lf_f=0.18, lf_y=16)
 
 
