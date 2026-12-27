@@ -43,7 +43,7 @@ class Fellow(Person):
         """Short hair; under a cap only what shows below the band."""
         if cap is not None:
             s.slick(col, .10, seed); V, F, *r = s.P["hair"]; top = s.J2["Head"][2] + .092; keep = np.asarray(V)[:, 2] < top; s.P["hair"] = (V, [t for t in F if keep[list(t)].all()], *r); return
-        s.hair(n=int(n * 1.7), seed=seed); V, F, _c, *r = s.P["hair"]; R_ = np.asarray(V, float).reshape(-1, 5, 3); m_ = R_.mean(1, keepdims=True); V = (m_ + (R_ - m_) * fat).reshape(-1, 3).astype(np.float32); s.P["hair"] = (V, F, col, *r); vc = s.P.vc["hair"][0]; g = vc.mean(1, keepdims=True) / vc.mean(); s.P.paint("hair", np.clip(hexc(col) * (.86 + .14 * g), 0, 1))
+        s.hair(n=int(n * 1.7), seed=seed); V, F, _c, *r = s.P["hair"]; R_ = np.asarray(V, float).reshape(-1, 5, 3); m_ = R_.mean(1, keepdims=True); o_ = (R_ - m_) * fat; n_ = m_ - s.head(np.array([s.J["Head"] + [0, .01, .05]]))[0]; n_ = n_ / np.maximum(np.linalg.norm(n_, axis=2, keepdims=True), 1e-6); h_ = (o_ * n_).sum(2, keepdims=True); o_ = (o_ - h_ * n_) * 1.45 + h_ * n_ * .55; V = (m_ + o_).reshape(-1, 3).astype(np.float32); s.P["hair"] = (V, F, col, *r); vc = s.P.vc["hair"][0]; g = vc.mean(1, keepdims=True) / vc.mean(); s.P.paint("hair", np.clip(hexc(col) * (.86 + .14 * g), 0, 1))
         s.scalp(col="#%02x%02x%02x" % tuple(int(.5 * int(col[k:k + 2], 16)) for k in (1, 3, 5)))
 
     def finish(s, sleeves=False):

@@ -790,3 +790,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D876. The colour of the lips lies on the lips, 18 mm higher than before, and the women's lips are set back at that same height. Reason: every chin was red and the upper lip still stood out like a snout.
 - D877. Ada has a chin, a longer nose and a smaller mouth than the plain child shape gives. Reason: pushed beyond its measure the child shape lost its chin.
 - D878. The stole hangs in waves with uneven ends, the robe is matt when wet, the light in the bishop's throat is threads far back. Reason: boards, satin and a sweet.
+- D879. The Zealot stands in a boxer's guard: fists below the chin, one ahead, wrists straight. Reason: with hanging wrists he seemed to hold a steering wheel, and the stance is a player's first look at him.
+- D880. Lips keep nearly the colour of the skin, each person by an own measure; the women's mouths are wider and their lids lower. Reason: painted, pursed mouths and staring eyes made one mask of them.
+- D881. The bishop's cheeks stretch with the open jaw, and its corners are round. Reason: a straight flap looks like a ventriloquist's dummy.
+- D882. Short hair lies in flat, broad locks; brims are 5.5 mm thick and no hair stands through them. Reason: round cords looked like a knitted cap.
+- D883. The spitter's throat begins inside the jaw and has no rings. Reason: it looked like a striped bib.

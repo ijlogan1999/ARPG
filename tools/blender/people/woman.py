@@ -308,10 +308,10 @@ class Woman(Person):
     def hat_(s, col, prof, lift, back, up, off=.012):
         """prof: brim to crown as (distance from the head, height). back: how much lower the brim is behind; up: how far one side is turned up."""
         H = s.J["Head"]; th = np.linspace(-np.pi, np.pi, 73); hd = s.b.bone(("Head",)) > .5; W = s.b.V[hd]; q = W[np.abs(W[:, 2] - H[2] - .060) < .007]; q = q[np.abs(q[:, 0]) < .082]; m = q[:, :2].mean(0); r = T.hull_radius(q[:, :2] - m, np.zeros(2)); r = np.interp(th, np.append(T.TH, np.pi), np.append(r, r[0])) + off; back = back * smoothstep((np.abs(th) - 1.2) / 1.6); up = up * np.exp(-((th - 1.1) / .5) ** 2)
-        ring = lambda a, z, k=0: np.stack([m[0] + (r + a) * np.sin(th), m[1] - (r + a) * np.cos(th), H[2] + lift + z + k], 1); R = np.array([ring(a, z, (back + up * (z < 0)) * (z < .012) + .5 * back * (.012 <= z < .05)) for a, z in prof]); s.crown("hat", R, .003, col, .0030, .9)
+        ring = lambda a, z, k=0: np.stack([m[0] + (r + a) * np.sin(th), m[1] - (r + a) * np.cos(th), H[2] + lift + z + k], 1); R = np.array([ring(a, z, (back + up * (z < 0)) * (z < .012) + .5 * back * (.012 <= z < .05)) for a, z in prof]); s.crown("hat", R, .0055, col, .0030, .9)
         rib = np.array([ring(a, z, back * .75) for a, z in ((.0010, .004), (.0034, .006), (.0022, .030), (-.0010, .032))]); n = len(th); i = np.arange(4 * n).reshape(4, n); s.P.put("ribbon", s.head(rib.reshape(-1, 3)), np.stack([i[:-1, :-1], i[:-1, 1:], i[1:, 1:], i[1:, :-1]], -1).reshape(-1, 4), "#1c1a19", 0, 0, .6)
         if "hair" not in s.P: return
-        V, F, *q = s.P["hair"]; h0 = s.head(np.array([H + [0, 0, lift + .005]]))[0]; keep = np.asarray(V)[:, 2] < h0[2]; s.P["hair"] = (V, [t for t in F if keep[list(t)].any()], *q)
+        V, F, *q = s.P["hair"]; h0 = s.head(np.array([H + [0, 0, lift - .010]]))[0]; keep = np.asarray(V)[:, 2] < h0[2]; s.P["hair"] = (V, [t for t in F if keep[list(t)].all()], *q)
 
 
 def braids(s, col, seed=6):
