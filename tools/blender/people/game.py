@@ -37,7 +37,7 @@ SHARE.update(braids=(900, .8, "hair"), ribbonL=(40, .5, "linen"), ribbonR=(40, .
 if ID in ("gunfighter", "zealot"): SHARE.update(body=(6500, 1.7, "skin"), pshirt=(900, 1, "linen"), waistcoat=(2200, 1, "wool"), vbuttons=(160, .7, "iron"), lace=(120, .8, "linen"), rounds=(540, .8, "iron"), collar=(1100, 1, "wool"), hatband=(120, .8, "linen"), hat=(1500, 1.1, "wool"), hair=(2600, .9, "hair"), coat=(9000, 1, "wool"), ptrousers=(2600, 1, "wool"), lapelLeft=(300, 1, "wool"), lapelRight=(300, 1, "wool"), LeftBoot=(800, 1, "leather"), RightBoot=(800, 1, "leather"), wrapLeft=(1500, 1.2, "linen"), wrapRight=(1500, 1.2, "linen"), handLeft=(700, 1.2, "linen"), handRight=(700, 1.2, "linen"), lacehem=(700, 1, "linen"), fistchain=(2600, .8, "iron"))
 if ID in ("npc_silas_penhallow", "npc_ozias_pell"): SHARE.update(pshirt=(1900, 1, "linen"), coat=(1500, 1, "wool"))
 if ID == "npc_winifred_oakes": SHARE.update(coat=(3000, 1, "knit"))
-if ID.startswith("npc_") and {"skirt", "apron", "belt", "brooch", "braids", "scarf"} & set(map(str, D["names"])) or "nell" in ID: SHARE.update(hair=(1500 if "scarf" in D["names"] else 4600, 1.0, "hair"), wisps=(700, .7, "hair"), bun=(260, .8, "hair"))
+if ID.startswith("npc_") and {"skirt", "apron", "belt", "brooch", "braids", "scarf"} & set(map(str, D["names"])) or "nell" in ID: SHARE.update(hair=(1500 if "scarf" in D["names"] else 7000, 1.2, "hair"), wisps=(700, .7, "hair"), bun=(260, .8, "hair"))
 if ID in ("npc_silas_penhallow", "enemy_hearer", "enemy_gill_gutter"): SHARE.update(hair=(6500, 1.2, "hair"))  # bareheaded with short hair: with fewer triangles the locks break into strips
 OTHER = (400, 1, "wool")
 

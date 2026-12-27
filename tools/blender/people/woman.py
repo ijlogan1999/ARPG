@@ -163,31 +163,31 @@ class Woman(Person):
             F = T.grid_faces(n, 13); q = V.reshape(-1, 3)[F[:, :3]]; o = np.repeat(N, 13, 0)[F[:, 0]]; turn = (np.cross(q[:, 1] - q[:, 0], q[:, 2] - q[:, 0]) * o).sum() < 0; F = F[:, ::-1] if turn else F
             e = np.unique(np.linspace(0, n - 1, 8 if tied else 10).round().astype(int)); f_ = T.grid_faces(len(e), 3); s.few.append((V[e][:, [0, 6, 12]].reshape(-1, 3), f_[:, ::-1] if turn else f_))
             g = tone * (.90 + .10 * np.sin(a[None] * 15 + ph[0] + 1.5 * np.sin(u * 5 + ph[1])[:, None]) - .16 * a[None] ** 4) * (.86 + .14 * smoothstep(u / .15))[:, None]; L.append((V.reshape(-1, 3), F)); C.append(np.stack([g.ravel(), np.full(g.size, grey * rng.uniform(.35, 1.05))], 1))
-        full = tied and getattr(s, "FULL", False); tone = lambda: rng.uniform(.86, 1.12) if full else rng.uniform(.90, 1.10); u = np.linspace(0, 1, 26)[:, None]
+        full = tied and getattr(s, "FULL", False); tone = lambda: rng.uniform(.74, 1.20) if full else rng.uniform(.90, 1.10); u = np.linspace(0, 1, 26)[:, None]
         if tied:
             d1 = c - cen; d1 = d1 / np.linalg.norm(d1); S = []
             for side in (0, w - 1):  # along the hairline, one every few millimetres
                 E = G[:, side]; l = np.append(0, np.cumsum(np.linalg.norm(np.diff(E, axis=0), axis=1))); keep = E[:, 2] - H[2] < (.119 if full else .062); l = l[keep]; E = E[keep]
-                for q in np.arange(.004, l[-1], .0090): S.append((np.array([np.interp(q + rng.uniform(-.002, .002), l, E[:, k]) for k in range(3)]), 0))
-            for y in np.concatenate([np.linspace(-.104, -.040, 17), np.linspace(-.033, .055, 12)]):  # and along the parting, to both sides of it
+                for q in np.arange(.004, l[-1], .0055 if full else .0090): S.append((np.array([np.interp(q + rng.uniform(-.002, .002), l, E[:, k]) for k in range(3)]), 0))
+            for y in np.concatenate([np.linspace(-.104, -.040, 26 if full else 17), np.linspace(-.033, .055, 20 if full else 12)]):  # and along the parting, to both sides of it
                 for sx in (1, -1): S.append((lay(np.array([[H[0] + part + sx * .0026, H[1] + y, H[2] + .125]]) - cen)[0][0], sx))
             for p, sx in S:
                 d0 = (p - cen) / np.linalg.norm(p - cen); sg = sx or (1 if p[0] > H[0] + part * (d0[2] > .5) else -1); front = smoothstep((.25 - d0 @ d1) / .9); mid = np.array([sg * .95, .10 + .35 * (d0[1] > -.2), np.clip(d0[2] * .62 + .08, -.45, .70)]); mid = mid * front + (d0 + d1) * .5 * (1 - front) + [sg * .12 * (1 - front), 0, 0]; k_ = np.clip((-.030 - (p[1] - H[1])) / .074, 0, 1) if sx else 0; k_ = k_ * (.30 if full else 1); mid = mid if not sx else np.array([sg * (1.0 + .15 * k_), .25 - 1.05 * k_, .46 - .10 * k_])  # from the parting the hair falls over the temple first and goes back from there
                 D = d0 * (1 - u) ** 2 + 2 * mid * u * (1 - u) * 1.0 + d1 * u ** 2; P, N = lay(D); P[0] = p; hz = P[:, 2] - H[2]; P = P + N * ((.0042 if full else .0016) * np.sin(2 * np.pi * u[:, 0] * 3.2 + d0[2] * 4) * smoothstep(u[:, 0] / .2) * smoothstep((1 - u[:, 0]) / .2))[:, None]
                 if full:
                     E_ = np.concatenate([G[:, 0], G[:, w - 1]]); near = np.exp(-(T.cKDTree(E_[E_[:, 2] - H[2] > .03]).query(P)[0] / .016) ** 2); wv = (.0042 * np.sin(2 * np.pi * u[:, 0] * 3.2 + d0[2] * 4) * smoothstep(u[:, 0] / .2) * smoothstep((1 - u[:, 0]) / .2)); P = P - N * ((wv + .0030) * near)[:, None]
-                lock(P, N, rng.uniform(.010, .021), rng.uniform(.0002, .0016 if full else .0020), tone(), tip=.18, root=.05 if sx else .12)
+                lock(P, N, rng.uniform(.0055, .0135) if full else rng.uniform(.010, .021), rng.uniform(.0002, .0026 if full else .0020), tone(), tip=.18, root=.05 if sx else .20 if full else .12)
         else:
-            for layer, step in ((0, 7), (1, 9)):
+            for layer, step in ((0, 4), (1, 5)):
                 for j0 in range(0, w, step):
                     j = float(np.clip(j0 + rng.uniform(-2, 2), 0, w - 1)); a0 = m - 1; a1 = rng.uniform(0, 3) if layer == 0 else rng.uniform(1, 13); r_ = a0 + (a1 - a0) * u[:, 0]; jj = np.clip(j + 2.5 * np.sin(u[:, 0] * 5 + j) * u[:, 0], 0, w - 1); i0 = np.floor(r_).astype(int); k0 = np.floor(jj).astype(int); i1 = np.minimum(i0 + 1, m - 1); k1 = np.minimum(k0 + 1, w - 1); fr, fj = (r_ - i0)[:, None], (jj - k0)[:, None]
                     P = (G[i0, k0] * (1 - fj) + G[i0, k1] * fj) * (1 - fr) + (G[i1, k0] * (1 - fj) + G[i1, k1] * fj) * fr; top = H + [part, -.01, 0]; P[0] = P[0] * .35 + np.array([top[0], P[0][1], P[0][2]]) * .65
                     for _ in range(2): P[1:-1] = .25 * P[:-2] + .5 * P[1:-1] + .25 * P[2:]
                     N = (P - cen) * [1, 1, .4]; N /= np.linalg.norm(N, axis=1)[:, None]; P = np.concatenate([P, P[-1:] + (P[-1] - P[-2]) / max(np.linalg.norm(P[-1] - P[-2]), 1e-6) * rng.uniform(.003, .012) - N[-1:] * .004]); N = np.concatenate([N, N[-1:]])
-                    lock(P, N, rng.uniform(.012, .018), .0004 + layer * .0018 + rng.uniform(0, .0012), tone(), tip=.20, root=.10)
+                    lock(P, N, rng.uniform(.0065, .0125), .0004 + layer * .0018 + rng.uniform(0, .0022), rng.uniform(.74, 1.20), tip=.26, root=.10)
         V, F = f.join(L); C = np.concatenate(C); rgb = hexc(col) * C[:, :1]; g_ = np.clip(C[:, 1:], 0, .85); return V, F, np.clip(rgb * (1 - g_) + hexc("#8b867d") * g_, 0, 1)
 
-    def updo(s, col="#4a3a2c", grey=.15, bun=.034, at=(.012, .010), off=.006, part=.020, seed=3, ear=0, low=-.046, ang=(150, 142, 128, 110, 92, 76, 64, 50, 38)):
+    def updo(s, col="#4a3a2c", grey=.15, bun=.034, at=(.012, .010), off=.006, part=.020, seed=3, ear=0, low=-.046, ang=(150, 143, 131, 116, 103, 91, 76, 58, 42)):
         """Hair parted at one side and drawn back into a knot low on the back of the head. at: (how far behind the skull, height over the head joint). No bun: a man's hair, combed with water."""
         s.FULL = bool(bun); off = off + .0035 * s.FULL; s.knot_z = at[1]; hk = s.spec["prop"].get("Head", (1, 1, 1))[1]; X = s.bob(col, grey, off, low * hk, part, seed, tied=True, border=lambda z: np.interp(z / hk, [low, -.030, .0, .030, .046, .062, .085, .104, .116], ang) * smoothstep((.1285 - z / hk) / .010))
         if not bun: return

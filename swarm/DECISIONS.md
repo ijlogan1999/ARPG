@@ -767,3 +767,5 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D853. The zealot's shirt is grey instead of cream. Reason: it could not be told from skin, and the slits beside the neck did not stand out.
 - D854. Shawls settle three times as long, are drawn in behind the shoulders and hang down the back. Reason: with the arms down their sides stood out like wings.
 - D855. Readable key names are remembered per key path (GameInput). Reason: the unspent-points line asked the input package for one every frame, which threw away about 190 KB per frame and now and then froze a fight for about 100 ms.
+- D856. Women's hair: the hairline runs back at the temples, locks are half as wide, twice as many and differ more in tone; more triangles for it. Reason: three reviews in a row saw a cap with a hard edge.
+- D857. The spitter's throat glows less, is duller and shows darker veins and deeper wrinkles. Reason: it read as a glass bag, not as skin.
