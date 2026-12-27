@@ -13,8 +13,8 @@ MonoBehaviour:
   m_Name: Grey
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: 3980319816918156981}
---- !u!114 &3980319816918156981
+  - {fileID: 2449337420541943822}
+--- !u!114 &2449337420541943822
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

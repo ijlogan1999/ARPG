@@ -111,20 +111,27 @@ namespace DrownedStar.Tests
             Application.targetFrameRate = -1;
             _camera.targetTexture = _screen;
             // Two seconds for them to come, then measure while the player keeps shooting; nobody dies of it.
-            float start = Time.realtimeSinceStartup, from = 0, worst = 0;
-            int frames = 0;
+            float start = Time.realtimeSinceStartup, from = 0, worst = 0, worstAt = 0;
+            int frames = 0, collected = System.GC.CollectionCount(0);
+            bool cleanup = false; // memory was cleaned up in the slowest frame
             while (Time.realtimeSinceStartup - start < 6)
             {
                 _game.Session.Player.Life.Fill();
                 foreach (AiAgent a in near) if (a.Monster.IsAlive) a.Monster.Life.Fill();
                 Send(Vector3.zero, true, _game.PlayerBody.transform.position + Vector3.right * 4);
                 if (from == 0 && Time.realtimeSinceStartup - start > 2) from = Time.realtimeSinceStartup;
-                if (from > 0) { frames++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); }
+                if (from > 0)
+                {
+                    frames++;
+                    int now = System.GC.CollectionCount(0);
+                    if (Time.unscaledDeltaTime > worst) { worst = Time.unscaledDeltaTime; worstAt = Time.realtimeSinceStartup - from; cleanup = now != collected; }
+                    collected = now;
+                }
                 yield return null;
             }
             float ms = (Time.realtimeSinceStartup - from) / frames * 1000;
             _camera.targetTexture = null;
-            Debug.Log("[Zone] " + Zone + " fight near=" + near.Count + " engaged=" + near.Count(a => a.Engaged) + " frame ms=" + ms.ToString("0.0") + " worst=" + (worst * 1000).ToString("0.0") + " gpu=" + SystemInfo.graphicsDeviceName);
+            Debug.Log("[Zone] " + Zone + " fight near=" + near.Count + " engaged=" + near.Count(a => a.Engaged) + " frame ms=" + ms.ToString("0.0") + " worst=" + (worst * 1000).ToString("0.0") + " at=" + worstAt.ToString("0.00") + "s cleanup=" + cleanup + " gpu=" + SystemInfo.graphicsDeviceName);
             Assert.Less(ms, 16.7f, "under 60 frames per second");
         }
 

@@ -45,6 +45,12 @@ def outward(V, F):
     vol = np.bincount(k, np.einsum("ij,ij->i", X[:, 0], np.cross(X[:, 1], X[:, 2])) / 6, n); A = np.bincount(k, np.linalg.norm(np.cross(X[:, 1] - X[:, 0], X[:, 2] - X[:, 0]), axis=1) / 2, n); u, ct = np.unique(np.sort(E, 1) @ [len(V), 1], return_counts=True); ce = c[u // len(V)]; free = np.bincount(ce[ct == 1], minlength=n) < .12 * np.maximum(np.bincount(ce, minlength=n), 1); turn = free & (vol < -.004 * A ** 1.5); return [t[::-1] if turn[c[t[0]]] else t for t in F]
 
 
+# how a man's trousers are cut: width at the shoe, ironed crease, turn-up
+LEGS = dict(npc_dutch_calloway=(.90, .007, 0), npc_silas_penhallow=(.94, .006, .0055), npc_ozias_pell=(1.16, 0, 0), npc_townsfolk_male=(1.08, 0, .006), npc_amos_tilley=(1.0, .005, 0), zealot=(1.12, 0, 0), gunfighter=(.92, 0, 0))
+# where the upper front of a closed coat ends, metres from the middle
+FRONTS = dict(npc_adelaide_voss=.030, npc_constance_wainwright=.022, npc_delphine_rook=.018, npc_ruth_ingersoll=.060, npc_winifred_oakes=.022, npc_townsfolk_female=.018, npc_amos_tilley=.050, npc_townsfolk_male=.026)
+
+
 class Person(Pl.Plain, K.Man):
     """Spec: prop (bones), len, sk (skin), face (list of (centre, radius, push, squash)), clothes."""
     BELT, SHOE = .016, .150; LOW = .024
@@ -181,7 +187,8 @@ class Person(Pl.Plain, K.Man):
             th = (sg * (-np.pi / 2 + 2 * np.pi * np.linspace(0, 1, nc)) + np.pi) % (2 * np.pi) - np.pi; b = np.linspace(-np.pi, np.pi, 49); q0 = X[min(2, n - 1), :, :2]; d0 = q0 - (q0.min(0) + q0.max(0)) / 2; t0 = np.arctan2(d0[:, 0], -d0[:, 1]); o = np.argsort(t0); R = np.interp(th, t0[o], np.linalg.norm(d0, axis=1)[o], period=2 * np.pi); R = np.minimum(R, np.median(R) * 1.25)
             for _ in range(3): R[:-1] = .25 * np.roll(R[:-1], 1) + .5 * R[:-1] + .25 * np.roll(R[:-1], -1); R[-1] = R[0]
             f0 = np.clip(np.cos(th), 0, 1); hem = .082 + .044 * f0 ** 1.5 + .003 * np.sin(th * 2 + sg); t = np.linspace(0, 1, n)[:, None]; Z = X[0, :, 2] * (1 - t) + hem * t; TH = np.broadcast_to(th, Z.shape); u = np.clip((Z - .10) / (hip - .14), 0, 1); q = .35 * smoothstep(u) + .65 * u
-            rn = (R * .985 * q + hw * (1 - q)) * (1 + .055 * np.exp(-(TH / .24) ** 2) + .045 * np.exp(-((np.pi - np.abs(TH)) / .26) ** 2) - .025 * np.exp(-((np.abs(TH) - .8) / .4) ** 2)); rn = rn - .007 * np.exp(-((Z - hem - .085 - .015 * np.cos(TH)) / .018) ** 2) * (.5 + .5 * np.cos(TH)) - .004 * np.exp(-((Z - .53 - .03 * np.sin(TH * 2 + sg)) / .024) ** 2) * (.5 - .5 * np.cos(TH))
+            wide, crease, turnup = LEGS.get(s.spec['id'], (1.0, 0, 0)); rn = (R * .985 * q + hw * wide * (1 - q)) * (1 + .055 * np.exp(-(TH / .24) ** 2) + .045 * np.exp(-((np.pi - np.abs(TH)) / .26) ** 2) - .025 * np.exp(-((np.abs(TH) - .8) / .4) ** 2)); rn = rn - .007 * np.exp(-((Z - hem - .085 - .015 * np.cos(TH)) / .018) ** 2) * (.5 + .5 * np.cos(TH)) - .004 * np.exp(-((Z - .53 - .03 * np.sin(TH * 2 + sg)) / .024) ** 2) * (.5 - .5 * np.cos(TH))
+            rn = rn + crease * np.exp(-(TH / .13) ** 2) * smoothstep((Z - .16) / .10) + turnup * smoothstep((hem + .052 - Z) / .006)  # an ironed crease; a turn-up stands off the leg
             C = np.stack([np.interp(Z, h, c[:, a]) for a in (0, 1)], 2)
             if S + "Boot" in s.P:  # clear of the shoe all round, and nobody sees the shaft under the cloth
                 Bv, Bf, *br = s.P[S + "Boot"]; B = np.asarray(Bv, float); need = np.zeros_like(rn)
@@ -368,6 +375,15 @@ class Person(Pl.Plain, K.Man):
             E, G, *q = s.P[k]; E = np.asarray(E, float); c = (E.max(0) + E.min(0)) / 2; d = np.linalg.norm(V - c, axis=1); w = 1 - smoothstep((d - .016) / (reach - .016)); V = c + (V - c) * (1 + (by - 1) * w)[:, None]; s.P[k] = ((c + (E - c) * by).astype(np.float32), G, *q)
         s.P["body"] = (V.astype(np.float32), F, *r)
 
+    def placket(s, by=.0065):
+        """A closed coat or bodice is two pieces of cloth: one front lies over the other, its edge stands up; the buttons sit on the upper one."""
+        x0 = FRONTS.get(s.spec["id"])
+        if x0 is None or "coat" not in s.P: return
+        V, F, *r = s.P["coat"]; V = np.asarray(V, float).copy(); mid = s.J2["Neck"][0]; y = s.J2["Spine"][1]; low, high = s.J2["Hips"][2] - .02, s.J2["Neck"][2] - .06
+        def lift(X): e = x0 + .030 * smoothstep((X[:, 2] - high + .10) / .12); u = X[:, 0] - mid; return by * smoothstep((e - u) / .008) * np.exp(-(np.clip(e - u, 0, 1) / .10) ** 2) * (X[:, 1] < y - .03) * smoothstep((X[:, 2] - low + .10) / .06)
+        V[:, 1] -= lift(V); s.P["coat"] = (V.astype(np.float32), F, *r)
+        if "buttons" in s.P: B, G, *q = s.P["buttons"]; B = np.asarray(B, float).copy(); B[:, 1] -= by * .9; s.P["buttons"] = (B.astype(np.float32), G, *q)
+
     def creases(s, by=.0115):
         """Folds of a worn sleeve: a fan of sharp ones in the crook of the arm, longer ones across the outside, cloth pushed together above the cuff. Left and right differ."""
         def ridge(x): return (1 - np.abs(np.sin(x))) ** 1.6 - .42
@@ -403,7 +419,7 @@ class Person(Pl.Plain, K.Man):
         if "coat" in s.P and "pshirt" in s.P: s.beneath("pshirt", "coat", edge=.004)
         for k in [q for q in s.P if q.startswith("lapel")]:  # a lapel lies on its coat; a point that has flown off comes back
             V, F, *r = s.P[k]; V = np.asarray(V, float).copy(); X = np.asarray(s.P["coat"][0], float); d, i = T.cKDTree(X).query(V); far = d > .06; V[far] = X[i[far]] + [0, -.004, 0]; s.P[k] = (V.astype(np.float32), F, *r); far.any() and print(k, far.sum(), "points brought back")
-        s.creases(); s.clear_sleeves()
+        s.placket(); s.creases(); s.clear_sleeves()
         s.clear_neck("pshirt", .003); s.clear_neck("scollar", .006)
         """The parts, the bones and for every part the weights of the body under it."""
         for k in s.P:

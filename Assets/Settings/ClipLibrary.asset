@@ -788,6 +788,11 @@ MonoBehaviour:
     clip: {fileID: -623603649343465320, guid: 096f768224586384cb067afd18944ff0, type: 3}
     speed: 0
     loop: 0
+  - set: pole
+    name: throw_overhand
+    clip: {fileID: -623603649343465320, guid: 7cd579ddcc1d9494089dd73e8b5aa028, type: 3}
+    speed: 0
+    loop: 0
   - set: rooted
     name: cast_ground_punch
     clip: {fileID: -623603649343465320, guid: ee8f79cbe0f5f274d98467db68f5afcf, type: 3}
@@ -816,6 +821,11 @@ MonoBehaviour:
   - set: staff
     name: melee_swing_heavy
     clip: {fileID: -623603649343465320, guid: 41d1a4d62daffa94a8f62feb3a3cbf09, type: 3}
+    speed: 0
+    loop: 0
+  - set: staff
+    name: throw_overhand
+    clip: {fileID: -623603649343465320, guid: 632f85d26419b764796316416ab5a064, type: 3}
     speed: 0
     loop: 0
   - set: zealot

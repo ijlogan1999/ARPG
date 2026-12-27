@@ -726,3 +726,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D812. Cloth of the fallen gets folds after it is pressed flat; the skirts of the spitter and Nell follow the legs to one side. Reason: smooth, the dead robe looked like a film of glass.
 - D813. The farmer stands, walks and runs with the fork upright and the bucket clear of the leg (`fork_*`); the bishop strikes with the crook (`staff_melee_swing_heavy`). Reason: fork, arm and bucket were one tangle, and the butt of the staff led the blow.
 - D814. The spitter's sac is as wide as the throat where it begins, with veins and a dark wet end; unripe fruit is russet instead of grey. Reason: it read as a stuffed sock, the fruit as missing material.
+- D815. The bishop's robe is matt down to the soaked hem. Reason: painted wet it shone like satin.
+- D816. Trousers have a cut per man (`LEGS`: width, crease, turn-up), closed coats an upper front edge (`FRONTS`). Reason: ninth outside review, everybody wore the same tubes.
+- D817. The dead lie with one arm across the body or a knee drawn up. Reason: all of them lay like stars.
+- D818. Jonas slings his apples from the bucket, the captain strikes past his chest with the boathook, the bishop throws with the censer arm (`fork_throw_underhand`, `pole_throw_overhand`, `staff_throw_overhand`). Reason: with something in the fist the shared throw put the shaft across the body.
+- D819. The frame-time test also reports when the slowest frame came and whether memory was cleaned up in it. Reason: one frame of 53 to 103 ms in the Hollow Fields in three of eight full runs; alone it does not appear.

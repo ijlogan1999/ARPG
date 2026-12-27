@@ -198,15 +198,15 @@ ACTIONS["breakdown"] = [
 
 LYING = 0.14 - 0.93  # drop that puts the hips of the lying body on the ground
 FLAT = pose(hip_u=-0.03, pel_y=0, pel_p=0, spi_y=0, spi_p=-3, rg=0.2, lg=0.2, rw=0, lw=0)
-ON_BACK = pose(FLAT, hip_u=0.0, body_p=-88, body_u=LYING, body_f=-0.45, head_p=-4, head_y=30, rh_r=0.62, rh_u=1.24, rh_f=-0.10, re_f=-0.2, lh_r=-0.52, lh_u=0.98, lh_f=-0.10, le_f=-0.2,
-               rf_r=0.18, rf_f=0.0, rf_y=-26, rf_p=20, lf_r=-0.13, lf_f=0.02, lf_u=0.01, lf_y=16, lf_p=20)
+ON_BACK = pose(FLAT, hip_u=0.0, body_p=-88, body_u=LYING, body_f=-0.45, head_p=-4, head_y=30, rh_r=0.62, rh_u=1.24, rh_f=-0.10, re_f=-0.2, lh_r=-0.10, lh_u=1.16, lh_f=0.20, le_r=-1, le_u=-0.2, le_f=0.0,
+               rf_r=0.18, rf_f=0.0, rf_y=-26, rf_p=20, lf_r=-0.26, lf_f=0.06, lf_u=0.20, lf_y=34, lf_p=20)
 ACTIONS["death_back"] = [
     (0.0, "s", S),
     (0.16, "o", pose(FLINCH, spi_p=-26, head_p=-26, hip_f=-0.12, rh_r=0.50, rh_u=1.30, lh_r=-0.50, lh_u=1.36)),
     (0.42, "i", pose(FLAT, body_p=-48, body_u=-0.42, body_f=-0.34, hip_u=-0.20, spi_p=12, head_p=18, rh_r=0.60, rh_u=1.20, rh_f=0.30, lh_r=-0.60, lh_u=1.26, lh_f=0.30, rf_f=0.20, lf_f=0.34, lf_u=0.12)),
     (0.56, "i", pose(ON_BACK, lf_u=0.16, lf_f=0.26, rh_f=0.10, head_p=10)),
     (0.68, "o", ON_BACK),
-    (1.0, "s", pose(ON_BACK, head_y=36, lf_f=0.015, lf_u=0.0))]
+    (1.0, "s", pose(ON_BACK, head_y=36))]
 # The drowned die with the tool in a fist that never opens: the arm is rolled so that the tool lies on the ground (set drowned).
 DROWNED_BACK = pose(ON_BACK, re_r=0.0, re_u=-0.97, re_f=0.26)
 ACTIONS["drowned_death_back"] = [
@@ -217,7 +217,7 @@ ACTIONS["drowned_death_back"] = [
     (0.68, "o", DROWNED_BACK),
     (1.0, "s", pose(DROWNED_BACK, head_y=36, lf_f=0.01, lf_u=0.0))]
 ON_FRONT = pose(FLAT, hip_u=0.0, body_p=88, body_u=LYING, body_f=0.45, head_p=-8, head_y=50, rh_r=0.36, rh_u=1.74, rh_f=0.06, re_r=1, re_u=-0.4, re_f=0, lh_r=-0.40, lh_u=1.02, lh_f=0.08, le_r=-1, le_u=0, le_f=0,
-                rf_r=0.13, rf_f=-0.01, rf_p=60, rf_y=-20, lf_r=-0.20, lf_f=0.0, lf_u=0.03, lf_p=60, lf_y=25)
+                rf_r=0.13, rf_f=-0.01, rf_p=60, rf_y=-20, lf_r=-0.34, lf_f=0.02, lf_u=0.26, lf_p=60, lf_y=40)
 KNEES = pose(KNEEL, rf_f=-0.40, rf_p=60, lf_f=-0.36, lf_p=60, lf_u=0.02, hip_u=-0.50, spi_p=20, head_p=30, rh_r=0.30, rh_u=0.58, rh_f=0.10, lh_r=-0.30, lh_u=0.58, lh_f=0.10)
 ACTIONS["death_front"] = [
     (0.0, "s", S),
@@ -225,7 +225,7 @@ ACTIONS["death_front"] = [
     (0.42, "l", pose(KNEES, hip_u=-0.52, spi_p=12, head_p=34, spi_r=5)),
     (0.56, "i", pose(ON_FRONT, body_p=52, body_u=-0.50, body_f=0.20, hip_u=-0.24, rf_f=-0.30, lf_f=-0.26, rh_u=1.40, rh_f=0.40)),
     (0.66, "i", ON_FRONT),
-    (1.0, "o", pose(ON_FRONT, head_y=56, lf_u=0.02))]
+    (1.0, "o", pose(ON_FRONT, head_y=56))]
 
 # down on the knees, back on the heels, and folded over; a robe falls round it as it should
 SLUMP = pose(FLAT, hip_u=-0.63, hip_f=-0.16, pel_p=16, spi_p=52, spi_r=6, head_p=34, head_y=14, head_r=10, rf_f=-0.50, rf_r=0.13, rf_p=78, rf_u=0.0, lf_f=-0.48, lf_r=-0.12, lf_p=78, lf_u=0.0,
@@ -302,12 +302,23 @@ action("staff_melee_swing_heavy",
        (0.38, "s", pose(DROWNED, hip_u=-0.12, hip_f=-0.12, spi_p=-8, head_p=-6, pel_y=-16, spi_y=-16, head_y=30, rh_r=0.52, rh_u=1.56, rh_f=-0.02, re_r=1, re_u=-0.2, re_f=-0.3, rg=1, rn=0, ra=1, ra_r=0.30, ra_u=0.95, ra_f=-0.25, lh_r=-0.40, lh_u=1.04, lh_f=0.24, rf_f=-0.36)),
        (0.50, "i", pose(DROWNED, hip_u=-0.16, hip_f=0.24, spi_p=24, pel_p=8, head_p=-24, pel_y=6, spi_y=10, head_y=-12, rh_r=0.36, rh_u=1.12, rh_f=0.62, re_r=1, re_u=-0.2, re_f=-0.3, rg=1, rn=0, ra=1, ra_r=-0.05, ra_u=0.12, ra_f=1, lh_r=-0.44, lh_u=0.92, lh_f=0.06, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)),
        (0.70, "o", pose(DROWNED, hip_u=-0.20, hip_f=0.22, spi_p=28, pel_p=8, head_p=-24, pel_y=8, spi_y=12, head_y=-14, rh_r=0.36, rh_u=1.02, rh_f=0.56, re_r=1, re_u=-0.2, re_f=-0.3, rg=1, rn=0, ra=1, ra_r=-0.05, ra_u=-0.10, ra_f=1, lh_r=-0.44, lh_u=0.90, lh_f=0.04, lf_f=0.52, rf_f=-0.30, rf_p=45, rf_u=0.05)))
-# the farmer reaches back for a throw with the bucket held away from the leg
-_BK = dict(lh_r=-0.54, lh_u=0.90, lh_f=0.06, le_r=-0.8, le_u=0, le_f=-0.6, lg=.95)
+# the bishop throws with the staff held up like a sign; the censer arm does the throwing
+_ST = dict(rh_r=0.46, rh_u=1.24, rh_f=0.20, re_r=1, re_u=-0.4, re_f=-0.3, rg=1, rn=0, ra=1, ra_r=0.12, ra_u=1, ra_f=0.10, lg=1)
+action("staff_throw_overhand",
+       (0.36, "s", pose(DROWNED, lh_r=-0.50, lh_u=1.58, lh_f=-0.24, le_r=-1, le_u=0, le_f=-0.4, pel_y=24, spi_y=20, head_y=-38, spi_p=-4, hip_f=-0.08, **{k: v for k, v in _ST.items()})),
+       (0.50, "i", pose(DROWNED, lh_r=-0.26, lh_u=1.26, lh_f=0.66, le_r=-1, le_u=0, le_f=0, pel_y=-6, spi_y=-12, head_y=12, spi_p=22, hip_f=0.14, hip_u=-0.14, rf_f=0.10, **_ST)),
+       (0.66, "o", pose(DROWNED, lh_r=-0.12, lh_u=0.98, lh_f=0.56, le_r=-1, le_u=0, le_f=0, pel_y=-10, spi_y=-18, head_y=18, spi_p=28, hip_f=0.14, hip_u=-0.16, rf_f=0.10, **_ST)))
+# the farmer leans on the fork and slings the apples out of the bucket
+_FU = dict(rh_r=0.44, rh_u=1.12, rh_f=0.14, re_r=1, re_u=-0.4, re_f=-0.4, rg=1, ra=1, ra_r=0.10, ra_u=1, ra_f=0.05, lg=1)
 action("fork_throw_underhand",
-       (0.32, "s", pose(rh_r=0.46, rh_u=1.00, rh_f=-0.36, re_r=0.7, re_u=0.2, re_f=-0.7, rg=1, ra=1, ra_r=0.30, ra_u=1, ra_f=-0.10, pel_y=-20, spi_y=-16, head_y=32, spi_p=12, hip_u=-0.12, lf_f=0.24, **_BK)),
-       (0.50, "i", pose(rh_r=0.34, rh_u=1.10, rh_f=0.56, re_r=0.8, re_u=-0.6, re_f=-0.3, rg=1, ra=1, ra_r=0.25, ra_u=1, ra_f=0.45, pel_y=0, spi_y=12, head_y=-10, spi_p=18, hip_u=-0.15, hip_f=0.10, lf_f=0.30, **_BK)),
-       (0.64, "o", pose(rh_r=0.36, rh_u=1.28, rh_f=0.52, re_r=0.8, re_u=-0.6, re_f=-0.3, rg=1, ra=1, ra_r=0.25, ra_u=1, ra_f=0.25, spi_y=16, head_y=-12, spi_p=8, hip_f=0.08, lf_f=0.30, **_BK)))
+       (0.34, "s", pose(lh_r=-0.52, lh_u=0.94, lh_f=-0.46, le_r=-0.7, le_u=0.2, le_f=-0.7, pel_y=26, spi_y=22, head_y=-40, spi_p=16, hip_u=-0.14, hip_f=-0.08, **_FU)),
+       (0.50, "i", pose(lh_r=-0.30, lh_u=1.18, lh_f=0.66, le_r=-0.8, le_u=-0.5, le_f=-0.3, pel_y=-8, spi_y=-16, head_y=16, spi_p=14, hip_u=-0.12, hip_f=0.12, **_FU)),
+       (0.66, "o", pose(lh_r=-0.24, lh_u=1.46, lh_f=0.58, le_r=-0.8, le_u=-0.5, le_f=-0.3, pel_y=-12, spi_y=-22, head_y=22, spi_p=4, hip_u=-0.08, hip_f=0.10, **_FU)))
+# with the boathook in one fist: over the shoulder and down to the front, the elbow clear of the chest
+action("pole_throw_overhand",
+       (0.36, "s", pose(DROWNED, rh_r=0.52, rh_u=1.66, rh_f=-0.20, re_r=1, re_u=0, re_f=-0.4, rg=1, rn=0, ra=1, ra_r=0.15, ra_u=0.75, ra_f=-0.55, pel_y=-26, spi_y=-24, head_y=44, spi_p=-6, hip_f=-0.10, lh_r=-0.38, lh_u=1.30, lh_f=0.40)),
+       (0.50, "i", pose(DROWNED, rh_r=0.42, rh_u=1.18, rh_f=0.60, re_r=1, re_u=0, re_f=-0.2, rg=1, rn=0, ra=1, ra_r=0.0, ra_u=0.10, ra_f=1, pel_y=6, spi_y=12, head_y=-14, spi_p=22, hip_f=0.18, hip_u=-0.14, lf_f=0.36, lh_r=-0.42, lh_u=0.94, lh_f=0.0)),
+       (0.66, "o", pose(DROWNED, rh_r=0.38, rh_u=0.96, rh_f=0.52, re_r=1, re_u=0, re_f=-0.2, rg=1, rn=0, ra=1, ra_r=-0.05, ra_u=-0.20, ra_f=1, pel_y=10, spi_y=16, head_y=-18, spi_p=30, hip_f=0.18, hip_u=-0.18, lf_f=0.36, lh_r=-0.42, lh_u=0.92, lh_f=0.0)))
 # the scarecrow throws his arms wide: with both hands before the face the sickle goes through his hat
 action("sickle_enemy_cast",
        (0.40, "s", pose(rh_r=0.62, rh_u=1.56, rh_f=0.16, re_r=1, re_u=-0.4, re_f=-0.2, rg=1, lh_r=-0.50, lh_u=1.60, lh_f=0.20, le_r=-1, le_u=-0.4, le_f=-0.2, lg=0.1, spi_p=-14, head_p=-20, hip_u=-0.02)),
