@@ -294,6 +294,16 @@ MonoBehaviour:
     speed: 1.6
     loop: 1
   - set: claw
+    name: melee_swing_heavy
+    clip: {fileID: -623603649343465320, guid: afb6a1e616a73c245ae2982aa0da429f, type: 3}
+    speed: 0
+    loop: 0
+  - set: claw
+    name: throw_overhand
+    clip: {fileID: -623603649343465320, guid: 6f16bfcb8d622464b9a2b8c6f4541b50, type: 3}
+    speed: 0
+    loop: 0
+  - set: claw
     name: walk
     clip: {fileID: -623603649343465320, guid: f574b909ecd443244a24c625e195e6d7, type: 3}
     speed: 1.6

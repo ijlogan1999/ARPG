@@ -800,3 +800,8 @@ Source: `ARPG_ART_PROMPT.md` (Ian). Numbers D301 to D319 are left free for the T
 - D886. Collar and front of a blouse have one colour and no shading at the join. Reason: the hard line read as a bib under a neck ring.
 - D887. The spitter's throat has the colour of flesh and branching veins of uneven width; the light in the bishop's throat is dimmer; the third shape's hem is dark and wet where the roots push through. Reason: stripes read as a bib, the bright lump as a toy, the clean hem as a lampshade.
 - D888. The dockhand falls on his side or face down, never on his back. Reason: on his back his oilskin sleeve and chest hid the head.
+- D889. The changed bishop has attacks of his own (claw_melee_swing_heavy, claw_throw_overhand): the feelers strike outwards and to the front below the chin, the chained hand stays on its side. Reason: with the shared attacks the feelers crossed his face and the other hand.
+- D890. The gunman's front hand holds the front grip; the captain's hook points outwards in the overhand blow, his arm as before. Reason: a hand beside the gun and a hook in the own sleeve; a raised hand twisted the forearm past the limit of the test ArmsNeverRollOver.
+- D891. The wide light and dark clouds on cloth have a third of their strength, sleeves of coats 28 % less room. Reason: three reviews saw airbrush instead of cloth, two saw tubes instead of shoulders.
+- D892. Where one layer covers another, the lower one is pressed behind it or the upper one lifted off it (behind, above in game.py); nothing is cut away. Reason: cutting the bishop's alb tore holes at armhole and hem.
+- D893. A change to a face moves skin and the inside of the mouth together. Reason: pressing the cheek in along its normals pushed the inside out as a dark fleck.

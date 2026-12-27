@@ -104,6 +104,6 @@ class Drowned(Person):
 
 
 def dockhand(s):
-    s.TR = (.70, .056); s.skin(); s.eyes(); s.shirt(); s.trousers(); s.seaboots(); s.jacket("#74603a", "#3a3222", hem=.56, flare=(lambda a: 0 * a + .07,) * 2, last=-.45, cloth=dict(bend=.45, gsm=.75, bdamp=1.0, frames=50), collar=False, openat=7, ease_above=.046, ease_waist=.044, pad=.007, sleeve_ease=.030, stiff=.7); s.age(.56); s.souwester("#5f4f30")
+    s.TR = (.70, .056); s.skin(); s.eyes(); s.shirt(); s.trousers(); s.seaboots(); s.jacket("#74603a", "#3a3222", hem=.56, flare=(lambda a: 0 * a + .07,) * 2, last=-.45, cloth=dict(bend=.45, gsm=.75, bdamp=1.0, frames=50), collar=False, openat=7, ease_above=.046, ease_waist=.044, pad=.007, sleeve_ease=.022, stiff=.7); s.age(.56); s.souwester("#5f4f30")
     s.P["pshirt"] = (*s.P["pshirt"][:2], "#3b4248", *s.P["pshirt"][3:]); s.P.pop("scollar"); V, F, _c, *r = s.P["ptrousers"]; s.P["ptrousers"] = (V, F, "#262b31", *r); s.hair(n=300, seed=21); s.under_cap(z0=.074, tilt=-13, low=.016)
     s.gaff(); s.rope(1.05); s.shells(); s.tuck("ptrousers", "coat"); s.inside("pshirt", low=1.34); s.inside("body", low=1.1); s.hide("pshirt", ["coat"], .035); s.hide("body", ["coat"], .035); s.hide("ptrousers", ["coat"], .06)

@@ -69,7 +69,9 @@ class Person(Pl.Plain, K.Man):
         h = J["Head"]; s.features(m, J, WHO.get(s.spec["id"], {}), len(s.spec["id"]))
         for c, r, d, q in s.spec["face"]:
             for sx in ((1, -1) if c[0] else (1,)): m.inflate(h + np.array(c) * [sx, 1, 1], r, d, q)
-        if s.spec["id"] in MOUTH and "ada_" not in s.spec["id"]: [m.inflate(h + np.array([sx * .043, -.090, -.012]), .024, -.0048 if s.spec["id"] in ("npc_townsfolk_female", "npc_ruth_ingersoll", "npc_constance_wainwright") else -.0028, (1, 1, 1.1)) for sx in (1, -1)]  # one line from ear to chin
+        if s.spec["id"] in MOUTH:  # one line from ear to chin; skin and the inside of the mouth move together, so nothing comes through
+            a_ = .0095 if s.spec["id"] in ("npc_townsfolk_female", "npc_ruth_ingersoll", "npc_constance_wainwright", "npc_winifred_oakes") else .0055; q = m.V - h
+            for sx in (1, -1): w = np.exp(-(((q[:, 0] * sx - .054) / .026) ** 2 + ((q[:, 1] + .070) / .034) ** 2 + ((q[:, 2] + .022) / .026) ** 2)) * smoothstep((q[:, 0] * sx - .020) / .016); m.V[:, 0] -= sx * a_ * w
         return m.V
 
     # from the middle between the eyes, metres: sideways, up; width, depth, sides

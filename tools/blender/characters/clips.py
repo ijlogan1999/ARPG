@@ -328,8 +328,8 @@ action("fork_throw_underhand",
 # with the boathook in one fist: over the shoulder and down to the front, the elbow clear of the chest
 action("pole_throw_overhand",
        (0.36, "s", pose(DROWNED, rh_r=0.52, rh_u=1.50, rh_f=0.10, re_r=1, re_u=-0.5, re_f=-0.3, rg=1, rn=0, ra=1, ra_r=0.25, ra_u=1, ra_f=0.0, pel_y=-22, spi_y=-18, head_y=36, spi_p=-6, hip_f=-0.10, lh_r=-0.26, lh_u=1.24, lh_f=0.62, le_r=-0.7, le_u=-0.7, le_f=0)),
-       (0.50, "i", pose(DROWNED, rh_r=0.42, rh_u=1.18, rh_f=0.60, re_r=1, re_u=0, re_f=-0.2, rg=1, rn=0, ra=1, ra_r=0.0, ra_u=0.10, ra_f=1, pel_y=6, spi_y=12, head_y=-14, spi_p=22, hip_f=0.18, hip_u=-0.14, lf_f=0.36, lh_r=-0.42, lh_u=0.94, lh_f=0.0)),
-       (0.66, "o", pose(DROWNED, rh_r=0.38, rh_u=0.96, rh_f=0.52, re_r=1, re_u=0, re_f=-0.2, rg=1, rn=0, ra=1, ra_r=-0.05, ra_u=-0.20, ra_f=1, pel_y=10, spi_y=16, head_y=-18, spi_p=30, hip_f=0.18, hip_u=-0.18, lf_f=0.36, lh_r=-0.42, lh_u=0.92, lh_f=0.0)))
+       (0.50, "i", pose(DROWNED, rh_r=0.42, rh_u=1.18, rh_f=0.60, re_r=1, re_u=0, re_f=-0.2, rg=1, rn=0, ra=1, ra_r=0.30, ra_u=0.10, ra_f=1, pel_y=6, spi_y=12, head_y=-14, spi_p=22, hip_f=0.18, hip_u=-0.14, lf_f=0.36, lh_r=-0.42, lh_u=0.94, lh_f=0.0)),
+       (0.66, "o", pose(DROWNED, rh_r=0.38, rh_u=0.96, rh_f=0.52, re_r=1, re_u=0, re_f=-0.2, rg=1, rn=0, ra=1, ra_r=0.20, ra_u=-0.20, ra_f=1, pel_y=10, spi_y=16, head_y=-18, spi_p=30, hip_f=0.18, hip_u=-0.18, lf_f=0.36, lh_r=-0.42, lh_u=0.92, lh_f=0.0)))
 # the scarecrow throws his arms wide: with both hands before the face the sickle goes through his hat
 action("sickle_enemy_cast",
        (0.40, "s", pose(rh_r=0.62, rh_u=1.56, rh_f=0.16, re_r=1, re_u=-0.4, re_f=-0.2, rg=1, lh_r=-0.50, lh_u=1.60, lh_f=0.20, le_r=-1, le_u=-0.4, le_f=-0.2, lg=0.1, spi_p=-14, head_p=-20, hip_u=-0.02)),
@@ -350,7 +350,7 @@ action("rooted_enemy_roar",
        (0.50, "i", pose(ROOTED, spi_p=-26, head_p=-22, rh_r=0.68, rh_u=1.62, rh_f=-0.10, re_f=-1, lh_r=-0.68, lh_u=1.62, lh_f=-0.10, le_f=-1, jaw=36, rg=0.1, lg=0.1)),
        (0.80, "l", pose(ROOTED, spi_p=-28, head_p=-24, rh_r=0.70, rh_u=1.56, rh_f=-0.12, re_f=-1, lh_r=-0.70, lh_u=1.56, lh_f=-0.12, le_f=-1, jaw=36, rg=0.3, lg=0.3)))
 # the gun in front of the right shoulder, the forearm straight behind it, the left hand under the barrel
-AIM = pose(SMG, rh_r=0.20, rh_u=1.18, rh_f=0.36, re_r=-0.05, re_u=-0.35, re_f=-1.0, lh_r=0.10, lh_u=1.20, lh_f=0.57, le_r=-0.6, le_u=-1.0, le_f=0.1, pel_y=-14, spi_y=-8, head_y=20, head_r=6)
+AIM = pose(SMG, rh_r=0.20, rh_u=1.18, rh_f=0.36, re_r=-0.05, re_u=-0.35, re_f=-1.0, lh_r=0.03, lh_u=1.262, lh_f=0.60, le_r=-0.6, le_u=-1.0, le_f=0.1, lw=0, pel_y=-14, spi_y=-8, head_y=20, head_r=6)
 action("enemy_shoot", (0.26, "o", AIM), *[(0.50 + 0.04 * i, "l", pose(AIM, rh_f=0.33 if i % 2 else 0.36, lh_f=0.54 if i % 2 else 0.57, spi_p=6 if i % 2 else 9)) for i in range(9)])
 action("alert", (0.3, "o", pose(DROWNED, spi_p=0, head_p=-6, hip_u=-0.03)), (0.7, "s", pose(DROWNED, spi_p=2, head_p=-8, hip_u=-0.03)))
 
@@ -490,6 +490,16 @@ _CW = gait(speed=1.6, period=1.30, duty=0.64, lean=17, crouch=-0.10, lift=0.07, 
 def claw_walk(t):
     a = 2 * math.pi * t; return pose(_CW(t), rh_r=0.44 + 0.10 * math.sin(a - 1.2), rh_u=0.92, rh_f=0.36 + 0.20 * math.cos(a - 0.9), re_r=1, re_u=-0.2, re_f=-0.4, rg=0.1, rn=0, lh_r=-0.54, lh_u=0.98 + 0.05 * math.cos(2 * a), lh_f=0.02 - 0.26 * math.cos(a - 0.7), lg=0.8)
 LOOPS["claw_walk"] = (1.30, claw_walk)
+# the feelers strike outwards and to the front, below the chin; the chained hand stays on its own side
+_CL = dict(lh_r=-0.56, lh_u=1.06, lh_f=-0.06, le_r=-0.9, le_u=-0.4, le_f=-0.4, lg=1)
+action("claw_melee_swing_heavy",
+       (0.36, "s", pose(rh_r=0.78, rh_u=1.34, rh_f=-0.22, re_r=0.7, re_u=-0.5, re_f=-0.6, rg=0.1, pel_y=-34, spi_y=-34, head_y=60, spi_p=4, hip_u=-0.10, rf_r=0.24, lf_r=-0.18, **_CL)),
+       (0.50, "i", pose(rh_r=0.52, rh_u=1.06, rh_f=0.66, re_r=0.9, re_u=-0.4, re_f=-0.1, rg=0, rw=-14, pel_y=-4, spi_y=0, head_y=2, spi_p=18, hip_u=-0.14, hip_f=0.10, rf_r=0.24, lf_r=-0.18, lf_f=0.30, **_CL)),
+       (0.66, "o", pose(rh_r=0.34, rh_u=0.90, rh_f=0.62, re_r=0.9, re_u=-0.4, re_f=-0.1, rg=0.1, rw=-10, pel_y=10, spi_y=14, head_y=-20, spi_p=20, hip_u=-0.14, hip_f=0.10, rf_r=0.24, lf_r=-0.18, lf_f=0.30, **_CL)))
+action("claw_throw_overhand",
+       (0.36, "s", pose(rh_r=0.62, rh_u=1.66, rh_f=-0.12, re_r=1, re_u=-0.2, re_f=-0.2, rg=0.2, pel_y=-26, spi_y=-22, head_y=44, spi_p=-8, hip_f=-0.08, hip_u=-0.06, lf_f=0.24, **_CL)),
+       (0.50, "i", pose(rh_r=0.46, rh_u=1.14, rh_f=0.70, re_r=1, re_u=-0.4, re_f=0, rg=0, rw=-16, pel_y=0, spi_y=8, head_y=-8, spi_p=18, hip_f=0.14, hip_u=-0.10, lf_f=0.34, rf_f=-0.24, **_CL)),
+       (0.66, "o", pose(rh_r=0.40, rh_u=0.92, rh_f=0.60, re_r=1, re_u=-0.4, re_f=0, rg=0.1, rw=-10, pel_y=4, spi_y=12, head_y=-14, spi_p=24, hip_f=0.14, hip_u=-0.12, lf_f=0.34, rf_f=-0.24, **_CL)))
 LOOPS["occult_scholar_idle"] = (3.6, scholar_idle)
 LOOPS["gunfighter_idle"] = (2.8, breathe(GUNMAN, 0.9, 1.4))
 LOOPS["zealot_idle"] = (2.0, zealot_idle)

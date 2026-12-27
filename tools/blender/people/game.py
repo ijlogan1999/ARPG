@@ -191,6 +191,38 @@ def tree_of(o):
     return BVHTree.FromPolygons([v.co.copy() for v in o.data.vertices], [f_.vertices[:] for f_ in o.data.polygons])
 
 
+def behind(low_, over, gap, reach, ramp=.012):
+    """A lower layer keeps its distance where another one covers it. Nothing is cut away, so no hole can open; at the edge of the cover it stays where it is."""
+    import numpy as np_
+    t_, rim = tree_of(over), rim_of(over); me = low_.data; axis = sum((v.co for v in over.data.vertices), over.data.vertices[0].co * 0) / len(over.data.vertices); n_ = 0; move = {}
+    for v in me.vertices:
+        p, nr, _i, d = t_.find_nearest(v.co, reach)
+        if p is None: continue
+        far_ = rim.find(p)[2]
+        if far_ < 1e-4: continue
+        out = nr.copy(); r_ = p - axis; r_.z = 0; out = out if out.dot(r_) > 0 else -out; deep = (p - v.co).dot(out); w = min(far_ / ramp, 1.0)
+        if deep < gap * w: move[v.index] = out * -(gap * w - deep); n_ += 1
+    keys = me.shape_keys.key_blocks if me.shape_keys else []
+    for i_, m_ in move.items():
+        me.vertices[i_].co += m_
+        for b_ in keys: b_.data[i_].co += m_
+    me.update(); print("BEHIND", low_.name, over.name, n_, "of", len(me.vertices), flush=True)
+
+
+def above(over, low_, inner, outer, reach):
+    """The upper layer is lifted off the lower one where they lie together: its inner side by one gap, its outer side by a larger one."""
+    t_ = tree_of(low_); me = over.data; axis = sum((v.co for v in me.vertices), me.vertices[0].co * 0) / len(me.vertices); move = {}
+    for v in me.vertices:
+        p, nr, _i, d = t_.find_nearest(v.co, reach)
+        if p is None: continue
+        r_ = p - axis; r_.z = 0; out = nr if nr.dot(r_) > 0 else -nr; gap = outer if v.normal.dot(out) > 0 else inner; high = (v.co - p).dot(out)
+        if high < gap: move[v.index] = out * (gap - high)
+    for i_, m_ in move.items():
+        for b_ in (me.shape_keys.key_blocks if me.shape_keys else []): b_.data[i_].co += m_
+        me.vertices[i_].co += m_
+    me.update(); print("ABOVE", over.name, low_.name, len(move), "of", len(me.vertices), flush=True)
+
+
 def bare(low_, over, reach=.018, edge=.010):
     """Skin that lies wholly under another piece is never seen; thinned out it would only come through. It goes, but for a margin along the edges and holes."""
     import bmesh
@@ -224,6 +256,9 @@ for k in names:
 
 by_ = {l.name[2:]: l for l in LOW}
 if "gunman" in str(ID): bare(by_["body"], by_["mask"])
+if "tide_bishop" in str(ID): behind(by_["coat"], by_["chasuble"], .030, .070)  # the alb swings with the knees and would come through the front
+if "gunfighter" in str(ID): behind(by_["pshirt"], by_["coat"], .010, .040, .004)
+if "bib" in by_ and "collar" in by_: above(by_["collar"], by_["bib"], .004, .009, .020)
 
 # one sheet
 for l in LOW:

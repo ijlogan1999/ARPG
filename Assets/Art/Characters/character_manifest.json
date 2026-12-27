@@ -4624,6 +4624,32 @@
    "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
   },
   {
+   "id": "A_claw_melee_swing_heavy",
+   "file": "Assets/Art/Animations/Shared/A_claw_melee_swing_heavy.fbx",
+   "length_s": 1.0,
+   "clip_s": 1.0,
+   "fps": 30,
+   "loop": false,
+   "root_motion": false,
+   "events": [],
+   "hit_at": 0.5,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
+   "id": "A_claw_throw_overhand",
+   "file": "Assets/Art/Animations/Shared/A_claw_throw_overhand.fbx",
+   "length_s": 1.0,
+   "clip_s": 1.0,
+   "fps": 30,
+   "loop": false,
+   "root_motion": false,
+   "events": [],
+   "hit_at": 0.5,
+   "speed_mps": null,
+   "unity_import": "Rig: Humanoid, Avatar: Copy From Other Avatar (humanoid_base)"
+  },
+  {
    "id": "A_claw_walk",
    "file": "Assets/Art/Animations/Shared/A_claw_walk.fbx",
    "length_s": 1.3,
