@@ -182,7 +182,7 @@ def _(mb):
             y = 0.06 + 0.08 * fbm3((x, z, 0), 2.0, 2) + sag
             row.append((x, y, z - 0.25 * math.sin(math.pi * i / 16) * (j / 8) ** 0.5))
         secs.append(row)
-    mb.loft(secs, "net")      # single layer; to_object() doubles open net/glass surfaces
+    mb.loft(secs, "net_mesh")      # single layer; to_object() doubles open net/glass surfaces
 
 
 @piece("EN_Saltworks_DerrickCrane", FAM, cls="large_prop", snap=4, pivot="bottom_centre",

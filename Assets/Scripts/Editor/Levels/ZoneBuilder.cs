@@ -345,20 +345,6 @@ namespace DrownedStar.Editor.Levels
         /// <summary>A tree: its cell already stops feet, and it vanishes while it hides the player.</summary>
         public void PutTree(string piece, float x, float y, float z, float yaw, float scale) => Put(piece, x, y, z, yaw, scale, false).AddComponent<Occluder>();
 
-        /// <summary>A plain box standing on the floor: furniture the kit does not have.</summary>
-        public GameObject Box(string material, float x, float z, float width, float height, float depth, float yaw = 0, float y = 0.03f, bool collide = true)
-        {
-            GameObject go = GameObject.CreatePrimitive(PrimitiveType.Cube);
-            go.name = "Box";
-            go.transform.SetParent(_root);
-            go.transform.SetPositionAndRotation(new Vector3(x, y + height / 2, z), Quaternion.Euler(0, yaw, 0));
-            go.transform.localScale = new Vector3(width, height, depth);
-            go.GetComponent<Renderer>().sharedMaterial = ZoneTerrain.Triplanar(material);
-            if (!collide) Object.DestroyImmediate(go.GetComponent<Collider>());
-            go.isStatic = true;
-            return go;
-        }
-
         /// <summary>Strews things over a rectangle, in small heaps with room to walk between them.</summary>
         public void Clutter(float x0, float z0, float x1, float z1, int heaps, params string[] pieces)
         {
@@ -465,33 +451,44 @@ namespace DrownedStar.Editor.Levels
         }
 
         /// <summary>A counter with an overhanging top.</summary>
-        public void Counter(float x, float z, float length, float yaw = 0)
+        public void Counter(float x, float z, float length, float yaw = 0, string kind = "Counter", string end = "")
         {
-            Box("M_wood_dark", x, z, length, 0.95f, 0.7f, yaw);
-            Box("M_wood_floor", x, z, length + 0.15f, 0.07f, 0.85f, yaw, 0.98f, false);
+            int n = Mathf.Clamp(Mathf.RoundToInt(length), 3, 5);
+            Put("Props/PR_" + kind + "_" + n + "m" + end, x, 0.03f, z, yaw).transform.localScale = new Vector3(length / n, 1, 1);
+        }
+
+        /// <summary>A wall nobody finished pulling down ("Clapboard" or "Brick"), its face to where yaw looks.</summary>
+        public void LowWall(string kind, float x, float z, float length, float yaw)
+        {
+            int n = Mathf.Max(1, Mathf.RoundToInt(length / 4));
+            Vector3 along = Quaternion.Euler(0, yaw, 0) * Vector3.right;
+            for (int i = 0; i < n; i++)
+            {
+                Vector3 p = along * ((i + 0.5f) * length / n - length / 2);
+                Put("Props/EN_Harbor_LowWall_" + kind + (i % 3 == 1 ? "_B" : "_A"), x + p.x, 0.03f, z + p.z, yaw).transform.localScale = new Vector3(length / n / 4, 1, 1);
+            }
         }
 
         /// <summary>A table with two benches and a lamp on it.</summary>
         public void Table(float x, float z, float yaw = 0)
         {
-            Box("M_wood_dark", x, z, 1.7f, 0.78f, 0.9f, yaw);
-            Box("M_linen_cotton", x, z, 1.3f, 0.02f, 0.95f, yaw, 0.81f, false);
+            Put("Props/PR_Table_" + ((int)(x + z) % 2 == 0 ? "A" : "B"), x, 0.03f, z, yaw);
             Vector3 side = Quaternion.Euler(0, yaw, 0) * Vector3.forward * 0.95f;
-            Box("M_wood_floor", x + side.x, z + side.z, 1.5f, 0.45f, 0.35f, yaw);
-            Box("M_wood_floor", x - side.x, z - side.z, 1.5f, 0.45f, 0.35f, yaw);
-            Put("Props/PR_Lantern_Kerosene", x, 0.84f, z, yaw + 30, 0.8f, false);
+            Put("Props/PR_Bench", x + side.x, 0.03f, z + side.z, yaw + 4);
+            Put("Props/PR_Bench", x - side.x, 0.03f, z - side.z, yaw - 3);
+            Put("Props/PR_Lantern_Kerosene", x, 0.81f, z, yaw + 30, 0.8f, false);
         }
 
         /// <summary>Shelves full of goods, back to the wall.</summary>
         public void Shelf(float x, float z, float length, float yaw = 0)
         {
-            Box("M_wood_dark", x, z, length, 1.7f, 0.45f, yaw);
             Vector3 along = Quaternion.Euler(0, yaw, 0) * Vector3.right;
-            int n = Mathf.Max(1, Mathf.RoundToInt(length / 1.3f));
+            int n = Mathf.Max(1, Mathf.RoundToInt(length / 1.25f));
             for (int i = 0; i < n; i++)
             {
                 Vector3 p = along * ((i + 0.5f) * length / n - length / 2);
-                Put("Museum/PR_Shelf_Goods", x + p.x, 1.7f, z + p.z, yaw + i % 2 * 180, 0.95f + i % 3 * 0.08f, false);
+                Put("Props/PR_Shelf_" + "ABC"[(i + (int)x) % 3], x + p.x, 0.03f, z + p.z, yaw + 180).transform.localScale = new Vector3(length / n / 1.25f, 1, 1);
+                Put("Museum/PR_Shelf_Goods", x + p.x, 1.73f, z + p.z, yaw + i % 2 * 180, 0.95f + i % 3 * 0.08f, false);
             }
         }
 

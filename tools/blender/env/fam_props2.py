@@ -4,6 +4,7 @@ from mathutils import Vector
 from common import fbm3, rot, T
 from kit import piece
 import made
+import made2
 from joinery import board, cask, hewn, lid, own, rope, skin, slab, tufts
 FAM = "Props"; TAU = 6.283185
 circ = lambda R, z, n, a0=0.: [(math.cos(a0 + TAU * i / n) * R, math.sin(a0 + TAU * i / n) * R, z) for i in range(n + 1)]
@@ -44,14 +45,6 @@ def _(mb):
         with mb.at(T(*p) @ rot(0, 0, a)): crate(mb, s, n, lite=True)
 
 
-def fish(mb, p, L, a, roll):
-    with mb.at(T(*p) @ rot(0, 0, a) @ rot(roll, 0, 0)):
-        rows = []
-        for t, w, h in ((0, .004, .006), (.08, .06, .07), (.28, .085, .125), (.55, .065, .10), (.82, .018, .032), (.90, .012, .05), (1.0, .003, .13)):
-            z = .012 * math.sin(t * 5); rows.append([(L * (t - .5), math.cos(TAU * j / 8) * h * L * .9, z + math.sin(TAU * j / 8) * w * L) for j in range(8)])
-        mb.loft(rows, "fish_scale", close_sections=True, cap=True)
-
-
 @piece("PR_FishBox", FAM, snap=2, note="open fish box 0.8 x 0.5 x 0.25 m, salted herring")
 def _(mb):
     r = mb.rng
@@ -59,8 +52,7 @@ def _(mb):
     for s in (-1, 1):
         for z in (.068, .188): board(mb, (-.40, s * .24, z), (.40, s * .24, z + r.uniform(-.004, .004)), .113, .018, (0, -1, 0))
         board(mb, (s * .385, -.23, .068), (s * .385, .23, .068), .113, .026, (1, 0, 0)); board(mb, (s * .385, -.23, .188), (s * .385, .23, .188), .113, .026, (1, 0, 0)); board(mb, (s * .355, -.22, .02), (s * .355, -.22, .235), .035, .03, (0, 1, 0)); board(mb, (s * .355, .22, .02), (s * .355, .22, .235), .035, .03, (0, 1, 0))
-    mb.ico((0, 0, .08), .2, "salt_crust", subdiv=2, scale=(1.75, 1.05, .45), displace=.3, seed=8)
-    for i in range(13): fish(mb, (r.uniform(-.17, .17), -.17 + .34 * (i % 7) / 6 + r.uniform(-.02, .02), .155 + .028 * (i // 7) + r.uniform(0, .014)), r.uniform(.24, .32), r.choice([0, 180]) + r.uniform(-24, 24), r.uniform(-25, 25))
+    made2.herring_box(mb)
 
 
 @piece("PR_Chest_Strongbox", FAM, snap=2, tags=["chest", "interactable"], note="iron-bound strongbox 0.9 x 0.55 x 0.6 m; lid hinge socket")
@@ -180,10 +172,15 @@ def _(mb):
 
 @piece("PR_Gravestone_Ledger", FAM, snap=2, note="table tomb 2.0 x 1.0 x 0.8 m")
 def _(mb):
-    hewn(mb, (1.02, .52), (1.0, .50), -.05, .10, G, 21, cell=.17, bevel=.03, chips=.08); hewn(mb, (.86, .37), (.86, .37), .08, .62, G, 22, cell=.18, bevel=.025, rough=.012, chips=.04); hewn(mb, (1.05, .55), (1.02, .52), .66, .80, G, 24, turn=.015, cell=.15, bevel=.035, rough=.014, chips=.13); hewn(mb, (.95, .45), (.98, .48), .60, .68, G, 23, cell=.3, bevel=.02, chips=.04)
-    for x in (-1, 1):
-        for y in (-1, 1): mb.lathe([(.082, .09), (.082, .13), (.060, .15), (.068, .30), (.052, .50), (.062, .55), (.082, .57), (.082, .62)], G, seg=12, base=(x * .89, y * .40, 0))
-    for x in (-.45, .45): mb.boxmm((x - .30, -.386, .18), (x + .30, -.36, .54), "rock_wet")
+    hewn(mb, (1.02, .52), (1.0, .50), -.05, .10, G, 21, cell=.12, bevel=.022, chips=.035); mb.boxmm((-.83, -.34, .08), (.83, .34, .62), G); hewn(mb, (.95, .45), (.98, .48), .60, .68, G, 23, cell=.14, bevel=.015, rough=.008, chips=.02)
+    hewn(mb, (1.05, .55), (1.04, .54), .665, .795, G, 24, turn=.010, cell=.10, bevel=.022, rough=.009, chips=.045)
+    with mb.at(rot(0, 0, .6)):
+        mb.loft([[(x * (.985 - i), y * (.485 - i), z) for x, y in ((-1, -1), (1, -1), (1, 1), (-1, 1))] for i, z in ((0, .78), (.006, .806), (.030, .812), (.048, .806), (.056, .78))], G, close_sections=True)  # a raised border, and a long cross
+        with mb.at(T(0, 0, .775) @ rot(-90, 0, 0)): slab(mb, [(-.62, -.045), (.18, -.045), (.18, -.20), (.27, -.20), (.27, -.045), (.62, -.045), (.62, .045), (.27, .045), (.27, .20), (.18, .20), (.18, .045), (-.62, .045)], .080, G, 27, step=.05, wear=.007)
+    for s in (-1, 1):
+        for x in (-1, 1): mb.lathe([(.082, .09), (.082, .13), (.060, .15), (.068, .30), (.052, .50), (.062, .55), (.082, .57), (.082, .62)], G, seg=14, base=(x * .89, s * .40, 0))
+        with mb.at(rot(0, 0, 90 + 90 * s)):
+            for x in (-.41, .41): made.fielded(mb, x - .36, x + .36, .13, .58, -.352, G)
 
 
 # ------------------------------------------------------------------ farm

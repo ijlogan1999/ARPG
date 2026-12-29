@@ -76,9 +76,9 @@ MATS = {
     "stone_carved": dict(col="#6E6A62", rough=0.8, tex="stone_carved"),   # carved.py: figures and mouldings
     "stone_worn": dict(col="#6E6E69", rough=0.9, tex="stone_worn"),
     "fish_scale": dict(col="#7C8488", rough=0.35),
-    "net_mesh": dict(col="#4A4438", rough=0.95, tex="net", cutout=0.35),
+    "net_mesh": dict(col="#4A4438", rough=0.95, tex="knotted_net", cutout=0.35),
     "cork": dict(col="#7A6448", rough=0.95),
-    "net_tarred": dict(col="#2A2621", rough=0.95),
+    "net_tarred": dict(col="#2A2621", rough=0.95, tex="knotted_net"),
     "apple_withered": dict(col="#5A2E22", rough=0.6),
     "bark": dict(col="#4A433B", rough=0.9, tex="bark"),
     "pumpkin": dict(col="#8A5428", rough=0.6, tex="pumpkin"),

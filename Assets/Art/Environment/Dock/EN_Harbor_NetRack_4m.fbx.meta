@@ -12,6 +12,11 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_net_mesh
+    second: {fileID: 2100000, guid: 81981bef551c8f1468e8fd557f2ea694, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_wood_dock_wet
     second: {fileID: 2100000, guid: 1262499a9af8c4a4997b818e7d64334f, type: 2}
   materials:

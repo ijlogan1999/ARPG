@@ -7,6 +7,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_brass_tarnished
+    second: {fileID: 2100000, guid: 264902a0c5478d64f92d8e2cb649ec23, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_burlap
+    second: {fileID: 2100000, guid: 11513739bef4cec499223ad008e3f7fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_glass_broken
+    second: {fileID: 2100000, guid: f4107bcaa2e7b1940bb6eb6c4939e147, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_mahogany_rotten
     second: {fileID: 2100000, guid: 6ae3d5bdbee5d3e43a254645494b3d54, type: 2}
   - first:
@@ -37,13 +52,28 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_stone_carved
+    second: {fileID: 2100000, guid: c08c2f5608031b44b91cf3226366b6c3, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_stone_granite
     second: {fileID: 2100000, guid: 912ae5708eefb884ba36ecd34ab5d567, type: 2}
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_stone_worn
+    second: {fileID: 2100000, guid: 703d92cef4f473b48a117337fe56c7fa, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_trim_paint
     second: {fileID: 2100000, guid: 151cdb6fe6b27d44e8bb6b03a393fdda, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_velvet_red
+    second: {fileID: 2100000, guid: 959ba1b8b3a82de40911170e7f4e95c8, type: 2}
   materials:
     materialImportMode: 1
     materialName: 0

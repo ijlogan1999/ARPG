@@ -13,6 +13,7 @@ from fam_town import solid_with_openings
 from fam_statues import curtain, picture, square, turned
 from kit import piece
 import made
+import made2
 
 FAM = "Museum"
 H, TH = 4.0, 0.3
@@ -308,73 +309,18 @@ def baluster(mb, x, y, z, h=0.75, mat="plaster_white"):
 
 
 @piece("EN_Museum_GrandStair", FAM, cls="large_prop", snap=4)
-def grand_stair(mb):
-    n = 14
-    for i in range(n):  # rises towards Blender +Y
-        y0, z1 = -3.6 + i * 0.42, (i + 1) * 0.2
-        mb.boxmm((-2.6, y0, 0), (2.6, y0 + 0.44, z1), "plaster_white")
-        mb.boxmm((-1.3, y0 - 0.012, z1 - 0.2), (1.3, y0 + 0.43, z1 + 0.015), "velvet_red")
-        mb.cyl_between((-1.3, y0 + 0.02, z1 + 0.02), (1.3, y0 + 0.02, z1 + 0.02), 0.012, "gilt", seg=5)
-        for s in (-1, 1):
-            baluster(mb, s * 2.45, y0 + 0.2, z1)
-    top, back = n * 0.2, -3.6 + n * 0.42
-    mb.boxmm((-3.6, back, 0), (3.6, 3.7, top), "plaster_white")
-    mb.boxmm((-3.6, back, top), (3.6, 3.7, top + 0.03), "museum_marble")
-    for s in (-1, 1):
-        mb.cyl_between((s * 2.45, -3.5, 1.0), (s * 2.45, back, top + 0.82), 0.06, "mahogany")
-        mb.boxmm((s * 2.45 - 0.22, -3.95, 0), (s * 2.45 + 0.22, -3.5, 1.15), "plaster_white")
-        mb.sphere((s * 2.45, -3.72, 1.42), 0.24, "lamp_glow", seg=14, rings=10)
-        mb.boxmm((s * 2.45 - 0.27, -4.0, 1.12), (s * 2.45 + 0.27, -3.45, 1.2), "mahogany")
+def _(mb): made2.grand_stair(mb)
 
 
 @piece("EN_Museum_GrandStair_Ruin", FAM, cls="large_prop", snap=4)
-def grand_stair_ruin(mb):
-    r = mb.rng
-    for i in range(4):  # the first steps stand
-        y0, z1 = -3.6 + i * 0.42, (i + 1) * 0.2
-        mb.boxmm((-2.6, y0, 0), (2.6 - i * 0.5, y0 + 0.44, z1), "museum_marble_ruined")
-        baluster(mb, -2.45, y0 + 0.2, z1, mat="plaster_stained")
-    mb.boxmm((-3.6, 2.6, 0), (-0.6, 3.7, 2.8), "museum_paint_ruined")
-    mb.boxmm((1.4, 2.9, 0), (3.6, 3.7, 2.2), "museum_paint_ruined")
-    for i in range(46):  # the rest lies in a heap
-        a, d = r.uniform(0, 6.28), r.uniform(0, 2.6)
-        x, y = math.cos(a) * d * 1.1, 0.6 + math.sin(a) * d
-        z = max(0.1, (1.5 - d * 0.5) * r.uniform(0.3, 1))
-        mat = r.choice(("museum_marble_ruined", "plaster_stained", "stone_granite", "plaster_white"))
-        mb.box((x, y, z), (r.uniform(0.4, 1.5), r.uniform(0.3, 0.6), r.uniform(0.16, 0.3)), mat, m=rot(r.uniform(-35, 35), r.uniform(-35, 35), r.uniform(0, 180)))
-    for i in range(7):  # beams
-        mb.box((r.uniform(-2, 2), r.uniform(-0.5, 2), r.uniform(1.0, 1.9)), (0.18, r.uniform(2.2, 3.6), 0.2), "mahogany_rotten",
-               m=rot(r.uniform(-35, 35), r.uniform(-10, 10), r.uniform(-60, 60)))
-    mb.ico((0.6, 0.4, 0.2), 1.9, "ooze_black", subdiv=4, scale=(1.2, 1.0, 0.42), displace=0.4, seed=5, flatten_below=-0.05)
-    mb.tube([(1.2, 3.0, 2.3), (1.1, 2.4, 2.0), (0.9, 1.6, 0.8), (0.8, 1.0, 0.3)], [0.12, 0.2, 0.26, 0.5], "ooze_black", seg=9)
-
-
-def service_stair(mb, ruined):
-    """The back stair, 1.9 m wide."""
-    r = mb.rng
-    wood = "mahogany_rotten" if ruined else "mahogany"
-    for i in range(12):
-        y0, z1 = -1.9 + i * 0.3, (i + 1) * 0.21
-        if ruined and i in (3, 6, 7, 10):
-            mb.box((r.uniform(-0.4, 0.4), y0 + 0.1, z1 - 0.12), (0.9, 0.24, 0.04), wood, m=rot(r.uniform(-20, 20), r.uniform(18, 34), 0))
-            continue
-        mb.box((0, y0 + 0.15, z1 - 0.025), (1.9, 0.34, 0.05), wood, m=rot(0, r.uniform(-5, 5) if ruined else 0, 0))
-        mb.boxmm((-0.95, y0 + 0.27, z1 - 0.2), (0.95, y0 + 0.3, z1 - 0.03), wood)
-    for s in (-0.97, 0.97):
-        mb.cyl_between((s, -1.9, 0.1), (s, 1.7, 2.45), 0.07, wood, seg=6)
-        if not ruined or s < 0:
-            mb.cyl_between((s, -1.9, 1.05), (s, 1.7, 3.4), 0.04, "iron_rusted" if ruined else "brass_tarnished")
-            for i in range(0, 12, 2):
-                mb.cyl((s, -1.75 + i * 0.3, (i + 1) * 0.21), 0.02, 0.95, "iron_painted_black", seg=6)
-    if ruined:
-        mb.ico((0.5, -0.4, 0.2), 0.7, "ooze_black", subdiv=3, scale=(1, 1.4, 0.6), displace=0.35, seed=9, flatten_below=-0.05)
+def _(mb): made2.grand_stair_ruin(mb)
 
 
 for _ruined in (False, True):
     def _mk(ruined=_ruined):
         @piece("EN_Museum_ServiceStair" + ("_Ruin" if ruined else ""), FAM, cls="large_prop")
         def _(mb):
-            service_stair(mb, ruined)
+            made2.service_stair(mb, ruined)
     _mk()
 
 

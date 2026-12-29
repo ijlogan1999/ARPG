@@ -144,16 +144,15 @@ namespace DrownedStar.Editor.Levels
                 s.Lamp(54, 2.4f, 27f, 2200, 4900, 13);
                 s.Counter(42, 44.2f, 5);
                 s.Shelf(42, 47.4f, 5);
-                s.Box("M_wool_coat", 52, 38, 5, 0.02f, 9, 0, 0.05f, false);
-                s.Box("M_burlap", 76, 42.4f, 8, 0.02f, 6, 0, 0.05f, false);
+                Rug(s, 52, 38, 5, 9, false);
+                Rug(s, 76, 42.4f, 8, 6, false);
                 foreach ((float x, float z, float yaw) in new[] { (60f, 41f, 0f), (67f, 44f, 90f), (66f, 35.5f, 0f), (82.5f, 43.5f, 15f), (84f, 35.5f, 90f) }) s.Table(x, z, yaw);
-                s.Box("M_wood_floor", 81, 47.3f, 3, 1.9f, 0.6f);
+                s.Put("Props/PR_Dresser", 81, 0.03f, 47.3f, 180);
                 s.Shelf(66, 47.5f, 0.1f + 3);
-                s.Box("M_stone_granite", 74, 47.6f, 3.2f, 1.5f, 0.7f);
+                s.Put("Props/PR_Hearth", 74, 0.03f, 47.5f, 180, 1.25f);
                 foreach (float x in new[] { 55f, 87f }) s.Put("Church/EN_Church_Pew_4m", x, 0.03f, 47.1f, 180, 0.8f);
                 s.Put("Props/PR_Barrel", 37.2f, 0, 46.8f);
-                s.Put("Props/PR_Brazier", 74, 0.03f, 46.8f);
-                s.Lamp(74, 1.3f, 46.6f, 1700, 2450, 10, 0.2f);
+                s.Lamp(74, 0.8f, 46.7f, 1700, 2450, 10, 0.2f);
                 s.Put("Town/EN_Harbor_Stair_Interior_4m", 89.6f, 0, 34, 0);
                 // Pell's shop.
                 foreach ((float x, float z) in new[] { (146f, 48f), (112f, 44f), (128f, 46f), (150f, 38f) }) s.Lamp(x, 2.6f, z, 2400, 3850, 12);
@@ -163,7 +162,7 @@ namespace DrownedStar.Editor.Levels
                 s.Counter(144, 45, 3, 90);
                 s.Shelf(118, 47.5f, 6);
                 s.Table(110, 38.5f, 20);
-                s.Box("M_burlap", 147, 46, 7, 0.02f, 4, 0, 0.05f, false);
+                Rug(s, 147, 46, 7, 4, true);
                 s.Put("Props/PR_Crate_Stack", 137.4f, 0.03f, 54.2f, 5, 0.8f);
                 s.Put("Props/PR_Barrel_Salt", 154.6f, 0.03f, 54.6f);
                 s.Put("Props/PR_Barrel", 153.6f, 0.03f, 54.8f);
@@ -242,9 +241,9 @@ namespace DrownedStar.Editor.Levels
                 }
                 // The office of the harbourmaster: a floor, three low walls, and what they left behind.
                 for (float x = 174; x <= 226; x += 4) for (float z = 66; z <= 82; z += 4) s.Put("Dock/EN_Harbor_Pier_Deck_4x4", x, 0.02f, z, 0, 1, false);
-                s.Box("M_clapboard_painted_green", 195, 81, 9, 3, 0.4f);
-                s.Box("M_clapboard_painted_green", 207, 81, 7, 3, 0.4f);
-                s.Box("M_clapboard_painted_green", 210.6f, 78.6f, 0.4f, 3, 5);
+                s.LowWall("Clapboard", 195, 81, 9, 180);
+                s.LowWall("Clapboard", 207, 81, 7, 180);
+                s.LowWall("Clapboard", 210.6f, 78.6f, 5, -90);
                 s.Counter(195, 78.4f, 4);
                 s.Shelf(207, 80.3f, 5);
                 s.Table(189, 72, 15);
@@ -255,9 +254,11 @@ namespace DrownedStar.Editor.Levels
                         if (z >= 14 || x >= 230) s.Put(((int)(x + z) / 4) % 7 == 0 ? "Dock/EN_Harbor_Pier_Deck_Broken_4x4" : "Dock/EN_Harbor_Pier_Deck_4x4", x, 0.02f, z, 0, 1, false);
                 for (float z = 16; z <= 40; z += 8) { s.Put("Props/PR_Bollard", 220.6f, 0, z); s.Put("Props/PR_Bollard", 235.6f, 0, z); }
                 // The cannery line runs by itself, lit from inside by something that is not a lamp.
-                s.Box("M_brass_tarnished", 146, 82.2f, 20, 0.9f, 1.4f);
-                s.Box("M_wood_dark", 146, 82.2f, 20.4f, 0.12f, 1.7f, 0, 0.94f, false);
-                for (float x = 138; x <= 154; x += 4) s.Put("Props/PR_FishBox", x, 1.06f, 82.2f, x * 11, 0.9f, false);
+                for (float x = 138; x <= 154; x += 4)
+                {
+                    s.Put("Props/PR_CanneryLine_4m", x, 0.03f, 82.2f);
+                    s.Put("Props/PR_FishBox", x, 1.09f, 82.2f, x * 11, 0.9f, false);
+                }
                 s.Hue(146, 2.2f, 80, 5200, 14);
                 s.Hue(138, 1.6f, 71, 2600, 10);
                 s.Lamp(104, 2.4f, 78, 1900, 4200, 13, 0.25f);
@@ -269,18 +270,15 @@ namespace DrownedStar.Editor.Levels
                 foreach (float x in new[] { 76f, 90f, 106f }) s.Put("Props/PR_NetPile", x, 0.03f, 51, x * 9, 1.2f, false);
                 s.Put("Props/PR_RopeCoil", 116, 0.03f, 57);
                 // Nell's corner of the flooded lane: a cradle and a light that is hers.
-                s.Box("M_wood_dark", 23, 52.4f, 1.1f, 0.5f, 0.6f, 20);
-                s.Box("M_linen_cotton", 23, 52.4f, 0.9f, 0.08f, 0.45f, 20, 0.5f, false);
+                s.Put("Props/PR_Cradle", 23, 0.03f, 52.4f, 20, 1.1f);
                 s.Put("Props/PR_Lantern_Kerosene", 21.6f, 0, 52);
                 s.Lamp(21.6f, 1, 51.6f, 1900, 3600, 11, 0.12f);
                 // Coffin and Sons, cold-house: the back walls stand, salt bins, and Whitcombe's table.
-                s.Box("M_brick_red", 251, 62.6f, 30, 3.6f, 0.6f);
-                s.Box("M_brick_red", 266.4f, 50, 0.6f, 3.6f, 25);
+                s.LowWall("Brick", 251, 62.6f, 30, 180);
+                s.LowWall("Brick", 266.4f, 50, 25, -90);
                 s.Shelf(248, 61.8f, 8);
-                foreach (float x in new[] { 240f, 243f, 258f }) s.Box("M_wood_dark", x, 60, 2.4f, 1.1f, 1.8f);
-                foreach (float x in new[] { 240f, 243f, 258f }) s.Box("M_linen_cotton", x, 60, 2.1f, 0.1f, 1.5f, 0, 1.1f, false);
-                s.Box("M_stone_granite", 257.6f, 49.6f, 2.4f, 0.9f, 1.1f, 10);
-                s.Box("M_linen_cotton", 257.6f, 49.6f, 2.2f, 0.03f, 1.2f, 10, 0.94f, false);
+                foreach (float x in new[] { 240f, 243f, 258f }) s.Put("Props/PR_SaltBin", x, 0.03f, 60, x < 242 ? 180 : 0);
+                s.Put("Props/PR_ExamTable", 257.6f, 0.03f, 49.6f, 10);
                 s.Put("Props/PR_Barrel_Salt", 263.6f, 0, 58.4f); s.Put("Props/PR_Barrel_Salt", 264.6f, 0, 57);
                 s.Put("Props/PR_Crate_Stack", 239, 0, 45, 12);
                 s.Lamp(256, 2.6f, 51, 3000, 5600, 15, 0.03f, true);
@@ -347,8 +345,8 @@ namespace DrownedStar.Editor.Levels
                 s.Put("Props/PR_Rowboat", 28, -0.2f, 3, 80, 1.2f, false);
                 s.Put("Props/PR_Rowboat", 92, -0.2f, 8, 30, 1.2f, false);
                 // Cottage: a dying hearth.
-                s.Box("M_brick_red", 95, 27.2f, 2.4f, 1.6f, 0.7f);
-                s.Lamp(95, 0.9f, 26.2f, 1700, 3800, 11, 0.25f);
+                s.Put("Props/PR_Hearth", 98, 0.03f, 27.2f, 180);
+                s.Lamp(98, 0.8f, 26.3f, 1700, 3800, 11, 0.25f);
                 s.Table(106, 26.8f, 0);
                 // Foot of the tower.
                 s.Lamp(108, 2.6f, 44, 2100, 5000, 14, 0.1f);
@@ -357,8 +355,7 @@ namespace DrownedStar.Editor.Levels
                 s.Put("Props/PR_Barrel", 131, 0.03f, 41.6f); s.Put("Props/PR_RopeCoil", 104.6f, 0.03f, 41.4f);
                 s.Put("Town/EN_Harbor_Stair_Interior_4m", 118, 0, 52.4f, 0, 1, false);
                 // Gallery: the great lens, and the light in it that no oil makes.
-                s.Box("M_brass_tarnished", 118, 69.5f, 2.6f, 0.8f, 2.6f, 45);
-                s.Box("M_linen_cotton", 118, 69.5f, 1.5f, 2.4f, 1.5f, 0, 0.8f, false);
+                s.Put("Props/PR_GreatLens", 118, 0.03f, 69.5f);
                 s.Hue(118, 3.4f, 69.5f, 16000, 24);
                 s.Clutter(104, 41, 132, 48, 5, "PR_Barrel", "PR_RopeCoil", "PR_Crate_Small", "PR_Crate_1m");
                 s.Clutter(112, 28, 150, 36, 5, "PR_LobsterPot", "PR_NetPile", "PR_Barrel");
@@ -424,7 +421,7 @@ namespace DrownedStar.Editor.Levels
                 foreach ((float x, float z) in new[] { (30f, 78f), (120f, 40f), (54f, 26f), (150f, 34f), (190f, 30f) }) s.PutTall("Props/PR_Haystack", x, 0, z, x * 7, true);
                 // The barn: stalls, straw, the camp's tables and warm lamps.
                 foreach ((float x, float z) in new[] { (70f, 77f), (82f, 78f), (98f, 77f), (72f, 65f), (98f, 65f) }) s.Lamp(x, 2.7f, z, 2100, 15000, 13, 0.05f);
-                foreach (float x in new[] { 68f, 74f }) s.Box("M_wood_dark", x, 78.5f, 0.2f, 1.2f, 4);
+                foreach (float x in new[] { 68f, 74f }) s.Put("Props/PR_Stall_4m", x, 0.03f, 78.5f);
                 foreach ((float x, float z, float yaw) in new[] { (67f, 79f, 0f), (71f, 78.6f, 30f), (100f, 79f, 0f), (101.4f, 77.8f, 80f), (66f, 64.5f, 10f) }) s.Put("Props/PR_HayBale", x, 0.03f, z, yaw, 1.7f);
                 s.Table(92, 76, 10); s.Table(94, 66, 80); s.Table(74, 66, 0);
                 s.Shelf(90, 79.4f, 5);
@@ -433,15 +430,11 @@ namespace DrownedStar.Editor.Levels
                 foreach ((float x, float z) in new[] { (192f, 76f), (210f, 77f), (220f, 66f) }) s.Lamp(x, 2.5f, z, 2000, 9000, 12, 0.15f);
                 s.Table(190, 67, 0); s.Table(200, 77, 90);
                 s.Shelf(188, 79.4f, 5); s.Counter(192, 78.6f, 4);
-                s.Box("M_wool_coat", 200, 70, 7, 0.02f, 5, 0, 0.05f, false);
-                s.Box("M_wood_dark", 213, 77.4f, 1.2f, 0.5f, 0.7f, 15); s.Box("M_linen_cotton", 213, 77.4f, 1, 0.08f, 0.55f, 15, 0.5f, false);
-                s.Box("M_wood_dark", 220, 77.6f, 2.2f, 0.5f, 3.2f); s.Box("M_linen_cotton", 220, 77.6f, 2, 0.15f, 3, 0, 0.5f, false);
+                Rug(s, 200, 70, 7, 5, true);
+                s.Put("Props/PR_Cradle", 213, 0.03f, 77.4f, 15, 1.15f);
+                s.Put("Props/PR_Bed", 220, 0.03f, 77.9f, 180, 1.15f);
                 // The survey tent at the end of the field road.
-                foreach (int side in new[] { -1, 1 })
-                {
-                    GameObject cloth = s.Box("M_linen_cotton", 142 + side * 1.25f, 19, 3.1f, 0.06f, 5, 0, 1.15f, false);
-                    cloth.transform.rotation = Quaternion.Euler(0, 0, side * -50);
-                }
+                s.Put("Props/PR_Tent", 142, 0, 19, 180, 1, false);
                 s.Put("Props/PR_Crate_1m", 134.6f, 0, 16.4f, 20); s.Put("Props/PR_Crate_Small", 135.8f, 0, 17.2f, 50); s.Put("Props/PR_Lantern_Kerosene", 140, 0, 15);
                 s.Lamp(140, 1.2f, 15.2f, 1900, 9000, 10, 0.1f);
                 s.Clutter(108, 86, 126, 100, 4, "PR_HayBale", "PR_Barrel", "PR_Pumpkin");
@@ -453,12 +446,7 @@ namespace DrownedStar.Editor.Levels
                 foreach ((float x, float z) in new[] { (240f, 78f), (268f, 72f), (246f, 62f), (278f, 60f), (244f, 30f), (278f, 30f) }) s.Hue(x, 0.8f, z, 26000, 15);
                 foreach ((float x, float z) in new[] { (236f, 82f), (284f, 74f), (284f, 26f), (240f, 24f) }) s.Put("Props/PR_AppleTree_HueOvergrown", x, 0, z, x * 5, 1.2f);
                 // The well.
-                for (int i = 0; i < 10; i++)
-                {
-                    float a = i * Mathf.PI / 5;
-                    s.Box("M_stone_granite", 262 + Mathf.Cos(a) * 1.7f, 46 + Mathf.Sin(a) * 1.7f, 1.05f, 0.45f, 0.4f, 90 - i * 36, 0, false);
-                }
-                s.Box("M_hue_emissive", 262, 46, 2.3f, 0.02f, 2.3f, 45, 0.02f, false);
+                s.Put("Props/PR_WellRing", 262, 0, 46, 0, 1, false);
                 s.Hue(262, 1.4f, 46, 60000, 22);
                 s.Arena("centre", 262, 46);
             },
@@ -531,7 +519,7 @@ namespace DrownedStar.Editor.Levels
                 s.Put("Church/EN_Church_OrganPipes", 114, 0.03f, 58.6f, 180);
                 s.Put("Church/EN_Church_Altar", 145.8f, 0.03f, 42, 270);
                 s.Put("Church/EN_Church_Pulpit", 142, 0.03f, 34, 250);
-                s.Box("M_leather_worn", 138, 42, 11, 0.02f, 3, 0, 0.05f, false);
+                Rug(s, 138, 42, 11, 3, true);
                 s.Lamp(144, 2.6f, 42, 1900, 7000, 14, 0.12f, true);
                 foreach ((float x, float z) in new[] { (114f, 54f), (112f, 44f), (110f, 32f) }) s.Hue(x, 0.6f, z, 7000, 14);
                 // Lady Chapel.
@@ -542,7 +530,7 @@ namespace DrownedStar.Editor.Levels
                 s.Lamp(172, 2.6f, 38, 2100, 5200, 14, 0.05f);
                 s.Shelf(158, 59.2f, 6); s.Shelf(172, 59.2f, 5);
                 s.Table(172, 50, 80); s.Counter(158, 42, 4);
-                s.Box("M_leather_worn", 164, 50, 8, 0.02f, 5, 0, 0.05f, false);
+                Rug(s, 164, 50, 8, 5, true);
                 s.Clutter(154, 34, 160, 40, 2, "PR_Crate_1m", "PR_Crate_Small");
                 // South cloister and the tide-door.
                 foreach ((float x, float z) in new[] { (92f, 18f), (130f, 22f), (160f, 18f), (190f, 24f) }) s.Lamp(x, 2.8f, z, 1900, 4600, 14, 0.12f);
@@ -614,10 +602,7 @@ namespace DrownedStar.Editor.Levels
                 foreach ((float x, float z) in new[] { (84f, 55f), (124f, 50f), (146f, 38f), (60f, 26f), (112f, 12f), (156f, 12f), (206f, 10f) })
                     s.PutTall("Cave/EN_Cistern_Pillar_Rock_10m", x, -0.4f, z, x * 3, true);
                 // The phonograph on its ledge.
-                s.Box("M_wood_dark", 71, 21, 0.9f, 0.75f, 0.7f, 20);
-                s.Box("M_leather_worn", 71, 21, 0.5f, 0.28f, 0.42f, 20, 0.78f, false);
-                s.Box("M_brass_tarnished", 71.1f, 21.1f, 0.12f, 0.5f, 0.12f, 20, 1.02f, false);
-                s.Box("M_brass_tarnished", 71.1f, 20.95f, 0.5f, 0.42f, 0.34f, 20, 1.45f, false);
+                s.Put("Props/PR_Phonograph", 71, 0.03f, 21, 200);
                 s.Lamp(70, 1.7f, 22, 2000, 4600, 11, 0.1f);
                 // The light of the fragment seeps through the rock, stronger the closer one comes.
                 foreach ((float x, float z, float lumen) in new[] { (76f, 62f, 1200f), (100f, 46f, 1900f), (128f, 58f, 2600f), (92f, 24f, 1800f), (124f, 22f, 2800f), (150f, 46f, 3600f), (160f, 24f, 4200f), (184f, 14f, 5200f), (198f, 22f, 6500f) })

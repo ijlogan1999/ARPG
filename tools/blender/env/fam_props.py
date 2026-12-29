@@ -12,6 +12,7 @@ from mathutils import Vector
 from common import fbm3, rot, T
 from joinery import hewn
 import made
+import made2
 from kit import piece
 
 FAM = "Props"
@@ -39,49 +40,7 @@ def _(mb):
 
 
 @piece("PR_NetPile", FAM, snap=2, note="heap of tarred fishing net, head rope with cork floats")
-def _(mb):
-    def heap(x, y, k=1.0, lift=0.0):
-        a = math.atan2(y, x)
-        e = math.hypot(x / 0.92, y / 0.62) / (1 + 0.16 * math.sin(3 * a + 1.1) + 0.09 * math.sin(5 * a + 0.4))
-        if e >= 1.0:
-            return None
-        folds = abs(fbm3((x * 1.0, y * 2.2, 0.3), 2.1, 3, (4.2, 1.7, 0))) * 0.42
-        return (0.30 * (1 - e ** 2.4) ** 0.8 * (0.72 + 0.35 * fbm3((x, y, 0), 1.3, 2, (9, 3, 0))) + folds * (1 - e) ** 0.5 * 0.55) * k + lift
-
-    def sheet(mid, n, k, lift, turn, size, hang):
-        """One layer of net lying over the heap; its rim falls to the ground in soft points."""
-        vs = {}
-        c, s_ = math.cos(turn), math.sin(turn)
-        for i in range(n + 1):
-            for j in range(n + 1):
-                u, v = (i / n * 2 - 1), (j / n * 2 - 1)
-                w = math.sqrt(max(1 - u * u / 2, 0)), math.sqrt(max(1 - v * v / 2, 0))
-                x, y = u * w[1] * size * 0.98, v * w[0] * size * 0.68
-                x, y = x * c - y * s_, x * s_ + y * c
-                h = heap(x, y, k, lift)
-                vs[i, j] = mb.bm.verts.new((x, y, max(h if h is not None else 0.0, 0.0) + hang * (1 + math.sin(i * 2.1 + j * 1.3)) * 0.5 + 0.006))
-        fs = set()
-        for i in range(n):
-            for j in range(n):
-                fs.add(mb.bm.faces.new((vs[i, j], vs[i + 1, j], vs[i + 1, j + 1], vs[i, j + 1])))
-        mb._finish(None, mid, fs)
-
-    sheet("net_tarred", 16, 0.90, -0.02, 0.0, 0.90, 0.0)
-    sheet("net_mesh", 16, 1.0, 0.012, 0.0, 1.0, 0.012)
-    sheet("net_mesh", 14, 1.12, 0.020, 0.5, 0.92, 0.02)
-    sheet("net_mesh", 9, 1.22, 0.030, -0.6, 0.62, 0.03)
-    pts = []
-    for i in range(44):                       # the head rope wanders over the heap and trails off
-        t = i / 43
-        a = 0.6 + t * 8.2
-        rr = 0.30 + 0.62 * t + 0.07 * math.sin(i * 1.3)
-        x, y = math.cos(a) * rr * 0.92, math.sin(a) * rr * 0.64
-        h = heap(x, y, 1.2, 0.03)
-        pts.append(Vector((x, y, (h or 0.0) + 0.018)))
-    mb.tube(pts, 0.013, "rope", seg=4)
-    for i in range(3, 43, 4):
-        d = (pts[i + (1 if i < 43 else 0)] - pts[i - 1]).normalized() * 0.032
-        mb.cyl_between(pts[i] - d + Vector((0, 0, 0.012)), pts[i] + d + Vector((0, 0, 0.012)), 0.043, "cork", seg=9)
+def _(mb): made2.net_pile(mb)
 
 
 @piece("PR_LobsterPot", FAM, snap=2, note="wooden lath lobster trap 0.9 x 0.55 x 0.45 m with buoy")
@@ -106,36 +65,7 @@ def _(mb):
 
 
 @piece("PR_Rowboat", FAM, cls="large_prop", snap=2, note="4 m lapstrake dory/rowboat with thwarts and oars; bow toward Unity -Z")
-def _(mb):
-    n = 17
-    secs = []
-    for i in range(n):
-        t = i / (n - 1)                      # 0 stern .. 1 bow
-        y = -2.0 + 4.0 * t
-        w = 0.78 * math.sin(math.pi * min(1.0, 0.18 + t * 0.92)) ** 0.8 + 0.02
-        if t < 0.08:
-            w = max(w, 0.5)
-        sheer = 0.55 + 0.18 * (t - 0.45) ** 2 * 4
-        keel = 0.0 + 0.1 * max(0.0, t - 0.85) * 6
-        pts = []
-        for k in range(9):
-            a = math.pi * k / 8
-            x = -w * math.cos(a)
-            z = keel + (sheer - keel) * (1 - math.sin(a) ** 1.4)
-            pts.append((x, y, z))
-        inner = [(p[0] * (1 - 0.06 / max(w, 0.1)), p[1], p[2] + 0.03) for p in pts]
-        secs.append(pts + list(reversed(inner)))
-    mb.loft(secs, "clapboard_painted_green", close_sections=True, cap=True)
-    for f in list(mb.bm.faces)[-((n - 1) * 18 + 2):]:
-        if f.normal.z > 0.3 and f.calc_center_median().z < 0.5:
-            f.material_index = mb.mi("wood_dock_wet")
-    for y in (-1.1, 0.0, 0.9):
-        w = 0.7 if y < 0.5 else 0.55
-        mb.boxmm((-w, y - 0.12, 0.38), (w, y + 0.12, 0.42), "wood_dock_wet")
-    for s in (-1, 1):
-        mb.cyl_between((s * 0.25, -1.6, 0.45), (s * 0.35, 1.2, 0.45), 0.025, "wood_floor", seg=6)
-        mb.box((s * 0.35, 1.35, 0.45), (0.14, 0.5, 0.02), "wood_floor")
-    mb.boxmm((-0.5, -2.02, 0.1), (0.5, -1.97, 0.62), "clapboard_painted_green")   # transom
+def _(mb): made2.rowboat(mb)
 
 
 # --------------------------------------------------------------------------- vehicles

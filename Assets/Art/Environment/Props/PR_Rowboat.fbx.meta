@@ -12,6 +12,21 @@ ModelImporter:
   - first:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
+      name: M_iron_rusted
+    second: {fileID: 2100000, guid: f1b77d1106b68b24d905da69a0943b8e, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_leather_worn
+    second: {fileID: 2100000, guid: 994610ac1fe80ee4a87d30446466b690, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
+      name: M_rope
+    second: {fileID: 2100000, guid: 6d53f1f7aad5bc64a87ea777029523b6, type: 2}
+  - first:
+      type: UnityEngine:Material
+      assembly: UnityEngine.CoreModule
       name: M_wood_dock_wet
     second: {fileID: 2100000, guid: 1262499a9af8c4a4997b818e7d64334f, type: 2}
   - first:

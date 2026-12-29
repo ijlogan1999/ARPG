@@ -1,6 +1,6 @@
 """Old orchard apple trees: short twisted trunk, wide elbowed limbs, water shoots, twig cards with the last ash-grey leaves.
 
-python trees.py            draws T_twigs (the cards) and T_net into Assets/Art/Textures/Environment
+python trees.py            draws T_twigs (the cards) and T_knotted_net into Assets/Art/Textures/Environment
 fam_props.py               calls tree(mb, seed, hue) for PR_AppleTree_*; the mesh comes with its own UVs, normals and LODs
 """
 import math, os, sys
@@ -69,16 +69,18 @@ def texture(out):
 def net(out):
     """2 m of knotted net that repeats: 40 meshes of 5 cm, no two strands quite alike."""
     from PIL import Image, ImageDraw
-    S, n = 2048, 40; rng = np.random.default_rng(9); a = Image.new("L", (S, S), 0); c = Image.new("RGB", (S, S), "#4a4438"); da, dc = ImageDraw.Draw(a), ImageDraw.Draw(c)
+    S, n = 2048, 40; rng = np.random.default_rng(9); a = Image.new("L", (S, S), 0); c = Image.new("RGB", (S, S), "#2d2923"); da, dc = ImageDraw.Draw(a), ImageDraw.Draw(c)
     g = S / n; J = rng.normal(0, .13, (n, n, 2)) * g; K = lambda i, j: np.array([i + .5 * (j % 2), j]) * g + J[i % n, j % n]
     for j in range(-1, n + 1):
         for i in range(-1, n + 1):
             p = K(i, j)
             for q in (K(i, j + 1), K(i + (1 if j % 2 else -1), j + 1)):
-                m = (p + q) / 2 + [0, rng.uniform(0, .10) * g]; col = tuple(int(v) for v in np.array([92, 84, 68]) * rng.uniform(.62, 1.12))
+                m = (p + q) / 2 + [0, rng.uniform(0, .10) * g]; col = tuple(int(v) for v in np.array([82, 74, 60]) * rng.uniform(.66, 1.08))
                 for d in (da, dc): d.line([tuple(p), tuple(m), tuple(q)], fill=255 if d is da else col, width=7, joint="curve")
             r = 6.5; [d.ellipse([p[0] - r, p[1] - r, p[0] + r, p[1] + r], fill=255 if d is da else (66, 59, 48)) for d in (da, dc)]
-    im = Image.merge("RGBA", (*c.resize((1024, 1024), Image.LANCZOS).split(), a.resize((1024, 1024), Image.LANCZOS))); im.save(os.path.join(out, "T_net_BaseColor.png"), optimize=True)
+    im = Image.merge("RGBA", (*c.resize((1024, 1024), Image.LANCZOS).split(), a.resize((1024, 1024), Image.LANCZOS))); im.save(os.path.join(out, "T_knotted_net_BaseColor.png"), optimize=True)
+    h = np.asarray(im.getchannel("A").resize((1024, 1024)), float) / 255; k = lambda q: (q + np.roll(q, 1, 0) + np.roll(q, -1, 0) + np.roll(q, 1, 1) + np.roll(q, -1, 1)) / 5; h = k(k(h)); N = np.dstack([(np.roll(h, 1, 1) - np.roll(h, -1, 1)) * 1.6, (np.roll(h, -1, 0) - np.roll(h, 1, 0)) * 1.6, np.ones_like(h)]); N /= np.linalg.norm(N, axis=2, keepdims=True); M = np.dstack([h * 0, .35 + .65 * h, h * 0 + 1, .06 + .10 * h])
+    Image.fromarray(((N * .5 + .5) * 255).round().astype(np.uint8)).save(os.path.join(out, "T_knotted_net_Normal.png")); Image.fromarray((M * 255).round().astype(np.uint8)).save(os.path.join(out, "T_knotted_net_MaskMap.png"))
 
 
 def rope(out):

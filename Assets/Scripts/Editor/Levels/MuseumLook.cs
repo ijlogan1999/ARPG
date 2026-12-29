@@ -100,11 +100,9 @@ namespace DrownedStar.Editor.Levels
             bool ruined = end != "";
             s.Put("Museum/EN_Museum_ServiceStair" + end, 126.2f, 0.03f, 19.4f, 180);
             // The way down on the upper floor: a dark well with a rail around it.
-            s.Box("M_ooze_black", 110, Up + 25.2f, 2.2f, 0.02f, 3.6f, 0, 0.05f, false);
-            foreach (float x in new[] { 108.7f, 111.3f }) s.Box(ruined ? "M_mahogany_rotten" : "M_mahogany", x, Up + 25.2f, 0.12f, 0.9f, 3.8f);
-            s.Box(ruined ? "M_mahogany_rotten" : "M_mahogany", 110, Up + 27.1f, 2.7f, 0.9f, 0.12f);
+            s.Put("Props/PR_Museum_StairWell" + end, 110, 0.03f, Up + 25.2f);
             // Front desk, and the long red runner to the great stair.
-            s.Counter(74.4f, 9, 4, 90);
+            s.Counter(74.4f, 9, 4, 90, "Museum_Counter", end);
             Rug(s, 66, 12, 2.5f, 14, ruined);
             Rug(s, 68, 31.5f, 2.5f, 21, ruined);
             foreach ((float x, float z, float w, float d) in new[]
@@ -123,8 +121,8 @@ namespace DrownedStar.Editor.Levels
             foreach ((float x, float z, float yaw) in new[] { (62f, 43f, 0f), (74f, 43f, 0f), (106f, 53.4f, 0f), (112f, 53.4f, 0f), (117f, 53.4f, 0f) }) s.Put("Museum/PR_Museum_Rope", x, 0.03f, z, yaw);
             foreach ((float x, float z) in new[] { (51f, Up + 33f), (35f, Up + 57f) }) s.Put("Museum/PR_Museum_Globe", x, 0.03f, z);
             // The shop in the east of the hall, the archivist's desk in the west.
-            s.Counter(82, 27.4f, 5); s.Shelf(82, 23.2f, 5);
-            s.Counter(51.4f, 34, 3.4f, 90);
+            s.Counter(82, 27.4f, 5, 0, "Museum_Counter"); s.Shelf(82, 23.2f, 5, 180);
+            s.Counter(51.4f, 34, 3.4f, 90, "Museum_Counter");
         }
 
         // Behind the ropes, at the edge the camera looks over: only low things, so that nobody is hidden.
@@ -299,7 +297,7 @@ namespace DrownedStar.Editor.Levels
         }
 
         // A knotted carpet (fam_carpets.py). The ruin has the same one, gnawed and in folds. Sizes are multiples of 25 cm.
-        private static void Rug(SetDresser s, float x, float z, float w, float d, bool ruined)
+        internal static void Rug(SetDresser s, float x, float z, float w, float d, bool ruined)
         {
             string Size(float v) => v.ToString(System.Globalization.CultureInfo.InvariantCulture).Replace('.', 'p');
             s.Put("Museum/EN_Museum_Carpet_" + Size(w) + "x" + Size(d) + (ruined ? "_Ruin" : ""), x, 0.045f, z, 0, 1, false);
